@@ -27,7 +27,8 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
 
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { StorageAdapter } from '../../storage/storageAdapter';
-import { SQLITE_SCHEMA_VERSION, WebSqliteAdapter } from '../../storage/webSqliteAdapter';
+import { SQLITE_SCHEMA_VERSION } from '../../storage/webSqliteSchema';
+import { WebSqliteAdapter } from '../../storage/webSqliteAdapter';
 import {
   loadStartupWorkspace,
   useStartupHydration,

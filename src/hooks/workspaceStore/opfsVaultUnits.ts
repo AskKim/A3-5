@@ -11,7 +11,6 @@
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import { deleteOpfsVaultBackup, isOpfsSupported, loadOpfsVaultBackup, readOpfsVaultBackupBlob, saveOpfsVaultBackup } from '../../storage/opfsStorage';
 import { saveRollingSnapshotBackup, clearStorageFullKnown } from '../../storage/storageProtection';
-import { downloadBlobDirect } from '@utils/webFileActions';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { beginDatabaseWrite } from '../../storage/databaseChange';
 import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
@@ -22,7 +21,14 @@ import { runMutation } from './slicePorts';
 
 export type { OpfsVaultStoragePort };
 
-export const OPFS_VAULT_STORAGE_PORT: OpfsVaultStoragePort = {
+const downloadBlobDirect = async (
+  ...args: Parameters<typeof import('@utils/webFileActions').downloadBlobDirect>
+): Promise<void> => {
+  const { downloadBlobDirect: runDownloadBlobDirect } = await import('@utils/webFileActions');
+  return runDownloadBlobDirect(...args);
+};
+
+const OPFS_VAULT_STORAGE_PORT: OpfsVaultStoragePort = {
   isOpfsSupported,
   saveRollingSnapshotBackup,
   saveOpfsVaultBackup,
@@ -142,19 +148,7 @@ export async function restoreOpfsVaultBackupUnqueued(
 ): Promise<void> {
   const { snapshotRef } = deps;
   await runDestructiveRestore(
-    {
-      snapshotRef: snapshotRef,
-      wipedRecoveryDetected: deps.wipedRecoveryDetected,
-      saveSafetyRollingBackup: deps.saveSafetyRollingBackup,
-      clearPhotoCache: deps.clearPhotoCache,
-      replaceSnapshot: deps.replaceSnapshot,
-      clearLocalSyncAndBackupReminderState: deps.clearLocalSyncAndBackupReminderState,
-      clearWipedRecoveryContext: deps.clearWipedRecoveryContext,
-      reloadFromAdapter: deps.reloadFromAdapter,
-      readCommittedSnapshot: deps.readCommittedSnapshot,
-      notify: deps.notify,
-      reportPersistenceFailure: deps.reportPersistenceFailure,
-    },
+    deps,
     {
       action: 'restore backup',
       missingMessage: 'Could not verify that backup file. Pick another backup.',

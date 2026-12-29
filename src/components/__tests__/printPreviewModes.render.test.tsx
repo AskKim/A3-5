@@ -31,6 +31,11 @@ import {
   type ImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
 import { PrintPreviewModal, SHARE_ANSWER_TIMEOUT_MS } from '../PrintPreviewModal';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the format button it owns.
@@ -291,6 +296,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   resetDiagnosticsPort();
   resetImageOptimizerPort();
   Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
@@ -1023,6 +1030,8 @@ describe('PrintPreviewModal remaining option rails', () => {
   });
 
   it('switches the binder back to colour and toggles every section switch', () => {
+    setSandboxModuleOverride('binder', 'active');
+    setSandboxModuleOverride('cages', 'active');
     render(<ModalHarness initialBinder={{ ...DEFAULT_BINDER, colorMode: 'ink_saver' }} />);
 
     const colorMode = screen.getByRole('button', { name: 'Farm Colors (White Paper)' });

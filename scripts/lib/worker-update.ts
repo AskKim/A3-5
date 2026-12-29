@@ -22,7 +22,7 @@
  */
 
 /** One line of the update table. */
-export interface UpdateRow {
+interface UpdateRow {
   question: string;
   answer: string;
   pass: boolean;
@@ -41,6 +41,61 @@ export function isSecondBuild(text: string, marker = 'second build'): boolean {
 /** The caches workbox-precaching owns; the app's own runtime caches are not update proof. */
 export function precacheCacheNames(keys: string[]): string[] {
   return keys.filter((key) => /workbox-precache/.test(key));
+}
+
+/** What the update set was observed to contain after the update. */
+interface UpdateSetObservation {
+  /** The origin both builds are served from, e.g. `http://127.0.0.1:47831`. */
+  origin: string;
+  /** The build base; `/` for this repo (the checklist's `/app/` becomes `/`). */
+  basePath?: string;
+  /** The app shell entry chunk from the second build's `build.json`. */
+  shellEntry: string;
+  /** Precache entry URLs read from Cache storage after the update. */
+  precacheEntryUrls: string[];
+  /** Every cache name the page can see after the update. */
+  cacheNames: string[];
+  /** `navigator.serviceWorker.controller.scriptURL` after the update. */
+  controllerScriptUrl: string;
+  /** True when the landing route opened on the second build after the update. */
+  landingRouteOpened: boolean;
+  /** True when the second build emitted its own `sw.js`. */
+  workerFilePresent: boolean;
+}
+
+/**
+ * The seven update-set items this repo must keep. The checklist names `/app/` and `offline.html`;
+ * this repo builds at `/` and serves `404.html` as its offline fallback (`src/sw.ts`), so these are
+ * the repo's real names. Returns the missing items; an empty list means all seven are present.
+ */
+export function missingUpdateSetItems(observation: UpdateSetObservation): string[] {
+  const base = observation.basePath ?? '/';
+  const scope = base.endsWith('/') ? base : `${base}/`;
+  const pathOf = (url: string): string => {
+    try {
+      return new URL(url).pathname;
+    } catch {
+      // A key that is not a URL cannot be any required entry; it is reported as missing, not hidden.
+      return '';
+    }
+  };
+  const precached = new Set(observation.precacheEntryUrls.map(pathOf));
+  const expectedCache = `workbox-precache-v2-${observation.origin}${scope}`;
+  const workerScript = `${scope}sw.js`;
+  const entry = observation.shellEntry.trim().replace(/^\/+/, '');
+  const missing: string[] = [];
+  if (!observation.landingRouteOpened) missing.push(scope);
+  if (!precached.has(`${scope}index.html`)) missing.push(`${scope}index.html`);
+  if (!observation.workerFilePresent || pathOf(observation.controllerScriptUrl) !== workerScript) {
+    missing.push(workerScript);
+  }
+  if (!precached.has(`${scope}manifest.webmanifest`)) missing.push(`${scope}manifest.webmanifest`);
+  if (!precached.has(`${scope}404.html`)) missing.push(`${scope}404.html`);
+  if (entry === '' || !precached.has(`${scope}${entry}`)) {
+    missing.push(entry === '' ? 'app shell entry' : `${scope}${entry}`);
+  }
+  if (!observation.cacheNames.includes(expectedCache)) missing.push(expectedCache);
+  return missing;
 }
 
 /**
@@ -77,6 +132,8 @@ export function updateRows(input: {
   /** The heading after each reload, in order, once the second build is being served. */
   headingsAfterUpdate: string[];
   precacheRevisionsOfShell: number;
+  /** Requirements of the update set that were absent after the update. */
+  missingUpdateEntries: string[];
   offlineRoutesOpen: number;
   offlineRoutesTried: number;
   offlineOnSecondBuild: boolean;
@@ -110,10 +167,12 @@ export function updateRows(input: {
     {
       question: 'Precache after the update',
       answer:
-        input.precacheRevisionsOfShell <= 1
-          ? 'one revision of the shell — the old one was cleaned out'
-          : `${input.precacheRevisionsOfShell} revisions of the shell — the old one stayed`,
-      pass: input.precacheRevisionsOfShell <= 1,
+        input.precacheRevisionsOfShell > 1
+          ? `${input.precacheRevisionsOfShell} revisions of the shell — the old one stayed`
+          : input.missingUpdateEntries.length > 0
+            ? `one revision of the shell, but the update set is missing: ${input.missingUpdateEntries.join(', ')}`
+            : 'one revision of the shell — the old one was cleaned out',
+      pass: input.precacheRevisionsOfShell <= 1 && input.missingUpdateEntries.length === 0,
     },
     {
       question: 'Offline deep links after the update',

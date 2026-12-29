@@ -17,18 +17,14 @@ import {
   buildWithdrawalHoldPosterHtml,
   buildWithdrawalHoldPosterRows,
 } from '../domain/withdrawalHoldPoster';
-import { lazyNamedRoute } from '@utils/lazyRoute';
-import type { SpeciesDashboardState } from './speciesDashboard/useSpeciesDashboardState';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
+import type { WithdrawalPosterPluginProps } from './WithdrawalPosterPluginProps';
 
-const PrintPreviewModal = lazyNamedRoute<
+const PrintPreviewModal = retryableLazyNamedRoute<
   ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
 >(() => import('./PrintPreviewModal'), 'PrintPreviewModal', 'Withdrawal hold board preview');
 
-export function WithdrawalPoster({
-  state,
-}: {
-  state: Pick<SpeciesDashboardState, 'activeData' | 'settings' | 'today'>;
-}) {
+export function WithdrawalPoster({ state }: WithdrawalPosterPluginProps) {
   const { activeData, settings, today } = state;
   const [previewOpen, setPreviewOpen] = useState(false);
   const speciesName = activeData.speciesProfile.name;
@@ -95,15 +91,17 @@ export function WithdrawalPoster({
         </button>
       </section>
       {document && (
-        <Suspense fallback={null}>
-          <PrintPreviewModal
-            title={document.title}
-            filename={document.filename}
-            htmlContent={document.html}
-            moduleBadgeId="withdrawal-poster"
-            onClose={() => setPreviewOpen(false)}
-          />
-        </Suspense>
+        <InlineChunkBoundary label="the withdrawal hold board preview">
+          <Suspense fallback={null}>
+            <PrintPreviewModal
+              title={document.title}
+              filename={document.filename}
+              htmlContent={document.html}
+              moduleBadgeId="withdrawal-poster"
+              onClose={() => setPreviewOpen(false)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
     </>
   );

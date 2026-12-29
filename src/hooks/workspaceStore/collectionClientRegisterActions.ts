@@ -308,8 +308,10 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
         const currentSnapshot = snapshotRef.current;
         const target = (currentSnapshot?.animalReservations ?? []).find((x) => x.id === id);
         const ts = getAdjustedNowIsoUtc();
+        let reservationDeleted = false;
         try {
           await requireAdapter(adapterRef).deleteAnimalReservation(id);
+          reservationDeleted = true;
           await recordOutboxOps([
             createOutboxOperation({
               entityType: 'animalReservation',
@@ -325,7 +327,12 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
           await reloadFromAdapter();
           notify(localSaveNotice('Reservation deleted.'));
         } catch (err) {
-          reportPersistenceFailure('delete reservation', err);
+          if (reservationDeleted) {
+            await reloadFromAdapter().catch(() => undefined);
+            reportPersistenceFailure('delete reservation', err, { partial: true });
+          } else {
+            reportPersistenceFailure('delete reservation', err);
+          }
         }
       });
     },

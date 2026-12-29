@@ -1,0 +1,280 @@
+// @vitest-environment jsdom
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * Getting Started paths: history restore and popstate, browser Back, toggling species, keeping
+ * the smallest sample herd, unmeasurable sample estimates, failed finish, save-failure focus and
+ * the cancelled setup write.
+ */
+
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildEmptyShellSnapshot } from '../../domain/models';
+import {
+  detectCurrentBrowserCompatibility,
+  detectCurrentDeviceCapability,
+} from '../../storage/deviceCapabilityDetector';
+import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
+import type { GettingStartedSaveOutcome } from '../../domain/onboarding';
+
+const estimateState = vi.hoisted(() => ({ shouldThrow: false }));
+
+vi.mock('../../domain/sampleData', () => ({
+  buildSampleDataForSpecies: (name: string) => {
+    if (estimateState.shouldThrow) throw new Error('sample builder unavailable');
+    const size = name.toLowerCase() === 'goat' ? 100 : 2;
+    const list = (count: number) => Array.from({ length: count }, (_, index) => index);
+    return {
+      animals: list(size),
+      animalPhotos: list(1),
+      cages: list(1),
+      breedings: list(1),
+      tasks: list(1),
+      careLogs: list(1),
+      shows: list(1),
+      woolHarvests: list(1),
+      feedBatches: list(1),
+      feedAllocations: list(1),
+    };
+  },
+}));
+
+import { GettingStartedScreen } from '../GettingStartedScreen';
+
+function capabilityWithBudget(maxRecommendedRecords: number): DeviceCapabilityController {
+  const assessment = detectCurrentDeviceCapability();
+  return {
+    assessment: {
+      ...assessment,
+      tier: 1,
+      definition: { ...assessment.definition, maxRecommendedRecords, tier: 1 },
+    },
+    browserCompatibility: detectCurrentBrowserCompatibility(assessment),
+    homeDismissed: false,
+    settingsDismissed: false,
+    homeVisible: true,
+    settingsVisible: true,
+    canCloseOnHome: true,
+    canCloseInSettings: true,
+    dismissOnHome: vi.fn(),
+    reopenOnHome: vi.fn(),
+    dismissInSettings: vi.fn(),
+    reopenInSettings: vi.fn(),
+    refreshDetection: vi.fn(),
+  };
+}
+
+function storeDraft(data: Record<string, unknown>) {
+  localStorage.setItem(
+    'pedigree.formDraft.getting-started',
+    JSON.stringify({ v: 1, at: Date.now(), data })
+  );
+}
+
+function renderScreen(
+  overrides: {
+    onComplete?: (choice: {
+      workspaceName: string;
+      speciesNames: string[];
+      mode: 'sample' | 'empty' | 'import';
+    }) => GettingStartedSaveOutcome | Promise<GettingStartedSaveOutcome>;
+    errorMessage?: string | null;
+    deviceCapability?: DeviceCapabilityController;
+  } = {}
+) {
+  const onComplete = vi.fn(overrides.onComplete ?? (async () => 'saved' as const));
+  const onOpenImport = vi.fn();
+  render(
+    <GettingStartedScreen
+      snapshot={buildEmptyShellSnapshot()}
+      errorMessage={overrides.errorMessage}
+      deviceCapability={overrides.deviceCapability}
+      onComplete={onComplete}
+      onOpenImport={onOpenImport}
+    />
+  );
+  return { onComplete, onOpenImport };
+}
+
+beforeEach(() => {
+  estimateState.shouldThrow = false;
+  localStorage.removeItem('pedigree.formDraft.getting-started');
+  window.history.replaceState(null, '', '/');
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem('pedigree.formDraft.getting-started');
+  window.history.replaceState(null, '', '/');
+  delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  vi.restoreAllMocks();
+});
+
+describe('GettingStartedScreen paths', () => {
+  it('falls back to the empty workspace when sample estimates cannot be built', async () => {
+    estimateState.shouldThrow = true;
+    renderScreen();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getAllByText('Sample herd size not calculated yet').length).toBeGreaterThan(0)
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(await screen.findByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Finish with empty workspace' })).toBeTruthy()
+    );
+  });
+
+  it('drops one of several species, keeps the last one, and switches the radio to sample', async () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    const rabbit = screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement;
+    const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
+
+    fireEvent.click(goat);
+    expect(goat.checked).toBe(true);
+    fireEvent.click(rabbit);
+    expect(rabbit.checked).toBe(false);
+    expect(goat.checked).toBe(true);
+    fireEvent.click(goat);
+    expect(goat.checked).toBe(true);
+
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Finish with sample herd' })).toBeTruthy()
+    );
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: /Explore with a sample herd/i }));
+    expect(
+      (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).checked
+    ).toBe(true);
+  });
+
+  it('keeps only the smallest sample herd when the full sample is over budget', async () => {
+    renderScreen({ deviceCapability: capabilityWithBudget(100) });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+
+    await waitFor(
+      () => expect(screen.getByRole('button', { name: 'Keep only the smallest sample herd' })).toBeTruthy(),
+      { timeout: 10000 }
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Keep only the smallest sample herd' }));
+
+    await waitFor(
+      () =>
+        expect(
+          (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).checked
+        ).toBe(true),
+      { timeout: 10000 }
+    );
+    expect(screen.queryByRole('button', { name: 'Keep only the smallest sample herd' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    await waitFor(
+      () => expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy(),
+      { timeout: 10000 }
+    );
+    expect(screen.getByText(/1 of \d+ selected\. At least one species is required/)).toBeTruthy();
+    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
+    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('returns early from history setup when the restored step already matches history', () => {
+    storeDraft({ step: 3, workspaceName: 'Draft Farm', selected: ['Rabbit'], mode: 'empty' });
+    window.history.replaceState({ pedigreeSetupStep: 3 }, '', '/');
+    renderScreen();
+
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect(window.history.state).toEqual({ pedigreeSetupStep: 3 });
+  });
+
+  it('rebuilds missing history entries for a restored draft and keeps other state fields', async () => {
+    storeDraft({ step: 3, workspaceName: 'Draft Farm', selected: ['Rabbit'], mode: 'empty' });
+    window.history.replaceState({ pedigreeSetupStep: 1, keepMe: 'yes' }, '', '/');
+    renderScreen();
+
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    await waitFor(() => expect(window.history.state.pedigreeSetupStep).toBe(3));
+    expect(window.history.state.keepMe).toBe('yes');
+  });
+
+  it('handles Back on step 2, pending popstate, popstate to step 3 and popstate home', async () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+
+    vi.spyOn(window.history, 'back').mockImplementation(() => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeSetupStep: 1 } }));
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeSetupStep: 3 } }));
+    });
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+    });
+    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
+  });
+
+  it('keeps the step change when history.back throws', () => {
+    renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    vi.spyOn(window.history, 'back').mockImplementation(() => {
+      throw new Error('history blocked');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
+    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
+  });
+
+  it('leaves the screen on a failed finish without clearing or opening imports', async () => {
+    const { onComplete, onOpenImport } = renderScreen({
+      onComplete: async (): Promise<GettingStartedSaveOutcome> => 'failed',
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Finish with sample herd' }) as HTMLButtonElement).disabled
+      ).toBe(false)
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Finish with sample herd' }));
+
+    await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect(onOpenImport).not.toHaveBeenCalled();
+  });
+
+  it('focuses an existing save-failure banner and ignores a missing one', () => {
+    renderScreen({ errorMessage: 'Could not finish workspace setup.' });
+    fireEvent.click(screen.getByRole('button', { name: 'Open the warning' }));
+
+    const banner = document.createElement('div');
+    banner.setAttribute('data-save-failure-banner', '');
+    banner.tabIndex = -1;
+    document.body.appendChild(banner);
+    const scrollIntoView = vi.fn();
+    banner.scrollIntoView = scrollIntoView;
+    fireEvent.click(screen.getByRole('button', { name: 'Open the warning' }));
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+    expect(document.activeElement).toBe(banner);
+    banner.remove();
+  });
+});

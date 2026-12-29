@@ -15,7 +15,10 @@ export {
   chunkArray,
   countOpenTasks,
   formatCountNoun,
+  isPlainMoneyInput,
   isTaskOpen,
+  MONEY_INPUT_ERROR,
+  moneyInputError,
   nonNegInt,
   normalizeBreedKey,
   parseDollarsToCents,
@@ -38,6 +41,7 @@ export {
 export {
   addDaysIso,
   calendarDateWindowPreset,
+  calendarMonthsBetweenIso,
   collectPreBirthDateWarnings,
   diffCalendarDaysIso,
   isValidYmdIso,
@@ -53,6 +57,8 @@ export {
 } from './helpers/dates';
 
 export {
+  ACTIVE_PREBIRTH_AND_BORN_STATUSES,
+  ACTIVE_PREBIRTH_STATUSES,
   ANIMAL_STATUSES,
   BREEDING_STATUSES,
   CARE_LOG_TYPES,
@@ -150,6 +156,7 @@ export {
 } from './helpers/carrierTraits';
 
 export {
+  animalEditorDraftKey,
   clearFormDraft,
   defaultStorage,
   listFormDrafts,
@@ -158,4 +165,3 @@ export {
   sweepExpiredFormDrafts,
   writeFormDraft,
 } from './helpers/formDrafts';
-export type { StoredFormDraft } from './helpers/formDrafts';

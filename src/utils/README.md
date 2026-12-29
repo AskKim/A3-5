@@ -19,6 +19,7 @@ into storage or the domain to get its work done.
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `packages/engine/src/utils/perfTiming.ts` | Labeled duration ring (last 50 samples) for restores, offloads and exports; never throws into the operation it measures. The app-wide recorder runs only in development builds (inert in production), and the destructive restore is its one caller today. |
 | `staleShell.ts` | Load-time stale-copy check: compares this shell's compiled build stamp and entry chunk with the deployed `/build.json`, so a route can say "this copy is older" instead of failing on a chunk the deploy removed (IMP-618). |
+| `quickJumpTrigger.ts` | Lets the Find buttons open the Quick-Jump Finder without pulling its dialog into the initial download; lightweight window event helper so `PrimaryNav` and `MobileBottomNav` can open the lazy `QuickJumpDialog` mounted inside `AppShellModals`. |
 | `timingConstants.ts` | Named millisecond waits shared by two or more modules, such as the UI yield, brief feedback, zoom sync and copy confirmation delays (audit 78). |
 | `useAccessibleDialog.ts` | Shared modal behavior: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `packages/engine/src/utils/useActionNotice.ts` | One placed success/error notice: readable minimum time, dismiss, scroll/busy pause, and errors that stay until dismissed. |
@@ -26,6 +27,7 @@ into storage or the domain to get its work done.
 | `useKeyboardInset.ts` | Publishes how much of the viewport the on-screen keyboard covers as `--kb-inset` on `<html>`, so form-bearing sheets shrink above it instead of hiding the field being typed in. |
 | `packages/engine/src/utils/useVirtualWindow.ts` | Zero-dependency scroll-window virtualizer for long lists and tables. |
 | `webFileActions.ts` | Browser export wrappers: share-first file export, direct and OPFS-staged downloads, text/blob reading, copy-text fallback, and native bridge hooks for a wrapper shell. |
+| `webFileActionsConfig.ts` | Holds the configurable native export bridge and OPFS temp hooks for `webFileActions`. |
 | `webPdfActions.ts` | Raster → baseline JPEG conversion on an offscreen canvas and pure PDF byte download, with no PDF library and no network. |
 
 ## The one import rule

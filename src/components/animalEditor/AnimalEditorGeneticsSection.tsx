@@ -11,7 +11,8 @@
  * markup is the block moved verbatim out of `AnimalEditorModal` (IMP-525).
  */
 
-import React, { Dispatch, SetStateAction } from 'react';
+import React, { Dispatch, SetStateAction, useState } from 'react';
+import { HelpCircle } from 'lucide-react';
 import {
   extractHomozygousCoatClearances,
   reconcileCarrierTraitLists,
@@ -33,8 +34,10 @@ import {
   RufusLevel,
   SpeciesProfile,
 } from '../../domain/models';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { CarrierTraitCombobox } from '../CarrierTraitCombobox';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
+import { VarietyIdentifierModal } from '../common/VarietyIdentifierModal';
 import { CARD_BODY_CLASS, CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_LABEL_CLASS, INK_SEMIBOLD_CLASS, MONO_INPUT_SMALL_CLASS, MUTED_TEXT_11_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ROW_BETWEEN_CLASS, ROW_CLASS, SECTION_DIVIDER_CLASS, TEXT_INK_CLASS } from './animalEditorClasses';
 
 export interface AnimalEditorGeneticsSectionProps {
@@ -46,6 +49,7 @@ export interface AnimalEditorGeneticsSectionProps {
   parsedLocusPairsByCode: Map<string, { allele1: string; allele2: string }>;
   genotypeRaw: string;
   setGenotypeRaw: Dispatch<SetStateAction<string>>;
+  setVariety?: Dispatch<SetStateAction<string>>;
   showLocusBuilder: boolean;
   setShowLocusBuilder: Dispatch<SetStateAction<boolean>>;
   rufusLevel: RufusLevel;
@@ -80,6 +84,7 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
   parsedLocusPairsByCode,
   genotypeRaw,
   setGenotypeRaw,
+  setVariety,
   showLocusBuilder,
   setShowLocusBuilder,
   rufusLevel,
@@ -100,7 +105,11 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
   handleClearedTraitsChange,
   updateClearedProof,
   liveHomozygousClearances,
-}) => (
+}) => {
+  const [varietyHelperOpen, setVarietyHelperOpen] = useState(false);
+  const geneticsEnabled = isAppRouteEnabled('genetics');
+
+  return (
 <div className={SECTION_DIVIDER_CLASS}>
   <div className={ROW_BETWEEN_CLASS}>
     <div className={ROW_CLASS}>
@@ -115,23 +124,45 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
       <ColorGeneticsNotice compact />
     </div>
     {speciesVarietyPresets.length > 0 && (
-      <select
-        aria-label={`Apply ${speciesProfile.name} variety genotype preset`}
-        value=""
-        onChange={(e) => handleSelectVarietyPreset(e.target.value)}
-        className="min-h-[34px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-      >
-        <option value="">
-          Conservative baseline from {speciesProfile.name} variety...
-        </option>
-        {speciesVarietyPresets.map((preset) => (
-          <option key={preset.variety} value={preset.variety}>
-            {preset.variety} ({preset.conservativeGenotype})
+      <div className="flex flex-wrap items-center gap-2">
+        {geneticsEnabled && setVariety && (
+          <button
+            type="button"
+            onClick={() => setVarietyHelperOpen(true)}
+            className="min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            Help identify color
+          </button>
+        )}
+        <select
+          aria-label={`Apply ${speciesProfile.name} variety genotype preset`}
+          value=""
+          onChange={(e) => handleSelectVarietyPreset(e.target.value)}
+          className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+        >
+          <option value="">
+            Conservative baseline from {speciesProfile.name} variety...
           </option>
-        ))}
-      </select>
+          {speciesVarietyPresets.map((preset) => (
+            <option key={preset.variety} value={preset.variety}>
+              {preset.variety} ({preset.conservativeGenotype})
+            </option>
+          ))}
+        </select>
+      </div>
     )}
   </div>
+
+  {geneticsEnabled && speciesVarietyPresets.length > 0 && setVariety && (
+    <VarietyIdentifierModal
+      open={varietyHelperOpen}
+      onClose={() => setVarietyHelperOpen(false)}
+      speciesName={speciesProfile.name}
+      varietyPresets={speciesVarietyPresets}
+      onSelectVariety={(variety) => setVariety(variety)}
+    />
+  )}
 
   {stagedPreset && (
     <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] space-y-2.5 text-xs">
@@ -529,4 +560,5 @@ export const AnimalEditorGeneticsSection: React.FC<AnimalEditorGeneticsSectionPr
     </div>
   </div>
 </div>
-);
+  );
+};

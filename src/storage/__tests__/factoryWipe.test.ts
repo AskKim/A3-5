@@ -17,7 +17,7 @@
 
 import 'fake-indexeddb/auto';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
@@ -239,6 +239,24 @@ describe('the wipe is scoped to this deployment (audit #1 finding 5)', () => {
     expect(isOwnDeploymentStorageName('sf-d', '')).toBe(true);
     expect(isOwnDeploymentStorageName('sf-d', 'a3-5__')).toBe(false);
     expect(isOwnDeploymentStorageName('someone-elses-sf-d', '')).toBe(false);
+  });
+
+  it('clears form drafts under raw and prefixed keys while sibling drafts survive', async () => {
+    vi.stubEnv('BASE_URL', '/A3-5/');
+    localStorage.setItem('pedigree.formDraft.raw', 'raw');
+    localStorage.setItem('a3-5__pedigree.formDraft.own', 'own');
+    localStorage.setItem('other__pedigree.formDraft.sibling', 'sibling');
+    localStorage.setItem('pedigree.bootLog.v1', 'live');
+    try {
+      await wipeAppOriginStorage();
+
+      expect(localStorage.getItem('pedigree.formDraft.raw')).toBeNull();
+      expect(localStorage.getItem('a3-5__pedigree.formDraft.own')).toBeNull();
+      expect(localStorage.getItem('other__pedigree.formDraft.sibling')).toBe('sibling');
+      expect(localStorage.getItem('pedigree.bootLog.v1')).toBe('live');
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('unprefixed wipe removes sf, sf-d and pedigree_local_db keys', async () => {

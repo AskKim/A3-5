@@ -48,7 +48,7 @@ export interface BootChunk {
 }
 
 /** The boot closure of one build: its entry chunk and every chunk reachable from it. */
-export interface BootClosure {
+interface BootClosure {
   /** The entry chunk's file name, or `null` when no `index-*.js` is present. */
   readonly entry: string | null;
   /** Chunks in the closure, largest first. */
@@ -58,7 +58,7 @@ export interface BootClosure {
 }
 
 /** One hidden module found in the boot closure: who owns it, and what it costs. */
-export interface BootOffender {
+interface BootOffender {
   /** The hidden module id. */
   readonly module: string;
   /** The module that owns it, when it has one. */
@@ -157,23 +157,28 @@ function normalise(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+/** Source and compiled module extensions, plus `.d.ts`, dropped before comparing module keys. */
+const MODULE_EXTENSION_RE = /(?:\.d\.ts|\.tsx?|\.jsx?|\.mjs|\.cjs)$/;
+
 /**
  * True when one source module belongs to a hidden id.
  *
- * A folder named for the module (`src/domain/genetics/`) is owned code by construction. Otherwise
- * the id owns only the files the registry declares it owns, so nothing outside them can be claimed
- * by the id without an exemption.
+ * A folder named for the module (`src/domain/genetics/`, `node_modules/@askkim/wool/`) is owned code
+ * by construction. Otherwise the id owns only the files the registry declares it owns, so nothing
+ * outside them can be claimed by the id without an exemption. Compiled package files carry `.js`
+ * beside a `.d.ts`, so both strip to the same key as the declared module.
  *
  * @param modulePath Source path as the build map writes it, e.g. `src/components/JudgeNotebookScreen.tsx`
+ * or `node_modules/@askkim/wool/dist/WoolHarvestPanel.js`
  * @param id The module id being asked about
- * @param ownedFiles Declared files per id, without their `.ts` / `.tsx` extension
+ * @param ownedFiles Declared files per id, without their module extension
  */
 function belongsToModule(
   modulePath: string,
   id: string,
   ownedFiles: ReadonlyMap<string, readonly string[]>
 ): boolean {
-  const withoutExtension = modulePath.replace(/\.tsx?$/, '');
+  const withoutExtension = modulePath.replace(MODULE_EXTENSION_RE, '');
   const folder = withoutExtension.split('/').slice(0, -1).map(normalise);
   if (folder.includes(normalise(id))) return true;
   return ownedFiles.get(id)?.includes(withoutExtension) ?? false;
@@ -225,7 +230,7 @@ export function offenderLine(offender: BootOffender): string {
 }
 
 /** What the allowlist says about a build: the entries that are wrong, and the offenders they leave. */
-export interface BootExemptionReport {
+interface BootExemptionReport {
   /** Envelope problems: a stale entry, a reasonless entry, or an id that is not hidden. */
   readonly problems: readonly string[];
   /** Offenders no entry explains. Any entry here fails the gate. */

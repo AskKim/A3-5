@@ -23,7 +23,8 @@ import {
   FeedBatch,
   normalizeFeedPurgeWindowDays,
 } from '../models';
-import { countAllSpeciesRecords, purgeAllSpeciesRecordsPure } from '../sampleData';
+import { countAllSpeciesRecords } from '../models';
+import { purgeAllSpeciesRecordsPure } from '../sampleDataPurge';
 import {
   exportWorkspaceBackupJson,
   mergeWorkspaceSnapshots,

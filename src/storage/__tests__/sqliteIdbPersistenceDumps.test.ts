@@ -204,6 +204,7 @@ function install(steps: OpenStep[]): WriteLog {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -213,11 +214,18 @@ describe('a local database that will not open', () => {
     'stops waiting after eight seconds and falls back to the JSON copy',
     async () => {
       // The request never answers, which is what a stuck browser looks like.
-      install([{ kind: 'hang' }]);
+      vi.useFakeTimers();
+      try {
+        install([{ kind: 'hang' }]);
 
-      await expect(idbDelete('anything')).rejects.toThrow(
-        /Timed out opening local IndexedDB storage/
-      );
+        const rejection = expect(idbDelete('anything')).rejects.toThrow(
+          /Timed out opening local IndexedDB storage/
+        );
+        await vi.advanceTimersByTimeAsync(8000);
+        await rejection;
+      } finally {
+        vi.useRealTimers();
+      }
     },
     15000
   );

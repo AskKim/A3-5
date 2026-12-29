@@ -36,6 +36,8 @@ type CommitProps = Pick<
   | 'handleCopyDiagnostic'
   | 'commitImportPreview'
   | 'hasImportableRecords'
+  | 'markNewPedigreePending'
+  | 'setMarkNewPedigreePending'
 >;
 
 function buildPreview(overrides: Partial<PlatformImportPreview> = {}): PlatformImportPreview {
@@ -87,6 +89,8 @@ function renderSection(overrides: Partial<PlatformImportPreview> = {}): void {
       // The test reads the button's words; it never presses the merge.
     },
     hasImportableRecords: true,
+    markNewPedigreePending: false,
+    setMarkNewPedigreePending: () => undefined,
   };
   render(<ImportCommitSection {...props} />);
 }

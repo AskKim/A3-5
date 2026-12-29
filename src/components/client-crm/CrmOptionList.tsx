@@ -29,7 +29,7 @@ export function CrmOptionList(props: CrmOptionListProps) {
         <option value="">{props.emptyLabel}</option>
         {props.records.map((c) => (
           <option key={c.id} value={c.id}>
-            {c.fullName}
+            <span className="privacy-sensitive">{c.fullName}</span>
           </option>
         ))}
       </>

@@ -11,7 +11,7 @@
  * keeps every `data-testid`, ARIA label and focus ref, and passes them through unchanged.
  */
 
-import type { RefObject } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { AlertCircle, AlertTriangle, ShieldAlert } from 'lucide-react';
 import type {
   AnimalWithdrawalEvaluation,
@@ -110,6 +110,7 @@ export function AnimalEditorIdentityFields({
   nameError,
   onTattooChange,
   onTattooBlur,
+  tattooHelper,
 }: {
   baseId: string;
   name: string;
@@ -125,6 +126,8 @@ export function AnimalEditorIdentityFields({
   onTattooChange?: () => void;
   /** Reports an ear-number collision when the keeper leaves the field. */
   onTattooBlur?: () => void;
+  /** Optional inline helper below the tattoo input (e.g. sequential ID chip for new animals). */
+  tattooHelper?: ReactNode;
 }) {
   return (
           <div className={BASIC_GRID_CLASS}>
@@ -175,6 +178,7 @@ export function AnimalEditorIdentityFields({
                 onBlur={onTattooBlur}
                 className={FIELD_INPUT_MONO_CLASS}
               />
+              {tattooHelper}
             </RecordField>
           </div>
   );
@@ -420,13 +424,12 @@ export function AnimalEditorOwnershipFields({
               >
                 <input
                   id={`${baseId}-purchase-cost`}
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
+                  inputMode="decimal"
                   placeholder="0.00"
                   value={purchaseCostInput}
                   onChange={(e) => setPurchaseCostInput(e.target.value)}
-                  className="w-full min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                  className="privacy-sensitive w-full min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                 />
               </RecordField>
             </ModuleOwned>
@@ -477,13 +480,12 @@ export function AnimalEditorSaleDetails({
                 >
                   <input
                     id={`${baseId}-sale-price`}
-                    type="number"
-                    step="0.01"
-                    min="0"
+                    type="text"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={salePriceInput}
                     onChange={(e) => setSalePriceInput(e.target.value)}
-                    className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                    className="privacy-sensitive w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                   />
                 </RecordField>
                 <RecordField
@@ -497,7 +499,7 @@ export function AnimalEditorSaleDetails({
                     placeholder="Buyer / Farm name"
                     value={buyerName}
                     onChange={(e) => setBuyerName(e.target.value)}
-                    className={EDITOR_INPUT40_CLASS}
+                    className={`${EDITOR_INPUT40_CLASS} privacy-sensitive`}
                   />
                 </RecordField>
               </div>
@@ -573,6 +575,12 @@ export function AnimalEditorVisibilityToggles({
   setPendingCapacityWarning,
   needsAttention,
   setNeedsAttention,
+  pedigreePending = false,
+  setPedigreePending,
+  pedigreeRequestedDate = '',
+  setPedigreeRequestedDate,
+  pedigreeRequestedDateError,
+  baseId = 'animal-editor',
   idLabels,
 }: {
   archived: boolean;
@@ -581,8 +589,17 @@ export function AnimalEditorVisibilityToggles({
   setPendingCapacityWarning: (value: CageAssignmentCapacityWarning | null) => void;
   needsAttention: boolean;
   setNeedsAttention: (value: boolean) => void;
+  pedigreePending?: boolean;
+  setPedigreePending?: (value: boolean) => void;
+  pedigreeRequestedDate?: string;
+  setPedigreeRequestedDate?: (value: string) => void;
+  pedigreeRequestedDateError?: string | null;
+  baseId?: string;
   idLabels: IdLabels;
 }) {
+  const pendingInputId = `${baseId}-pedigree-pending`;
+  const requestedDateId = `${baseId}-pedigree-requested-date`;
+  const requestedDateErrorId = `${baseId}-pedigree-requested-date-error`;
   return (
           <div className={EDITOR_FORM_GRID_3_CLASS}>
             <label className={WARNING_BOX_CLASS}>
@@ -633,6 +650,66 @@ export function AnimalEditorVisibilityToggles({
                 </span>
               </span>
             </label>
+
+            {setPedigreePending && (
+              <div
+                className={`p-3 rounded-xl border text-xs space-y-2 transition-colors ${
+                  pedigreePending
+                    ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
+                    : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <input
+                    id={pendingInputId}
+                    type="checkbox"
+                    checked={pedigreePending}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setPedigreePending(checked);
+                      if (!checked && setPedigreeRequestedDate) {
+                        setPedigreeRequestedDate('');
+                      }
+                    }}
+                    className={EDITOR_CHECK_SAGE_CLASS}
+                  />
+                  <label htmlFor={pendingInputId} className="cursor-pointer min-h-11 flex flex-col justify-center">
+                    <strong className={TEXT_INK_CLASS}>Waiting on paper pedigree</strong>
+                    <span className={EDITOR_MUTED_HINT_CLASS}>
+                      Flags this animal under Pending Pedigree in Herd until the paperwork arrives.
+                    </span>
+                  </label>
+                </div>
+                {pedigreePending && setPedigreeRequestedDate && (
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={requestedDateId}
+                      className="block text-xs font-medium text-[var(--workspace-ink)]"
+                    >
+                      Requested date (optional)
+                    </label>
+                    <input
+                      id={requestedDateId}
+                      type="date"
+                      value={pedigreeRequestedDate}
+                      onChange={(e) => setPedigreeRequestedDate(e.target.value)}
+                      aria-invalid={pedigreeRequestedDateError ? true : undefined}
+                      aria-describedby={pedigreeRequestedDateError ? requestedDateErrorId : undefined}
+                      className="w-full min-h-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                    />
+                    {pedigreeRequestedDateError && (
+                      <p
+                        id={requestedDateErrorId}
+                        role="alert"
+                        className="text-xs text-[var(--workspace-terracotta)] font-medium"
+                      >
+                        {pedigreeRequestedDateError}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
   );
 }
@@ -710,13 +787,12 @@ export function AnimalEditorShowcasePanel({
                       >
                         <input
                           id={`${baseId}-asking-price`}
-                          type="number"
-                          step="0.01"
-                          min="0"
+                          type="text"
+                          inputMode="decimal"
                           placeholder="Leave blank for Inquire"
                           value={askingPriceInput}
                           onChange={(e) => setAskingPriceInput(e.target.value)}
-                          className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
+                          className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
                         />
                       </RecordField>
                       <RecordField
@@ -944,6 +1020,12 @@ export function AnimalEditorLineageParents({
                 );
               })()}
             </div>
+            {projectedCoi && (
+              <p className="text-xs text-[var(--workspace-muted)]">
+                COI shows how closely related the parents are, and a low number such as 0.00%
+                means no shared ancestor was found in the recorded pedigree.
+              </p>
+            )}
 
             <div className={EDITOR_FORM_GRID_4_CLASS}>
               <RecordField

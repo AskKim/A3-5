@@ -17,8 +17,8 @@
 
 import { ArrowLeft, CheckCircle2, Gavel } from 'lucide-react';
 import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
-import { buildJudgeCsvFileName, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, summarizeJudgeNotebook } from '../domain/judgeNotebook';
-import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
+import { buildJudgeCsvFileName, countJudgeQuickFilters, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, matchesJudgeQuickFilter, summarizeJudgeNotebook, type JudgeQuickFilterMode } from '../domain/judgeNotebook';
+import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, moneyInputError, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
 import { foldSearchText } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -110,6 +110,7 @@ function makeEmptyAssignmentForm(species: string, club?: JudgeClubContact): Assi
 function assignmentToForm(a: JudgeAssignment): AssignmentFormState {
   return {
     id: a.id,
+    ...(a._rev !== undefined ? { _rev: a._rev } : {}),
     showName: a.showName,
     clubId: a.clubId || '',
     clubName: a.clubName,
@@ -158,6 +159,7 @@ function makeEmptyClubForm(species: string): ClubFormState {
 function clubToForm(c: JudgeClubContact): ClubFormState {
   return {
     id: c.id,
+    ...(c._rev !== undefined ? { _rev: c._rev } : {}),
     clubName: c.clubName,
     sanctioningBody: c.sanctioningBody,
     contactPerson: c.contactPerson,
@@ -190,6 +192,7 @@ function makeEmptyExpenseForm(species: string, assignmentId = ''): ExpenseFormSt
 function expenseToForm(e: JudgeExpense): ExpenseFormState {
   return {
     id: e.id,
+    ...(e._rev !== undefined ? { _rev: e._rev } : {}),
     assignmentId: e.assignmentId || '',
     dateIso: e.dateIso,
     category: e.category,
@@ -239,6 +242,7 @@ export function JudgeNotebookScreen({
   const [timeframeFilter, setTimeframeFilter] = useState<'all' | 'upcoming' | 'past' | 'unpaid'>(
     'all'
   );
+  const [quickFilterMode, setQuickFilterMode] = useState<JudgeQuickFilterMode>('all');
   const [clubSearch, setClubSearch] = useState('');
   const [expenseSearch, setExpenseSearch] = useState('');
   const [expenseCategoryFilter, setExpenseCategoryFilter] = useState<'all' | JudgeExpenseCategory>(
@@ -340,6 +344,16 @@ export function JudgeNotebookScreen({
   const scopedAssignmentsForReport = useMemo(
     () => filterJudgeAssignments(judgeAssignments, { year: yearFilter }),
     [judgeAssignments, yearFilter]
+  );
+
+  const quickFilterCounts = useMemo(
+    () => countJudgeQuickFilters(scopedAssignmentsForReport),
+    [scopedAssignmentsForReport]
+  );
+
+  const quickFilteredAssignments = useMemo(
+    () => filteredAssignments.filter((a) => matchesJudgeQuickFilter(a, quickFilterMode)),
+    [filteredAssignments, quickFilterMode]
   );
 
   const assignmentById = useMemo(
@@ -460,6 +474,13 @@ export function JudgeNotebookScreen({
       setAssignmentError('End date cannot be earlier than the show start date.');
       return;
     }
+    const feeError =
+      moneyInputError(assignmentForm.judgingFeeDollars) ||
+      moneyInputError(assignmentForm.perDiemDollars);
+    if (feeError) {
+      setAssignmentError(feeError);
+      return;
+    }
     setAssignmentError(null);
     await submitLock.runLocked(async () => {
       const rateCents = Math.max(
@@ -468,6 +489,7 @@ export function JudgeNotebookScreen({
       );
       await onSaveJudgeAssignment({
         ...(assignmentForm.id ? { id: assignmentForm.id } : {}),
+        ...(assignmentForm._rev !== undefined ? { _rev: assignmentForm._rev } : {}),
         species: speciesProfile.name,
         showName: assignmentForm.showName.trim(),
         ...(assignmentForm.clubId ? { clubId: assignmentForm.clubId } : {}),
@@ -540,6 +562,7 @@ export function JudgeNotebookScreen({
     await submitLock.runLocked(async () => {
       await onSaveJudgeClub({
         ...(clubForm.id ? { id: clubForm.id } : {}),
+        ...(clubForm._rev !== undefined ? { _rev: clubForm._rev } : {}),
         species: speciesProfile.name,
         clubName: clubForm.clubName.trim(),
         sanctioningBody: clubForm.sanctioningBody.trim() || 'ARBA',
@@ -573,6 +596,11 @@ export function JudgeNotebookScreen({
       setExpenseError('Expense description is required.');
       return;
     }
+    const amountError = moneyInputError(expenseForm.amountDollars);
+    if (amountError) {
+      setExpenseError(amountError);
+      return;
+    }
     const amountCents = parseDollarsToCents(expenseForm.amountDollars);
     if (amountCents <= 0) {
       setExpenseError('Enter a valid amount greater than zero.');
@@ -582,6 +610,7 @@ export function JudgeNotebookScreen({
     await submitLock.runLocked(async () => {
       await onSaveJudgeExpense({
         ...(expenseForm.id ? { id: expenseForm.id } : {}),
+        ...(expenseForm._rev !== undefined ? { _rev: expenseForm._rev } : {}),
         species: speciesProfile.name,
         ...(expenseForm.assignmentId ? { assignmentId: expenseForm.assignmentId } : {}),
         dateIso: expenseForm.dateIso || todayDateIso(),
@@ -754,20 +783,25 @@ export function JudgeNotebookScreen({
           confirmDeleteAssignmentId,
           contractStatusFilter,
           currencyCode,
-          filteredAssignments,
+          filteredAssignments: quickFilteredAssignments,
           handleOpenEditAssignment,
           handleOpenNewAssignment,
           handleOpenNewExpense,
           handleQuickAssignmentPatch,
           mileageLogById,
+          onOpenEconomics,
+          quickFilterCounts,
+          quickFilterMode,
           searchQuery,
           setActiveTab,
           setBidStatusFilter,
           setConfirmDeleteAssignmentId,
           setContractStatusFilter,
           setPreviewContractAssignmentId,
+          setQuickFilterMode,
           setSearchQuery,
           setTimeframeFilter,
+          summary,
           timeframeFilter,
           getBidStatusToneClass,
           judgeExpenses,

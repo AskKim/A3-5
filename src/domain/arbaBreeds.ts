@@ -20,6 +20,55 @@
 /** "Broken" is a prefix, never a fixed combination. */
 const ARBA_BROKEN_PREFIX = 'Broken';
 
+/** ARBA show class counts: a four-class breed has Pre-Junior, Junior and Senior; a six-class breed adds Intermediate. */
+type ShowClassCount = 4 | 6;
+
+/**
+ * The 19 six-class rabbit breeds in the ARBA Official Breed ID Guide (January 2026), "Four or Six
+ * Class" column. Every other breed is four-class, including any breed the guide does not list.
+ */
+const ARBA_SIX_CLASS_RABBIT_BREEDS: ReadonlySet<string> = new Set([
+  'american',
+  'american chinchilla',
+  'argente brun',
+  'beveren',
+  'blanc de hotot',
+  'californian',
+  "champagne d'argent",
+  'checkered giant',
+  'cinnamon',
+  "creme d'argent",
+  'english lop',
+  'flemish giant',
+  'french lop',
+  'giant angora',
+  'giant chinchilla',
+  'new zealand',
+  'palomino',
+  'satin',
+  'silver fox',
+]);
+
+/** Kim's class-count exceptions among the Mutt breed suggestions. */
+const MUTT_BREED_SHOW_CLASS: Readonly<Record<string, ShowClassCount>> = {
+  'mutt - meat type': 6,
+  'mutt - pet type': 4,
+  'mutt - giant type': 6,
+  'mutt - wool type': 4,
+};
+
+/**
+ * Show class count for a breed: 6 for a listed six-class rabbit breed, the Mutt exceptions, and a
+ * missing breed (today's fallback); 4 for every other breed, including one not in the guide.
+ */
+export function showClassCountForBreed(breed: string | null | undefined): ShowClassCount {
+  const key = (breed ?? '').trim().toLowerCase();
+  if (!key) return 6;
+  const mutt = MUTT_BREED_SHOW_CLASS[key];
+  if (mutt) return mutt;
+  return ARBA_SIX_CLASS_RABBIT_BREEDS.has(key) ? 6 : 4;
+}
+
 /** Breed suggestions offered first for every species, above the species list. */
 export const MUTT_BREED_SUGGESTIONS = [
   'Mutt - Meat Type',

@@ -35,10 +35,10 @@ import type {
   HerdSortOption,
   HerdStatusFilter,
 } from './useHerdFilterState';
-import { herdListScrollMemory } from './HerdListCard';
+import { herdListScrollMemory } from '../../hooks/workspaceStore/speciesSelectors';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, SpeciesHerdViewMode } from '../../domain/models';
-import { todayDateIso } from '../../domain/models';
+import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import { buildWithdrawalByAnimalMap } from '../../domain/alerts';
 import {
@@ -64,6 +64,7 @@ export function useHerdViewData(
   animals: ActiveSpeciesData['animals'],
   herdById: ActiveSpeciesData['herdById'],
   coiByAnimalId: ActiveSpeciesData['coiByAnimalId'],
+  photosByAnimalId: ActiveSpeciesData['photosByAnimalId'],
   conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'],
   sampleManagedIds: Set<string>,
   speciesProfile: ActiveSpeciesData['speciesProfile'],
@@ -76,6 +77,8 @@ export function useHerdViewData(
   query: string,
   carrierFilterMode: HerdCarrierFilterMode,
   carrierTraitQuery: string,
+  missingPhotoOnly: boolean,
+  pendingPedigreeOnly: boolean,
   herdViewMode: SpeciesHerdViewMode,
   setBreedMenuOpen: Dispatch<SetStateAction<boolean>>,
   selectedAnimalId: string | null,
@@ -90,7 +93,7 @@ export function useHerdViewData(
   resetLogFields: () => void,
   setEditingCareLogId: Dispatch<SetStateAction<string | null>>
 ) {
-  const todayIso = todayDateIso();
+  const todayIso = useTodayDateIso();
   const withdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
     () => buildWithdrawalByAnimalMap(careLogs, { todayIso }),
     [careLogs, todayIso]
@@ -167,6 +170,9 @@ export function useHerdViewData(
       fullCarrierAnalysisById,
       conflictsByAnimalId,
       withdrawalByAnimalId,
+      photosByAnimalId,
+      missingPhotoOnly,
+      pendingPedigreeOnly,
     };
     return [
       filterAndSortHerdAnimals({ ...inputs, sortBy }),
@@ -191,6 +197,9 @@ export function useHerdViewData(
     fullCarrierAnalysisById,
     conflictsByAnimalId,
     withdrawalByAnimalId,
+    photosByAnimalId,
+    missingPhotoOnly,
+    pendingPedigreeOnly,
   ]);
   const {
     activeCount,
@@ -207,6 +216,8 @@ export function useHerdViewData(
     needsAttentionCount,
     needsFixCount,
     conflictsCount,
+    missingPhotoCount,
+    pendingPedigreeCount,
   } = facetCounts;
   const herdBreeds = useMemo(() => listHerdBreeds(breedScopedAnimals), [breedScopedAnimals]);
   const noBreedCount = useMemo(
@@ -318,6 +329,7 @@ export function useHerdViewData(
 
   const activeCarriers = getAnimalCarrierDisclosures(activeAnimal);
 
+  const herdListResetKey = `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}::${sexFilter}::${ageFilter}::${missingPhotoOnly ? '1' : '0'}::${pendingPedigreeOnly ? '1' : '0'}`;
   const herdVirtual = useVirtualWindow({
     itemCount: filteredAnimals.length,
     estimateSize: 80,
@@ -326,8 +338,11 @@ export function useHerdViewData(
     // The whole page is the single scroll: the list grows to its full height and windows rows
     // against the viewport, so a phone drag never scrolls a nested box under the bottom bar.
     scrollTarget: 'window',
-    resetKey: `${speciesProfile.name}::${statusFilter}::${filterKey}::${sortBy}::${query}::${carrierFilterMode}::${carrierTraitQuery}::${breedFilter}::${sexFilter}::${ageFilter}`,
+    resetKey: herdListResetKey,
   });
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [herdListResetKey]);
 
   const visibleAnimals = useMemo(
     () =>
@@ -456,6 +471,8 @@ export function useHerdViewData(
     needsAttentionCount,
     needsFixCount,
     conflictsCount,
+    missingPhotoCount,
+    pendingPedigreeCount,
     activeAnimal,
     activeAnimalLogs,
     activeAnimalWithdrawal,

@@ -20,7 +20,7 @@ import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
-import { shareTextFileOrDownload } from '@utils/webFileActions';
+import { downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import {
   loadCalendarExport,
   loadSyncAndExports,
@@ -39,7 +39,6 @@ export async function lazyBreeding(
     addDaysIso,
     buildSpeciesHerdMap,
     calculatePairingCoi,
-    downloadTextFile,
     findCoveringTask,
     generateCascadedTasksForBreeding,
     generateUuid,
@@ -243,7 +242,7 @@ export async function lazyBreeding(
                 appBaseUrl,
               }
             );
-            if (ics) {
+            if (ics && ics.eventCount > 0) {
               await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
               calendarResultMsg =
                 calConfig.deliveryMode === 'google_calendar' && !isOnline
@@ -287,7 +286,7 @@ export async function lazyDownloadOfflineIcsForTasks(
   filenameHint?: string,
   options?: { useExternalShare?: boolean; fallbackPrefix?: string }
 ): Promise<number> {
-  const { downloadTextFile, normalizeCalendarSyncSettings } = logBreedingExternalRuntime;
+  const { normalizeCalendarSyncSettings } = logBreedingExternalRuntime;
   const { snapshot, notify, reportPersistenceFailure } = deps;
   if (!snapshot) return 0;
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
@@ -306,8 +305,8 @@ export async function lazyDownloadOfflineIcsForTasks(
       appBaseUrl,
     }
   );
-  if (!ics) {
-    notify('Selected task(s) have no due date. Add a due date first.');
+  if (!ics || ics.eventCount === 0) {
+    notify(ics?.warnings.join(' ') || 'Selected task(s) have no due date. Add a due date first.');
     return 0;
   }
   if (options?.useExternalShare) {

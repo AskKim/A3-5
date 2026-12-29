@@ -17,7 +17,7 @@
  *   - `src/components/ImportExportHubScreen.tsx` mounts the importer panel, the OCR scanner, the
  *     backup panel and the sync panel, and its `EXPORTER_MODULE_IDS` / `IMPORTER_MODULE_FLAGS`
  *     constants name the format modules whose cards it renders (`isAppRouteEnabled` calls beside them);
- *   - `src/components/SpeciesHubBlocks.tsx` passes `isAppRouteEnabled('p2p-sync')` into its sync
+ *   - `src/components/speciesHubBlocks/tasksBlock.tsx` passes `isAppRouteEnabled('p2p-sync')` into its sync
  *     control, and the dashboard's launchers read `isAppRouteEnabled` for genetics, journal, judge,
  *     economics and healthReference;
  *   - `src/components/HerdScreen.tsx` and `src/components/pedigree/usePedigreeScreenBindings.tsx`
@@ -136,6 +136,15 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'rescue-bundle': ['development', 'importExport'],
   // The Withdrawal Hold wall poster strip is mounted on the species dashboard and reads its care logs.
   'withdrawal-poster': ['dashboard'],
+  // The Veterinary Visit Packet button is mounted on the animal profile and reads its care logs.
+  'vet-visit-packet': ['herd'],
+  // The Linebreeding Map layer is mounted on the Pedigree canvas and reads its tree slots.
+  'linebreeding-map': ['pedigree'],
+  // The Descendant Poster button is mounted on the Pedigree offspring strip and reads herd records.
+  descendants: ['pedigree'],
+  // The Co-Ownership / Lease fields are mounted in the animal editor, and the pedigree card
+  // carries the attribution line.
+  ownership: ['herd', 'pedigree'],
   // The cages module owns the species hub's cage block, the animal profile/editor cage fields and
   // the Bench cage walkthrough; while hidden those surfaces omit cages and stored data stays.
   cages: ['dashboard', 'herd', 'bench', 'breeding'],

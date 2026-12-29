@@ -39,10 +39,10 @@ describe('showDocuments — ARBA Show Entry Form & Remark Cards', () => {
     makeAnimal('r3', {
       name: 'Breeze',
       tattoo: 'B3',
-      breed: 'Mini Rex',
-      variety: 'Castor',
+      breed: 'New Zealand',
+      variety: 'Red',
       sex: 'Female',
-      birthDateIso: '2025-10-15', // ~6.5 months -> Intermediate on 2026-05-01
+      birthDateIso: '2025-10-15', // 6 months on 2026-05-01 -> Intermediate (six-class breed)
     }),
   ];
 

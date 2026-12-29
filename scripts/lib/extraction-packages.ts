@@ -28,7 +28,7 @@ import { frameworkDir } from './framework-paths';
 export const EXTRACTION_LAYERS = Object.freeze(['engine', 'features'] as const);
 
 /** One aliased layer that leaves. */
-export type ExtractionLayer = (typeof EXTRACTION_LAYERS)[number];
+type ExtractionLayer = (typeof EXTRACTION_LAYERS)[number];
 
 /**
  * Every tree the isolated rehearsal copies and compiles. `src/utils` travels with the layers but

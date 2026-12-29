@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The binder bar: cover/signature, species overview, health and litters, shows and kinship, photos, colour mode and the archived switch.
- * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched binder options markup; the option object and handler stay the modal's.
+ * PART 2 — FOR AI / DEVELOPERS: The binder options markup behind `BinderOptionsPanelProps`; the option object and handler stay the host modal's.
  */
 import { useEffect, useId, useMemo, useState, type RefObject } from 'react';
+import type { BinderOptions } from '../../domain/binder';
 import type { Animal } from '../../domain/models';
 import {
   buildBinderDividerTabsFragment,
@@ -13,15 +14,24 @@ import {
   insertBinderDividerTabs,
   type BinderDividerGroupBy,
 } from '../../domain/binderDividerTabs';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ModuleOwned } from '../ModuleOwned';
-import type { PrintPreviewBindings } from './printPreviewTypes';
 
-type BinderOptionsPanelProps = Pick<
-  PrintPreviewBindings,
-  | 'binderArchivedCount'
-  | 'binderPrintOptions'
-  | 'onChangeBinderPrintOptions'
->;
+export interface BinderOptionsPanelProps {
+  binderArchivedCount?: number;
+  binderPrintOptions?: BinderOptions;
+  onChangeBinderPrintOptions?: (next: BinderOptions) => void;
+}
+
+interface BinderDividerTabsProps {
+  animals: readonly Animal[];
+  base: string;
+  onHtml: (html: string) => void;
+}
+
+export interface BinderInkToggleProps {
+  frame: RefObject<HTMLIFrameElement | null>;
+}
 
 export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
   const { binderArchivedCount = 0, binderPrintOptions, onChangeBinderPrintOptions } = props;
@@ -30,7 +40,9 @@ export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
     return null;
   }
 
+  const cagesEnabled = isAppRouteEnabled('cages');
   return (
+    <ModuleOwned moduleId="binder" label="Printable Binder Options">
           <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/80 space-y-2 text-xs">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Color vs Ink Saver Mode (Paper is always locked #FFFFFF) */}
@@ -143,7 +155,9 @@ export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
                   }
                   className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
-                <span>Index, Schedule, Cages &amp; Memo</span>
+                <span>
+                  {cagesEnabled ? 'Index, Schedule, Cages & Memo' : 'Index, Schedule & Memo'}
+                </span>
               </label>
 
               <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
@@ -208,7 +222,7 @@ export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
               )}
             </div>
           </div>
-
+    </ModuleOwned>
   );
 }
 
@@ -217,11 +231,7 @@ export function Tabs({
   animals,
   base,
   onHtml,
-}: {
-  animals: readonly Animal[];
-  base: string;
-  onHtml: (html: string) => void;
-}) {
+}: BinderDividerTabsProps) {
   return (
     <ModuleOwned moduleId="binder" label="Binder Divider Tabs">
       <DividerTabsInner animals={animals} base={base} onHtml={onHtml} />
@@ -233,13 +243,10 @@ function DividerTabsInner({
   animals,
   base,
   onHtml,
-}: {
-  animals: readonly Animal[];
-  base: string;
-  onHtml: (html: string) => void;
-}) {
+}: BinderDividerTabsProps) {
   const [groupBy, setGroupBy] = useState<BinderDividerGroupBy>('breed');
   const [showTabs, setShowTabs] = useState(false);
+  const cagesEnabled = isAppRouteEnabled('cages');
   const selectId = useId();
   const toggleId = useId();
   const groups = useMemo(() => groupBinderDividerAnimals(animals, groupBy), [animals, groupBy]);
@@ -268,7 +275,7 @@ function DividerTabsInner({
         >
           <option value="breed">Breed</option>
           <option value="sex">Sex</option>
-          <option value="cageSection">Cage section</option>
+          {cagesEnabled && <option value="cageSection">Cage section</option>}
         </select>
       </div>
       <label
@@ -313,7 +320,7 @@ function applyInkSaver(doc: Document | null | undefined, on: boolean): void {
 }
 
 /** Ink-Saver (Black & White) toggle (WO-62), owned by the hidden `binder` module. */
-export function Ink({ frame }: { frame: RefObject<HTMLIFrameElement | null> }) {
+export function Ink({ frame }: BinderInkToggleProps) {
   return (
     <ModuleOwned moduleId="binder" label="Ink-Saver">
       <InkSaverInner frame={frame} />

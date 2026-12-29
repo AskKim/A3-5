@@ -2,25 +2,17 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Tests the single-writer merge train against throwaway local git
- * repositories: FIFO draining of `queue-*` branches, a branch whose only conflict is a regenerated
- * file landing on the merged copy while a concurrent non-overlapping branch lands behind it,
- * quarantine to `failed-*` on a real source conflict while keeping subsequent clean branches
- * flowing, and quarantine when a gate fails. It also holds the three promises a green run makes: a
- * retried commit whose work is already on `main` lands as already landed instead of failing an empty
- * commit, no `success` status is written when the `origin/main` proof cannot be fetched, and a run
- * that quarantined a branch or lost one is never green.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Drives `drainQueue()` from `scripts/merge-train.ts` against temporary bare `origin` + worktree
- * repos without touching GitHub.
+ * Drives `drainQueue()` against throwaway local bare-origin + worktree repos without touching GitHub:
+ * FIFO draining, regenerated-file conflicts, quarantine to `failed-*` on conflicts/gate failures, and
+ * the green-run promises (already-landed retry not an empty commit, no `success` without the
+ * `origin/main` proof, quarantined/lost branch never green).
  */
 
 import { spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { delimiter, dirname, join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   type CommitStatusUpdate,
   type PagesPublishUpdate,
@@ -37,18 +29,50 @@ import {
 
 const ROOT = process.cwd();
 
-// Built once per test process: a bare repository carrying the seed commit. Each test clones from
-// this template instead of re-writing the seed files, re-committing and re-pushing, so the repeated
-// fixture setup is paid once. Kept local to this file (not a shared helper) until another test file
-// needs the same seed.
-let templateBare: string | null = null;
-function getTemplateBare(): string {
-  if (templateBare && existsSync(templateBare)) return templateBare;
+// Every fixture repo sets its own user.name/user.email, so the host's system and global git config
+// are never needed. Skipping them keeps the fixtures hermetic and stops each of the ~2,000 git
+// child processes this file spawns from reading the host config on every start.
+const GIT_HERMETIC_ENV: Record<string, string> = {
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
+};
+const savedGitEnv: Record<string, string | undefined> = {};
+beforeAll(() => {
+  for (const [key, value] of Object.entries(GIT_HERMETIC_ENV)) {
+    savedGitEnv[key] = process.env[key];
+    process.env[key] = value;
+  }
+});
+afterAll(() => {
+  for (const [key, value] of Object.entries(savedGitEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+});
+
+// Built once per test process: the seed origin bare repo plus pre-built dev and train clones.
+// Each test copies these templates into its own temp directory and repoints each clone's origin at
+// the copied bare repo, so the seed commit and clone setup are paid once per file, not per test.
+interface FixtureTemplates {
+  bare: string;
+  dev: string;
+  train: string;
+}
+
+let fixtureTemplates: FixtureTemplates | null = null;
+function getFixtureTemplates(): FixtureTemplates {
+  if (fixtureTemplates && existsSync(fixtureTemplates.bare)) return fixtureTemplates;
   const base = mkdtempSync(join(tmpdir(), 'merge-train-template-'));
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
-  git(base, ['init', '--bare', '-q', '-b', 'main', bare]);
-  git(base, ['clone', '-q', bare, dev]);
+  const train = join(base, 'train');
+  // An empty template skips the sample hooks git otherwise writes into every repo (42 files per
+  // per-test fixture copy) while keeping the bare repo's hooks directory for the proof test's hook.
+  const emptyTemplate = join(base, 'empty-template');
+  mkdirSync(emptyTemplate);
+  git(base, ['init', '--bare', '-q', '-b', 'main', `--template=${emptyTemplate}`, bare]);
+  mkdirSync(join(bare, 'hooks'), { recursive: true });
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, dev]);
   git(dev, ['config', 'user.name', 'Test User']);
   git(dev, ['config', 'user.email', 'test@example.com']);
   git(dev, ['checkout', '-q', '-B', 'main']);
@@ -86,8 +110,11 @@ function getTemplateBare(): string {
   git(dev, ['add', '-A']);
   git(dev, ['commit', '-q', '-m', 'init']);
   git(dev, ['push', '-q', '-u', 'origin', 'main']);
-  templateBare = bare;
-  return bare;
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, train]);
+  git(train, ['config', 'user.name', 'Merge Train']);
+  git(train, ['config', 'user.email', 'train@example.com']);
+  fixtureTemplates = { bare, dev, train };
+  return fixtureTemplates;
 }
 
 function git(cwd: string, args: string[]): string {
@@ -116,17 +143,17 @@ function setupBareFixture(): RepoFixture {
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
   const train = join(base, 'train');
+  const templates = getFixtureTemplates();
 
-  // Clone the cached template bare repo instead of rebuilding the seed commit each time.
-  git(base, ['clone', '--bare', '-q', getTemplateBare(), bare]);
-  git(base, ['clone', '-q', bare, dev]);
-  git(dev, ['config', 'user.name', 'Test User']);
-  git(dev, ['config', 'user.email', 'test@example.com']);
-  git(dev, ['checkout', '-q', '-B', 'main']);
-
-  git(base, ['clone', '-q', bare, train]);
-  git(train, ['config', 'user.name', 'Merge Train']);
-  git(train, ['config', 'user.email', 'train@example.com']);
+  // Copy the cached template repos instead of re-running the seed commit and three clones per test,
+  // then point both working clones at this fixture's own bare origin.
+  cpSync(templates.bare, bare, { recursive: true });
+  cpSync(templates.dev, dev, { recursive: true });
+  cpSync(templates.train, train, { recursive: true });
+  for (const repo of [dev, train]) {
+    const configPath = join(repo, '.git', 'config');
+    writeFileSync(configPath, readFileSync(configPath, 'utf8').split(templates.bare).join(bare), 'utf8');
+  }
   symlinkSync(join(ROOT, 'node_modules'), join(train, 'node_modules'), 'dir');
 
   return { bare, train, dev, statuses: [] };
@@ -422,15 +449,28 @@ describe('merge-train FIFO queue drainer', () => {
     );
     chmodSync(hookPath, 0o755);
 
-    const summary = await drainQueue({
-      cwd: fx.train,
-      skipNpmInstall: true,
-      skipRulesLoad: true,
-      runChecks: () => ({ ok: true, detail: 'ok' }),
-      setCommitStatus: async (u) => {
-        fx.statuses.push(u);
-      },
-    });
+    // The failed proof retries `git fetch` with `sleep 2` between attempts; a no-op sleep on PATH
+    // exercises the same retries without waiting four real seconds.
+    const fakeBin = mkdtempSync(join(tmpdir(), 'merge-train-bin-'));
+    writeFileSync(join(fakeBin, 'sleep'), '#!/bin/sh\nexit 0\n', 'utf8');
+    chmodSync(join(fakeBin, 'sleep'), 0o755);
+    const originalPath = process.env.PATH;
+    process.env.PATH = `${fakeBin}${delimiter}${originalPath ?? ''}`;
+    let summary: Awaited<ReturnType<typeof drainQueue>>;
+    try {
+      summary = await drainQueue({
+        cwd: fx.train,
+        skipNpmInstall: true,
+        skipRulesLoad: true,
+        runChecks: () => ({ ok: true, detail: 'ok' }),
+        setCommitStatus: async (u) => {
+          fx.statuses.push(u);
+        },
+      });
+    } finally {
+      process.env.PATH = originalPath;
+      rmSync(fakeBin, { recursive: true, force: true });
+    }
 
     expect(summary.landed).toBe(0);
     expect(summary.processed.some((item) => item.outcome === 'landed')).toBe(false);

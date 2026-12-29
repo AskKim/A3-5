@@ -319,6 +319,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'linkedAnimalId',
     'linkedAnimalName',
     'linkedBreedingId',
+    'assigneeZone',
     'completed',
     '_rev',
   ]),

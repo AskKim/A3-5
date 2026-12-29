@@ -63,7 +63,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
               meta={`${storageQuotaSummary} · ${allPhotos.length} photo${allPhotos.length === 1 ? '' : 's'} · ${IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].shortBadge}`}
               metaClass="tabular-nums"
               note={storageFullKnown ? STORAGE_FULL_SETTINGS_NOTE : undefined}
-              description="Storage quotas, photo compression presets, offloaded animals, and device tier"
+              description="Storage quotas, photo presets, offloaded animals and device tier"
               open={subunitOpen.storage_memory}
               onToggle={() => toggleSubunit('storage_memory')}
             >
@@ -92,7 +92,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
         </div>
 
         <p className={CLASSES.b}>
-          This is the browser&apos;s estimate for this whole site; it includes the app&apos;s files, caches and local Backup Copies, and the browser can move it on its own.
+          This is the browser&apos;s estimate for this whole site; it includes your herd data, the app&apos;s files, caches and local Backup Copies, and the browser can move it on its own. A restore first saves a local Backup Copy of the herd and leaves it in this browser, so this figure can rise after a restore even when no records are lost.
         </p>
 
         {storageStatus.quotaBytes > 0 && (
@@ -119,8 +119,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
 
         {storageStatus.percentUsed >= 75 && (
           <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
-            Storage is above {Math.round(storageStatus.percentUsed)}% of quota. Consider
-            exporting a Complete .ZIP backup or choosing a smaller photo optimization preset.
+            Storage is above {Math.round(storageStatus.percentUsed)}% of quota. Export a Complete .ZIP backup or choose a smaller photo preset.
           </p>
         )}
       </div>
@@ -201,7 +200,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             Auto-offload Sold &amp; Deceased animals in this browser
           </span>
           <span className={`${CLASSES.b} block mt-0.5`}>
-            Moves their photos and care logs out of your active herd in this browser to save memory, while keeping all lineage data intact.
+            Moves their photos and care logs out of this browser to save memory.
           </span>
         </span>
       </label>

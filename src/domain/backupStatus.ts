@@ -529,7 +529,8 @@ export function evaluateBackupStatus(
   } else if (hasChangesSinceBackup) {
     level = 'changes_pending';
     headline = 'New changes since your last backup';
-    detail = `Your last backup was saved ${lastBackupSavedLabel}. Records were updated ${latestChangeLabel}.`;
+    detail = `Your last backup was saved ${lastBackupSavedLabel}. Records were updated ${latestChangeLabel}, so your latest edits are not in that backup yet.`;
+    detailOnHub = detail;
   } else if (ageDays !== null && ageDays >= overdueDaysThreshold) {
     level = 'overdue';
     const wholeDays = Math.floor(ageDays);

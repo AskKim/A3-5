@@ -10,6 +10,7 @@
  */
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { clearPhotoCache } from './usePhotoCache';
+import type { ReloadSelections } from './snapshotReloadDeps';
 
 /** The adapter reads and writes a backup file needs; the full `StorageAdapter` satisfies them. */
 export interface BackupFileTransferStoragePort {
@@ -27,7 +28,7 @@ export interface BackupFileTransferStoragePort {
 }
 
 /** The banner the store raises when an import left animals that need a human decision. */
-export interface ImportConflictAlertDetail {
+interface ImportConflictAlertDetail {
   message: string;
   speciesNames: string[];
   conflictedCount: number;
@@ -51,4 +52,8 @@ export interface BackupFileTransfersDeps {
   setWipedRecoveryContext: (context: null) => void;
   setImportConflictAlert: (alert: ImportConflictAlertDetail | null) => void;
   setActiveSpeciesName: (name: string) => void;
+  setSelectedAnimalId?: (id: string | null) => void;
+  setPedigreeAnimalId?: (id: string | null) => void;
+  setHighlightedTaskId?: (id: string | null) => void;
+  getSelection?: () => ReloadSelections;
 }

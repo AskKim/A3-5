@@ -9,10 +9,19 @@
  * reorder state and lock handles the screen kept inline, with the same dependencies and guards.
  */
 
-import { useId, useMemo, useState } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { normalizeCalendarImportSettings } from '../../domain/calendarImportSettings';
+import {
+  computeHiddenBlocksForPreset,
+  loadDashboardHiddenBlocks,
+  moveVisibleDashboardBlockInOrder,
+  resolveActiveDashboardPreset,
+  resolveVisibleDashboardBlocks,
+  saveDashboardHiddenBlocks,
+  type SelectableDashboardPresetId,
+} from '../../domain/dashboardPresets';
 import {
   countSpeciesNonTestingRecords,
   normalizeFeedPurgeWindowDays,
@@ -114,12 +123,76 @@ export function useSpeciesDashboardState(
   const [dragOverBlockId, setDragOverBlockId] = useState<SpeciesHubBlockId | null>(null);
 
   const spKey = speciesProfile.name.trim().toLowerCase();
-  const orderedBlockIds = normalizeSpeciesHubBlockOrder(
-    settings.speciesHubBlockOrder?.[spKey]
-  ).filter((blockId) => {
-    const moduleId = HUB_BLOCK_MODULE_IDS[blockId];
-    return moduleId === undefined || isAppRouteEnabled(moduleId);
-  });
+  const rawBlockOrder = settings.speciesHubBlockOrder?.[spKey];
+  const fullOrderedBlockIds = useMemo(
+    () => normalizeSpeciesHubBlockOrder(rawBlockOrder),
+    [rawBlockOrder]
+  );
+  const orderedBlockIds = useMemo(
+    () =>
+      fullOrderedBlockIds.filter((blockId) => {
+        const moduleId = HUB_BLOCK_MODULE_IDS[blockId];
+        return moduleId === undefined || isAppRouteEnabled(moduleId);
+      }),
+    [fullOrderedBlockIds]
+  );
+
+  const [hiddenPresetState, setHiddenPresetState] = useState<{
+    speciesKey: string;
+    hidden: SpeciesHubBlockId[];
+  }>(() => ({
+    speciesKey: spKey,
+    hidden: loadDashboardHiddenBlocks(spKey),
+  }));
+
+  const loadedHiddenForSpecies = useMemo(
+    () => loadDashboardHiddenBlocks(spKey),
+    [spKey]
+  );
+  const hiddenBlockIds =
+    hiddenPresetState.speciesKey === spKey ? hiddenPresetState.hidden : loadedHiddenForSpecies;
+
+  const visibleBlockIds = useMemo(
+    () => resolveVisibleDashboardBlocks(orderedBlockIds, new Set(hiddenBlockIds)),
+    [orderedBlockIds, hiddenBlockIds]
+  );
+
+  const hiddenEnabledCount = orderedBlockIds.length - visibleBlockIds.length;
+  const activeDashboardPreset = useMemo(
+    () => resolveActiveDashboardPreset(visibleBlockIds, orderedBlockIds),
+    [visibleBlockIds, orderedBlockIds]
+  );
+
+  const moveVisibleHubBlock = (
+    blockId: SpeciesHubBlockId,
+    direction: 'up' | 'down' | 'top'
+  ) => {
+    if (visibleBlockIds.length === fullOrderedBlockIds.length) {
+      return onMoveHubBlock(blockId, direction);
+    }
+    const nextOrder = moveVisibleDashboardBlockInOrder(
+      fullOrderedBlockIds,
+      visibleBlockIds,
+      blockId,
+      direction
+    );
+    if (!nextOrder) return Promise.resolve();
+    return onReorderHubBlocks(nextOrder);
+  };
+
+  const applyDashboardPreset = useCallback(
+    (presetId: SelectableDashboardPresetId) => {
+      const nextHidden = computeHiddenBlocksForPreset(presetId, orderedBlockIds);
+      saveDashboardHiddenBlocks(spKey, nextHidden);
+      setHiddenPresetState({ speciesKey: spKey, hidden: nextHidden });
+    },
+    [orderedBlockIds, spKey]
+  );
+
+  const showAllDashboardBlocks = useCallback(() => {
+    saveDashboardHiddenBlocks(spKey, []);
+    setHiddenPresetState({ speciesKey: spKey, hidden: [] });
+  }, [spKey]);
 
   const appBaseUrl = useMemo(() => {
     if (typeof window === 'undefined' || !window.location) return '';
@@ -150,7 +223,7 @@ export function useSpeciesDashboardState(
 
   return {
     onMigrateAnimalsSpecies,
-    onMoveHubBlock,
+    onMoveHubBlock: moveVisibleHubBlock,
     reorderBlocks: onReorderHubBlocks,
     onExportTaskToCalendar,
     locateConflicts: onLocateConflicts,
@@ -188,6 +261,11 @@ export function useSpeciesDashboardState(
     dragOverBlockId,
     setDragOverBlockId,
     orderedBlockIds,
+    visibleBlockIds,
+    hiddenEnabledCount,
+    activeDashboardPreset,
+    applyDashboardPreset,
+    showAllDashboardBlocks,
     baseUrl: appBaseUrl,
     taskSubmitLock,
     cageSubmitLock,

@@ -55,12 +55,32 @@ export interface CareLogAdapterPort {
   deleteCareLog(id: string): Promise<void>;
 }
 
+/** Snapshot needed to atomically revert a Bench save only if nothing changed since. */
+export interface BenchCommitUndoToken {
+  animalId: string;
+  animalName: string;
+  previousAnimal?: {
+    weightGrams: number;
+    cageLocation: string;
+  };
+  animalExpectedRev?: number;
+  createdCareLogs: Array<{ id: string; expectedRev: number | undefined }>;
+  summaryParts: string[];
+}
+
+export interface BenchRevertResult {
+  ok: boolean;
+  conflict?: boolean;
+  reason?: string;
+}
+
 /** The outcome a Bench save reports back to its screen. */
 interface BenchCommitResult {
   ok: boolean;
   animalId: string;
   summary: string[];
   reason?: string;
+  undoToken?: BenchCommitUndoToken;
 }
 
 export interface CareLogActionDeps {
@@ -76,7 +96,11 @@ export interface CareLogActionDeps {
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
   reloadFromAdapter: (patch?: SnapshotWritePatch) => Promise<void>;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (
+    action: string,
+    error: unknown,
+    options?: { partial?: boolean }
+  ) => void;
 }
 
 function outboxMeta(deps: CareLogActionDeps, timestamp: string) {
@@ -315,8 +339,10 @@ export async function commitBenchEntryAction(
         }
       }
 
+      let updatedAnimalRev: number | undefined;
       if (plan.updatedAnimal) {
         const animalRev = deps.nextEntityRev(animal.id, animal._rev);
+        updatedAnimalRev = animalRev;
         const nextAnimal: Animal = {
           ...plan.updatedAnimal,
           _rev: animalRev,
@@ -340,7 +366,25 @@ export async function commitBenchEntryAction(
           localSaveNotice(`${animal.name}: ${plan.summaryParts.join(' · ')} saved.`)
         );
       }
-      return { ok: true, animalId: animal.id, summary: plan.summaryParts };
+      const undoToken: BenchCommitUndoToken = {
+        animalId: animal.id,
+        animalName: animal.name,
+        ...(updatedAnimalRev !== undefined
+          ? {
+              previousAnimal: {
+                weightGrams: animal.weightGrams,
+                cageLocation: animal.cageLocation,
+              },
+              animalExpectedRev: updatedAnimalRev,
+            }
+          : {}),
+        createdCareLogs: plan.careLogs.map((log) => ({
+          id: log.id,
+          expectedRev: log._rev,
+        })),
+        summaryParts: plan.summaryParts,
+      };
+      return { ok: true, animalId: animal.id, summary: plan.summaryParts, undoToken };
     } catch (err) {
       deps.reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
       return { ok: false, animalId: animal.id, summary: [] };
@@ -358,6 +402,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
       ? currentSnapshot?.animals.find((a) => a.id === target.animalId)
       : undefined;
     const ts = getAdjustedNowIsoUtc();
+    let careLogDeleted = false;
     try {
       const adapter = deps.adapterRef.current;
       if (!adapter) throw storageNotReadyError();
@@ -376,6 +421,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
         }
       }
       await adapter.deleteCareLog(id);
+      careLogDeleted = true;
       if (nextAnimal) await adapter.saveAnimal(nextAnimal);
       const ops: SyncOperation[] = [
         createOutboxOperation({
@@ -403,9 +449,23 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
     } catch (err) {
-      deps.reportPersistenceFailure('delete care log entry', err);
+      if (careLogDeleted) {
+        await deps.reloadFromAdapter().catch(() => undefined);
+        deps.reportPersistenceFailure('delete care log entry', err, { partial: true });
+      } else {
+        deps.reportPersistenceFailure('delete care log entry', err);
+      }
     }
   });
+}
+
+/** Compatibility entry point: the revert implementation loads on demand. */
+export async function revertBenchEntryAction(
+  deps: CareLogActionDeps,
+  token: BenchCommitUndoToken
+): Promise<BenchRevertResult> {
+  const mod = await import('./benchEntryRevert');
+  return mod.revertBenchEntryAction(deps, token);
 }
 
 interface CareLogActions {
@@ -418,6 +478,7 @@ interface CareLogActions {
     draft: BenchBatchEntryDraft,
     options?: { suppressStatusMessage?: boolean }
   ) => Promise<BenchCommitResult>;
+  revertBenchEntry: (token: BenchCommitUndoToken) => Promise<BenchRevertResult>;
   deleteCareLog: (id: string) => Promise<void>;
 }
 
@@ -474,7 +535,12 @@ export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
     [ports]
   );
 
+  const revertBenchEntry = useCallback(
+    (token: BenchCommitUndoToken) => revertBenchEntryAction(ports, token),
+    [ports]
+  );
+
   const deleteCareLog = useCallback((id: string) => deleteCareLogAction(ports, id), [ports]);
 
-  return { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog };
+  return { addCareLog, updateCareLog, commitBenchEntry, revertBenchEntry, deleteCareLog };
 }

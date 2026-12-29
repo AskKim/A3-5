@@ -415,7 +415,7 @@ async function landBatch(params: {
   );
 }
 
-export interface TrainStatus {
+interface TrainStatus {
   state: string;
   description: string;
   createdAt: string;
@@ -561,7 +561,7 @@ async function main(): Promise<void> {
   }
   void artifacts;
 
-  // Enforce that this session loaded and kept current with all five binding rule files (including
+  // Enforce that this session loaded and kept current with all six binding rule files (including
   // `docs/user-terms/LANDING.md`) before queuing. Skipped only in automated CI environments.
   if (!process.env.CI) {
     try {

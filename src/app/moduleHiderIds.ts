@@ -69,6 +69,10 @@ export const FRAMEWORK_MODULE_IDS = [
   'cage-cards',
   'binder-export',
   'report-dto',
+  'linebreeding-map',
+  'descendants',
+  'ownership',
+  'vet-visit-packet',
   'backup-vault',
   'ics-calendar',
   'ocr-parser',
@@ -139,6 +143,14 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'cage-cards': HIDDEN,
   'binder-export': HIDDEN,
   'report-dto': HIDDEN,
+  // WO-67: Linebreeding Map gets its own module id and ships hidden by default.
+  'linebreeding-map': HIDDEN,
+  // WO-68: Descendant Poster gets its own module id and ships hidden by default.
+  'descendants': HIDDEN,
+  // WO-69: Co-Ownership / Lease Attribution gets its own module id and ships hidden by default.
+  'ownership': HIDDEN,
+  // WO-66: Veterinary Visit Packet gets its own module id and ships hidden by default.
+  'vet-visit-packet': HIDDEN,
   'backup-vault': ACTIVE,
   'ics-calendar': ACTIVE,
   'ocr-parser': HIDDEN,
@@ -377,10 +389,11 @@ export const MODULE_MOUNTED_PANELS: Readonly<
   // The lazy Admin screen is omitted separately; only its mounted panels are listed here.
   admin: [
     // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns it;
-    // hidden, this panel is replaced with `() => null` so its button, generator and pack code leave.
+    // hidden, its host wrapper is replaced with `() => null` so its button, host props, generator
+    // and pack code leave.
     {
-      modulePath: 'src/components/AdminQuickAddPanel',
-      exportName: 'AdminQuickAddPanel',
+      modulePath: 'src/components/AdminQuickAddPanelHost',
+      exportName: 'AdminQuickAddPanelHost',
     },
   ],
   genetics: [
@@ -510,6 +523,43 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/diagnostics/ScopedCacheResetPanel',
       exportName: 'ScopedCacheResetPanel',
+    },
+  ],
+  // WO-66: the Veterinary Visit Packet button and its builder leave the keeper build with this
+  // module's stub; `isModulePanelOn` drops the button at runtime while the module is hidden.
+  'vet-visit-packet': [
+    {
+      modulePath: 'src/components/VetPacketButton',
+      exportName: 'VetPacketButton',
+    },
+  ],
+  // WO-67: the Linebreeding Map controls and overlay leave the keeper build with this stub;
+  // `isModulePanelOn` drops them at runtime while the module is hidden.
+  'linebreeding-map': [
+    {
+      modulePath: 'src/components/LinebreedingMap',
+      exportName: 'LinebreedingMap',
+    },
+  ],
+  // WO-68: the Descendant Poster button and printable chart leave the keeper build with this stub;
+  // `isModulePanelOn` drops the control at runtime while the module is hidden.
+  'descendants': [
+    {
+      modulePath: 'src/components/Descendants',
+      exportName: 'Descendants',
+    },
+  ],
+  // WO-69: the Co-Ownership / Lease fields leave the keeper build with this stub;
+  // `isModulePanelOn` drops them at runtime while the module is hidden.
+  'ownership': [
+    {
+      modulePath: 'src/components/animalEditor/Ownership',
+      exportName: 'Ownership',
+      extraExports: ['save'],
+    },
+    {
+      modulePath: 'src/domain/ownershipAttribution',
+      exportName: 'ownershipLine',
     },
   ],
   // WO-64: photo watermark controls and overlay helper belong to the hidden `pedigree-cards`
@@ -655,7 +705,7 @@ export function isRouteVisibleWithHidden(
   return SHELL_ROUTE_IDS.includes(routeId) || !isHidden(routeId);
 }
 
-const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
+export const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
 type SandboxOverrideListener = () => void;
 const sandboxOverrideListeners = new Set<SandboxOverrideListener>();

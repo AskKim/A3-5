@@ -32,7 +32,7 @@ import {
   Sprout,
   Upload,
 } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { type ComponentProps, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type WorkspaceSettings, type WorkspaceSnapshot } from '../domain/models';
 import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import {
@@ -44,9 +44,16 @@ import { clearFormDraft, readFormDraft, writeFormDraft } from '../domain/models/
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { usePlatformBridge } from '../app/PlatformBridgeContext';
+import { shouldShowInstallReminder, usePWAInstall } from '../app/ports/storageProtection';
 import { UI_YIELD_MS } from '@utils/timingConstants';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
+
+/** The install offer, loaded only on the step that shows it so the first run stays small. */
+const PwaInstallBanner = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
+>(() => import('./PwaInstallBanner'), 'PwaInstallBanner', 'Install Offer');
 
 const SHARED_CLASS_1 = 'min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50';
 const SHARED_CLASS_2 = 'block text-[11px] text-[var(--workspace-muted)] mt-0.5';
@@ -150,6 +157,13 @@ export function GettingStartedScreen({
   const sectionRef = useRef<HTMLElement | null>(null);
   const activeBridge = usePlatformBridge();
   const isNativeBridge = activeBridge.getCapabilities().hasNativeBridge;
+  const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
+  const showSetupInstallOffer = shouldShowInstallReminder(
+    isNativeBridge,
+    isInstalled,
+    canPromptInstall,
+    isIos
+  );
   const setupHistoryInitializedRef = useRef(false);
   const pendingHistoryBackRef = useRef(false);
 
@@ -557,6 +571,19 @@ export function GettingStartedScreen({
           )}
         </div>
       </header>
+
+      {step === 3 && !welcomeBackOpen && showSetupInstallOffer && (
+        <InlineChunkBoundary label="the install offer">
+          <Suspense fallback={null}>
+            <PwaInstallBanner
+              visible={showSetupInstallOffer}
+              isIos={isIos}
+              canPromptInstall={canPromptInstall}
+              onInstall={() => void promptInstall()}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
+      )}
 
       {welcomeBackOpen ? (
         <WelcomeBackPanel

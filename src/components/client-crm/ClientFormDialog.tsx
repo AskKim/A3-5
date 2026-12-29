@@ -67,7 +67,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                     onChange={(e) =>
                       setClientDraft((prev) => (prev ? { ...prev, fullName: e.target.value } : prev))
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -81,7 +81,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, ranchOrHerdName: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -112,7 +112,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                     onChange={(e) =>
                       setClientDraft((prev) => (prev ? { ...prev, phone: e.target.value } : prev))
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -124,7 +124,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                     onChange={(e) =>
                       setClientDraft((prev) => (prev ? { ...prev, email: e.target.value } : prev))
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -157,7 +157,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                     onChange={(e) =>
                       setClientDraft((prev) => (prev ? { ...prev, cityState: e.target.value } : prev))
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -171,7 +171,7 @@ export function ClientFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, shippingAddress: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 

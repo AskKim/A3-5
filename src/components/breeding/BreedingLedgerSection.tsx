@@ -17,13 +17,17 @@ import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { litterKitCount, litterKitCountMessage } from '../../domain/litterKitCount';
 import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import {
+  canRebreedRow,
+  type RebreedPairRequest,
+} from '../../domain/rebreedPrefill';
+import {
   BREEDING_STATUSES,
   BreedingStatus,
   formatCurrencyCents,
   formatReadableDate,
 } from '../../domain/models';
 
-import type { BreedingBindings } from './useBreedingBindings';
+import { focusHeading, type BreedingBindings } from './useBreedingBindings';
 
 const SAGE_ICON = 'w-3.5 h-3.5 text-[var(--workspace-sage)]';
 const MUTED_BODY = 'text-sm text-[var(--workspace-muted)]';
@@ -70,17 +74,24 @@ type BreedingLedgerSectionProps = Pick<
   | 'weanedKitBusyId'
   | 'weanedKitsResultByBreedingId'
   | 'windowedBreedings'
-> & { onGoToHerd?: () => void };
+> & {
+  onGoToHerd?: () => void;
+  onRebreedPair?: (pairing: RebreedPairRequest) => void;
+};
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onRebreedPair, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   const returnFocusBreedingIdRef = useRef<string | null>(null);
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
       <div className="flex flex-wrap flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="font-display text-lg font-semibold">
+        <h2
+          id="bl"
+          tabIndex={-1}
+          className="font-display text-lg font-semibold"
+        >
           {speciesProfile.name} Breeding &amp; {speciesProfile.birthEventLabel} Ledger (
           {filteredBreedings.length}
           {filteredBreedings.length !== breedings.length ? ` of ${breedings.length}` : ''})
@@ -151,6 +162,10 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
         </div>
       ) : (
         <div className="space-y-2">
+          <p className="text-xs text-[var(--workspace-muted)]">
+            Inbreeding (COI) shows how closely related the parents are, and a low number such as
+            0.00% means no shared ancestor was found in the recorded pedigree.
+          </p>
           <div
             ref={breedingVirtual.scrollContainerRef}
             role="region"
@@ -198,7 +213,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           {b.projectedCoiPercent.toFixed(2)}%
                         </span>
                       </div>
-                      <div className="text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
+                      <div className="privacy-sensitive text-xs text-[var(--workspace-muted)] font-mono tabular-nums">
                         Bred {formatReadableDate(b.bredDateIso)} · Due{' '}
                         {formatReadableDate(b.ultrasoundProjectedDueIso || b.expectedDueDateIso)}
                         {b.ultrasoundProjectedDueIso ? ' (US est.)' : ''}
@@ -350,6 +365,23 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         <FileText className={SAGE_ICON} aria-hidden="true" />
                         Breeding Certificate
                       </button>
+                      {onRebreedPair && canRebreedRow(b.status) && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRebreedPair({
+                              sireId: b.sireId,
+                              damId: b.damId,
+                              sireName: b.sireName,
+                              damName: b.damName,
+                            })
+                          }
+                          aria-label={`Rebreed ${b.damName} and ${b.sireName}`}
+                          className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                        >
+                          Rebreed
+                        </button>
+                      )}
                       {pendingDeleteBreedingId === b.id ? (
                         <ConfirmDeletePrompt
                           message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth tasks are removed too. This cannot be undone.`}
@@ -358,6 +390,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             returnFocusBreedingIdRef.current = null;
                             setPendingDeleteBreedingId(null);
                             onDeleteBreeding(b.id);
+                            focusHeading('bl');
                           }}
                           onCancel={() => {
                             returnFocusBreedingIdRef.current = b.id;

@@ -33,11 +33,13 @@ import type {
   PlatformImportPreview,
 } from '../../domain/importers/importerTypes';
 import type { BackupFileTransfersDeps } from './backupFileTransferTypes';
+import type { ImportBatchRollbackOutcome } from './backupFileTransferUnits';
 
 export type {
   BackupFileTransferStoragePort,
   BackupFileTransfersDeps,
 } from './backupFileTransferTypes';
+export type { ImportBatchRollbackOutcome } from './backupFileTransferUnits';
 
 type BackupFileTransferUnits = typeof import('./backupFileTransferUnits');
 let backupFileTransferUnitsPromise: Promise<BackupFileTransferUnits> | null = null;
@@ -83,6 +85,7 @@ interface BackupFileTransfers {
     optimizedPhotos?: AnimalPhoto[],
     conflictSelections?: ConflictSelectionMap
   ) => Promise<PlatformImportApplySummary | void>;
+  rollbackImportBatch: (batchId: string) => Promise<ImportBatchRollbackOutcome>;
   exportSqliteBytes: () => Promise<Uint8Array | null>;
   inspectSqliteRestoreBytes: (
     bytes: Uint8Array,
@@ -103,6 +106,14 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
       return applyPlatformImportPreviewAction(deps, preview, optimizedPhotos, conflictSelections);
     },
     [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure]
+  );
+
+  const rollbackImportBatch = useCallback(
+    async (batchId: string): Promise<ImportBatchRollbackOutcome> => {
+      const { rollbackImportBatchAction } = await loadBackupFileTransferUnits();
+      return rollbackImportBatchAction(deps, batchId);
+    },
+    [enqueueStoreMutation, reloadFromAdapter, notify, reportPersistenceFailure, deps.saveSafetyRollingBackup]
   );
 
   const exportSqliteBytes = useCallback(
@@ -136,8 +147,9 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
       deps.setWipedRecoveryContext,
       deps.setImportConflictAlert,
       deps.setActiveSpeciesName,
+      deps.getSelection,
     ]
   );
 
-  return { applyPlatformImportPreview, exportSqliteBytes, inspectSqliteRestoreBytes, importSqliteBytes };
+  return { applyPlatformImportPreview, rollbackImportBatch, exportSqliteBytes, inspectSqliteRestoreBytes, importSqliteBytes };
 }

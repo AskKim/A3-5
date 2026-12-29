@@ -39,6 +39,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { FeedLedgerBindings } from './useFeedLedgerBindings';
 
 type FeedLedgerBiosecurityTabProps = Pick<
@@ -59,13 +60,17 @@ type FeedLedgerBiosecurityTabProps = Pick<
   | 'onUpdateSettings'
   | 'purgeSubmitLock'
   | 'purgeWindowDays'
+  | 'setActiveTab'
   | 'setDirCategory'
   | 'setDirSearch'
   | 'setDirSpeciesOnly'
   | 'setLotTraceQuery'
   | 'speciesProfile'
   | 'summary'
->;
+> & {
+  onOpenInventory?: () => void;
+  onGoToInventory?: () => void;
+};
 
 /**
  * PART 1 — FOR HUMANS: the biosecurity tab: the tag-photo auto-purge policy, the lot traceability lookup and the offline manufacturer emergency directory.
@@ -94,10 +99,15 @@ export function FeedLedgerBiosecurityTab({
   setDirSearch,
   setDirSpeciesOnly,
   setLotTraceQuery,
+  setActiveTab,
+  onOpenInventory,
+  onGoToInventory,
   speciesProfile,
   summary,
 }: FeedLedgerBiosecurityTabProps) {
+  const openInventory = onOpenInventory ?? onGoToInventory ?? (setActiveTab ? () => setActiveTab('inventory') : undefined);
   const [confirmingPurge, setConfirmingPurge] = useState(false);
+  const cagesEnabled = isAppRouteEnabled('cages');
   return (
     <>
       {/* TAB 3: BIOSECURITY, LOT TRACEABILITY & MANUFACTURER DIRECTORY */}
@@ -242,8 +252,9 @@ export function FeedLedgerBiosecurityTab({
                 Lot Traceability &amp; Recall Exposure Lookup
               </h2>
               <p className="text-xs text-[var(--workspace-muted)]">
-                Enter any mill lot number, plant code, or feed brand to immediately locate every
-                cage, pen, active litter, and animal fed from that lot.
+                Enter any mill lot number, plant code, or feed brand to immediately locate every{' '}
+                {cagesEnabled ? 'cage, pen, active litter, and animal' : 'active litter and animal'} fed
+                from that lot.
               </p>
             </div>
 
@@ -279,11 +290,26 @@ export function FeedLedgerBiosecurityTab({
             </div>
 
             {lotTraces.length === 0 ? (
-              <p className="text-xs text-[var(--workspace-muted)]">
-                {lotTraceQuery.trim()
-                  ? `No batches matched "${lotTraceQuery.trim()}".`
-                  : 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed cages & litters.'}
-              </p>
+              <div className="text-xs text-[var(--workspace-muted)] space-y-2">
+                <p>
+                  {lotTraceQuery.trim()
+                    ? `No batches matched "${lotTraceQuery.trim()}".`
+                    : cagesEnabled
+                      ? 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed cages & litters.'
+                      : 'No recall-flagged lots right now. Type or tap a lot code above to trace exposed litters.'}
+                </p>
+                {openInventory && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={openInventory}
+                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                    >
+                      Open Inventory
+                    </button>
+                  </div>
+                )}
+              </div>
             ) : (
               <div className="space-y-3">
                 {lotTraces.map((trace) => (
@@ -317,24 +343,26 @@ export function FeedLedgerBiosecurityTab({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1">
-                      <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5">
-                        <div className="font-semibold text-[var(--workspace-ink)] mb-1">
-                          Cages / Pens ({trace.linkedCages.length})
+                    <div className={`grid grid-cols-1 ${cagesEnabled ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-2 pt-1`}>
+                      {cagesEnabled && (
+                        <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5">
+                          <div className="font-semibold text-[var(--workspace-ink)] mb-1">
+                            Cages / Pens ({trace.linkedCages.length})
+                          </div>
+                          {trace.linkedCages.length === 0 ? (
+                            <span className="text-[var(--workspace-muted)]">None linked</span>
+                          ) : (
+                            <ul className="space-y-0.5 text-[var(--workspace-muted)]">
+                              {trace.linkedCages.map((c) => (
+                                <li key={c.id}>
+                                  {c.label}
+                                  {c.section ? ` (${c.section})` : ''}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
-                        {trace.linkedCages.length === 0 ? (
-                          <span className="text-[var(--workspace-muted)]">None linked</span>
-                        ) : (
-                          <ul className="space-y-0.5 text-[var(--workspace-muted)]">
-                            {trace.linkedCages.map((c) => (
-                              <li key={c.id}>
-                                {c.label}
-                                {c.section ? ` (${c.section})` : ''}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
+                      )}
 
                       <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5">
                         <div className="font-semibold text-[var(--workspace-ink)] mb-1">

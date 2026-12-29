@@ -40,9 +40,9 @@ const withoutExtension = (file: string): string => file.replace(/\.(?:tsx?|jsx?)
 
 const CORE_FILES_THAT_MUST_NAME_BOTH_FIELDS = [
   'src/domain/models/herdRecords.ts',
-  'src/storage/sqliteRowWriters.ts',
-  'src/domain/workspaceBackupParsing.ts',
-  'src/components/herd/AnimalProfileView.tsx',
+  'src/storage/sqliteRowWriters/herdRows.ts',
+  'src/domain/workspaceBackupParsing/animals.ts',
+  'src/components/herd/animalProfile/AnimalProfileHeader.tsx',
 ] as const;
 
 /**

@@ -31,6 +31,7 @@ import {
   localDayIso,
 } from '../../domain/models';
 import {
+  AlertTriangle,
   Edit3,
   Flag,
   Package,
@@ -66,6 +67,7 @@ type FeedLedgerInventoryTabProps = Pick<
   | 'setBatchFilter'
   | 'setBatchSearch'
   | 'setConfirmDeleteBatchId'
+  | 'setExposureModalBatch'
   | 'setLightboxBatch'
   | 'setRecallEditBatchId'
   | 'setRecallNoteDraft'
@@ -100,6 +102,7 @@ export function FeedLedgerInventoryTab({
   setBatchFilter,
   setBatchSearch,
   setConfirmDeleteBatchId,
+  setExposureModalBatch,
   setLightboxBatch,
   setRecallEditBatchId,
   setRecallNoteDraft,
@@ -159,7 +162,7 @@ export function FeedLedgerInventoryTab({
             <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
               <Package className="w-8 h-8 text-[var(--workspace-sage)] mx-auto" aria-hidden="true" />
               <div className="space-y-1">
-                <h2 className="font-display text-lg font-semibold">
+                <h2 className="font-display text-lg font-semibold break-words">
                   {feedBatches.length === 0
                     ? `No ${speciesProfile.name} feed batches logged yet`
                     : 'No feed batches match your filter'}
@@ -208,12 +211,13 @@ export function FeedLedgerInventoryTab({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--workspace-ink)]">
+                          <h2 className="font-display text-base sm:text-lg font-semibold text-[var(--workspace-ink)] min-w-0 max-w-full break-words">
                             {[batch.brand, batch.productName].filter(Boolean).join(' · ') || 'Feed Batch'}
                           </h2>
                           {batch.recallFlagged && (
-                            <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-white text-[10.5px] font-semibold">
-                              RECALL WATCH
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--workspace-danger)] text-white text-[10.5px] font-semibold">
+                              <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                              RECALLED
                             </span>
                           )}
                           {lowStock && (
@@ -224,7 +228,7 @@ export function FeedLedgerInventoryTab({
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
                           <span>Purchased {formatReadableDate(batch.purchaseDateIso)}</span>
-                          {batch.supplierName && <span>From {batch.supplierName}</span>}
+                          {batch.supplierName && <span className="min-w-0 max-w-full break-words">From {batch.supplierName}</span>}
                           {typeof batch.proteinPercent === 'number' && batch.proteinPercent > 0 && (
                             <span className="font-mono tabular-nums">
                               {batch.proteinPercent}% Protein
@@ -232,7 +236,7 @@ export function FeedLedgerInventoryTab({
                           )}
                           {typeof batch.totalCostCents === 'number' && batch.totalCostCents > 0 && (
                             <span className="font-mono tabular-nums text-[var(--workspace-ink)]">
-                              {formatCurrencyCents(batch.totalCostCents, settings.currencyCode || 'USD')}
+                              <span className="privacy-sensitive">{formatCurrencyCents(batch.totalCostCents, settings.currencyCode || 'USD')}</span>
                             </span>
                           )}
                         </div>
@@ -259,19 +263,19 @@ export function FeedLedgerInventoryTab({
 
                     {/* Mill Lot & Code Row */}
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] px-3 py-2 text-xs">
-                      <div>
+                      <div className="min-w-0">
                         <div className="text-base text-[var(--workspace-muted)]">Mill Lot #</div>
-                        <div className="font-mono font-semibold text-[var(--workspace-ink)] truncate">
+                        <div className="font-mono font-semibold text-[var(--workspace-ink)] truncate" title={batch.lotNumber || 'Not indexed'}>
                           {batch.lotNumber || 'Not indexed'}
                         </div>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="text-base text-[var(--workspace-muted)]">Mill / Plant</div>
-                        <div className="font-mono text-[var(--workspace-ink)] truncate">
+                        <div className="font-mono text-[var(--workspace-ink)] truncate" title={batch.millCode || '—'}>
                           {batch.millCode || '—'}
                         </div>
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <div className="text-base text-[var(--workspace-muted)]">Mfr Date</div>
                         <div className="font-mono text-[var(--workspace-ink)]">
                           {batch.manufactureDateIso ? formatReadableDate(batch.manufactureDateIso) : '—'}
@@ -324,13 +328,13 @@ export function FeedLedgerInventoryTab({
                     )}
 
                     {batch.recallFlagged && batch.recallNote && (
-                      <div className="rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)]/40 px-2.5 py-1.5 text-xs text-[var(--workspace-ink)]">
+                      <div className="rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)]/40 px-2.5 py-1.5 text-xs text-[var(--workspace-ink)] break-words">
                         <strong>Watch Note:</strong> {batch.recallNote}
                       </div>
                     )}
 
                     {batch.notes && (
-                      <p className="text-xs text-[var(--workspace-muted)] line-clamp-2">{batch.notes}</p>
+                      <p className="text-xs text-[var(--workspace-muted)] line-clamp-2 break-words" title={batch.notes}>{batch.notes}</p>
                     )}
 
                     {/* Inline Recall Editor */}
@@ -388,14 +392,24 @@ export function FeedLedgerInventoryTab({
                           Log Intake
                         </button>
                         {batch.recallFlagged ? (
-                          <button
-                            type="button"
-                            disabled={rowActionLock.isKeyLocked(`recall:${batch.id}`)}
-                            onClick={() => void handleSaveRecallFlag(batch, false, '')}
-                            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
-                          >
-                            Clear Recall Flag
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setExposureModalBatch(batch)}
+                              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-danger)] hover:opacity-90 inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                            >
+                              <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                              View Impact List
+                            </button>
+                            <button
+                              type="button"
+                              disabled={rowActionLock.isKeyLocked(`recall:${batch.id}`)}
+                              onClick={() => void handleSaveRecallFlag(batch, false, '')}
+                              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                            >
+                              Clear Recall Flag
+                            </button>
+                          </>
                         ) : (
                           <button
                             type="button"

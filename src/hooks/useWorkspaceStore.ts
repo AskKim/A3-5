@@ -22,117 +22,46 @@ import { requireAdapter } from '../domain/models/helpers';
 
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
-  useState,
-  type Dispatch,
-  type SetStateAction,
 } from 'react';
-import {
-  Animal,
-  WorkspaceSnapshot,
-  isSameSpecies,
-  PedigreeGenerationDepth,
-} from '../domain/models';
-import { PEDIGREE_PREVIEW_DEFAULT_GENERATIONS } from '../domain/pedigreeDepthRules';
+import { PedigreeGenerationDepth } from '../domain/models';
 
 import { PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
-import { clearSaveFailureNotice, recordSaveFailure } from '../app/saveFailureNoticeStore';
-import { LastBackupMeta } from '../domain/backupStatus';
-import type {
-  ColdStoreIndexEntry,
-  VaultBackupMetadata,
-} from '../domain/backupVault';
-import { SyncConflictEntry, SyncOperation } from '../domain/syncOutbox';
 import {
   allocateNextLogicalCounter,
-  runWithLogicalCounterLock,
-  queueSyncOperations,
-  BackupSyncStatus,
-  clearAllSyncStateInIdb,
-  getOrCreateLocalDeviceId,
   appendSyncConflictsToIdb,
   saveSyncConflictInIdb,
 } from '../storage/localSyncChannels';
-import {
-  clearAllCloudSyncState,
-  CloudSyncClientState,
-  getCloudSyncClientState,
-} from '../storage/cloudAppFolderSyncClientState';
-import { BackgroundPausedError, clearPausedBackgroundJob } from '../storage/backgroundFreezeCoordinator';
-import {
-  emitAsyncErrorToast,
-  isMemoryLikeError,
-  logDiagnosticEvent,
-} from '../storage/crashLogger';
 import { StorageAdapter } from '../storage/storageAdapter';
-import {
-  getAdjustedNowIsoUtc,
-  isQuotaExceededError,
-  isStorageFullBannerDismissed,
-  readStorageFullKnown,
-  RollingBackupMeta,
-  SafetyBackupFailedError,
-  setStorageWriteHandlers,
-  STORAGE_FULL_BANNER_MESSAGE,
-  StorageProtectionStatus,
-  useConnectivityStatus,
-  writeStorageFullKnown,
-} from '../storage/storageProtection';
-import {
-  isOpfsSupported,
-  OpfsPruneSyncWarning,
-  readOpfsPruneSyncWarning,
-  WipedStorageRecoveryContext,
-} from '../storage/opfsStorage';
-import type { GoogleCalendarOption } from '../app/pedigreeCalendarClient';
+import { getAdjustedNowIsoUtc } from '../storage/storageProtection';
 import {
   createPedigreeDomainStorageAdapter,
   getDefaultPedigreeBridge,
 } from '../app/pedigreeAppWiring';
 import { setActiveWorkspaceAdapter } from '../storage/activeWorkspaceAdapter';
 import type { IPlatformBridge } from '@engine/bridge/index';
-import type { PendingGoogleCalendarSync } from '../domain/calendarExport';
 import {
   clearPhotoCache,
   forgetPhoto,
-  usePhotoCache,
 } from './workspaceStore/usePhotoCache';
-import {
-  clearStoredBackupReminderState,
-  readStoredLastBackupMeta,
-  readStoredSnoozedUntilMs,
-} from './workspaceStore/backupReminder';
 import { useCareLogActions } from './workspaceStore/useCareLogActions';
 import { useSpeciesOrdering } from './workspaceStore/useSpeciesOrdering';
 import { useSettingsActions } from './workspaceStore/useSettingsActions';
 import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
 import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
-import { useSpeciesSelection } from './workspaceStore/useSpeciesSelection';
-import { useBackupExports } from './workspaceStore/useBackupExports';
-import { useStorageStatus } from './workspaceStore/useStorageStatus';
-import { syncStaleAndReload, useSnapshotReload } from './workspaceStore/useSnapshotReload';
 import { useIdleMaintenance } from './workspaceStore/useIdleMaintenance';
-import { useWorkspaceShellEffects } from './workspaceStore/useWorkspaceShellEffects';
 import { useCloudOAuthCallbackEffect } from './workspaceStore/useCloudOAuthCallbackEffect';
-import { useStartupHydration } from './workspaceStore/useStartupHydration';
-import { usePedigreeLookup } from './workspaceStore/usePedigreeLookup';
-import type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 import { useCollectionActions } from './workspaceStore/useCollectionActions';
 import { useBackupRestoreSlice } from './workspaceStore/useBackupRestoreSlice';
 import { useSpeciesProfileWrites } from './workspaceStore/useSpeciesProfileWrites';
 import { useSpeciesBackupAndMigration } from './workspaceStore/useSpeciesBackupAndMigration';
 import { useAlertDismissals } from './workspaceStore/useAlertDismissals';
 import {
-  useWorkspaceRouteHistory,
-} from './workspaceStore/workspaceStoreConcerns';
-import {
   useWorkspaceStoreNotices,
 } from './workspaceStore/workspaceStoreConcerns';
 import type {
-  ActiveSpeciesData,
   UseWorkspaceStoreOptions,
 } from './workspaceStore/workspaceStoreTypes';
 import { useCloudSyncActions } from './workspaceStore/useCloudSyncActions';
@@ -141,31 +70,25 @@ import { useSyncConflictDismissal } from './workspaceStore/useSyncConflictDismis
 import { useSyncConflictResolution } from './workspaceStore/useSyncConflictResolution';
 import { useRollingBackupActions } from './workspaceStore/useRollingBackupActions';
 import { useOpfsColdOffload } from './workspaceStore/useOpfsColdOffload';
-import { useSyncOutbox } from './workspaceStore/useSyncOutbox';
 import { useAnimalAndBreedingActions } from './workspaceStore/useAnimalAndBreedingActions';
 import { useMemoAndTaskActions } from './workspaceStore/useMemoAndTaskActions';
-import { useStorePersistence } from './workspaceStore/useStorePersistence';
 import { useSpeciesProfileActions } from './workspaceStore/useSpeciesProfileActions';
 import { useBackupReminderActions } from './workspaceStore/useBackupReminderActions';
 import {
   createSliceCorePorts,
-  createSliceRestorePorts,
   type SliceCorePorts,
-  type SliceRestorePorts,
 } from './workspaceStore/slicePorts';
+import { useWorkspaceStoreState } from './workspaceStore/useWorkspaceStoreState';
+import { useWorkspaceStorePersistence } from './workspaceStore/useWorkspaceStorePersistence';
+import { useWorkspaceStoreStartup } from './workspaceStore/useWorkspaceStoreStartup';
+import { useWorkspaceStoreSpeciesView } from './workspaceStore/useWorkspaceStoreSpeciesView';
+import { useWorkspaceStoreDataAccess } from './workspaceStore/useWorkspaceStoreDataAccess';
 
 export type { WorkspaceRoute } from './workspaceStore/workspaceRoutes';
 
 export type { BreedingTaskCheckoffAction } from './workspaceStore/useBreeding';
 export type { SpeciesProfileAdapter } from './workspaceStore/useSpeciesProfileActions';
 export type { ActiveSpeciesData } from './workspaceStore/workspaceStoreTypes';
-
-/** Non-standard Chromium heap metrics exposed at runtime by `performance.memory`. */
-interface PerformanceMemory {
-  usedJSHeapSize: number;
-  totalJSHeapSize: number;
-  jsHeapSizeLimit: number;
-}
 
 export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // =============================================================================================
@@ -185,395 +108,144 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     // for. Nothing else may import that module (`npm run verify:active-adapter`).
     setActiveWorkspaceAdapter(adapterRef.current);
   }
-  // Ancestor cache for pedigree lookup (originally removed)
-  const pedigreeAncestorCacheRef = useRef<Map<string, Animal>>(new Map());
-
-  const loadedPedigreeArchiveKeysRef = useRef<Set<string>>(new Set());
-  const snapshotRef = useRef<WorkspaceSnapshot | null>(null);
-  const writeQueueRef = useRef<Promise<unknown>>(Promise.resolve());
-  const reloadFromAdapterSilentlyRef = useRef<() => Promise<void>>(async () => {});
-  const backgroundMaintenanceInFlightRef = useRef<boolean>(false);
-  const offloadAnimalsRef = useRef<
-    ((animalIds: string[]) => Promise<{
-      archivedCount: number;
-      stubCount: number;
-      removedCount: number;
-      fileName: string;
-    } | null>) | null
-  >(null);
-
-  const { clockSkewMs } = useConnectivityStatus();
-  const [deviceId] = useState<string>(() => getOrCreateLocalDeviceId());
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [snapshot, setSnapshot] = useState<WorkspaceSnapshot | null>(null);
-  snapshotRef.current = snapshot;
+  const state = useWorkspaceStoreState(adapterRef);
   const {
+    offloadAnimalsRef,
+    backgroundMaintenanceInFlightRef,
+    snapshotRef,
+    writeQueueRef,
+    deviceId,
+    isLoading,
+    snapshot,
+    setSnapshot,
     photoCacheRef,
     loadAnimalPhotoDataUrl,
     loadAnimalPhotoDataUrlsBatch,
     loadFeedBatchTagPhotoDataUrl,
     loadLedgerEntryReceiptPhotoDataUrl,
-  } = usePhotoCache({ adapterRef, snapshotRef, snapshot });
-  // Monitor memory pressure and clear cache if needed
-  useEffect(() => {
-    // Only run in browsers exposing the non-standard Chromium `performance.memory` API
-    if (typeof performance === 'undefined') return;
-    const memoryPerformance = performance as Performance & { memory?: PerformanceMemory };
-    if (memoryPerformance.memory) {
-      const interval = setInterval(() => {
-        const used = memoryPerformance.memory?.usedJSHeapSize ?? 0;
-        const limit = memoryPerformance.memory?.jsHeapSizeLimit ?? Number.MAX_SAFE_INTEGER;
-        // If usage exceeds 80% of limit, clear photo cache to free memory
-        if (limit > 0 && used / limit > 0.8) {
-          console.warn('High memory usage detected, clearing photo cache');
-          clearPhotoCache(photoCacheRef);
-        }
-      }, 5000);
-      return () => clearInterval(interval);
-    }
-    return undefined;
-  }, []);
-  const [route, setRoute] = useState<WorkspaceRoute>('home');
-  const [memoScope, setMemoScope] = useState<'species' | 'all'>('species');
-  const [activeSpeciesName, setActiveSpeciesName] = useState<string>('Rabbit');
-  const activeSpeciesNameRef = useRef<string>(activeSpeciesName);
-  activeSpeciesNameRef.current = activeSpeciesName;
-  const [selectedAnimalId, setSelectedAnimalId] = useState<string | null>(null);
-  const [pedigreeAnimalId, setPedigreeAnimalId] = useState<string | null>(null);
-  const [pedigreeGenerations, setPedigreeGenerations] = useState<PedigreeGenerationDepth>(
-    PEDIGREE_PREVIEW_DEFAULT_GENERATIONS
-  );
-  const [preselectedGrowthAnimalIds, setPreselectedGrowthAnimalIds] = useState<string[] | null>(null);
-  const [highlightedTaskId, setHighlightedTaskId] = useState<string | null>(null);
-  const [highlightedCageId, setHighlightedCageId] = useState<string | null>(null);
-  const [googleUserEmail, setGoogleUserEmail] = useState<string | null>(null);
-  const [googleAuthConnected, setGoogleAuthConnected] = useState<boolean>(false);
-  const [googleCalendars, setGoogleCalendars] = useState<GoogleCalendarOption[]>([]);
-  const [googleSyncBusy, setGoogleSyncBusy] = useState<boolean>(false);
-  const [pendingCalendarSync, setPendingCalendarSync] =
-    useState<PendingGoogleCalendarSync | null>(null);
-  const [statusMessage, setStatusMessageState] = useState<string | null>(null);
-  // Every notice gets a fresh id, even when the text is identical to the last one, so the shell
-  // effect restarts its five-second timer and a second save still shows its own confirmation.
-  const [statusMessageId, setStatusMessageId] = useState(0);
-  const setStatusMessage = useCallback<Dispatch<SetStateAction<string | null>>>((value) => {
-    setStatusMessageState(value);
-    setStatusMessageId((id) => id + 1);
-  }, []);
-  const [errorMessage, setErrorMessage] = useState<string | null>(() =>
-    readStorageFullKnown() && !isStorageFullBannerDismissed() ? STORAGE_FULL_BANNER_MESSAGE : null
-  );
-  // The newer-database warning sits beside the error rather than inside it: an unrelated error must not
-  // overwrite it out of existence, and dismissing the warning must not clear a real error.
-  const [startupSchemaNotice, setStartupSchemaNotice] = useState<string | null>(null);
-  const [schemaNoticeDismissed, setSchemaNoticeDismissed] = useState(false);
-  const [importConflictAlert, setImportConflictAlert] = useState<{
-    message: string;
-    speciesNames: string[];
-    conflictedCount: number;
-  } | null>(null);
-  const [requestedHerdConflictNonce, setRequestedHerdConflictNonce] = useState<number>(0);
-  const [storageStatus, setStorageStatus] = useState<StorageProtectionStatus | null>(null);
-  const [syncOperations, setSyncOperations] = useState<SyncOperation[]>([]);
-  const syncOperationsRef = useRef<SyncOperation[]>([]);
-  syncOperationsRef.current = syncOperations;
-  const [syncConflicts, setSyncConflicts] = useState<SyncConflictEntry[]>([]);
-  const syncConflictsRef = useRef<SyncConflictEntry[]>([]);
-  syncConflictsRef.current = syncConflicts;
-  const [openAddSpeciesInSettings, setOpenAddSpeciesInSettings] = useState<boolean>(false);
-  const [localLastBackupMeta, setLocalLastBackupMeta] = useState<LastBackupMeta | null>(
-    readStoredLastBackupMeta
-  );
-  const [localSnoozedUntilMs, setLocalSnoozedUntilMs] = useState<number>(readStoredSnoozedUntilMs);
-  const [opfsSupported] = useState<boolean>(() => isOpfsSupported());
-  const [opfsVaultBackups, setOpfsVaultBackups] = useState<VaultBackupMetadata[]>([]);
-  const [rollingBackups, setRollingBackups] = useState<RollingBackupMeta[]>([]);
-  const [coldStoreBundles, setColdStoreBundles] = useState<ColdStoreIndexEntry[]>([]);
-  const [wipedRecoveryContext, setWipedRecoveryContext] =
-    useState<WipedStorageRecoveryContext | null>(null);
-  const [exportCanaryWarning, setExportCanaryWarning] = useState<string | null>(null);
-  const [backupSyncStatus, setBackupSyncStatus] = useState<BackupSyncStatus | null>(null);
-  const [pruneSyncWarning, setPruneSyncWarning] = useState<OpfsPruneSyncWarning | null>(() =>
-    readOpfsPruneSyncWarning()
-  );
-  const [cloudSyncState, setCloudSyncState] = useState<CloudSyncClientState>(() =>
-    getCloudSyncClientState()
-  );
-  const [cloudSyncBusy, setCloudSyncBusy] = useState<boolean>(false);
-  const cloudBackgroundTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const scheduleBackgroundCloudSyncRef = useRef<() => void>(() => {});
+    route,
+    setRoute,
+    memoScope,
+    setMemoScope,
+    activeSpeciesName,
+    setActiveSpeciesName,
+    activeSpeciesNameRef,
+    selectedAnimalId,
+    setSelectedAnimalId,
+    pedigreeAnimalId,
+    setPedigreeAnimalId,
+    pedigreeGenerations,
+    setPedigreeGenerations,
+    preselectedGrowthAnimalIds,
+    setPreselectedGrowthAnimalIds,
+    highlightedTaskId,
+    setHighlightedTaskId,
+    highlightedCageId,
+    setHighlightedCageId,
+    googleUserEmail,
+    setGoogleUserEmail,
+    googleAuthConnected,
+    setGoogleAuthConnected,
+    googleCalendars,
+    setGoogleCalendars,
+    googleSyncBusy,
+    setGoogleSyncBusy,
+    pendingCalendarSync,
+    setPendingCalendarSync,
+    statusMessage,
+    setStatusMessage,
+    errorMessage,
+    setErrorMessage,
+    startupSchemaNotice,
+    schemaNoticeDismissed,
+    setSchemaNoticeDismissed,
+    importConflictAlert,
+    setImportConflictAlert,
+    requestedHerdConflictNonce,
+    setRequestedHerdConflictNonce,
+    storageStatus,
+    syncOperations,
+    setSyncOperations,
+    syncOperationsRef,
+    syncConflicts,
+    setSyncConflicts,
+    openAddSpeciesInSettings,
+    setOpenAddSpeciesInSettings,
+    setLocalLastBackupMeta,
+    setLocalSnoozedUntilMs,
+    opfsSupported,
+    opfsVaultBackups,
+    rollingBackups,
+    coldStoreBundles,
+    wipedRecoveryContext,
+    setWipedRecoveryContext,
+    exportCanaryWarning,
+    setExportCanaryWarning,
+    backupSyncStatus,
+    setBackupSyncStatus,
+    pruneSyncWarning,
+    setPruneSyncWarning,
+    cloudSyncState,
+    setCloudSyncState,
+    cloudSyncBusy,
+    setCloudSyncBusy,
+    cloudBackgroundTimerRef,
+    scheduleBackgroundCloudSyncRef,
+  } = state;
 
   const {
     replaceSyncOperationsWithRetention,
     rebuildMaxRevIndex,
-    mergeMaxRevIndex,
     loadSyncOperationsFromIdbAndIndex,
     ensureMaxRevIndexInitialized,
     nextEntityRev,
-    clearMaxRevIndex,
     syncOperationsHydratedRef,
-  } = useSyncOutbox({ syncOperationsRef, setSyncOperations, deviceId });
-
-  const [
     enqueueStoreMutation,
     reportPersistenceFailure,
     recordOutboxOps,
     clearLocalSyncAndBackupReminderState,
-  ] = useStorePersistence(
-    adapterRef,
-    writeQueueRef,
-    reloadFromAdapterSilentlyRef,
-    syncOperationsRef,
-    setSyncOperations,
-    syncConflictsRef,
-    setSyncConflicts,
-    cloudBackgroundTimerRef,
-    scheduleBackgroundCloudSyncRef,
-    setErrorMessage,
-    setStatusMessage,
-    setCloudSyncState,
-    setLocalLastBackupMeta,
-    setLocalSnoozedUntilMs,
-    mergeMaxRevIndex,
-    syncOperationsHydratedRef,
-    clearMaxRevIndex
-  );
-
-  const notify = useCallback((msg: string) => {
-    setErrorMessage(null);
-    setStatusMessage(msg);
-    // The save went through: the short line at the control has nothing left to warn about.
-    clearSaveFailureNotice();
-  }, []);
-
-  // =============================================================================================
-  // Persistence primitives: revision index, mutation queue, toasts and failure reporting
-  // =============================================================================================
-
-  useEffect(() => {
-    setStorageWriteHandlers(reportPersistenceFailure, () => {
-      setErrorMessage((prev) => (prev === STORAGE_FULL_BANNER_MESSAGE ? null : prev));
-    });
-    return () => setStorageWriteHandlers(null, null);
-  }, [reportPersistenceFailure]);
-
-
-
-  const {
+    notify,
     refreshStorageStatus,
     purgeOpfsTempWorkspace,
     refreshVaultAndColdStore,
     triggerPersistentStorageRequest,
-  } = useStorageStatus({
-    setStorageStatus,
-    setOpfsVaultBackups,
-    setRollingBackups,
-    setColdStoreBundles,
-    setBackupSyncStatus,
-    setPruneSyncWarning,
-    notify,
-  });
+  } = useWorkspaceStorePersistence({ adapterRef, ...state });
 
-
-  // Sync active route into diagnostic logger
-  // =============================================================================================
-  // Startup: snapshot load, hydration and wiped-recovery detection
-  // =============================================================================================
-
-  useWorkspaceShellEffects({
-    route,
-    isLoading,
-    snapshot,
-    statusMessage,
-    statusMessageId,
-    setStatusMessage,
-    setGoogleAuthConnected,
-    setGoogleUserEmail,
-    syncOperationsRef,
-    syncOperationsHydratedRef,
-    setSyncOperations,
-    loadSyncOperationsFromIdbAndIndex,
-  });
-
-  // Route history, the address-bar sync and the phone's Back stack live in
-  // `useWorkspaceRouteHistory`.
-  const { stepBack } = useWorkspaceRouteHistory({
-    activeBridge,
-    route,
-    isLoading,
-    selectedAnimalId,
-    setSelectedAnimalId,
-    setRoute,
-  });
-
-
-  // Initialize local SQLite / IndexedDB store for fast first paint; defer non-critical probes & auto-repair
-  useStartupHydration({
+  const { stepBack, retryStartup } = useWorkspaceStoreStartup({
+    ...state,
     adapterRef,
-    snapshotRef,
-    setSnapshot,
-    setIsLoading,
-    setWipedRecoveryContext,
-    setErrorMessage,
-    setStartupSchemaNotice,
-    setStatusMessage,
-    setPedigreeGenerations,
-    setActiveSpeciesName,
-    setSelectedAnimalId,
-    setHighlightedCageId,
-    setHighlightedTaskId,
-    setRoute,
-    setStorageStatus,
-    setSyncConflicts,
-    syncConflictsRef,
+    activeBridge,
+    syncOperationsHydratedRef,
+    loadSyncOperationsFromIdbAndIndex,
     refreshVaultAndColdStore,
     ensureMaxRevIndexInitialized,
     enqueueStoreMutation,
   });
 
-  // Hydrate full syncOperations array only on routes that render sync/outbox UI; release on other routes
-  // =============================================================================================
-  // Route guard and workspace navigation
-  // =============================================================================================
-
-
-
-
-  /**
-   * Switches the active livestock species and clears any cross-species animal selection
-   * so records from another species can NEVER bleed into the new species workspace.
-   */
-  // =============================================================================================
-  // Species selection and active species data
-  // =============================================================================================
-
-  const selectSpeciesWorkspace = useCallback(
-    (speciesName: string, targetRoute: WorkspaceRoute = 'dashboard') => {
-      if (!isSameSpecies(activeSpeciesNameRef.current, speciesName)) {
-        pedigreeAncestorCacheRef.current.clear();
-        loadedPedigreeArchiveKeysRef.current.clear();
-      }
-      setActiveSpeciesName(speciesName);
-      setSelectedAnimalId(null);
-      setPedigreeAnimalId(null);
-      setHighlightedTaskId(null);
-      setHighlightedCageId(null);
-      setPreselectedGrowthAnimalIds(null);
-      setMemoScope('species');
-      setRoute(targetRoute);
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-      }
-    },
-    []
-  );
-
-  const { baseSpeciesData, conflictsBySpeciesAnimalId, coiByAnimalId } = useSpeciesSelection({
-    snapshot,
-    activeSpeciesName,
-    route,
-    pedigreeAnimalId,
-    selectedAnimalId,
-  });
-
-  const activeSpeciesData: ActiveSpeciesData | null = useMemo(() => {
-    if (!baseSpeciesData) return null;
-    return {
-      ...baseSpeciesData,
-      conflictsByAnimalId: conflictsBySpeciesAnimalId.map,
-      conflictedAnimalCount: conflictsBySpeciesAnimalId.conflictedAnimalCount,
-      activeConflictAnimalCount: conflictsBySpeciesAnimalId.activeConflictAnimalCount,
-      coiByAnimalId,
-    };
-  }, [baseSpeciesData, conflictsBySpeciesAnimalId, coiByAnimalId]);
-
-  // =============================================================================================
-  // Backup meta, export hydration and native vault mirroring
-  // =============================================================================================
+  const { selectSpeciesWorkspace, activeSpeciesData } = useWorkspaceStoreSpeciesView(state);
 
   const {
     backupStatus,
     hydrateSnapshotForExport,
     mirrorSnapshotToNativeVaultIfWrapped,
     saveSafetyRollingBackup,
-  } = useBackupExports({
-    snapshot,
-    localLastBackupMeta,
-    localSnoozedUntilMs: route === 'home' ? Infinity : localSnoozedUntilMs,
-    clockSkewMs,
-    writeQueueRef,
-    snapshotRef,
+    restorePorts,
+    loadPedigreeNeighborhood,
+    checkPedigreeBranchesHaveAncestors,
+    reloadFromAdapter,
+    reloadFromAdapterSilently,
+  } = useWorkspaceStoreDataAccess({
+    ...state,
     adapterRef,
-    photoCacheRef,
     activeBridge,
     refreshVaultAndColdStore,
-  });
-
-  /**
-   * The one restore order both vaults run: safety backup, cache clear, snapshot replace, sync-state
-   * clear, vault refresh. Built once so the rolling and OPFS paths cannot drift apart.
-   */
-  const restorePorts = useMemo<SliceRestorePorts>(
-    () =>
-      createSliceRestorePorts({
-        wipedRecoveryDetected: Boolean(wipedRecoveryContext?.detected),
-        saveSafetyRollingBackup,
-        replaceSnapshot: (snap) => requireAdapter(adapterRef).replaceSnapshot(snap),
-        clearPhotoCache: () => clearPhotoCache(photoCacheRef),
-        clearLocalSyncAndBackupReminderState,
-        clearWipedRecoveryContext: () => setWipedRecoveryContext(null),
-        refreshVaultAndColdStore,
-      }),
-    [
-      saveSafetyRollingBackup,
-      clearLocalSyncAndBackupReminderState,
-      refreshVaultAndColdStore,
-      wipedRecoveryContext,
-    ]
-  );
-
-  // =============================================================================================
-  // Pedigree neighbourhood lookup
-  // =============================================================================================
-
-  const { loadPedigreeNeighborhood, checkPedigreeBranchesHaveAncestors } = usePedigreeLookup({
-    snapshotRef,
-    adapterRef,
-    ancestorCacheRef: pedigreeAncestorCacheRef,
-    loadedColdKeysRef: loadedPedigreeArchiveKeysRef,
-  });
-
-  // =============================================================================================
-  // Snapshot reload
-  // =============================================================================================
-
-  const { reloadFromAdapter, reloadFromAdapterSilently } = useSnapshotReload({
-    isLoading,
-    adapterRef,
-    snapshotRef,
-    photoCacheRef,
-    pedigreeAncestorCacheRef,
-    loadedPedigreeArchiveKeysRef,
-    syncOperationsRef,
-    syncConflictsRef,
+    clearLocalSyncAndBackupReminderState,
     syncOperationsHydratedRef,
-    snapshot,
-    wipedRecoveryContext,
-    setSnapshot,
-    setPedigreeGenerations,
-    setSyncOperations,
-    setSyncConflicts,
-    setSelectedAnimalId,
-    setPedigreeAnimalId,
-    setHighlightedTaskId,
-    setActiveSpeciesName,
     rebuildMaxRevIndex,
     refreshStorageStatus,
-    refreshVaultAndColdStore,
     enqueueStoreMutation,
     notify,
   });
-  reloadFromAdapterSilentlyRef.current = reloadFromAdapterSilently;
 
   /**
    * Shared slice wiring: every `use*` slice takes these ten capabilities from one bundle, so a
@@ -744,7 +416,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Care logs
   // =============================================================================================
 
-  const { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
+  const { addCareLog, updateCareLog, commitBenchEntry, revertBenchEntry, deleteCareLog } = useCareLogActions({
     ...sliceCorePorts,
     adapterRef,
     snapshot,
@@ -890,7 +562,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     opfsVaultBackups,
     hydrateSnapshotForExport,
     mirrorToNativeVault: (snap) => mirrorSnapshotToNativeVaultIfWrapped(snap, 'manual'),
-    setActiveSpeciesName,
     refreshStorageStatus,
     recordBackupExport,
     readCommittedSnapshot: () =>
@@ -952,6 +623,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     startFreshAfterWipedRecovery,
     startOverEmptyAfterWipedRecovery,
     applyPlatformImportPreview,
+    rollbackImportBatch,
     exportSqliteBytes,
     inspectSqliteRestoreBytes,
     importSqliteBytes,
@@ -984,6 +656,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     setRoute,
     setSelectedAnimalId,
     setPedigreeAnimalId,
+    setHighlightedTaskId,
     setActiveSpeciesName,
     setSnapshot,
     setSyncConflicts,
@@ -993,6 +666,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     writeQueueRef,
     saveSafetyRollingBackup,
     setImportConflictAlert,
+    getSelection: restorePorts.getSelection,
   });
 
 
@@ -1064,6 +738,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     appConfig: PEDIGREE_APP_CONFIG,
     deviceId,
     isLoading,
+    retryStartup,
     engineName: adapterRef.current?.engineName ?? 'SQLite WASM + IndexedDB',
     snapshot,
     activeSpeciesName,
@@ -1165,6 +840,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ignoreAnimalConflicts: entity.ignoreAnimalConflicts,
     restoreAnimalConflictAlert: entity.restoreAnimalConflictAlert,
     archiveAnimals: entity.archiveAnimals,
+    restoreAnimalsForUndo: entity.restoreAnimalsForUndo,
     deleteAnimalsBatch: entity.deleteAnimalsBatch,
     migrateAnimalsSpecies,
     addOptimizedAnimalPhotos: entity.addOptimizedAnimalPhotos,
@@ -1218,6 +894,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     addCareLog,
     updateCareLog,
     commitBenchEntry,
+    revertBenchEntry,
     deleteCareLog,
     saveShow,
     deleteShow,
@@ -1265,6 +942,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     importJsonBackup,
     importBackupArchiveBytes,
     applyPlatformImportPreview,
+    rollbackImportBatch,
     exportSqliteBytes,
     inspectSqliteRestoreBytes,
     importSqliteBytes,

@@ -36,15 +36,9 @@ import {
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
 
-interface WoolHarvestPanelProps {
-  speciesProfile: SpeciesProfile;
-  animalId: string;
-  animalWoolHarvests: WoolHarvest[];
-  onSaveWoolHarvest?: (
-    draft: Omit<WoolHarvest, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<string | null> | void;
-  onDeleteWoolHarvest?: (id: string) => Promise<void> | void;
-}
+import type { WoolHarvestPanelProps } from './WoolHarvestPanelPluginProps';
+
+export type { WoolHarvestPanelProps } from './WoolHarvestPanelPluginProps';
 
 function makeEmptyIagarbScorecard(): IagarbScorecard {
   return {

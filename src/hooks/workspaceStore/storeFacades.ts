@@ -37,6 +37,7 @@ export type WorkspaceStoreShellFacade = Pick<
   | 'appConfig'
   | 'deviceId'
   | 'isLoading'
+  | 'retryStartup'
   | 'engineName'
   | 'snapshot'
   | 'activeSpeciesName'
@@ -82,6 +83,9 @@ export type WorkspaceStoreShellOverlayFacade = Pick<
   | 'startOverEmptyAfterWipedRecovery'
   | 'selectSpeciesWorkspace'
   | 'hydrateSnapshotForExport'
+  | 'setSelectedAnimalId'
+  | 'setHighlightedTaskId'
+  | 'openAllSpeciesMemo'
 >;
 
 /** Animal records: selection, pedigree reads, saves and the archive/delete paths. */
@@ -96,6 +100,7 @@ export type WorkspaceStoreAnimalFacade = Pick<
   | 'saveAnimal'
   | 'deleteAnimal'
   | 'archiveAnimals'
+  | 'restoreAnimalsForUndo'
   | 'deleteAnimalsBatch'
   | 'migrateAnimalsSpecies'
   | 'ignoreAnimalConflicts'
@@ -265,6 +270,7 @@ export type WorkspaceStoreHusbandryFacade = Pick<
   | 'addCareLog'
   | 'updateCareLog'
   | 'commitBenchEntry'
+  | 'revertBenchEntry'
   | 'deleteCareLog'
   | 'saveShow'
   | 'deleteShow'
@@ -307,6 +313,7 @@ export type WorkspaceStoreDataFacade = Pick<
   | 'importJsonBackup'
   | 'importBackupArchiveBytes'
   | 'applyPlatformImportPreview'
+  | 'rollbackImportBatch'
   | 'exportSqliteBytes'
   | 'inspectSqliteRestoreBytes'
   | 'importSqliteBytes'

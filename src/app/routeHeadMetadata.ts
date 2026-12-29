@@ -44,7 +44,7 @@ const LANDING_DESCRIPTION =
 const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[number], string>> =
   Object.freeze({
     dashboard:
-      'Open one species workspace: its dashboard, herd, cages, tasks and breeding dates, all read from the local database on this device.',
+      'Open one species workspace: its dashboard, herd, tasks and breeding dates, all read from the local database on this device.',
     herd: 'Animal records with the identifier you gave each animal, sex, color, weights, photos and parentage, searchable offline.',
     bench: 'Weigh, treat and record animals one after another without leaving the working screen.',
     breeding:
@@ -62,7 +62,7 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
     pedigree:
       'Build three- to six-generation pedigree trees and calculate the Wright coefficient of inbreeding from recorded parentage.',
     economics:
-      'Track what a herd costs and earns: feed, purchases, sales and a smallholder or 4-H ledger by animal and by year.',
+      'Track what a herd costs and earns: feed, purchases, sales and a detailed ledger by animal and by year.',
     reports:
       'Print or save herd inventories, breeding schedules, task sheets and pedigree certificates from the records on this device.',
     memo: 'Notes attached to the herd: reminders, decisions and observations that do not belong in an animal record.',

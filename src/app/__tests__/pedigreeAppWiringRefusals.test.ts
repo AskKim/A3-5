@@ -27,7 +27,11 @@ import {
   markCleanSessionExit,
   recordReactCrash,
 } from '../../storage/crashLogger';
-import { capturedIdeasBackingStore } from '../../storage/storageProtection';
+import {
+  capturedIdeasBackingStore,
+  readIosStorageBridgeMissingKnown,
+  resetIosStorageBridgeMissingForTests,
+} from '../../storage/storageProtection';
 import { resetWebFileConfiguration, downloadBlobDirect } from '@utils/webFileActions';
 import {
   buildPedigreeRecordDeepLink,
@@ -44,6 +48,7 @@ import {
   getPedigreeHeavyZipGate,
   loadGoogleCalendarClientHooks,
   importAnimalCsvToStorage,
+  resetIosStorageBridgeMissingDiagnosticForTests,
   initializePedigreeRuntimeDefaults,
   printPedigreeDocument,
   renderPedigreeQrSvg,
@@ -97,8 +102,8 @@ vi.mock('@utils/lazyRoute', async (importOriginal) => {
   };
 });
 
-vi.mock('@utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
+vi.mock('@utils/webFileActionsConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActionsConfig')>();
   return {
     ...actual,
     configureWebFileBridge: (options: Parameters<typeof actual.configureWebFileBridge>[0]) => {
@@ -194,6 +199,8 @@ function makeStorage(initial: Record<string, string> = {}) {
 
 afterEach(() => {
   resetWebFileConfiguration();
+  resetIosStorageBridgeMissingForTests();
+  resetIosStorageBridgeMissingDiagnosticForTests();
   vi.clearAllMocks();
 });
 
@@ -435,6 +442,62 @@ describe('pedigree wiring refusals', () => {
       'IOS_STORAGE_BRIDGE_MISSING',
       expect.stringContaining('7-day WebKit eviction')
     );
+  });
+
+  it('raises the keeper-facing iOS storage warning when the native port is missing', () => {
+    resetIosStorageBridgeMissingForTests();
+    resetIosStorageBridgeMissingDiagnosticForTests();
+    const bridge = makeBridge({
+      shellType: 'ios-wkwebview',
+      getCapabilities: vi.fn(() =>
+        capabilities({
+          shell: 'ios-wkwebview',
+          hasNativeBridge: true,
+          requiresIosStorageBridge: true,
+        })
+      ),
+      logDiagnostic: vi.fn(),
+    });
+
+    initializePedigreeRuntimeDefaults(bridge);
+
+    expect(readIosStorageBridgeMissingKnown()).toBe(true);
+    expect(bridge.logDiagnostic).toHaveBeenCalledWith(
+      'error',
+      'IOS_STORAGE_BRIDGE_MISSING',
+      expect.stringContaining('herd can vanish')
+    );
+  });
+
+  it('does not raise the keeper-facing warning for a healthy native bridge', () => {
+    resetIosStorageBridgeMissingForTests();
+    resetIosStorageBridgeMissingDiagnosticForTests();
+    const bridge = makeBridge({
+      shellType: 'ios-wkwebview',
+      getCapabilities: vi.fn(() =>
+        capabilities({
+          shell: 'ios-wkwebview',
+          hasNativeBridge: true,
+          requiresIosStorageBridge: true,
+        })
+      ),
+      invokeStorageBridge: vi.fn(async () => ({ ok: true })),
+      logDiagnostic: vi.fn(),
+    });
+
+    initializePedigreeRuntimeDefaults(bridge);
+
+    expect(readIosStorageBridgeMissingKnown()).toBe(false);
+  });
+
+  it('does not raise the keeper-facing warning for plain Safari', () => {
+    resetIosStorageBridgeMissingForTests();
+    resetIosStorageBridgeMissingDiagnosticForTests();
+    const bridge = makeBridge();
+
+    initializePedigreeRuntimeDefaults(bridge);
+
+    expect(readIosStorageBridgeMissingKnown()).toBe(false);
   });
 
   it('creates the default platform adapter when no bridge is supplied and caches it', async () => {

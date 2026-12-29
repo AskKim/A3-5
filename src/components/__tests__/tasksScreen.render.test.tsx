@@ -297,6 +297,28 @@ describe('Tasks screen', () => {
     expect(document.activeElement).toBe(addButton);
   });
 
+  it('closes the add form on Escape and leaves typed text in place', () => {
+    renderScreen({ tasks: [] });
+
+    const addButton = screen.getByRole('button', { name: 'Add Task' });
+    addButton.focus();
+    fireEvent.click(addButton);
+    const form = screen.getByLabelText('Task title').closest('form') as HTMLFormElement;
+    fireEvent.keyDown(form, { key: 'Escape' });
+    expect(screen.queryByLabelText('Task title')).toBeNull();
+    expect(document.activeElement).toBe(addButton);
+
+    fireEvent.click(addButton);
+    const title = screen.getByLabelText('Task title');
+    fireEvent.change(title, { target: { value: 'Trim nails' } });
+    fireEvent.keyDown(title, { key: 'Escape' });
+    expect(screen.getByLabelText('Task title')).toBeTruthy();
+    const reopenedForm = title.closest('form') as HTMLFormElement;
+    fireEvent.click(within(reopenedForm).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Task title')).toBeNull();
+    expect(document.activeElement).toBe(addButton);
+  });
+
   it('adds one chore when the save is fired twice in the same frame', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
 
@@ -629,7 +651,9 @@ describe('Tasks screen', () => {
     fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toBe('Task title is required.');
+    expect(alert.textContent).toBe(
+      'Task title is required. Type a title in the Task title box, then press Save Task.'
+    );
     const titleInput = screen.getByLabelText('Task title');
     expect(titleInput.getAttribute('aria-invalid')).toBe('true');
     expect(titleInput.getAttribute('aria-describedby')).toBe('err');

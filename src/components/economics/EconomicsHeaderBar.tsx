@@ -39,11 +39,9 @@ import {
   makeEmptyProcessingDraft,
   makeEmptyProjectDraft,
 } from './ledgerDrafts';
-import { isAppRouteEnabled } from '@app/ModuleHider';
 
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
-import { useTabListKeyboard } from '../../hooks/useTabListKeyboard';
 
 type ProcessingSummary = ReturnType<typeof evaluateProcessingSummary>;
 
@@ -57,7 +55,18 @@ export function formatYouthBooksLabel(youth4hEnabled: boolean, youthFfaEnabled: 
     .join(' / ');
 }
 
-interface EconomicsHeaderBarProps {
+/** Host switch for the `youth-4h-books` plugin. */
+export interface Youth4hBooksProps {
+  readonly youth4hBooksEnabled: boolean;
+}
+
+/** Host switch for the `youth-ffa-books` plugin. */
+export interface YouthFfaBooksProps {
+  readonly youthFfaBooksEnabled: boolean;
+}
+
+interface EconomicsHeaderBarProps extends Youth4hBooksProps, YouthFfaBooksProps {
+  onTabKeyDown: (event: KeyboardEvent<HTMLElement>, select: (index: number) => void) => void;
   actionNotice: string | null;
   activeTab: EconomicsTab;
   handleExportLedgerCsv: () => Promise<void>;
@@ -107,17 +116,19 @@ export function EconomicsHeaderBar({
   setProjectModalOpen,
   speciesProfile,
   youthProjectBooks,
+  youth4hBooksEnabled,
+  youthFfaBooksEnabled,
+  onTabKeyDown,
 }: EconomicsHeaderBarProps) {
   // 4-H and FFA books are separate switches; each one lists only its own organization, and the tab
   // disappears when neither is on.
-  const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
-  const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youth4hEnabled = youth4hBooksEnabled;
+  const youthFfaEnabled = youthFfaBooksEnabled;
   const youthBooksEnabled = youth4hEnabled || youthFfaEnabled;
   const youthBooksLabel = formatYouthBooksLabel(youth4hEnabled, youthFfaEnabled);
   const visibleYouthBooks = youthProjectBooks.filter((book) =>
     book.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );
-  const onTabKeyDown = useTabListKeyboard();
   const visibleTabOrder: EconomicsTab[] = youthBooksEnabled
     ? ['ledger', 'processing', 'youth', 'mileage']
     : ['ledger', 'processing', 'mileage'];

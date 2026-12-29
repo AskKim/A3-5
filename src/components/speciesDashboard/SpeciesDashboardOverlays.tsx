@@ -15,13 +15,20 @@ import { FacilityPenBoard } from '../FacilityPenBoard';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { Animal } from '../../domain/models';
 import { countSpeciesRecordBreakdown } from '../../domain/models';
 import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
 
 import { computeBatchPrintPageCount, type BatchPrintOptions } from '../../domain/batchPrint';
-import type { BinderOptions } from '../../domain/syncAndExports';
+import { generateThermalCageCardHtml, type BinderOptions } from '../../domain/syncAndExports';
+import {
+  loadThermalLabelPreset,
+  resolveThermalPresetOptions,
+  saveThermalLabelPreset,
+  type ThermalLabelPresetId,
+} from '../../domain/syncAndExports/thermalLabelPresets';
+import { ThermalLabelPresetChips } from '../herd/ThermalLabelPresetChips';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
@@ -593,6 +600,31 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
     today,
     totalRecordCount,
   } = deps;
+  const [thermalLabelPreset, setThermalLabelPreset] = useState<ThermalLabelPresetId | null>(() =>
+    loadThermalLabelPreset()
+  );
+  const singleCardAppBaseUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
+  const qrCodesEnabled = isAppRouteEnabled('qr-codes');
+  const singleCardQrAllowed = qrCodesEnabled && Boolean(singleCardAppBaseUrl);
+  const handleSelectThermalPreset = (presetId: ThermalLabelPresetId) => {
+    setThermalLabelPreset(presetId);
+    saveThermalLabelPreset(presetId);
+    if (presetId === 'qr-barn-card' && singleCardQrAllowed) {
+      setIncludeSingleCardQr(true);
+    } else if (presetId !== 'qr-barn-card') {
+      setIncludeSingleCardQr(false);
+    }
+  };
+  const handleToggleSingleCardQr = (next: boolean) => {
+    setIncludeSingleCardQr(next);
+    if (thermalLabelPreset) {
+      const presetOpts = resolveThermalPresetOptions(thermalLabelPreset, singleCardQrAllowed);
+      if (Boolean(presetOpts.includeQrCode) !== next) {
+        setThermalLabelPreset(null);
+      }
+    }
+  };
   return (
     <>
       {/* Full-Screen Hutch-Row & Facility Pen Board Modal */}
@@ -621,6 +653,10 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
             setShowFullFacilityBoard(false);
             onNavigate('feed');
           }}
+          feedEnabled={isAppRouteEnabled('feed')}
+          cageCardsEnabled={isAppRouteEnabled('cage-cards')}
+          qrCodesEnabled={isAppRouteEnabled('qr-codes')}
+          tasksEnabled={isAppRouteEnabled('tasks')}
         />
       )}
 
@@ -629,15 +665,44 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
         <PrintPreviewModal
           title={cageCardPreviewDoc.title}
           filename={cageCardPreviewDoc.filename}
-          htmlContent={cageCardPreviewDoc.html}
+          htmlContent={
+            cageCardPreviewDoc.mode === 'single' &&
+            thermalLabelPreset &&
+            cageCardPrintState?.animals[0]
+              ? (() => {
+                  const presetOpts = resolveThermalPresetOptions(
+                    thermalLabelPreset,
+                    singleCardQrAllowed
+                  );
+                  return generateThermalCageCardHtml(
+                    cageCardPrintState.animals[0],
+                    animals,
+                    snapshot.speciesProfiles,
+                    settings,
+                    {
+                      ...presetOpts,
+                      includeQrCode:
+                        singleCardQrAllowed && Boolean(presetOpts.includeQrCode),
+                      appBaseUrl: singleCardAppBaseUrl,
+                    }
+                  );
+                })()
+              : cageCardPreviewDoc.html
+          }
           includeCageCardQr={
-            cageCardPreviewDoc.mode === 'single' && cageCardPreviewDoc.withQr
-              ? includeSingleCardQr
+            cageCardPreviewDoc.mode === 'single' && qrCodesEnabled
+              ? thermalLabelPreset
+                ? singleCardQrAllowed &&
+                  Boolean(
+                    resolveThermalPresetOptions(thermalLabelPreset, singleCardQrAllowed)
+                      .includeQrCode
+                  )
+                : includeSingleCardQr
               : undefined
           }
           onToggleIncludeCageCardQr={
-            cageCardPreviewDoc.mode === 'single' && cageCardPreviewDoc.withQr
-              ? setIncludeSingleCardQr
+            cageCardPreviewDoc.mode === 'single' && qrCodesEnabled
+              ? handleToggleSingleCardQr
               : undefined
           }
           batchPrintOptions={
@@ -656,6 +721,16 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
                   cageBatchPrintOptions
                 )
               : undefined
+          }
+          extraToolbarContent={
+            cageCardPreviewDoc.mode === 'single' ? (
+              <ThermalLabelPresetChips
+                selectedPreset={thermalLabelPreset}
+                qrAllowed={singleCardQrAllowed}
+                showQrPreset={qrCodesEnabled}
+                onSelectPreset={handleSelectThermalPreset}
+              />
+            ) : undefined
           }
           headerNotice={
             cageCardPreviewDoc.withQr ? (

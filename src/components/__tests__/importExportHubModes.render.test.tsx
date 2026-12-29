@@ -106,6 +106,18 @@ vi.mock('@app/PlatformBridgeContext', () => ({
   usePlatformBridge: () => hubBridge.bridge,
 }));
 
+// The hub holds every export button disabled for a 300ms post-settle cooldown after each submit.
+// These tests check the guard dialogs, not that pause, so the cooldown is zero here; the lock still
+// blocks a click while the async submit runs, and every test still waits for the button to re-enable.
+vi.mock('@utils/useAsyncSubmitLock', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/useAsyncSubmitLock')>();
+  return {
+    ...actual,
+    useAsyncSubmitLock: (options?: { postSettleCooldownMs?: number }) =>
+      actual.useAsyncSubmitLock({ ...options, postSettleCooldownMs: 0 }),
+  };
+});
+
 vi.mock('@utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {

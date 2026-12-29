@@ -291,9 +291,11 @@ function detectProtectedPages(a3Root: string, candidatePaths: string[]): Map<str
   };
 
   const attentionFile = 'src/domain/humanAttentionRegister.ts';
-  const attentionAbs = absoluteOf(a3Root, attentionFile);
-  if (fs.existsSync(attentionAbs)) {
-    const text = stripCodeComments(fs.readFileSync(attentionAbs, 'utf8'));
+  for (const source of [attentionFile, 'src/domain/humanAttentionRegister.data.json']) {
+    const sourceAbs = absoluteOf(a3Root, source);
+    if (!fs.existsSync(sourceAbs)) continue;
+    const raw = fs.readFileSync(sourceAbs, 'utf8');
+    const text = source.endsWith('.json') ? raw : stripCodeComments(raw);
     for (const page of codePaths(text)) add(page, `anchored in ${attentionFile}`);
   }
 

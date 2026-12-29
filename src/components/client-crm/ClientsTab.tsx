@@ -71,10 +71,10 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                       >
                         <div className="space-y-2">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <h3 className="text-sm font-semibold truncate">{client.fullName}</h3>
+                            <div className="min-w-0 flex-1">
+                              <h3 className="privacy-sensitive text-sm font-semibold truncate" title={client.fullName}>{client.fullName}</h3>
                               {client.ranchOrHerdName && (
-                                <div className="text-xs text-[var(--workspace-muted)] truncate">
+                                <div className="privacy-sensitive text-xs text-[var(--workspace-muted)] truncate" title={client.ranchOrHerdName}>
                                   {client.ranchOrHerdName}
                                 </div>
                               )}
@@ -85,26 +85,26 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                           </div>
 
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--workspace-muted)]">
-                            <span className="inline-flex items-center gap-1">
-                              <Users className="w-3.5 h-3.5" aria-hidden="true" />
-                              Prefers {formatPreferredContactLabel(client.preferredContact)}
+                            <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+                              <Users className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span className="min-w-0 break-words">Prefers {formatPreferredContactLabel(client.preferredContact)}</span>
                             </span>
                             {client.phone && (
-                              <span className="inline-flex items-center gap-1">
-                                <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                                {client.phone}
+                              <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+                                <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span className="privacy-sensitive min-w-0 break-words">{client.phone}</span>
                               </span>
                             )}
                             {client.email && (
-                              <span className="inline-flex items-center gap-1">
-                                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
-                                {client.email}
+                              <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+                                <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span className="privacy-sensitive min-w-0 break-words">{client.email}</span>
                               </span>
                             )}
                             {client.cityState && (
-                              <span className="inline-flex items-center gap-1">
-                                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                                {client.cityState}
+                              <span className="inline-flex items-center gap-1 min-w-0 max-w-full">
+                                <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                <span className="privacy-sensitive min-w-0 break-words">{client.cityState}</span>
                               </span>
                             )}
                           </div>
@@ -114,7 +114,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                               {client.tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[11px] font-medium text-[var(--workspace-sage)]"
+                                  className="px-2 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[11px] font-medium text-[var(--workspace-sage)] max-w-full break-words"
                                 >
                                   {tag}
                                 </span>
@@ -123,7 +123,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
                           )}
 
                           {client.notes && (
-                            <p className="text-xs text-[var(--workspace-muted)]">{client.notes}</p>
+                            <p className="text-xs text-[var(--workspace-muted)] break-words">{client.notes}</p>
                           )}
                         </div>
 

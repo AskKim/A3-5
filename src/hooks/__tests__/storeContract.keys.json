@@ -150,6 +150,7 @@
   "restoreLatestOpfsOnWipedRecovery",
   "restoreOpfsVaultBackup",
   "restoreRollingBackupByKey",
+  "retryStartup",
   "rollingBackups",
   "route",
   "runFeedTagBiosecurityAutoPurge",
@@ -210,5 +211,8 @@
   "updateCloudSyncSettings",
   "updateSettings",
   "updateSpeciesTargetWeightCurve",
-  "wipedRecoveryContext"
+  "wipedRecoveryContext",
+  "restoreAnimalsForUndo",
+  "revertBenchEntry",
+  "rollbackImportBatch"
 ]

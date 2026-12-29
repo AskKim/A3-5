@@ -14,10 +14,10 @@ import type { Database } from 'sql.js';
 import { assertSchemaNotFromFuture } from '../domain/models';
 import { PEDIGREE_SQLITE_SCHEMA } from './sqliteSchema';
 
-export const SQLITE_SCHEMA_VERSION = 20;
+export const SQLITE_SCHEMA_VERSION = 21;
 
 /** Tables the migration-failure rescue streams out, in this order, when no snapshot can be read. */
-const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
+export const SALVAGE_TABLE_NAMES = ['animals', 'species_profiles'] as const;
 
 
 const ALTER_TABLE_ADD_COLUMN_RE =
@@ -111,7 +111,10 @@ const ALTER_STATEMENTS: readonly string[] = [
       "last_maintenance_date_iso TEXT NOT NULL DEFAULT ''",
     ]),
     ...alterTable('shows', ["results_json TEXT NOT NULL DEFAULT '[]'"]),
-    ...alterTable('workspace_tasks', ["start_date_iso TEXT NOT NULL DEFAULT ''"]),
+    ...alterTable('workspace_tasks', [
+      "start_date_iso TEXT NOT NULL DEFAULT ''",
+      "assignee_zone TEXT NOT NULL DEFAULT ''",
+    ]),
     ...alterTable('species_profiles', ["ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex'"]),
     ...alterTable('animals', [
       "needs_fix_later INTEGER NOT NULL DEFAULT 0",
@@ -125,6 +128,9 @@ const ALTER_STATEMENTS: readonly string[] = [
     ...alterTable('species_profiles', ["record_stillborn_offspring INTEGER NOT NULL DEFAULT 0"]),
     ...alterTable('care_logs', ["body_condition_scale INTEGER NOT NULL DEFAULT 0"]),
     ...alterTable('animals', ["extra_json TEXT NOT NULL DEFAULT '{}'"]),
+    ...[...PEDIGREE_SQLITE_SCHEMA.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+)\(/g)].map(
+      ([, table]) => `ALTER TABLE ${table} ADD COLUMN unknown_json TEXT NOT NULL DEFAULT '{}';`
+    ),
 ];
 
 export interface SqliteSchemaAlterColumn {
@@ -140,35 +146,122 @@ export const SQLITE_SCHEMA_ALTER_COLUMNS: readonly SqliteSchemaAlterColumn[] =
     return match ? [{ table: match[1].toLowerCase(), column: match[2].toLowerCase(), ddl }] : [];
   });
 
+const ALTER_BY_COLUMN = new Map(
+  SQLITE_SCHEMA_ALTER_COLUMNS.map((entry) => [`${entry.table}.${entry.column}`, entry.ddl])
+);
+
+/** Tables and columns the current schema must have, parsed from the same DDL normal migration runs. */
+const EXPECTED_COLUMNS = new Map(
+  [...PEDIGREE_SQLITE_SCHEMA.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+)\(([\s\S]*?)\);/g)].map(
+    (match) => [
+      match[1].toLowerCase(),
+      new Map(
+        match[2].split(',').map((definition) => [
+          definition.split(/\s+/)[0].toLowerCase(),
+          definition,
+        ] as const)
+      ),
+    ]
+  )
+);
+
+/** An initial column that has no ALTER statement in the migration list still gets a safe ADD COLUMN. */
+function addColumnStatement(table: string, definition: string): string {
+  let clean = definition.replace(/\bPRIMARY KEY\b/i, '').replace(/\s+/g, ' ').trim();
+  if (/\bNOT NULL\b/i.test(clean) && !/\bDEFAULT\b/i.test(clean)) {
+    clean += /^\w+\s+(?:INT|REAL|FLOA|DOUB|NUM)/i.test(clean) ? ' DEFAULT 0' : " DEFAULT ''";
+  }
+  return `ALTER TABLE ${table} ADD COLUMN ${clean};`;
+}
+
+/**
+ * Repairs a database stamped with the current version that is missing a table or column.
+ * Missing tables are created with the normal DDL; missing columns are added with the normal
+ * ALTER ladder or an equivalent ADD COLUMN, so rows in existing tables are never rebuilt.
+ * Returns a short description when a repair happened, else null.
+ */
+export function repairSchemaGaps(db: Database): string | null {
+  if (readSqliteUserVersion(db) > SQLITE_SCHEMA_VERSION) return null;
+  const existingTables = new Set(
+    (db.exec("SELECT name FROM sqlite_master WHERE type='table';")[0]?.values ?? []).map((row) =>
+      String(row[0]).toLowerCase()
+    )
+  );
+  const missingTables: string[] = [];
+  const missingColumns: Array<{ table: string; column: string; ddl: string }> = [];
+  for (const [table, columns] of EXPECTED_COLUMNS) {
+    if (!existingTables.has(table)) {
+      missingTables.push(table);
+      continue;
+    }
+    const present = new Set(
+      (db.exec(`PRAGMA table_info(${table});`)[0]?.values ?? []).map((row) =>
+        String(row[1]).toLowerCase()
+      )
+    );
+    for (const [column, definition] of columns) {
+      if (present.has(column)) continue;
+      missingColumns.push({
+        table,
+        column,
+        ddl: ALTER_BY_COLUMN.get(`${table}.${column}`) ?? addColumnStatement(table, definition),
+      });
+    }
+  }
+  if (!missingTables.length && !missingColumns.length) return null;
+  db.run('BEGIN TRANSACTION;');
+  try {
+    if (missingTables.length) db.run(PEDIGREE_SQLITE_SCHEMA);
+    for (const item of missingColumns) db.run(item.ddl);
+    db.run('COMMIT;');
+  } catch (err) {
+    try {
+      db.run('ROLLBACK;');
+    } catch {
+      // Ignore rollback failure if SQLite already rolled back
+    }
+    throw err;
+  }
+  return [
+    missingTables.length ? `tables (${missingTables.join(', ')})` : '',
+    missingColumns.length
+      ? `columns (${missingColumns.map((c) => `${c.table}.${c.column}`).join(', ')})`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('; ');
+}
+
 export function applySchemaMigrations(
   db: Database,
   options?: { force?: boolean }
 ): boolean {
-  const currentVersion = readSqliteUserVersion(db);
-  if (!options?.force && currentVersion >= SQLITE_SCHEMA_VERSION) {
-    return false;
-  }
-
   const tableColumnsCache = new Map<string, Set<string>>();
   const getTableColumns = (tableName: string): Set<string> => {
     let cols = tableColumnsCache.get(tableName);
     if (!cols) {
-      cols = new Set<string>();
-      const pragmaStmt = db.prepare(`PRAGMA table_info(${tableName});`);
-      try {
-        while (pragmaStmt.step()) {
-          const row = pragmaStmt.getAsObject() as { name?: unknown };
-          if (typeof row.name === 'string' && row.name) {
-            cols.add(row.name.toLowerCase());
-          }
-        }
-      } finally {
-        pragmaStmt.free();
-      }
+      cols = new Set(
+        (db.exec(`PRAGMA table_info(${tableName});`)[0]?.values ?? []).map((row) =>
+          String(row[1]).toLowerCase()
+        )
+      );
       tableColumnsCache.set(tableName, cols);
     }
     return cols;
   };
+
+  const currentVersion = readSqliteUserVersion(db);
+  if (!options?.force && currentVersion >= SQLITE_SCHEMA_VERSION) {
+    if (currentVersion === SQLITE_SCHEMA_VERSION) {
+      const taskCols = getTableColumns('workspace_tasks');
+      if (taskCols.size > 0 && !taskCols.has('assignee_zone')) {
+        db.run("ALTER TABLE workspace_tasks ADD COLUMN assignee_zone TEXT NOT NULL DEFAULT '';");
+        taskCols.add('assignee_zone');
+        return true;
+      }
+    }
+    return false;
+  }
 
   let inTransaction = false;
   try {
@@ -246,20 +339,12 @@ export function applySchemaMigrations(
 
 export function readSqliteUserVersion(db: Database): number {
   try {
-    const stmt = db.prepare('PRAGMA user_version;');
-    try {
-      if (stmt.step()) {
-        const row = stmt.getAsObject() as { user_version?: unknown };
-        const val = Number(row.user_version);
-        return Number.isFinite(val) ? val : 0;
-      }
-    } finally {
-      stmt.free();
-    }
+    const val = Number(db.exec('PRAGMA user_version;')[0]?.values[0]?.[0] ?? 0);
+    return Number.isFinite(val) ? val : 0;
   } catch {
     // Ignore PRAGMA query failure
+    return 0;
   }
-  return 0;
 }
 
 /** A database stamped by a newer build has columns this build cannot see; refuse it, intact. */

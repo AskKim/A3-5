@@ -20,8 +20,9 @@
  * `workspaceShellOutboxEffect.ts`; this file keeps the route, theme and status-banner effects in
  * their original order.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { isInterruptedActionNotice } from '../../domain/interruptedActionNotice';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import { resolveThemeCssVariables } from '../../domain/themePalette';
 import { setCurrentDiagnosticRoute } from '../../storage/crashLogger';
 import { syncThemeColorMeta } from '../../storage/themeColorSync';
@@ -49,32 +50,52 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   useWorkspaceShellCalendarEffect(deps);
   useWorkspaceShellOutboxEffect(deps);
 
-  // Sync light/dark class and resolved warm/custom CSS variables on <html>
+  // Sync light/dark class, resolved warm/custom CSS variables, and display readability prefs on <html>
   useEffect(() => {
-    if (!snapshot) return;
     const root = document.documentElement;
-    if (snapshot.settings.themeMode === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    let cancelled = false;
+    let removeListeners = () => {};
+    if (snapshot) {
+      const vars = resolveThemeCssVariables(
+        snapshot.settings.themeMode,
+        snapshot.settings.customColors
+      );
+      for (const [prop, val] of Object.entries(vars)) {
+        root.style.setProperty(prop, val);
+      }
+      root.classList.toggle('dark', snapshot.settings.themeMode === 'dark');
     }
-    // The chrome (status bar, installed window) follows the app's own choice, not the OS preference.
-    syncThemeColorMeta(snapshot.settings.themeMode);
-    const vars = resolveThemeCssVariables(
-      snapshot.settings.themeMode,
-      snapshot.settings.customColors
-    );
-    for (const [prop, val] of Object.entries(vars)) {
-      root.style.setProperty(prop, val);
-    }
+    void import('../../storage/displayPrefsStorage').then((prefsModule) => {
+      if (cancelled) return;
+      removeListeners = prefsModule.bindDisplayPrefsToDocument(
+        root,
+        snapshot ? snapshot.settings.themeMode : null,
+        syncThemeColorMeta
+      );
+    });
+    return () => {
+      cancelled = true;
+      removeListeners();
+    };
   }, [snapshot]);
+
+  const statusMessageRef = useRef<string | null>(null);
 
   // Auto-clear transient status banner after 5s. A repeated identical notice gets a new id,
   // so it restarts this timer instead of inheriting the first notice's remaining time.
   useEffect(() => {
-    if (!statusMessage) return;
-    // The interrupted-action line stays until the keeper presses Dismiss.
+    const previous = statusMessageRef.current;
+    statusMessageRef.current = statusMessage;
+    if (!statusMessage) {
+      // The interrupted-action line was dismissed: clear its pending-action mark.
+      if (isInterruptedActionNotice(previous)) {
+        void loadPendingKeeperAction().then((m) => m.c());
+      }
+      return;
+    }
     if (isInterruptedActionNotice(statusMessage)) return;
+    // A failed background reload keeps its Retry action until the keeper retries or dismisses it.
+    if (statusMessage.startsWith('Could not reload ')) return;
     const timer = setTimeout(() => setStatusMessage(null), STATUS_MESSAGE_DURATION_MS);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);

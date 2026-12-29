@@ -41,7 +41,7 @@ import { pruneSitemapRoutes, visibleDeepLinkRoutes } from './hidden-omission-pla
 import { resolveSiteIdentity, type SiteIdentity } from './siteIdentity';
 
 /** What one prerendered page says about its screen. */
-export interface PrerenderPageCopy {
+interface PrerenderPageCopy {
   /** Page-level `<h1>` and the name used in the title and breadcrumb. */
   readonly title: string;
   /** The one description sentence shared by meta, Open Graph, Twitter and JSON-LD. */
@@ -59,7 +59,7 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
     dashboard: {
       title: 'Species Workspace Hub',
       description:
-        'Open one species workspace: its dashboard, herd, cages, tasks and breeding dates, all read from the local database on this device.',
+        'Open one species workspace: its dashboard, herd, tasks and breeding dates, all read from the local database on this device.',
       paragraphs: [
         'The Species Workspace Hub is where a barn day starts. Choose the species you keep — rabbits, goats, sheep, swine, cattle, cavies — and the hub shows that species’ active animals, open chores and upcoming breeding dates without mixing records across species.',
         'Every count is read from your local database, so a species with no records shows an empty workspace rather than another species’ data. No account is needed and nothing leaves the device.',
@@ -147,9 +147,9 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
       ],
     },
     economics: {
-      title: 'Economics & 4-H Ledger',
+      title: 'Economics & Yields',
       description:
-        'Track what a herd costs and earns: feed, purchases, sales and a smallholder or 4-H ledger by animal and by year.',
+        'Track what a herd costs and earns: feed, purchases, sales and a detailed ledger by animal and by year.',
       paragraphs: [
         'The Economics screen keeps money beside the animals: feed and bedding costs, purchase prices and sale proceeds, each attached to a record where you know it.',
         'Totals are computed locally and split by species and period, so a project ledger can be produced without exporting anything.',

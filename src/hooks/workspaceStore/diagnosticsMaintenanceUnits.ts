@@ -15,13 +15,12 @@ import { requireAdapter } from '../../domain/models/helpers';
 import type { AnimalPhoto } from '../../domain/models';
 import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
 import { formatByteSizePure, type ImageOptimizationPresetId } from '../../domain/imageOptimizationSpec';
-import { forgetPhoto, rememberPhoto, clearPhotoCache } from './usePhotoCache';
 import { loadPhotoMaintenance, runMutation, loadDataHealthCheck, loadOffThreadWorkerClient, loadSyncAndExports } from './slicePorts';
 import type { DiagnosticsMaintenanceDeps } from './diagnosticsMaintenanceDeps';
+import { forgetPhoto, rememberPhoto, clearPhotoCache } from './usePhotoCache';
 import type { HealthRepairResult, HealthReport } from '../../domain/dataHealthCheck';
 import { isMemoryLikeError, logDiagnosticEvent } from '../../storage/crashLogger';
 import { purgeStaleBrowserCaches } from '../../storage/webSqliteAdapter';
-import { downloadTempOpfsExport } from '@utils/webFileActions';
 
 /** Measure the photo footprint, hydrating stored full-res payloads when the live rows lack them. */
 export async function analyzePhotoStorageFootprintAction(
@@ -299,6 +298,7 @@ export async function purgeCorruptedCachesAndRecoverAction(
           await Promise.all([loadOffThreadWorkerClient(), loadSyncAndExports()]);
         const zip = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated);
         backupFilename = `pedigree-recovery-backup-${formatTimestampedBackupSlug()}.zip`;
+        const { downloadTempOpfsExport } = await import('@utils/webFileActions');
         await downloadTempOpfsExport(backupFilename, zip, 'application/zip');
       } catch (err) {
         backupFailed = true;

@@ -11,12 +11,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FIRST_ANIMAL_DOOR_KEY } from '../../domain/models';
 import type { Animal } from '../../domain/models';
-import { listFormDrafts } from '../../domain/models/helpers';
+import { animalEditorDraftKey, clearFormDraft, listFormDrafts } from '../../domain/models/helpers';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 
-const ANIMAL_EDITOR_DRAFT_KEY_PREFIX = 'animal-editor:';
 
 interface PendingAnimalDraft {
   key: string;
@@ -29,7 +28,8 @@ export function useHerdScreenInteraction(
   store: HerdScreenStore,
   animals: Animal[],
   speciesProfile: ActiveSpeciesData['speciesProfile'],
-  speciesSampleRecordCount: number
+  speciesSampleRecordCount: number,
+  workspaceRestoreAtIso?: string
 ) {
   const [editingAnimal, setEditingAnimal] = useState<Animal | null>(null);
   const [showAnimalModal, setShowAnimalModal] = useState(false);
@@ -47,7 +47,7 @@ export function useHerdScreenInteraction(
     setShowAnimalModal(true);
   };
   const refreshPendingAnimalDraft = useCallback(() => {
-    const keyPrefix = `${ANIMAL_EDITOR_DRAFT_KEY_PREFIX}${speciesProfile.name}:`;
+    const keyPrefix = animalEditorDraftKey(workspaceRestoreAtIso, speciesProfile.name, '');
     const drafts = listFormDrafts<{ version?: number; fields?: unknown[] }>(keyPrefix).filter(
       (entry) => {
         const data = entry.data;
@@ -55,7 +55,10 @@ export function useHerdScreenInteraction(
         if (data.version !== undefined && data.version !== 2) return false;
         if (data.fields.length !== 38 && data.fields.length !== 31) return false;
         const idPart = entry.key.slice(keyPrefix.length);
-        return idPart === 'new' || animals.some((animal) => animal.id === idPart);
+        if (idPart === 'new') return true;
+        const animal = animals.find((item) => item.id === idPart);
+        if (animal?.deletedAtIso) clearFormDraft(entry.key);
+        return Boolean(animal && !animal.deletedAtIso);
       }
     );
     const newest = drafts[0];
@@ -73,7 +76,7 @@ export function useHerdScreenInteraction(
       name: storedName || animal?.name || '',
       species: speciesProfile.name,
     });
-  }, [animals, speciesProfile.name]);
+  }, [animals, speciesProfile.name, workspaceRestoreAtIso]);
   useEffect(() => {
     if (showAnimalModal) return;
     refreshPendingAnimalDraft();
@@ -85,7 +88,8 @@ export function useHerdScreenInteraction(
       return;
     }
     const animal = animals.find((item) => item.id === pendingAnimalDraft.animalId);
-    if (!animal) {
+    if (!animal || animal.deletedAtIso) {
+      if (animal) clearFormDraft(pendingAnimalDraft.key);
       refreshPendingAnimalDraft();
       return;
     }

@@ -693,6 +693,7 @@ export function HubBackupPanel({
       onSyncVaultToSyncNow={onSyncVaultToSyncNow}
       onDismissPruneWarning={onDismissPruneWarning}
       snapshot={snapshot}
+      liveSnapshot={snapshot}
     />
     )}
   </section>

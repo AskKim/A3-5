@@ -32,6 +32,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
 export interface GeneratedCheckSpec {
   id: string;
@@ -72,7 +73,7 @@ const ISSUE_TITLE = 'Generated files check';
 /** Most finding lines shown per check in the issue body before a pointer to run the command. */
 const MAX_LISTED = 20;
 
-export interface GeneratedCheckSummary {
+interface GeneratedCheckSummary {
   id: string;
   command: string;
   status: number;
@@ -83,7 +84,7 @@ export interface GeneratedCheckSummary {
   findings: string[];
 }
 
-export interface GeneratedFilesCheckSummary {
+interface GeneratedFilesCheckSummary {
   date: string;
   finishedAt: string;
   baseSha: string;
@@ -93,7 +94,7 @@ export interface GeneratedFilesCheckSummary {
   clean: boolean;
 }
 
-export interface GeneratedFilesCheckOptions {
+interface GeneratedFilesCheckOptions {
   cwd: string;
   baseSha?: string;
   /** Override the clock (milliseconds since epoch) for deterministic tests. */
@@ -116,7 +117,7 @@ function runCmd(cmd: string, args: string[], cwd: string, extraEnv?: Record<stri
     cwd,
     encoding: 'utf8',
     env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return {
     status: res.status ?? 1,

@@ -83,4 +83,27 @@ describe('Watermark', () => {
     expect(onChange.mock.calls.at(-1)?.[0]).not.toContain('2026');
     expect(onChange.mock.calls.at(-1)?.[0]).toContain('left:6px');
   });
+
+  it('offers Card Language (print only) and emits localized card labels', () => {
+    setSandboxModuleOverride('pedigree-cards', 'active');
+    resetSandboxModuleOverridesCache();
+    const onChange = vi.fn();
+    const setCard = vi.fn();
+    render(
+      <Watermark
+        mark={{ set: onChange, farm: 'Oak Farm', c: setCard }}
+      />
+    );
+    const select = screen.getByLabelText('Card Language (print only)') as HTMLSelectElement;
+    expect(select.value).toBe('en');
+    expect(typeof setCard.mock.calls.at(-1)?.[0]?.l).toBe('function');
+
+    fireEvent.change(select, { target: { value: 'es' } });
+    expect(select.value).toBe('es');
+    const emitted = setCard.mock.calls.at(-1)?.[0] as { l: (html: string) => string };
+    const localized = emitted.l('<html lang="en"><strong>DOB:</strong> Willow</html>');
+    expect(localized).toContain('<html lang="es">');
+    expect(localized).toContain('<strong>F. nac.:</strong>');
+    expect(localized).toContain('Willow');
+  });
 });

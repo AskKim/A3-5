@@ -7,7 +7,7 @@
  * state, per-row withdrawal and conflict notes), the full animal profile view and the overlay stack
  * (here: the animal editor opened from the screen).
  */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
@@ -89,6 +89,16 @@ describe('herd list card', () => {
     expect(screen.getByText(/Withdrawal:/)).toBeTruthy();
   });
 
+  it('names the row button with the ear number and the row details (screen-reader flow row 1)', () => {
+    renderHerd();
+    const row = screen.getByRole('button', { name: /^Open Willow/ });
+    const name = row.getAttribute('aria-label') ?? '';
+    expect(name).toContain('A-9');
+    expect(name).toContain('Doe');
+    expect(name).toContain('New Zealand');
+    expect(name).toContain('Active');
+  });
+
   it('keeps the herd list in the page scroll, with no height-capped nested scroll box', () => {
     const archived = makeAnimal('a-archived', {
       name: 'Autumn',
@@ -131,7 +141,7 @@ describe('herd list card', () => {
 
   it('selects an animal from its row checkbox', () => {
     renderHerd();
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     expect(screen.getByText(/1 Rabbit selected/)).toBeTruthy();
   });
 
@@ -152,10 +162,10 @@ describe('herd list card', () => {
     renderHerd(null, [deletedMarker, archivedAnimal]);
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
 
-    const freyaRow = screen.getByRole('button', { name: 'Open Freya' });
+    const freyaRow = screen.getByRole('button', { name: /^Open Freya,/ });
     expect(freyaRow.textContent).toContain('· Deleted');
     expect(freyaRow.textContent).not.toContain('Archived');
-    const autumnRow = screen.getByRole('button', { name: 'Open Autumn' });
+    const autumnRow = screen.getByRole('button', { name: /^Open Autumn,/ });
     expect(autumnRow.textContent).toContain('· Archived');
   });
 });
@@ -180,5 +190,19 @@ describe('herd overlays', () => {
     renderHerd();
     fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
     await waitFor(() => expect(screen.getByRole('dialog')).toBeTruthy(), { timeout: 5_000 });
+  });
+
+  it('falls back to the herd list heading when the editor opener is gone', async () => {
+    renderHerd();
+    const addButton = screen.getByRole('button', { name: /Add Rabbit/ });
+    addButton.focus();
+    fireEvent.click(addButton);
+    const dialog = await screen.findByRole('dialog', { name: /Add Rabbit/ }, { timeout: 5_000 });
+    addButton.remove();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close modal' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Herd list' }))
+    );
   });
 });

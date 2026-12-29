@@ -81,7 +81,7 @@ function describeCutShortSqliteRefusal(fileName: string, message: string): strin
  * the file could not be read and should be tried again.
  */
 function describeDamagedSqliteRefusal(fileName: string, message: string): string | null {
-  if (!/disk image is (malformed|corrupt)|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(message)) {
+  if (!/disk image is (malformed|corrupt)|malformed database schema|invalid rootpage|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(message)) {
     return null;
   }
   return `"${fileName}" is cut short or damaged, so it cannot be read as a complete SQLite backup.${PICK_COMPLETE}${NOTHING_CHANGED_TEXT}`;
@@ -184,7 +184,7 @@ export function describeUnreadableBackup(
   }
   if (/\.html?$/i.test(fileName)) {
     const chartExt = /\.html$/i.test(fileName) ? '.HTML' : '.HTM';
-    return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet.${NOTHING_CHANGED_TEXT}`;
+    return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet. Pick a .JSON, .ZIP or .SQLITE backup instead.${NOTHING_CHANGED_TEXT}`;
   }
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =

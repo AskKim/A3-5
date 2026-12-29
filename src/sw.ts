@@ -32,7 +32,11 @@
 
 import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { shareInboxKey } from './domain/shareTargetInbox';
+import {
+  SHARE_INBOX_MAX_FILE_BYTES,
+  SHARE_INBOX_MAX_TOTAL_BYTES,
+  shareInboxKey,
+} from './domain/shareTargetInbox';
 import {
   SHARE_INTAKE_MESSAGE_TYPE,
   describeShareIntake,
@@ -142,8 +146,6 @@ function inboxKey(slot: number): string {
  * (`MAX_JSON_BACKUP_BYTES` 150 MB, `MAX_EXTERNAL_IMPORT_TOTAL_BYTES` 300 MB) rather than buffering
  * whatever the OS hands over into Cache storage.
  */
-const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
-const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
 /**
  * Posts the outcome to every open client, so a tab that is already running can react without a

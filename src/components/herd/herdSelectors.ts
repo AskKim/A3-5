@@ -13,7 +13,11 @@
  * and every threshold (page size, window bounds, conflict priority) are unchanged.
  */
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import type { Animal, SpeciesProfile } from '../../domain/models';
+import type { Animal, AnimalPhoto, SpeciesProfile } from '../../domain/models';
+import {
+  animalMatchesCustomFieldQuery,
+  type CustomFieldDefinition,
+} from '../../domain/customSpeciesFields';
 import type { AnimalCarrierLineageAnalysis, HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 import { analyzeAnimalCarrierLineage, doesAnimalMatchCarrierFilter } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
@@ -29,12 +33,57 @@ import {
   isAnimalAvailableForSale,
   isAnimalCullPending,
   collectSampleManagedAnimalIds,
+  parseIsoUtcMs,
   resolveAgeStatus,
   todayDateIso,
 } from '../../domain/models';
 
-/** A species' junior-age line, or nothing when the herd screen has no profile to give. */
-type JuniorAgeProfile = Pick<SpeciesProfile, 'name' | 'juniorAgeMonths'>;
+const LEADING_YMD_REGEX = /^(\d{4}-\d{2}-\d{2})/;
+
+function parseLeadingYmdUtcMs(raw: unknown): number | null {
+  if (typeof raw !== 'string') return null;
+  const match = LEADING_YMD_REGEX.exec(raw.trim());
+  if (!match) return null;
+  return parseIsoUtcMs(match[1]);
+}
+
+/**
+ * True when an animal has at least one dated photo and the newest valid photo date is strictly
+ * more than `maxDays` calendar days before `todayIso` (using UTC math, DST-safe).
+ */
+export function isAnimalPhotoStale(
+  photos: ReadonlyArray<Pick<AnimalPhoto, 'createdAt' | 'updatedAt'>> | undefined,
+  todayIso: string,
+  maxDays = 183
+): boolean {
+  if (!photos || photos.length === 0 || !Number.isFinite(maxDays)) return false;
+  const todayUtc = parseLeadingYmdUtcMs(todayIso);
+  if (todayUtc === null) return false;
+  const effectiveMaxDays = maxDays >= 0 ? maxDays : 183;
+  let newestUtc: number | null = null;
+  for (const photo of photos) {
+    if (!photo || typeof photo !== 'object') continue;
+    const ms = parseLeadingYmdUtcMs(photo.createdAt) ?? parseLeadingYmdUtcMs(photo.updatedAt);
+    if (ms === null) continue;
+    if (newestUtc === null || ms > newestUtc) {
+      newestUtc = ms;
+    }
+  }
+  if (newestUtc === null) return false;
+  return (todayUtc - newestUtc) / 86_400_000 > effectiveMaxDays;
+}
+
+function isAnimalMissingPhoto(
+  a: Animal,
+  photosByAnimalId: ActiveSpeciesData['photosByAnimalId'] | undefined
+): boolean {
+  return !a.offloadedColdKey && (photosByAnimalId?.get(a.id)?.length ?? 0) === 0;
+}
+
+/** A species' junior-age line and optional custom field defs, or nothing when absent. */
+type JuniorAgeProfile = Pick<SpeciesProfile, 'name' | 'juniorAgeMonths'> & {
+  customFields?: CustomFieldDefinition[];
+};
 
 /**
  * One analysis per unchanged animal, kept across renders. The herd screen derives a carrier map on
@@ -259,6 +308,8 @@ interface HerdVisibleFacetCounts {
   needsAttentionCount: number;
   needsFixCount: number;
   conflictsCount: number;
+  missingPhotoCount: number;
+  pendingPedigreeCount: number;
 }
 
 /**
@@ -279,7 +330,7 @@ export function countHerdVisibleFacets(
     activeCount: 0, cullCount: 0, archivedCount: 0, maleCount: 0, femaleCount: 0,
     allAgesCount: 0, kitCount: 0, juniorCount: 0, adultCount: 0, forSaleCount: 0,
     sampleCount: 0, withdrawalCount: 0, needsAttentionCount: 0, needsFixCount: 0,
-    conflictsCount: 0,
+    conflictsCount: 0, missingPhotoCount: 0, pendingPedigreeCount: 0,
   };
   for (const a of inputs.animals) {
     const parts = herdFilterParts(ctx, a);
@@ -288,28 +339,38 @@ export function countHerdVisibleFacets(
     const sex = ctx.sexFilter === 'all' || a.sex === ctx.sexFilter;
     const age = !ctx.ageFilter || ctx.ageFilter === 'all' || parts.ageGroup() === ctx.ageFilter;
     const chip = parts.chip(inputs.filterKey);
-    if (sex && age && chip) {
+    const missing = isAnimalMissingPhoto(a, inputs.photosByAnimalId);
+    const photoOk = inputs.missingPhotoOnly !== true || missing;
+    const pendingPedigree = a.pedigreePending === true;
+    const pendingPedigreeOk = inputs.pendingPedigreeOnly !== true || pendingPedigree;
+    if (sex && age && chip && photoOk && pendingPedigreeOk) {
       if (parts.scope.Active) counts.activeCount += 1;
       if (parts.scope.Cull) counts.cullCount += 1;
       if (parts.scope.Archived) counts.archivedCount += 1;
     }
-    if (scope && age && chip) {
+    if (scope && age && chip && photoOk && pendingPedigreeOk) {
       if (a.sex === 'Male') counts.maleCount += 1;
       if (a.sex === 'Female') counts.femaleCount += 1;
     }
-    if (scope && sex && chip) {
+    if (scope && sex && chip && photoOk && pendingPedigreeOk) {
       counts.allAgesCount += 1;
       if (parts.ageGroup() === 'Kit') counts.kitCount += 1;
       else if (parts.ageGroup() === 'Junior') counts.juniorCount += 1;
       else counts.adultCount += 1;
     }
-    if (scope && sex && age) {
+    if (scope && sex && age && photoOk && pendingPedigreeOk) {
       if (parts.chip('ForSale')) counts.forSaleCount += 1;
       if (parts.chip('Sample')) counts.sampleCount += 1;
       if (parts.chip('Withdrawal')) counts.withdrawalCount += 1;
       if (parts.chip('NeedsAttention')) counts.needsAttentionCount += 1;
       if (parts.chip('NeedsFix')) counts.needsFixCount += 1;
       if (parts.chip('Conflicts')) counts.conflictsCount += 1;
+    }
+    if (scope && sex && age && chip && pendingPedigreeOk && missing) {
+      counts.missingPhotoCount += 1;
+    }
+    if (scope && sex && age && chip && photoOk && pendingPedigree) {
+      counts.pendingPedigreeCount += 1;
     }
   }
   return counts;
@@ -350,6 +411,9 @@ export interface HerdFilterAndSortInputs {
   conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'];
   withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
   sampleManagedIds?: ReadonlySet<string>;
+  photosByAnimalId?: ActiveSpeciesData['photosByAnimalId'];
+  missingPhotoOnly?: boolean;
+  pendingPedigreeOnly?: boolean;
 }
 
 /** The filter inputs resolved once per pass, shared by the list and the facet counts. */
@@ -431,7 +495,10 @@ function herdFilterParts(ctx: HerdFilterContext, a: Animal): HerdFilterParts {
       const analysis = inputs.fullCarrierAnalysisById.get(a.id);
       return !!analysis && doesAnimalMatchCarrierFilter(analysis, inputs.carrierFilterMode, inputs.carrierTraitQuery);
     })();
-  const queryOk = !ctx.query || herdSearchFields(a).some((field) => field.includes(ctx.query));
+  const queryOk =
+    !ctx.query ||
+    herdSearchFields(a).some((field) => field.includes(ctx.query)) ||
+    animalMatchesCustomFieldQuery(inputs.speciesProfile?.customFields, a.customFields, ctx.query);
   const common = breedOk && carrierOk && queryOk;
   // Scope, age and chips are only read when the common dimensions pass, so
   // they resolve lazily and memoize: a search that excludes most of the herd
@@ -490,43 +557,47 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
       parts.scope[statusFilter] &&
       (ctx.sexFilter === 'all' || a.sex === ctx.sexFilter) &&
       (!ctx.ageFilter || ctx.ageFilter === 'all' || parts.ageGroup() === ctx.ageFilter) &&
-      parts.chip(filterKey)
+      parts.chip(filterKey) &&
+      (inputs.missingPhotoOnly !== true || isAnimalMissingPhoto(a, inputs.photosByAnimalId)) &&
+      (inputs.pendingPedigreeOnly !== true || a.pedigreePending === true)
     );
   });
 
   if (sortBy === 'default') return filtered;
 
+  const byName = (a: Animal, b: Animal) => a.name.localeCompare(b.name);
+  const byId = (a: Animal, b: Animal) => a.id.localeCompare(b.id);
   return [...filtered].sort((a, b) => {
     if (sortBy === 'conflicts_first') {
       const pa = getConflictSortPriority(conflictsByAnimalId.get(a.id));
       const pb = getConflictSortPriority(conflictsByAnimalId.get(b.id));
       if (pa !== pb) return pa - pb;
-      return a.name.localeCompare(b.name);
+      return byName(a, b) || byId(a, b);
     }
     if (sortBy === 'withdrawal_soonest') {
       const wa = withdrawalByAnimalId.get(a.id)?.daysRemaining ?? Number.POSITIVE_INFINITY;
       const wb = withdrawalByAnimalId.get(b.id)?.daysRemaining ?? Number.POSITIVE_INFINITY;
       if (wa !== wb) return wa - wb;
-      return a.name.localeCompare(b.name);
+      return byName(a, b) || byId(a, b);
     }
     if (sortBy === 'breed') {
       const ba = (a.breed || '').trim().toLowerCase();
       const bb = (b.breed || '').trim().toLowerCase();
       // A record with no breed text sorts after the named breeds rather than ahead of them.
       if (!ba !== !bb) return ba ? -1 : 1;
-      return ba.localeCompare(bb) || a.name.localeCompare(b.name);
+      return ba.localeCompare(bb) || byName(a, b) || byId(a, b);
     }
     if (sortBy === 'name') {
-      return a.name.localeCompare(b.name);
+      return byName(a, b) || byId(a, b);
     }
     if (sortBy === 'tattoo') {
       const ta = (a.tattoo || '').trim();
       const tb = (b.tattoo || '').trim();
       if (!ta !== !tb) return ta ? -1 : 1;
-      return ta.localeCompare(tb) || a.name.localeCompare(b.name);
+      return ta.localeCompare(tb) || byName(a, b) || byId(a, b);
     }
     if (sortBy === 'newest_dob') {
-      return (b.birthDateIso || '').localeCompare(a.birthDateIso || '') || a.name.localeCompare(b.name);
+      return (b.birthDateIso || '').localeCompare(a.birthDateIso || '') || byName(a, b) || byId(a, b);
     }
     return 0;
   });

@@ -146,10 +146,10 @@ those files are backlog, not listed here.
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/components/SchedulerGantt.tsx` | 311, the `if (!updated) return` guard in the nudge handler | `Start -1d` and `Move -1d` always produce a new date for a rendered bar, and a chore whose dates cannot resolve is never selectable. |
-| `src/components/SchedulerGantt.tsx` | 334, `return sessionRef.current` in `ensureLanSession` | Both callers close and null the session before asking, so the early return cannot see a session. |
-| `src/components/SchedulerGantt.tsx` | 461-462, the "Complete the LAN P2P pairing first." guard | `connected` is only set by a live session, so `sessionRef.current` is never null at that point. |
-| `src/components/SchedulerGantt.tsx` | 509, the blank-input guard in the manual merge | The Merge button is disabled while the input is blank. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 320, the `if (!updated) return` guard in the nudge handler | `Start -1d` and `Move -1d` always produce a new date for a rendered bar, and a chore whose dates cannot resolve is never selectable. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 343, `return sessionRef.current` in `ensureLanSession` | Both callers close and null the session before asking, so the early return cannot see a session. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 469-470, the "Complete the LAN P2P pairing first." guard | `connected` is only set by a live session, so `sessionRef.current` is never null at that point. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 518, the blank-input guard in the manual merge | The Merge button is disabled while the input is blank. |
 | `src/components/SpeciesDashboardScreen.tsx` | 431, `typeof window === 'undefined'` | The suite runs in jsdom, where `window` and `window.location` always exist; the guard is for a worker or SSR host. |
 | `src/components/SpeciesDashboardScreen.tsx` | 518, the empty-list guard before cage-card printing | The print buttons are hidden for a pen with no occupants. |
 | `src/components/SpeciesDashboardScreen.tsx` | 705, 707, the `!animalId` / `!animal` guards in quick-assign | The picker offers only assignable animals, so both are already real. |
@@ -1102,8 +1102,6 @@ By uncovered statements, `src/App.tsx` first (162 dark, boot-locked — out of s
   re-exports. They cannot gain coverage. Record the reason; do not write a test.
 - **Boot-locked files.** `src/main.tsx`, `src/App.tsx` and `index.html` are SHA-256 locked in
   `src/domain/bootEntryLocks.ts`. They stay dark by design.
-- **Read-only staging.** `/import/`, `/export/`, `/upload/` and `/old/` are never executed,
-  tested, served or bundled.
 - **`android-wrapper/`.** Kotlin, checked by `verify:android`, not by Vitest coverage.
 - **CLI scripts.** A `scripts/*.ts` entry point runs its work on import, so testing it would mean
   a refactor. Only `scripts/lib/**` pure modules are fair game.

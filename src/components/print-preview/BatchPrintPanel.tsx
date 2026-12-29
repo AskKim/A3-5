@@ -3,30 +3,34 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The batch-print bar: layout picker, paper mode, cut lines, genotypes, weights, photos, QR codes and the breeder footer.
- * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched batch options markup; the layout spec is resolved here from the same `getBatchPrintLayoutSpec` the modal used.
+ * PART 2 — FOR AI / DEVELOPERS: The batch options markup behind `BatchPrintPanelProps` and `QrCodesProps`; the layout spec is resolved here from the same `getBatchPrintLayoutSpec` the modal used.
  */
 import { Loader2 } from 'lucide-react';
 import {
   BATCH_PRINT_LAYOUTS,
   getBatchPrintLayoutSpec,
+  type BatchPrintOptions,
 } from '../../domain/batchPrint';
-import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { ModuleOwned } from '../ModuleOwned';
-import type { PrintPreviewBindings } from './printPreviewTypes';
 
 const SHARED_CLASS_1 = 'inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap';
 const SHARED_CLASS_2 = 'rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]';
 const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
 const SHARED_CLASS_4 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] font-semibold';
 
-type BatchPrintPanelProps = Pick<
-  PrintPreviewBindings,
-  | 'batchAnimalCount'
-  | 'batchPageCount'
-  | 'batchPhotoHydrating'
-  | 'batchPrintOptions'
-  | 'onChangeBatchPrintOptions'
->;
+/** The `qr-codes` plugin's host switch: the QR layout and QR toggle in the batch print bar. */
+interface QrCodesProps {
+  readonly qrCodesEnabled: boolean;
+}
+
+interface BatchPrintPanelProps extends QrCodesProps {
+  batchAnimalCount?: number;
+  batchPageCount?: number;
+  batchPhotoHydrating?: boolean;
+  batchPrintOptions?: BatchPrintOptions;
+  onChangeBatchPrintOptions?: (next: BatchPrintOptions) => void;
+  cageCardsEnabled: boolean;
+}
 
 export function BatchPrintPanel(props: BatchPrintPanelProps) {
   const {
@@ -35,6 +39,8 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
     batchPhotoHydrating,
     batchPrintOptions,
     onChangeBatchPrintOptions,
+    cageCardsEnabled,
+    qrCodesEnabled,
   } = props;
 
   if (!batchPrintOptions || !onChangeBatchPrintOptions) {
@@ -45,8 +51,8 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
   // `qr-codes`. The QR path always opens with its own layout, so the picker never rests on a layout
   // whose module is hidden.
   const availableLayouts = BATCH_PRINT_LAYOUTS.filter((spec) => {
-    if (spec.id === 'cage_cards') return isAppRouteEnabled('cage-cards');
-    if (spec.id === 'qr_cards') return isAppRouteEnabled('qr-codes');
+    if (spec.id === 'cage_cards') return cageCardsEnabled;
+    if (spec.id === 'qr_cards') return qrCodesEnabled;
     return true;
   });
   const activeSpec = getBatchPrintLayoutSpec(batchPrintOptions.layout);
@@ -208,7 +214,7 @@ export function BatchPrintPanel(props: BatchPrintPanelProps) {
 
                 {activeSpec.supportsQrCode &&
                   batchPrintOptions.layout !== 'qr_cards' &&
-                  isAppRouteEnabled('qr-codes') && (
+                  qrCodesEnabled && (
                   <label className={SHARED_CLASS_1}>
                     <input
                       type="checkbox"

@@ -366,7 +366,6 @@ export function SearchableParentPicker({
         {query && (
           <button
             type="button"
-            tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setQuery('');

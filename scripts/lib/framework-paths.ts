@@ -27,10 +27,10 @@ import path from 'node:path';
 /** The three trees that leave with the engine. `src/utils` travels as support, not as a package. */
 export const FRAMEWORK_LAYERS = Object.freeze(['engine', 'features', 'utils'] as const);
 
-export type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
+type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
 
 /** Command a fresh clone needs before any gate can read the engine submodule. */
-export const ENGINE_SUBMODULE_FIX = 'git submodule update --init packages/engine';
+const ENGINE_SUBMODULE_FIX = 'git submodule update --init packages/engine';
 
 /** Repository-relative root the framework trees hang under. Defaults to the `packages/engine/` submodule. */
 export function frameworkRoot(): string {
@@ -59,7 +59,7 @@ export const FRAMEWORK_ALIAS_DIRS: Readonly<Record<string, string>> = Object.fre
 export const FRAMEWORK_DIRS: readonly string[] = Object.freeze([ENGINE_DIR, FEATURES_DIR, UTILS_DIR]);
 
 /** True when the engine submodule directory exists but holds no checked-out engine source. */
-export function isEngineSubmoduleMissing(root: string = process.cwd()): boolean {
+function isEngineSubmoduleMissing(root: string = process.cwd()): boolean {
   const base = frameworkRoot();
   if (!base) return false;
   const engineDir = path.join(root, base, 'src', 'engine');

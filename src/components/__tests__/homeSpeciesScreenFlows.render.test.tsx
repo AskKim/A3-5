@@ -646,6 +646,40 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
   });
 
+  it('pins the +N more line when more than two does are due soon', () => {
+    renderHome({
+      snapshot: baseSnapshot({
+        breedings: [
+          makeBreeding({ id: 'b1', damName: 'Copper Creek Clover', expectedDueDateIso: addDays(TODAY, 2) }),
+          makeBreeding({ id: 'b2', damName: 'Cinnamon Hollow Ember', expectedDueDateIso: addDays(TODAY, 3) }),
+          makeBreeding({ id: 'b3', damName: 'Stress GDam', expectedDueDateIso: addDays(TODAY, 4) }),
+        ],
+      }),
+    });
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('3 Does Due Soon')).toBeTruthy();
+    expect(within(card).getByText('Copper Creek Clover')).toBeTruthy();
+    expect(within(card).getByText('Cinnamon Hollow Ember')).toBeTruthy();
+    expect(within(card).queryByText('Stress GDam')).toBeNull();
+    expect(within(card).getByText('+1 more')).toBeTruthy();
+
+    cleanup();
+    renderHome({
+      snapshot: baseSnapshot({
+        breedings: Array.from({ length: 8 }, (_, i) =>
+          makeBreeding({
+            id: `b-${i + 1}`,
+            damName: `Due Doe ${i + 1}`,
+            expectedDueDateIso: addDays(TODAY, 2),
+          })
+        ),
+      }),
+    });
+    const eightCard = cardFor('Rabbit');
+    expect(within(eightCard).getByText('8 Does Due Soon')).toBeTruthy();
+    expect(within(eightCard).getByText('+6 more')).toBeTruthy();
+  });
+
   it('flags records needing attention and over-capacity housing', () => {
     // Hidden Cages: the attention alert stays, the over-capacity alert and its door leave.
     const hiddenRun = renderHome();
@@ -858,7 +892,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
       within(card).getByRole('button', { name: 'Open Rabbit memo pad' }).parentElement?.className
     ).toContain('hs-actions');
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
+    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-head,[\s\S]*?flex-wrap:\s*wrap/);
     expect(css).toMatch(/\.hs-actions button,[^{]*\{[^}]*min-width:\s*44px/);
     expect(css).toMatch(/\.hs-name\s*\{[^}]*font-size:\s*18px/);
   });

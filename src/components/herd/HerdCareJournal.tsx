@@ -172,6 +172,7 @@ export function HerdCareJournal({
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const logToggleRef = useRef<HTMLButtonElement | null>(null);
   const logFormWasOpenRef = useRef(false);
+  const returnFocusAfterDeleteRef = useRef(false);
   // Opening the panel puts focus on its first field; closing by save/cancel returns it to the toggle.
   useEffect(() => {
     if (showLogForm && !logFormWasOpenRef.current) weightInputRef.current?.focus({ preventScroll: true });
@@ -180,6 +181,10 @@ export function HerdCareJournal({
     }
     logFormWasOpenRef.current = showLogForm;
   }, [showLogForm]);
+  const cancelCareDelete = () => {
+    returnFocusAfterDeleteRef.current = true;
+    setPendingDeleteLogId(null);
+  };
   const activeWeightUnit = logWeightUnit ?? effectiveWeightUnit;
   const activeWeightMeta = getWeightInputMeta(activeWeightUnit);
   // The care log's own submit refusal names the unit and example, so only the ounces-overflow
@@ -284,7 +289,12 @@ export function HerdCareJournal({
             }
           }}
           onSubmit={(event) => {
-            const dateMessage = recordDateRefusalMessage(logDateIso, activeAnimal.birthDateIso);
+            const dateMessage = recordDateRefusalMessage(
+              logDateIso,
+              activeAnimal.birthDateIso,
+              undefined,
+              +logWithdrawalDays
+            );
             if (dateMessage) {
               event.preventDefault();
               setDateRefusal(dateMessage);
@@ -303,7 +313,7 @@ export function HerdCareJournal({
             }
             void submitCareLog(event);
           }}
-          className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
+          className="k p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             <label className={CARE_FIELD_LABEL_CLASS}>
@@ -604,7 +614,7 @@ export function HerdCareJournal({
             </div>
           )}
 
-          <div className="sticky bottom-20 md:bottom-4 z-(--z-sticky) flex justify-end gap-3 rounded-xl bg-[var(--workspace-canvas)]/95 backdrop-blur-sm p-1 shadow-md">
+          <div className="sticky l z-(--z-sticky) flex justify-end gap-3 rounded-xl bg-[var(--workspace-canvas)]/95 backdrop-blur-sm p-1 shadow-md">
             <button
               type="button"
               disabled={careLogSubmitLock.isSubmitting}
@@ -706,7 +716,15 @@ export function HerdCareJournal({
                   )}
                 </div>
                 {pendingDeleteLogId === log.id ? (
-                  <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+                  <div
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        event.preventDefault();
+                        cancelCareDelete();
+                      }
+                    }}
+                    className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2"
+                  >
                     <span role="alert" className="flex-1 min-w-[160px] text-[11px] font-medium text-[var(--workspace-danger)]">
                       Delete this {log.type.toLowerCase()} entry from {formatReadableDate(log.dateIso)}?
                       This cannot be undone.
@@ -714,16 +732,19 @@ export function HerdCareJournal({
                     <button
                       type="button"
                       onClick={() => {
+                        returnFocusAfterDeleteRef.current = false;
                         setPendingDeleteLogId(null);
                         onDeleteCareLog(log.id);
+                        logToggleRef.current?.focus();
                       }}
                       className="min-h-[44px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
                     >
                       Yes, delete
                     </button>
                     <button
+                      autoFocus
                       type="button"
-                      onClick={() => setPendingDeleteLogId(null)}
+                      onClick={cancelCareDelete}
                       className="min-h-[44px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px]"
                     >
                       Keep
@@ -745,6 +766,12 @@ export function HerdCareJournal({
                       </button>
                     )}
                     <button
+                      ref={(e) => {
+                        if (e && returnFocusAfterDeleteRef.current) {
+                          returnFocusAfterDeleteRef.current = false;
+                          e.focus();
+                        }
+                      }}
                       type="button"
                       onClick={() => setPendingDeleteLogId(log.id)}
                       aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}

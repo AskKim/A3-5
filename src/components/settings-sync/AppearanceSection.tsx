@@ -7,16 +7,23 @@
  */
 
 import { CLASSES } from './settingsClasses';
+import { Check, Moon, Palette, RotateCcw, Sun } from 'lucide-react';
+
 import {
-  Moon,
-  Palette,
-  RotateCcw,
-  Sun,
-} from 'lucide-react';
-
+  TEXT_SCALE_PRESETS,
+  type DisplayAccessibilityPrefs,
+  type TextScalePreset,
+} from '../../domain/displayPrefs';
 import { lowContrastThemePairs, WARM_THEME_PRESETS } from '../../domain/themePalette';
+import { applyPrivacyBlurToDocument } from '../../domain/displayPrefs';
+import {
+  DISPLAY_PREFS_CHANGE_EVENT,
+  getScopedDisplayPrefsStorageKey,
+  readDisplayPrefs,
+  updateDisplayPrefs,
+} from '../../app/displayPrefsPort';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { SettingsSectionFrame } from './SettingsSectionFrame';
 
@@ -40,16 +47,115 @@ type AppearanceSectionProps = Pick<
 
 export function AppearanceSection(props: AppearanceSectionProps) {
   const { activeColorValue, activeThemeName, baseId, colorPickersForMode, customColors, handleApplyPreset, handleColorPick, handleResetColors, isDark, onUpdateSettings, setShowShowBreederTerms, showShowBreederTerms, subunitOpen, toggleSubunit } = props;
+  const [displayPrefs, setDisplayPrefs] = useState<DisplayAccessibilityPrefs>(() => readDisplayPrefs());
+  const [displayAnnouncement, setDisplayAnnouncement] = useState('');
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
+  const privacySwitchId = baseId + '-pb';
+  const [privacyBlur, setPrivacyBlur] = useState(() => readDisplayPrefs().privacyBlur);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
+  const themeBlockTimerRef = useRef<number | null>(null);
+  const scaleRadioRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const sunlightToggleId = `${baseId}-barn-sunlight-toggle`;
+  const calmToggleId = `${baseId}-calm-interface-toggle`;
+
+  useEffect(() => {
+    applyPrivacyBlurToDocument(privacyBlur);
+  }, [privacyBlur]);
+
+  const handleTogglePrivacyBlur = () => {
+    const next = updateDisplayPrefs({ privacyBlur: !privacyBlur });
+    setPrivacyBlur(next.privacyBlur);
+  };
+
+  useEffect(() => {
+    const syncFromStorage = () => {
+      const prefs = readDisplayPrefs();
+      setDisplayPrefs(prefs);
+      setPrivacyBlur(prefs.privacyBlur);
+    };
+    const prefsKey = getScopedDisplayPrefsStorageKey();
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === prefsKey) {
+        syncFromStorage();
+      }
+    };
+    window.addEventListener(DISPLAY_PREFS_CHANGE_EVENT, syncFromStorage);
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.removeEventListener(DISPLAY_PREFS_CHANGE_EVENT, syncFromStorage);
+      window.removeEventListener('storage', handleStorage);
+      if (themeBlockTimerRef.current !== null) {
+        window.clearTimeout(themeBlockTimerRef.current);
+      }
+    };
+  }, []);
   const runThemeAction = (key: string, fn: () => void) => {
     const now = Date.now();
     const last = lastThemeActionRef.current;
     if (last && last.key === key && now - last.at < 400) return;
     lastThemeActionRef.current = { key, at: now };
     setBlockedThemeKey(key);
-    window.setTimeout(() => setBlockedThemeKey((cur) => (cur === key ? null : cur)), 400);
+    if (themeBlockTimerRef.current !== null) {
+      window.clearTimeout(themeBlockTimerRef.current);
+    }
+    themeBlockTimerRef.current = window.setTimeout(() => {
+      themeBlockTimerRef.current = null;
+      setBlockedThemeKey((cur) => (cur === key ? null : cur));
+    }, 400);
     fn();
+  };
+
+  const handleTextScaleSelect = (preset: TextScalePreset) => {
+    if (displayPrefs.textScale === preset) return;
+    runThemeAction(`textScale:${preset}`, () => {
+      const next = updateDisplayPrefs({ textScale: preset });
+      setDisplayPrefs(next);
+      setDisplayAnnouncement(`Text size set to ${preset}%`);
+    });
+  };
+
+  const handleTextScaleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (index + 1) % TEXT_SCALE_PRESETS.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (index - 1 + TEXT_SCALE_PRESETS.length) % TEXT_SCALE_PRESETS.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = TEXT_SCALE_PRESETS.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextPreset = TEXT_SCALE_PRESETS[nextIndex];
+    handleTextScaleSelect(nextPreset);
+    scaleRadioRefs.current[nextIndex]?.focus();
+  };
+
+  const handleToggleBarnSunlight = () => {
+    runThemeAction('barnSunlight', () => {
+      const nextValue = !displayPrefs.barnSunlight;
+      const next = updateDisplayPrefs({ barnSunlight: nextValue });
+      setDisplayPrefs(next);
+      setDisplayAnnouncement(
+        next.barnSunlight
+          ? 'Barn Sunlight high-contrast mode on'
+          : 'Barn Sunlight high-contrast mode off'
+      );
+    });
+  };
+
+  const handleToggleCalmInterface = () => {
+    runThemeAction('calmInterface', () => {
+      const nextValue = !displayPrefs.calmInterface;
+      const next = updateDisplayPrefs({ calmInterface: nextValue });
+      setDisplayPrefs(next);
+      setDisplayAnnouncement(
+        next.calmInterface
+          ? 'Calm interface turned on'
+          : 'Calm interface turned off'
+      );
+    });
   };
 
   return (
@@ -59,17 +165,142 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               id="appearance"
               icon={Palette}
               title="Appearance & Custom Color Studio"
-              meta={isDark ? 'Dark' : 'Light'}
-              description="Light & dark display modes, theme palette presets, display options, and custom theme color pickers"
+              meta={`${displayPrefs.barnSunlight ? 'Barn Sunlight' : isDark ? 'Dark' : 'Light'}${displayPrefs.calmInterface ? ' · Calm' : ''}`}
+              description="Light & dark display modes, text size, Barn Sunlight high contrast, theme palette presets, and custom color pickers"
               open={subunitOpen.appearance}
               onToggle={() => toggleSubunit('appearance')}
             >
+    {displayAnnouncement && (
+      <p role="status" aria-live="polite" className="sr-only">
+        {displayAnnouncement}
+      </p>
+    )}
+
+    {/* Text Size & Outdoor High Contrast */}
+    <div className="space-y-4">
+      <div>
+        <span className={`block text-xs ${CLASSES.c} mb-1.5`}>
+          Text Size
+        </span>
+        <div
+          role="radiogroup"
+          aria-label="Text size"
+          className={`grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}
+        >
+          {TEXT_SCALE_PRESETS.map((preset) => {
+            const isSelected = displayPrefs.textScale === preset;
+            return (
+              <button
+                key={preset}
+                ref={(el) => {
+                  scaleRadioRefs.current[TEXT_SCALE_PRESETS.indexOf(preset)] = el;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                tabIndex={isSelected ? 0 : -1}
+                aria-disabled={blockedThemeKey === `textScale:${preset}`}
+                aria-busy={blockedThemeKey === `textScale:${preset}`}
+                onKeyDown={(event) => handleTextScaleKeyDown(event, TEXT_SCALE_PRESETS.indexOf(preset))}
+                onClick={() => handleTextScaleSelect(preset)}
+                className={`min-h-11 min-w-11 px-3 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] aria-disabled:opacity-55 ${
+                  isSelected
+                    ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] underline underline-offset-4'
+                    : 'border border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                }`}
+              >
+                {isSelected && <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                <span>{preset}%</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className={`p-3.5 ${CLASSES.j} ${CLASSES.a} space-y-2`}>
+        <div className={`flex flex-wrap ${CLASSES.m} gap-3`}>
+          <div className="min-w-0 flex-1 space-y-1">
+            <label
+              htmlFor={sunlightToggleId}
+              className={`block text-xs ${CLASSES.c} cursor-pointer`}
+            >
+              Barn Sunlight (High Contrast)
+            </label>
+            <p className={CLASSES.b}>
+              Bright paper, dark ink, and stronger borders for outdoors.
+            </p>
+          </div>
+          <button
+            id={sunlightToggleId}
+            type="button"
+            role="switch"
+            aria-checked={displayPrefs.barnSunlight}
+            aria-disabled={blockedThemeKey === 'barnSunlight'}
+            aria-busy={blockedThemeKey === 'barnSunlight'}
+            onClick={handleToggleBarnSunlight}
+            className={`min-h-11 min-w-11 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] aria-disabled:opacity-55 ${
+              displayPrefs.barnSunlight
+                ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] underline underline-offset-4'
+                : 'border border-[var(--workspace-control-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+            }`}
+          >
+            {displayPrefs.barnSunlight && (
+              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{displayPrefs.barnSunlight ? 'On' : 'Off'}</span>
+          </button>
+        </div>
+        {displayPrefs.barnSunlight && (
+          <p className="text-[11px] font-medium text-[var(--workspace-muted)]">
+            {isDark
+              ? 'Dark mode and custom theme colors are paused while Barn Sunlight is on. Your saved choices are kept.'
+              : 'Custom theme colors are paused while Barn Sunlight is on. Your saved colors are kept.'}
+          </p>
+        )}
+      </div>
+
+      <div className={`p-3.5 ${CLASSES.j} ${CLASSES.a} space-y-2`}>
+        <div className={`flex flex-wrap ${CLASSES.m} gap-3`}>
+          <div className="min-w-0 flex-1 space-y-1">
+            <label
+              htmlFor={calmToggleId}
+              className={`block text-xs ${CLASSES.c} cursor-pointer`}
+            >
+              Calm Interface (Reduce Motion &amp; Stronger Focus)
+            </label>
+            <p className={CLASSES.b}>
+              Turns off animations and thickens focus rings. Also respects your phone&apos;s Reduce Motion setting.
+            </p>
+          </div>
+          <button
+            id={calmToggleId}
+            type="button"
+            role="switch"
+            aria-checked={displayPrefs.calmInterface}
+            aria-disabled={blockedThemeKey === 'calmInterface'}
+            aria-busy={blockedThemeKey === 'calmInterface'}
+            onClick={handleToggleCalmInterface}
+            className={`min-h-11 min-w-11 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] aria-disabled:opacity-55 ${
+              displayPrefs.calmInterface
+                ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] underline underline-offset-4'
+                : 'border border-[var(--workspace-control-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+            }`}
+          >
+            {displayPrefs.calmInterface && (
+              <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span>{displayPrefs.calmInterface ? 'On' : 'Off'}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
     {/* Theme Mode Toggle */}
-    <div>
+    <div className={`${CLASSES.f} pt-4`}>
       <span className={`block text-xs ${CLASSES.c} mb-1.5`}>
         Display Mode
       </span>
-      <div className={`grid grid-cols-2 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}>
         <button
           type="button"
           aria-pressed={!isDark}
@@ -177,15 +408,37 @@ export function AppearanceSection(props: AppearanceSectionProps) {
         </span>
       </label>
       <p className={CLASSES.b}>
-        Off hides the inbreeding percentage, its band and the registration-blocker banner.
-        The animal page still explains inbreeding in plain words.
+        Off hides inbreeding percentage, band and blocker banner.
       </p>
+
+      <label htmlFor={privacySwitchId} className={CLASSES.c}>
+        Privacy Blur
+      </label>
+      <button
+        id={privacySwitchId}
+        type="button"
+        role="switch"
+        aria-checked={privacyBlur}
+        onClick={handleTogglePrivacyBlur}
+        className="min-h-11 rounded-xl border px-3 text-xs font-semibold"
+      >
+        {privacyBlur ? 'On' : 'Off'}
+      </button>
+      {privacyBlur && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={`${CLASSES.n} ${CLASSES.a} inline-block p-1 text-[11px]`}
+        >
+          Privacy Blur is on
+        </p>
+      )}
     </div>
 
     {/* Fine-Grained Custom Colors */}
     <div className={`${CLASSES.f} pt-4 space-y-3`}>
       <div className={`text-xs ${CLASSES.c}`}>
-        Fine-Grained Color Controls ({isDark ? 'Dark Mode' : 'Light Mode'})
+        Color Controls
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">

@@ -10,11 +10,8 @@ import {
   resolveSpeciesWeightUnit,
 } from '../models';
 import { parseWeightInputToGrams } from '../models/weightInput';
-import {
-  countSpeciesNonTestingRecords,
-  countSpeciesTestingRecords,
-  purgeSpeciesNonTestingDataPure,
-} from '../sampleData';
+import { countSpeciesNonTestingRecords, countSpeciesTestingRecords } from '../models';
+import { purgeSpeciesNonTestingDataPure } from '../sampleDataPurge';
 import {
   buildBlankPedigreeTemplateFileName,
   buildCleanBackupFileName,
@@ -36,7 +33,8 @@ import {
   generateShareablePedigreeCardHtml,
 } from '../shareablePedigreeCard';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../exporters/registry';
-import { diffSnapshotsToSyncOperations, mergeDeltaOperations } from '../syncOutbox';
+import { diffSnapshotsToSyncOperations } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
 describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen HTM exports', () => {

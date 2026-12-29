@@ -15,6 +15,7 @@
  */
 
 import {
+  ACTIVE_PREBIRTH_STATUSES,
   addDaysIso,
   Animal,
   WorkspaceTask,
@@ -131,8 +132,6 @@ export function formatArrivalTimingLabel(daysUntilDue: number): string {
   const overdue = Math.abs(daysUntilDue);
   return `${overdue} day${overdue === 1 ? '' : 's'} past due date`;
 }
-
-const ACTIVE_PREBIRTH_STATUSES = new Set(['Planned', 'Bred', 'Palpated Positive']);
 
 /**
  * Evaluates active breedings where gestation is nearly complete (babies about to arrive)
@@ -360,7 +359,9 @@ export function resolveCareLogWithdrawalClearDateIso(
   const wDays = Number(log.withdrawalDays) || 0;
   const dateIso = typeof log.dateIso === 'string' ? log.dateIso.trim() : '';
   if (wDays > 0 && YMD_DATE.test(dateIso)) {
-    return addDaysIso(dateIso, Math.round(wDays));
+    // An old log whose date sits at the calendar edge cannot hold a clear date past 9999-12-31:
+    // pin it to the last valid date so the withdrawal hold stays active instead of vanishing.
+    return addDaysIso(dateIso, wDays) || dateIso;
   }
   return '';
 }

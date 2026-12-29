@@ -16,7 +16,7 @@
 import { strToU8, zipSync, type Zippable } from 'fflate';
 import { redactSensitiveText } from './supportBundleText';
 
-export type RescueBundleItemStatus = 'included' | 'missing' | 'unreadable';
+type RescueBundleItemStatus = 'included' | 'missing' | 'unreadable';
 
 export interface RescueBundleCollectedItem {
   /** Stable id, e.g. `database-image`, `workspace-mirror`, `rolling-copy-1`. */
@@ -32,7 +32,7 @@ export interface RescueBundleCollectedItem {
   readonly bytes?: Uint8Array;
 }
 
-export interface RescueBundleManifestItem {
+interface RescueBundleManifestItem {
   readonly id: string;
   readonly label: string;
   readonly archivePath: string;
@@ -54,7 +54,7 @@ export interface RescueBundleStorageSummary {
   readonly storageCheckedAtIso: string | null;
 }
 
-export interface RescueBundleSummary {
+interface RescueBundleSummary {
   readonly format: 'pedigree-rescue-bundle-manifest';
   readonly version: 1;
   readonly generatedAtIso: string;
@@ -64,7 +64,7 @@ export interface RescueBundleSummary {
   readonly items: readonly RescueBundleManifestItem[];
 }
 
-export interface RescueBundleManifestParams {
+interface RescueBundleManifestParams {
   readonly generatedAtIso: string;
   readonly appVersion: string;
   readonly buildCommit?: string | null;
@@ -72,13 +72,13 @@ export interface RescueBundleManifestParams {
   readonly items: readonly RescueBundleCollectedItem[];
 }
 
-export interface RescueBundleManifestResult {
+interface RescueBundleManifestResult {
   readonly summary: RescueBundleSummary;
   readonly summaryJson: string;
   readonly manifestText: string;
 }
 
-export interface RescueBundleZipParams extends RescueBundleManifestParams {
+interface RescueBundleZipParams extends RescueBundleManifestParams {
   readonly filename: string;
 }
 

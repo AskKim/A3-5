@@ -34,7 +34,7 @@ export const LIVE_REPO = 'AskKim/Pedigree';
 /** The repository variable the dev repo sets, and the only positive proof this file accepts. */
 export const DEV_MARKER_VARIABLE = 'DEV_PAGES_REPO';
 
-export interface RepoGuardInput {
+interface RepoGuardInput {
   /** `github.repository`, for example `AskKim/A3-5`. */
   repository: string;
   /** `vars.DEV_PAGES_REPO`; empty or absent outside the dev repo. */
@@ -48,7 +48,7 @@ export interface RepoGuardInput {
   event_name?: string;
 }
 
-export type RepoGuardVerdict = { ok: true; reason: string } | { ok: false; message: string };
+type RepoGuardVerdict = { ok: true; reason: string } | { ok: false; message: string };
 
 const normalize = (value: string | undefined): string =>
   (value ?? '').trim().toLowerCase().replace(/^\/+|\/+$/g, '');

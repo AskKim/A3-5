@@ -35,9 +35,11 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
-const { HIDDEN_MODULES, FORCED_ENABLED, mocks } = vi.hoisted(() => ({
+const { HIDDEN_MODULES, FORCED_ENABLED, mocks, sharedSnapshot } = vi.hoisted(() => ({
+  /** Holds the full snapshot built inside the store mock so the suite does not build it twice. */
+  sharedSnapshot: { current: null as unknown },
   /** Modules this file treats as flipped to `hidden`; each case adds what it needs. */
   HIDDEN_MODULES: new Set<string>(['breeding']),
   /**
@@ -94,10 +96,11 @@ vi.mock('@utils/lazyRoute', async (importOriginal) => {
 
 vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../hooks/useWorkspaceStore')>();
-  const { buildFullPredefinedSampleSnapshot: buildSnapshot } = await import(
-    '../../domain/sampleData'
+  const { makeCompactSampleSnapshot: buildSnapshot } = await import(
+    '../../domain/__tests__/testFixtures'
   );
   const snapshot = buildSnapshot();
+  sharedSnapshot.current = snapshot;
   const speciesProfile = snapshot.speciesProfiles[0];
   const activeAnimals = snapshot.animals.filter(
     (animal) => animal.species === speciesProfile.name && animal.status !== 'Archived'
@@ -187,7 +190,9 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
   return { ...actual, useWorkspaceStore: () => store };
 });
 
-const snapshot = buildFullPredefinedSampleSnapshot();
+const snapshot = sharedSnapshot.current
+  ? structuredClone(sharedSnapshot.current as WorkspaceSnapshot)
+  : makeCompactSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 
 function renderHub(options?: {
@@ -322,24 +327,26 @@ describe('module gating in the shell', () => {
     expect(mocks.clearStatusMessage).toHaveBeenCalledTimes(1);
   });
 
-  it('shows Admin in the hamburger menu even while the admin module is hidden, and pressing it opens Admin', async () => {
+  it('hides Admin in the hamburger menu while the admin module is hidden', async () => {
     HIDDEN_MODULES.add('admin');
     try {
       render(<App />);
       fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Menu' }));
-      const admin = await screen.findByRole('menuitem', { name: /Admin/ });
-      mocks.setRoute.mockClear();
-      fireEvent.click(admin);
-      expect(mocks.setRoute).toHaveBeenCalledWith('admin');
+      expect(await screen.findByRole('menuitem', { name: /Settings/ })).toBeTruthy();
+      expect(screen.queryByRole('menuitem', { name: /Admin/ })).toBeNull();
+      expect(screen.getByRole('menuitem', { name: /Developer/ })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: /Import \/ Export/ })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: /Memo Pad/ })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: /Refresh app/ })).toBeTruthy();
     } finally {
       HIDDEN_MODULES.delete('admin');
     }
   });
 
-  it('keeps Settings, Search sketch and Admin in the hamburger menu at 390 x 844 and 1280 x 900', async () => {
+  it('keeps Settings, Search sketch and Admin in the hamburger menu at 390 x 844 and 1280 x 800 when admin is active', async () => {
     FORCED_ENABLED.add('admin');
     try {
-      for (const [width, height] of [[390, 844], [1280, 900]] as const) {
+      for (const [width, height] of [[390, 844], [1280, 800]] as const) {
         const originalWidth = window.innerWidth;
         const originalHeight = window.innerHeight;
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });

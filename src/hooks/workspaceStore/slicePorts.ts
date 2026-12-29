@@ -32,10 +32,10 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
 import { buildSpeciesHerdMap, calculatePairingCoi } from '../../domain/pedigreeCalculator';
-import { downloadTextFile } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import type { SnapshotWritePatch } from './snapshotWritePatch';
+import type { ReloadSelections } from './snapshotReloadDeps';
 
 /** Capabilities every slice shares. */
 export interface SliceCorePorts {
@@ -127,7 +127,6 @@ export const logBreedingExternalRuntime = {
   buildSpeciesHerdMap,
   calculatePairingCoi,
   createEmptyAnimal,
-  downloadTextFile,
   findCoveringTask,
   generateCascadedTasksForBreeding,
   generateUuid,
@@ -159,6 +158,9 @@ export interface SliceRestorePorts {
   clearPhotoCache: () => void;
   clearLocalSyncAndBackupReminderState: () => Promise<void>;
   clearWipedRecoveryContext: () => void;
+  getActiveSpeciesName: () => string;
+  setActiveSpeciesName: (name: string) => void;
+  getSelection?: () => ReloadSelections;
   refreshVaultAndColdStore: () => Promise<void>;
 }
 

@@ -69,7 +69,7 @@ interface ModuleCheck {
  * - `launcher` — the id has no route; specific launcher buttons check it and disappear.
  * - `none` — nothing reads the id, so hiding it changes nothing at runtime.
  */
-export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
+type ModuleHideEffect = 'screen' | 'launcher' | 'none';
 
 /** One row of human copy for a registered module. */
 interface ModuleReference {
@@ -91,7 +91,7 @@ interface ModuleReference {
 }
 
 /** A registered module joined to its copy, ready for rendering. */
-export interface AdminModuleRow extends ModuleReference {
+interface AdminModuleRow extends ModuleReference {
   readonly category: ModuleCategory;
   readonly status: ModuleStatus;
 }
@@ -136,7 +136,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: ships hidden by default. The shell banner is gated on this module at runtime; the Developer page toggle and the ?safe=1 recovery link set a browser-local override that turns the feature and its banner on without a rebuild. Exiting safe mode clears the override.',
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: ships hidden by default. The shell banner is gated on this module at runtime; the Developer page toggle and the ?safe=1 recovery link set a browser-local override that turns the feature and its banner on without a rebuild. Exiting safe mode clears the override.',
   },
   documentation: {
     id: 'documentation',
@@ -267,7 +267,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build once cloud folder sync is hidden too — and the All Species Gantt loses its LAN outbox trigger and drawer. The delta outbox and protocol facades stay, because the store and the scheduler drive them.',
+      'Hidden because LAN device-to-device sync is not part of this release. The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build once cloud folder sync is hidden too — and the All Species Gantt loses its LAN outbox trigger and drawer. The delta outbox and protocol facades stay, because the store and the scheduler drive them.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
@@ -278,7 +278,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build because its peer half is hidden too — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
+      'Hidden because cloud folder sync is not part of this release. The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build because its peer half is hidden too — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
   },
   herdboss: {
     id: 'herdboss',
@@ -355,7 +355,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The Normalized Species Report DTO (.JSON) card leaves the Import/Export hub, so a keeper can no longer download the PDF-ready report data. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
+      'Hidden because no keeper screen uses the report JSON yet. The Normalized Species Report DTO (.JSON) card leaves the Import/Export hub, so a keeper can no longer download the PDF-ready report data. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
   },
   importExport: {
     id: 'importExport',
@@ -464,7 +464,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden because the Economics ledger is not part of this release. Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   crm: {
     id: 'crm',
@@ -584,7 +584,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: hiding it removes the Health Library button from Settings, the animal page and the species dashboard, and closes the Health Library modal. Its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
+      'Hidden because the local health wiki and vet PDF library are not ready for keepers. No route: hiding it removes the Health Library button from Settings, the animal page and the species dashboard, and closes the Health Library modal. Its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
   },
   binder: {
     id: 'binder',
@@ -595,7 +595,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: hiding it removes the Binder block from the species dashboard hub and closes its print modal, so a keeper can no longer open the printable per-species reference book from there. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
+      'Hidden because the printable binder is not part of this release. No route: hiding it removes the Binder block from the species dashboard hub and closes its print modal, so a keeper can no longer open the printable per-species reference book from there. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
   },
   'qr-codes': {
     id: 'qr-codes',
@@ -617,7 +617,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, 4-H books are neither listed nor created; FFA books are unaffected.',
+      'Hidden because 4-H project books belong to the hidden Economics ledger. No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, 4-H books are neither listed nor created; FFA books are unaffected.',
   },
   'youth-ffa-books': {
     id: 'youth-ffa-books',
@@ -628,7 +628,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, FFA books are neither listed nor created; 4-H books are unaffected.',
+      'Hidden because FFA project books belong to the hidden Economics ledger. No route of its own: a slice of the economics screen, gated where the 4-H books tab, list and New Book button are drawn. With it off, FFA books are neither listed nor created; 4-H books are unaffected.',
   },
   cages: {
     id: 'cages',
@@ -681,7 +681,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote: 'Hidden by Kim’s rule; no route. Set `withdrawal-poster` ACTIVE.',
+    hideNote: 'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `withdrawal-poster` ACTIVE.',
   },
   'scoped-cache-reset': {
     id: 'scoped-cache-reset',
@@ -693,6 +693,45 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideEffect: 'launcher',
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page cache recovery card omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
+  },
+  'linebreeding-map': {
+    id: 'linebreeding-map',
+    title: 'Linebreeding Map',
+    summary: 'Repeated-ancestor badges, exact Sire and Dam counts, and branch highlighting on the Pedigree canvas.',
+    suite: 'src/domain/__tests__/linebreedingMap.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `linebreeding-map` ACTIVE in src/app/moduleHiderIds.ts. While hidden the Pedigree canvas omits the map controls and overlay, and the panel module is stubbed out of the keeper build.',
+  },
+  descendants: {
+    id: 'descendants',
+    title: 'Descendants',
+    summary: 'Descendant chart poster.',
+    suite: 'src/domain/__tests__/descendantTree.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. Set `descendants` ACTIVE in src/app/moduleHiderIds.ts.',
+  },
+  ownership: {
+    id: 'ownership',
+    title: 'Ownership',
+    summary: 'Lease and co-ownership.',
+    suite: 'src/domain/__tests__/ownershipAttribution.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote: 'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. Set `ownership` ACTIVE in src/app/moduleHiderIds.ts.',
+  },
+  'vet-visit-packet': {
+    id: 'vet-visit-packet',
+    title: 'Veterinary Visit Packet',
+    summary:
+      'A one-page printable vet summary on the animal profile with signalment, recent weights, active withdrawal holds and the last 14 days of care notes.',
+    suite: 'src/domain/__tests__/vetVisitPacket.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `vet-visit-packet` ACTIVE in src/app/moduleHiderIds.ts. While hidden the profile omits the Vet Visit Packet button and the panel module is stubbed out of the keeper build.',
   },
 };
 

@@ -36,8 +36,9 @@ import {
 
 
 import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
+import { LinebreedingMap } from '../LinebreedingMap';
 
-import { MAX_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
+import { MAX_TREE_ZOOM, MIN_FIT_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 const SHARED_CLASS_1 = 'min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
@@ -413,13 +414,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
             inline: 'nearest',
           })
         }
-        title={
-          summary.isExpanded
-            ? `Collapse Gen 4–${drawnGenerations} ancestors behind ${g3Name}`
-            : summary.hasKnownAncestors
-            ? `Expand Gen 4–${drawnGenerations} ancestors behind ${g3Name}`
-            : `Expand Gen 4–${drawnGenerations} slots behind ${g3Name} (${summary.hiddenTotalSlots} slots)`
-        }
+        title={summary.isExpanded ? 'Collapse branch' : 'Expand branch'}
         aria-label={
           summary.isExpanded
             ? `Collapse generation 4 plus ancestors for ${g3Name}`
@@ -453,6 +448,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
 
   return (
     <>
+      <LinebreedingMap
+        slots={slots}
+        nodeCoords={nodeCoords}
+        stageRef={stageRef}
+        cardWidth={cardWidth}
+        cardHeight={cardHeight}
+      />
       {/* Scrollable Pinch-to-Zoom & Pan Bezier Pedigree Canvas */}
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
         <div className="px-3 sm:px-4 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
@@ -511,8 +513,8 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               onClick={() => setDimUniqueAncestors((v) => !v)}
               title={
                 treeAnalysis?.hasConvergentAncestors
-                  ? 'Gray out unique (non-convergent) ancestors to spotlight repeated linebred ancestors'
-                  : 'No repeated linebred ancestors in this chart (will automatically dim unique ancestors when convergence exists)'
+                  ? 'Dim unique'
+                  : 'No repeats'
               }
               className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors pbtn ${
                 isConvergenceDimmingActive
@@ -530,7 +532,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 type="button"
                 aria-pressed={showRegistrationFlags}
                 onClick={() => setShowRegistrationFlags((v) => !v)}
-                title="Highlight Gen 0–3 nodes in red when missing ARBA registration fields (tattoo, breed, variety, weight, DOB, or 3-gen lineage)"
+                title="ARBA gaps Gen 0–3"
                 className={`min-h-[34px] px-2.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-colors ${
                   showRegistrationFlags
                     ? treeAnalysis.blockingNodeCount > 0
@@ -564,7 +566,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               type="button"
               ref={zoomLabelRef}
               onClick={() => applyZoomCentered(1)}
-              title="Reset zoom to 100%"
+              title="Reset"
               className="min-h-[34px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-mono tabular-nums hover:bg-[var(--workspace-subtle)]"
             >
               {Math.round(zoom * 100)}%
@@ -594,7 +596,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         )}
 
         <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] text-[var(--workspace-muted)]">
-          {`Pinch to zoom or use +/- buttons (${Math.round(MIN_TREE_ZOOM * 100)}%–${Math.round(MAX_TREE_ZOOM * 100)}%) · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys`}
+          {`Pinch to zoom or use +/- buttons (${Math.round(MIN_TREE_ZOOM * 100)}%–${Math.round(MAX_TREE_ZOOM * 100)}%) · Fit stops at ${Math.round(MIN_FIT_TREE_ZOOM * 100)}% so names stay readable; tap − or widen the screen to see the whole tree · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys`}
         </div>
 
         <div
@@ -608,14 +610,14 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               aria-hidden="true"
               className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-dashed border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/65 dark:border-[var(--workspace-muted)]/60 dark:bg-[var(--workspace-subtle)]/75"
             />
-            Unknown ancestor: gray dashed card, no parent recorded yet.
+            Unknown ancestor: dashed, no parent recorded yet.
           </span>
           <span className={SHARED_CLASS_5}>
             <span
               aria-hidden="true"
               className="inline-block h-2.5 w-3.5 shrink-0 rounded-sm border border-[var(--workspace-border)]/75 bg-[var(--workspace-subtle)]/55 opacity-55 grayscale-[70%]"
             />
-            Dimmed unique ancestor: gray faded card, to spotlight repeated linebred ancestors.
+            Dimmed unique ancestor: faded, spotlight repeated linebred ancestors.
           </span>
         </div>
 

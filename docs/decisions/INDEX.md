@@ -38,7 +38,7 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-04-verdict-line-and-required-pushback : A run reports one verdict line and pushes back on wrong premises.
 - 2026-12-04-decisions-json-build-excluded-ledger : Settled choices are logged as ledger rows and checked by a gate.
 - 2026-12-04-sync-by-merge-never-force-push : A rejected push merges main and re-runs gates, never forces or resets.
-- 2026-12-04-master-prompt-core-directives : The core prompt keeps its protection, close-out, pushback and owner-only release rules.
+- 2026-12-04-master-prompt-core-directives : The core prompt keeps its protection, close-out and pushback rules; the React-only rule, boot lock and owner-only releases live in GUARDRAILS.
 - 2026-12-04-archived-master-prompts-stay-marked : Superseded master prompt copies keep their do-not-remove flag and archived banner.
 - 2026-12-04-operational-prompts-and-mission-goals-pins : Operational prompts keep their protection flag, work-order scan and decision-ledger pointer.
 - 2026-12-04-preflight-launcher-and-release-wart-gate : The PreFlight launcher keeps its phase markers; an open wart blocks release.
@@ -155,3 +155,5 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-24-always-show-summary-strip : The summary strip always shows; Hide strip and the Settings toggle are gone, and old backups ignore the removed setting.
 - 2026-12-25-retired-docs-stay-retired : Retired docs stay retired; reports go back as chat text, and images only on request into staging.
 - 2026-12-26-home-up-down-arrows-stay-small : Homepage up-down arrows stay small; the owner chose to keep them over removing them.
+- 2026-12-27-never-drop-the-ball-tell-them-first : We never drop the ball on the keeper: tell them first and enable an informed decision; a silent risk or quiet fallback is a bug.
+- 2026-12-29-leaked-google-key-accepted-for-deletion : The leaked Google API key stays; it ends when the marked Google Cloud project is deleted.

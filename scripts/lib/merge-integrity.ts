@@ -43,6 +43,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './processCommand';
 
 let activeRoot = process.cwd();
 
@@ -52,7 +53,7 @@ let activeRoot = process.cwd();
 
 
 
-export interface AnalyzeMergeIntegrityOptions {
+interface AnalyzeMergeIntegrityOptions {
   /** Repository root the git commands run in. */
   root: string;
   /** The commit the audit is asked about: HEAD, origin/main or a fetched tip. */
@@ -66,12 +67,12 @@ export interface AnalyzeMergeIntegrityOptions {
   config: MergeIntegrityConfig;
 }
 
-export interface MergeIntegrityOutcome {
+interface MergeIntegrityOutcome {
   problems: string[];
   notes: string[];
 }
 
-export interface AllowedDrop {
+interface AllowedDrop {
   merge: string;
   /** The exact paths this entry excuses. Nothing else about the merge is excused. */
   paths: string[];
@@ -97,7 +98,7 @@ function git(argv: string[], input?: string): { ok: boolean; out: string } {
     cwd: activeRoot,
     encoding: 'utf8',
     input,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return {
     ok: (result.status ?? 1) === 0,
@@ -110,7 +111,7 @@ function deletedPaths(commit: string, other: string): string[] {
   const result = spawnSync('git', ['diff', '--name-only', '--diff-filter=D', '-z', other, commit], {
     cwd: activeRoot,
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   if ((result.status ?? 1) !== 0) return [];
   return (result.stdout ?? '').split('\0').filter(Boolean);
@@ -130,7 +131,7 @@ function presentPaths(commit: string, paths: string[]): Set<string> {
     cwd: activeRoot,
     encoding: 'utf8',
     input: `${paths.map((rel) => `${commit}:${rel}`).join('\n')}\n`,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   const lines = (result.stdout ?? '').split('\n');
   paths.forEach((rel, index) => {
@@ -208,7 +209,7 @@ function fileLines(commit: string, rel: string): string[] | null {
   const result = spawnSync('git', ['show', `${commit}:${rel}`], {
     cwd: activeRoot,
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return (result.status ?? 1) === 0 ? (result.stdout ?? '').split('\n') : null;
 }
@@ -268,7 +269,7 @@ function notCarriedFrom(merge: string, side: string, paths: string[]): Set<strin
     const result = spawnSync(
       'git',
       ['diff', '--name-only', '--no-renames', '-z', side, merge, '--', ...chunk],
-      { cwd: activeRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+      { cwd: activeRoot, encoding: 'utf8', maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES }
     );
     if ((result.status ?? 1) !== 0) {
       throw new Error(`git diff ${side.slice(0, 7)}..${merge.slice(0, 7)} failed: ${(result.stderr ?? '').trim()}`);

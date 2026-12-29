@@ -194,7 +194,7 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     expect(options).not.toContain('Rex');
   });
 
-  it('keeps the open breed options out of the Tab order (R3-3)', () => {
+  it('keeps the open breed options out of the Tab order and gives the arrow its own Tab stop (R3-3)', () => {
     renderFields({ breed: '' });
     const input = screen.getByRole('combobox', { name: 'Breed' });
     fireEvent.focus(input);
@@ -220,8 +220,8 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
       tabbable
         .slice(breedIndex + 1, varietyIndex)
         .map((el) => el.getAttribute('aria-label') || el.textContent?.trim())
-    ).toEqual([]);
-    expect(screen.getByTestId('editor-breed-toggle').getAttribute('aria-hidden')).toBe('true');
+    ).toEqual(['Show Breed choices']);
+    expect(screen.getByTestId('editor-breed-toggle').getAttribute('aria-hidden')).toBeNull();
   });
 
   it('opens from the pointer arrow without focusing the text input (BREED-PICKER-IOS-1)', () => {

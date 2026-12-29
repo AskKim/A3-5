@@ -29,6 +29,7 @@ import {
   type RenderSample,
 } from './reflow-browser-sample';
 import { finishGettingStarted, firstReadableLine, launchBrowser } from './browser-harness';
+import { SANDBOX_MODULE_OVERRIDES_STORAGE_KEY } from '../src/app/moduleHiderIds';
 
 const SEED_FIXTURE = path.join(process.cwd(), 'scripts/fixtures/reflow-seed.json');
 
@@ -76,12 +77,10 @@ const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze
   admin: 'active',
 });
 
-const MODULE_OVERRIDE_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
-
 /** One press in a route's door: a key, or a control found by its visible name. */
-export type DoorStep = { key: string } | { text: RegExp };
+type DoorStep = { key: string } | { text: RegExp };
 
-export type AppRoutePlan = {
+type AppRoutePlan = {
   route: string;
   /** The steps that open the screen from a workspace that is already on Home. */
   steps: readonly DoorStep[];
@@ -267,7 +266,7 @@ const openAppRoute = async (page: Page, plan: AppRoutePlan, screen: string, orig
 };
 
 /** What one route reported at one width. */
-export type AppRouteReading = {
+type AppRouteReading = {
   viewportLabel: string;
   title: string;
   problems: string[];
@@ -297,7 +296,7 @@ export const measureAppRoute = async (
         (payload) => {
           window.localStorage.setItem(payload.key, JSON.stringify(payload.overrides));
         },
-        { key: MODULE_OVERRIDE_STORAGE_KEY, overrides: AUDIT_MODULE_OVERRIDES }
+        { key: SANDBOX_MODULE_OVERRIDES_STORAGE_KEY, overrides: AUDIT_MODULE_OVERRIDES }
       );
     }
     const routeErrors: string[] = [];

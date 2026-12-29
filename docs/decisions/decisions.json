@@ -225,7 +225,7 @@
       "why": "Several chats work this repository at once, so an unclaimed plan gets re-solved from scratch while a stale hold hides work that is actually free.",
       "level": "rule",
       "status": "superseded",
-      "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
       "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
@@ -236,7 +236,7 @@
       "level": "rule",
       "status": "superseded",
       "supersededBy": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
-      "where": "docs/agent/rules/PLAN_LIFECYCLE.md"
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md"
     },
     {
       "id": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
@@ -326,7 +326,7 @@
     {
       "id": "2026-12-04-master-prompt-core-directives",
       "decidedOn": "2026-12-04",
-      "decision": "The protected core prompt keeps its protection flag, alignment and clock lines, one close-out rule, pushback, owner-only releases and tags, self-solve, the open-plan next request and the decision-ledger pointer.",
+      "decision": "The protected core prompt keeps its protection flag, alignment and clock lines, one close-out rule, pushback, self-solve, the open-plan next request and the decision-ledger pointer; the React-only rule, the boot-entry lock and owner-only releases and tags live in GUARDRAILS.md.",
       "why": "These are the directives every platform inherits from the one binding prompt, so a silent deletion here would weaken every assistant at once with no other file to contradict it.",
       "level": "gated",
       "status": "active",
@@ -338,27 +338,31 @@
           "requiredSubstrings": [
             "<!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->",
             "<SYSTEM_RULES_DIRECTIVE>",
-            "Never Convert PWA Away From React",
             "Decision Ledger (`docs/decisions/decisions.json`)",
             "One Close-Out Rule",
             "Never end a run with `Complete: [Task Name]`",
             "the landing step",
             "Push Back When the Work Warrants It (Required)",
             "Silence is not neutrality",
-            "Releases and Tags Are Owner-Only",
-            "never dispatch the release workflow",
             "is the next request to type (`continue`), not an offer",
             "Self-Solve First \u2014 Failures Included",
             "docs/MISSION_GOALS.md",
             "Clock Line (Required At The Close)",
             "America/Chicago",
             "never estimated",
-            "src/domain/bootEntryLocks.ts",
             "docs/decisions/decisions.json",
             "npm run verify:decisions"
           ],
           "forbiddenSubstrings": [
             "End tasks with *only* `Complete: [Task Name]`"
+          ]
+        },
+        {
+          "filePath": "docs/agent/rules/GUARDRAILS.md",
+          "requiredSubstrings": [
+            "Never convert the PWA away from React.",
+            "Never create tags or releases, run a deploy workflow",
+            "Boot-locked files `src/main.tsx`, `src/App.tsx`, `index.html`"
           ]
         }
       ]
@@ -861,7 +865,7 @@
       "why": "The QR print opened on the `cage_cards` layout, so once `cage-cards` was hidden the picker filtered the selected layout out from under the preview: no button was pressed, and the sheet on screen had no layout it owned.",
       "level": "rule",
       "status": "active",
-      "where": "src/domain/batchPrint.ts"
+      "where": "src/domain/batchPrint/index.ts"
     },
     {
       "id": "2026-12-08-pen-board-prints-plain-cards-too",
@@ -1025,7 +1029,7 @@
       "why": "A quiet claim is already scored free, so failing every landing on an abandoned pair turned `verify:plans` red on unrelated work and the only cure was releasing another chat's claim. The repair copies a heartbeat that exists, so a pair with no live side stays quiet and free.",
       "level": "gated",
       "status": "superseded",
-      "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
@@ -1869,6 +1873,24 @@
       "level": "rule",
       "status": "active",
       "where": "src/components/home/HomeSpeciesCard.tsx"
+    },
+    {
+      "id": "2026-12-27-never-drop-the-ball-tell-them-first",
+      "decidedOn": "2026-12-27",
+      "decision": "We never drop the ball on the keeper. Always tell the keeper first, and always enable an informed decision: when something can harm their records, the app says so plainly and up front, protects them from bad choices as far as it can (safety copies, confirmation, clear limits), and still lets the keeper take that choice if they really want to. A silent risk with no warning is a bug, and so is a quiet fallback that hides one. This is an overarching rule over every screen, warning, fallback and error path, not one feature. It builds on 2026-12-24-never-cause-them-data-loss and 2026-12-24-hand-the-user-their-choices.",
+      "why": "Kim, 2026-12-27: a rule the whole app answers to, stated in her words as we never drop the ball on this for them, we always tell them first, we always enable informed decisions, and we do our best to protect them from bad choices while still letting them make them if they really, really, really want to. She named it while settling the iOS missing-bridge case, which is one application of the rule: keep the app usable, warn the keeper plainly about the risk, never fall back silently and do not refuse by default.",
+      "level": "rule",
+      "status": "active",
+      "where": "src/storage/storageProtection.ts"
+    },
+    {
+      "id": "2026-12-29-leaked-google-key-accepted-for-deletion",
+      "decidedOn": "2026-12-29",
+      "decision": "The leaked Google API key stays in the repo and in the owner row `settings-rotate-leaked-key`. We do not rotate or remove it, because Google does not let the owner delete that key ID directly and the Google Cloud project that owns the key is scheduled for deletion in a few days, which removes the key with it.",
+      "why": "The Google console still reports the key as leaked, and removal of the key depends on the project deletion completing.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/THREAT_MODEL.md"
     }
   ]
 }

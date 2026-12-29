@@ -105,14 +105,14 @@ export interface InstallerRun {
 
 type InstallerArtifactState = 'available' | 'expired' | 'missing';
 
-export interface InstallerArtifactView {
+interface InstallerArtifactView {
   readonly name: string;
   readonly state: InstallerArtifactState;
   readonly sizeInBytes: number | null;
   readonly expiresAt: string | null;
 }
 
-export interface InstallerBuildReport {
+interface InstallerBuildReport {
   readonly workflow: InstallerWorkflowSpec;
   readonly state: 'fresh' | 'stale';
   readonly staleReasons: readonly string[];
@@ -131,7 +131,7 @@ type InstallerBuildsFailureKind =
   | 'http'
   | 'bad-response';
 
-export interface InstallerBuildsFailure {
+interface InstallerBuildsFailure {
   readonly ok: false;
   readonly kind: InstallerBuildsFailureKind;
   readonly message: string;
@@ -140,7 +140,7 @@ export interface InstallerBuildsFailure {
   readonly rateLimitResetMs: number | null;
 }
 
-export interface InstallerBuildsSuccess {
+interface InstallerBuildsSuccess {
   readonly ok: true;
   readonly repo: string;
   readonly fetchedAtMs: number;

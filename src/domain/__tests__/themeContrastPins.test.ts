@@ -61,7 +61,7 @@ describe('theme contrast pins', () => {
   // });
 
   it('routes the + / 1 / Leg and Not needed for most keepers badges through the pinned terracotta pair', () => {
-    const animalRecord = fs.readFileSync(path.resolve('src/components/herd/AnimalProfileView.tsx'), 'utf8');
+    const animalRecord = fs.readFileSync(path.resolve('src/components/herd/animalProfile/AnimalProfileShows.tsx'), 'utf8');
     expect(animalRecord).toContain(
       'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]'
     );

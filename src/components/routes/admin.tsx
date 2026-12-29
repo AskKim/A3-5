@@ -5,40 +5,31 @@
  * PART 1 — FOR HUMANS: The Admin route: module ownership, prompts and backlog entry points.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The lazy admin screen and the props the shell hands it. Part of `src/components/routes/`, where one module per route keeps screen work out of the boot-locked `src/App.tsx`.
+ * The lazy Admin screen and its host data load together through `../routeViews/AdminRouteView`.
+ * Keep this route thin: a direct import of `adminViewHost` or admin-only app data here puts it in
+ * the boot closure and a keeper build.
  */
 
-import { type ComponentProps } from 'react';
-import { CrashErrorBoundary } from '../CrashErrorBoundary';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
-import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import type { RouteRenderContext, RouteView } from './types';
+import type { AdminRouteViewProps } from '../routeViews/AdminRouteView';
 
-const AdminScreen = lazyNamedRoute<
-  ComponentProps<typeof import('../AdminScreen')['AdminScreen']>
->(() => import('../AdminScreen'), 'AdminScreen', 'Admin');
+const AdminRouteView = lazyNamedRoute<AdminRouteViewProps>(
+  () => import('../routeViews/AdminRouteView'),
+  'AdminRouteView',
+  'Admin'
+);
 
 export const adminRoute = {
   id: 'admin',
   label: 'Admin',
-  render: ({ navigate, snapshot, store }: RouteRenderContext) => (
+  render: (context: RouteRenderContext) => (
     <DevelopmentErrorBoundary
-      onExitToSettings={() => navigate('settings')}
-      onExitToHome={() => navigate('home')}
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
     >
-      <AdminScreen
-        onBackToSettings={() => navigate('settings')}
-        onOpenPrompts={() => navigate('prompts')}
-        onOpenSuggestions={() => navigate('suggestions')}
-        onOpenModules={() => navigate('hider-helper')}
-        onOpenWorkflows={() => navigate('workflows')}
-        snapshot={snapshot}
-        store={store}
-        onOpenRoute={(route) => navigate(route as Parameters<typeof navigate>[0])}
-        crashErrorBoundary={CrashErrorBoundary}
-        getDiagnosticsPort={getDiagnosticsPort}
-      />
+      <AdminRouteView context={context} />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

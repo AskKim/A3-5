@@ -15,12 +15,12 @@
 
 import 'fake-indexeddb/auto';
 import { Suspense } from 'react';
-import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { ROUTES, ROUTE_LABELS, ROUTE_VIEWS } from '../routes';
 import type { RouteRenderContext } from '../routes/types';
 import { RouteHeading } from '../RouteHeading';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
 import { useDeviceCapability } from '../../storage/deviceCapabilityDetector';
 import { createMemoryStorageAdapter } from '../../hooks/__tests__/support/memoryStorageAdapter';
@@ -29,6 +29,50 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
 afterEach(cleanup);
+
+// The heading sweep mounts all 27 real route screens at once. Each screen is a lazy dynamic import,
+// so Vite transforms its module on first use; start loading the screen modules at file evaluation
+// so their imports overlap the sample snapshot build and the metadata tests, and all 27 suspense
+// promises settle together instead of arriving in waves while the sweep waits.
+const routeScreensPreloaded = Promise.all([
+  import('../routeViews/AdminRouteView'),
+  import('../BenchScreen'),
+  import('../BreedingScreen'),
+  import('../CalendarScreen'),
+  import('../ClientCrmScreen'),
+  import('../SpeciesDashboardScreen'),
+  import('../routeViews/DevelopmentRouteView'),
+  import('../EconomicsLedgerScreen'),
+  import('../ELegsScreen'),
+  import('../FeedLedgerScreen'),
+  import('../GeneticsScreen'),
+  import('../GrowthAndSurvivalScreen'),
+  import('../HerdScreen'),
+  import('../routeViews/HiderHelperRouteView'),
+  import('../GettingStartedScreen'),
+  import('../HomeSpeciesScreen'),
+  import('../ImportExportHubScreen'),
+  import('../JournalScreen'),
+  import('../JudgeNotebookScreen'),
+  import('../SpeciesMemoScreen'),
+  import('../PedigreeScreen'),
+  import('../routeViews/PromptsRouteView'),
+  import('../ReportsScreen'),
+  import('../routeViews/SettingsRouteView'),
+  import('../ShowsScreen'),
+  import('../routeViews/SuggestionsRouteView'),
+  import('../TasksScreen'),
+  import('../routeViews/WorkflowsRouteView'),
+]);
+function preloadRouteScreens(): Promise<unknown> {
+  return routeScreensPreloaded;
+}
+
+// The route table suite checks wiring, headings, module owners and navigation, not sample-data
+// volume. The shared compact sample snapshot keeps the real store, context and every screen while
+// keeping the DOM small across the 27-screen heading sweep and the route mount checks.
+const sampleSnapshot: WorkspaceSnapshot = makeCompactSampleSnapshot();
+const cloneSampleSnapshot = (): WorkspaceSnapshot => structuredClone(sampleSnapshot);
 
 interface MountedWorkspace {
   store: WorkspaceStore;
@@ -42,10 +86,15 @@ interface MountedWorkspace {
 async function mountWorkspace(): Promise<MountedWorkspace> {
   const view = renderHook(() =>
     useWorkspaceStore({
-      storageAdapter: createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot()),
+      storageAdapter: createMemoryStorageAdapter(cloneSampleSnapshot()),
     })
   );
-  await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+  // Poll faster than Testing Library's 50 ms default so the wait ends when the adapter resolves
+  // instead of on the next coarse tick; the timeout and the assertion are unchanged.
+  await waitFor(() => expect(view.result.current.isLoading).toBe(false), {
+    timeout: 10_000,
+    interval: 5,
+  });
   const snapshot = view.result.current.snapshot;
   if (!snapshot) throw new Error('the workspace store did not expose a loaded snapshot');
   const deviceCapability = renderHook(() => useDeviceCapability()).result.current;
@@ -77,6 +126,17 @@ async function mountWorkspace(): Promise<MountedWorkspace> {
 function renderRoute(route: keyof typeof ROUTES, context: RouteRenderContext) {
   return render(<Suspense fallback={<p>loading route</p>}>{ROUTE_VIEWS[route].render(context)}</Suspense>);
 }
+
+// One real workspace serves the heading sweep and all six route render tests; mounting it once
+// removes a second store load from the file.
+let workspace!: MountedWorkspace;
+beforeAll(async () => {
+  const [mounted] = await Promise.all([mountWorkspace(), preloadRouteScreens()]);
+  workspace = mounted;
+});
+afterAll(() => {
+  workspace?.unmount();
+});
 
 describe('the route table', () => {
   const routeIds = Object.keys(ROUTES) as Array<keyof typeof ROUTES>;
@@ -117,30 +177,47 @@ describe('the page heading', () => {
   const lazyRouteWait = { timeout: 10_000 };
 
   it('gives every route exactly one <h1> and it is #page-title', async () => {
-    const workspace = await mountWorkspace();
     const problems: string[] = [];
 
-    for (const route of ROUTE_IDS) {
-      const { container, unmount } = render(
-        <>
-          <RouteHeading route={route} />
-          {/* The fallback marks the moment the lazy screen is still loading. Waiting for the text
-              alone was a flake: `RouteHeading` prints a title at once, so the wait returned before
-              the chunk resolved, and a fixed 100 ms sleep then read a page whose own <h1> had not
-              mounted yet under a loaded full-suite run. */}
-          <Suspense fallback={<span data-lazy-pending="" />}>
-            {ROUTE_VIEWS[route].render(workspace.context)}
-          </Suspense>
-        </>
-      );
+    // Mount every route first and wait for all lazy screens together. React holds a resolved
+    // Suspense fallback for a 300 ms throttle before swapping in the screen; waiting route by
+    // route paid that throttle 27 times. The act wrapper lets the preloaded lazy screens settle
+    // in the same commit instead of one concurrent-root reveal per route. Each route still renders
+    // its own heading and screen, and every route's problem lands in the same list instead of
+    // stopping the sweep at the first one.
+    let mounted: Array<{
+      route: keyof typeof ROUTES;
+      container: HTMLElement;
+      unmount: () => void;
+    }> = [];
+    await act(async () => {
+      mounted = ROUTE_IDS.map((route) => ({
+        route,
+        ...render(
+          <>
+            <RouteHeading route={route} />
+            {/* The fallback marks the moment the lazy screen is still loading. Waiting for the text
+                alone was a flake: `RouteHeading` prints a title at once, so the wait returned before
+                the chunk resolved, and a fixed 100 ms sleep then read a page whose own <h1> had not
+                mounted yet under a loaded full-suite run. */}
+            <Suspense fallback={<span data-lazy-pending="" />}>
+              {ROUTE_VIEWS[route].render(workspace.context)}
+            </Suspense>
+          </>
+        ),
+      }));
+    });
 
-      // Wait for the lazy screen to mount, then read the finished page rather than one mid-load, so
-      // every route's problem lands in the same list instead of stopping the sweep at the first one.
-      await waitFor(
-        () => expect(container.querySelector('[data-lazy-pending]')).toBeNull(),
-        lazyRouteWait
-      ).catch(() => undefined);
+    await waitFor(
+      () => {
+        for (const { container } of mounted) {
+          expect(container.querySelector('[data-lazy-pending]')).toBeNull();
+        }
+      },
+      lazyRouteWait
+    ).catch(() => undefined);
 
+    for (const { route, container, unmount } of mounted) {
       const headings = Array.from(container.querySelectorAll('h1'));
       if (headings.length !== 1) {
         problems.push(`${route}: ${headings.length} <h1> element(s)`);
@@ -153,7 +230,6 @@ describe('the page heading', () => {
       unmount();
     }
 
-    workspace.unmount();
     expect(problems).toEqual([]);
     // The sweep mounts every route and waits for each lazy chunk, so its own budget is the number of
     // routes times the widest wait. The 15 s default ran out under a loaded full-suite run and read as
@@ -165,16 +241,6 @@ describe('the route renders', () => {
   // A lazy screen chunk resolves through a dynamic import; under a loaded full-suite run that can
   // take longer than the default one-second wait, so every lazy mount gets the same wide budget.
   const lazyRouteWait = { timeout: 10_000 };
-
-  // The real workspace is mounted once for all six mount tests; each test unmounts only its screen
-  // (afterEach cleanup) and the store stays alive across them.
-  let workspace!: MountedWorkspace;
-  beforeAll(async () => {
-    workspace = await mountWorkspace();
-  });
-  afterAll(() => {
-    workspace?.unmount();
-  });
 
   it('mounts the module-switched helper page with its owner and its way back', async () => {
     const { container } = renderRoute('hider-helper', workspace.context);

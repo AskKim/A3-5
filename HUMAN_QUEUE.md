@@ -180,7 +180,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4687
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4689
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -226,7 +226,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The hint, the accessible name and the matched fields agree, and the no-match state offers a clear path for every active filter.
 - **note:** Raised by the 2026-12-15 Herd screen keeper walk; the missing visible label is already in the 2026-12-15 keyboard pass finding.
 - **evidence:**
-  - `src/components/HerdScreen.tsx` :: Search ${speciesProfile.name} by name
+  - `src/components/herd/herdScreenView/HerdFilterBar.tsx` :: Search ${speciesProfile.name} by name
   - `docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md` :: decision-herd-search-copy
 
 ### Settle what earns Grand Champion status and what the award words mean
@@ -299,7 +299,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **evidence:**
   - `src/domain/litterKitCount.ts` :: countValue(bornCount) - countValue(stillbornCount)
   - `src/components/breeding/BreedingLedgerSection.tsx` :: ${b.liveCount} live / ${b.stillbornCount} stillborn
-  - `src/domain/growthAnalytics.ts` :: liveCount / totalBorn
+  - `src/domain/growthAnalytics/survival.ts` :: liveCount / totalBorn
 
 ### Decide whether a doe already in an open pairing gets a warning
 
@@ -333,7 +333,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The viewer header shows the full caption and the position and size at 390, and the findings page records it.
 - **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 4.
 - **evidence:**
-  - `src/components/AnimalPhotoGallery.tsx` :: className="truncate"
+  - `src/components/animalPhotoGallery/AnimalPhotoLightbox.tsx` :: className="truncate"
 
 ### Choose one keeper word for Cover and Primary
 
@@ -344,7 +344,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The gallery badge, button, prompt, thumbnail label and checkbox use the word you chose, and the findings page records it.
 - **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 5.
 - **evidence:**
-  - `src/components/AnimalPhotoGallery.tsx` :: Set as Cover
+  - `src/components/animalPhotoGallery/AnimalPhotoShowcase.tsx` :: Set as Cover
 
 ## Tasks screen
 
@@ -362,7 +362,7 @@ Choices about which tasks show and how a task row behaves.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
   - `src/components/home/HomeWeekAheadAgenda.tsx` :: !task.linkedBreedingId
-  - `src/components/TasksScreen.tsx` :: linkedBreedingId: editingTask.linkedBreedingId
+  - `src/components/tasksScreen/TasksScreen.tsx` :: linkedBreedingId: editingTask.linkedBreedingId
 
 ### Decide the control size on the Tasks screen with a mouse
 
@@ -374,7 +374,7 @@ Choices about which tasks show and how a task row behaves.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
   - `src/index.css` :: @media (hover: none)
-  - `src/components/TasksScreen.tsx` :: min-h-11 min-w-11
+  - `src/components/tasksScreen/TaskListPanel.tsx` :: min-h-11 min-w-11
 
 ### Decide the empty sentence when every task is done
 
@@ -385,7 +385,7 @@ Choices about which tasks show and how a task row behaves.
 - **done when:** The Open filter says why it is empty in wording you chose, or the findings page records that the sentence is accepted.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
-  - `src/components/TasksScreen.tsx` :: 'No tasks yet — press Add Task above to add one.'
+  - `src/components/tasksScreen/TaskListPanel.tsx` :: 'No tasks yet — press Add Task above to add one.'
 
 ### Decide whether deleting a task shows a notice
 
@@ -396,7 +396,7 @@ Choices about which tasks show and how a task row behaves.
 - **done when:** The delete result shows the notice you chose, or the findings page records that no notice is wanted.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
-  - `src/components/TasksScreen.tsx` :: onDeleteTask(task.id);
+  - `src/components/tasksScreen/TasksScreen.tsx` :: onDeleteTask(task.id);
 
 ## Dashboard hub
 
@@ -455,18 +455,6 @@ Choices about which reports show, what they say, and how Economics and youth-pro
   - `src/domain/reportCatalog.ts` :: buildReportCatalogForSpecies
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Reports catalogue hidden-module policy
 
-### Decide whether the ledger modal still offers a hidden 4-H / FFA project-book field
-
-- **id:** `decision-reports-ledger-project-book-field`
-- **tier:** `soft`
-- **summary:** On Economics → Add Expense / Income at 390, with both youth modules off the ledger entry modal still shows “Link 4-H / FFA Project Book (optional)” with only None in the select. It also lists every saved project book without filtering by `youth-4h-books` or `youth-ffa-books`, so a book from a hidden organization would still be offered.
-- **action:** Decide whether the modal hides the project-book field when both youth modules are off, and whether its options are filtered by the active youth organization.
-- **done when:** The ledger entry modal shows only the active youth organizations’ books, or hides the field when neither youth module is on.
-- **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
-- **evidence:**
-  - `src/components/economics/EconomicsModals.tsx` :: Link 4-H / FFA Project Book (optional)
-  - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Ledger modal project-book field
-
 ### Decide how a failed Mileage tax export tells the keeper
 
 - **id:** `decision-reports-mileage-export-error-presentation`
@@ -476,7 +464,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** A failed Mileage CSV export either shows an inline action notice in wording you chose or the findings page records that the diagnostics alert is accepted.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/components/MileageTaxPanel.tsx` :: downloadMileageTaxCsv = async () =>
+  - `src/components/mileageTax/useMileageTaxPanelActions.ts` :: downloadMileageTaxCsv = useCallback(async
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Mileage export error presentation
 
 ### Decide how a processed harvest shows its Scheduled date
@@ -490,18 +478,6 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **evidence:**
   - `src/components/economics/ProcessingTab.tsx` :: Scheduled: {formatReadableDate(log.scheduledDateIso)}
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Processed-harvest scheduled date
-
-### Decide whether the Rabbit hub card names 4-H while the youth modules are hidden
-
-- **id:** `decision-reports-hub-card-hidden-module-naming`
-- **tier:** `soft`
-- **summary:** On the Rabbit hub at 390 and 1280, the Economics card still reads “Economics & 4-H Ledger” and counts “0 4-H” while the youth modules are hidden (observed as “Economics & 4-H Ledger · 4 ledger · 1 yield · 0 4-H”).
-- **action:** Decide whether the hub card’s 4-H word and count are gated on `youth-4h-books` and `youth-ffa-books`.
-- **done when:** The Rabbit hub card names or counts 4-H only when a youth module is on.
-- **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
-- **evidence:**
-  - `src/components/speciesDashboard/SpeciesPulseStrip.tsx` :: Economics &amp; 4-H Ledger
-  - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Hub card hidden-module naming
 
 ### Decide the empty sentence Reports shows for each report
 
@@ -553,7 +529,7 @@ Calls about imported data, repeated imports, sweep campaigns and how offline mod
 - **note:** Found by the 2026-12-15 animal-field audit; no stored data was deleted.
 - **evidence:**
   - `src/domain/models/herdRecords.ts` :: importShowName
-  - `src/domain/workspaceBackupParsing.ts` :: importShowName
+  - `src/domain/workspaceBackupParsing/animals.ts` :: importShowName
 
 ### Decide what the keeper build does with the offline outbox
 
@@ -854,7 +830,7 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 - **evidence:**
   - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` :: Samsung Galaxy A16 with Chrome and Firefox for Android
   - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` :: wipe site storage, reload offline and re-import the backup
-  - `src/components/WipedStorageRecoveryModal.tsx` :: The prior-use marker outlives cleared site data
+  - `src/components/wipedStorageRecovery/useWipedStorageRecovery.ts` :: The prior-use marker outlives cleared site data
 
 ### Finish the real Windows checks on the Windows shell
 
@@ -1134,7 +1110,7 @@ Wording and behavior choices for the Import/Export hub and backups.
 - **note:** OWNER-CALLS-2026-12-23 row B1; raised at one-thing-two-names-2026-12-23.md:56; touches src/components/hub/HubImportsPanel.tsx:923; src/components/settings-sync/CalendarSection.tsx:565
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | B1 |
-  - `src/components/hub/HubImportsPanel.tsx` :: Review a Calendar (.ICS) File
+  - `src/components/hub/HubCalendarImportSection.tsx` :: Review a Calendar (.ICS) File
 
 ### Choose whether the Exporters sentence says System Backup
 
@@ -1170,7 +1146,7 @@ Wording and behavior choices for the Import/Export hub and backups.
 - **note:** OWNER-CALLS-2026-12-23 row B4; raised at one-thing-two-names-2026-12-23.md:55; touches src/domain/exporters/registry.ts:146, :235
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | B4 |
-  - `src/domain/exporters/registry.ts` :: Litter Records Spreadsheet
+  - `src/domain/exporters/registry/builtinExporters.ts` :: Litter Records Spreadsheet
 
 ### Choose one label for the task list print button
 
@@ -1686,14 +1662,14 @@ Decisions about data with no screen or CSV column.
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | D1 |
   - `src/domain/models/herdRecords.ts` :: cullKind
 
-### Decide whether the engine CSV export gets a local-day date slug
+### Engine CSV export local-day date slug (closed)
 
 - **id:** `decision-engine-csv-local-day-slug`
 - **tier:** `soft`
-- **summary:** The engine CSV exporter's default file-name date slug (`localDateSlug`) uses the raw device clock, so when the device clock is off the export file name can carry the wrong day. The fix lives in the separate engine repository and needs a version bump of the pinned engine package.
-- **action:** Say whether the engine CSV date-slug fix goes into the engine with a pinned package bump now, or stays as it is.
-- **done when:** The engine CSV export file name uses the skew-adjusted local day, or you have said the raw-clock name stays.
-- **note:** Open gap for Kim from the 2026-12-26 shape 62 locale sweep.
+- **summary:** Closed: the engine CSV exporter now uses the skew-adjusted local calendar day for its default date slug through the clock-skew helpers in `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`. The app still uses the raw local day until alpha.6 is pinned and the app feeds its skew into `setCoreClockSkewMs`.
+- **action:** No action needed — closed by `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`.
+- **done when:** Met: the engine default `dateSlug` uses the skew-adjusted local day through `nowEpochMs` and `setCoreClockSkewMs`, and a caller-supplied `dateSlug` keeps the `YYYY-MM-DD` filename shape.
+- **note:** Closed by `AskKim/offline-pwa-engine` commit `b56b7ce` on `main`. The app still uses the raw local day until alpha.6 is pinned and the app feeds its skew into `setCoreClockSkewMs`. Open gap for Kim from the 2026-12-26 shape 62 locale sweep.
 - **evidence:**
   - `packages/engine/src/features/csv-exporter/csvExporter.ts` :: localDateIsoFromDate(new Date())
 
@@ -1731,17 +1707,17 @@ Contrast and control-size choices for desktop widths.
 
 Choices about prompt claims, standing checks and the engine repo.
 
-### Decide whether the prompt purge claim or the write path changes
+### Decide whether the old prompt purge claim or the write path changes
 
 - **id:** `call-e1-prompt-purge-claim`
 - **tier:** `soft`
-- **summary:** The prompt says to purge `/tmp` and non-essential caches, but the write path purges `/tmp` only — approve the prompt correction, or add a cache purge to the write path?
+- **summary:** The prompt rule that said to purge `/tmp` and non-essential caches is now the OPFS invariant in GUARDRAILS, while the write path purges `/tmp` only — approve closing the call (Correction), or add a cache purge to the write path (Purge)?
 - **action:** Reply with one word: `Correction` or `Purge`. Then the affected screens follow your answer.
 - **done when:** You have answered E1 with one word, and the affected screens match your answer.
-- **note:** OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches prompts/master_system_prompt.md:48; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708
+- **note:** OWNER-CALLS-2026-12-23 row E1; raised at PROMPT_CLAIMS_CHECK_2026-12-22.md:15-20; touches docs/agent/rules/GUARDRAILS.md; src/storage/sqliteIdbPersistence.ts:149-177, :210-246; src/storage/webSqliteAdapter.ts:174-176; packages/engine/src/engine/storage/opfsStream.ts:651-668, :708
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | E1 |
-  - `prompts/master_system_prompt.md` :: /tmp
+  - `docs/agent/rules/GUARDRAILS.md` :: Keep the IndexedDB, OPFS and memory invariants.
 
 ### Decide whether verify:audit-budget --build leaves the standing run
 
