@@ -21,10 +21,17 @@ import {
   type TaskPriority,
   type WorkspaceTask,
 } from '../models';
-import { MAX_CSV_ROWS, MAX_CSV_TEXT_BYTES } from '../inputSanitization';
+import { MAX_CSV_ROWS } from '../inputSanitization';
 import { normalizeFlexibleDateIso } from '@engine/codecs/archiveAndCsvUtils';
+import { readCsvFileRows } from './csvRows';
 
 export const TASK_CSV_TOO_LARGE = 'Task CSV is too large; split it and try again.';
+
+const TASK_CSV_ROW_LIMITS = {
+  tooLargeMessage: TASK_CSV_TOO_LARGE,
+  tooManyRowsMessage: `Task CSV has more than ${MAX_CSV_ROWS.toLocaleString('en-US')} rows; split it and try again.`,
+  unclosedQuoteMessage: 'That file has an unclosed quote. Check the CSV and try again.',
+};
 
 export interface TaskCsvImportPlan {
   tasks: WorkspaceTask[];
@@ -87,52 +94,6 @@ function splitCells(line: string): string[] {
   return cells;
 }
 
-/** Reads a whole file into rows; quoted cells may hold line breaks. */
-function readRows(raw: string): string[] {
-  if (new TextEncoder().encode(raw).byteLength > MAX_CSV_TEXT_BYTES) {
-    throw new Error(TASK_CSV_TOO_LARGE);
-  }
-  const rows: string[] = [];
-  const pushRow = (value: string) => {
-    if (!value.trim()) return;
-    rows.push(value.replace(/\r$/, ''));
-    if (rows.length > MAX_CSV_ROWS + 1) {
-      throw new Error(
-        `Task CSV has more than ${MAX_CSV_ROWS.toLocaleString('en-US')} rows; split it and try again.`
-      );
-    }
-  };
-  let row = '';
-  let quoted = false;
-  let cellStart = true;
-  const text = raw.replace(/^\uFEFF/, '');
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') {
-        row += '""';
-        i++;
-        continue;
-      }
-      if (ch === '"') quoted = false;
-      row += ch;
-      continue;
-    }
-    if (ch === '"' && cellStart) quoted = true;
-    if (ch === '\n') {
-      pushRow(row);
-      row = '';
-      cellStart = true;
-      continue;
-    }
-    cellStart = ch === ',';
-    row += ch;
-  }
-  if (quoted) throw new Error('That file has an unclosed quote. Check the CSV and try again.');
-  pushRow(row);
-  return rows;
-}
-
 /** Reads a task CSV and returns every task it contains, or throws one clear sentence. */
 export function planTaskCsvImport(
   raw: string,
@@ -141,7 +102,7 @@ export function planTaskCsvImport(
 ): TaskCsvImportPlan {
   const nowIso = opts?.nowIso ?? new Date().toISOString();
   const newId = opts?.newId ?? (() => generateUuid());
-  const rows = readRows(raw);
+  const rows = readCsvFileRows(raw, TASK_CSV_ROW_LIMITS);
   if (rows.length === 0) {
     throw new Error('That file is empty. Pick the Task List Spreadsheet this app exports.');
   }
