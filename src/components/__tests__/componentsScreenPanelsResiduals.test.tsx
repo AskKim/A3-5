@@ -33,7 +33,6 @@ import {
   setPreviewHiddenPanelsEnabled,
 } from '../ModuleBadgeInspectorHost';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import {
   makeAnimal,
   makeEmptySnapshot,
@@ -73,9 +72,9 @@ import {
 
 // The Gantt child has its own suites; the hub only has to hand it the task list here. One test
 // flips `real` so the shipped timeline mounts instead of the stub and the block's Gantt arm runs.
-// The full predefined sample snapshot takes ~150 ms to build; build it once and clone per test.
-const fullSampleSnapshot = buildFullPredefinedSampleSnapshot();
-const freshFullSampleSnapshot = () => structuredClone(fullSampleSnapshot);
+// The compact sample snapshot keeps the real sample records and screens without building the full
+// predefined sample; share it across the tests that only read it.
+const compactSampleSnapshot = makeCompactSampleSnapshot();
 
 const ganttMode = vi.hoisted(() => ({ real: false, throwing: false }));
 vi.mock('../SchedulerGantt', async (importOriginal) => {
@@ -177,7 +176,7 @@ describe('SampleDataNotice residuals', () => {
   });
 
   it('offers the missing profiles, then confirms and cancels a full removal', async () => {
-    const snapshot = freshFullSampleSnapshot();
+    const snapshot = compactSampleSnapshot;
     const onLoadSampleData = vi.fn();
     const onRemoveAllSampleData = vi.fn();
     render(
@@ -214,7 +213,7 @@ describe('SampleDataNotice residuals', () => {
     const onRemoveAllSampleData = vi.fn(() => pending.promise);
     render(
       <SampleDataNotice
-        snapshot={freshFullSampleSnapshot()}
+        snapshot={compactSampleSnapshot}
         onRemoveAllSampleData={onRemoveAllSampleData}
       />
     );
@@ -986,7 +985,7 @@ describe('DevelopmentScreen backlog', () => {
     };
     render(
       <DevelopmentScreen
-        snapshot={makeCompactSampleSnapshot()}
+        snapshot={compactSampleSnapshot}
         engineName="SQLite WASM + IndexedDB"
         storageStatus={emptyStatus()}
         opfsSupported
@@ -1141,7 +1140,7 @@ describe('DevelopmentScreen backlog', () => {
 });
 
 describe('SpeciesDashboardScreen hub backlog', () => {
-  const snapshot = makeCompactSampleSnapshot();
+  const snapshot = compactSampleSnapshot;
   const species = snapshot.speciesProfiles[0];
   const activeData = activeDataFrom(snapshot, species.name);
 
