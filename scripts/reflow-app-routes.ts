@@ -78,9 +78,9 @@ const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze
 });
 
 /** One press in a route's door: a key, or a control found by its visible name. */
-export type DoorStep = { key: string } | { text: RegExp };
+type DoorStep = { key: string } | { text: RegExp };
 
-export type AppRoutePlan = {
+type AppRoutePlan = {
   route: string;
   /** The steps that open the screen from a workspace that is already on Home. */
   steps: readonly DoorStep[];
@@ -266,7 +266,7 @@ const openAppRoute = async (page: Page, plan: AppRoutePlan, screen: string, orig
 };
 
 /** What one route reported at one width. */
-export type AppRouteReading = {
+type AppRouteReading = {
   viewportLabel: string;
   title: string;
   problems: string[];
