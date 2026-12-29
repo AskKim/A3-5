@@ -327,24 +327,26 @@ describe('module gating in the shell', () => {
     expect(mocks.clearStatusMessage).toHaveBeenCalledTimes(1);
   });
 
-  it('shows Admin in the hamburger menu even while the admin module is hidden, and pressing it opens Admin', async () => {
+  it('hides Admin in the hamburger menu while the admin module is hidden', async () => {
     HIDDEN_MODULES.add('admin');
     try {
       render(<App />);
       fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Menu' }));
-      const admin = await screen.findByRole('menuitem', { name: /Admin/ });
-      mocks.setRoute.mockClear();
-      fireEvent.click(admin);
-      expect(mocks.setRoute).toHaveBeenCalledWith('admin');
+      expect(await screen.findByRole('menuitem', { name: /Settings/ })).toBeTruthy();
+      expect(screen.queryByRole('menuitem', { name: /Admin/ })).toBeNull();
+      expect(screen.getByRole('menuitem', { name: /Developer/ })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: /Import \/ Export/ })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: /Memo Pad/ })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: /Refresh app/ })).toBeTruthy();
     } finally {
       HIDDEN_MODULES.delete('admin');
     }
   });
 
-  it('keeps Settings, Search sketch and Admin in the hamburger menu at 390 x 844 and 1280 x 900', async () => {
+  it('keeps Settings, Search sketch and Admin in the hamburger menu at 390 x 844 and 1280 x 800 when admin is active', async () => {
     FORCED_ENABLED.add('admin');
     try {
-      for (const [width, height] of [[390, 844], [1280, 900]] as const) {
+      for (const [width, height] of [[390, 844], [1280, 800]] as const) {
         const originalWidth = window.innerWidth;
         const originalHeight = window.innerHeight;
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
