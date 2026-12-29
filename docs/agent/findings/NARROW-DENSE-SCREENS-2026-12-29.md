@@ -73,9 +73,14 @@ pedigree chart does not open on its subject at 320 px, and the Import review fil
    mapped-column preview.** With `herd.csv` accepted, the review showed the mapped `Name`,
    `Species`, `Tattoo`, `Sex` columns, `All 4 columns are mapped.` and `Merge 1 Animal Into This
    App`. There was no page-level horizontal scroll, no clipped review word, and no control
-   outside the viewport at either width. At 390 one summary detail, `0 groups/locations`, measures
-   132 px in a 127 px tile and spills 5 px into the 10 px gap, but no word is cut and no control
-   is blocked. The preview layout was measured on the one successful upload; later re-uploads in
+   outside the viewport at either width. At 390 the `0 groups/locations` detail now wraps at the
+   slash inside its tile: `clientWidth=122`, `scrollWidth=122`, height 48 px (two lines) in a
+   146 px tile that stays 152 px tall, with a 10 px grid gap (before the fix it was
+   `clientWidth=122`, `scrollWidth=132` and spilled 10 px into the gap). At 320 it is one line
+   with `clientWidth=210`, `scrollWidth=210`; at 1280 desktop it is one line with
+   `clientWidth=260`, `scrollWidth=260`; the gap is 10 px at all three widths, no word is cut and
+   no control is blocked. The preview layout was measured on the
+   one successful upload; later re-uploads in
    the same browser profile returned `Could not read "herd.csv" as a spreadsheet: no readable
    table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then
    try again.` That upload error is not width-specific and was not fixed in this job.
