@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 01:21 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
+
+- Did: HALF-WRITE-NOTICE-1 import notice test (Row 73) on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit af964b730: added src/components/__tests__/halfWriteImportNotice.render.test.tsx with one rendered test using the real ExternalImporterPanel and real useWorkspaceStore on the memory adapter: a staged Name,Species CSV merge is cut off before the write lands, the tab closes, the reopened app pins INTERRUPTED_ACTION_NOTICES.import on the old snapshot, and a completed import clears the notice, clears the mark and lands the animal; no app code changed.
+- Ref: Ref: Row 73 HALF-WRITE-NOTICE-1; landing through the Merge Train on a queue-* branch to follow. Row TEN_MINUTES R4 landed earlier as merge f35857aef.
+- Do not repeat: Do not repeat: focused halfWriteImportNotice.render.test.tsx 1 passed (1), breedingScreen.deep.render.test.tsx 49 passed (49), tsc --noEmit exit 0, verify:gates --skip-build PASS; no app code, other test, gate, budget, prompt or AGENTS.md change.
+- Chat: freebuff/1aac6ee6f709f7fefcce4060
+
 ### 2026-12-29 01:00 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
 
 - Did: TEN_MINUTES R4 Economics sentence test on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit 951a045f1: added one absence assertion in src/components/__tests__/breedingScreen.deep.render.test.tsx beside the hidden fee fields test, pinning that no sentence says Turn on the Economics module while economics is hidden; no app code changed.
