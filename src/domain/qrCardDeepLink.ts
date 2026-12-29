@@ -15,7 +15,7 @@ import { parseAppDeepLinkParams } from './deepLinkRoutes';
 
 export const MAX_QR_DEEP_LINK_LENGTH = 512;
 
-export type ParsedQrCardLink =
+type ParsedQrCardLink =
   | { kind: 'animal'; animalId: string; species?: string }
   | { kind: 'cage'; cageId: string; species?: string }
   | { kind: 'invalid'; reason: string };

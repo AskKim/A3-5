@@ -262,7 +262,7 @@ const HERD_CONFIGS: HerdConfig[] = [
   },
 ];
 
-export interface MockHerdCounts {
+interface MockHerdCounts {
   animals: number;
   breedings: number;
   tasks: number;

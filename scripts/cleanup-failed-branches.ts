@@ -49,7 +49,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertPushAllowedInTestOrProbe, buildQueueBranchName } from './lib/pushGuard.ts';
 
-export type CleanupOutcome =
+type CleanupOutcome =
   | 'deleted'
   | 'would-delete'
   | 'rescued'

@@ -27,7 +27,7 @@ export interface ImportBatchSummary {
   undoneAt?: string;
 }
 
-export interface ImportRollbackPlan {
+interface ImportRollbackPlan {
   removableAnimalIds: string[];
   keptBecauseReferenced: Array<{ id: string; name: string; reason: string }>;
 }
