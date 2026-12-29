@@ -169,7 +169,11 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 </div>
                 {connectivity.probeDetail && (
                   <p className={CLS_15}>
-                    {connectivity.probeDetail}
+                    {connectivity.manualOffline &&
+                    (connectivity.probeDetail === 'Skipped probe.' ||
+                      connectivity.probeDetail === 'Manual App Offline Mode active.')
+                      ? 'Offline mode is on, so the app holds the network. Turn it off to check the connection.'
+                      : connectivity.probeDetail}
                   </p>
                 )}
               </div>
