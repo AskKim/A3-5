@@ -35,8 +35,8 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 120,272 | grep the file path you care about |
-| `MODULES.md` | 177,762 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 120,282 | grep the file path you care about |
+| `MODULES.md` | 177,875 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 151,963 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,451 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 124,150 | `npm run owner:queue` |
