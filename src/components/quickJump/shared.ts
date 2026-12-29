@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared Quick-Jump data: the screen keywords and labels, the target types for screens, animals, tasks and notes, and the dialog's props contract.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Constants (`ACTIVE_SCREEN_KEYWORDS`, `ALL_ROUTE_IDS`, `GROUP_LABELS`) and types (`QuickJumpTarget`, `IndexedEntry`, `QuickJumpDialogProps`) shared by the Quick-Jump dialog, the index hook and the results list.
  */
 
 import type { WorkspaceSnapshot } from '../../domain/models';
