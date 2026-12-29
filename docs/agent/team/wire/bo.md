@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 11:13 CST — bo
+
+- Did: Daily retired-docs sweep on A3-5 main: deleted 16 retired findings pages under docs/agent/findings/, dropped their rows from docs/README.md and docs/agent/LIVE_DOCS.txt, and removed the empty findings index section.
+- Ref: Docs only; no report or findings file added, and no other file changed.
+- Do not repeat: Nothing; refresh live docs list or archive pages later if Kim asks.
+
 ### 2026-12-28 22:59 CST — bo
 
 - Did: Fifteenth dead-export pass on A3-5 main: reviewed the 13 remaining candidates and removed none. Skipped 9 exports imported by vite.config.ts (BuildIdentity, bootMapPlugin, cspMetaPlugin, llmsAlternateLinkPlugin, minifyBootAssetsPlugin, promptsProsePlugin, runtimeCacheManifestPlugin, sharedArchiveWorkerPlugin, teamworkDocsPlugin), RouteExpectation because it is used nowhere inside its own file and is not a constant, and 3 storage port or probe types (RescueDatabaseLaneSummary, StorageStressAdapterPort, StressRows).

@@ -3,7 +3,12 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { useEffect, useRef, useState } from 'react';
-import type { TreatmentPreset } from '../../domain/treatmentPresets';
+import {
+  deleteTreatmentPreset,
+  loadTreatmentPresets,
+  saveTreatmentPreset,
+  type TreatmentPreset,
+} from '../../domain/treatmentPresets';
 
 interface Props {
   species: string;
@@ -35,14 +40,7 @@ export function TreatmentPresetStrip({
   const cancelRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    void import('../../domain/treatmentPresets').then((m) => {
-      if (cancelled) return;
-      setPresets(m.loadTreatmentPresets(species));
-    });
-    return () => {
-      cancelled = true;
-    };
+    setPresets(loadTreatmentPresets(species));
   }, [species]);
 
   useEffect(() => {
@@ -68,31 +66,27 @@ export function TreatmentPresetStrip({
 
   const saveCurrent = () => {
     const label = currentMedication.trim() || 'Preset';
-    void import('../../domain/treatmentPresets').then((m) => {
-      const ok = m.saveTreatmentPreset(species, {
-        id: '',
-        label,
-        medication: currentMedication.trim(),
-        doseGuide: currentDoseGuide.trim(),
-        route: currentRoute.trim(),
-        withdrawalDays: Number(currentWithdrawalDays) || 0,
-      });
-      if (ok) {
-        setPresets(m.loadTreatmentPresets(species));
-        onAnnounce(`Saved preset ${label}.`);
-      } else {
-        onAnnounce('Could not save preset (limit reached or invalid).');
-      }
+    const ok = saveTreatmentPreset(species, {
+      id: '',
+      label,
+      medication: currentMedication.trim(),
+      doseGuide: currentDoseGuide.trim(),
+      route: currentRoute.trim(),
+      withdrawalDays: Number(currentWithdrawalDays) || 0,
     });
+    if (ok) {
+      setPresets(loadTreatmentPresets(species));
+      onAnnounce(`Saved preset ${label}.`);
+    } else {
+      onAnnounce('Could not save preset (limit reached or invalid).');
+    }
   };
 
   const confirmDelete = (id: string) => {
-    void import('../../domain/treatmentPresets').then((m) => {
-      m.deleteTreatmentPreset(species, id);
-      setPresets(m.loadTreatmentPresets(species));
-      setPendingDeleteId(null);
-      onAnnounce('Preset deleted.');
-    });
+    deleteTreatmentPreset(species, id);
+    setPresets(loadTreatmentPresets(species));
+    setPendingDeleteId(null);
+    onAnnounce('Preset deleted.');
   };
 
   return (
@@ -154,6 +148,45 @@ export function TreatmentPresetStrip({
       >
         Save current as preset
       </button>
+    </div>
+  );
+}
+
+export function BenchTreatmentPresetChips({
+  species,
+  onApply,
+}: {
+  species: string;
+  onApply: (joined: string) => void;
+}) {
+  const [presets, setPresets] = useState<TreatmentPreset[]>([]);
+  useEffect(() => {
+    setPresets(loadTreatmentPresets(species));
+  }, [species]);
+
+  if (presets.length === 0) return null;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-1 pb-2">
+      <span className="text-xs font-medium text-[var(--workspace-muted)]">Preset:</span>
+      {presets.map((preset) => (
+        <button
+          key={preset.id}
+          type="button"
+          onClick={() => {
+            const parts = [
+              preset.medication,
+              preset.doseGuide,
+              preset.route,
+              preset.withdrawalDays ? `Withdrawal ${preset.withdrawalDays}d` : '',
+            ].filter(Boolean);
+            onApply(parts.join(' · '));
+          }}
+          className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+        >
+          {preset.label}
+        </button>
+      ))}
     </div>
   );
 }

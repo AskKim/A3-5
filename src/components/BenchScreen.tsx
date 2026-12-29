@@ -13,7 +13,7 @@
  * with automatic advance and zero modal switching.
  */
 
-import { lazy, Suspense, type ComponentProps, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { type ComponentProps, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { resolveAnimalAgeBadge } from '../domain/ageBadge';
@@ -73,9 +73,6 @@ import { renderBenchEmptyQueue } from './bench/BenchEmptyQueue';
 import { renderBenchEntryCard } from './bench/BenchEntryCard';
 import { renderBenchQueueList } from './bench/BenchQueueList';
 import { listHerdBreeds } from './herd/herdSelectors';
-const BenchTreatmentPresetChips = lazy(() =>
-  import('./BenchTreatmentPresetChips').then((m) => ({ default: m.BenchTreatmentPresetChips }))
-);
 
 const QrCardScannerModal = lazyNamedRoute<
   ComponentProps<typeof import('./common/QrCardScannerModal')['QrCardScannerModal']>
@@ -741,11 +738,7 @@ export function BenchScreen({
         ])
       ) : (
         /* Active Cage-Side Bench Card */
-        <div className="space-y-2">
-          <Suspense fallback={null}>
-            <BenchTreatmentPresetChips species={speciesProfile.name} onApply={setNotesInput} />
-          </Suspense>
-          {renderBenchEntryCard([
+        renderBenchEntryCard([
           activeCardRef,
           queueSectionRef,
           activeAnimal,
@@ -808,8 +801,7 @@ export function BenchScreen({
           currentInputsBlank,
           repeatAnnouncement,
           setRepeatAnnouncement,
-        ])}
-        </div>
+        ])
       )}
 
       {/* Clickable Walkthrough Queue */}

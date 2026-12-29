@@ -11,7 +11,7 @@
  * category and priority a breeder last picked. Every prop name mirrors the variable the JSX used, so
  * the markup is byte-for-byte the panel that used to sit inline.
  */
-import { useId, type FormEvent, type Dispatch, type RefObject, type SetStateAction } from 'react';
+import { lazy, Suspense, useId, type FormEvent, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { Loader2 } from 'lucide-react';
 import {
   TASK_CATEGORIES,
@@ -21,6 +21,13 @@ import {
   type TaskCategory,
   type TaskPriority,
 } from '../../domain/models';
+
+// WO-83: the repeat selector is lazy-loaded so its UI stays off the service-worker precache.
+const RepeatSelect = lazy(() =>
+  import('../tasksScreen/RecurringChoreControls').then((module) => ({
+    default: module.RepeatSelect,
+  }))
+);
 
 const TASK_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 const TASK_INPUT_CLASS = 'block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs';
@@ -43,6 +50,8 @@ interface NewTaskFormProps {
   setTaskAnimalId: Dispatch<SetStateAction<string>>;
   assigneeZone?: string;
   setAssigneeZone?: Dispatch<SetStateAction<string>>;
+  taskRecurrenceDays?: number;
+  setTaskRecurrenceDays?: (days: number) => void;
   zoneSuggestions?: readonly string[];
   submitTask: (event: FormEvent) => void;
   isSubmitting: boolean;
@@ -66,6 +75,8 @@ export function NewTaskForm({
   setTaskAnimalId,
   assigneeZone = '',
   setAssigneeZone,
+  taskRecurrenceDays = 0,
+  setTaskRecurrenceDays,
   zoneSuggestions = [],
   submitTask,
   isSubmitting,
@@ -163,6 +174,13 @@ export function NewTaskForm({
                           </select>
                         </label>
                       </div>
+                      {setTaskRecurrenceDays && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <Suspense fallback={<div className="min-h-11" aria-hidden="true" />}>
+                            <RepeatSelect value={taskRecurrenceDays} onChange={setTaskRecurrenceDays} />
+                          </Suspense>
+                        </div>
+                      )}
                       {setAssigneeZone && (
                         <div>
                           <label htmlFor={zoneInputId} className={TASK_FIELD_LABEL_CLASS}>
