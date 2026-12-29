@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1409
-- **Reusable Framework (non-content-specific):** 113 (8.0%)
+- **Total Non-Test Source Modules:** 1425
+- **Reusable Framework (non-content-specific):** 113 (7.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1296 (92.0%)
+- **Content-Specific Modules:** 1312 (92.1%)
   - Domain Engines (`src/domain/`): 386
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 596
+  - UI Screens & Modals (`src/components/`): 612
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1296)
+## 2. Content-Specific Modules (1312)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (386)
 
@@ -888,7 +888,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (596)
+### Content-Specific UI Screens & Modals (`src/components/`) (612)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -987,6 +987,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/calendarImportWrite.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/CalendarAgenda.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/CalendarDayPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/CalendarMonthGrid.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/calendarScreen/useCalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1292,11 +1297,19 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/print-preview/PreviewStage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/PreviewToolbar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/printPreviewTypes.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/attempts.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/FooterActionRow.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/PdfPrintWarningBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/PreviewStageBlock.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PwaInstallBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/Results.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/useQuickJumpIndex.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpHost.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReadOnlySafeModeBanner.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1483,6 +1496,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/Watermark.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WelcomeBackPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/wipedStorageRecovery/sections.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/wipedStorageRecovery/shared.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/wipedStorageRecovery/useWipedStorageRecovery.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WithdrawalPoster.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WithdrawalPosterPluginProps.ts` | Content-specific React screen, panel, or modal component. |
