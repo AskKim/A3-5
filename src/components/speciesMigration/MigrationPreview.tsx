@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shows what the species migration will move before the keeper confirms it.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the configure and confirm previews — animal counts, herd records, statuses and warnings — from the migration form.
  */
 
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';

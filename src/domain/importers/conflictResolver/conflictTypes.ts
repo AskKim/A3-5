@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Types for import conflict fields, choices and matches.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Field keys, resolution choices, conflict records and likely-match types.
+ */
+
 import { Animal } from '../../models';
 export type AnimalConflictFieldKey =
   | 'name'

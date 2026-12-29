@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Matches waitlist buyers to animals that fit their request.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `findWaitlistMatches` over waitlist entries and available animals.
+ */
+
 import {
   Animal,
   AnimalReservation,

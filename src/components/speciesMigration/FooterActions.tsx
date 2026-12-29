@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Back, Next and Move buttons at the bottom of the species migration dialog.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the step navigation and confirm controls from the `useSpeciesMigration` form.
  */
 
 import { ArrowLeft, ArrowRightLeft } from 'lucide-react';

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Fixes the safe data-health issues without destroying good records.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Applies record normalizers to a snapshot and returns a `HealthRepairResult`.
  */
 
 import { normalizeJournalEntry } from '../journal';

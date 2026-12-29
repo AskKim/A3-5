@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Finds pedigree cycles and repeated ancestors for inbreeding maths.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Cycle checks, coancestry engine, subtree counts, simple paths and common-ancestor contributions.
+ */
+
 import { Animal } from '../models';
 import { AncestorContribution } from './coiRisk';
 export function hasPedigreeCycleFromRoots(

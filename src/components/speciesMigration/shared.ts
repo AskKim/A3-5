@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared styles, ids and types for the species migration dialog and its parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Class table, select id and `SpeciesMigrationModalProps` shared by the modal and its extracted parts.
  */
 
 import type { WorkspaceSnapshot } from '../../domain/models';

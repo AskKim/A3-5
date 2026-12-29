@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Walks family trees and calculates inbreeding (COI) and pedigree completeness.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Facade re-exporting COI risk, cycle and ancestor analysis, herd maps, species evaluators and slot/sheet planning from `pedigreeCalculator/`.
+ */
+
 export type { CoiRiskDescriptor, AncestorContribution, CoiAnalysis, PedigreeSlot } from './pedigreeCalculator/coiRisk';
 export { describeCoiRisk } from './pedigreeCalculator/coiRisk';
 

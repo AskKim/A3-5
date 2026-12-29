@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared task titles, alarm offsets and app deep links for calendar exports.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Calendar export context types, alarm formatting, UTC helpers, species display tokens and deep-link builders.
+ */
+
 import { formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
 import { escapeRegExp } from '@engine/primitives/sanitization';
 import { Animal, WorkspaceTask, BreedingRecord, CalendarSyncSettings, isSameSpecies, ShowEvent, normalizeCalendarAlarmList, normalizeCalendarSyncSettings, SpeciesProfile, stripAnimalNamePrefix, YMD_DATE } from '../models';
