@@ -30,48 +30,72 @@ import { activeDataFrom } from './activeSpeciesDataFixture';
 
 afterEach(cleanup);
 
-// The full sample snapshot is the expensive part of a mount; build it once and give each store its
-// own copy so the two mounts share no mutable state.
-const sampleSnapshot = buildFullPredefinedSampleSnapshot();
-const cloneSampleSnapshot = (): WorkspaceSnapshot => structuredClone(sampleSnapshot);
-
 // The heading sweep mounts all 27 real route screens at once. Each screen is a lazy dynamic import,
-// so Vite transforms its module on first use; loading the screen modules up front lets all 27
-// suspense promises settle together instead of arriving in waves while the sweep waits.
-let routeScreensPreloaded: Promise<unknown> | null = null;
+// so Vite transforms its module on first use; start loading the screen modules at file evaluation
+// so their imports overlap the sample snapshot build and the metadata tests, and all 27 suspense
+// promises settle together instead of arriving in waves while the sweep waits.
+const routeScreensPreloaded = Promise.all([
+  import('../routeViews/AdminRouteView'),
+  import('../BenchScreen'),
+  import('../BreedingScreen'),
+  import('../CalendarScreen'),
+  import('../ClientCrmScreen'),
+  import('../SpeciesDashboardScreen'),
+  import('../routeViews/DevelopmentRouteView'),
+  import('../EconomicsLedgerScreen'),
+  import('../ELegsScreen'),
+  import('../FeedLedgerScreen'),
+  import('../GeneticsScreen'),
+  import('../GrowthAndSurvivalScreen'),
+  import('../HerdScreen'),
+  import('../routeViews/HiderHelperRouteView'),
+  import('../GettingStartedScreen'),
+  import('../HomeSpeciesScreen'),
+  import('../ImportExportHubScreen'),
+  import('../JournalScreen'),
+  import('../JudgeNotebookScreen'),
+  import('../SpeciesMemoScreen'),
+  import('../PedigreeScreen'),
+  import('../routeViews/PromptsRouteView'),
+  import('../ReportsScreen'),
+  import('../routeViews/SettingsRouteView'),
+  import('../ShowsScreen'),
+  import('../routeViews/SuggestionsRouteView'),
+  import('../TasksScreen'),
+  import('../routeViews/WorkflowsRouteView'),
+]);
 function preloadRouteScreens(): Promise<unknown> {
-  routeScreensPreloaded ??= Promise.all([
-    import('../routeViews/AdminRouteView'),
-    import('../BenchScreen'),
-    import('../BreedingScreen'),
-    import('../CalendarScreen'),
-    import('../ClientCrmScreen'),
-    import('../SpeciesDashboardScreen'),
-    import('../routeViews/DevelopmentRouteView'),
-    import('../EconomicsLedgerScreen'),
-    import('../ELegsScreen'),
-    import('../FeedLedgerScreen'),
-    import('../GeneticsScreen'),
-    import('../GrowthAndSurvivalScreen'),
-    import('../HerdScreen'),
-    import('../routeViews/HiderHelperRouteView'),
-    import('../GettingStartedScreen'),
-    import('../HomeSpeciesScreen'),
-    import('../ImportExportHubScreen'),
-    import('../JournalScreen'),
-    import('../JudgeNotebookScreen'),
-    import('../SpeciesMemoScreen'),
-    import('../PedigreeScreen'),
-    import('../routeViews/PromptsRouteView'),
-    import('../ReportsScreen'),
-    import('../routeViews/SettingsRouteView'),
-    import('../ShowsScreen'),
-    import('../routeViews/SuggestionsRouteView'),
-    import('../TasksScreen'),
-    import('../routeViews/WorkflowsRouteView'),
-  ]);
   return routeScreensPreloaded;
 }
+
+// The route table suite checks wiring, headings, module owners and navigation, not sample-data
+// volume. Build the shipped sample once, then keep a compact, consistent slice of the default
+// species (Rabbit): 16 animals with their own records. The store, context and every screen stay
+// real; the DOM no longer renders 3,440 animals and their records 27 times in the heading sweep.
+const fullSampleSnapshot = buildFullPredefinedSampleSnapshot();
+const sampleSpecies = fullSampleSnapshot.settings.defaultSpecies;
+const sampleAnimals = fullSampleSnapshot.animals
+  .filter((animal) => animal.species === sampleSpecies)
+  .slice(0, 16);
+const sampleAnimalIds = new Set(sampleAnimals.map((animal) => animal.id));
+const sampleSnapshot: WorkspaceSnapshot = {
+  ...fullSampleSnapshot,
+  animals: sampleAnimals,
+  cages: fullSampleSnapshot.cages.filter((cage) => cage.species === sampleSpecies),
+  breedings: fullSampleSnapshot.breedings.filter((breeding) => breeding.species === sampleSpecies),
+  tasks: fullSampleSnapshot.tasks.filter((task) => task.species === sampleSpecies),
+  careLogs: fullSampleSnapshot.careLogs.filter(
+    (log) => log.species === sampleSpecies && sampleAnimalIds.has(log.animalId)
+  ),
+  shows: fullSampleSnapshot.shows.filter((show) => show.species === sampleSpecies),
+  animalPhotos: fullSampleSnapshot.animalPhotos.filter((photo) =>
+    sampleAnimalIds.has(photo.animalId)
+  ),
+  woolHarvests: (fullSampleSnapshot.woolHarvests ?? []).filter((harvest) =>
+    sampleAnimalIds.has(harvest.animalId)
+  ),
+};
+const cloneSampleSnapshot = (): WorkspaceSnapshot => structuredClone(sampleSnapshot);
 
 interface MountedWorkspace {
   store: WorkspaceStore;
@@ -88,7 +112,12 @@ async function mountWorkspace(): Promise<MountedWorkspace> {
       storageAdapter: createMemoryStorageAdapter(cloneSampleSnapshot()),
     })
   );
-  await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
+  // Poll faster than Testing Library's 50 ms default so the wait ends when the adapter resolves
+  // instead of on the next coarse tick; the timeout and the assertion are unchanged.
+  await waitFor(() => expect(view.result.current.isLoading).toBe(false), {
+    timeout: 10_000,
+    interval: 5,
+  });
   const snapshot = view.result.current.snapshot;
   if (!snapshot) throw new Error('the workspace store did not expose a loaded snapshot');
   const deviceCapability = renderHook(() => useDeviceCapability()).result.current;

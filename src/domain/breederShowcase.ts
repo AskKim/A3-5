@@ -71,6 +71,11 @@ import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocu
 
 export type BreederShowcaseLayoutMode = 'showcase_and_sheet' | 'stock_sheet_only';
 
+/** A sale sheet holds at least this many selected animals. Shared with `saleSheetExport.ts`. */
+export const SALE_SHEET_MIN_ANIMALS = 2;
+/** A sale sheet holds at most this many selected animals. Shared with `saleSheetExport.ts`. */
+export const SALE_SHEET_MAX_ANIMALS = 8;
+
 interface BreederShowcaseOptions {
   /** Optional species filter; omit or pass empty string for all species. */
   speciesName?: string;

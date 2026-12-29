@@ -201,9 +201,12 @@ export function HerdListCard({
             <span>Select All Shown ({filteredAnimals.length})</span>
           </label>
           <div className="hidden sm:flex flex-wrap items-center gap-3">
-            <span className="hidden sm:inline">Tap any animal row to open its full page</span>
+            <span className="hidden sm:inline">
+              Tap any animal row to open its full page, or press Tab to move to a row and press
+              Enter to open it.
+            </span>
           </div>
-          <span className="sm:hidden">Tap a row to open</span>
+          <span className="sm:hidden">Tap a row to open, or press Tab to move and Enter to open.</span>
         </div>
 
         <div
@@ -536,6 +539,12 @@ export function HerdListCard({
             />
           )}
         </div>
+
+        <p className="px-4 py-2 text-[11px] text-(--workspace-muted) border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/30">
+          3G counts the ancestors known in 3 generations out of 14, and COI is the inbreeding
+          percent, where a low number such as 0.0% means no shared ancestor was found in the
+          recorded pedigree.
+        </p>
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
           <span className="sr-only" aria-live="polite">

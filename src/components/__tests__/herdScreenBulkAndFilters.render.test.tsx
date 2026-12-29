@@ -940,8 +940,10 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     expect(listHeader.className).toContain('py-1');
     expect(listHeader.className).toContain('sm:py-2.5');
     expect(listHeader.className).toContain('gap-y-0.5');
-    const longHint = screen.getByText('Tap any animal row to open its full page');
-    const shortHint = screen.getByText('Tap a row to open');
+    const longHint = screen.getByText(
+      'Tap any animal row to open its full page, or press Tab to move to a row and press Enter to open it.'
+    );
+    const shortHint = screen.getByText('Tap a row to open, or press Tab to move and Enter to open.');
     expect(longHint.className).toContain('hidden');
     expect(longHint.className).toContain('sm:inline');
     expect(shortHint.className).toContain('sm:hidden');
@@ -992,7 +994,9 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
     const region = screen.getByRole('region', { name: 'Rabbit herd list' });
     const listCard = region.parentElement as HTMLElement;
     const listHeader = region.previousElementSibling as HTMLElement;
-    const helperLine = screen.getByText('Tap any animal row to open its full page');
+    const helperLine = screen.getByText(
+      'Tap any animal row to open its full page, or press Tab to move to a row and press Enter to open it.'
+    );
     const hint = screen.getByTestId('herd-active-hint');
 
     // jsdom has no layout: this pins the phone-only order and compact header that move the first
