@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Ref: Row TEN_MINUTES R4 Economics sentence test; landing through the Merge Train on a queue-* branch to follow.
 - Do not repeat: Do not repeat: focused breedingScreen.deep.render.test.tsx 38 passed (38), tsc --noEmit exit 0, verify:gates --skip-build PASS; no app code, other test, gate, budget, prompt or AGENTS.md change.
 - Chat: freebuff/1aac6ee6f709f7fefcce4060
+### 2026-12-29 01:10 CST — chats (chat: freebuff/33be97e174c7458d1314be03)
+
+- Did: Fixed the remaining audit:docs drift: re-copied src/app/adminDocs/team/LANDED.md from AskKim/buffy main (the stale path docs/user-terms/WORK_ORDER_PROTOCOL.md is docs/agent/rules/PLAN_LIFECYCLE.md there), added README rows for quickJump/useQuickJumpIndex.ts and wipedStorageRecovery/useWipedStorageRecovery.ts in src/components/README.md, and added PART 1/PART 2 headers to 7 component files (WipedStorageRecoveryModal.tsx, quickJump/Results.tsx, quickJump/shared.ts, quickJump/useQuickJumpIndex.ts, wipedStorageRecovery/sections.tsx, wipedStorageRecovery/shared.tsx, wipedStorageRecovery/useWipedStorageRecovery.ts). Docs and header comments only.
+- Ref: audit:docs -- --check 9 findings -> 0; verify:gates and audit:docs -- --check PASS on branch; no app behaviour change.
+- Do not repeat: Nothing; dana's 2026-12-29 00:35 CST wire entry still said wire sha TBD and failed agentWirePlainTextProof until a newer entry took the top slot.
+- Chat: freebuff/33be97e174c7458d1314be03
 
 ### 2026-12-28 09:15 CST — chats (chat: freebuff/39581e5abb3aa0e985801264)
 

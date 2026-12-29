@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared recovery-dialog pieces: the "What were you doing?" field, the shared class names and plain sentences, the older-backup warning check and the dialog's prop types.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shared constants and helpers for `wipedStorageRecovery`: Tailwind class tokens, `RESTORE_NOTE`, `REFUSED`, `PendingUpload`, `olderBackupWarning` (reads backup headers to spot unsealed backups) and `WipedStorageRecoveryModalProps`.
  */
 
 import { strFromU8 } from 'fflate';
