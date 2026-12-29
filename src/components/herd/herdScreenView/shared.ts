@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared types and re-exports for the herd screen view parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Defines the view data, interaction, print, filter and action types and re-exports the lazily loaded dialogs and panel.
  */
 import type * as React from 'react';
 import type { ComponentProps } from 'react';

@@ -52,9 +52,9 @@ larger than every source file in the project:
 | `docs/agent/rules/COVERAGE.md` | 176,368 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,219 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 29,858 | `rg` it for one platform or finding |
-| `src/components/README.md` | 100,840 | `rg` it for the component name |
-| `src/domain/README.md` | 48,345 | `rg` it for the module name |
-| `scripts/README.md` | 50,382 | `rg` it for the script or npm name |
+| `src/components/README.md` | 111,390 | `rg` it for the component name |
+| `src/domain/README.md` | 50,557 | `rg` it for the module name |
+| `scripts/README.md` | 50,599 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 41,165 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 

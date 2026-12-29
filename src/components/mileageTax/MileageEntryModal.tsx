@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The add/edit business mileage trip dialog.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Wraps the top and bottom form halves in `DialogShell` and submits through the panel hook.
+ */
 import { X } from 'lucide-react';
 import { DialogShell } from '../DialogShell';
 import { MileageEntryFormTop } from './MileageEntryFormTop';

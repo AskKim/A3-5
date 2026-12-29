@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The banner that offers to reopen a waiting animal editor draft.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders when a pending draft exists and the editor and sample ask are closed.
  */
 
 import type { HerdScreenViewState } from './useHerdScreenView';

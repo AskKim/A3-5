@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The selected-day panel beside the month grid, listing that day's events and add actions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Shows the date, moon phase, holidays and event rows from the calendar state.
  */
 import { Plus } from 'lucide-react';
 import { formatReadableDate } from '../../domain/models';

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Calendar screen's month grid wrapper around the shared MonthGrid component.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Passes the filtered weeks, selected date and temperature unit from `useCalendarScreen`.
  */
 import { normalizeWeatherForecastSettings } from '../../domain/models';
 import { MonthGrid } from '../calendar/MonthGrid';

@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor's herd status and ownership classification fields.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exports `AnimalEditorSexAndStatusFields` and `AnimalEditorOwnershipFields`.
+ */
 import {ANIMAL_STATUSES, AnimalStatus, BiologicalSex, CageAssignmentCapacityWarning, EDITOR_ACTIVE_FILL_CLASS, EDITOR_FORM_GRID_4_CLASS, EDITOR_OWNERSHIP_GROUP_CLASS, EDITOR_SEGMENT_GROUP_CLASS, FIELD_LABEL_CLASS, ModuleOwned, OWNERSHIP_TYPES, OwnershipType, RecordField, SpeciesProfile, WithdrawalDispositionWarning, todayDateIso,} from './shared';
 
 const ARCHIVED_FINAL_STATUSES: AnimalStatus[] = ['Archived', 'Deceased'];

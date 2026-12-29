@@ -10,6 +10,9 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `AnimalEditorCageField.tsx` | The Cages module's cage/pen assignment field in the animal editor — label, cage suggestion list and live occupancy/capacity reading. |
 | `AnimalEditorFooter.tsx` | The animal editor footer: age warning, Delete Animal flow, unsaved-changes ask row and Cancel/Save buttons. |
 | `AnimalEditorGeneticsSection.tsx` | The animal editor's genetics body — species genotype field, locus builder and variety-preset staging, rufus intensity, and the hidden-trait carrier disclosures with clearance proofs. |
+| `genetics/GeneticsCarriersPart.tsx` | The carrier-trait fields and clearance proofs inside the animal editor's genetics section. |
+| `genetics/GeneticsGenotypePart.tsx` | The genotype field, variety helper and rufus intensity control in the animal editor's genetics section. |
+| `genetics/GeneticsLocusBuilderPart.tsx` | The locus-by-locus genotype builder in the animal editor's genetics section. |
 | `AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save. |
 | `AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, staged count, error banner and removable staged thumbnails. |
 | `AnimalEditorSaveFeedback.tsx` | Save-time messages inside the animal editor: active withdrawal status, warning boxes, concurrent-conflict alert and save-failure alert. |

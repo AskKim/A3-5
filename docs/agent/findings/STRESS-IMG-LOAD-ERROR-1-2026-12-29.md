@@ -5,6 +5,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # STRESS-IMG-LOAD-ERROR-1 — Storage Stress photos fail to load as images
 
+## PART 1 — FOR HUMANS
+
+Storage Stress sample photos showed as broken images in the herd list. Each generated photo now holds valid JPEG bytes and is marked primary.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Retained fix, checks and preview walk for `STRESS-IMG-LOAD-ERROR-1`.
+
 **Shape:** 26, a real diagnostics log from a device, top repeating errors fixed.
 
 **Error removed:** `Resource load error on <img>` (level `error`, category `runtime`, route `herd`, `details.src` `[image-data-uri omitted]`). The real diagnostics log (69 entries in the dev preview browser profile before this job) held 7 of these, all in one Herd visit after a Storage Stress Small run. The same run added the warning `Corrective action: Startup health auto-repair fixed 24 database issue(s): Normalized Cover Photo selection for ...`.

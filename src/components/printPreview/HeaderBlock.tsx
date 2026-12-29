@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The optional module badge shown in the print preview header.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the supplied badge component when the preview has a module badge id.
  */
 
 import type { ComponentType } from 'react';

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd screen's search, filter tabs, saved views and breed, sex and age filters.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the filter controls from the herd screen view state.
  */
 import { Search, X } from 'lucide-react';
 import { isAppRouteEnabled } from '../../../app/ModuleHider';

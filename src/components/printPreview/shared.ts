@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared print-preview types and the plain-language file-action error formatter.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Re-exports the preview types and exports `formatPrintPreviewFileError`.
  */
 
 import type { PrintPreviewController, PrintPreviewFileActionKind, PrintPreviewFileError, PrintPreviewModalProps } from '../print-preview/printPreviewTypes';

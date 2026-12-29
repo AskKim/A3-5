@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The locus-by-locus genotype builder in the animal editor's genetics section.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Writes each locus allele pair into the genotype string through `setLocusInGenotypeString`.
+ */
 import { setLocusInGenotypeString } from '../../../domain/geneticsEngine';
 import { CARD_BODY_CLASS, INK_SEMIBOLD_CLASS, MONO_INPUT_SMALL_CLASS } from '../animalEditorClasses';
 import type { AnimalEditorGeneticsSectionProps, H } from './shared';

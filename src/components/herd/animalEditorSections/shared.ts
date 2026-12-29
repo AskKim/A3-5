@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared imports, class names and types for the animal editor section parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Re-exports the domain models, `RecordField` and editor class constants the sections share.
+ */
 import type { ReactNode, RefObject } from 'react';
 import {AlertCircle, AlertTriangle, ShieldAlert} from 'lucide-react';
 import type {

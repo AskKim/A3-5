@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor's parent lineage pickers and cull-decision panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exports `AnimalEditorLineageParents` and `AnimalEditorCullPanel`.
+ */
 import {Animal, CoiProjection, CullKind, EDITOR_CHECK_ACCENT_CLASS, EDITOR_CHECK_ROW_CLASS, EDITOR_ERROR_TEXT_CLASS, EDITOR_FORM_GRID_4_CLASS, EDITOR_INPUT38_CLASS, EDITOR_MUTED_HINT_CLASS, FIELD_LABEL_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS, ParentPicker, ROW_BETWEEN_CLASS, RecordField, SECTION_DIVIDER_CLASS, SampleParentWarning, SpeciesProfile, TEXT_INK_CLASS, WithdrawalDispositionWarning, getPedigreeCompletenessSummary, getSpeciesParentLabels, isSampleParentId, todayDateIso,} from './shared';
 
 export function AnimalEditorLineageParents({
