@@ -14,7 +14,7 @@ import { Suspense, useState } from 'react';
 import type React from 'react';
 import type { ComponentProps } from 'react';
 import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
-import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/saleSheetExport';
+import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/breederShowcase';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WeightUnit } from '../../domain/models';
 import type { BulkHerdUpdateResult } from '../../domain/bulkHerdUpdates';

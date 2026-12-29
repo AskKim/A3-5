@@ -67,5 +67,5 @@ export interface AnimalEditorModalProps {
   onOpenRecoveryBackups?: () => void;
   /** Opens an existing matching animal record from the duplicate hint (new-animal mode only). */
   onOpenExistingAnimal?: (animalId: string) => void;
-  onClose: () => void;
+  onClose: (savedAnimalId?: string) => void;
 }

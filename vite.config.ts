@@ -1125,6 +1125,12 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
+                name: 'shareablePedigreeCard',
+                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket)\.ts|hidden-screen:ownershipLine)$/,
+                includeDependenciesRecursively: false,
+                priority: 43,
+              },
+              {
                 name: 'carrierGenetics',
                 test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics(?:\.ts|[\\/].*)|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts)$/,
                 includeDependenciesRecursively: false,
@@ -1140,7 +1146,7 @@ export default defineConfig(() => {
                 // Merge the small AI Studio sync helper chunks into one shared lazy chunk so the
                 // bundle keeps the same chunk and static-edge ceilings as main.
                 name: 'aiStudioShared',
-                test: /[\\/]src[\\/](?:app[\\/](?:adminQuickAddPack|ports[\\/]storageStress)\.ts|components[\\/](?:DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:arbaBreeds|mobileNavPrefs|displayPrefs|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/]workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|quickJumpIndex|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|transferPacket)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
+                test: /[\\/]src[\\/](?:app[\\/](?:adminQuickAddPack|ports[\\/]storageStress)\.ts|components[\\/](?:DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:arbaBreeds|mobileNavPrefs|displayPrefs|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/]workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
                 includeDependenciesRecursively: false,
                 priority: 40,
               },

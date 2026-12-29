@@ -288,7 +288,9 @@ export function HomeSpeciesScreen({
               aria-hidden="true"
             />
             <span>
-              <strong>Early testing version</strong> — use with extreme caution.
+              <strong>Early testing version</strong> — use with extreme caution. Testing changes
+              can still change or lose records, so download a Complete Backup (.ZIP) of anything
+              you cannot lose.
             </span>
           </div>
         </div>

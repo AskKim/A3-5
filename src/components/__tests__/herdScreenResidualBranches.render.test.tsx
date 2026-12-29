@@ -239,7 +239,7 @@ describe('HerdScreen strong residuals — one-photo-at-a-time stores', () => {
       singleLoaderOnly: true,
     });
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Batch Print (1)' }));
     await screen.findByRole('dialog', { name: /Batch Print/ });
     fireEvent.click(screen.getByRole('button', { name: '4×6 Photo Cards' }));
@@ -266,10 +266,10 @@ describe('HerdScreen strong residuals — selection and care entry', () => {
   it('unticks a single row and drops the bulk bar', () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     expect(screen.getByText('1 Rabbit selected')).toBeTruthy();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete Selected' })).toBeNull();
   });

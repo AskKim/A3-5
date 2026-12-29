@@ -167,7 +167,7 @@ export function createAnimalEditorSaveHandlers(ctx: AnimalEditorSaveContext) {
         if (autoOffloadRetiredToOpfs) {
           setOffloadingNow(true);
           try { await onOffloadRetiredAnimal(savedId); } finally { setOffloadingNow(false); }
-          clearFormDraft(draftKey); onClose(); return;
+          clearFormDraft(draftKey); onClose(savedId); return;
         }
         clearFormDraft(draftKey);
         setPendingOffloadPrompt({ animalId: savedId, animalName: name.trim(), status }); return;
@@ -200,7 +200,7 @@ export function createAnimalEditorSaveHandlers(ctx: AnimalEditorSaveContext) {
         setCloneStatusMessage(`Saved ${savedName}. Ready to add littermate.`);
         requestAnimationFrame(() => nameInputRef.current?.focus()); return;
       }
-      onClose();
+      onClose(savedId || undefined);
     });
   };
 

@@ -247,7 +247,7 @@ describe('HerdScreen preview options', () => {
 
   it('switches a batch to 4×6 photo cards and hydrates the full-res prints', async () => {
     const harness = renderHerd();
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Batch Print (1)' }));
 
     await screen.findByRole('dialog', { name: /Batch Print/ });

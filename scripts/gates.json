@@ -29,6 +29,7 @@
   "verify:memory",
   "verify:team-copy-drift",
   "verify:landing-tree",
+  "verify:secret-scan",
   "verify:pages-publication",
   "verify:decisions",
   "verify:audit-budget -- --build"
