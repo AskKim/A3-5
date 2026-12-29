@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The income, expense and net KPI cards for the economics ledger.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the ledger summary cards from `LedgerTabProps` and formats amounts.
  */
 
 import type { LedgerTabProps } from './shared';
