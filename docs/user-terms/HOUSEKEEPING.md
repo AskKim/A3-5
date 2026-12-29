@@ -59,7 +59,7 @@ they cover.
 - **After the work or at handoff:** merge or delete temp branches; remove worktrees; remove scratch
   and temp files and claim files (a plan is claimed and released on the wire: the old `plans:claim`
   and `plans:sync` commands are retired, `AskKim/staging` `plans/README.md`, and the lifetimes are in
-  [`docs/agent/rules/PLAN_LIFECYCLE.md`](../agent/rules/PLAN_LIFECYCLE.md)); export or delete
+  [`docs/user-terms/WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md)); export or delete
   shelfable test data. Report what was removed, what was kept and why.
 - **Keep only what the job asked for:** a chat removes any file it made that the job did not ask for — screenshots and images, findings and walk pages, dated report pages, one-job state pages, and pointer or index rows for them. The text-only rule is in [`docs/agent/rules/REPORTING_RULES.md`](../agent/rules/REPORTING_RULES.md).
 - **Quarantined `failed-*` branch:** it is not dead. Compare the work against current `main`; find
