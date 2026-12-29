@@ -831,12 +831,14 @@ export default defineConfig(() => {
             'assets/HerdTidyWizardModal-*.js',
             'assets/QrCardScannerModal-*.js',
             'assets/QuickJumpDialog-*.js',
-            // On-demand lazy-only helpers/tools never needed for an offline boot: fetched when used.
-            'assets/cloudAppFolderSync-*.js',
+            // The cloud folder sync code (`cloudAppFolderSync-*.js`) and the breeding save
+            // (`logBreedingActionLazy-*.js`) stay IN the precache so a cold start does not fetch
+            // app code and `Log Rabbit Breeding` saves offline; they remain lazy-loaded. Other
+            // on-demand lazy-only helpers/tools never needed for an offline boot stay out:
+            // fetched when used.
             'assets/WipedStorageRecoveryModal-*.js',
             'assets/ShortcutsHelpDialog-*.js',
             'assets/CalendarIntegrationModals-*.js',
-            'assets/logBreedingActionLazy-*.js',
             'assets/photoMaintenance-*.js',
             'assets/vetDocsFolder-*.js',
             'assets/sampleSeedSnapshot-*.js',
