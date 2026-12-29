@@ -1,4 +1,5 @@
 import { CLASSES } from './hubClasses';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -18,19 +19,32 @@ import { CLASSES } from './hubClasses';
 
 interface RestoreResultCardProps {
   /** The restore's summary lines, already written for a keeper. `null` renders nothing. */
-  lines: string[] | null;
+  lines: ImportSummaryLine[] | null;
+  /** Opens the animal a changed-animal line names, when the host can navigate there. */
+  onOpen?: ((animalId: string) => void) | undefined;
 }
 
-export function RestoreResultCard({ lines }: RestoreResultCardProps) {
+export function RestoreResultCard({ lines, onOpen }: RestoreResultCardProps) {
   if (lines === null || lines.length === 0) return null;
   return (
     <div
       role="status"
-      aria-live="polite"
       aria-label="Restore result"
-      className={`p-3 rounded-xl ${CLASSES.k} text-base whitespace-pre-line`}
+      className={`p-3 rounded-xl ${CLASSES.k} text-base break-words whitespace-pre-line`}
     >
-      {lines.join('\n')}
+      {lines.map((line, index) =>
+        typeof line === 'string' ? (
+          <p key={index}>{line}</p>
+        ) : (
+          <button
+            key={index}
+            onClick={() => onOpen && onOpen(line.i)}
+            className={`${CLASSES.J} block w-full text-left`}
+          >
+            {`${line.t} Open`}
+          </button>
+        )
+      )}
     </div>
   );
 }
