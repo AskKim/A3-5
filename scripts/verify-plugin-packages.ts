@@ -96,13 +96,42 @@ async function main(): Promise<void> {
     }
   }
 
+  // Also verify shared @askkim/pedigree-host contract package.
+  const hostName = '@askkim/pedigree-host';
+  const declaredHost = deps[hostName];
+  if (!declaredHost) {
+    errors.push(`${hostName} is missing from package.json dependencies.`);
+  } else if (!EXACT_VERSION_RE.test(declaredHost)) {
+    errors.push(`${hostName} must be pinned to an exact version, found "${declaredHost}".`);
+  } else {
+    const hostDir = path.join(root, 'node_modules', ...hostName.split('/'));
+    const hostEntry = path.join(hostDir, 'dist', 'index.js');
+    if (!fs.existsSync(hostEntry)) {
+      errors.push(`${hostName} is missing compiled entry ${hostEntry}.`);
+    } else {
+      const hostMod = (await import(pathToFileURL(hostEntry).href)) as {
+        HOST_MANIFEST?: { packageName?: string; version?: string };
+      };
+      if (!hostMod.HOST_MANIFEST) {
+        errors.push(`${hostName} does not export HOST_MANIFEST from dist/index.js.`);
+      } else {
+        if (hostMod.HOST_MANIFEST.packageName !== hostName) {
+          errors.push(`${hostName} HOST_MANIFEST.packageName is "${hostMod.HOST_MANIFEST.packageName ?? '(none)'}".`);
+        }
+        if (hostMod.HOST_MANIFEST.version !== declaredHost) {
+          errors.push(`${hostName} HOST_MANIFEST.version is "${hostMod.HOST_MANIFEST.version ?? '(none)'}", expected "${declaredHost}".`);
+        }
+      }
+    }
+  }
+
   if (errors.length > 0) {
     console.error(`[verify:plugin-packages] FAIL — ${errors.length} issue(s):`);
     for (const err of errors) console.error(`  - ${err}`);
     process.exit(1);
   }
 
-  console.log(`[verify:plugin-packages] PASS — ${EXPECTED_PLUGINS.length} plugin package(s) pinned and verified.`);
+  console.log(`[verify:plugin-packages] PASS — ${EXPECTED_PLUGINS.length} plugin package(s) + @askkim/pedigree-host pinned and verified.`);
 }
 
 void main();

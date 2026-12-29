@@ -1063,6 +1063,7 @@ export default defineConfig(() => {
       exclude: [
         'lucide-react',
         '@askkim/offline-pwa-engine',
+        '@askkim/pedigree-host',
         '@askkim/pedigree-admin',
         '@askkim/health-reference',
         '@askkim/binder',
