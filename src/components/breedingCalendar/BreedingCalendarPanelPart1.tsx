@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The breeding calendar header: month controls, title, event counts and view toggles.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the top controls of the breeding calendar from `BreedingCalendarPanelState`.
  */
 import { CalendarDays, ChevronLeft, ChevronRight, CloudSun, Moon, Sparkles } from 'lucide-react';
 import { shiftMonthKey } from '../../domain/breedingCalendar';

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The breeding calendar month grid and selected-day details panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the month grid, event rows and day inspector from `BreedingCalendarPanelState`.
  */
 import { getEventToneClasses, MonthGrid } from '../calendar/MonthGrid';
 import { SHARED_CLASS_12, SHARED_CLASS_13, SHARED_CLASS_2, SHARED_CLASS_7, SHARED_CLASS_8 } from './shared';

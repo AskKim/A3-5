@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The optional online 7-day weather forecast drawer for the breeding calendar.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Handles location search, manual coordinates, unit choice and forecast refresh from the panel state.
  */
 import { CloudSun, MapPin, RefreshCw, Search, WifiOff } from 'lucide-react';
 import { SHARED_CLASS_9, SHARED_CLASS_10, SHARED_CLASS_11 } from './shared';
