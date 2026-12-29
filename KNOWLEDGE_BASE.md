@@ -124,16 +124,16 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1419 TypeScript/TSX/CSS files, 319,430 lines.
-- **Tests:** 1085 test files, 320,278 lines, run by Vitest.
+- **Source files:** 1419 TypeScript/TSX/CSS files, 319,457 lines.
+- **Tests:** 1085 test files, 320,313 lines, run by Vitest.
 - **Module split:** 1518 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1405 content-specific modules.
 - **npm scripts:** 109 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 690 | 149,746 |
-| `src/domain/` | 401 | 100,390 |
-| `src/storage/` | 108 | 26,787 |
+| `src/domain/` | 401 | 100,393 |
+| `src/storage/` | 108 | 26,811 |
 | `src/hooks/` | 130 | 23,316 |
 | `src/app/` | 67 | 10,046 |
 | `src/utils/` | 14 | 2,745 |
@@ -1310,20 +1310,36 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 Every package in `package.json` is listed below with the reason it is there and the number of source files that name it. The install is `npm ci` from the committed lockfile; `.npmrc` sets `legacy-peer-deps=true`, `audit=false` and `fund=false`. The `workbox-build` override pins its `glob` dependency.
 
-### Runtime dependencies (19)
+### Runtime dependencies (35)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `@askkim/binder` | `0.1.0-alpha.3` | 3 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
-| `@askkim/cages` | `0.1.0-alpha.3` | 3 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
-| `@askkim/health-reference` | `0.1.0-alpha.3` | 3 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
+| `@askkim/binder` | `0.1.0-alpha.1` | 3 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
+| `@askkim/cages` | `0.1.0-alpha.1` | 3 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
+| `@askkim/care-log` | `0.1.0-alpha.1` | 2 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
+| `@askkim/health-reference` | `0.1.0-alpha.1` | 3 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
-| `@askkim/pedigree-admin` | `0.1.0-alpha.3` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
-| `@askkim/pedigree-host` | `0.1.0-alpha.2` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 8 `@askkim/*` pedigree plugins, pinned exact on npm. |
-| `@askkim/qr-codes` | `0.1.0-alpha.3` | 3 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
-| `@askkim/wool` | `0.1.0-alpha.3` | 3 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
-| `@askkim/youth-4h-books` | `0.1.0-alpha.3` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
-| `@askkim/youth-ffa-books` | `0.1.0-alpha.3` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
+| `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
+| `@askkim/pedigree-calendar` | `0.1.0-alpha.1` | 2 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
+| `@askkim/pedigree-charts` | `0.1.0-alpha.1` | 2 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
+| `@askkim/pedigree-crm` | `0.1.0-alpha.1` | 2 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
+| `@askkim/pedigree-economics` | `0.1.0-alpha.1` | 2 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
+| `@askkim/pedigree-elegs` | `0.1.0-alpha.1` | 2 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
+| `@askkim/pedigree-evans` | `0.1.0-alpha.1` | 2 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
+| `@askkim/pedigree-feed` | `0.1.0-alpha.1` | 2 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
+| `@askkim/pedigree-genetics` | `0.1.0-alpha.1` | 2 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
+| `@askkim/pedigree-growth` | `0.1.0-alpha.1` | 2 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.1` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
+| `@askkim/pedigree-journal` | `0.1.0-alpha.1` | 2 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
+| `@askkim/pedigree-judge` | `0.1.0-alpha.1` | 2 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
+| `@askkim/pedigree-reports` | `0.1.0-alpha.1` | 2 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
+| `@askkim/pedigree-shows` | `0.1.0-alpha.1` | 2 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
+| `@askkim/pwa-diagnostics` | `0.1.0-alpha.2` | 2 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
+| `@askkim/pwa-import-export` | `0.1.0-alpha.1` | 2 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
+| `@askkim/qr-codes` | `0.1.0-alpha.1` | 3 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
+| `@askkim/wool` | `0.1.0-alpha.1` | 3 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
+| `@askkim/youth-4h-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
+| `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 315 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
@@ -1355,7 +1371,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.23.16` | 6 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.6` | 17 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.6` | 18 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 12 | The test runner for the suite under `src/**/__tests__`. |
 
