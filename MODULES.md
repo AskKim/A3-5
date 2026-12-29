@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1501
+- **Total Non-Test Source Modules:** 1503
 - **Reusable Framework (non-content-specific):** 113 (7.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1388 (92.5%)
-  - Domain Engines (`src/domain/`): 397
+- **Content-Specific Modules:** 1390 (92.5%)
+  - Domain Engines (`src/domain/`): 398
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 677
+  - UI Screens & Modals (`src/components/`): 678
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1388)
+## 2. Content-Specific Modules (1390)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (397)
+### Domain Engines & Compatibility Facades (`src/domain/`) (398)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -463,6 +463,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/quietHours.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/readOnlySafeMode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/rebreedPrefill.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/recurringChore.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/releaseCopyAudit.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -899,7 +900,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (677)
+### Content-Specific UI Screens & Modals (`src/components/`) (678)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1556,6 +1557,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/index.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/OverdueTasksPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/RecurringChoreControls.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/SeasonalChecklistPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TaskFormSection.tsx` | Content-specific React screen, panel, or modal component. |
