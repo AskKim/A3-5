@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The recovery dialog shown when the browser's local database is empty or damaged: it offers the latest local backup, Backup Copies, offloaded animals, a backup-file restore, or an explicit sample or empty start.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Dialog shell for the wiped-storage recovery flow. Calls `useWipedStorageRecovery` for state and handlers and renders `WarningSection`, `FeedbackSection` and `PickerSection` inside `DialogShell`; re-exports `DeveloperRescueLink` and `WipedStorageRecoveryModalProps`.
  */
 
 import { DialogShell } from './DialogShell';
