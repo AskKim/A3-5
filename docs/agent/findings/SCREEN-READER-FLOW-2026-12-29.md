@@ -1,11 +1,14 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Screen reader on, one flow walked: Herd list, one animal, one care note, back
+# Screen reader on, flows walked: Herd list, care note and Back; then Breeding Record and certificate
 
-Build walked: production keeper build **ee5f3914 / index-8rlZJ6Vi.js**, `builtAt`
-`2026-12-29T11:05:40.608Z` (`dist/build.json`, `dev false`, base `/`). The stamp applies to every
-exact word quoted below. The walk changed no app code; the fix record at the end of Part 1 names the later fixes.
+First walk build: production keeper build **ee5f3914 / index-8rlZJ6Vi.js**, `builtAt`
+`2026-12-29T11:05:40.608Z` (`dist/build.json`, `dev false`, base `/`). That stamp applies to every
+exact word quoted in Part 1 and Part 2. Second walk build: merged `origin/main` commit
+`de0358518`, production keeper build **de035851 / index-BK4xfV_7.js**, `builtAt`
+`2026-12-29T11:43:45.843Z` (`dist/build.json`, `dev false`, base `/`). That stamp applies to Part 3.
+Neither walk changed app code; the fix record at the end of Part 1 names the later fixes to the first walk.
 
 ## PART 1 — FOR HUMANS
 
@@ -154,3 +157,177 @@ control does.
 - The repeated date-field names in row 4 are Chromium's native date input behaviour, not app
   markup; they may differ in another browser or screen reader.
 - No screenshots were taken, per the job.
+
+## PART 3 — SECOND WALK (merged main): Breeding Record, two parents, log, ledger, certificate
+
+Build walked: merged `origin/main` commit `de0358518`, production keeper build
+**de035851 / index-BK4xfV_7.js**, `builtAt` `2026-12-29T11:43:45.843Z` (`dist/build.json`,
+`dev false`, base `/`). This walk changed no app code and added no test. The same cloud browser
+(Chromium at 1024 × 693) and sample Rabbit herd were used; role and name are quoted from the
+browser accessibility tree.
+
+### Four earlier fixes on this build
+
+All four hold on the merged build, on the same animal `Copper Creek Firestorm (NZR-201)`:
+
+- Row 1, Herd row button (role `button`): `Open Copper Creek Firestorm, ear number NZR-201,
+  Sample, Buck, New Zealand — Red, Active, 1 year 4 months old, 3-generation pedigree: 14 of 14
+  ancestors filled, 10 lb 4 oz, COI 0.0%, 14 of 14 ancestors`.
+- Row 2, row checkbox (role `checkbox`, not checked): `Select Copper Creek Firestorm, ear number
+  NZR-201`.
+- Row 3, Production Scorecard `Last litter` (role `definition`): `95 days ago`.
+- Row 5, `Back` (role `button`): focus lands on the opened row button in the Herd list with the
+  full name above, not on `BODY`.
+
+### Numbered rows — new flow (numbers continue from Part 1)
+
+6. **[de035851 / index-BK4xfV_7.js] Breeding Record — `Breeding Date`, role `Date` (native browser
+   control).** The field reads `Breeding Date` with value `2026-12-29`; its spinbuttons read
+   `Month Month` (12), `Day Day` (29), `Year Year` (2026), and its picker button reads
+   `Show date picker Show date picker`. Wrong: each sub-control name is said twice. Same cause
+   as Part 1 row 4: Chromium's native `<input type="date">` accessibility tree, not app markup;
+   not fixable in the app and left alone.
+7. **[de035851 / index-BK4xfV_7.js] Breeding Record — Sire and Dam parent pickers, search
+   `combobox` and selected-parent summary.** After picking an option from the `listbox` (`Sire
+   (Buck) search results` / `Dam (Doe) search results`), focus stays on the empty search
+   `combobox` (`Search Sire (Buck)` / `Search Dam (Doe)`). The chosen parent appears only as
+   plain `text`: `Copper Creek Firestorm (NZR-201)` and `Copper Creek Crimson Clover (NZR-202)`.
+   The polite live region that said `1 Sire (Buck) match` / `1 Dam (Doe) match` goes empty. The
+   only `alert` reads `Sample parent selected — the offspring will be sample data too` /
+   `Remove the sample parent to keep them as your own.` Wrong: no live message names the animal
+   that was chosen or says a parent was selected, and the alert does not say which parent (sire
+   or dam) or which animal it is about.
+8. **[de035851 / index-BK4xfV_7.js] Breeding Record — Sire and Dam `Clear` buttons, role
+   `button`.** Both buttons read `Clear`. Wrong: the name does not say which parent it clears;
+   with both parents chosen there are two `Clear` buttons and no way to tell them apart.
+9. **[de035851 / index-BK4xfV_7.js] Breeding Record — Sire and Dam `Or type a new name`
+   buttons, role `button`.** Both buttons read `Or type a new name`. Wrong: the name does not
+   say which parent field the button belongs to (sire or dam); the two buttons are identical.
+10. **[de035851 / index-BK4xfV_7.js] Breeding Record — rest window and gestation units, role
+    `button` and plain text.** The group `Minimum rest window for Rabbit` has buttons `14d`,
+    `21d` (`pressed`), `30d`; the rest status paragraph reads `Rested — 95d since last litter`;
+    the top fact line reads `Buck / Doe / Kit · 31d gestation`. Wrong: each unit is the bare
+    letter `d`, read as a letter, not the word `days`; same defect as fixed Part 1 row 3.
+11. **[de035851 / index-BK4xfV_7.js] Breeding Record — `Schedule tasks` preview, plain `text`.**
+    The six tasks are exposed as one continuous text node: `Palpation Check: Copper Creek
+    Crimson Clover (× Copper Creek Firestorm) Jan 12, 2027 Place Nestbox: Copper Creek Crimson
+    Clover (× Copper Creek Firestorm) Jan 26, 2027 Expected Kindling Check & Kit Count: Copper
+    Creek Crimson Clover (× Copper Creek Firestorm) Jan 29, 2027 Remove & Clean Nestbox: Copper
+    Creek Crimson Clover (× Copper Creek Firestorm) Feb 19, 2027 Rebreed Readiness Check: Copper
+    Creek Crimson Clover Feb 26, 2027 Wean Kits: Copper Creek Crimson Clover (× Copper Creek
+    Firestorm) Mar 12, 2027`. Wrong: there is no `list` or `listitem` role, so each task is not a
+    separate stop, and each date runs straight into the next task title. The checkbox itself
+    reads cleanly: `Schedule 6 tasks (Expected Kindling: Jan 29, 2027)`, checked.
+12. **[de035851 / index-BK4xfV_7.js] Breeding Record — ledger row `Breeding Certificate`
+    buttons, role `button`.** All four ledger rows have a button named `Breeding Certificate`.
+    Wrong: the name does not include the parents or date, unlike the sibling buttons `Record
+    births / counts for Copper Creek Crimson Clover and Copper Creek Firestorm, bred Dec 29,
+    2026` and `Delete breeding record for Copper Creek Crimson Clover and Copper Creek Firestorm,
+    bred Dec 29, 2026`. Two records are for the same pair (bred Dec 29, 2026 and Nov 30, 2026),
+    so the two `Breeding Certificate` buttons in a row are identical and cannot be told apart.
+13. **[de035851 / index-BK4xfV_7.js] Breeding Certificate dialog — preview frame content, role
+    `Iframe` named `Breeding Certificate — Copper Creek Crimson Clover × Copper Creek
+    Firestorm`.** Inside the frame the only heading is level 1 `Breeding Certificate`. It then
+    reads, in order: `The Free Pedigree Project · Rabbit Service Record Record ID:
+    3ec934bc-a907-4c5a-94f7-7f6c930d9bd4 Sire (Buck) Copper Creek Firestorm`, the `strong`/`text`
+    pairs `ID: NZR-201`, `Breed & Variety: New Zealand · Red`, `Reg # / GC #: REG-NZR-9201 ·
+    GC-NZR-201`, `Breeder: Copper Creek Rabbitry`, `Owner: The Free Pedigree Project`; then `Dam
+    (Doe) Copper Creek Crimson Clover` and the same five pairs; then one continuous text run:
+    `Service / Bred Date Dec 29, 2026 Expected Kindling Jan 29, 2027 Actual Kindling Date Pending
+    / Not recorded Breeding Status Bred Projected Inbreeding (COI) 12.50% Stud / Service Fee None /
+    On-Site Pairing Kindling Outcome Awaiting Kindling Gestation Window 31 days Wean Target 42 days
+    post-kindling I hereby certify that the doe identified above was bred to the buck listed above
+    on Dec 29, 2026, and that the registration, tattoo, and parentage details recorded on this
+    certificate are accurate to the best of my knowledge. Buck / Stud Owner Signature (The Free
+    Pedigree Project) Date: _____________ Doe Owner / Witness Signature (The Free Pedigree
+    Project) Date: _____________ The Free Pedigree Project Issued Dec 29, 2026`. Wrong: below the
+    heading, `Sire (Buck)` and `Dam (Doe)` are plain text, not headings, and the fields from
+    `Service / Bred Date` onward plus the certification and signature block are one unbroken
+    text run with no list, table, or field grouping. Reading order is correct (title → service
+    record → Record ID → sire → dam → dates and status → certification → signatures → issued
+    date), but a screen reader cannot move by section or field and hears label and value run
+    together for every field after the Dam block.
+
+### What read cleanly in this flow
+
+Header navigation, `Species:` combobox (`Rabbit (1 overdue)`), `Include Archived (282)`
+checkbox, the `Search Sire (Buck)` and `Search Dam (Doe)` combobox names and their `listbox`
+names (`Sire (Buck) search results`, `Dam (Doe) search results`), option names (`Copper Creek
+Firestorm (NZR-201) · New Zealand Sample`, `Copper Creek Crimson Clover (NZR-202) · New Zealand
+Sample`), the match count live region (`1 Sire (Buck) match`, `0 Dam (Doe) matches`) and the
+no-match sentence (`No matching dam (doe) found for “Ruby”. Check the spelling or clear the
+search, or type a new name.`), the `Minimum rest window for Rabbit` group name and the `pressed`
+state on `21d`, the `Initial Status` combobox and its options, the `Breeding notes` textbox, the
+`Schedule 6 tasks (Expected Kindling: Jan 29, 2027)` checkbox, `Log Rabbit Breeding` (disabled
+until both parents are chosen), the sample-parent `alert` text itself, and the new ledger row
+text: `Copper Creek Crimson Clover × Copper Creek Firestorm · Bred · Inbreeding (COI) 12.50%
+Bred Dec 29, 2026 · Due Jan 29, 2027`.
+
+After `Log Rabbit Breeding`, the polite `status` region reads `Logged Copper Creek Crimson Clover
+× Copper Creek Firestorm and scheduled 6 tasks.` and has a `Dismiss` button; focus moves to the
+level-2 heading `Rabbit Breeding Record`; the new record is the first row in the ledger region
+`Breeding ledger records`. The certificate dialog opens as role `dialog` named `Breeding
+Certificate — Copper Creek Crimson Clover × Copper Creek Firestorm`; focus moves to the button
+`Zoom out preview`; its buttons read `Zoom out preview`, `96%`, `Zoom in preview`, `Share HTML
+File`, `Save HTML File`, `Save PDF`, `Print`, `Close preview`; the note field is a textbox named
+`Optional breeding certificate note`; the preview is a `region` named `Breeding Certificate —
+Copper Creek Crimson Clover × Copper Creek Firestorm preview page, scrolls to the rest of the
+sheet` holding the named `Iframe`. `Close preview` closes the dialog and returns focus to that
+row's `Breeding Certificate` button.
+
+### Answers to the four questions
+
+- **Were the parents chosen?** No live message says so or names the chosen animal. After each
+  pick, focus stays on the empty search `combobox`, the chosen name is plain `text`, the polite
+  live region goes empty, and the only `alert` is the sample-parent warning, which names neither
+  the parent side nor the animal. See row 7.
+- **Was the breeding logged?** Yes. The polite `status` region reads `Logged Copper Creek Crimson
+  Clover × Copper Creek Firestorm and scheduled 6 tasks.`, focus moves to the `Rabbit Breeding
+  Record` heading, and the new ledger row shows `Bred Dec 29, 2026 · Due Jan 29, 2027`.
+- **After the certificate opens, is its content readable in order?** Yes, in the preview frame's
+  own tree: heading `Breeding Certificate` → service record and Record ID → `Sire (Buck)` → `Dam
+  (Doe)` → Service / Bred Date through Wean Target → certification → signatures → `Issued Dec
+  29, 2026`. The frame is named by its `Iframe` role; the content is not in the page's own tree
+  until the frame is entered. Row 13 names the missing section and field grouping.
+- **Do the four earlier fixes hold?** Yes, all four, with the reads listed above.
+
+### Count (second walk)
+
+- New numbered rows added: **8** (rows 6–13 on this page).
+- New rows that read badly: **8 of 8**; rows 7–13 are app issues, row 6 is the browser's native
+  date control (same cause as row 4, not fixable in the app).
+- Earlier fixed rows that still fail: **0 of 4**; all four hold.
+- New automated tests: **0**. App code changed: **none**.
+
+### PART 3 — FOR AI / DEVELOPERS
+
+- Build: `origin/main` fetched and fast-forwarded to `de0358518`
+  (`de03585187103a8cd050e5a4b8b77944698f7a23`); `npm run build`; `dist/build.json` records entry
+  `assets/index-BK4xfV_7.js`, `builtAt` `2026-12-29T11:43:45.843Z`, `dev false`; the page ran
+  that entry file. Served `dist/` with `python3 -m http.server 3003 --bind 0.0.0.0` through the
+  chat preview hostname. Cloud browser Playwright tab at 1024 × 693; fresh sample Rabbit herd
+  seeded through Getting Started.
+- Walked: Breeding Record link (`/breeding/`) → typed `Fire` in `combobox` `Search Sire (Buck)`,
+  ArrowDown, Enter → typed `Ruby` in `combobox` `Search Dam (Doe)` (0 matches), then `Clover`,
+  ArrowDown, Enter → `Breeding Date` left at default `2026-12-29`, `Initial Status` `Bred`,
+  `Schedule tasks` checkbox left checked → clicked `Log Rabbit Breeding` → read the new first
+  ledger row → clicked the first ledger `Breeding Certificate` button → read dialog and frame
+  accessibility tree → clicked `Close preview` (focus returned to that button).
+- Announcements: Chromium DevTools Protocol `Accessibility.getFullAXTree`; iframe content read
+  with the frame's own Playwright aria snapshot; focus from `document.activeElement`; live
+  regions from `[role="status"],[role="alert"],[aria-live]`.
+- Anchors for a later fix job (not changed here): `src/components/SearchableParentPicker.tsx`
+  (selected summary is a `div` with plain `span` and a `Clear` button without an `aria-label`;
+  the live region around line 429 announces only match counts);
+  `src/components/breeding/PairingLoggerSection.tsx` (rest-window buttons render `{days}d`;
+  rested line renders the bare `d`; schedule preview is one `div` per task with two `span`s);
+  `src/components/breeding/BreedingLedgerSection.tsx` (`Breeding Certificate` button has no
+  `aria-label`, while `Record births / counts` and `Delete breeding record` do); certificate
+  preview iframe has a `title`, and its body uses plain `div`s with `strong` labels only in the
+  Sire and Dam detail blocks.
+- Limits: one new flow only (Breeding Record → pick sire and dam → log → ledger row →
+  certificate); one species (Rabbit), one fresh sample workspace, one viewport. The AX tree is a
+  stand-in for a real screen reader. Only the `Rested` state, sample parents, and the default
+  `Bred` status were walked; the `resting` state, non-sample parents, and the certificate's
+  `Share HTML File`, `Save HTML File`, `Save PDF`, and `Print` actions were not opened. No
+  screenshots were taken.
