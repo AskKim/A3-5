@@ -35,8 +35,8 @@ larger than every source file in the project:
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 117,047 | grep the file path you care about |
-| `MODULES.md` | 164,607 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 150,023 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `MODULES.md` | 166,126 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 150,128 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 146,785 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
@@ -51,12 +51,12 @@ bundle.
 | Browser / WebView / Apple / desktop shells and bridge contracts | [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) |
 | Plan claims, claim lifetimes, work-order files | [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md) |
 | Live branches, Pages plumbing, blocked checks | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) |
-| Poll read list (lesson 11) | [`POLL_LIST.md`](./POLL_LIST.md), `npm run verify:poll-list` |
+| Poll read list (lesson 11) | [`POLL_LIST.md`](./POLL_LIST.md) |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | Team folder: what each team page is for | [`docs/agent/team/README.md`](../team/README.md) |
-| Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md), `npm run verify:ask` |
+| Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md) |
 | Decisions already settled, with their reasons | [`docs/decisions/decisions.json`](../../decisions/decisions.json), `npm run verify:decisions` |
 | Files a chat holds before opening a gate, chunk budget, merge train or plan | [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
