@@ -862,6 +862,11 @@ export default defineConfig(() => {
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.
             'assets/PhotoCompareDialog-*.js',
+            // WO-81 saved medication/treatment presets: the preset strip and chips are lazy-loaded
+            // (React.lazy + dynamic import) and only needed when a Health/Vet log or Bench entry is
+            // open, so they stay off the precache and are fetched on first use.
+            'assets/TreatmentPresetStrip-*.js',
+            'assets/BenchTreatmentPresetChips-*.js',
             // WO-83 recurring chore templates: the repeat selector and repeat badge are lazy-loaded
             // from `RecurringChoreControls` on first use, so this new UI stays out of the precache.
             'assets/RecurringChoreControls-*.js',
@@ -1055,7 +1060,19 @@ export default defineConfig(() => {
     },
     optimizeDeps: {
       entries: ['index.html'],
-      exclude: ['lucide-react', '@askkim/offline-pwa-engine'],
+      exclude: [
+        'lucide-react',
+        '@askkim/offline-pwa-engine',
+        '@askkim/pedigree-host',
+        '@askkim/pedigree-admin',
+        '@askkim/health-reference',
+        '@askkim/binder',
+        '@askkim/qr-codes',
+        '@askkim/youth-4h-books',
+        '@askkim/youth-ffa-books',
+        '@askkim/wool',
+        '@askkim/cages',
+      ],
       include: [
         'react',
         'react-dom',

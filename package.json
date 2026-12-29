@@ -114,10 +114,20 @@
     "verify:landing-merge": "tsx scripts/verify-landing-merge.ts",
     "verify:audit-budget": "tsx scripts/verify-audit-budget.ts",
     "screens:walk": "node scripts/screens-walk.mjs",
-    "verify:hidden-boot": "tsx scripts/verify-hidden-boot.ts"
+    "verify:hidden-boot": "tsx scripts/verify-hidden-boot.ts",
+    "verify:plugin-packages": "tsx scripts/verify-plugin-packages.ts"
   },
   "dependencies": {
+    "@askkim/binder": "0.1.0-alpha.2",
+    "@askkim/cages": "0.1.0-alpha.2",
+    "@askkim/health-reference": "0.1.0-alpha.2",
     "@askkim/offline-pwa-engine": "0.1.0-alpha.5",
+    "@askkim/pedigree-admin": "0.1.0-alpha.2",
+    "@askkim/pedigree-host": "0.1.0-alpha.1",
+    "@askkim/qr-codes": "0.1.0-alpha.2",
+    "@askkim/wool": "0.1.0-alpha.2",
+    "@askkim/youth-4h-books": "0.1.0-alpha.2",
+    "@askkim/youth-ffa-books": "0.1.0-alpha.2",
     "@sqlite.org/sqlite-wasm": "3.55.0-build1",
     "fflate": "0.8.4",
     "lucide-react": "1.96.0",

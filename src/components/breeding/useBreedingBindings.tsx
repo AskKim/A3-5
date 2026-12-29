@@ -478,8 +478,11 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     outKitCount,
     syncOffspringDraftCount,
     submitOutcome,
+    outFosterCandidates,
+    outNurseDamId,
+    setOutNurseDamId,
   ] = useBreedingOutcomeModal(
-    animals, herdById, speciesProfile, idLabels, effectiveWeightUnit, damId, tasks, onUpdateOutcome
+    breedings, animals, herdById, speciesProfile, idLabels, effectiveWeightUnit, damId, tasks, onUpdateOutcome
   );
 
   const breedingSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
@@ -650,9 +653,12 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     outKitInheritance,
     outConflictError,
     outFostered,
+    outFosterCandidates,
     outLive,
     outMilestones,
     outNotes,
+    outNurseDamId,
+    setOutNurseDamId,
     outOffspringDrafts,
     outOverrideInput,
     outRegisterCount,
