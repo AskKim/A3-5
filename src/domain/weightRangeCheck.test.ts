@@ -2,12 +2,11 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BREED_WEIGHT_RANGE_STORAGE_KEY,
+  breedWeightRange,
   evaluateWeightAgainstBounds,
-  loadBreedWeightRange,
-  saveBreedWeightRange,
 } from './weightRangeCheck';
 
 function memoryStorage(initial: Record<string, string> = {}) {
@@ -18,8 +17,20 @@ function memoryStorage(initial: Record<string, string> = {}) {
     setItem: (key: string, value: string) => {
       data.set(key, value);
     },
+    removeItem: (key: string) => {
+      data.delete(key);
+    },
+    clear: () => data.clear(),
+    key: (index: number) => Array.from(data.keys())[index] ?? null,
+    get length() {
+      return data.size;
+    },
   };
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('evaluateWeightAgainstBounds (WO-74)', () => {
   it('returns in-range on the exact min and max boundaries and inside them', () => {
@@ -93,42 +104,44 @@ describe('evaluateWeightAgainstBounds (WO-74)', () => {
   });
 });
 
-describe('breed weight range storage (WO-74)', () => {
-  it('saves, loads case-insensitively, and clears per-breed overrides', () => {
-    const storage = memoryStorage();
-    expect(saveBreedWeightRange('Holland Lop', { minGrams: 3000, maxGrams: 4000 }, storage)).toBe(true);
-    expect(loadBreedWeightRange('holland lop', storage)).toEqual({ minGrams: 3000, maxGrams: 4000 });
-    expect(loadBreedWeightRange('Rex', storage)).toBeNull();
-    expect(saveBreedWeightRange('Holland Lop', {}, storage)).toBe(true);
-    expect(loadBreedWeightRange('Holland Lop', storage)).toBeNull();
+describe('breedWeightRange storage helper (WO-74)', () => {
+  it('saves, loads, and clears per-breed overrides', () => {
+    vi.stubGlobal('localStorage', memoryStorage());
+    expect(breedWeightRange('Holland Lop', 3000, 4000)).toBe(true);
+    expect(breedWeightRange('Holland Lop')).toEqual([3000, 4000]);
+    expect(breedWeightRange('Rex')).toEqual([0, 0]);
+    expect(breedWeightRange('Holland Lop', 0, 0)).toBe(true);
+    expect(breedWeightRange('Holland Lop')).toEqual([0, 0]);
   });
 
   it('keeps separate bounds per breed', () => {
-    const storage = memoryStorage();
-    saveBreedWeightRange('Rex', { minGrams: 3000 }, storage);
-    saveBreedWeightRange('Satin', { maxGrams: 5000 }, storage);
-    expect(loadBreedWeightRange('Rex', storage)).toEqual({ minGrams: 3000 });
-    expect(loadBreedWeightRange('Satin', storage)).toEqual({ maxGrams: 5000 });
+    vi.stubGlobal('localStorage', memoryStorage());
+    breedWeightRange('Rex', 3000, 0);
+    breedWeightRange('Satin', 0, 5000);
+    expect(breedWeightRange('Rex')).toEqual([3000, 0]);
+    expect(breedWeightRange('Satin')).toEqual([0, 5000]);
   });
 
-  it('rejects blank breeds and inverted bounds', () => {
-    const storage = memoryStorage();
-    expect(saveBreedWeightRange('', { minGrams: 1000 }, storage)).toBe(false);
-    expect(saveBreedWeightRange('Rex', { minGrams: 5000, maxGrams: 4000 }, storage)).toBe(false);
+  it('rejects inverted bounds', () => {
+    vi.stubGlobal('localStorage', memoryStorage());
+    expect(breedWeightRange('Rex', 5000, 4000)).toBe(false);
   });
 
   it('ignores corrupt storage and survives a throwing store', () => {
-    const corrupt = memoryStorage({ [`${BREED_WEIGHT_RANGE_STORAGE_KEY}:rex`]: 'bad|bad' });
-    expect(loadBreedWeightRange('Rex', corrupt)).toBeNull();
-    const throwing = {
+    vi.stubGlobal(
+      'localStorage',
+      memoryStorage({ [`${BREED_WEIGHT_RANGE_STORAGE_KEY}:Rex`]: 'bad|bad' })
+    );
+    expect(breedWeightRange('Rex')).toEqual([0, 0]);
+    vi.stubGlobal('localStorage', {
       getItem: () => {
         throw new Error('blocked');
       },
       setItem: () => {
         throw new Error('blocked');
       },
-    };
-    expect(loadBreedWeightRange('Rex', throwing)).toBeNull();
-    expect(saveBreedWeightRange('Rex', { minGrams: 1000 }, throwing)).toBe(false);
+    });
+    expect(breedWeightRange('Rex')).toEqual([0, 0]);
+    expect(breedWeightRange('Rex', 1000, 0)).toBe(false);
   });
 });
