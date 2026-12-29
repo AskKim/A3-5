@@ -75,7 +75,7 @@ schema already exist; the page points at them.
 - What past sweeps already ruled out: [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md). Read it before reporting, so a round does not re-solve a settled one.
 - Settled choices: [`../../decisions/decisions.json`](../../decisions/decisions.json). A finding that contradicts a live row is a finding against the row, and the row wins until the owner changes it.
 - What each screen reads and writes: [`SITE_FIELD_GUIDE.md`](../state/SITE_FIELD_GUIDE.md), a dated snapshot — re-check it.
-- Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
+- Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md).
 
 This page adds the layer order, the finding bar, the record shape, the proof and the round close.
 
@@ -143,7 +143,7 @@ A green gate alone is not the proof, and a screenshot with no console check is h
 ##### 5. How to close a round
 
 1. Land the round's fixes in one landing (`AGENTS.md` §8, [`LANDING.md`](../../user-terms/LANDING.md)). Unlanded findings are invisible to the next chat.
-2. Delete every plan file the round finished and release its claim ([`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md)).
+2. Delete every plan file the round finished and release its claim ([`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md)).
 3. Write the next round's start as at most five lines: `layer — symptom — file — next check`. Anything not taken moves to [`../../plans/suggestions-backlog.md`](../../plans/suggestions-backlog.md) or is dropped.
 4. Close with: the layer covered, findings in and out (counts only), what was fixed and proved, and those five lines.
 

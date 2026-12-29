@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 18:38 CST — bo
+
+- Did: Retired PLAN_LIFECYCLE.md: deleted the page, repointed its references (docs/agent/README.md, docs/agent/rules/AGENT_READING_MAP.md, ARCHITECTURE_PASS.md, READING_CYCLE.md, docs/README.md, docs/user-terms/HOUSEKEEPING.md, docs/agent/LIVE_DOCS.txt, src/app/adminDocs/team/LANDED.md) at docs/user-terms/WORK_ORDER_PROTOCOL.md, and set the three superseded decision rows' where to that page. Updated WORK_ORDER_PROTOCOL.md so a finished plan is never kept and never moved to plans/completed/ (folder retired); AGENTS.md line 39 and prompts/master_system_prompt.md line 31 still carry the old keep-one rule and were left untouched.
+- Ref: Docs-only change; verify:decisions, verify:agent-doc-links, verify:gates, audit:docs -- --check to run.
+- Do not repeat: Nothing waits; land through the Merge Train.
+
 ### 2026-12-28 15:19 CST — bo
 
 - Did: Moved the existing OPFS namespace and canary concern modules from src/storage/opfsNamespaceAndCanary/ into src/storage/opfs/ (canary.ts 170 lines, inspection.ts 171, namespaceLock.ts 92, pruneWarning.ts 157, rawDump.ts 483, shared.ts 88, vault.ts 486) and added src/storage/opfs/index.ts (65 lines) re-exporting the same 27 public names; src/storage/opfsNamespaceAndCanary.ts is now a 12-line re-export of that barrel so no caller changed. No rename of an imported name, no behaviour, error text or storage key change; no test import paths needed changing. MODULES.md regenerated and the storage-sqlite chunk regex in vite.config.ts now groups src/storage/opfs/.

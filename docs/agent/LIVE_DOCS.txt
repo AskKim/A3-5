@@ -64,7 +64,6 @@ docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md — poll: docs/agent/rule
 docs/agent/rules/OWNER_QUEUE_DIGEST.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/POLL_LIST.md — check: verify:poll-list reads it

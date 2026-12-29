@@ -37,7 +37,7 @@ larger than every source file in the project:
 | `EXTRACTION_INVENTORY.md` | 108,146 | grep the file path you care about |
 | `MODULES.md` | 152,180 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 150,023 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
-| `docs/decisions/decisions.json` | 146,773 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `docs/decisions/decisions.json` | 146,785 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -49,7 +49,7 @@ bundle.
 | --- | --- |
 | Three-layer boundaries, engine/feature/domain rules | [`ARCHITECTURE.md`](../../../ARCHITECTURE.md) |
 | Browser / WebView / Apple / desktop shells and bridge contracts | [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) |
-| Plan claims, claim lifetimes, work-order files | [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md) |
+| Plan claims, claim lifetimes, work-order files | [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md) |
 | Live branches, Pages plumbing, blocked checks | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) |
 | Poll read list (lesson 11) | [`POLL_LIST.md`](./POLL_LIST.md), `npm run verify:poll-list` |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md) |
