@@ -1290,9 +1290,11 @@ export default defineConfig(() => {
               {
                 // Peer-delta merge and destructive-restore checksum are action-only: keep them
                 // together with the lazy archive chunk instead of every screen's backup/export
-                // chunk, so their imports reuse the archive chunk's existing edges.
+                // chunk, so their imports reuse the archive chunk's existing edges. The backup
+                // compare dialog and its snapshot diff ride here too: a keeper opens them only
+                // after pressing Compare or Test, so they leave the Import/Export hub chunk.
                 name: 'backupArchive',
-                test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts)$/,
+                test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts|snapshotCompare\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts|components[\\/]backup[\\/]BackupCompareModal\.tsx)$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
