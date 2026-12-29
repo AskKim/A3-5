@@ -95,11 +95,15 @@ function validateState(state) {
   return errors;
 }
 
+const scopeDeltaCache = new Map();
 function changedPathsInScope(baseSha, scope) {
   if (!baseSha || baseSha === 'sandbox-uncommitted') return null;
+  // Many history entries share one head_sha; diff that commit against HEAD only once per run.
+  if (scopeDeltaCache.has(baseSha)) return scopeDeltaCache.get(baseSha);
   const out = git(['diff', '--name-only', `${baseSha}..HEAD`, '--', ...scope]);
-  if (out === null) return null;
-  return out ? out.split('\n').filter(Boolean) : [];
+  const result = out === null ? null : out ? out.split('\n').filter(Boolean) : [];
+  scopeDeltaCache.set(baseSha, result);
+  return result;
 }
 
 const stateResult = readJsonSafe(STATE_PATH);
@@ -145,8 +149,10 @@ const scope = Array.isArray(config.phase_a_scope_paths) && config.phase_a_scope_
 const staleHours = Number.isFinite(Number(config.stale_hours)) ? Number(config.stale_hours) : DEFAULT_STALE_HOURS;
 
 const validationErrors = validateState(state);
-const gitAvailable = git(['rev-parse', 'HEAD']) !== null;
-const headSha = git(['rev-parse', 'HEAD']) ?? 'sandbox-uncommitted';
+// Resolve HEAD once for both the availability flag and the summary's head_sha.
+const resolvedHead = git(['rev-parse', 'HEAD']);
+const gitAvailable = resolvedHead !== null;
+const headSha = resolvedHead ?? 'sandbox-uncommitted';
 const branchArg = getArg('--branch');
 const versionArg = getArg('--version');
 

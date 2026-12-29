@@ -106,7 +106,8 @@ if (!mode) {
   process.exit(1);
 }
 
-if (git(['rev-parse', 'HEAD']) === null) {
+const headSha = git(['rev-parse', 'HEAD']);
+if (headSha === null) {
   console.error('STEP_BLOCKED: git is unavailable; rollback references require a local Git CLI.');
   process.exit(1);
 }
@@ -138,7 +139,7 @@ if (mode === 'capture') {
   const record = {
     step_id: stepId,
     captured_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
-    head_sha: git(['rev-parse', 'HEAD']),
+    head_sha: headSha,
     branch: git(['rev-parse', '--abbrev-ref', 'HEAD']),
     stash_ref: stashRef,
     dirty_before: before,

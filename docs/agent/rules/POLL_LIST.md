@@ -11,15 +11,16 @@ memory.
 This page is that list. Read it at the start of every polling cycle or wake, before you decide what
 to do. Inside one turn these pages do not change, so once per poll is enough.
 
-This page has no gate: the older `verify:poll-list` check was pruned on 2026-12-26, so the list is
-a reading rule only. No check can see whether a chat really read it.
+No automated check enforces this list today: no check can see whether a chat really read these
+pages, and no script checks that the list lost no read or that its A3-5 paths still exist.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 At every poll or wake, read:
 
-1. `docs/agent/team/wire/INDEX.md`, and the newest lines of your own wire file
-   `docs/agent/team/wire/<author>.md` only (`tail -n 40`), never the whole author file.
+1. `docs/agent/team/wire/INDEX.md`, the newest lines of your own wire file
+   `docs/agent/team/wire/<author>.md` only (`tail -n 40`), never the whole author file, and the
+   newest lines of `docs/agent/team/wire/chats.md` only (`tail -n 40`).
 2. `docs/agent/team/ask/INDEX.md`.
 3. All four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder:
    `memory.md`, `tasks.md`, `scratch.md`, `self.md`.
@@ -32,4 +33,5 @@ At every poll or wake, read:
    `agent/IDLE_WORK_SHAPES.md`.
 10. When closing a row, `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
 
-**No gate.** `verify:poll-list` and its script were pruned on 2026-12-26; this page is a reading rule.
+**The check.** None. No automated check enforces this list today; keep the reads and the A3-5
+paths correct by hand.

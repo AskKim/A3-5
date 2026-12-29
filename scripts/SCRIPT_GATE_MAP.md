@@ -159,7 +159,6 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-naming.ts` | `gates.json` (`verify:naming`), `npm run verify:naming`, app `src/domain/__tests__/runGatesSpawn.test.ts` | Blocks the app's retired old name from creeping back into files |
 | `scripts/verify-offline-deep-links.ts` | `npm run check:offline-deep-links` | npm run check:offline-deep-links answers "does a deep link still open with the… |
 | `scripts/verify-pages-publication.ts` | `gates.json` (`verify:pages-publication`), `npm run verify:pages-publication` | Protects the live GitHub Pages publish path from being simplified or switched off |
-| `scripts/verify-poll-list.ts` | `gates.json` (`verify:poll-list`), `npm run verify:poll-list`, app `src/domain/__tests__/verifyPollList.test.ts` | Lesson 11 says the pages that go stale while a chat sleeps… |
 | `scripts/verify-readmes.ts` | `gates.json` (`verify:readmes`), `npm run verify:readmes` | Checks every layer folder has a README and that it names the… |
 | `scripts/verify-reflow-browser.ts` | `npm run verify:reflow-browser` | Opens the built app at 400% and 200% zoom and fails if… |
 | `scripts/verify-reflow.ts` | `gates.json` (`verify:reflow`), `npm run verify:reflow` | Stops a form control from pushing its neighbour off screen at 400% zoom |

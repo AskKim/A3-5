@@ -42,6 +42,13 @@ marker, newest first.
 - Ref: AskKim/staging plans/workorder-sweep-2026-12-28-crit-high.yaml, whole plan; claim requested at claims/freebuff-8b8474b3e778f018589df9b6.md; findings from prompts/preflight/uni/reports/ (agent-optimization-audit, spaghetti-audit, crawl-audit, security-baseline, security-check).
 - Do not repeat: H1 and the waived CRIT are owner rows; no dependency, feature, ceiling, boot-lock or workflow change; adds the restored verify:agent-config gate; landing through the Merge Train.
 - Chat: freebuff/8b8474b3e778f018589df9b6
+### 2026-12-29 02:27 CST — chats (chat: freebuff/eb21266e84496ed3e5dfe2b3)
+
+- Did: Fixed coverage scoping in CI: verify checkout is shallow and a depth-1 base fetch left git merge-base failing, so scoped coverage silently fell back to the full run; the workflow now deepens HEAD and the base until a merge base exists, coverage-scope logs an explicit FALLBACK reason and still runs the full coverage gate, and tests cover normal, missing-base and shallow-clone scoping.
+- Ref: A3-5 commit c7057ae76 on branch freebuff/eb21266e84496ed3e5dfe2b3, queue-1798531535359-8700bada5; focused coverageScope tests and tsc PASS; landing through the Merge Train.
+- Do not repeat: Nothing; no coverage floor, vitest.config.ts or master_system_prompt.md change.
+- Chat: freebuff/eb21266e84496ed3e5dfe2b3
+
 ### 2026-12-29 01:21 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
 
 - Did: HALF-WRITE-NOTICE-1 import notice test (Row 73) on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit af964b730: added src/components/__tests__/halfWriteImportNotice.render.test.tsx with one rendered test using the real ExternalImporterPanel and real useWorkspaceStore on the memory adapter: a staged Name,Species CSV merge is cut off before the write lands, the tab closes, the reopened app pins INTERRUPTED_ACTION_NOTICES.import on the old snapshot, and a completed import clears the notice, clears the mark and lands the animal; no app code changed.
