@@ -748,7 +748,7 @@ describe('HerdScreen registry list', () => {
       ],
     });
 
-    const row = screen.getByRole('button', { name: 'Open Cinnamon Hollow Ember' });
+    const row = screen.getByRole('button', { name: /^Open Cinnamon Hollow Ember, ear number A-LONG,/ });
     expect(row.textContent).toContain(longName);
     const initial = within(row).getByText('C');
     expect(initial.getAttribute('aria-hidden')).toBe('true');
@@ -785,7 +785,7 @@ describe('HerdScreen registry list', () => {
     HIDDEN_MODULES.delete('bench');
     HIDDEN_MODULES.add('growth');
     renderHerd();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Cedar' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Select Cedar, ear number / }));
     expect(screen.getByText('1 Rabbit selected')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Compare Rate of Gain/ })).toBeNull();
     cleanup();
@@ -796,7 +796,7 @@ describe('HerdScreen registry list', () => {
 
   it('archives, restores, compares and clears a single checked animal', async () => {
     const harness = renderHerd();
-    const selectCedar = () => screen.getByRole('checkbox', { name: 'Select Cedar' });
+    const selectCedar = () => screen.getByRole('checkbox', { name: /^Select Cedar, ear number / });
 
     fireEvent.click(selectCedar());
     expect(screen.getByText('1 Rabbit selected')).toBeTruthy();
