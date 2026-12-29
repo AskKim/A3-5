@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 03:03 CST — chats (chat: freebuff/live-docs-precache-audit-2026-12-29)
+
+- Did: Listed docs/agent/findings/PRECACHE_AUDIT_308.md on docs/agent/LIVE_DOCS.txt so verify:live-docs passes; the page is a real keeper precache audit landed at a134c24a9 with its docs/README row but no live-list line.
+- Ref: verify:live-docs PASS with the page present; no page content, check, prompt, vite.config.ts or ceiling changed.
+- Do not repeat: Nothing; refresh the audit appendix later if Kim wants current chunk hashes.
+- Chat: freebuff/live-docs-precache-audit-2026-12-29
+
 ### 2026-12-29 02:27 CST — chats (chat: freebuff/eb21266e84496ed3e5dfe2b3)
 
 - Did: Fixed coverage scoping in CI: verify checkout is shallow and a depth-1 base fetch left git merge-base failing, so scoped coverage silently fell back to the full run; the workflow now deepens HEAD and the base until a merge base exists, coverage-scope logs an explicit FALLBACK reason and still runs the full coverage gate, and tests cover normal, missing-base and shallow-clone scoping.
