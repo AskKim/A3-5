@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 01:00 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
+
+- Did: TEN_MINUTES R4 Economics sentence test on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit 951a045f1: added one absence assertion in src/components/__tests__/breedingScreen.deep.render.test.tsx beside the hidden fee fields test, pinning that no sentence says Turn on the Economics module while economics is hidden; no app code changed.
+- Ref: Ref: Row TEN_MINUTES R4 Economics sentence test; landing through the Merge Train on a queue-* branch to follow.
+- Do not repeat: Do not repeat: focused breedingScreen.deep.render.test.tsx 38 passed (38), tsc --noEmit exit 0, verify:gates --skip-build PASS; no app code, other test, gate, budget, prompt or AGENTS.md change.
+- Chat: freebuff/1aac6ee6f709f7fefcce4060
+### 2026-12-29 01:10 CST — chats (chat: freebuff/33be97e174c7458d1314be03)
+
+- Did: Fixed the remaining audit:docs drift: re-copied src/app/adminDocs/team/LANDED.md from AskKim/buffy main (the stale path docs/user-terms/WORK_ORDER_PROTOCOL.md is docs/agent/rules/PLAN_LIFECYCLE.md there), added README rows for quickJump/useQuickJumpIndex.ts and wipedStorageRecovery/useWipedStorageRecovery.ts in src/components/README.md, and added PART 1/PART 2 headers to 7 component files (WipedStorageRecoveryModal.tsx, quickJump/Results.tsx, quickJump/shared.ts, quickJump/useQuickJumpIndex.ts, wipedStorageRecovery/sections.tsx, wipedStorageRecovery/shared.tsx, wipedStorageRecovery/useWipedStorageRecovery.ts). Docs and header comments only.
+- Ref: audit:docs -- --check 9 findings -> 0; verify:gates and audit:docs -- --check PASS on branch; no app behaviour change.
+- Do not repeat: Nothing; dana's 2026-12-29 00:35 CST wire entry still said wire sha TBD and failed agentWirePlainTextProof until a newer entry took the top slot.
+- Chat: freebuff/33be97e174c7458d1314be03
+
 ### 2026-12-28 09:15 CST — chats (chat: freebuff/39581e5abb3aa0e985801264)
 
 - Did: Work order POST-LANDING-FOLLOWUPS created and claimed by this chat, rows 1-5 (row 1 full suite, row 2 Text Size radiogroup test, row 3 dev preview headroom rule, row 4 EXTRACTION_INVENTORY 8.8 tags, row 5 housekeeping). The duplicate-UI design call on the screens that carry both AI and main controls stays out of scope: only the owner can rule whether the doubled controls stay. The plan file itself could not be placed in AskKim/staging plans/ from this chat (no staging checkout and no write rights there); this entry is the plan and the claim on the wire, and asks an assistant to place plans/workorder-post-landing-followups.yaml with the same rows.
