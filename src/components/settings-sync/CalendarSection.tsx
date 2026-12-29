@@ -24,76 +24,9 @@ import { CalendarSectionPart2 } from './calendarSection/CalendarSectionPart2';
 import { CalendarSectionPart3 } from './calendarSection/CalendarSectionPart3';
 import { CalendarSectionPart4 } from './calendarSection/CalendarSectionPart4';
 
+import type { CalendarSectionProps, H } from './calendarSection/shared';
 
-export type CalendarSectionProps = Pick<
-  SettingsSyncBindings,
-  | 'activeSpeciesName'
-  | 'applyGoogleTokenDraft'
-  | 'baseId'
-  | 'calendarImport'
-  | 'calendarImportEvents'
-  | 'calendarImportNotice'
-  | 'calendarImportOpen'
-  | 'calendarImportSample'
-  | 'calendarSync'
-  | 'connectGoogleCalendarNow'
-  | 'deleteCalendarTask'
-  | 'deleteCalendarTasks'
-  | 'downloadGoogleCalendarIcs'
-  | 'googleAuthConnected'
-  | 'googleCalendarNotice'
-  | 'googleCalendars'
-  | 'googleEvents'
-  | 'googleEventsBusy'
-  | 'googleEventsError'
-  | 'googleSyncBusy'
-  | 'googleTokenDraft'
-  | 'googleUserEmail'
-  | 'importGoogleCalendarEvents'
-  | 'onDisconnectGoogleCalendar'
-  | 'onCreateCalendarBreedings'
-  | 'onExportTasksToCalendar'
-  | 'onRefreshGoogleCalendars'
-  | 'onUpdateSettings'
-  | 'openCalendarImport'
-  | 'openDatedTasks'
-  | 'readUpcomingGoogleEvents'
-  | 'reviewGoogleCalendarEvents'
-  | 'selectedAlarmOffsets'
-  | 'setCalendarImportEvents'
-  | 'setCalendarImportOpen'
-  | 'setCalendarImportSample'
-  | 'setGoogleTokenDraft'
-  | 'shippedGoogleClientId'
-  | 'snapshot'
-  | 'speciesProfiles'
-  | 'startSampleCalendarImport'
-  | 'subunitOpen'
-  | 'toggleAlarmOffset'
-  | 'toggleSubunit'
-  | 'updateCalendarImport'
-  | 'updateCalendarSync'
->;
-
-export interface H {
-  tasksEnabled: boolean;
-  quietHours: QuietHoursPrefs;
-  setQuietHours: (next: QuietHoursPrefs) => void;
-  quietHoursAnnouncement: string;
-  setQuietHoursAnnouncement: (value: string) => void;
-  quietToggleId: string;
-  quietStartId: string;
-  quietEndId: string;
-  digestToggleId: string;
-  updateQuietHours: (patch: Partial<QuietHoursPrefs>, announcement?: string) => void;
-  isAllDayReminder: boolean;
-  hasValidReminderTime: boolean;
-  effectiveReminderTime: string;
-  quietWindowPaused: boolean;
-  reminderAdjustedByQuietHours: boolean;
-  quietPreviewText: string;
-  speciesChoices: string[];
-}
+export type { CalendarSectionProps, H };
 
 function useCalendarSection(props: CalendarSectionProps): H {
   const { baseId, calendarSync, snapshot, speciesProfiles } = props;

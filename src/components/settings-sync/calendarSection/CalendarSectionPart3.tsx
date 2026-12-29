@@ -8,7 +8,7 @@ import {
 
 import { CalendarPlus } from 'lucide-react';
 
-import type { CalendarSectionProps, H } from '../CalendarSection';
+import type { CalendarSectionProps, H } from './shared';
 
 export function CalendarSectionPart3(props: CalendarSectionProps & H) {
   const {

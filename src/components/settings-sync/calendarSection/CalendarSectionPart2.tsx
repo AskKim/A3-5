@@ -8,7 +8,7 @@ import {
 
 import { GoogleSignInNotice } from '../../ActionNotice';
 
-import type { CalendarSectionProps, H } from '../CalendarSection';
+import type { CalendarSectionProps, H } from './shared';
 
 export function CalendarSectionPart2(props: CalendarSectionProps & H) {
   const {
