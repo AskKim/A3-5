@@ -21,9 +21,8 @@ import {
   type TaskPriority,
   type WorkspaceTask,
 } from '../models';
-import { MAX_CSV_ROWS } from '../inputSanitization';
+import { MAX_CSV_ROWS, readCsvFileRows } from '../inputSanitization';
 import { normalizeFlexibleDateIso } from '@engine/codecs/archiveAndCsvUtils';
-import { readCsvFileRows } from './csvRows';
 
 export const TASK_CSV_TOO_LARGE = 'Task CSV is too large; split it and try again.';
 

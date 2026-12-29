@@ -17,8 +17,8 @@ actions that load a unit module and hand the call to it. The scan cannot tell th
 
 This landing merged the two groups that were safe real copies into one shared helper each:
 `getDefaultStorage` (eleven domain preference files now use `src/domain/localStorageAccess.ts`), and
-`readRows` (both CSV importers now use `src/domain/importers/csvRows.ts`). The scan now prints
-COUNT 51.
+`readRows` (both CSV importers now use `readCsvFileRows` in `src/domain/inputSanitization.ts`). The
+scan now prints COUNT 51.
 
 The other 51 groups stay on purpose; Part 2 says why for each one. Run `npm run scan:duplicate-helpers`
 to see the live list.
@@ -33,10 +33,13 @@ triage as follows; any group not named as consolidated is a keep, never an unope
 | Group | Canonical home | Files changed |
 | --- | --- | --- |
 | `getDefaultStorage` | `src/domain/localStorageAccess.ts` (`getDefaultLocalStorage`) | `calendarFilters.ts`, `coldStorePeek.ts`, `dashboardPresets.ts`, `dashboardQuickActions.ts`, `importers/importBatchHistory.ts`, `memoTemplates.ts`, `mobileNavPrefs.ts`, `quietHours.ts`, `savedViews.ts`, `sequentialTattooId.ts`, `syncAndExports/thermalLabelPresets.ts` |
-| `readRows` | `src/domain/importers/csvRows.ts` (`readCsvFileRows`) | `importers/kindlingCsvImport.ts`, `importers/taskCsvImport.ts` |
+| `readRows` | `src/domain/inputSanitization.ts` (`readCsvFileRows`) | `importers/kindlingCsvImport.ts`, `importers/taskCsvImport.ts` |
 
 `readCsvFileRows` takes the refusal sentences as options because the two importers keep different
 wording; the task importer also passes the unclosed-quote sentence, which kindling does not check.
+It lives in `inputSanitization.ts` because both importers already import that file: a new shared
+module across their two route chunks added a chunk, and the audit-build chunk ceiling is fixed at
+143 (`npm run build:audit && npm run verify:audit-budget`).
 
 ### Keep — lazy-load delegation wrappers (8 groups)
 

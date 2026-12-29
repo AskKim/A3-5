@@ -21,7 +21,6 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `csvMappingRecipes.ts` | Saves and re-applies named spreadsheet column-mapping recipes so repeat imports restore every matching column override in one tap. |
 | `csvDateWindow.ts` | The past-to-future birth-date window a spreadsheet import can keep, with the calendar import's recent and wider presets. |
 | `csvPedigreeImporter.ts` | The spreadsheet/JSON reader: turns wide CSV/TSV/pipe tables and generic JSON trees into records. Its own module so hiding this format drops the reader alone. |
-| `csvRows.ts` | One shared row reader for the CSV importers: quoted cells may hold line breaks, a leading byte-order mark is dropped, and the size cap, row cap and refusal sentences come from the caller. |
 | `kindlingCsvImport.ts` | Reads the kindling spreadsheet this app exports back in: dam and sire by name then ear ID, and a row whose parent is not in the herd is refused with its line, never skipped quietly. |
 | `taskCsvImport.ts` | Reads the Task List Spreadsheet this app exports back in: carried columns stay on the task, and a file that cannot be read cleanly is refused as a whole with one sentence naming the row and reason. |
 | `csvStarterTemplate.ts` | Generates a blank spreadsheet with the right headings, so an import has something correct to start from. |

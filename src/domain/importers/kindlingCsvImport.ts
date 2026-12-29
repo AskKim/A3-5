@@ -14,8 +14,7 @@
 import type { Animal, BreedingRecord } from '../models';
 import { normalizePalpationResult, normalizeUltrasoundResult } from '../models';
 import { collectSampleManagedAnimalIds, kindlingBeforeParentBirthMessage } from '../models/helpers';
-import { MAX_CSV_ROWS } from '../inputSanitization';
-import { readCsvFileRows } from './csvRows';
+import { MAX_CSV_ROWS, readCsvFileRows } from '../inputSanitization';
 import { normalizeFlexibleDateIso } from '@engine/codecs/archiveAndCsvUtils';
 
 interface KindlingImportRow {
