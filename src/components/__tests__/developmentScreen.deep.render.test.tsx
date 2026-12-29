@@ -22,6 +22,24 @@ import {
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { DevelopmentScreen } from '../DevelopmentScreen';
 
+// Every icon in the console and its child workspaces is decorative and no test asserts the SVG
+// artwork. Stubbing the icon components keeps the same labels, roles and DOM hooks without
+// rebuilding icon trees on every console open and re-render.
+vi.mock('lucide-react', () => {
+  const Icon = () => null;
+  const names = [
+    'Activity', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowLeftRight', 'BookOpen',
+    'Bug', 'Calendar', 'Camera', 'Check', 'CheckCircle2', 'ChevronDown', 'ChevronUp', 'Clock',
+    'Cloud', 'CloudOff', 'Copy', 'Cpu', 'Database', 'Download', 'Eye', 'EyeOff', 'FileArchive',
+    'FileCode2', 'FileJson2', 'FileSpreadsheet', 'FileText', 'FileUp', 'FolderSearch', 'FolderSync',
+    'FolderUp', 'HardDrive', 'HelpCircle', 'Image', 'Images', 'Info', 'KeyRound', 'Layers',
+    'Lightbulb', 'ListOrdered', 'Loader2', 'Lock', 'Mail', 'Plus', 'Radio', 'RefreshCw',
+    'RotateCcw', 'ScanText', 'Search', 'Share2', 'ShieldAlert', 'ShieldCheck', 'Sparkles', 'Tag',
+    'Terminal', 'Trash2', 'Unlock', 'Upload', 'Wifi', 'WifiOff', 'Wrench', 'X', 'Zap',
+  ];
+  return Object.fromEntries(names.map((name) => [name, Icon]));
+});
+
 const portState = vi.hoisted(() => ({
   logDiagnosticEvent: vi.fn(),
   setPolicy: vi.fn(),
@@ -250,8 +268,11 @@ function opfsReport() {
   };
 }
 
+// The console only reads the compact snapshot; build it once for all 17 renders in this file.
+const sharedSampleSnapshot = makeCompactSampleSnapshot();
+
 function renderConsole(overrides: Partial<React.ComponentProps<typeof DevelopmentScreen>> = {}) {
-  const snapshot = makeCompactSampleSnapshot();
+  const snapshot = sharedSampleSnapshot;
   const deviceCapability = makeDeviceCapability();
   const handlers = {
     onBackToSettings: vi.fn(),
