@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1396
+- **Total Non-Test Source Modules:** 1399
 - **Reusable Framework (non-content-specific):** 113 (8.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1283 (91.9%)
+- **Content-Specific Modules:** 1286 (91.9%)
   - Domain Engines (`src/domain/`): 386
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 583
+  - UI Screens & Modals (`src/components/`): 586
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1283)
+## 2. Content-Specific Modules (1286)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (386)
 
@@ -888,7 +888,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (583)
+### Content-Specific UI Screens & Modals (`src/components/`) (586)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1284,6 +1284,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PromptsDirectoryScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PwaInstallBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/Results.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/quickJump/useQuickJumpIndex.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpHost.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReadOnlySafeModeBanner.tsx` | Content-specific React screen, panel, or modal component. |
