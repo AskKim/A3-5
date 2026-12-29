@@ -225,7 +225,7 @@
       "why": "Several chats work this repository at once, so an unclaimed plan gets re-solved from scratch while a stale hold hides work that is actually free.",
       "level": "rule",
       "status": "superseded",
-      "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
       "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
@@ -236,7 +236,7 @@
       "level": "rule",
       "status": "superseded",
       "supersededBy": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
-      "where": "docs/agent/rules/PLAN_LIFECYCLE.md"
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md"
     },
     {
       "id": "2026-12-04-improvement-ledger-retired-into-decision-ledger",
@@ -1029,7 +1029,7 @@
       "why": "A quiet claim is already scored free, so failing every landing on an abandoned pair turned `verify:plans` red on unrelated work and the only cure was releasing another chat's claim. The repair copies a heartbeat that exists, so a pair with no live side stays quiet and free.",
       "level": "gated",
       "status": "superseded",
-      "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
+      "where": "docs/user-terms/WORK_ORDER_PROTOCOL.md",
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
