@@ -23,6 +23,7 @@ import {
   buildSpeciesDashboardOverlayDeps,
 } from './speciesDashboard/SpeciesDashboardHubView';
 import { SpeciesDashboardEmptyState } from './speciesDashboard/SpeciesDashboardEmptyState';
+import { BackupDrillReminderStrip } from './speciesDashboard/BackupDrillReminderStrip';
 import {
   SpeciesDashboardSettingsSection,
 } from './speciesDashboard/SpeciesDashboardOverlays';
@@ -89,6 +90,16 @@ export function SpeciesDashboardScreen({
     onOpenAnimal,
   });
 
+  const backupDrillReminder = (
+    <BackupDrillReminderStrip
+      snapshot={snapshot}
+      onOpenBackup={() => {
+        if (onOpenImportExportHub) onOpenImportExportHub('backup');
+        else onNavigate('importExport');
+      }}
+    />
+  );
+
   return (
     <SpeciesDashboardHubView
       state={state}
@@ -100,6 +111,7 @@ export function SpeciesDashboardScreen({
       overlayDeps={overlayDeps}
       hubBlockDeps={hubBlockDeps}
       speciesSettingsSection={speciesSettingsSection}
+      backupDrillReminder={backupDrillReminder}
       snapshot={snapshot}
       onSaveAnimalDraft={(draft) => store.saveAnimal(draft)}
     />
