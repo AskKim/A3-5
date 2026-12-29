@@ -29,7 +29,7 @@ learned, so the next reader does not have to research it again.
    surfaces that still do not.
 2. The tightest documented cap that may apply to `AGENTS.md` is **24,000 bytes** (Antigravity), then
    **32 KiB** (Codex CLI / Freebuff); Devin's possible **12,000-character** cap (per-rule-file,
-   applicability unverified) is tighter still, and `AGENTS.md` already exceeds it at 22,867 characters.
+   applicability unverified) is tighter still, and `AGENTS.md` already exceeds it at 20,690 characters.
    Since the 2026-12-04 restructure `AGENTS.md` is **20,774 bytes** — under both measured caps for the first time,
    with 3,226 bytes of headroom on the tighter one. The two caps are 24,000 B and 32 KiB.
 3. The repo pins **one bullet** word-for-word across the full-rule primers and the master prompt
@@ -195,7 +195,7 @@ Four consequences that matter more than the table:
    so a size gate in this repo is the only warning anyone gets.
 4. **Byte counts, not character counts.** These files are dense with em dashes and typographic quotes
    (3 bytes each): `AGENTS.md` is 20,774 bytes but 20,690 characters, so a character count understates
-   the platform's number by 83.
+   the platform's number by 84.
 
 ### Freebuff, for a reader who has never run it
 
