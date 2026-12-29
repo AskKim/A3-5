@@ -1263,7 +1263,7 @@ export default defineConfig(() => {
                 // lives in and keeps the boot chunk count unchanged.
                 // The engine part matches both its physical path and `@engine/*` outside `src/engine/`,
                 // so an extracted framework package stays in this chunk (V4 B7).
-                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter(?:\/[A-Za-z0-9]+)?|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary(?:\/[A-Za-z0-9]+)?|opfs(?:\/[A-Za-z0-9]+)?|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters(?:\/[A-Za-z0-9]+)?|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter(?:\/[A-Za-z0-9]+)?|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary(?:\/[A-Za-z0-9]+)?|opfs(?:\/(?!rawDump\.ts$|inspection\.ts$)[A-Za-z0-9]+)?|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters(?:\/[A-Za-z0-9]+)?|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1292,7 +1292,7 @@ export default defineConfig(() => {
                 // together with the lazy archive chunk instead of every screen's backup/export
                 // chunk, so their imports reuse the archive chunk's existing edges.
                 name: 'backupArchive',
-                test: /[\\/]src[\\/]domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts)$/,
+                test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
