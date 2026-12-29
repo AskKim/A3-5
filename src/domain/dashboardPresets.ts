@@ -23,7 +23,7 @@ interface DashboardPresetDefinition {
   blocks: readonly SpeciesHubBlockId[];
 }
 
-export const ALL_SPECIES_HUB_BLOCK_IDS: readonly SpeciesHubBlockId[] = [
+const ALL_SPECIES_HUB_BLOCK_IDS: readonly SpeciesHubBlockId[] = [
   'tasks',
   'breedings',
   'cages',
@@ -33,7 +33,7 @@ export const ALL_SPECIES_HUB_BLOCK_IDS: readonly SpeciesHubBlockId[] = [
 
 const VALID_BLOCK_ID_SET: ReadonlySet<string> = new Set<string>(ALL_SPECIES_HUB_BLOCK_IDS);
 
-export const DASHBOARD_BLOCK_LABELS: Readonly<Record<SpeciesHubBlockId, string>> = {
+const DASHBOARD_BLOCK_LABELS: Readonly<Record<SpeciesHubBlockId, string>> = {
   tasks: 'Tasks',
   breedings: 'Breedings',
   cages: 'Cages',

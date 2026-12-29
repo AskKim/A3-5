@@ -23,8 +23,8 @@ import {
   getPedigreeCompletenessSummary,
 } from './pedigreeCalculator';
 
-export const DEFAULT_MAX_GOAL_PAIRS_EVALUATED = 500;
-export const DEFAULT_GOAL_RESULTS_LIMIT = 15;
+const DEFAULT_MAX_GOAL_PAIRS_EVALUATED = 500;
+const DEFAULT_GOAL_RESULTS_LIMIT = 15;
 
 const OTHER_BUCKET_LABEL = 'other (all remaining varieties)';
 
