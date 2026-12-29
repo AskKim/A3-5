@@ -2,6 +2,7 @@
 docs/agent/findings/OFFLINE-SAVE-NEEDS-NETWORK-2026-12-28.md — live reader: kept finding for the offline save precache fix; cause, measured numbers and browser proof
 docs/agent/findings/INTERRUPTED-SAVE-DISMISS-2026-12-28.md — live reader: kept finding for the interrupted-save notice dismissal fix; cause and fix record
 docs/agent/findings/NARROW-DENSE-SCREENS-2026-12-29.md — live reader: kept narrow-width walk finding for dense screens at 320 and 390 px; pedigree and import review rows with build stamp
+docs/agent/findings/ERROR-MESSAGES-2026-12-29.md — live reader: kept error and refusal message walk finding for the production keeper build; 45 numbered rows with screen, action, exact words, plain-sentence and way-out columns, 5 gaps named and build stamp
 docs/agent/findings/EMPTY-STATES-2026-12-29.md — live reader: kept empty-state walk finding for keeper screens; reasons, next steps, silent rows and build stamp
 docs/agent/findings/PRECACHE_AUDIT_308.md — live reader: kept precache audit finding for the keeper offline precache; 102 entries, biggest entries and candidates a fresh install could drop without losing offline boot
 docs/agent/rules/REPORTING_RULES.md — rule: rules:load (reporting rules) and scripts/agent-rules.ts RULES
