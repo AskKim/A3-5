@@ -853,6 +853,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/importers/importBatchHistory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/syncAndExports/thermalLabelPresetTypes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/syncAndExports/thermalLabelPresets.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/photoOrder.ts` — `pedigree-domain` — Pure gallery display helpers (WO-77): immutable photo move and focal-point class map.
 - `src/app/speciesDueCountsStore.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.

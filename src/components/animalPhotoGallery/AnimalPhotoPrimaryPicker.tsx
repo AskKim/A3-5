@@ -5,10 +5,12 @@
  * PART 1 — FOR HUMANS: The primary-photo prompt, Compare 2 Photos button and thumbnail strip shown with 2+ photos.
  * PART 2 — FOR AI / DEVELOPERS: Extracted verbatim from AnimalPhotoGallery.tsx (spaghetti audit HIGH).
  */
-import { ArrowDown, ArrowUp, Camera, Star } from 'lucide-react';
+import { Camera, Star } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { AnimalPhoto } from '../../domain/models';
 import type { PhotoMoveDirection } from '../../domain/photoOrder';
+
+const MOVE_BTN_CLASS = 'min-h-11 min-w-11 border';
 
 export interface AnimalPhotoPrimaryPickerProps {
   photos: AnimalPhoto[];
@@ -124,26 +126,21 @@ export function AnimalPhotoPrimaryPicker({
                         >
                           {p.isPrimary ? 'Primary ★' : 'Set Primary'}
                         </button>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => onMovePhoto(p.id, 'up')}
-                            aria-label={`Move photo ${idx + 1} earlier`}
-                            className="min-h-11 min-w-11 rounded-lg border border-[var(--workspace-border)] text-[var(--workspace-ink)] disabled:opacity-55 flex items-center justify-center"
-                          >
-                            <ArrowUp className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === photos.length - 1}
-                            onClick={() => onMovePhoto(p.id, 'down')}
-                            aria-label={`Move photo ${idx + 1} later`}
-                            className="min-h-11 min-w-11 rounded-lg border border-[var(--workspace-border)] text-[var(--workspace-ink)] disabled:opacity-55 flex items-center justify-center"
-                          >
-                            <ArrowDown className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                        </div>
+                        {(['up', 'down'] as const).map((direction) => {
+                          const earlier = direction === 'up';
+                          return (
+                            <button
+                              key={direction}
+                              type="button"
+                              disabled={earlier ? idx === 0 : idx === photos.length - 1}
+                              onClick={() => onMovePhoto(p.id, direction)}
+                              aria-label={`Move photo ${idx + 1} ${earlier ? 'earlier' : 'later'}`}
+                              className={MOVE_BTN_CLASS}
+                            >
+                              {earlier ? '↑' : '↓'}
+                            </button>
+                          );
+                        })}
                       </div>
                     );
                   })}

@@ -36,16 +36,8 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
 import { isAnimalPhotoStale } from './herdSelectors';
-import {
-  DEFAULT_PHOTO_FOCAL_POINT,
-  FOCAL_POSITION_CLASSES,
-  isPhotoFocalPoint,
-  type PhotoFocalPoint,
-} from '../../domain/photoOrder';
-import {
-  PHOTO_FOCAL_CHANGE_EVENT,
-  readPhotoFocalPoint,
-} from '../animalPhotoGallery/photoDisplayPrefs';
+import { FOCAL_POSITION_CLASSES } from '../../domain/photoOrder';
+import { readPhotoFocalPoint } from '../animalPhotoGallery/photoDisplayPrefs';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 const SHARED_CLASS_1 = 'min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium';
@@ -116,19 +108,6 @@ export function HerdListCard({
   const showPedigreeCompleteness =
     isAppRouteEnabled('pedigree') && settings.showShowBreederTerms !== false;
   const [announcedCount, setAnnouncedCount] = useState('');
-  const [focalByAnimalId, setFocalByAnimalId] = useState<Record<string, PhotoFocalPoint>>({});
-  useEffect(() => {
-    const onFocalChange = (event: Event) => {
-      const detail = (event as CustomEvent<{ animalId?: unknown; point?: unknown }>).detail;
-      if (!detail || typeof detail.animalId !== 'string' || !isPhotoFocalPoint(detail.point)) {
-        return;
-      }
-      const { animalId, point } = detail;
-      setFocalByAnimalId((prev) => ({ ...prev, [animalId]: point }));
-    };
-    window.addEventListener(PHOTO_FOCAL_CHANGE_EVENT, onFocalChange);
-    return () => window.removeEventListener(PHOTO_FOCAL_CHANGE_EVENT, onFocalChange);
-  }, []);
   useEffect(() => {
     const count = filteredAnimals.length;
     const timer = window.setTimeout(() => {
@@ -252,8 +231,7 @@ export function HerdListCard({
               const statusLabel = a.deletedAtIso ? 'Deleted' : a.status;
               const coi = visibleCoiByAnimalId.get(a.id);
               const coverPhoto = primaryPhotoByAnimalId.get(a.id);
-              const coverFocalPoint =
-                focalByAnimalId[a.id] ?? readPhotoFocalPoint(a.id) ?? DEFAULT_PHOTO_FOCAL_POINT;
+              const coverFocalPoint = readPhotoFocalPoint(a.id);
               const animalPhotos = photosByAnimalId.get(a.id);
               const photoCount = animalPhotos?.length || 0;
               const isPhotoStale = photoCount > 0 && isAnimalPhotoStale(animalPhotos, todayIso);

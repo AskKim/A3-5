@@ -12,7 +12,7 @@
  * cover/primary photo selection, captions, and full-screen inspection.
  */
 
-import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import {
   calculateSavingsPercent,
   ImageOptimizationPresetId,
@@ -20,19 +20,10 @@ import {
   resolveImageOptimizationPreset,
 } from '../domain/imageOptimizationSpec';
 import { Animal, AnimalPhoto } from '../domain/models';
+import { movePhotoItem, type PhotoFocalPoint, type PhotoMoveDirection } from '../domain/photoOrder';
 import {
-  applyPhotoOrder,
-  focalClassFor,
-  movePhotoItem,
-  type PhotoFocalPoint,
-  type PhotoMoveDirection,
-} from '../domain/photoOrder';
-import {
-  PHOTO_FOCAL_CHANGE_EVENT,
   readPhotoFocalPoint,
-  readPhotoOrder,
   writePhotoFocalPoint,
-  writePhotoOrder,
 } from './animalPhotoGallery/photoDisplayPrefs';
 import type { PhotoCompareDialogProps } from './PhotoCompareDialog';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
@@ -91,13 +82,6 @@ interface AnimalPhotoGalleryProps {
  */
 export const MAX_DECODED_GALLERY_PHOTOS = 3;
 
-const FOCAL_POINT_OPTIONS: Array<{ point: PhotoFocalPoint; label: string }> = [
-  { point: 'top', label: 'Top' },
-  { point: 'center', label: 'Center' },
-  { point: 'left', label: 'Left' },
-  { point: 'right', label: 'Right' },
-];
-
 export function AnimalPhotoGallery({
   animal,
   photos: photosProp,
@@ -134,32 +118,12 @@ export function AnimalPhotoGallery({
   const [hydratedUrls, setHydratedUrls] = useState<Record<string, string>>({});
   const [loadingPhotoId, setLoadingPhotoId] = useState<string | null>(null);
   const [CompareDialog, setCompareDialog] = useState<ComponentType<PhotoCompareDialogProps> | null>(null);
-  const [photoOrderIds, setPhotoOrderIds] = useState<string[]>(() => readPhotoOrder(animal.id));
-  const [focalPoint, setFocalPoint] = useState<PhotoFocalPoint>(() => readPhotoFocalPoint(animal.id));
-  const [reorderAnnouncement, setReorderAnnouncement] = useState<string>('');
+  const [moveOrder, setMoveOrder] = useState<AnimalPhoto[] | null>(null);
+  const [reorderAnnouncement, setReorderAnnouncement] = useState('');
 
-  useEffect(() => {
-    setPhotoOrderIds(readPhotoOrder(animal.id));
-    setFocalPoint(readPhotoFocalPoint(animal.id));
-    setReorderAnnouncement('');
-  }, [animal.id]);
-
-  useEffect(() => {
-    const onFocalChange = (event: Event) => {
-      const detail = (event as CustomEvent<{ animalId?: unknown }>).detail;
-      if (detail && detail.animalId === animal.id) {
-        setFocalPoint(readPhotoFocalPoint(animal.id));
-      }
-    };
-    window.addEventListener(PHOTO_FOCAL_CHANGE_EVENT, onFocalChange);
-    return () => window.removeEventListener(PHOTO_FOCAL_CHANGE_EVENT, onFocalChange);
-  }, [animal.id]);
-
-  // The keeper's saved order wins; a reorder that reaches position 1 also makes that photo primary.
-  const photos = useMemo(
-    () => applyPhotoOrder(photosProp, photoOrderIds),
-    [photosProp, photoOrderIds]
-  );
+  // A reorder keeps its order this visit; the photo moved to position 1 also becomes primary so the
+  // Herd card and a reload keep it first. A primary write or animal change drops the local order.
+  const photos = moveOrder ?? photosProp;
 
   const preset = resolveImageOptimizationPreset(optimizationPresetId);
   const photoOffNotice =
@@ -269,6 +233,7 @@ export function AnimalPhotoGallery({
       return {};
     });
     setLoadingPhotoId(null);
+    setMoveOrder(null);
   }, [animal.id]);
 
   // Lazily and sequentially fetch full-resolution URL from SQLite when viewing a dehydrated photo
@@ -456,6 +421,7 @@ export function AnimalPhotoGallery({
     try {
       setUploadError(null);
       await onSetPrimary(photoId);
+      setMoveOrder(null);
     } catch {
       // Surfaced to user via setUploadError.
       setUploadError('Could not make this the primary photo. Try again.');
@@ -464,30 +430,12 @@ export function AnimalPhotoGallery({
 
   const handleMovePhoto = (photoId: string, direction: PhotoMoveDirection) => {
     const fromIndex = photos.findIndex((photo) => photo.id === photoId);
-    if (fromIndex < 0) return;
     const nextOrder = movePhotoItem(photos, fromIndex, direction);
-    if (nextOrder[fromIndex]?.id === photoId) return;
-    const toIndex = direction === 'up' ? fromIndex - 1 : fromIndex + 1;
-    const nextIds = nextOrder.map((photo) => photo.id);
-    setPhotoOrderIds(nextIds);
-    writePhotoOrder(animal.id, nextIds);
-    setReorderAnnouncement(
-      `Moved photo ${fromIndex + 1} ${direction === 'up' ? 'earlier' : 'later'} to position ${
-        toIndex + 1
-      } of ${nextOrder.length}.`
-    );
+    if (nextOrder[fromIndex] === photos[fromIndex]) return;
+    setMoveOrder(nextOrder);
+    setReorderAnnouncement(`Photo ${fromIndex + 1} ${direction}.`);
     // Position 1 is the cover position, so the Herd card follows the new first photo.
-    const firstPhoto = nextOrder[0];
-    if (firstPhoto && !firstPhoto.isPrimary) {
-      void handleSetPrimaryPhoto(firstPhoto.id);
-    }
-  };
-
-  const handleFocalPointChange = (point: PhotoFocalPoint) => {
-    setFocalPoint(point);
-    writePhotoFocalPoint(animal.id, point);
-    const label = FOCAL_POINT_OPTIONS.find((option) => option.point === point)?.label ?? point;
-    setReorderAnnouncement(`Cover focal point set to ${label}.`);
+    if (!nextOrder[0].isPrimary) void handleSetPrimaryPhoto(nextOrder[0].id);
   };
 
   const handleDeletePhoto = async (photoId: string) => {
@@ -615,46 +563,26 @@ export function AnimalPhotoGallery({
             )}
 
             {/* Cover Focal Point: only changes the CSS crop position, never the stored photo */}
-            <div
-              role="group"
+            <select
+              key={animal.id}
               aria-label="Cover Focal Point"
-              className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs space-y-2"
+              defaultValue={readPhotoFocalPoint(animal.id)}
+              onChange={(event) =>
+                writePhotoFocalPoint(animal.id, event.target.value as PhotoFocalPoint)
+              }
+              className="min-h-11 border"
             >
-              <div>
-                <div className="font-semibold text-[var(--workspace-ink)]">Cover Focal Point</div>
-                <p className="text-[11px] text-[var(--workspace-muted)]">
-                  Choose which part of the cover photo stays visible on square Herd cards.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {FOCAL_POINT_OPTIONS.map(({ point, label }) => {
-                  const selected = focalPoint === point;
-                  return (
-                    <button
-                      key={point}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => handleFocalPointChange(point)}
-                      className={`min-h-11 min-w-11 px-3 rounded-lg border text-xs ${
-                        selected
-                          ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] font-semibold text-[var(--workspace-ink)]'
-                          : 'border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-[11px] text-[var(--workspace-muted)]">
-                Herd card preview uses: {focalClassFor(focalPoint)}
-              </p>
-            </div>
+              {['Top', 'Center', 'Left', 'Right'].map((label) => (
+                <option key={label} value={label.toLowerCase()}>
+                  {label}
+                </option>
+              ))}
+            </select>
 
             {reorderAnnouncement && (
-              <span role="status" aria-live="polite" className="sr-only">
+              <output aria-live="polite" className="sr-only">
                 {reorderAnnouncement}
-              </span>
+              </output>
             )}
           </div>
         )
