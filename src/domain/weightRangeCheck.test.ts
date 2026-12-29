@@ -5,7 +5,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   BREED_WEIGHT_RANGE_STORAGE_KEY,
-  clearBreedWeightRange,
   evaluateWeightAgainstBounds,
   loadBreedWeightRange,
   saveBreedWeightRange,
@@ -100,7 +99,7 @@ describe('breed weight range storage (WO-74)', () => {
     expect(saveBreedWeightRange('Holland Lop', { minGrams: 3000, maxGrams: 4000 }, storage)).toBe(true);
     expect(loadBreedWeightRange('holland lop', storage)).toEqual({ minGrams: 3000, maxGrams: 4000 });
     expect(loadBreedWeightRange('Rex', storage)).toBeNull();
-    expect(clearBreedWeightRange('Holland Lop', storage)).toBe(true);
+    expect(saveBreedWeightRange('Holland Lop', {}, storage)).toBe(true);
     expect(loadBreedWeightRange('Holland Lop', storage)).toBeNull();
   });
 
@@ -119,7 +118,7 @@ describe('breed weight range storage (WO-74)', () => {
   });
 
   it('ignores corrupt storage and survives a throwing store', () => {
-    const corrupt = memoryStorage({ [BREED_WEIGHT_RANGE_STORAGE_KEY]: '{not json' });
+    const corrupt = memoryStorage({ [`${BREED_WEIGHT_RANGE_STORAGE_KEY}:rex`]: 'bad|bad' });
     expect(loadBreedWeightRange('Rex', corrupt)).toBeNull();
     const throwing = {
       getItem: () => {

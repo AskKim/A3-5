@@ -2,164 +2,96 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Compares an animal's latest weight with a breed's optional minimum and
- * maximum weight bounds, and saves the keeper's own bounds for each breed on this device.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Pure @domain helper (WO-74), zero DOM/React imports.
- * - `evaluateWeightAgainstBounds` is pure and returns `deltaGrams` as weight minus the crossed
- *   bound (negative under min, positive over max, 0 in range / no bounds / no weight).
- * - No breed standards are seeded here: `arbaBreeds.ts` holds no weight numbers, so every bound is
- *   a keeper-entered override. Nothing is guessed.
- * - localStorage access is wrapped in try/catch so a blocked or corrupt store never throws.
+ * PART 1 — FOR HUMANS: Compares an animal's weight with a breed's optional min/max weight bounds
+ * and stores the keeper's own bounds per breed on this device.
+ * PART 2 — FOR AI / DEVELOPERS: WO-74 pure @domain helper. No breed standards are seeded (none
+ * exist in `arbaBreeds.ts`). `deltaGrams` is weight minus the crossed bound. Storage never throws.
  */
 
 export type WeightRangeStatus = 'in-range' | 'under' | 'over' | 'no-bounds' | 'no-weight';
-
-export interface WeightBoundsInput {
-  weightGrams: number;
-  minGrams?: number | null;
-  maxGrams?: number | null;
-}
-
-export interface WeightRangeResult {
-  status: WeightRangeStatus;
-  deltaGrams: number;
-}
 
 export interface BreedWeightRange {
   minGrams?: number;
   maxGrams?: number;
 }
 
-interface WeightRangeStorageLike {
+interface Store {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
 }
 
 export const BREED_WEIGHT_RANGE_STORAGE_KEY = 'pedigree.breedWeightRange.v1';
 
-function validGrams(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
-}
+const pos = (v: unknown): number => (typeof v === 'number' && isFinite(v) && v > 0 ? v : 0);
 
-/**
- * Compares a weight against optional bounds. Exact min and max count as in range. Bounds that are
- * missing, not positive, or inverted (min above max) count as no bounds.
- */
+const keyOf = (breed: string | null | undefined): string => {
+  const b = (breed || '').trim().toLowerCase();
+  return b ? `${BREED_WEIGHT_RANGE_STORAGE_KEY}:${b}` : '';
+};
+
+/** Exact min and max count as in range; missing, non-positive or inverted bounds mean no bounds. */
 export function evaluateWeightAgainstBounds({
   weightGrams,
   minGrams,
   maxGrams,
-}: WeightBoundsInput): WeightRangeResult {
-  const weight = validGrams(weightGrams);
-  if (weight === null) return { status: 'no-weight', deltaGrams: 0 };
-  const min = validGrams(minGrams);
-  const max = validGrams(maxGrams);
-  if (min === null && max === null) return { status: 'no-bounds', deltaGrams: 0 };
-  if (min !== null && max !== null && min > max) return { status: 'no-bounds', deltaGrams: 0 };
-  if (min !== null && weight < min) return { status: 'under', deltaGrams: weight - min };
-  if (max !== null && weight > max) return { status: 'over', deltaGrams: weight - max };
+}: {
+  weightGrams: number;
+  minGrams?: number | null;
+  maxGrams?: number | null;
+}): { status: WeightRangeStatus; deltaGrams: number } {
+  const w = pos(weightGrams);
+  if (!w) return { status: 'no-weight', deltaGrams: 0 };
+  const min = pos(minGrams);
+  const max = pos(maxGrams);
+  if ((!min && !max) || (min && max && min > max)) return { status: 'no-bounds', deltaGrams: 0 };
+  if (min && w < min) return { status: 'under', deltaGrams: w - min };
+  if (max && w > max) return { status: 'over', deltaGrams: w - max };
   return { status: 'in-range', deltaGrams: 0 };
 }
 
-function getDefaultStorage(): WeightRangeStorageLike | null {
+function store(): Store | null {
   try {
-    if (typeof globalThis === 'undefined' || !('localStorage' in globalThis)) return null;
-    return globalThis.localStorage ?? null;
+    return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
-    // Storage probe failed: no saved bounds are available, so no bounds apply.
+    // Storage probe failed: no saved bounds are available.
     return null;
-  }
-}
-
-function breedRangeKey(breed: string): string {
-  return breed.trim().toLowerCase();
-}
-
-function readAllRanges(storage: WeightRangeStorageLike | null): Record<string, BreedWeightRange> {
-  if (!storage) return {};
-  try {
-    const raw = storage.getItem(BREED_WEIGHT_RANGE_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    const out: Record<string, BreedWeightRange> = {};
-    for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      if (!key || !value || typeof value !== 'object' || Array.isArray(value)) continue;
-      const entry = value as Record<string, unknown>;
-      const min = validGrams(entry.minGrams);
-      const max = validGrams(entry.maxGrams);
-      if (min === null && max === null) continue;
-      if (min !== null && max !== null && min > max) continue;
-      out[key] = {
-        ...(min !== null ? { minGrams: min } : {}),
-        ...(max !== null ? { maxGrams: max } : {}),
-      };
-    }
-    return out;
-  } catch {
-    // Corrupt or blocked read: saved bounds are ignored, never thrown.
-    return {};
-  }
-}
-
-function writeAllRanges(
-  ranges: Record<string, BreedWeightRange>,
-  storage: WeightRangeStorageLike | null
-): boolean {
-  if (!storage) return false;
-  try {
-    storage.setItem(BREED_WEIGHT_RANGE_STORAGE_KEY, JSON.stringify(ranges));
-    return true;
-  } catch {
-    // Storage is blocked or full: caller treats false as not saved.
-    return false;
   }
 }
 
 /** Loads the saved bounds for one breed, or `null` when none are saved. */
 export function loadBreedWeightRange(
   breed: string | null | undefined,
-  storage?: WeightRangeStorageLike | null
+  storage: Store | null | undefined = store()
 ): BreedWeightRange | null {
-  const key = breedRangeKey(breed ?? '');
-  if (!key) return null;
-  const target = storage === undefined ? getDefaultStorage() : storage;
-  return readAllRanges(target)[key] ?? null;
+  const key = keyOf(breed);
+  if (!key || !storage) return null;
+  try {
+    const p = (storage.getItem(key) || '').split('|').map(Number);
+    const min = pos(p[0]);
+    const max = pos(p[1]);
+    if (!min && !max) return null;
+    return { ...(min ? { minGrams: min } : {}), ...(max ? { maxGrams: max } : {}) };
+  } catch {
+    // Blocked read: saved bounds are ignored, never thrown.
+    return null;
+  }
 }
 
-/**
- * Saves the keeper's bounds for one breed. Empty bounds remove the saved entry. Returns `false`
- * when the breed is blank, the bounds are invalid (inverted), or storage cannot be written.
- */
+/** Saves one breed's bounds; empty bounds clear the entry. Returns `false` if not saved. */
 export function saveBreedWeightRange(
   breed: string | null | undefined,
   bounds: { minGrams?: number | null; maxGrams?: number | null },
-  storage?: WeightRangeStorageLike | null
+  storage: Store | null | undefined = store()
 ): boolean {
-  const key = breedRangeKey(breed ?? '');
-  if (!key) return false;
-  const min = validGrams(bounds.minGrams);
-  const max = validGrams(bounds.maxGrams);
-  if (min !== null && max !== null && min > max) return false;
-  const target = storage === undefined ? getDefaultStorage() : storage;
-  const ranges = readAllRanges(target);
-  if (min === null && max === null) {
-    delete ranges[key];
-  } else {
-    ranges[key] = {
-      ...(min !== null ? { minGrams: min } : {}),
-      ...(max !== null ? { maxGrams: max } : {}),
-    };
+  const key = keyOf(breed);
+  const min = pos(bounds.minGrams);
+  const max = pos(bounds.maxGrams);
+  if (!key || !storage || (min && max && min > max)) return false;
+  try {
+    storage.setItem(key, `${min || ''}|${max || ''}`);
+    return true;
+  } catch {
+    // Storage is blocked or full: caller treats false as not saved.
+    return false;
   }
-  return writeAllRanges(ranges, target);
-}
-
-/** Removes the saved bounds for one breed. */
-export function clearBreedWeightRange(
-  breed: string | null | undefined,
-  storage?: WeightRangeStorageLike | null
-): boolean {
-  return saveBreedWeightRange(breed, {}, storage);
 }
