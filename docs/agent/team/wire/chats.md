@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 01:21 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
+
+- Did: HALF-WRITE-NOTICE-1 import notice test (Row 73) on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit af964b730: added src/components/__tests__/halfWriteImportNotice.render.test.tsx with one rendered test using the real ExternalImporterPanel and real useWorkspaceStore on the memory adapter: a staged Name,Species CSV merge is cut off before the write lands, the tab closes, the reopened app pins INTERRUPTED_ACTION_NOTICES.import on the old snapshot, and a completed import clears the notice, clears the mark and lands the animal; no app code changed.
+- Ref: Ref: Row 73 HALF-WRITE-NOTICE-1; landing through the Merge Train on a queue-* branch to follow. Row TEN_MINUTES R4 landed earlier as merge f35857aef.
+- Do not repeat: Do not repeat: focused halfWriteImportNotice.render.test.tsx 1 passed (1), breedingScreen.deep.render.test.tsx 49 passed (49), tsc --noEmit exit 0, verify:gates --skip-build PASS; no app code, other test, gate, budget, prompt or AGENTS.md change.
+- Chat: freebuff/1aac6ee6f709f7fefcce4060
+
+### 2026-12-29 01:17 CST — chats (chat: freebuff/84eef6bb801484d3a0094194)
+
+- Did: Made the startup read list one truth across AGENT_READING_MAP, scripts/agent-rules.ts, AGENT_EXPECTATIONS.md and PLATFORM_RULES_FINDINGS.md; cut rules:load CORE/PROTOCOL output to a short AGENTS/GUARDRAILS pointer while keeping the six-file hash list, receipt and PASS; added the large-file skip rows with owner:queue and newest-wire-lines commands; named owner:queue in AGENT_EXPECTATIONS read-those-rows line; said read newest lines only in POLL_LIST; changed docs/README state/ wording; capped failing gate output in run-gates.ts to head 40 and tail 20 lines; removed the dead repeat-questions link from AGENTS.md and its stale docs/repo row.
+- Ref: Commits 1fd5ed3d6 and ef1b35760 on branch freebuff/84eef6bb801484d3a0094194, merged origin/main c42c706af and a88b69ad7; queue branch queue-1798527545925-ef1b35760; checks: regen:agent-config --check, gen-preflight --check, verify:landing-tree, verify:gates --skip-build and focused vitest files PASS.
+- Do not repeat: No prompt, master_system_prompt.md, vite.config.ts, owner row or Part 1 half changed; big docs/README row rewrite, GEMINI.md AI Studio split and WORK_ORDER_PROTOCOL read-scope change left for Kim.
+- Chat: freebuff/84eef6bb801484d3a0094194
 ### 2026-12-29 01:00 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
 
 - Did: TEN_MINUTES R4 Economics sentence test on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit 951a045f1: added one absence assertion in src/components/__tests__/breedingScreen.deep.render.test.tsx beside the hidden fee fields test, pinning that no sentence says Turn on the Economics module while economics is hidden; no app code changed.

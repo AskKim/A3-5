@@ -287,10 +287,9 @@ describe('PedigreeScreen depth and zoom controls', () => {
     fireEvent.click(screen.getByRole('button', { name: '115%' }));
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();
 
-    // jsdom reports a zero-width viewport, so Fit clamps to the 240px minimum against the 1084px
-    // three-generation canvas.
+    // jsdom reports a zero-width viewport, so Fit stops at the readable 80% floor.
     fireEvent.click(screen.getByRole('button', { name: 'Fit' }));
-    expect(screen.getByRole('button', { name: '22%' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '80%' })).toBeTruthy();
 
     fireEvent.keyDown(subjectRegion, { key: '0' });
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();

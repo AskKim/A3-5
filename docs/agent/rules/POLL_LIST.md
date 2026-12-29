@@ -19,8 +19,8 @@ them.
 
 At every poll or wake, read:
 
-1. `docs/agent/team/wire/INDEX.md` and your own wire file
-   `docs/agent/team/wire/<author>.md`.
+1. `docs/agent/team/wire/INDEX.md`, and the newest lines of your own wire file
+   `docs/agent/team/wire/<author>.md` only (`tail -n 40`), never the whole author file.
 2. `docs/agent/team/ask/INDEX.md`.
 3. All four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder:
    `memory.md`, `tasks.md`, `scratch.md`, `self.md`.
