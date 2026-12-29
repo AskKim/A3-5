@@ -7,11 +7,11 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1324
-- **Reusable Framework (non-content-specific):** 112 (8.5%)
+- **Total Non-Test Source Modules:** 1325
+- **Reusable Framework (non-content-specific):** 113 (8.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
-  - Reusable Utilities (`src/utils/`): 20
+  - Reusable Utilities (`src/utils/`): 21
 - **Content-Specific Modules:** 1212 (91.5%)
   - Domain Engines (`src/domain/`): 344
   - App Composition & Configs (`src/app/`): 67
@@ -34,7 +34,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (112)
+## 1. Reusable Framework / Non-Content-Specific Modules (113)
 
 ### Engine Foundation (`packages/engine/src/engine/`, `@engine/*`) (62)
 
@@ -138,7 +138,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
-### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (20)
+### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (21)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -161,6 +161,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/useKeyboardInset.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useVirtualWindow.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webFileActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/webFileActionsConfig.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webPdfActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 
 ---

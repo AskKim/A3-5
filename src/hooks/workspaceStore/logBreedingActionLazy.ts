@@ -20,7 +20,7 @@ import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
-import { shareTextFileOrDownload } from '@utils/webFileActions';
+import { downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import {
   loadCalendarExport,
   loadSyncAndExports,
@@ -39,7 +39,6 @@ export async function lazyBreeding(
     addDaysIso,
     buildSpeciesHerdMap,
     calculatePairingCoi,
-    downloadTextFile,
     findCoveringTask,
     generateCascadedTasksForBreeding,
     generateUuid,
@@ -287,7 +286,7 @@ export async function lazyDownloadOfflineIcsForTasks(
   filenameHint?: string,
   options?: { useExternalShare?: boolean; fallbackPrefix?: string }
 ): Promise<number> {
-  const { downloadTextFile, normalizeCalendarSyncSettings } = logBreedingExternalRuntime;
+  const { normalizeCalendarSyncSettings } = logBreedingExternalRuntime;
   const { snapshot, notify, reportPersistenceFailure } = deps;
   if (!snapshot) return 0;
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);

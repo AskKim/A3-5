@@ -102,8 +102,8 @@ vi.mock('@utils/lazyRoute', async (importOriginal) => {
   };
 });
 
-vi.mock('@utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
+vi.mock('@utils/webFileActionsConfig', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/webFileActionsConfig')>();
   return {
     ...actual,
     configureWebFileBridge: (options: Parameters<typeof actual.configureWebFileBridge>[0]) => {

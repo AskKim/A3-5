@@ -40,7 +40,6 @@ import {
 import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
 import { runningShellBuildInfo } from '@utils/staleShell';
-import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
 import { InlineChunkBoundary, retryableLazy } from '@utils/lazyRoute';
 import { routeHrefFor } from '@domain/routePaths';
@@ -111,6 +110,7 @@ async function runRecoveryReportAction(
     keeperAction
   );
   const filename = `${filenamePrefix}-${sync.formatTimestampedBackupSlug()}.txt`;
+  const { downloadTextFile } = await import('@utils/webFileActions');
   await downloadTextFile(filename, text, 'text/plain');
   return { entryCount: entries.length, filename };
 }
@@ -291,6 +291,7 @@ export class CrashErrorBoundary extends React.Component<
         snapshotOmissionReason: supportSnapshot.omissionReason,
       };
 
+      const { shareBinaryFileOrDownload } = await import('@utils/webFileActions');
       const mode = await shareBinaryFileOrDownload({
         filename: built.filename,
         bytes: built.bytes,

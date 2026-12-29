@@ -11,7 +11,6 @@
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import { deleteOpfsVaultBackup, isOpfsSupported, loadOpfsVaultBackup, readOpfsVaultBackupBlob, saveOpfsVaultBackup } from '../../storage/opfsStorage';
 import { saveRollingSnapshotBackup, clearStorageFullKnown } from '../../storage/storageProtection';
-import { downloadBlobDirect } from '@utils/webFileActions';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { beginDatabaseWrite } from '../../storage/databaseChange';
 import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
@@ -21,6 +20,13 @@ import { runDestructiveRestore } from './restoreOrchestrator';
 import { runMutation } from './slicePorts';
 
 export type { OpfsVaultStoragePort };
+
+const downloadBlobDirect = async (
+  ...args: Parameters<typeof import('@utils/webFileActions').downloadBlobDirect>
+): Promise<void> => {
+  const { downloadBlobDirect: runDownloadBlobDirect } = await import('@utils/webFileActions');
+  return runDownloadBlobDirect(...args);
+};
 
 const OPFS_VAULT_STORAGE_PORT: OpfsVaultStoragePort = {
   isOpfsSupported,
