@@ -15,9 +15,7 @@ Import with no feature edits: read `prompts/master_system_prompt.md` first, then
 
 ### AI Studio Platform Rules (lean dev repo only)
 
-These rules bind only when `.ai-studio-slim-meta.json` exists at the repo root and live in `docs/agent/platforms/gemini.md` (rendered into `GEMINI.md`).
-
-Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md).
+These rules bind only when `.ai-studio-slim-meta.json` exists at the repo root. They live in `docs/agent/platforms/gemini.md` (rendered into `GEMINI.md`); generator, reset and sync-back details: [`rules/AI_STUDIO_FAST_BOOT.md`](docs/agent/rules/AI_STUDIO_FAST_BOOT.md).
 
 ---
 
@@ -26,13 +24,13 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 - **Owner:** coding novice; Android phone, voice-to-text and swipe typing, small screen, weak eyes. Explain syntax and names where they decide the outcome, name the thing described, do file/git/build steps yourself, ask in a word or a choice; `Maine`/`main`, `sink`/`sync`, etc. are speech artifacts, never a rename, branch or feature.
 - **Start Here:** read `docs/agent/rules/AGENT_READING_MAP.md` before scanning. How-to: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 - **User Terms:** read `docs/user-terms/USER_TERMS.md` before your first work order or landing.
-- **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
+- **Canonical Rules: `AGENTS.md`.** This file is canonical and the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` is the protected core prompt — do not delete, move, or edit it without the user's explicit confirmation — and is binding where read.
 - **AGENTS.md Is Protected:** Never delete, move, or edit this file without the owner's explicit permission, given in her own words for that edit. This holds for every agent on every platform; a work order, a standing rule or another file never gives that permission.
 - **Platform file (read once):** open only your own: Freebuff `FREEBUFF.md`, Gemini `GEMINI.md`, Claude Code `CLAUDE.md`, others your own primer. Never re-read it if already in context; never open another platform's file.
 - **Repeat Questions:** standing answers: [`wake/README.md`](docs/agent/team/wake/README.md), [`MEASURING.md`](docs/agent/rules/MEASURING.md), [`MODULE_FIELD_HOMES.md`](docs/agent/rules/MODULE_FIELD_HOMES.md), [`MODULE_KEEP_OFF.md`](docs/agent/state/MODULE_KEEP_OFF.md).
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
-- **Release & Branch Context:** `main` is `0.1.0-alpha.4`; `v0.1.0-alpha.3` was tagged and released on 2026-12-21. The standalone engine is now the submodule `packages/engine` (`AskKim/offline-pwa-engine`), holding `@engine/*` and `@features/*`; unrelated apps live in separate repositories.
-- **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow or change a setting on it, and never "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The `@engine/*`, `@features/*` split does not change that: this app's home stays `AskKim/Pedigree`.
+- **Release & Branch Context:** `main` is `0.1.0-alpha.4`; `v0.1.0-alpha.3` was tagged and released on 2026-12-21. The engine is the submodule `packages/engine` (`AskKim/offline-pwa-engine`), holding `@engine/*` and `@features/*`; unrelated apps live in separate repositories.
+- **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow, change a setting, or "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The `@engine/*`, `@features/*` split does not change that: this app's home stays `AskKim/Pedigree`.
 - **Boot-Entry Lock Guardrail:** Boot and entry initialization files (`src/main.tsx`, `src/App.tsx`, `index.html`) are protected by SHA-256 `BOOT_ENTRY_LOCK_CHECKSUMS` in `src/domain/bootEntryLocks.ts`. Do NOT alter active boot/entry initialization unless explicitly requested and safe.
 - **Architecture & Recovery Reference:** `ARCHITECTURE.md`, `android-wrapper/README.md`, `ROADMAP.md`, `docs/decisions/decisions.json` — consult only for code-editing tasks.
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-readme.md` § *Resetting The Launcher (Agent Runbook)* — the only way to reset, re-arm, reopen a phase or start fresh; generator and reset flags: RULE_DETAILS.md.
@@ -56,7 +54,7 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 
 ## 3. The Three-Layer Architectural Boundary
 
-To ensure long-term modularity, clean extraction, and test isolation, the codebase adheres to a strict three-layer boundary:
+The codebase has a strict three-layer boundary:
 
 ### 3.1 Content-Agnostic Engine Layer
 - **Location & Alias:** `packages/engine/src/engine/` (`@engine/*`); the word "core" is avoided in code and layer names.
@@ -78,7 +76,7 @@ To ensure long-term modularity, clean extraction, and test isolation, the codeba
 ## 4. Platform Capability Checks & Shell Fallback Behavior
 
 ### 4.1 Browser, Android WebView, Apple & Desktop Shells
-The application must execute reliably across diverse host environments, and reaches each one through capability sniffing in `@engine/bridge/*` — never a platform or user-agent check in feature code, and never a shell-specific import from `@features/*` or `@domain/*`. Browser storage (`SQLite WASM` on `OPFS`, falling back to `IndexedDB`), the Android bridge (`window.AndroidBridge` / `window.pedigreeNative`) and the Apple/desktop containers all implement that one contract. Bridge names, per-shell capabilities and desktop parity: [`rules/PLATFORM_SHELLS.md`](docs/agent/rules/PLATFORM_SHELLS.md).
+The app must run reliably on every host, and reaches each one through capability sniffing in `@engine/bridge/*` — never a platform or user-agent check in feature code, and never a shell-specific import from `@features/*` or `@domain/*`. Browser storage (`SQLite WASM` on `OPFS`, falling back to `IndexedDB`), the Android bridge (`window.AndroidBridge` / `window.pedigreeNative`) and the Apple/desktop containers all implement that one contract. Bridge names, per-shell capabilities and desktop parity: [`rules/PLATFORM_SHELLS.md`](docs/agent/rules/PLATFORM_SHELLS.md).
 
 ### 4.2 iOS Native Bridge & Native SQLite Storage Routing Guardrail
 - **Mandatory iOS Native SQLite Routing:** WebKit purges `IndexedDB`/`localStorage` after 7 unvisited days (`ITP`), so in any native Apple `WKWebView` wrapper persistence **must be routed through a native bridge** (`@engine/bridge/*` -> `IStorageAdapter`) to native iOS `SQLite` / sandbox storage, and `@engine/storage/` must support bridge-delegated persistence. Eviction list and desktop parity: [`rules/IOS_STORAGE_ROUTING.md`](docs/agent/rules/IOS_STORAGE_ROUTING.md).
@@ -102,10 +100,10 @@ The application must execute reliably across diverse host environments, and reac
 - **Two-Tier Verification (Fast Inner Loop + CI Coverage Gate):**
   - **Inner loop:** `npm run verify:fast` + `npm run build`; `npm run verify:build` when imports changed (needs `dist/`; `verify:reflow-browser` needs Chromium — skip only by naming it in the verdict, never silently); Markdown-only change: `npm run verify:gates` locally.
   - **Outer gate:** `npm run verify:coverage` is CI-owned; report CI-owned or skipped (docs-only), each half names the half it did not run; detail RULE_DETAILS.md.
-- **Look At The Changed UI Before Landing (Required):** work that changes what the end user sees ends with the agent loading the app in a browser and looking at the changed route with its own eyes — at a phone width and a desktop width, console open — before the work lands. Tests miss what a page looks like. Record what was seen and what was fixed or left. The look comes before the landing, never after it.
+- **Look At The Changed UI Before Landing (Required):** work that changes what the end user sees ends with the agent loading the app in a browser and looking at the changed route with its own eyes — at a phone width and a desktop width, console open — before the work lands. Tests miss what a page looks like. Record what was seen and what was fixed or left. The look comes before the landing.
 
 ### 5.4 Close An Order On Its Goal, Not On Its Rows
-- **Sign-off is the goal in the app:** a work order or plan is finished only after its goal is checked in the running app, never because its rows are ticked. When every row is done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left. The closing report names what was seen that proves the goal holds — the look is §5.3 above.
+- **Sign-off is the goal in the app:** a work order or plan is finished only after its goal is checked in the running app, never because its rows are ticked. If the goal still does not hold, reopen it and fix it, or say in the report exactly what is left. The closing report names what was seen that proves the goal holds — the look is §5.3 above.
 
 ### 5.5 The Core Copy (Second, Lighter App) Waits For Its Preconditions
 - **Preconditions, all five:** engine out and settled; plugins settled; modules settled; database settled; main app at MVP (import/export, QR module). Then fork, strip, drive down memory and device/browser requirement.
@@ -117,29 +115,20 @@ The application must execute reliably across diverse host environments, and reac
 
 ## 6. Token-Sparing Edit Discipline (Required)
 
-Minimum tokens and round trips are requirements, not preferences: the prose rules live in
-`prompts/master_system_prompt.md` §1 and the §5.3 verdict, so this section adds only the write-and-tool
-consequences.
+Minimum tokens and round trips are requirements, not preferences: the prose rules live in `prompts/master_system_prompt.md` §1 and the §5.3 verdict; this section adds only the write-and-tool consequences.
 
 - **Diff-first writes:** targeted edits (`str_replace` / patch hunks); never whole-file-replace an existing file unless the user asks for a rewrite.
 - **Read the window, not the file:** locate with `code_search` / `glob`, then read only the lines needed (`offset` / `limit`); never re-read a file the tool already acknowledged.
 - **Batch:** one response for independent tool calls, one command for several checks.
-- **Moved detail:** worktree baseline builds (never `git stash -u`), raised chunk budgets, generator commands, skill publishing: [`rules/RULE_DETAILS.md`](docs/agent/rules/RULE_DETAILS.md); decision-ledger row shape and gates: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
-
----
-
-### Generated files, ids and merges
-
-Renders and merge hooks — procedure and fold-in rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+- **Moved detail:** worktree baseline builds (never `git stash -u`), raised chunk budgets, generator commands, skill publishing: [`rules/RULE_DETAILS.md`](docs/agent/rules/RULE_DETAILS.md). Renders, merge hooks, fold-in rules and decision-ledger row shape/gates: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ## 7. Chat Title Status Line (Required)
 
-The owner reads progress in the chat title on a phone, so every reply opens with a status block that
-is condensed, current, paste-ready.
+The owner reads progress in the chat title on a phone, so every reply opens with a condensed, current, paste-ready status block.
 
 - **The opener is an ordered block** under `ALIGNED`, one line each, never merged: `PLANS: mine=<topic|none> claimed=<n> [quiet=<n>] open=<n>` (exact spacing and order; `NO PENDING WORK` when staging holds no plan files), then `EXISTING INCOMPLETE:` only when other unfinished plan files remain, then `STATUS: <state of the work now>`; rule: [`WORK_ORDER_PROTOCOL.md`](docs/user-terms/WORK_ORDER_PROTOCOL.md) 19-21, 28.
 - **One line, ≤ 45 characters — the `STATUS:` line** — phone-width: no second line, no paths, no trailing period, no full sentences. It names the plan or patch, never a finished step, and is rewritten whenever the work moves; a SHA appears only when it is the only useful fact.
-- **The clock line closes the reply, never opens it:** `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real Central time read from the environment clock, never estimated or copied (`prompts/master_system_prompt.md` §0); it sits after `Verified:`/`Landed:` and just before `Need from you:`.
+- **The clock line closes the reply, never opens it:** `NOW: <YYYY-MM-DD HH:MM CST|CDT>`, the real Central time read from the environment clock (`prompts/master_system_prompt.md` §0); it sits after `Verified:`/`Landed:` and just before `Need from you:`.
 - **Omit the whole block** on import-only fast-boot (§0), read-only Q&A, inline completions, a background-wait yield turn and `AR:`/`WO:` rounds, where the batched work and `Waiting on <task>.` stand in until the final reply. A handoff-only request replies `Saved: ...` plus an `EXISTING INCOMPLETE:` line in the opener block ([`WORK_ORDER_PROTOCOL.md`](docs/user-terms/WORK_ORDER_PROTOCOL.md) 51-54).
 - AR/WO: [ASSISTANT_ROUND.md](docs/agent/rules/ASSISTANT_ROUND.md) 43, 48, 56
 
@@ -147,14 +136,13 @@ is condensed, current, paste-ready.
 
 ## 8. Turn-End Handoff Line (Required)
 
-Every reply closes with the one thing the owner has to supply, decide or press next — so a finished
-answer is never mistaken for a finished job.
+Every reply closes with the one thing the owner has to supply, decide or press next.
 
 - **Last line of every reply except an `AR:` or `WO:` round** (ASSISTANT_ROUND.md, owner-facing block dropped): `Need from you: <one concrete action, decision or answer>`, or
   `Need from you: nothing.` when the work genuinely needs no input. One line, on its own paragraph,
   no bullet list of chores.
 - **Be actionable:** a yes/no on a follow-up, a secret under Settings → Project secrets, a GitHub
-  button, a device to test on, or the next request to type — the one thing that unblocks the work.
+  button, a device to test on, or the next request to type.
 - **Several items:** list the blocking one and mark the rest optional in the same line; never make
   the owner read back through the reply to guess what matters.
 - **Fill the three jobs separately:** `STATUS:` (§7) names the current step at the top,

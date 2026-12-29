@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: origin/main 3d92447a8; no code/test/bundle change.
 - Do not repeat: Nothing.
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-29 15:03 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
+
+- Did: Work order TRIM-AGENTS-MD created and claimed by this chat after the owner said yes to trim the repeated wording in AGENTS.md (owner row hold-agents-md-trim). Trimmed AGENTS.md from 20,774 B to 20,260 B (84.4% of the 24,000 B gate budget, under the 85% WARN line), keeping every rule and every decision-pinned phrase. Folded the separate Generated files, ids and merges subsection into the Moved detail bullet; condensed repeated wording in the AI Studio lean-dev subsection, Canonical Rules, Repo Home, three-layer intro, shell capability line, UI-look bullet, 5.4, 6 intro, 7 intro and clock line, and the first and Be actionable bullets of 8. Restored the phrase Refraining from pushback is how the owner misses things after verify:decisions flagged its removal. Ran regen:agent-config (updated PLATFORM_RULES_FINDINGS.md and AGENT_READING_MAP.md). Closed owner row hold-agents-md-trim in src/domain/humanAttentionRegister.data.json and HUMAN_QUEUE.md. Checks: verify:agent-config PASS, verify:gates PASS, gen-preflight --check in sync, verify:human-register PASS, verify:rule-duplication PASS. Plan file could not be placed in AskKim/staging from this chat; this entry is the plan and the claim and asks an assistant to place plans/workorder-trim-agents-md.yaml and claims/freebuff-8b8474b3e778f018589df9b6.md.
+- Ref: AskKim/staging plans/workorder-trim-agents-md.yaml; claim claims/freebuff-8b8474b3e778f018589df9b6.md; owner approval in this chat 2026-12-29; owner row hold-agents-md-trim.
+- Do not repeat: Nothing waits; owner row hold-agents-md-trim is closed. Plan file and claim placement in AskKim/staging stay for an assistant.
+- Chat: freebuff/8b8474b3e778f018589df9b6
 
 ### 2026-12-29 07:17 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
 
