@@ -112,11 +112,13 @@ describe('BinderOptionsPanel', () => {
     expect(screen.getByText('Index, Schedule & Memo')).toBeTruthy();
     expect(screen.queryByLabelText('Optional breeder contact or sale transfer note')).toBeNull();
 
-    setSandboxModuleOverride('cages', 'active');
-    resetSandboxModuleOverridesCache();
     cleanup();
     render(
-      <BinderOptionsPanel binderPrintOptions={baseOptions} onChangeBinderPrintOptions={onChange} />
+      <BinderOptionsPanel
+        binderPrintOptions={baseOptions}
+        onChangeBinderPrintOptions={onChange}
+        cagesEnabled
+      />
     );
     expect(screen.getByText('Index, Schedule, Cages & Memo')).toBeTruthy();
   });
@@ -151,9 +153,7 @@ describe('Binder divider tabs', () => {
     expect(screen.queryByRole('option', { name: 'Cage section' })).toBeNull();
     cleanup();
 
-    setSandboxModuleOverride('cages', 'active');
-    resetSandboxModuleOverridesCache();
-    render(<Tabs animals={animals} base="" onHtml={vi.fn()} />);
+    render(<Tabs animals={animals} base="" onHtml={vi.fn()} cagesEnabled />);
     expect(screen.getByRole('option', { name: 'Cage section' })).toBeTruthy();
   });
 });

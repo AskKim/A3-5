@@ -136,6 +136,16 @@ Choices about what version comes next, what V4 and V5 include, and which modules
   - `docs/app/admin/QR_HANDOFF_2026-12-16.md` :: OPEN — no decision needed today
   - `src/domain/shareablePedigreeCard.ts` :: The QR code is a link into the app on the device that made this card.
 
+### Decide whether to build a storage quarantine store
+
+- **id:** `decision-quarantine-store-missing`
+- **tier:** `soft`
+- **summary:** WO-59 asked for a quarantine viewer for corrupt or set-aside database and image copies. No storage quarantine store exists in the app or in the engine, so nothing sets copies aside and the viewer can only say the list is unavailable.
+- **action:** Say whether to build a storage quarantine store first, or close WO-59.
+- **done when:** A storage quarantine store lists set-aside copies and the viewer shows them, or WO-59 is closed as not needed.
+- **evidence:**
+  - `src/domain/quarantineSummary.ts` :: no storage quarantine store exists in the app or the engine yet
+
 ## Build, budget and browsers
 
 <!-- human-queue-section: build-budget-browsers -->
@@ -1444,10 +1454,10 @@ Label, word and keyboard choices on the animal form and record.
 - **summary:** Herd Status values are `Kit` / `Junior` and age filters are `Kits` / `Juniors` — keep both, or rename one list?
 - **action:** Reply with one word: `Status` or `Filter` (or `Keep`). Then the affected screens follow your answer.
 - **done when:** You have answered A8 with one word, and the affected screens match your answer.
-- **note:** OWNER-CALLS-2026-12-23 row A8; raised at one-thing-two-names-2026-12-23.md:74; touches src/components/herd/AnimalEditorSections.tsx:316, :346; src/domain/models/helpers.ts:36-44; src/components/HerdScreen.tsx:1501; src/components/herd/herdSelectors.ts:100-104
+- **note:** OWNER-CALLS-2026-12-23 row A8; raised at one-thing-two-names-2026-12-23.md:74; touches src/components/herd/animalEditorSections/classification.tsx; src/domain/models/helpers.ts:36-44; src/components/HerdScreen.tsx:1501; src/components/herd/herdSelectors.ts:100-104
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | A8 |
-  - `src/components/herd/AnimalEditorSections.tsx` :: Kit
+  - `src/components/herd/animalEditorSections/classification.tsx` :: Kit
 
 ### Choose one name for the formal pedigree print
 

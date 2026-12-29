@@ -21,8 +21,9 @@ import { usePwaUpdateStatus } from '../../app/ports/pwaUpdateManager';
 import { DiagnosticQuotaPreflightResult } from '../../app/ports/storageProtection';
 import { DeveloperConsoleSubunitId, computeSnapshotCollectionFootprint } from '../../domain/developmentGuardrails';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { QUARANTINE_LISTING_UNAVAILABLE_MESSAGE } from '../../domain/quarantineSummary';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { ChevronDown, ChevronUp, Database, FolderSearch, HardDrive, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
+import { Archive, ChevronDown, ChevronUp, Database, FolderSearch, HardDrive, RefreshCw, ShieldCheck, Zap } from 'lucide-react';
 
 const CLS_0 = `${CLASSES.f} border ${CLASSES.b} disabled:opacity-50`;
 const CLS_1 = `${CLASSES.f} border ${CLASSES.b} inline-flex items-center gap-1.5`;
@@ -497,6 +498,57 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
               )}
             </section>
           </div>
+
+          {/* Quarantined Copies: corrupt or set-aside database and image copies */}
+          <section
+            aria-labelledby={`${baseId}-quarantine-viewer-heading`}
+            className={CLS_4}
+          >
+            <button
+              type="button"
+              aria-expanded={subunitOpen.quarantine_viewer}
+              aria-controls={`${baseId}-quarantine-viewer-panel`}
+              onClick={() => toggleSubunit('quarantine_viewer')}
+              className={CLS_8}
+            >
+              <div className="min-w-0 flex-1">
+                <div className={CLS_14}>
+                  <h2
+                    id={`${baseId}-quarantine-viewer-heading`}
+                    className={CLS_7}
+                  >
+                    Quarantined Copies
+                  </h2>
+                  <span className={`font-mono text-[11px] ${CLASSES.J}`}>
+                    Unavailable
+                  </span>
+                </div>
+                <p className={CLS_11}>
+                  Corrupt or set-aside database and image copies that storage kept for inspection.
+                </p>
+              </div>
+              <span className={CLS_3}>
+                <Archive className={CLS_10} aria-hidden="true" />
+                {subunitOpen.quarantine_viewer ? (
+                  <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                )}
+              </span>
+            </button>
+
+            {subunitOpen.quarantine_viewer && (
+              <div id={`${baseId}-quarantine-viewer-panel`} className="space-y-3 pt-1">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className={CLS_6}
+                >
+                  {QUARANTINE_LISTING_UNAVAILABLE_MESSAGE}
+                </div>
+              </div>
+            )}
+          </section>
 
           {/* Snapshot Collection Footprint & Rolling IDB Backups */}
           <section
