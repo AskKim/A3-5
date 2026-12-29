@@ -124,17 +124,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1413 TypeScript/TSX/CSS files, 318,556 lines.
+- **Source files:** 1414 TypeScript/TSX/CSS files, 318,624 lines.
 - **Tests:** 1083 test files, 319,999 lines, run by Vitest.
-- **Module split:** 1512 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1399 content-specific modules.
+- **Module split:** 1513 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1400 content-specific modules.
 - **npm scripts:** 108 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 686 | 149,334 |
-| `src/domain/` | 399 | 99,931 |
+| `src/components/` | 687 | 149,362 |
+| `src/domain/` | 399 | 99,968 |
 | `src/storage/` | 108 | 26,787 |
-| `src/hooks/` | 130 | 23,313 |
+| `src/hooks/` | 130 | 23,316 |
 | `src/app/` | 67 | 10,046 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,336 |
@@ -158,9 +158,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 108 | 7.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 8.6% |
-| UI screens (`src/components/`) | 686 | 45.4% |
+| UI screens (`src/components/`) | 687 | 45.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1512 | 100% |
+| **Total** | 1513 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -245,7 +245,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
-| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
+| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 93 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 36 |

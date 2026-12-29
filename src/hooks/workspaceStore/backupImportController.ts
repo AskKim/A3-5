@@ -17,6 +17,7 @@
  * own format (plus the photos-only archive special case), their success toasts and error reporting.
  */
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   applyImportConflictAttentionFlags,
@@ -65,7 +66,7 @@ interface ImportedSnapshotResult {
   /** The sentences a merge toast adds about folded rows, already worded. */
   mergeSuffix?: string;
   /** The summary lines for the persistent on-screen card; `merge` only. */
-  summaryLines?: string[];
+  summaryLines?: ImportSummaryLine[];
   /** Row counts folded in; only present for `mode: 'merge'`. */
   merged?: {
     animalsAdded: number;

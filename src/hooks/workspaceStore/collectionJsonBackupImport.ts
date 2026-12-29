@@ -11,6 +11,7 @@
  */
 
 import { useCallback } from 'react';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 import { buildEmptyFallbackSettings } from '../../domain/models';
 import { clearStorageFullKnown } from '../../storage/storageProtection';
@@ -38,7 +39,7 @@ export function useCollectionJsonBackupImport(deps: CollectionActionsDeps) {
     restoreOffloadedColdBundlesAction(snapshot, refreshVaultAndColdStore);
 
   const importJsonBackup = useCallback(
-    async (jsonText: string, mode: 'merge' | 'replace'): Promise<string[] | undefined> => {
+    async (jsonText: string, mode: 'merge' | 'replace'): Promise<ImportSummaryLine[] | undefined> => {
       return enqueueStoreMutation(async () => {
         const currentSnapshot = snapshotRef.current;
         if (!currentSnapshot) return;

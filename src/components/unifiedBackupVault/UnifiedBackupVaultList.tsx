@@ -11,16 +11,17 @@ import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { removeBackupDrillStamp } from '../../domain/backupDrillStamps';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
-  B, C, D, DELETE_VAULT_ERROR, H, MUTED, RESTORE_REPLACES_NOTICE, ROLLING_BACKUP_KIND_LABEL, S, SHARED_CLASS_5,
-  SHARED_CLASS_6, SHARED_CLASS_7, SHARED_CLASS_8, SHARED_CLASS_9, SHARED_CLASS_10, SHARED_CLASS_11,
-  restoreBackupButtonName,
+  B, C, D, DELETE_VAULT_ERROR, FS, H, IFI, MUTED, NW, RESTORE_REPLACES_NOTICE, RLG, ROLLING_BACKUP_KIND_LABEL,
+  RXL, S, SHARED_CLASS_5, SHARED_CLASS_6, SHARED_CLASS_7, SHARED_CLASS_8, SHARED_CLASS_9, SHARED_CLASS_10,
+  SHARED_CLASS_11, TB, restoreBackupButtonName,
 } from './shared';
 import type { UnifiedBackupVaultModel } from './useUnifiedBackupVaultController';
 
-const C1 = `min-h-[44px] px-3 py-1.5 rounded-lg border ${B} ${S} text-base font-medium ${H} inline-flex items-center gap-1 whitespace-nowrap`;
-const C2 = `min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border ${B} ${S} ${MUTED} hover:text-[var(--workspace-danger)] ${H} inline-flex items-center justify-center`;
-const C3 = `min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-base font-semibold whitespace-nowrap ${D}`;
-const C4 = `min-h-[44px] px-2.5 py-1.5 rounded-lg border ${B} ${S} text-base`;
+const MH = 'min-h-[44px]';
+const C1 = `${MH} px-3 py-1.5 ${RLG} border ${B} ${S} ${TB} font-medium ${H} ${IFI} gap-1 ${NW}`;
+const C2 = `${MH} min-w-[44px] px-2.5 py-1.5 ${RLG} border ${B} ${S} ${MUTED} hover:text-[var(--workspace-danger)] ${H} ${IFI} justify-center`;
+const C3 = `${MH} px-3 py-1.5 ${RLG} bg-[var(--workspace-terracotta-button)] text-white ${TB} ${FS} ${NW} ${D}`;
+const C4 = `${MH} px-2.5 py-1.5 ${RLG} border ${B} ${S} ${TB}`;
 
 export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
   const [
@@ -46,14 +47,50 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
       <button type="button" onClick={() => setConfirmRestoreKey(null)} className={C4}>Cancel</button>
     </>
   );
+  const rowHeading = (label: string, iso: string) => (
+    <div className={SHARED_CLASS_7}>
+      <span>{label}</span>
+      <span className={`${MUTED}`}>·</span>
+      <span className={SHARED_CLASS_8}>{new Date(iso).toLocaleString('en-US')}</span>
+    </div>
+  );
+  const deletePrompt = (isBusy: boolean, message: string, onConfirm: () => void) => (
+    <ConfirmDeletePrompt message={message} busy={isBusy} onConfirm={onConfirm} onCancel={() => setConfirmDeleteKey(null)} />
+  );
+  const rowActions = (
+    isBusy: boolean, compareDisabled: boolean, compareKey: string, compareLabel: string,
+    onCompare: (triggerEl: HTMLButtonElement) => void, restoreLabel: string, restoreDisabled: boolean | undefined,
+    onRestore: () => void, deleteLabel: string, onDelete: () => void,
+    downloadLabel?: string, onDownload?: () => void
+  ) => (
+    <>
+      {downloadLabel && onDownload && (
+        <button type="button" disabled={isBusy} aria-busy={isBusy} onClick={onDownload} aria-label={downloadLabel} className={C1}>
+          <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          Download
+        </button>
+      )}
+      <button type="button" disabled={compareDisabled} onClick={(e) => onCompare(e.currentTarget)} aria-label={compareLabel} className={C1}>
+        <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+        {comparingKey === compareKey ? 'Reading backup…' : 'Compare'}
+      </button>
+      <button type="button" disabled={restoreDisabled} aria-label={restoreLabel} onClick={onRestore} className={C1}>
+        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+        Restore
+      </button>
+      <button type="button" disabled={isBusy} onClick={onDelete} aria-label={deleteLabel} className={C2}>
+        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+      </button>
+    </>
+  );
   return (
     <>
       {totalEntries === 0 ? (
-        <div className={`p-4 rounded-xl ${C} border ${B} text-base ${MUTED}`}>
+        <div className={`p-4 ${RXL} ${C} border ${B} ${TB} ${MUTED}`}>
           No local backups saved yet. Save a manual Backup Copy anytime or edit records to trigger automatic rolling &amp; monthly Backup Copies.
         </div>
       ) : (
-        <div className={`divide-y divide-[var(--workspace-border)] border ${B} rounded-xl ${C} overflow-hidden`}>
+        <div className={`divide-y divide-[var(--workspace-border)] border ${B} ${RXL} ${C} overflow-hidden`}>
           {shownOpfsBackups.map((item) => {
             const rowKey = `opfs:${item.key}`;
             const isConfirmRestore = confirmRestoreKey === rowKey;
@@ -70,11 +107,7 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
             return (
               <div key={rowKey} className={`${SHARED_CLASS_5}${inspection ? ' flex-wrap' : ''}`}>
                 <div className="min-w-0 space-y-0.5">
-                  <div className={SHARED_CLASS_7}>
-                    <span>{VAULT_KIND_LABELS[item.kind]}</span>
-                    <span className={`${MUTED}`}>·</span>
-                    <span className={SHARED_CLASS_8}>{new Date(item.createdAtIso).toLocaleString('en-US')}</span>
-                  </div>
+                  {rowHeading(VAULT_KIND_LABELS[item.kind], item.createdAtIso)}
                   <div className={SHARED_CLASS_10}>
                     Local backup · v{item.schemaVersion} · {item.animalCount} animal
                     {item.animalCount === 1 ? '' : 's'} ·{' '}
@@ -88,53 +121,34 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
                   {isConfirmRestore ? (
                     <>
                       {checkText && (
-                        <div role="region" aria-label="Backup Copy check" className={`${SHARED_CLASS_6} whitespace-pre-line p-3 rounded-xl ${C} border ${B}`}>{checkText}</div>
+                        <div role="region" aria-label="Backup Copy check" className={`${SHARED_CLASS_6} whitespace-pre-line p-3 ${RXL} ${C} border ${B}`}>{checkText}</div>
                       )}
                       {confirmRestoreRow(isBusy, () => void restoreVaultOpfs(item.key))}
                     </>
                   ) : isConfirmDelete ? (
-                    <ConfirmDeletePrompt
-                      message={`Delete the Backup Copy “${item.fileName}”? Your live workspace stays. This cannot be undone.`}
-                      busy={isBusy}
-                      onConfirm={() =>
-                        void runVaultAction(item.key, onDeleteOpfsBackup, DELETE_VAULT_ERROR, () => {
-                          setConfirmDeleteKey(null);
-                          if (openedBackup?.key === item.key) setOpenedBackup(null);
-                          forgetStamp(`opfs:${item.key}`);
-                        })
-                      }
-                      onCancel={() => setConfirmDeleteKey(null)}
-                    />
-                  ) : (
-                    <>
-                      <button type="button" disabled={isBusy} aria-busy={isBusy}
-                        onClick={() => void runVaultAction(item.key, onDownloadOpfsBackup, 'Could not download this Backup Copy. Try again.')} aria-label={`Download ${item.fileName}`} className={C1}>
-                        <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                        Download
-                      </button>
-                      <button type="button" disabled={comparingKey !== null}
-                        onClick={(e) => void inspectBackupReadOnly({ source: 'opfs', item }, { triggerEl: e.currentTarget })}
-                        aria-label={`Compare ${VAULT_KIND_LABELS[item.kind]} from ${new Date(item.createdAtIso).toLocaleString('en-US')} with current herd`} className={C1}>
-                        <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-                        {comparingKey === `opfs:${item.key}` ? 'Reading backup…' : 'Compare'}
-                      </button>
-                      <button type="button"
-                        aria-label={restoreBackupButtonName(VAULT_KIND_LABELS[item.kind], item.createdAtIso, item.byteSize)}
-                        onClick={() => {
-                          setConfirmDeleteKey(null);
-                          setConfirmRestoreKey(`opfs:${item.key}`);
-                        }} className={C1}>
-                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                        Restore
-                      </button>
-                      <button type="button" disabled={isBusy}
-                        onClick={() => {
-                          setConfirmRestoreKey(null);
-                          setConfirmDeleteKey(`opfs:${item.key}`);
-                        }} aria-label={`Delete backup ${item.fileName}`} className={C2}>
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </>
+                    deletePrompt(isBusy, `Delete the Backup Copy “${item.fileName}”? Your live workspace stays. This cannot be undone.`, () =>
+                      void runVaultAction(item.key, onDeleteOpfsBackup, DELETE_VAULT_ERROR, () => {
+                        setConfirmDeleteKey(null);
+                        if (openedBackup?.key === item.key) setOpenedBackup(null);
+                        forgetStamp(`opfs:${item.key}`);
+                      })
+                    )
+                  ) : rowActions(
+                    isBusy, comparingKey !== null, `opfs:${item.key}`,
+                    `Compare ${VAULT_KIND_LABELS[item.kind]} from ${new Date(item.createdAtIso).toLocaleString('en-US')} with current herd`,
+                    (triggerEl) => void inspectBackupReadOnly({ source: 'opfs', item }, { triggerEl }),
+                    restoreBackupButtonName(VAULT_KIND_LABELS[item.kind], item.createdAtIso, item.byteSize), undefined,
+                    () => {
+                      setConfirmDeleteKey(null);
+                      setConfirmRestoreKey(`opfs:${item.key}`);
+                    },
+                    `Delete backup ${item.fileName}`,
+                    () => {
+                      setConfirmRestoreKey(null);
+                      setConfirmDeleteKey(`opfs:${item.key}`);
+                    },
+                    `Download ${item.fileName}`,
+                    () => void runVaultAction(item.key, onDownloadOpfsBackup, 'Could not download this Backup Copy. Try again.')
                   )}
                 </div>
               </div>
@@ -147,11 +161,7 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
             return (
               <div key={`idb:${rb.key}`} className={SHARED_CLASS_5}>
                 <div className="min-w-0 space-y-0.5">
-                  <div className={SHARED_CLASS_7}>
-                    <span>{ROLLING_BACKUP_KIND_LABEL}</span>
-                    <span className={`${MUTED}`}>·</span>
-                    <span className={SHARED_CLASS_8}>{new Date(rb.savedAtIso).toLocaleString('en-US')}</span>
-                  </div>
+                  {rowHeading(ROLLING_BACKUP_KIND_LABEL, rb.savedAtIso)}
                   <div className={SHARED_CLASS_10}>
                     {rb.animalCount} animal
                     {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
@@ -165,42 +175,26 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
                 </div>
                 <div className={SHARED_CLASS_9}>
                   {isConfirmRestore ? confirmRestoreRow(isBusy, () => void restoreVaultRolling(rb.key)) : isConfirmDelete ? (
-                    <ConfirmDeletePrompt
-                      message={`Delete the Backup Copy from ${new Date(rb.savedAtIso).toLocaleString('en-US')}? Your live workspace stays. This cannot be undone.`}
-                      busy={isBusy}
-                      onConfirm={() =>
-                        void runVaultAction(rb.key, onDeleteRollingBackup, DELETE_VAULT_ERROR, () => {
-                          setConfirmDeleteKey(null);
-                          forgetStamp(`idb:${rb.key}`);
-                        })
-                      }
-                      onCancel={() => setConfirmDeleteKey(null)}
-                    />
-                  ) : (
-                    <>
-                      <button type="button" disabled={isBusy || comparingKey !== null}
-                        onClick={(e) => void inspectBackupReadOnly({ source: 'idb', item: rb }, { triggerEl: e.currentTarget })}
-                        aria-label={`Compare ${ROLLING_BACKUP_KIND_LABEL} from ${new Date(rb.savedAtIso).toLocaleString('en-US')} with current herd`} className={C1}>
-                        <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-                        {comparingKey === `idb:${rb.key}` ? 'Reading backup…' : 'Compare'}
-                      </button>
-                      <button type="button"
-                        aria-label={restoreBackupButtonName(ROLLING_BACKUP_KIND_LABEL, rb.savedAtIso, rb.byteSize)}
-                        disabled={isBusy} onClick={() => {
-                          setConfirmDeleteKey(null);
-                          setConfirmRestoreKey(`idb:${rb.key}`);
-                        }} className={C1}>
-                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                        Restore
-                      </button>
-                      <button type="button" disabled={isBusy}
-                        onClick={() => {
-                          setConfirmRestoreKey(null);
-                          setConfirmDeleteKey(`idb:${rb.key}`);
-                        }} aria-label={`Delete Backup Copy ${rb.savedAtIso}`} className={C2}>
-                        <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </>
+                    deletePrompt(isBusy, `Delete the Backup Copy from ${new Date(rb.savedAtIso).toLocaleString('en-US')}? Your live workspace stays. This cannot be undone.`, () =>
+                      void runVaultAction(rb.key, onDeleteRollingBackup, DELETE_VAULT_ERROR, () => {
+                        setConfirmDeleteKey(null);
+                        forgetStamp(`idb:${rb.key}`);
+                      })
+                    )
+                  ) : rowActions(
+                    isBusy, isBusy || comparingKey !== null, `idb:${rb.key}`,
+                    `Compare ${ROLLING_BACKUP_KIND_LABEL} from ${new Date(rb.savedAtIso).toLocaleString('en-US')} with current herd`,
+                    (triggerEl) => void inspectBackupReadOnly({ source: 'idb', item: rb }, { triggerEl }),
+                    restoreBackupButtonName(ROLLING_BACKUP_KIND_LABEL, rb.savedAtIso, rb.byteSize), isBusy,
+                    () => {
+                      setConfirmDeleteKey(null);
+                      setConfirmRestoreKey(`idb:${rb.key}`);
+                    },
+                    `Delete Backup Copy ${rb.savedAtIso}`,
+                    () => {
+                      setConfirmRestoreKey(null);
+                      setConfirmDeleteKey(`idb:${rb.key}`);
+                    }
                   )}
                 </div>
               </div>

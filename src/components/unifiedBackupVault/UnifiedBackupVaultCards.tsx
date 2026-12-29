@@ -11,10 +11,12 @@ import {
 import { RescueBundleLink } from '../development/RescueBundlePanel';
 import { BackupSafetyCheckCard } from '../backup/BackupSafetyCheckCard';
 import {
-  B, C, D, H, INK, MUTED, S, SHARED_CLASS_9, SHARED_CLASS_11, SHARED_CLASS_12, SHARED_TEXT_1,
-  fieldLengthHint,
+  B, C, D, FS, H, IFI, INK, MUTED, NW, RLG, RXL, S, SHARED_CLASS_9, SHARED_CLASS_11, SHARED_CLASS_12,
+  SHARED_TEXT_1, TB, fieldLengthHint,
 } from './shared';
 import type { UnifiedBackupVaultModel } from './useUnifiedBackupVaultController';
+
+const MH = 'min-h-[44px]';
 
 export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: ReactNode) {
   const [
@@ -34,11 +36,11 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
     <>
       <div className={SHARED_CLASS_12}>
         <div>
-          <h3 className={`text-base font-semibold ${INK} flex items-center gap-2`}>
+          <h3 className={`${TB} ${FS} ${INK} flex items-center gap-2`}>
             <HardDrive className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>Local Backups ({totalEntries})</span>
           </h3>
-          <p className={`text-base ${MUTED} mt-0.5`}>
+          <p className={`${TB} ${MUTED} mt-0.5`}>
             {opfsSupported
               ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
               : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept. Download a full backup export to keep a copy off this device.`}{' '}
@@ -47,7 +49,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {badge}
-          <button type="button" onClick={onOpenColdStoreModal} className={`min-h-[44px] px-3 py-1.5 rounded-xl border ${B} ${C} text-base font-medium ${H} inline-flex items-center gap-1.5 whitespace-nowrap`}>
+          <button type="button" onClick={onOpenColdStoreModal} className={`${MH} px-3 py-1.5 ${RXL} border ${B} ${C} ${TB} font-medium ${H} ${IFI} gap-1.5 ${NW}`}>
             <Archive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>
               Offloaded animals ({coldBundlesCount}
@@ -64,11 +66,11 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
 
       {/* Unbacked Prune / Sync-Retained Warning Alert */}
       {pruneSyncWarning && (
-        <div role="alert" className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex items-start justify-between gap-2.5">
+        <div role="alert" className={`p-3 ${RXL} bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] ${TB} flex items-start justify-between gap-2.5`}>
           <div className="flex items-start gap-2 min-w-0">
             <AlertTriangle className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
-              <div className={`font-semibold ${INK}`}>
+              <div className={`${FS} ${INK}`}>
                 {pruneSyncWarning.retained
                   ? 'Expiring Local Backups Retained Pending Sync'
                   : 'Aging Local Backups Pruned Without Sync Copy'}
@@ -77,7 +79,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
             </div>
           </div>
           {onDismissPruneWarning && (
-            <button type="button" onClick={onDismissPruneWarning} aria-label="Dismiss prune warning" className={`min-h-[44px] min-w-[44px] rounded-lg hover:bg-[var(--workspace-surface)]/70 flex items-center justify-center shrink-0`}>
+            <button type="button" onClick={onDismissPruneWarning} aria-label="Dismiss prune warning" className={`${MH} min-w-[44px] ${RLG} hover:bg-[var(--workspace-surface)]/70 flex items-center justify-center shrink-0`}>
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
@@ -85,10 +87,10 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
       )}
 
       {/* Pre-Prune External Backup Sync Folder */}
-      <div className={`p-3.5 rounded-xl ${C} border ${B} space-y-2 text-base`}>
+      <div className={`p-3.5 ${RXL} ${C} border ${B} space-y-2 ${TB}`}>
         <div className={SHARED_CLASS_12}>
           <div className="space-y-0.5 min-w-0 flex-1">
-            <div className={`font-semibold ${INK} flex items-center gap-1.5`}>
+            <div className={`${FS} ${INK} flex items-center gap-1.5`}>
               <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Sync folder for extra backups</span>
             </div>
@@ -102,9 +104,9 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
                   : 'Disabled: Persistent folder access (showDirectoryPicker) is unsupported in this browser (e.g., iOS Safari or older Firefox). Export manual .JSON backups off-device regularly.'}
             </p>
             {opfsSupported && backupSyncStatus?.configured && (
-              <div aria-live="polite" className={`text-base font-mono ${MUTED} pt-0.5`}>
+              <div aria-live="polite" className={`${TB} font-mono ${MUTED} pt-0.5`}>
                 Permission:{' '}
-                <span className={`${INK} font-semibold`}>
+                <span className={`${INK} ${FS}`}>
                   {backupSyncStatus.permissionState === 'granted'
                     ? 'Ready (auto-offload active)'
                     : backupSyncStatus.permissionState === 'prompt'
@@ -124,20 +126,20 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
                 <>
                   {backupSyncStatus.permissionState !== 'granted' && onReauthorizeBackupSync && (
                     <button type="button" disabled={syncBusy} onClick={() => void runSync(onReauthorizeBackupSync)}
-                      className={`min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold whitespace-nowrap ${D}`}>
+                      className={`${MH} px-3 py-1 ${RLG} bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] ${TB} ${FS} ${NW} ${D}`}>
                       Re-authorize Folder
                     </button>
                   )}
                   {onSyncVaultToSyncNow && (
                     <button type="button" disabled={syncBusy || opfsBackups.length === 0} onClick={() => void runSync(onSyncVaultToSyncNow)}
-                      className={`min-h-[44px] px-2.5 py-1 rounded-lg border ${B} ${S} text-base font-medium ${H} inline-flex items-center gap-1 whitespace-nowrap ${D}`}>
+                      className={`${MH} px-2.5 py-1 ${RLG} border ${B} ${S} ${TB} font-medium ${H} ${IFI} gap-1 ${NW} ${D}`}>
                       <RefreshCw className="w-3 h-3" aria-hidden="true" />
                       Sync Backups Now
                     </button>
                   )}
                   {onDisconnectBackupSync && (
                     <button type="button" disabled={syncBusy} onClick={() => void runSync(onDisconnectBackupSync)}
-                      className={`min-h-[44px] px-2.5 py-1 rounded-lg border ${B} ${S} text-base ${MUTED} hover:text-[var(--workspace-ink)] whitespace-nowrap ${D}`}>
+                      className={`${MH} px-2.5 py-1 ${RLG} border ${B} ${S} ${TB} ${MUTED} hover:text-[var(--workspace-ink)] ${NW} ${D}`}>
                       Disconnect
                     </button>
                   )}
@@ -145,14 +147,14 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
               ) : (
                 onConnectBackupSync && (
                   <button type="button" disabled={syncBusy} onClick={() => void runSync(onConnectBackupSync)}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap ${D}`}>
+                    className={`${MH} px-3 py-1.5 ${RLG} bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] ${TB} ${FS} ${IFI} gap-1.5 ${NW} ${D}`}>
                     <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                     Connect Backup Folder
                   </button>
                 )
               )
             ) : (
-              <button type="button" disabled aria-describedby={SHARED_TEXT_1} className={`min-h-[44px] px-3 py-1.5 rounded-lg border ${B} ${S} ${MUTED} text-base font-semibold inline-flex items-center gap-1.5 whitespace-nowrap opacity-55 cursor-not-allowed`}>
+              <button type="button" disabled aria-describedby={SHARED_TEXT_1} className={`${MH} px-3 py-1.5 ${RLG} border ${B} ${S} ${MUTED} ${TB} ${FS} ${IFI} gap-1.5 ${NW} opacity-55 cursor-not-allowed`}>
                 <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                 Connect Backup Folder
               </button>
@@ -164,13 +166,13 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
       {/* Manual Snapshot Creation Row */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="flex-1 min-w-0 space-y-1">
-          <input type="text" aria-label="Optional Backup Copy note" placeholder="Backup Copy label (optional)" value={noteInput} maxLength={120} onChange={(e) => setNoteInput(e.target.value)} className={`w-full min-h-[44px] px-3 py-2 rounded-xl ${C} border ${B} text-base`} />
+          <input type="text" aria-label="Optional Backup Copy note" placeholder="Backup Copy label (optional)" value={noteInput} maxLength={120} onChange={(e) => setNoteInput(e.target.value)} className={`w-full ${MH} px-3 py-2 ${RXL} ${C} border ${B} ${TB}`} />
           <p className={`text-[11px] ${MUTED} tabular-nums`}>
             {fieldLengthHint(noteInput, 120)}
           </p>
         </div>
         <button type="button" disabled={savingVault} onClick={() => void handleSaveSnapshot()}
-          className={`min-h-[44px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold hover:opacity-95 ${D} inline-flex items-center justify-center gap-1.5 sm:shrink-0`}>
+          className={`${MH} max-w-full px-4 py-2 ${RXL} bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] ${TB} ${FS} hover:opacity-95 ${D} ${IFI} justify-center gap-1.5 sm:shrink-0`}>
           <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{savingVault ? 'Saving Local Backup...' : 'Save Local Backup Now'}</span>
         </button>
@@ -185,7 +187,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
           }} />
         <button type="button" disabled={!opfsSupported || openingBackupFile}
           aria-describedby="open-backup-copy-hint" onClick={() => openBackupFileRef.current?.click()}
-          className={`min-h-[44px] max-w-full px-4 py-2 rounded-xl border ${B} ${S} text-base font-semibold ${H} ${D} inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:shrink-0`}>
+          className={`${MH} max-w-full px-4 py-2 ${RXL} border ${B} ${S} ${TB} ${FS} ${H} ${D} ${IFI} justify-center gap-1.5 ${NW} sm:shrink-0`}>
           <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{openingBackupFile ? 'Checking Backup Copy...' : 'Open Backup Copy from Device'}</span>
         </button>
@@ -197,7 +199,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
       {totalEntries > 0 && currentSnapshot && (
         <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <button type="button" disabled={drillRunning || comparingKey !== null}
-            onClick={(e) => void handleTestLatestBackup(e.currentTarget)} className="min-h-11 min-w-11 max-w-full px-4 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] text-base font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 whitespace-nowrap sm:shrink-0">
+            onClick={(e) => void handleTestLatestBackup(e.currentTarget)} className={`min-h-11 min-w-11 max-w-full px-4 py-2 ${RXL} border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] ${TB} ${FS} hover:opacity-95 disabled:opacity-50 ${IFI} justify-center gap-1.5 ${NW} sm:shrink-0`}>
             <ShieldCheck className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
             <span>{drillRunning ? 'Reading backup…' : 'Test My Latest Backup'}</span>
           </button>
@@ -210,13 +212,13 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
       <BackupSafetyCheckCard vaultLastIso={latestVaultVerifiedIso} />
 
       {drillStatusNotice && (
-        <div role="status" aria-live="polite" className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm text-[var(--workspace-ink)]">
+        <div role="status" aria-live="polite" className={`p-3 ${RXL} bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm text-[var(--workspace-ink)]`}>
           {drillStatusNotice}
         </div>
       )}
 
       {vaultError && (
-        <div role="alert" className={`p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base ${INK}`}>
+        <div role="alert" className={`p-3 ${RXL} bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] ${TB} ${INK}`}>
           {vaultError}
         </div>
       )}

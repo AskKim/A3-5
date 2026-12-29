@@ -20,6 +20,7 @@
 
 import { Suspense, useEffect, useId, useMemo, useRef } from 'react';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
+import type { ImportSummaryLine } from '../domain/importedAnimalCompleteness';
 import {
   getHeavyZipExportGate,
   getTierStoragePolicy,
@@ -120,6 +121,7 @@ interface ImportExportHubScreenProps {
   onConsumedInitialSection?: () => void;
   onOpenSettings: () => void;
   onOpenReports?: () => void;
+  onOpen?: (animalId: string) => void;
   recordBackupExport: (
     format: 'zip' | 'sqlite' | 'json',
     fileName?: string
@@ -138,12 +140,12 @@ interface ImportExportHubScreenProps {
     error?: string;
   }>;
   /** Resolves with the import summary lines, when the import produced them. */
-  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<string[] | undefined>;
+  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<ImportSummaryLine[] | undefined>;
   onImportBackupArchive: (
     bytes: Uint8Array,
     fileName: string,
     mode: 'merge' | 'replace'
-  ) => Promise<string[] | undefined>;
+  ) => Promise<ImportSummaryLine[] | undefined>;
   onImportDeltaOperations: (ops: SyncOperation[]) => Promise<void>;
   onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
   onExportSqliteBytes: () => Promise<Uint8Array | null>;
@@ -193,6 +195,7 @@ export function ImportExportHubScreen({
   onConsumedInitialSection,
   onOpenSettings,
   onOpenReports,
+  onOpen,
   recordBackupExport,
   onUpdateSettings,
   onApplyPlatformImport,
@@ -466,7 +469,7 @@ export function ImportExportHubScreen({
         }}
       />
       <div ref={restoreResultRef}>
-        <RestoreResultCard lines={restoreResultLines} />
+        <RestoreResultCard lines={restoreResultLines} onOpen={onOpen} />
       </div>
       {!excludeSampleDataFromBackups && (
         <SampleDataNudges

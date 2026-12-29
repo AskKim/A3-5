@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import type { AnimalEditorGeneticsSectionProps, H } from '../../domain/animalEditorGeneticsSectionTypes';
+import type { AnimalEditorGeneticsSectionProps, H } from './genetics/shared';
 import { SECTION_DIVIDER_CLASS } from './animalEditorClasses';
 
 export function useAnimalEditorGeneticsSection() {
