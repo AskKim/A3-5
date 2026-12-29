@@ -13,13 +13,14 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { Copy, Printer, X } from 'lucide-react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import type { Animal } from '../../domain/models';
+import { formatSexForSpecies, type Animal, type SpeciesProfile } from '../../domain/models';
 import { buildEmergencyHerdSummaryRows } from '../../domain/transferPacket';
 
 interface EmergencySummaryDialogProps {
   open: boolean;
   onClose: () => void;
   speciesName: string;
+  speciesProfile: SpeciesProfile;
   animals: Animal[];
 }
 
@@ -27,6 +28,7 @@ export function EmergencySummaryDialog({
   open,
   onClose,
   speciesName,
+  speciesProfile,
   animals,
 }: EmergencySummaryDialogProps) {
   const baseId = useId();
@@ -38,10 +40,13 @@ export function EmergencySummaryDialog({
   });
   const [notice, setNotice] = useState('');
 
-  const rows = useMemo(
-    () => buildEmergencyHerdSummaryRows(animals, speciesName),
-    [animals, speciesName]
-  );
+  const rows = useMemo(() => {
+    const animalsById = new Map(animals.map((animal) => [animal.id, animal]));
+    return buildEmergencyHerdSummaryRows(animals, speciesName).map((row) => ({
+      ...row,
+      sex: formatSexForSpecies(animalsById.get(row.id)?.sex ?? 'Unknown', speciesProfile),
+    }));
+  }, [animals, speciesName, speciesProfile]);
 
   if (!open) return null;
 
