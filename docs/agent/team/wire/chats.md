@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 16:04 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Split src/components/settings-sync/CalendarSection.tsx into host plus src/components/settings-sync/calendarSection/{Part1-4, shared}: host 187 lines / 7333 B (types extracted to shared leaf to break a verify:layers cycle), parts 68/272/272/259 lines, total 1058 lines / 43891 B vs 55101 B cap. Exported CalendarSection and CalendarSectionProps re-exported from the original path. No behavior change.
+- Ref: Rebased calendar-split onto origin/main; tsc --noEmit, CalendarSection.paths.test.tsx (6), componentsBindingBacklogResiduals (85), calendarImportModal (27), keeperSettingsSectionNames (3) pass; verify:modules, verify:gates (34/34), verify:chunks (0 cycles), verify:bundle-budget pass: dev preview 110 entries / 5018 KiB of 5027, keeper 100 / 4668 of 4688.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-29 15:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Split src/components/BreedingCalendarPanel.tsx (922 lines, 39223 B) into host (34 lines) plus src/components/breedingCalendar/{useBreedingCalendarPanel, Part1-4, shared}; inlined the 34px hit-area class in Part1 to satisfy verify:a11y-targets. Host and all parts under 300 lines; total 29456 B vs 41184 B cap. No behavior change.
