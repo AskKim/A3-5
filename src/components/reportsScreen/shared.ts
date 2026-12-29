@@ -1,5 +1,10 @@
 /** @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared props, types and pure helpers for the Reports screen parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Defines `ReportsScreenProps`, `PrintPreviewState` and catalogue, filter and export helpers.
  */
 import {
   Baby,

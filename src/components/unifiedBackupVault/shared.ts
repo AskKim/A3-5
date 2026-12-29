@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Shared constants, class-name shorthands, types and helpers for the backup vault panel split.
+ *
+ * PART 1 — FOR HUMANS: Shared constants, class shorthands, types and helpers for the Local Backups panel split.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exports the panel props and row types, restore button names and shared styling values.
  */
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import type { DeviceCapabilityTierNumber } from '../../domain/deviceCapability';

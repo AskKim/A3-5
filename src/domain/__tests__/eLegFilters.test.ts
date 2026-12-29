@@ -9,7 +9,7 @@ import {
   matchesELegVaultFilter,
   rowMatchesELegVaultFilter,
   validateELegAttachmentIntegrity,
-} from '../eLegFilters';
+} from '@askkim/pedigree-elegs/eLegFilters';
 
 // Minimal valid 1x1 PNG data URL with authentic PNG magic bytes (89 50 4E 47).
 const VALID_PNG_DATA_URL =

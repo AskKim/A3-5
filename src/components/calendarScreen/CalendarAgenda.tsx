@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Calendar screen's agenda view: the month's events as a dated list with add actions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the filtered agenda from `useCalendarScreen` state and wires open and add handlers.
  */
 import { formatReadableDate } from '../../domain/models';
 import { getEventToneClasses } from '../calendar/MonthGrid';

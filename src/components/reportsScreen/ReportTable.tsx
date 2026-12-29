@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Virtualized results table and its footer for ReportsScreen.
+ *
+ * PART 1 — FOR HUMANS: The virtualised results table and footer for ReportsScreen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the displayed report rows, alert markers and open-row action.
  */
 
 import { ArrowUpRight, ShieldAlert } from 'lucide-react';

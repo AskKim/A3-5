@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Quick-fill chips that apply a saved treatment preset to the Bench care form for the current species.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Loads the species' saved treatment presets and joins the chosen preset's medication, dose, route and withdrawal days into the form text.
  */
 import { useEffect, useState } from 'react';
 import type { TreatmentPreset } from '../domain/treatmentPresets';

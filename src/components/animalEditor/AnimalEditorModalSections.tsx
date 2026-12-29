@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Scrollable form sections of the animal editor modal (identity through save feedback).
+ *
+ * PART 1 — FOR HUMANS: The scrollable form sections of the animal editor modal, from identity through save feedback.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Composes the extracted field sections in the modal's form order.
  */
 import { AnimalEditorSpeciesFields } from './AnimalEditorSpeciesFields';
 import { AnimalEditorCustomFieldsSection } from './AnimalEditorCustomFieldsSection';

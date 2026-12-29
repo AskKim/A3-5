@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd list header: save-failure notice, hidden-from-active hint and carrier filter.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the carrier filter and status hint from the herd screen view state.
  */
 import { SaveFailureNotice } from '../../SaveFailureNotice';
 import { ModuleOwned } from '../../ModuleOwned';

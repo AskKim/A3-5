@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The saved treatment preset strip on the herd care form, with apply, delete and confirm controls.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Loads species presets and fills the medication, dose, route and withdrawal fields on selection.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { TreatmentPreset } from '../../domain/treatmentPresets';

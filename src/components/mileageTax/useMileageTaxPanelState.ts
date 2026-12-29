@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Mileage & Tax panel's state: form, filters, summary, filtered trips and report HTML.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Owns the panel state, refs and memoised values returned as `MileageTaxPanelState`.
+ */
 import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';

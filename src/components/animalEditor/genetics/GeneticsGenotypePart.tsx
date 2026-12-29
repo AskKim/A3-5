@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The genotype field, variety helper and rufus intensity control in the animal editor's genetics section.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Parses and normalizes the genotype string and opens the guided variety identifier modal.
+ */
 import { HelpCircle } from 'lucide-react';
 import { buildPresetGenotypeWithConfirmations, parseGenotypeStringWithUnmatchedTokens } from '../../../domain/geneticsEngine';
 import { normalizeRufusLevel, RUFUS_LEVEL_OPTIONS } from '../../../domain/models';
