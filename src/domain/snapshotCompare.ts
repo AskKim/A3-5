@@ -195,7 +195,7 @@ function buildUnreadableSummary(
 /**
  * Checks whether a raw backup payload is newer-schema, photos-only, or malformed before diffing.
  */
-export function detectUnreadableBackupReason(raw: unknown): string | null {
+function detectUnreadableBackupReason(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return 'This backup could not be read because its contents are damaged or not a valid workspace snapshot.';
   }

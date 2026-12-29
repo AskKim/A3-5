@@ -25,13 +25,13 @@ import path from 'node:path';
 
 const LIST_FILE = 'docs/agent/LIVE_DOCS.txt';
 
-export interface LiveListEntry {
+interface LiveListEntry {
   path: string;
   reason: string;
   line: number;
 }
 
-export interface LiveDocsResult {
+interface LiveDocsResult {
   docsPages: number;
   listed: number;
   pending: number;
