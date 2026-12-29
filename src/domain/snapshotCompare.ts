@@ -15,10 +15,10 @@ import {
   type WorkspaceSnapshot,
 } from './models';
 
-export type BackupJsonSealState = 'sealed' | 'unsealed' | 'mismatch';
+type BackupJsonSealState = 'sealed' | 'unsealed' | 'mismatch';
 
 export const SNAPSHOT_DIFF_PREVIEW_LIMIT = 20;
-export const BACKUP_HEALTH_DRILL_STORAGE_KEY = 'pedigree.backupHealthDrill.v1';
+const BACKUP_HEALTH_DRILL_STORAGE_KEY = 'pedigree.backupHealthDrill.v1';
 
 export interface SnapshotAnimalRef {
   id: string;
@@ -39,7 +39,7 @@ export interface SnapshotDiffSummary {
   unreadableWarning?: string;
 }
 
-export type BackupDrillStatus = 'verified' | 'legacy_unsealed' | 'mismatch' | 'unreadable';
+type BackupDrillStatus = 'verified' | 'legacy_unsealed' | 'mismatch' | 'unreadable';
 
 export interface BackupDrillSummary {
   backupKey: string;

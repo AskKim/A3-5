@@ -45,12 +45,6 @@ export const MAX_TRANSFER_PACKET_BYTES = 2 * 1024 * 1024;
 export const TRANSFER_PACKET_EXTENSION = '.pedigree-transfer.json' as const;
 export const TRANSFER_PACKET_PLATFORM_ID = 'transfer-packet' as const;
 
-export const ALLOWED_TRANSFER_PHOTO_MIMES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-] as const;
-
 const FORBIDDEN_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 export interface TransferAnimalNode {
@@ -160,7 +154,7 @@ export function buildTransferPacketFileName(animalName: string, tattoo?: string)
   return `${stem}${TRANSFER_PACKET_EXTENSION}`;
 }
 
-export function clampTransferTimestamp(rawIso: string, nowMs: number = Date.now()): {
+function clampTransferTimestamp(rawIso: string, nowMs: number = Date.now()): {
   iso: string;
   clamped: boolean;
 } {

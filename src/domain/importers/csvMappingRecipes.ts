@@ -25,7 +25,7 @@ export interface CsvMappingRecipe {
   savedAt: string;
 }
 
-export type UpsertRecipeResult =
+type UpsertRecipeResult =
   | { ok: true; recipe: CsvMappingRecipe; recipes: CsvMappingRecipe[]; updated: boolean }
   | { ok: false; error: string; recipes: CsvMappingRecipe[] };
 
