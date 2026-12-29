@@ -133,6 +133,7 @@ export function useSpeciesMigration({
         migrationOptions
       );
     } catch {
+      // Absence is the answer: unreadable species preview returns null.
       return null;
     }
   }, [snapshot, effectiveAnimalIds, effectiveTarget, isSameAsSource, migrationOptions]);
