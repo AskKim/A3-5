@@ -50,6 +50,7 @@ function getDefaultStorage(): StorageLike | null {
     const g = globalThis as unknown as { localStorage?: StorageLike };
     return g.localStorage || null;
   } catch {
+    // Storage access blocked (private mode); treat as unavailable.
     return null;
   }
 }
@@ -122,6 +123,7 @@ function loadArray(species: unknown, storage?: StorageLike | null): TreatmentPre
     try {
       parsed = JSON.parse(raw);
     } catch {
+      // Corrupt JSON; fall back to empty list.
       return [];
     }
     if (!Array.isArray(parsed)) return [];
@@ -137,6 +139,7 @@ function loadArray(species: unknown, storage?: StorageLike | null): TreatmentPre
     }
     return out;
   } catch {
+    // Storage read failed; fall back to empty list.
     return [];
   }
 }
@@ -149,6 +152,7 @@ function persist(species: unknown, presets: TreatmentPreset[], storage?: Storage
     st.setItem(key, JSON.stringify(presets.slice(0, TREATMENT_PRESET_CAP)));
     return true;
   } catch {
+    // Storage write failed (quota/private mode); report not saved.
     return false;
   }
 }
