@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 20:20 CST — bo
+
+- Did: Seventh dead-export pass on A3-5 main: un-exported 20 internal names across 19 files in four area commits (5c5d6c912 script report, queue and mock herd types, f1269c105 component props types, c1e60c91f conflict, feed, import, litter and nestbox types, dc57168a1 qr, rebreed, saved view, thermal and variety types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 138 tests). No report or findings file added.
+- Do not repeat: Nothing; 134 candidates remain for a later bounded pass.
+
 ### 2026-12-28 20:02 CST — bo
 
 - Did: Sixth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (bd2080bf7 script report and cycle types, c34a3a374 component props types, a91cec420 e-leg and growout types, 5e1f4ab33 workspace, reminders port and quick action types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
