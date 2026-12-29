@@ -186,7 +186,7 @@ interface GenerateLitterThemeNamesOptions {
   existingNames: readonly string[];
 }
 
-export interface ExistingAnimalNameRecord {
+interface ExistingAnimalNameRecord {
   readonly name: string;
   readonly species: string;
   readonly deletedAtIso?: string;
