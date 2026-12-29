@@ -275,6 +275,15 @@ function buildPhotoBody(charLength: number, seed: number, rowIndex: number, salt
 
 /** Exactly `charLength` base64 characters; 65,536 characters decode to 48 KiB. */
 const PHOTO_TEXT_LENGTH = Math.ceil(PHOTO_BLOB_BYTES / 3) * 4;
+const THUMBNAIL_TEXT_LENGTH = 2048;
+const STRESS_JPEG_SUFFIX =
+  '/9sAQwAQCwwODAoQDg0OEhEQExgoGhgWFhgxIyUdKDozPTw5Mzg3QEhcTkBEV0U3OFBtUVdfYmdoZz5NcXlwZHhcZWdj/9sAQwEREhIYFRgvGhovY0I4QmNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2Nj/8AAEQgAAQABAwEiAAIRAQMRAf/EABUAAQEAAAAAAAAAAAAAAAAAAAAD/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCgAP/Z';
+
+/** A valid JPEG with the incompressible random body inside its comment segment, so <img> loads it. */
+function buildPhotoText(charLength: number, seed: number, rowIndex: number, salt: number): string {
+  const head = charLength === THUMBNAIL_TEXT_LENGTH ? '/9j//gT0' : '/9j//r70';
+  return `${head}${buildPhotoBody(charLength - head.length - STRESS_JPEG_SUFFIX.length, seed, rowIndex, salt)}${STRESS_JPEG_SUFFIX}`;
+}
 
 function buildAnimals(count: number, random: () => number, offset = 0): Animal[] {
   const rows: Animal[] = [];
@@ -370,13 +379,12 @@ function buildPhotos(
   for (let index = 0; index < count; index += 1) {
     const rowNumber = offset + index + 1;
     const animal = animals[index % animals.length];
-    const uniqueBody = buildPhotoBody(PHOTO_TEXT_LENGTH, seed, rowNumber, 1);
     rows.push({
       id: `${STRESS_ID_PREFIX}p-${padZeroWidth(rowNumber, 5)}`,
       species: STRESS_SPECIES,
       animalId: animal?.id ?? '',
-      isPrimary: index % 5 === 0,
-      sortOrder: index % 5,
+      isPrimary: true,
+      sortOrder: 0,
       caption: `${STRESS_TAG} photo ${rowNumber}`,
       originalFileName: `stress-${padZeroWidth(rowNumber, 5)}.jpg`,
       mimeType: 'image/jpeg',
@@ -384,8 +392,8 @@ function buildPhotos(
       height: 768,
       originalBytes: PHOTO_BLOB_BYTES,
       storedBytes: PHOTO_BLOB_BYTES,
-      thumbnailDataUrl: `data:image/jpeg;base64,${buildPhotoBody(2048, seed, rowNumber, 2)}`,
-      dataUrl: `data:image/jpeg;base64,${uniqueBody}`,
+      thumbnailDataUrl: `data:image/jpeg;base64,${buildPhotoText(THUMBNAIL_TEXT_LENGTH, seed, rowNumber, 2)}`,
+      dataUrl: `data:image/jpeg;base64,${buildPhotoText(PHOTO_TEXT_LENGTH, seed, rowNumber, 1)}`,
       createdAt: FIXED_STAMP,
       updatedAt: FIXED_STAMP,
     });

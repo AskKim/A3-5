@@ -123,6 +123,11 @@ describe('storage stress photo payload', () => {
     const firstText = first.dataUrl.split(',')[1] ?? '';
     const secondText = second.dataUrl.split(',')[1] ?? '';
     expect(Buffer.from(firstText, 'base64').length).toBe(48 * 1024);
+    for (const text of [firstText, first.thumbnailDataUrl.split(',')[1] ?? '']) {
+      const bytes = Buffer.from(text, 'base64');
+      expect([...bytes.subarray(0, 4)]).toEqual([0xff, 0xd8, 0xff, 0xfe]);
+      expect([...bytes.subarray(-2)]).toEqual([0xff, 0xd9]);
+    }
     // A shared pattern would agree almost everywhere; random bytes agree only by chance at the head.
     let commonPrefix = 0;
     while (
