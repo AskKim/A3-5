@@ -820,7 +820,7 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 - **evidence:**
   - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` :: Samsung Galaxy A16 with Chrome and Firefox for Android
   - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` :: wipe site storage, reload offline and re-import the backup
-  - `src/components/WipedStorageRecoveryModal.tsx` :: The prior-use marker outlives cleared site data
+  - `src/components/wipedStorageRecovery/useWipedStorageRecovery.ts` :: The prior-use marker outlives cleared site data
 
 ### Finish the real Windows checks on the Windows shell
 

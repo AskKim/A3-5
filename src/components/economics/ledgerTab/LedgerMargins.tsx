@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The per-animal and per-litter profit margin tables in the economics ledger.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders animal and litter margins from `LedgerTabProps`.
  */
 
 import type { LedgerTabProps } from './shared';
