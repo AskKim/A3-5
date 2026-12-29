@@ -168,7 +168,7 @@ describe('HerdScreen remaining paths', () => {
       logs: [makeCareLog({ withdrawalDays: 3 })],
     });
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Withdrawal/ }).getAttribute('aria-pressed')).toBe(
+      expect(screen.getByRole('button', { name: /^Withdrawal \(/ }).getAttribute('aria-pressed')).toBe(
         'true'
       )
     );
@@ -250,7 +250,7 @@ describe('HerdScreen remaining paths', () => {
 
   it('opens the tick sheet preview for the checked animal', async () => {
     renderHerd();
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: /Tick Sheet/ }));
     await waitFor(() => expect(screen.getAllByRole('dialog').length).toBeGreaterThan(0));
     expect(document.body.textContent).toMatch(/Tick|Stock/i);
