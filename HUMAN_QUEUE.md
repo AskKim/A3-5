@@ -323,7 +323,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The viewer header shows the full caption and the position and size at 390, and the findings page records it.
 - **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 4.
 - **evidence:**
-  - `src/components/AnimalPhotoGallery.tsx` :: className="truncate"
+  - `src/components/animalPhotoGallery/PhotoLightbox.tsx` :: className="truncate"
 
 ### Choose one keeper word for Cover and Primary
 
@@ -334,7 +334,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The gallery badge, button, prompt, thumbnail label and checkbox use the word you chose, and the findings page records it.
 - **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 5.
 - **evidence:**
-  - `src/components/AnimalPhotoGallery.tsx` :: Set as Cover
+  - `src/components/animalPhotoGallery/PhotoStage.tsx` :: Set as Cover
 
 ## Tasks screen
 
