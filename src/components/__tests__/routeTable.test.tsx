@@ -15,7 +15,7 @@
 
 import 'fake-indexeddb/auto';
 import { Suspense } from 'react';
-import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
 import { ROUTES, ROUTE_LABELS, ROUTE_VIEWS } from '../routes';
 import type { RouteRenderContext } from '../routes/types';
@@ -34,6 +34,44 @@ afterEach(cleanup);
 // own copy so the two mounts share no mutable state.
 const sampleSnapshot = buildFullPredefinedSampleSnapshot();
 const cloneSampleSnapshot = (): WorkspaceSnapshot => structuredClone(sampleSnapshot);
+
+// The heading sweep mounts all 27 real route screens at once. Each screen is a lazy dynamic import,
+// so Vite transforms its module on first use; loading the screen modules up front lets all 27
+// suspense promises settle together instead of arriving in waves while the sweep waits.
+let routeScreensPreloaded: Promise<unknown> | null = null;
+function preloadRouteScreens(): Promise<unknown> {
+  routeScreensPreloaded ??= Promise.all([
+    import('../routeViews/AdminRouteView'),
+    import('../BenchScreen'),
+    import('../BreedingScreen'),
+    import('../CalendarScreen'),
+    import('../ClientCrmScreen'),
+    import('../SpeciesDashboardScreen'),
+    import('../routeViews/DevelopmentRouteView'),
+    import('../EconomicsLedgerScreen'),
+    import('../ELegsScreen'),
+    import('../FeedLedgerScreen'),
+    import('../GeneticsScreen'),
+    import('../GrowthAndSurvivalScreen'),
+    import('../HerdScreen'),
+    import('../routeViews/HiderHelperRouteView'),
+    import('../GettingStartedScreen'),
+    import('../HomeSpeciesScreen'),
+    import('../ImportExportHubScreen'),
+    import('../JournalScreen'),
+    import('../JudgeNotebookScreen'),
+    import('../SpeciesMemoScreen'),
+    import('../PedigreeScreen'),
+    import('../routeViews/PromptsRouteView'),
+    import('../ReportsScreen'),
+    import('../routeViews/SettingsRouteView'),
+    import('../ShowsScreen'),
+    import('../routeViews/SuggestionsRouteView'),
+    import('../TasksScreen'),
+    import('../routeViews/WorkflowsRouteView'),
+  ]);
+  return routeScreensPreloaded;
+}
 
 interface MountedWorkspace {
   store: WorkspaceStore;
@@ -122,28 +160,38 @@ describe('the page heading', () => {
   const lazyRouteWait = { timeout: 10_000 };
 
   it('gives every route exactly one <h1> and it is #page-title', async () => {
-    const workspace = await mountWorkspace();
+    // Load the screen modules while the workspace store is still opening.
+    const [workspace] = await Promise.all([mountWorkspace(), preloadRouteScreens()]);
     const problems: string[] = [];
 
     // Mount every route first and wait for all lazy screens together. React holds a resolved
     // Suspense fallback for a 300 ms throttle before swapping in the screen; waiting route by
-    // route paid that throttle 27 times. Each route still renders its own heading and screen, and
-    // every route's problem lands in the same list instead of stopping the sweep at the first one.
-    const mounted = ROUTE_IDS.map((route) => ({
-      route,
-      ...render(
-        <>
-          <RouteHeading route={route} />
-          {/* The fallback marks the moment the lazy screen is still loading. Waiting for the text
-              alone was a flake: `RouteHeading` prints a title at once, so the wait returned before
-              the chunk resolved, and a fixed 100 ms sleep then read a page whose own <h1> had not
-              mounted yet under a loaded full-suite run. */}
-          <Suspense fallback={<span data-lazy-pending="" />}>
-            {ROUTE_VIEWS[route].render(workspace.context)}
-          </Suspense>
-        </>
-      ),
-    }));
+    // route paid that throttle 27 times. The act wrapper lets the preloaded lazy screens settle
+    // in the same commit instead of one concurrent-root reveal per route. Each route still renders
+    // its own heading and screen, and every route's problem lands in the same list instead of
+    // stopping the sweep at the first one.
+    let mounted: Array<{
+      route: keyof typeof ROUTES;
+      container: HTMLElement;
+      unmount: () => void;
+    }> = [];
+    await act(async () => {
+      mounted = ROUTE_IDS.map((route) => ({
+        route,
+        ...render(
+          <>
+            <RouteHeading route={route} />
+            {/* The fallback marks the moment the lazy screen is still loading. Waiting for the text
+                alone was a flake: `RouteHeading` prints a title at once, so the wait returned before
+                the chunk resolved, and a fixed 100 ms sleep then read a page whose own <h1> had not
+                mounted yet under a loaded full-suite run. */}
+            <Suspense fallback={<span data-lazy-pending="" />}>
+              {ROUTE_VIEWS[route].render(workspace.context)}
+            </Suspense>
+          </>
+        ),
+      }));
+    });
 
     await waitFor(
       () => {
