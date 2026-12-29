@@ -1290,11 +1290,20 @@ export default defineConfig(() => {
               {
                 // Peer-delta merge and destructive-restore checksum are action-only: keep them
                 // together with the lazy archive chunk instead of every screen's backup/export
-                // chunk, so their imports reuse the archive chunk's existing edges. The backup
-                // compare dialog and its snapshot diff ride here too: a keeper opens them only
-                // after pressing Compare or Test, so they leave the Import/Export hub chunk.
+                // chunk, so their imports reuse the archive chunk's existing edges.
                 name: 'backupArchive',
-                test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts|snapshotCompare\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts|components[\\/]backup[\\/]BackupCompareModal\.tsx)$/,
+                test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // The import review sections already form one lazy chunk reached on the first
+                // staged import preview. The backup compare dialog and its snapshot diff ride
+                // there too: a keeper opens them only after pressing Compare or Test, so they
+                // leave the Import/Export hub chunk while reusing this chunk's existing edges to
+                // the icons and shared foundations chunks.
+                name: 'ImportReviewSection',
+                test: /[\\/]src[\\/](?:components[\\/](?:external-importer[\\/](?:ImportReviewSection|ImportMappingSection)\.tsx|backup[\\/]BackupCompareModal\.tsx)|domain[\\/](?:importers[\\/]csvMappingRecipes\.ts|snapshotCompare\.ts))$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
