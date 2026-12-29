@@ -70,6 +70,13 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `GeneticsScreen.tsx` | The Genetics Lab: carrier status across the herd, the coat sandbox and predicted pairing outcomes. |
 | `TasksScreen.tsx` | The task list: open chores first, add, tick off, delete, and open the animal a chore belongs to. |
 | `tasksScreen/shared.ts` | Shared task helpers and types: filters, due labels and tones, status words, the Tidy reminder check, a four-month date shift and bringing a saved-task banner into view. |
+| `tasksScreen/OverdueTasksPanel.tsx` | The overdue tasks panel: push to tomorrow, clear overdue and the dated confirmation rows; state stays in the Tasks screen. |
+| `tasksScreen/SeasonalChecklistPanel.tsx` | The seasonal checklist panel: ready-made barn-prep packs and their add preview; state stays in the Tasks screen. |
+| `tasksScreen/TaskFormSection.tsx` | The add-chore form section: task title, due date, zone, linked animal and the save control; state stays in the Tasks screen. |
+| `tasksScreen/TaskListPanel.tsx` | The task list panel: open and completed chores with tick-off, edit and delete actions; state stays in the Tasks screen. |
+| `tasksScreen/TaskZoneFilter.tsx` | The zone and person filter control for the task list. |
+| `tasksScreen/TasksHeaderSection.tsx` | The Tasks screen header: title, back control, print and breeding tick-sheet entries. |
+| `tasksScreen/TasksToolbar.tsx` | The Tasks screen toolbar: search, status filters, bulk actions and import entry. |
 | `ConfirmDeletePrompt.tsx` | The one inline delete row shared by Journal, Mileage, Economics, Feed ledger, the Judge notebook, Cold store and the Vault: a sentence that names the record and says whether it can be undone, then Yes, delete / Keep. Each caller keeps its own delete lock. |
 | `ShowsScreen.tsx` | The show ledger for one species: show strings and entry deadlines, entered animals, placements, awards, judge notes, E-Leg certificates, and the entry-form and remark-card previews. |
 | `shows/ShowsTransferCard.tsx` | Show transfer buttons on the Shows screen: Export Shows (.JSON) writes a kind/version file, and Import Shows (.JSON) saves new rows and reports rows read and rows added. |
@@ -81,6 +88,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `speciesDashboardStoreProps.ts` | The dashboard's store seam: narrows the facades to the screen's own key door and holds the adapter calls its panels take. |
 | `herdScreenStoreProps.ts` | The herd registry's store seam: narrows the facades to the screen's own `Pick` door, derives nothing twice, and holds the adapter calls the screen takes in `bindHerdScreenActions`. |
 | `developmentScreenStoreProps.ts` | The same seam for the developer console: shell, backup, sync, photo, species and data facades in, `DevelopmentScreen` props out. |
+| `developmentScreenPorts.ts` | The developer console port seam: re-exports the app ports the screen reads (diagnostics, device capability, off-thread worker, PWA update) and their types. |
 | `settingsScreenStoreProps.ts` | The same seam for Settings & Sync: shell, species, calendar, backup, photo and sync facades in, `SettingsAndSyncScreen` props out, with the `ics-calendar` gate kept in the builder. |
 | `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
@@ -108,9 +116,11 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `MobileBottomNavEnhanced.tsx` | Customizable phone bottom bar (up to 4 pinned screens) plus a More sheet with every remaining enabled screen, Quick Find and slot customization. |
 | `QuickJumpDialog.tsx` | The Quick-Jump Finder (`/` or `Ctrl/Cmd+K`, or the Find button): type a screen name, animal name, ear # or tattoo, open task or memo pad to jump there offline; the index is built lazily only while the dialog is open. |
 | `QuickJumpHost.tsx` | Lazy Quick-Jump host: owns the global `/` and `Ctrl/Cmd+K` triggers and renders the lazy finder. |
+| `quickJump/useQuickJumpIndex.ts` | Builds the active-only Quick-Jump index (enabled screens, live animals, open tasks, memo pads) and ranks up to 25 matches for the typed query. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
 | `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
+| `wipedStorageRecovery/useWipedStorageRecovery.ts` | The recovery dialog's state and handlers: restore the latest local backup, a Backup Copy, offloaded animals or an uploaded backup, confirm an unsealed older backup, and reset to sample or empty data. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
 | `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content on screen. Its module data holds the drafted keeper docs (`KEEPER_HELP_DOCS`: Active, Archived, and Retired; Backups, Restore and Backup Copies; Weights and Weigh-ins; Breeding and Kindling; Litters and Kits; Tasks and the Master Task List; Care Journal Entries), not displayed yet. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
 | `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
@@ -152,6 +162,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/animalProfile/AnimalProfileShows.tsx` | The animal profile's show honors, Grand Champion progress and e-leg certificates; moved out of `AnimalProfileView`. |
 | `herd/animalProfile/AnimalProfileTop.tsx` | The animal profile's top action row, status banners and offloaded-animal block; moved out of `AnimalProfileView`. |
 | `herd/HerdOverlays.tsx` | Every overlay the herd page opens: the sample-data question, the animal editor, cold store, print preview, species migration, wool harvests and the E-Leg lightbox. |
+| `herd/HerdDeferredDialogs.tsx` | Lazy entry for the herd dialogs that open after the screen is up: shares one later chunk for the compare and sale-sheet modals. |
+| `herd/herdScreenViewPrintImports.ts` | Re-exports the domain print and show helpers the herd screen view uses, keeping its import graph small. |
 | `AnimalEditorModal.tsx` | Add/edit one animal, with species-matched sire and dam pickers. |
 | `herd/LegEntryButton.tsx` | The E-Legs button on the herd screen; owned by the hidden `e-legs` module, so the build stubs it out while the module is off. |
 | `hub/PrintableReportsButton.tsx` | The `Printable Reports` door on the Import / Export Hub; the `reports` module's button on a screen that stays, so `MODULE_MOUNTED_PANELS.reports` stubs it out while the module is hidden. |
@@ -173,6 +185,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `animalEditor/useAnimalEditorFieldInputs.ts` | The animal editor modal's field inputs — weight unit and weight error, the three birth-date boxes, and the species labels, currency and age warning shown beside them. |
 | `animalEditor/useAnimalEditorGeneticsRules.ts` | The animal editor's genetics and carrier rules: genotype parsing, variety presets and carrier-trait helpers. |
 | `animalEditor/useAnimalEditorModalUnits.ts` | The animal editor modal's unsaved-changes guard and its photo picker, kept together as two small hooks. |
+| `animalEditorModalDomainRules.ts` | Re-exports the domain rules the animal editor uses: custom-field sanitizing, breed spelling, littermate drafts, date checks, guard messages, conflict error and withdrawal warning. |
 | `animalEditor/EarNumberCollisionDialog.tsx` | The dialog that replaces a silent duplicate-ear-number save — it lists the clashing animals at the species' uniqueness level and offers Edit, a link to the species settings and Add anyway, which saves with the fix-later marker; the modal owns the collision check and the save. |
 | `AnimalPhotoGallery.tsx` | The profile photo gallery with downscaling and full-size viewing. |
 | `PhotoCompareDialog.tsx` | The Before & After photo compare dialog opened on demand from `AnimalPhotoGallery`: side-by-side or slider modes, dated photo pickers and an optional date stamp; it reads stored photos only, never writes or re-encodes them. |
@@ -181,6 +194,10 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `CarrierTraitCombobox.tsx` | Type-ahead multi-select for suspected/confirmed carrier traits. |
 | `SpeciesEditorModal.tsx` | A species' biological schedule (gestation, milestones), master task list, and — when the host supplies the settings writer — its 2–3 character calendar-import code, saved with the species through the shared `calendarImport` settings. |
 | `SpeciesMigrationModal.tsx` | Move animals and linked records to another species. |
+| `speciesMigration/FooterActions.tsx` | The Back, Next and Move buttons at the bottom of the species migration dialog. |
+| `speciesMigration/MigrationPreview.tsx` | Shows what the species migration will move before the keeper confirms it, in configure and confirm steps. |
+| `speciesMigration/TargetSpeciesPicker.tsx` | Lets the keeper pick a predefined species or type a custom one to migrate into. |
+| `speciesMigration/useSpeciesMigration.ts` | The migration form state and rules: movable animals, connected pedigree family, target options, validation and confirm write. |
 | `ColdStoreModal.tsx` | Retired herds packed into archive files, with restore. |
 
 ## Breeding, genetics and analytics
@@ -197,6 +214,12 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `ColoredGenotypeDisplay.tsx` | Color-coded genotype rendering with its legend. |
 | `ColorGeneticsNotice.tsx` | The inline "this is a prediction, not a certainty" note. |
 | `PairingComparisonMatrix.tsx` | One animal side by side with several partners. |
+| `pairingComparisonMatrix/CandidatePickerPanel.tsx` | The candidate picker panel: search, same-breed and visible-select actions and the toggle list of partner animals. |
+| `pairingComparisonMatrix/ComparisonControlsRow.tsx` | The comparison controls row: anchor animal and role, sync from logger, sort, COI filter and danger-risk toggle. |
+| `pairingComparisonMatrix/ComparisonSummaryStrip.tsx` | The summary strip that states how many pairings matched the filters out of all evaluated pairings. |
+| `pairingComparisonMatrix/ComparisonTableSection.tsx` | The compared-pairings table: expandable rows, filters and the action that loads a pairing in the logger. |
+| `pairingComparisonMatrix/GoalFinderPanel.tsx` | The goal finder panel: target variety, COI limit, carrier-free filter and ranked best pairs for the goal. |
+| `pairingComparisonMatrix/PairingComparisonMatrixHeader.tsx` | The matrix header with the anchor role toggle and the Compare / Goal Finder mode switch. |
 | `FounderAndHeritabilityPanel.tsx` | Founder contribution and trait heritability readouts. |
 | `GrowthAndSurvivalLab.tsx` | Weight-gain and litter-survival charts. |
 | `GrowthAndSurvivalScreen.tsx` | Dedicated page wrapper for `GrowthAndSurvivalLab` with back-to-breeding navigation and page heading. |
@@ -532,6 +555,12 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/BreedingLedgerSection.tsx` | The species breeding and litter history ledger with its search, status filter, virtual window and two-press delete. |
 | `breeding/LitterOutcomeModal.tsx` | The litter and birth outcome dialog: counts, ultrasound, milestones, offspring drafts, the tattoo-conflict override and chore shifting. |
 | `breeding/litterOutcome/LitterMilestonesPanel.tsx` | The litter weight-gain milestones panel in the litter outcome dialog: presets, editable rows and removal. |
+| `breeding/litterOutcome/LitterOutcomeCountsPanel.tsx` | The litter outcome counts panel: live, stillborn, fostered and weaned counts with the ultrasound panel; state stays in the modal. |
+| `breeding/litterOutcome/LitterOutcomeDateFields.tsx` | The litter outcome date fields: breeding status, birth date, weaned date and the conflict message; state stays in the modal. |
+| `breeding/litterOutcome/LitterOutcomeFooter.tsx` | The litter outcome footer: notes, zero-kit confirmation, certificate preview, Cancel and Save; state stays in the modal. |
+| `breeding/litterOutcome/LitterOutcomeGrowoutPanel.tsx` | The litter outcome growout panel: per-pen limits, sex previews and space summary; state stays in the modal. |
+| `breeding/litterOutcome/LitterOutcomeHerdToggle.tsx` | The litter outcome add-kits-to-herd toggle with the kit-count prompt and sample-parent note; state stays in the modal. |
+| `breeding/litterOutcome/LitterOutcomeOffspringPanel.tsx` | The litter outcome offspring panel: kit names, sexes, statuses and litter-prefix controls; state stays in the modal. |
 | `breeding/KindlingCsvImportCard.tsx` | The kindling import door: a file picker over the kindling CSV reader that says on screen how many rows came in, how many were already here, and each refused row with its line and reason. |
 | `breeding/BreedingTickSheetPrintButton.tsx` | The Tasks screen's Breeding Tick Sheet button and its 35 / 60 day choice, which opens the print preview of the breedings made in that window. |
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |
@@ -569,6 +598,11 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |
 | `economics/LedgerTab.tsx` | The expenses, receipts and P&L section: KPI cards, category breakdown, filter bar, ledger table with its two-step delete, and the per-animal/litter margins. |
+| `economics/ledgerTab/LedgerFilterBar.tsx` | The ledger tab search box, category filter and Add Entry button; state stays in `LedgerTab`. |
+| `economics/ledgerTab/LedgerKpiCards.tsx` | The ledger tab income, expense and net KPI cards. |
+| `economics/ledgerTab/LedgerMargins.tsx` | The ledger tab per-animal and per-litter profit margin tables. |
+| `economics/ledgerTab/LedgerTable.tsx` | The ledger entries table with edit, receipt and two-step delete actions. |
+| `economics/ledgerTab/shared.ts` | Shared `LedgerTabProps` and draft, filter and margin helpers for the split ledger tab files. |
 | `economics/ProcessingTab.tsx` | The meat and pelt section: butcher-schedule alerts, yield KPIs, the status filter and the harvest log list. |
 | `economics/ProjectsTab.tsx` | The 4-H / FFA section: project book cards with their financial strip and inline feed-log drawer. |
 | `economics/EconomicsModals.tsx` | The economics overlay stack: ledger editor, receipt lightbox, harvest editor, project editor and the completion report preview. |

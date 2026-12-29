@@ -750,6 +750,11 @@ export default defineConfig(() => {
       teamworkDocsPlugin({ devPreview }),
       VitePWA({
         registerType: 'prompt',
+        // `src/main.tsx` imports `virtual:pwa-register`, so the plugin builds the registration
+        // module itself and the page controls when an update takes over. Pin the script injection
+        // off: `auto` can decide to inject `registerSW.js` when its module-load check races the
+        // build's HTML pass, and the built-worker test forbids that injected registration script.
+        injectRegister: false,
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
         // the offline worker is hand-written in `src/sw.ts` and Workbox only injects the precache
         // manifest into it. `rollupFormat: 'iife'` keeps it a classic script, so registration stays
@@ -1057,6 +1062,16 @@ export default defineConfig(() => {
       ],
     },
     build: {
+      // The shared archive worker is emitted as a main-build chunk. Its dynamic imports must not
+      // inject the page's module-preload <link> helper, because a worker has no document or window.
+      modulePreload: {
+        resolveDependencies(_filename, deps, context) {
+          if (context.hostType === 'js' && /(?:^|[\\/])archiveAndImport\.worker-[^/]+\.js$/.test(context.hostId)) {
+            return [];
+          }
+          return deps;
+        },
+      },
       reportCompressedSize: false,
       target: [...BUILD_SYNTAX_TARGETS],
       cssTarget: [...BUILD_CSS_TARGETS],
@@ -1110,6 +1125,12 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
+                name: 'shareablePedigreeCard',
+                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket)\.ts|hidden-screen:ownershipLine)$/,
+                includeDependenciesRecursively: false,
+                priority: 43,
+              },
+              {
                 name: 'carrierGenetics',
                 test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics(?:\.ts|[\\/].*)|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts)$/,
                 includeDependenciesRecursively: false,
@@ -1117,7 +1138,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'SpeciesDashboardScreen',
-                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))$/,
+                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|components[\\/](?:speciesMigration)[\\/][A-Za-z0-9]+(?:\.ts|\.tsx)|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
@@ -1125,7 +1146,7 @@ export default defineConfig(() => {
                 // Merge the small AI Studio sync helper chunks into one shared lazy chunk so the
                 // bundle keeps the same chunk and static-edge ceilings as main.
                 name: 'aiStudioShared',
-                test: /[\\/]src[\\/](?:app[\\/](?:adminQuickAddPack|ports[\\/]storageStress)\.ts|components[\\/](?:DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:arbaBreeds|mobileNavPrefs|displayPrefs|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/]workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits)\.ts|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|quickJumpIndex|animalTimeline|breedingRestWindow|customSpeciesFields|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|transferPacket)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
+                test: /[\\/]src[\\/](?:app[\\/](?:adminQuickAddPack|ports[\\/]storageStress)\.ts|components[\\/](?:DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:arbaBreeds|mobileNavPrefs|displayPrefs|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/]workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
                 includeDependenciesRecursively: false,
                 priority: 40,
               },
@@ -1160,7 +1181,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'pedigreeAppWiring',
-                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActionsConfig\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
+                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActions(?:Config)?\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 18,
               },
@@ -1178,7 +1199,7 @@ export default defineConfig(() => {
                 // shipped build stayed under it. A hidden build must not be the one that decides
                 // where shared code lives, and textFormats rides along so the split costs no chunk.
                 name: 'calendarExport',
-                test: /[\\/]src[\\/]domain[\\/]calendarExport\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/]calendarExport(?:[\\/][A-Za-z]+)?\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$|[\\/]src[\\/]components[\\/]ImageCompressionNotice\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 28,
               },
@@ -1192,7 +1213,7 @@ export default defineConfig(() => {
                 // rides in `offThreadWorkerClient`, which it already imports for the support
                 // bundle, so the split costs no chunk and boot gains nothing.
                 name: 'offThreadWorkerClient',
-                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$|[\\/]src[\\/]domain[\\/]customSpeciesFields\.ts$/,
                 includeDependenciesRecursively: true,
                 priority: 26,
               },
@@ -1263,7 +1284,7 @@ export default defineConfig(() => {
                 // lives in and keeps the boot chunk count unchanged.
                 // The engine part matches both its physical path and `@engine/*` outside `src/engine/`,
                 // so an extracted framework package stays in this chunk (V4 B7).
-                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter(?:\/[A-Za-z0-9]+)?|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary(?:\/[A-Za-z0-9]+)?|opfs(?:\/[A-Za-z0-9]+)?|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters(?:\/[A-Za-z0-9]+)?|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter(?:\/[A-Za-z0-9]+)?|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary(?:\/[A-Za-z0-9]+)?|opfs(?:\/(?!rawDump\.ts$|inspection\.ts$)[A-Za-z0-9]+)?|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters(?:\/[A-Za-z0-9]+)?|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1288,11 +1309,37 @@ export default defineConfig(() => {
                 priority: 17,
               },
               {
+                // Peer-delta merge and destructive-restore checksum are action-only: keep them
+                // together with the lazy archive chunk instead of every screen's backup/export
+                // chunk, so their imports reuse the archive chunk's existing edges.
+                name: 'backupArchive',
+                test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // The import review sections already form one lazy chunk reached on the first
+                // staged import preview. The backup compare dialog and its snapshot diff ride
+                // there too: a keeper opens them only after pressing Compare or Test, so they
+                // leave the Import/Export hub chunk while reusing this chunk's existing edges to
+                // the icons and shared foundations chunks.
+                name: 'ImportReviewSection',
+                test: /[\\/]src[\\/](?:components[\\/](?:external-importer[\\/](?:ImportReviewSection|ImportMappingSection)\.tsx|backup[\\/]BackupCompareModal\.tsx)|domain[\\/](?:importers[\\/]csvMappingRecipes\.ts|snapshotCompare\.ts))$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
                 name: 'domain-backups',
                 // The backup parser joins this chunk: the Shows transfer planner reads shows through
                 // the same parser, and left alone that second importer split the parser into an
                 // extra chunk.
-                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|syncOutbox[\\/]merge|snapshotChecksum)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
+                // `syncOutbox/merge` and `snapshotChecksum` are not here: the store already
+                // dynamic-imports them only when a peer delta is applied or a destructive restore
+                // verifies its checksum, so they stay on that later load instead of riding every
+                // screen that imports the backup/export barrel.
+                // `workspaceBackupHeader` is only called by the lazy backup parser and the wiped
+                // storage recovery modal; keeping it here drops it from the boot closure.
+                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1300,7 +1347,7 @@ export default defineConfig(() => {
                 // Restore inspection calls only `analyzeWorkspaceDataHealth`; it rides with the lazy
                 // `archiveInspector` chunk instead of the sample herd and purge modules.
                 name: 'archiveInspector',
-                test: /[\\/]src[\\/]domain[\\/](?:archiveInspector|dataHealthCheck)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](?:archiveInspector|dataHealthCheck)(?:\.ts|[\\/].*)$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1384,7 +1431,7 @@ export default defineConfig(() => {
                 // analyzer is NOT here: restore inspection calls only `analyzeWorkspaceDataHealth`,
                 // so it rides with the lazy `archiveInspector` chunk instead of the sample herd.
                 name: 'sample-tools',
-                test: /[\\/]src[\\/]domain[\\/](?:sampleData(?:[\\/].*)?|sampleDataPurge)\.ts$/,
+                test: /[\\/]src[\\/](?:domain[\\/](?:sampleData(?:[\\/].*)?|sampleDataPurge)\.ts|hooks[\\/]workspaceStore[\\/]speciesSampleActionUnits\.ts)$/, 
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1458,12 +1505,13 @@ export default defineConfig(() => {
                 // `domain/backupIntegrity` joins because the lazy backup-file-transfer unit and the
                 // statically loaded syncAndExports both read its seal check; left alone it hoisted
                 // into a 19th boot chunk for bytes boot already loads.
-                // `domain/workspaceBackupHeader` and `domain/vaultKindLabels` join so the recovery
-                // modal's small header and kind-label helpers share this chunk instead of loading
-                // the full backup reader or vault, and without adding a chunk or edge.
+                // `domain/vaultKindLabels` stays so the recovery modal's kind-label helper shares
+                // this chunk instead of loading the full backup reader or vault, without adding a
+                // chunk or edge. `domain/workspaceBackupHeader` is not here: nothing in boot calls
+                // it, so it stays with the lazy backup parser in `domain-backups`.
                 // `domain/formatTags` joins because both the boot chunk and the backup reader now
                 // read the format-tag matcher; left alone it became a shared boot chunk.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|vaultKindLabels|workspaceBackupHeader|formatTags|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|vaultKindLabels|formatTags|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|styleTokens|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleOwned|ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

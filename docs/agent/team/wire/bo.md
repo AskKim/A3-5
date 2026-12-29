@@ -18,6 +18,83 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 22:59 CST — bo
+
+- Did: Fifteenth dead-export pass on A3-5 main: reviewed the 13 remaining candidates and removed none. Skipped 9 exports imported by vite.config.ts (BuildIdentity, bootMapPlugin, cspMetaPlugin, llmsAlternateLinkPlugin, minifyBootAssetsPlugin, promptsProsePlugin, runtimeCacheManifestPlugin, sharedArchiveWorkerPlugin, teamworkDocsPlugin), RouteExpectation because it is used nowhere inside its own file and is not a constant, and 3 storage port or probe types (RescueDatabaseLaneSummary, StorageStressAdapterPort, StressRows).
+- Ref: Checks confirmed on unchanged main: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, no touched area needed focused tests. No report or findings file added.
+- Do not repeat: Nothing; 13 candidates remain and all are skipped by purpose.
+
+### 2026-12-28 22:48 CST — bo
+
+- Did: Fourteenth dead-export pass on A3-5 main: un-exported 17 internal names across 11 files in three area commits (land, doc-claim and plugin option types; species due, forecast and preset helpers; transfer, vet visit and poster types). Removed only the export keyword from types, one function and one constant still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes, the exporter registry and BuildIdentity (imported by vite.config.ts).
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (16 test files, 172 tests). No report or findings file added.
+- Do not repeat: Nothing; 13 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 22:29 CST — bo
+
+- Did: Thirteenth dead-export pass on A3-5 main: un-exported 20 internal types across 17 files in three area commits (620fa8ec6 script library option and helper types, 537edd551 verification result and source types, 57347ff03 report, prerender and site identity types). Removed only the export keyword from types still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (14 test files, 118 tests). No report or findings file added.
+- Do not repeat: Nothing; 30 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 22:05 CST — bo
+
+- Did: Twelfth dead-export pass on A3-5 main: un-exported 20 internal types across 10 files in four area commits (a88b26b2b hidden build and human queue types, 60864b98e merge integrity option and outcome types, 38387aa92 verification report types, 4b1811d09 source breeder directory types). Removed only the export keyword from types still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (10 test files, 90 tests). No report or findings file added.
+- Do not repeat: Nothing; 50 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:44 CST — bo
+
+- Did: Eleventh dead-export pass on A3-5 main: un-exported 21 internal names across 7 files in three area commits (74d039009 script verification and claims types, cca25c407 reflow route plan types, 4ed5b132b cold-store and snapshot helpers). Removed only the export keyword from types, message constants and helpers still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (8 test files, 48 tests). No report or findings file added.
+- Do not repeat: Nothing; 70 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:24 CST — bo
+
+- Did: Tenth dead-export pass on A3-5 main: un-exported 20 internal names across 16 files in three area commits (e145fcef3 importer and conflict types, 297557ff6 domain display and planning types, da6c29c68 snapshot, transfer and variety helpers). Deleted the unused ALLOWED_TRANSFER_PHOTO_MIMES constant; removed only the export keyword from the other 19 names still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (15 test files, 117 tests). No report or findings file added.
+- Do not repeat: Nothing; about 110 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:08 CST — bo
+
+- Did: Ninth dead-export pass on A3-5 main: un-exported 20 internal names across 9 files in four area commits (2b56c1658 decision and baseline check types, 3538fb123 feed recall and litter theme types, 042393715 gap finder, saved view and task pack types, 0453abfc3 sale sheet and shows transfer types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (9 test files, 57 tests). No report or findings file added.
+- Do not repeat: Nothing; about 111 candidates remain for a later bounded pass.
+
+### 2026-12-28 20:20 CST — bo
+
+- Did: Seventh dead-export pass on A3-5 main: un-exported 20 internal names across 19 files in four area commits (5c5d6c912 script report, queue and mock herd types, f1269c105 component props types, c1e60c91f conflict, feed, import, litter and nestbox types, dc57168a1 qr, rebreed, saved view, thermal and variety types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 138 tests). No report or findings file added.
+- Do not repeat: Nothing; 134 candidates remain for a later bounded pass.
+
+### 2026-12-28 20:02 CST — bo
+
+- Did: Sixth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (bd2080bf7 script report and cycle types, c34a3a374 component props types, a91cec420 e-leg and growout types, 5e1f4ab33 workspace, reminders port and quick action types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (128 test files). No report or findings file added.
+- Do not repeat: Nothing; about 155 candidates remain for a later bounded pass.
+
+### 2026-12-28 19:32 CST — bo
+
+- Did: Fifth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (8d6ad8737 script guard and build types, d925523da animal age, nav and health types, 15d4f35d1 data health and goal finder types, 4639afe8e herd, sample tour and toast types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 174 tests). No report or findings file added.
+- Do not repeat: Nothing; about 179 candidates remain for a later bounded pass.
+
+### 2026-12-28 19:21 CST — bo
+
+- Did: Checked the lazy-load browser file actions split from failed-1798503477695-b800f9a: it is already on origin/main through merge 65edfd00b (queue-1798503945826-2b96bc6), with src/utils/webFileActionsConfig.ts plus the lighter src/utils/webFileActions.ts, folderSync.ts and vite.config.ts changes intact; no code change was needed. Verified keeper and dev preview budgets on fresh origin/main a3da9d441 and added this wire entry only.
+- Ref: Checks on fresh origin/main a3da9d441: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, npm run verify:chunks PASS (103 chunks, 575 edges, keeper precache 102 entries / 4625 KiB, boot 17 chunks / 1193 KiB, largest 331 KiB), npm run verify:bundle-budget PASS in both directions (dev preview 113 chunks, 654 edges, 112 entries / 4976 KiB, boot 18 chunks / 1196 KiB), focused tests webFileActions (92) and pedigreeAppWiring (28) 5 files / 120 tests PASS. No ceiling raised and no report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
+### 2026-12-28 18:52 CST — bo
+
+- Did: Fourth dead-export pass on A3-5 main: un-exported 20 internal names across 13 files in three area commits (e140a6831 script helpers, ad2cfdcde species dashboard helpers, 985823bb5 domain constants and helpers). Removed only the export keyword from names still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (16 test files, 132 tests). No report or findings file added.
+- Do not repeat: Nothing; about 206 candidates remain for a later bounded pass.
+### 2026-12-28 20:38 CST — bo
+
+- Did: Eighth dead-export pass on A3-5 main: un-exported 20 internal names across 13 files in four area commits (79bc139c1 script scan and report types, 0d2ffa371 skip table, wake card and update row types, 48aeb7f51 form, herd view and quick action props types, fbbb1cd1b clone, memo, nav prefs and print card types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (18 test files, 165 tests). No report or findings file added.
+- Do not repeat: Nothing; about 114 candidates remain for a later bounded pass.
+
 ### 2026-12-28 17:54 CST — bo
 
 - Did: Completed the Tasks screen split: split src/components/tasksScreen/TasksScreen.tsx (1302 lines) by job into TasksHeaderSection.tsx (66 lines), TasksToolbar.tsx (150), TaskZoneFilter.tsx (84), SeasonalChecklistPanel.tsx (158), OverdueTasksPanel.tsx (160), TaskFormSection.tsx (94) and TaskListPanel.tsx (314), with a new index.ts barrel (11 lines) exporting TasksScreen and TasksScreenProps; TasksScreen.tsx is now 800 lines and src/components/TasksScreen.tsx stays the 11-line public barrel at the same path with the same exports. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and the three moved evidence anchors were updated to TaskListPanel.tsx. MODULES.md regenerated.

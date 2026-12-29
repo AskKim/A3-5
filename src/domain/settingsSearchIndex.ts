@@ -22,7 +22,7 @@ export type SettingsSectionId =
   | 'backup';
 
 /** Search index entry mapping one Settings section to its visible title and search keywords. */
-export interface SettingsSearchEntry {
+interface SettingsSearchEntry {
   sectionId: SettingsSectionId;
   title: string;
   keywords: readonly string[];

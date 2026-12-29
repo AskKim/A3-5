@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Walks the sire and dam branches to find carrier traits an animal could inherit.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Independent branch traversal with cleared-ancestor firewalls and lineage potential analysis.
  */
 
 import { Animal, ClearedCarrierRecord } from '../models';

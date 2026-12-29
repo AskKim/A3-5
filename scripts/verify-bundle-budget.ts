@@ -66,7 +66,7 @@ export function previewBase(repository: string): string {
 export const DEPLOY_OAUTH_PLACEHOLDER = '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com';
 
 /** One build direction: what a measurement describes, and the environment that produces it. */
-export interface BudgetDirection {
+interface BudgetDirection {
   /** `dev-preview` or `keeper`; the word every line about this build carries. */
   readonly id: 'dev-preview' | 'keeper';
   /** How a failure names it: the direction and the base it was built at. */

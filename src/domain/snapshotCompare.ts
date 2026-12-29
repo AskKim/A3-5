@@ -15,10 +15,9 @@ import {
   type WorkspaceSnapshot,
 } from './models';
 
-export type BackupJsonSealState = 'sealed' | 'unsealed' | 'mismatch';
+type BackupJsonSealState = 'sealed' | 'unsealed' | 'mismatch';
 
 export const SNAPSHOT_DIFF_PREVIEW_LIMIT = 20;
-export const BACKUP_HEALTH_DRILL_STORAGE_KEY = 'pedigree.backupHealthDrill.v1';
 
 export interface SnapshotAnimalRef {
   id: string;
@@ -195,7 +194,7 @@ function buildUnreadableSummary(
 /**
  * Checks whether a raw backup payload is newer-schema, photos-only, or malformed before diffing.
  */
-export function detectUnreadableBackupReason(raw: unknown): string | null {
+function detectUnreadableBackupReason(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return 'This backup could not be read because its contents are damaged or not a valid workspace snapshot.';
   }
@@ -405,82 +404,4 @@ export function formatShortDrillDate(iso: string): string {
     day: 'numeric',
     year: 'numeric',
   });
-}
-
-function getDrillStorage(): Storage | null {
-  try {
-    const g = globalThis as unknown as { localStorage?: Storage };
-    return g.localStorage ?? null;
-  } catch {
-    // Blocked storage access means the drill stamps cannot be read or written here.
-    return null;
-  }
-}
-
-/**
- * Safely reads saved Health Drill verification stamps from localStorage (fallback to empty map).
- */
-export function loadBackupDrillStamps(): Record<string, StoredBackupDrillStamp> {
-  try {
-    const storage = getDrillStorage();
-    if (!storage) return {};
-    const raw = storage.getItem(BACKUP_HEALTH_DRILL_STORAGE_KEY);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    const result: Record<string, StoredBackupDrillStamp> = {};
-    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
-      if (!v || typeof v !== 'object' || Array.isArray(v)) continue;
-      const entry = v as Record<string, unknown>;
-      if (
-        typeof entry.backupKey === 'string' &&
-        typeof entry.status === 'string' &&
-        typeof entry.checkedAtIso === 'string' &&
-        typeof entry.label === 'string'
-      ) {
-        result[k] = {
-          backupKey: entry.backupKey,
-          status: entry.status as BackupDrillStatus,
-          checkedAtIso: entry.checkedAtIso,
-          verifiedOnIso: typeof entry.verifiedOnIso === 'string' ? entry.verifiedOnIso : null,
-          label: entry.label,
-        };
-      }
-    }
-    return result;
-  } catch {
-    // The failure is shown to the user in this panel's error message.
-    return {};
-  }
-}
-
-/**
- * Safely saves Health Drill verification stamps to localStorage (quota/private mode never crashes).
- */
-export function saveBackupDrillStamp(stamp: StoredBackupDrillStamp): void {
-  try {
-    const storage = getDrillStorage();
-    if (!storage) return;
-    const current = loadBackupDrillStamps();
-    current[stamp.backupKey] = stamp;
-    storage.setItem(BACKUP_HEALTH_DRILL_STORAGE_KEY, JSON.stringify(current));
-  } catch {
-    // Private browsing or quota full: keep in-memory result without crashing.
-  }
-}
-
-/**
- * Removes a saved Health Drill stamp when its backup is deleted so storage stays tidy.
- */
-export function removeBackupDrillStamp(backupKey: string): void {
-  try {
-    const storage = getDrillStorage();
-    if (!storage) return;
-    const current = loadBackupDrillStamps();
-    if (!(backupKey in current)) return;
-    delete current[backupKey];
-    storage.setItem(BACKUP_HEALTH_DRILL_STORAGE_KEY, JSON.stringify(current));
-  } catch {
-    // Ignore storage errors safely.
-  }
 }

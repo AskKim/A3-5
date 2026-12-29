@@ -28,12 +28,12 @@ export const HUMAN_QUEUE_QUOTE =
 export const HUMAN_QUEUE_RULE =
   'Everything that needs human attention goes in this one file and nowhere else. Only Kim may change how this file works or where its items are routed. Do not split it, rename it, move it, or copy rows into another list.';
 
-export interface HumanQueueEvidence {
+interface HumanQueueEvidence {
   readonly path: string;
   readonly contains: string;
 }
 
-export interface HumanQueueItem {
+interface HumanQueueItem {
   readonly id: string;
   readonly title: string;
   readonly tier: string;
@@ -45,14 +45,14 @@ export interface HumanQueueItem {
   readonly evidence: readonly HumanQueueEvidence[];
 }
 
-export interface HumanQueueSection {
+interface HumanQueueSection {
   readonly id: string;
   readonly title: string;
   readonly intro: string;
   readonly items: readonly HumanQueueItem[];
 }
 
-export interface ParsedHumanQueue {
+interface ParsedHumanQueue {
   readonly reviewedOn: string;
   readonly sections: readonly HumanQueueSection[];
   readonly problems: readonly string[];

@@ -27,7 +27,7 @@ interface BarcodeDetectorCtor {
   getSupportedFormats?: () => Promise<string[]>;
 }
 
-export type QrCameraSupport =
+type QrCameraSupport =
   | { supported: true; ctor: BarcodeDetectorCtor }
   | { supported: false; reason: string };
 
@@ -75,7 +75,7 @@ export async function checkQrCameraSupport(): Promise<QrCameraSupport> {
   }
 }
 
-export interface QrCardScannerModalProps {
+interface QrCardScannerModalProps {
   open: boolean;
   onClose: () => void;
   animals: readonly Pick<Animal, 'id' | 'name'>[];

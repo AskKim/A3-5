@@ -62,7 +62,7 @@ export interface SiteIdentity {
   version: string;
 }
 
-export interface ResolveSiteIdentityOptions {
+interface ResolveSiteIdentityOptions {
   rootDir?: string;
   base?: string;
 }
@@ -73,7 +73,7 @@ type EnvBag = Record<string, string | undefined>;
  * What the build tells crawlers. A type, not a boolean, so a third state (for example `preview`
  * with a shorter cache) has somewhere to live when one is needed.
  */
-export type RobotsPolicy = 'index' | 'noindex';
+type RobotsPolicy = 'index' | 'noindex';
 
 function readProcessEnv(): EnvBag {
   const runtime = globalThis as unknown as { process?: { env?: EnvBag } };

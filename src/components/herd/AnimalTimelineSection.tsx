@@ -16,7 +16,7 @@ import {
   type TimelineCategory,
 } from '../../domain/animalTimeline';
 
-export interface AnimalTimelineSectionProps {
+interface AnimalTimelineSectionProps {
   animal: Animal;
   careLogs: readonly CareLog[];
   breedings?: readonly BreedingRecord[];

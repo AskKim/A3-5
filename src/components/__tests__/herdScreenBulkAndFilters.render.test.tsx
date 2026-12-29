@@ -539,7 +539,7 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('archives the checked animals and empties the selection', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
 
     await waitFor(() =>
@@ -553,7 +553,7 @@ describe('HerdScreen multi-select bulk actions', () => {
 
     // Hazel is archived, so she is listed under the Archived status, not the Active one.
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
-    fireEvent.click(screen.getByLabelText('Select Hazel'));
+    fireEvent.click(screen.getByLabelText(/^Select Hazel, ear number /));
     expect(screen.getByRole('button', { name: 'Restore to Active' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
 
@@ -567,8 +567,8 @@ describe('HerdScreen multi-select bulk actions', () => {
     setSandboxModuleOverride('growth', 'active');
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
-    fireEvent.click(screen.getByLabelText('Select Sage'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
+    fireEvent.click(screen.getByLabelText(/^Select Sage, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Compare Rate of Gain (2)' }));
 
     expect(harness.onCompareGrowthForAnimals).toHaveBeenCalledWith(['a-doe', 'a-sage']);
@@ -577,7 +577,7 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('asks for a second press before deleting and cancels without deleting', () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
     expect(screen.getByRole('button', { name: 'Confirm Delete (1)' })).toBeTruthy();
 
@@ -589,8 +589,8 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('deletes the checked animals on the confirming press', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
-    fireEvent.click(screen.getByLabelText('Select Sage'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
+    fireEvent.click(screen.getByLabelText(/^Select Sage, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (2)' }));
 
@@ -862,7 +862,7 @@ describe('HerdScreen species migration dialog', () => {
   it('opens the migration dialog for the checked animals', async () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Move to Species' }));
 
     expect(await screen.findByLabelText('Close migration modal')).toBeTruthy();
@@ -940,8 +940,10 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     expect(listHeader.className).toContain('py-1');
     expect(listHeader.className).toContain('sm:py-2.5');
     expect(listHeader.className).toContain('gap-y-0.5');
-    const longHint = screen.getByText('Tap any animal row to open its full page');
-    const shortHint = screen.getByText('Tap a row to open');
+    const longHint = screen.getByText(
+      'Tap any animal row to open its full page, or press Tab to move to a row and press Enter to open it.'
+    );
+    const shortHint = screen.getByText('Tap a row to open, or press Tab to move and Enter to open.');
     expect(longHint.className).toContain('hidden');
     expect(longHint.className).toContain('sm:inline');
     expect(shortHint.className).toContain('sm:hidden');
@@ -992,7 +994,9 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
     const region = screen.getByRole('region', { name: 'Rabbit herd list' });
     const listCard = region.parentElement as HTMLElement;
     const listHeader = region.previousElementSibling as HTMLElement;
-    const helperLine = screen.getByText('Tap any animal row to open its full page');
+    const helperLine = screen.getByText(
+      'Tap any animal row to open its full page, or press Tab to move to a row and press Enter to open it.'
+    );
     const hint = screen.getByTestId('herd-active-hint');
 
     // jsdom has no layout: this pins the phone-only order and compact header that move the first

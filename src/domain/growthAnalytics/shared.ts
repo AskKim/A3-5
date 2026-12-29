@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared types and number helpers for growth analytics.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Re-exports models, palette and weight units plus `round1` and growth chart interfaces.
  */
 
 import { Animal, TargetWeightPoint } from '../models';

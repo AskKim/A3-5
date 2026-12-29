@@ -47,13 +47,20 @@ const PACKAGE_JSON_PATH_FROM_TAURI = '../../package.json';
 const failures: string[] = [];
 const passes: string[] = [];
 
+const fileTextCache = new Map<string, string | null>();
+
 function read(relPath: string): string | null {
+  const absolute = path.join(ROOT, relPath);
+  if (fileTextCache.has(absolute)) return fileTextCache.get(absolute) ?? null;
+  let text: string | null;
   try {
-    return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    text = fs.readFileSync(absolute, 'utf8');
   } catch {
     // Absence is the answer: missing file returns null.
-    return null;
+    text = null;
   }
+  fileTextCache.set(absolute, text);
+  return text;
 }
 
 function check(label: string, probe: () => string | null): void {

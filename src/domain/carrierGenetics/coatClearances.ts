@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Reads homozygous coat genotypes as proof that an animal is clear of a trait.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Extracts homozygous coat clearances from genotype strings using the species coat-clear rules.
  */
 
 import { getGeneticsSpecForSpecies, parseGenotypeString } from '../geneticsEngine';

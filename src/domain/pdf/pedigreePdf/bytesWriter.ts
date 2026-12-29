@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Writes the finished pedigree PDF file bytes.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Coordinates pages, layout, page ops and PDF objects into one `Uint8Array`.
  */
 
 import {

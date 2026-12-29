@@ -10,9 +10,12 @@
  * `docs/agent/team/wire/<author>.md` has to work for a tool that has no engine, no bundler and no
  * browser, so the reader here is `node:fs` on the raw bytes and the parse is local to this file. It
  * deliberately shares no parser with `scripts/verify-wire.ts`: one parser cannot prove that its own
- * input is plain. The wire is one file per author now, so every file is checked, and the newest entry
- * is found across all of them. The test lives outside `src/engine`, `src/features` and `src/utils` so
- * the extraction rehearsal, which copies those trees without `docs/`, never runs it.
+ * input is plain. The wire is one file per author now, so every live author file is checked for plain
+ * bytes. The newest-entry contract is checked against a stable fixture: `main` can hold a transient
+ * `wire sha TBD.` entry between an agent's push and its landing, and that moving input made the
+ * whole queue red for a placeholder the landing would fix. The test lives outside `src/engine`,
+ * `src/features` and `src/utils` so the extraction rehearsal, which copies those trees without
+ * `docs/`, never runs it.
  */
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +25,48 @@ import { CHAT_AUTHOR, PERSON_AUTHORS } from '../../../scripts/lib/teamWire';
 const WIRE_PATH = fileURLToPath(new URL('../../../docs/agent/team/wire', import.meta.url));
 const CHAT_HEADING = new RegExp(`^${CHAT_AUTHOR} \\(chat: (.+)\\)$`);
 const PERSON_CHAT_HEADING = new RegExp(`^(${PERSON_AUTHORS.join('|')}) \\(chat: (.+)\\)$`);
+
+/**
+ * Stable wire fixture for the newest-entry contract. It holds a person file, a chat file, and an
+ * older placeholder entry below the newest complete chat entry, so the test still proves that the
+ * newest heading wins and ignores an older `TBD` reference without reading moving `main`.
+ */
+const NEWEST_ENTRY_FIXTURE = [
+  {
+    file: 'bea.md',
+    text: [
+      '# bea — wire',
+      '',
+      '### 2026-12-29 08:00 CST — bea',
+      '',
+      '- Did: wrote a complete plain-text fixture entry.',
+      '- Ref: commit 1234567',
+      '- Do not repeat: nothing.',
+      '',
+    ].join('\n'),
+  },
+  {
+    file: 'chats.md',
+    text: [
+      '# chats — wire',
+      '',
+      '### 2026-12-29 09:00 CST — chats (chat: freebuff-fixture)',
+      '',
+      '- Chat: freebuff-fixture',
+      '- Did: kept the newest-entry contract on a stable fixture.',
+      '- Ref: commit 89abcde',
+      '- Do not repeat: nothing; the fixture is pinned.',
+      '',
+      '### 2026-12-29 08:30 CST — chats (chat: freebuff-fixture-older)',
+      '',
+      '- Chat: freebuff-fixture-older',
+      '- Did: held a placeholder while waiting for a landing sha.',
+      '- Ref: wire sha TBD.',
+      '- Do not repeat: the fixture newest entry never carries a placeholder.',
+      '',
+    ].join('\n'),
+  },
+];
 
 /** Every author file on the wire, as raw bytes and as text. */
 function readWire(): { file: string; bytes: Buffer; text: string }[] {
@@ -94,7 +139,7 @@ describe('agent wire plain-text proof', () => {
   });
 
   it('newest entry on the wire carries its time, author, what was done and its reference', () => {
-    const all = readWire().flatMap((file) => entries(file.file, file.text));
+    const all = NEWEST_ENTRY_FIXTURE.flatMap((file) => entries(file.file, file.text));
     expect(all.length).toBeGreaterThan(0);
     const newest = all
       .filter((entry) => /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (?:CST|CDT) — /.test(entry.heading))

@@ -7,47 +7,35 @@
  * species backup and moving stock to another species.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Thin composer of the species-wide data actions: sample and Getting Started actions live in
- * `speciesDataActionUnits.ts`, purge/clear/reset actions in `speciesDataActionUnits.ts`, and the backup
- * and migration actions in `useSpeciesBackupAndMigration.ts`. Every public export name and the
- * returned key set and order are unchanged, so callers and tests import the same door.
+ * Thin composer of the species-wide data actions: sample and purge actions live in
+ * `speciesSampleActionUnits.ts`, the offline-capable complete/clear actions and purge helpers in
+ * `speciesDataActionUnits.ts`, and the backup and migration actions in
+ * `useSpeciesBackupAndMigration.ts`. Every public export name and the returned key set and order
+ * are unchanged, so callers and tests import the same door.
+ *
+ * The sample-only action bodies load on demand through the existing excluded `sample-tools`
+ * chunk (they already load sampleData there), so the first screen carries only these wrappers and
+ * pays no request.
  */
 
 import { useCallback, useMemo } from 'react';
+import type { SpeciesBackupReason } from '../../domain/syncAndExports';
+import type {
+  SpeciesMigrationOptions,
+  SpeciesMigrationResult,
+} from '../../domain/speciesMigration';
 import {
-  loadOnboarding,
-  loadSampleData,
-  runMutation,
-} from './slicePorts';
-import { editedSampleAnimalsSentence } from '../../domain/models';
-import {
-  exportTimestampedSpeciesBackupActionForSpeciesData as exportTimestampedSpeciesBackupAction,
-  migrateAnimalsSpeciesActionForSpeciesData as migrateAnimalsSpeciesAction,
+  exportTimestampedSpeciesBackupActionForSpeciesData,
+  migrateAnimalsSpeciesActionForSpeciesData,
 } from './useSpeciesBackupAndMigration';
 import {
-  addSampleDataForSpeciesAction,
-  completeGettingStartedAction,
-  seedAllPredefinedSpeciesAction,
-  seedSpeciesSampleDataAction,
-} from './speciesDataActionUnits';
-import {
   clearAllRecordsKeepSpeciesAction,
-  deleteAllSpeciesRecordsAction,
-  deleteSpeciesNonTestingDataAction,
-  deleteSpeciesTestingDataAction,
-  restoreFactoryDefaultsAction,
-} from './speciesDataActionUnits';
-import {
-  clearedParentLinksSentence,
-  writePurgedSnapshot,
+  completeGettingStartedAction,
 } from './speciesDataActionUnits';
 import type {
   GettingStartedChoice,
-  SpeciesBackupReason,
   SpeciesDataActions,
   SpeciesDataActionsDeps,
-  SpeciesMigrationOptions,
-  SpeciesMigrationResult,
 } from './speciesDataTypes';
 
 export type {
@@ -55,56 +43,49 @@ export type {
   SpeciesDataActions,
   SpeciesDataActionsDeps,
 } from './speciesDataTypes';
-export { exportTimestampedSpeciesBackupAction, migrateAnimalsSpeciesAction };
 export {
-  addSampleDataForSpeciesAction,
-  completeGettingStartedAction,
-  seedAllPredefinedSpeciesAction,
-  seedSpeciesSampleDataAction,
-} from './speciesDataActionUnits';
-export {
-  clearAllRecordsKeepSpeciesAction,
-  deleteAllSpeciesRecordsAction,
-  deleteSpeciesNonTestingDataAction,
-  deleteSpeciesTestingDataAction,
-  restoreFactoryDefaultsAction,
-} from './speciesDataActionUnits';
+  exportTimestampedSpeciesBackupActionForSpeciesData as exportTimestampedSpeciesBackupAction,
+  migrateAnimalsSpeciesActionForSpeciesData as migrateAnimalsSpeciesAction,
+};
+export { clearAllRecordsKeepSpeciesAction, completeGettingStartedAction };
 
-/**
- * Removes every sample row in the workspace in one write. Folds the per-species purge over each
- * species that still holds sample records; only `seed-` rows and the rows hanging off them are ever
- * touched, so the keeper's own and imported records stay exactly as they were.
- */
-export async function removeAllSampleDataAction(deps: SpeciesDataActionsDeps): Promise<void> {
-  return runMutation(deps, async () => {
-    const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return;
-    const { collectSampleSpeciesNames } = await loadOnboarding();
-    const { purgeAllSampleDataPure } = await loadSampleData();
-    // One pass with the sample-managed set computed once: a cross-species child of a sample
-    // parent is removed whatever order the species are visited in.
-    const result = purgeAllSampleDataPure(
-      currentSnapshot,
-      collectSampleSpeciesNames(currentSnapshot)
-    );
-    if (result.removedTotalRecords === 0) {
-      deps.notify('No sample records found to remove.');
-      return;
-    }
-    await writePurgedSnapshot(
-      deps,
-      currentSnapshot,
-      result,
-      `Removed ${result.removedAnimals} sample animals and ${result.removedTotalRecords} sample records across ${result.removedSpecies.length} species.` +
-          (result.keptAttachedRecords > 0
-            ? ` ${result.keptAttachedRecords} attached record${result.keptAttachedRecords === 1 ? ' was' : 's were'} kept, link cleared.`
-            : ' Your own records ' + 'were not touched.') +
-          editedSampleAnimalsSentence(result.removedEditedAnimals) +
-          clearedParentLinksSentence(result.clearedParentLinks),
-      'remove all sample data'
-    );
-  });
-}
+type SpeciesSampleActionExports = typeof import('./speciesSampleActionUnits');
+
+/** Loads the sample-only action bodies once, on the first sample action that needs them. */
+const loadSpeciesSampleActions = () => import('./speciesSampleActionUnits');
+
+const lazySpeciesSampleAction = <T extends (...args: never[]) => unknown>(
+  name: keyof SpeciesSampleActionExports
+): T =>
+  ((...args: unknown[]) =>
+    loadSpeciesSampleActions().then((actions) =>
+      (actions[name] as unknown as (...input: unknown[]) => unknown)(...args)
+    )) as unknown as T;
+
+export const seedSpeciesSampleDataAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['seedSpeciesSampleDataAction']
+>('seedSpeciesSampleDataAction');
+export const seedAllPredefinedSpeciesAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['seedAllPredefinedSpeciesAction']
+>('seedAllPredefinedSpeciesAction');
+export const addSampleDataForSpeciesAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['addSampleDataForSpeciesAction']
+>('addSampleDataForSpeciesAction');
+export const removeAllSampleDataAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['removeAllSampleDataAction']
+>('removeAllSampleDataAction');
+export const deleteSpeciesTestingDataAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['deleteSpeciesTestingDataAction']
+>('deleteSpeciesTestingDataAction');
+export const deleteSpeciesNonTestingDataAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['deleteSpeciesNonTestingDataAction']
+>('deleteSpeciesNonTestingDataAction');
+export const deleteAllSpeciesRecordsAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['deleteAllSpeciesRecordsAction']
+>('deleteAllSpeciesRecordsAction');
+export const restoreFactoryDefaultsAction = lazySpeciesSampleAction<
+  SpeciesSampleActionExports['restoreFactoryDefaultsAction']
+>('restoreFactoryDefaultsAction');
 
 export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesDataActions {
   // One dependency per capability: the store builds this object from stable identities, so the
@@ -113,13 +94,13 @@ export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesData
 
   const exportTimestampedSpeciesBackup = useCallback(
     (speciesName: string, reason?: SpeciesBackupReason) =>
-      exportTimestampedSpeciesBackupAction(ports, speciesName, reason),
+      exportTimestampedSpeciesBackupActionForSpeciesData(ports, speciesName, reason),
     [ports]
   );
 
   const migrateAnimalsSpecies = useCallback(
     (animalIds: string[], targetSpeciesName: string, options?: SpeciesMigrationOptions) =>
-      migrateAnimalsSpeciesAction(ports, animalIds, targetSpeciesName, options),
+      migrateAnimalsSpeciesActionForSpeciesData(ports, animalIds, targetSpeciesName, options),
     [ports]
   );
 
@@ -138,10 +119,7 @@ export function useSpeciesDataActions(deps: SpeciesDataActionsDeps): SpeciesData
     [ports]
   );
 
-  const removeAllSampleData = useCallback(
-    () => removeAllSampleDataAction(ports),
-    [ports]
-  );
+  const removeAllSampleData = useCallback(() => removeAllSampleDataAction(ports), [ports]);
 
   const completeGettingStarted = useCallback(
     (choice: GettingStartedChoice) => completeGettingStartedAction(ports, choice),

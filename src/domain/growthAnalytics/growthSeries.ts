@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Turns weight records into a growth curve and cohort benchmark.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Target-weight interpolation, per-animal growth series and workspace cohort benchmark curve.
  */
 
 import {

@@ -18,20 +18,20 @@ import {
   type FeedBatch,
 } from './models';
 
-export interface FeedRecallCageRef {
+interface FeedRecallCageRef {
   id: string;
   label: string;
   isMissingRecord?: boolean;
 }
 
-export interface FeedRecallLitterRef {
+interface FeedRecallLitterRef {
   id: string;
   label: string;
   damName?: string;
   isMissingRecord?: boolean;
 }
 
-export interface FeedRecallAnimalRef {
+interface FeedRecallAnimalRef {
   id: string;
   name: string;
   tattoo: string;
@@ -40,7 +40,7 @@ export interface FeedRecallAnimalRef {
   buyerName?: string;
 }
 
-export interface FeedRecallExposureSummary {
+interface FeedRecallExposureSummary {
   batchId: string;
   brand: string;
   productName: string;

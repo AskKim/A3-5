@@ -62,7 +62,7 @@ const PINNED_ACTION_FILES = [
   ANDROID_CALLER,
 ];
 
-export interface WindowsInstallerReport {
+interface WindowsInstallerReport {
   /** One line per problem; empty means the gate passes. */
   problems: string[];
   /** The PASS line the CLI prints. */

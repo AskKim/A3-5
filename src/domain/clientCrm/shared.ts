@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared types, labels and helpers for the client CRM.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * CRM interfaces, active and terminal status sets, labels and re-exported shared helpers.
  */
 
 import { AnimalWithdrawalEvaluation, calendarDaysBetweenOrNaN } from '../alerts';

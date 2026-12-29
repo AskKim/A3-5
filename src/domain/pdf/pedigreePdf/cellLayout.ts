@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Fits names and lines inside pedigree chart cells.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Cell line limits, name wrapping and cell block layout maths.
  */
 
 import {

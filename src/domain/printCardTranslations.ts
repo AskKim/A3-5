@@ -20,7 +20,7 @@ export const PRINT_CARD_LOCALES: readonly { readonly value: PrintCardLanguage; r
     { value: 'de', label: 'Deutsch' },
   ]);
 
-export interface PrintCardLabels {
+interface PrintCardLabels {
   sire: string;
   dam: string;
   dob: string;

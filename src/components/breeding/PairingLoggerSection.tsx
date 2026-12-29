@@ -490,6 +490,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                       </button>
                     ))}
                   </div>
+                  <p className="text-xs text-[var(--workspace-muted)]">
+                    Rest window is the wait after a litter before the{' '}
+                    {speciesProfile.femaleLabel.toLowerCase()} is bred again.
+                  </p>
                   {damRestStatus && damRestStatus.status === 'rested' && (
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)]">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

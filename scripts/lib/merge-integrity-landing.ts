@@ -33,12 +33,12 @@ export interface LandingMergeConfig {
   allowedDrops: Array<{ merge: string; paths: string[]; reason: string }>;
 }
 
-export interface LandingMergeOutcome {
+interface LandingMergeOutcome {
   problems: string[];
   notes: string[];
 }
 
-export interface AnalyzeLandingMergeOptions {
+interface AnalyzeLandingMergeOptions {
   root: string;
   /** Commit to read. Defaults to HEAD. */
   ref?: string;

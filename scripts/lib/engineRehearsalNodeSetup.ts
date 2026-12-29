@@ -39,7 +39,7 @@ function decodeWindows1252(bytes: Uint8Array): string {
 }
 
 /** Install the Windows-1252 correction only when this Node build decodes 0x80 incorrectly. */
-export function installSpecWindows1252Decoder(): void {
+function installSpecWindows1252Decoder(): void {
   if (typeof TextDecoder !== 'function') return;
   let probe: TextDecoder;
   try {

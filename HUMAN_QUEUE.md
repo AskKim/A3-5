@@ -216,7 +216,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The hint, the accessible name and the matched fields agree, and the no-match state offers a clear path for every active filter.
 - **note:** Raised by the 2026-12-15 Herd screen keeper walk; the missing visible label is already in the 2026-12-15 keyboard pass finding.
 - **evidence:**
-  - `src/components/herd/HerdScreenView.tsx` :: Search ${speciesProfile.name} by name
+  - `src/components/herd/herdScreenView/HerdFilterBar.tsx` :: Search ${speciesProfile.name} by name
   - `docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md` :: decision-herd-search-copy
 
 ### Settle what earns Grand Champion status and what the award words mean
@@ -323,7 +323,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The viewer header shows the full caption and the position and size at 390, and the findings page records it.
 - **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 4.
 - **evidence:**
-  - `src/components/AnimalPhotoGallery.tsx` :: className="truncate"
+  - `src/components/animalPhotoGallery/AnimalPhotoLightbox.tsx` :: className="truncate"
 
 ### Choose one keeper word for Cover and Primary
 
@@ -334,7 +334,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The gallery badge, button, prompt, thumbnail label and checkbox use the word you chose, and the findings page records it.
 - **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 5.
 - **evidence:**
-  - `src/components/AnimalPhotoGallery.tsx` :: Set as Cover
+  - `src/components/animalPhotoGallery/AnimalPhotoShowcase.tsx` :: Set as Cover
 
 ## Tasks screen
 
@@ -454,7 +454,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** A failed Mileage CSV export either shows an inline action notice in wording you chose or the findings page records that the diagnostics alert is accepted.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/components/MileageTaxPanel.tsx` :: downloadMileageTaxCsv = async () =>
+  - `src/components/mileageTax/useMileageTaxPanelActions.ts` :: downloadMileageTaxCsv = useCallback(async
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Mileage export error presentation
 
 ### Decide how a processed harvest shows its Scheduled date
@@ -820,7 +820,7 @@ These cannot be proven in a preview: they need an installed build, a real phone,
 - **evidence:**
   - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` :: Samsung Galaxy A16 with Chrome and Firefox for Android
   - `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md` :: wipe site storage, reload offline and re-import the backup
-  - `src/components/WipedStorageRecoveryModal.tsx` :: The prior-use marker outlives cleared site data
+  - `src/components/wipedStorageRecovery/useWipedStorageRecovery.ts` :: The prior-use marker outlives cleared site data
 
 ### Finish the real Windows checks on the Windows shell
 
@@ -1100,7 +1100,7 @@ Wording and behavior choices for the Import/Export hub and backups.
 - **note:** OWNER-CALLS-2026-12-23 row B1; raised at one-thing-two-names-2026-12-23.md:56; touches src/components/hub/HubImportsPanel.tsx:923; src/components/settings-sync/CalendarSection.tsx:565
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | B1 |
-  - `src/components/hub/HubImportsPanel.tsx` :: Review a Calendar (.ICS) File
+  - `src/components/hub/HubCalendarImportSection.tsx` :: Review a Calendar (.ICS) File
 
 ### Choose whether the Exporters sentence says System Backup
 

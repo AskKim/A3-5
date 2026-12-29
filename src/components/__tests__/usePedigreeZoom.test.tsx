@@ -178,7 +178,7 @@ describe('usePedigreeZoom viewport frame and fit', () => {
     expect(result.current.zoomRef.current).toBe(1.5);
     expect(viewport.scrollLeft).toBe(0);
 
-    // Fit uses the viewport width, clamps at 240 px minimum and writes the frame.
+    // Fit uses the viewport width but stops at the readable 80% floor.
     result.current.sizerRef.current = sizer;
     result.current.handleFitTreeWidth();
     const noViewport = mount({ subjectId: null, viewport: null });
@@ -187,7 +187,32 @@ describe('usePedigreeZoom viewport frame and fit', () => {
     const fitSmall = mount({ subjectId: null, viewport: smallViewport });
     attachSizer(fitSmall.result.current);
     act(() => fitSmall.result.current.handleFitTreeWidth());
-    expect(fitSmall.result.current.zoom).toBeCloseTo(0.25, 5);
+    expect(fitSmall.result.current.zoom).toBeCloseTo(0.8, 5);
+  });
+
+  it('opens a 320 px chart with the subject centred and holds scroll snap off until the keeper pans', () => {
+    const viewport = makeViewport(269, 568, makeRect(0, 0, 269, 568));
+    // The narrow-width CSS rule gives the viewport mandatory horizontal snap before the hook mounts.
+    viewport.style.scrollSnapType = 'x mandatory';
+    const { result } = mount({
+      viewport,
+      canvasWidth: 1084,
+      canvasHeight: 1112,
+      cardWidth: 222,
+      cardHeight: 120,
+      nodeCoords: new Map([['0:0', { x: 16, y: 420 }]]),
+    });
+    expect(result.current.zoom).toBe(1);
+    expect(viewport.scrollLeft).toBeCloseTo(4.5, 5);
+    expect(viewport.style.scrollSnapType).toBe('none');
+
+    act(() => {
+      viewport.dispatchEvent(touchEvent('touchstart', [touch(120, 200)]));
+      viewport.dispatchEvent(touchEvent('touchmove', [touch(80, 200)]));
+      viewport.dispatchEvent(touchEvent('touchend', []));
+    });
+    expect(viewport.scrollLeft).toBeGreaterThan(4.5);
+    expect(viewport.style.scrollSnapType).toBe('');
   });
 
   it('applies a fitted opening frame on a wide desktop and resets on a subject change with no viewport size', () => {

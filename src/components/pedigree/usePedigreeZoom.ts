@@ -11,6 +11,7 @@ import { ZOOM_WHEEL_SYNC_MS } from '@utils/timingConstants';
 import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/zoomFocalPoint';
 import {
   clampTreeZoom,
+  MIN_FIT_TREE_ZOOM,
   resolveOpeningTreeScroll,
   resolveOpeningTreeZoom,
 } from './pedigreeScreenHelpers';
@@ -36,6 +37,21 @@ export function usePedigreeZoom(
   const wheelSyncTimerRef = useRef<number | null>(null);
 
   canvasDimsRef.current = { width: canvasWidth, height: canvasHeight };
+
+  // The narrow 320 px CSS scroll snap can pull the chart to a parent column while it mounts.
+  // Hold snap off for the programmatic open/Fit frame, then release it after the keeper's first pan.
+  const holdOpeningScrollSnap = useCallback((viewport: HTMLDivElement) => {
+    if (window.getComputedStyle(viewport).scrollSnapType !== 'none') {
+      viewport.style.scrollSnapType = 'none';
+    }
+  }, []);
+
+  const releaseOpeningScrollSnap = useCallback(() => {
+    const viewport = viewportRef.current;
+    if (viewport && viewport.style.scrollSnapType === 'none') {
+      viewport.style.scrollSnapType = '';
+    }
+  }, [viewportRef]);
 
   useEffect(() => {
     return () => {
@@ -143,6 +159,7 @@ export function usePedigreeZoom(
 
     let isPanning = false;
     let panMoved = false;
+    let restoreSnapOnGestureEnd = false;
     let panStartX = 0;
     let panStartY = 0;
     let panStartScrollLeft = 0;
@@ -193,6 +210,7 @@ export function usePedigreeZoom(
         pinchOriginTop = sizerRect ? sizerRect.top - vpRect.top + viewport.scrollTop : 12;
 
         isPinching = true;
+        restoreSnapOnGestureEnd = true;
         pinchStartDist = metrics.dist;
         pinchStartZoom = zoomRef.current;
 
@@ -209,6 +227,7 @@ export function usePedigreeZoom(
         isPinching = false;
         isPanning = true;
         panMoved = false;
+        restoreSnapOnGestureEnd = false;
         panStartX = e.touches[0].clientX;
         panStartY = e.touches[0].clientY;
         panStartScrollLeft = viewport.scrollLeft;
@@ -234,6 +253,7 @@ export function usePedigreeZoom(
         const dy = e.touches[0].clientY - panStartY;
         if (!panMoved && Math.hypot(dx, dy) > 6) {
           panMoved = true;
+          restoreSnapOnGestureEnd = true;
         }
         if (panMoved) {
           if (e.cancelable) e.preventDefault();
@@ -263,6 +283,10 @@ export function usePedigreeZoom(
         isPanning = false;
         panMoved = false;
       }
+      if (e.touches.length === 0 && restoreSnapOnGestureEnd) {
+        releaseOpeningScrollSnap();
+        restoreSnapOnGestureEnd = false;
+      }
     };
 
     const onClickCapture = (e: MouseEvent) => {
@@ -274,6 +298,7 @@ export function usePedigreeZoom(
     };
 
     const onPedigreeWheel = (e: WheelEvent) => {
+      releaseOpeningScrollSnap();
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const clampedDelta = Math.max(-60, Math.min(60, e.deltaY));
@@ -299,7 +324,7 @@ export function usePedigreeZoom(
       viewport.removeEventListener('click', onClickCapture, true);
       viewport.removeEventListener('wheel', onPedigreeWheel);
     };
-  }, [hasSubject, applyVisualZoomFrame, applyZoomCentered, commitZoomToReact, viewportRef]);
+  }, [hasSubject, applyVisualZoomFrame, applyZoomCentered, commitZoomToReact, releaseOpeningScrollSnap, viewportRef]);
 
   const prevSubjectIdRef = useRef<string | null>(subjectId);
   const hasAutoFittedRef = useRef(false);
@@ -307,8 +332,11 @@ export function usePedigreeZoom(
   const handleFitTreeWidth = () => {
     const viewport = viewportRef.current;
     if (!viewport) return;
+    holdOpeningScrollSnap(viewport);
     const availableWidth = Math.max(240, viewport.clientWidth - 24);
-    const fit = clampTreeZoom(Math.min(1, availableWidth / canvasDimsRef.current.width));
+    const fit = clampTreeZoom(
+      Math.max(MIN_FIT_TREE_ZOOM, Math.min(1, availableWidth / canvasDimsRef.current.width))
+    );
     applyVisualZoomFrame(fit, 0, 0);
     setZoom(Math.round(fit * 1000) / 1000);
   };
@@ -327,6 +355,7 @@ export function usePedigreeZoom(
     const viewport = viewportRef.current;
     if (viewport && viewport.clientWidth > 0 && canvasDimsRef.current.width > 0) {
       hasAutoFittedRef.current = true;
+      holdOpeningScrollSnap(viewport);
       const openingZoom = resolveOpeningTreeZoom(viewport.clientWidth, canvasDimsRef.current.width);
       const subjectNode = nodeCoords.get('0:0');
       const openingScroll = resolveOpeningTreeScroll({
@@ -354,6 +383,7 @@ export function usePedigreeZoom(
     canvasHeight,
     cardWidth,
     cardHeight,
+    holdOpeningScrollSnap,
     viewportRef,
   ]);
 
@@ -382,6 +412,8 @@ export function usePedigreeZoom(
       return;
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', '+', '=', '-', '_', '0'].includes(e.key)) return;
+    releaseOpeningScrollSnap();
 
     const panStep = 64;
     if (e.key === 'ArrowRight') {

@@ -25,7 +25,7 @@ export interface CsvMappingRecipe {
   savedAt: string;
 }
 
-export type UpsertRecipeResult =
+type UpsertRecipeResult =
   | { ok: true; recipe: CsvMappingRecipe; recipes: CsvMappingRecipe[]; updated: boolean }
   | { ok: false; error: string; recipes: CsvMappingRecipe[] };
 
@@ -64,7 +64,7 @@ function resolveStorage(explicit?: StorageLike | null): StorageLike | null {
 }
 
 /** Strips a known `${entryPath}::` prefix from a scoped override key while leaving plain headers intact. */
-export function stripCsvOverrideScope(
+function stripCsvOverrideScope(
   rawKey: string,
   entryPaths?: readonly string[]
 ): string {
