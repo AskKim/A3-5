@@ -20,6 +20,7 @@ import {
   assertCloudResponseOk,
   requireCloudSyncToken,
   listPagedFiles,
+  readBoundedResponseText,
 } from './httpHelpers';
 import type { CloudSyncTransport } from './httpHelpers';
 
@@ -48,7 +49,7 @@ export function createGoogleDriveAppFolderTransport(
         }
       ),
 
-    async downloadFileText(file: CloudRemoteFileEntry): Promise<string> {
+    async downloadFileText(file: CloudRemoteFileEntry, maxBytes?: number): Promise<string> {
       const token = requireToken();
       const url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`;
       const res = await fetchWithTimeout(url, {
@@ -58,7 +59,9 @@ export function createGoogleDriveAppFolderTransport(
         },
       });
       await assertCloudResponseOk('google_drive', res, false);
-      const text = await res.text();
+      const text = maxBytes === undefined
+        ? await res.text()
+        : await readBoundedResponseText('google_drive', res, maxBytes);
       recordAcceptedResponseDateSkew(res);
       return text;
     },
@@ -181,7 +184,7 @@ export function createOneDriveAppRootTransport(
         }
       ),
 
-    async downloadFileText(file: CloudRemoteFileEntry): Promise<string> {
+    async downloadFileText(file: CloudRemoteFileEntry, maxBytes?: number): Promise<string> {
       const token = requireToken();
       const url = `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(
         file.id
@@ -193,7 +196,9 @@ export function createOneDriveAppRootTransport(
         },
       });
       await assertCloudResponseOk('onedrive', res, false);
-      const text = await res.text();
+      const text = maxBytes === undefined
+        ? await res.text()
+        : await readBoundedResponseText('onedrive', res, maxBytes);
       recordAcceptedResponseDateSkew(res);
       return text;
     },

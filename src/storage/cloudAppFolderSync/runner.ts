@@ -54,7 +54,12 @@ import {
   writePersistedCloudSyncState,
 } from './shared';
 import { scopeStorageKey } from './shared';
-import { appendUploadedOpIds, CLOUD_REQUEST_TIMEOUT_MS, fetchWithTimeout } from './httpHelpers';
+import {
+  appendUploadedOpIds,
+  CLOUD_REQUEST_TIMEOUT_MS,
+  CloudSyncDownloadTooLargeError,
+  fetchWithTimeout,
+} from './httpHelpers';
 import { createCloudSyncTransport } from './transports';
 import { CloudSyncTransportError } from './httpHelpers';
 import type { CloudSyncTransport } from './httpHelpers';
@@ -293,12 +298,14 @@ export async function runCloudAppFolderSync(
       const remoteDeltaFiles = remoteFilesSnapshot.filter((f) => isCloudDeltaChunkFileName(f.name));
       const collectedRemoteOps: SyncOperation[] = [];
       const collectedChunkNames: string[] = [];
+      // Exact device segment + timestamp: dev-1 must not claim dev-10's chunks.
+      const ownChunkPattern =
+        safeLocalDeviceSlug.length > 0
+          ? new RegExp(`^cp-delta-${safeLocalDeviceSlug}-\\d{8}T\\d{6}Z-c\\d+\\.json$`)
+          : null;
 
       for (const file of remoteDeltaFiles) {
-        // Exact device segment + timestamp: dev-1 must not claim dev-10's chunks.
-        const isOwnChunk =
-          safeLocalDeviceSlug.length > 0 &&
-          new RegExp(`^cp-delta-${safeLocalDeviceSlug}-\\d{8}T\\d{6}Z-c\\d+\\.json$`).test(file.name);
+        const isOwnChunk = ownChunkPattern !== null && ownChunkPattern.test(file.name);
         if (isOwnChunk && localOps.length > 0) {
           continue;
         }
@@ -310,7 +317,17 @@ export async function runCloudAppFolderSync(
           rememberSeenRemoteChunkName(activeProvider, file.name);
           continue;
         }
-        const rawText = await transport.downloadFileText(file);
+        let rawText: string;
+        try {
+          rawText = await transport.downloadFileText(file, MAX_DELTA_JSON_BYTES);
+        } catch (err) {
+          if (err instanceof CloudSyncDownloadTooLargeError) {
+            logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped oversized remote delta chunk ${file.name} during download (cap ${MAX_DELTA_JSON_BYTES} bytes).` });
+            rememberSeenRemoteChunkName(activeProvider, file.name);
+            continue;
+          }
+          throw err;
+        }
         if (utf8ByteLength(rawText) > MAX_DELTA_JSON_BYTES) {
           logDiagnosticEvent({ level: 'warn', category: 'storage', message: `Skipped oversized remote delta chunk ${file.name} after download.` });
           rememberSeenRemoteChunkName(activeProvider, file.name);
