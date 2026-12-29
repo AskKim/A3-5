@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The automatic task dispatch, alarm lead times, Quiet Hours and morning digest controls.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the reminder and dispatch settings from the calendar section props.
+ */
 import { CLASSES } from '../settingsClasses';
 import { Bell } from 'lucide-react';
 

@@ -587,6 +587,10 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/StorageMemorySection.tsx` | Settings subunit: storage quota, persistence lock, image-optimisation preset and the retired-animal offload control. |
 | `settings-sync/AppearanceSection.tsx` | Settings subunit: light/dark preview, warm-theme presets, the per-role colour pickers and the reset control. |
 | `settings-sync/CalendarSection.tsx` | Settings subunit: calendar sync settings, alarm lead, the Google connection, the ICS import entry and its sample fixture. |
+| `settings-sync/calendarSection/CalendarSectionPart1.tsx` | The calendar destination mode choice: Google Calendar links with ICS fallback, external calendar app or offline ICS only. |
+| `settings-sync/calendarSection/CalendarSectionPart2.tsx` | The Google Calendar connect, calendar list, event fetch and disconnect controls. |
+| `settings-sync/calendarSection/CalendarSectionPart3.tsx` | The incoming calendar import card: file or Google Calendar review, species fallback and task export entries. |
+| `settings-sync/calendarSection/CalendarSectionPart4.tsx` | The automatic task dispatch, alarm lead times, Quiet Hours and morning digest controls. |
 | `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
 | `settings-sync/DesktopSandboxSection.tsx` | Settings subunit (Tauri desktop shell only): create, switch, rename, back up and delete named record sandboxes and toggle ask-on-launch. |
 | `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |

@@ -882,6 +882,10 @@ export default defineConfig(() => {
             'assets/RecurringChoreControls-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
+            // WO-86 health watch follow-up pin: the Watch Closely control and Health Watch card load
+            // through dynamic `import()` + React.lazy, never on an offline boot, so this new chunk
+            // stays out of the precache and the install budget does not grow.
+            'assets/HealthWatchUi-*.js',
             // The PDF action loader is reached only through dynamic `import()` when a PDF export or Print Keepsake is pressed, so it stays out of the precache and is fetched on first use.
             'assets/pedigreePdfActions-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
