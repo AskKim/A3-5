@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { buildMemorialKeepsakeDocument } from '../memorialKeepsakeDocument';
 import {
-  buildMemorialKeepsakeDocument,
   buildMemorialSummary,
   isMemorialAnimal,
   memorialLifespanText,

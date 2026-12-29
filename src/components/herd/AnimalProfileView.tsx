@@ -18,7 +18,7 @@ import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 import type { AnimalProfileViewDeps } from './animalProfile/types';
 import { renderAnimalProfileTop } from './animalProfile/AnimalProfileTop';
 import { renderAnimalProfileHeader } from './animalProfile/AnimalProfileHeader';
-import { renderAnimalProfileMemorial } from './animalProfile/AnimalProfileMemorial';
+import { AnimalProfileMemorial } from './animalProfile/AnimalProfileMemorial';
 import { renderAnimalProfileGallery } from './animalProfile/AnimalProfileGallery';
 import { renderAnimalProfileLineage } from './animalProfile/AnimalProfileLineage';
 import { renderAnimalProfileBreeding } from './animalProfile/AnimalProfileBreeding';
@@ -158,7 +158,7 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   <div className={`hd bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6${hasVeryLongWord(activeAnimal.name) ? ' hhlong' : ''}`}>
     {renderAnimalProfileHeader(deps, cullKind, detailHeadingRef, confirmFinishHardCull, setConfirmFinishHardCull, setInspectPhotoRequest, activeAnimal, activeAnimalShowSummary, effectiveWeightUnit, setEditingAnimal, setShowAnimalModal, speciesProfile, store)}
 
-    {renderAnimalProfileMemorial(deps, activeAnimal, activeAnimalShowSummary)}
+    <AnimalProfileMemorial key={`memorial-${activeAnimal.id}`} deps={deps} activeAnimal={activeAnimal} activeAnimalShowSummary={activeAnimalShowSummary} />
 
     {(activeAnimal.sex === 'Female' || activeAnimal.sex === 'Male') && (
       <ParentScorecardCard
