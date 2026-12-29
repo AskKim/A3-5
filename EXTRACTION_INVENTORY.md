@@ -859,4 +859,6 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/treatmentPresets.ts` — `pedigree-domain` — Saved medication and treatment presets: species-scoped localStorage load/save/delete with 25-preset cap and negative-withdrawal rejection.
+- `src/domain/recurringChore.ts` — `pedigree-domain` — WO-83 recurring chore templates: pure UTC date math, duplicate guard, device-local sidecar map.
+- `src/domain/animalEditorGeneticsSectionTypes.ts` — `pedigree-domain` — Shared types for the animal editor genetics section split (WO-82).
 - `src/utils/quickJumpTrigger.ts` — `extractable-ui-util` — Reusable UI/runtime utility from AI Studio sync.
