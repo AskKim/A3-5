@@ -7,13 +7,13 @@ import { AnimalPhoto, assertSchemaNotFromBefore, assertSchemaNotFromFuture, BACK
 import { parseWorkspaceBackupJson } from '../syncAndExports';
 import { UnpackedColdStoreBundle, ColdStoreIndexEntry } from './coldStoreBundle';
 
-export const COLD_STORE_MISSING_METADATA_MESSAGE = 'Archive ZIP is missing cold-store-bundle.json metadata.';
-export const COLD_STORE_METADATA_TOO_LARGE_MESSAGE = 'Cold-store bundle metadata exceeds the maximum safe JSON limit.';
-export const COLD_STORE_INVALID_ROOT_MESSAGE = 'Cold-store bundle metadata has an invalid root structure.';
-export const COLD_STORE_INVALID_JSON_MESSAGE = 'Cold-store bundle metadata is not valid JSON.';
+const COLD_STORE_MISSING_METADATA_MESSAGE = 'Archive ZIP is missing cold-store-bundle.json metadata.';
+const COLD_STORE_METADATA_TOO_LARGE_MESSAGE = 'Cold-store bundle metadata exceeds the maximum safe JSON limit.';
+const COLD_STORE_INVALID_ROOT_MESSAGE = 'Cold-store bundle metadata has an invalid root structure.';
+const COLD_STORE_INVALID_JSON_MESSAGE = 'Cold-store bundle metadata is not valid JSON.';
 
 /** Parses the cold-store bundle metadata and refuses malformed JSON with a clear message. */
-export function parseColdStoreBundleMetadata(bundleEntry: Uint8Array): Record<string, unknown> {
+function parseColdStoreBundleMetadata(bundleEntry: Uint8Array): Record<string, unknown> {
   try {
     return JSON.parse(strFromU8(bundleEntry)) as Record<string, unknown>;
   } catch {
@@ -21,7 +21,7 @@ export function parseColdStoreBundleMetadata(bundleEntry: Uint8Array): Record<st
   }
 }
 
-export function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
+function validateArchiveBundleRoot(parsed: Record<string, unknown>): {
   declaredSchemaVersion: number | null;
 } {
   const declaredSchemaVersion = readDeclaredSchemaVersion(parsed);
