@@ -177,6 +177,11 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/breedSpelling.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/bulkHerdUpdates.ts` — `pedigree-domain` — Pure, deterministic patch builders for the bulk herd actions: assign a cage, set a status or the For Sale flag, and log one care or weight entry per animal.
 - `src/domain/calendarExport.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarExport/taskTitlesAndDeepLinks.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarExport/taskIcsBuilder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarExport/googleCalendar.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarExport/multiSpeciesAgenda.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/calendarExport/genericIcs.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarImportApply.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarImportMatching.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/calendarImportSample.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.

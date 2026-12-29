@@ -1178,7 +1178,7 @@ export default defineConfig(() => {
                 // shipped build stayed under it. A hidden build must not be the one that decides
                 // where shared code lives, and textFormats rides along so the split costs no chunk.
                 name: 'calendarExport',
-                test: /[\\/]src[\\/]domain[\\/]calendarExport\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/]calendarExport(?:[\\/][A-Za-z]+)?\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 28,
               },
