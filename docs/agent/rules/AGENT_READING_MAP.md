@@ -35,8 +35,8 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 119,487 | grep the file path you care about |
-| `MODULES.md` | 176,904 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 119,606 | grep the file path you care about |
+| `MODULES.md` | 177,014 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 150,464 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,451 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 124,150 | `npm run owner:queue` |
@@ -44,7 +44,7 @@ larger than every source file in the project:
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 455,096 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
-| `docs/agent/team/wire/dana.md` | 279,565 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 282,226 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
 | `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
 | `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
@@ -53,7 +53,7 @@ larger than every source file in the project:
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,219 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 29,858 | `rg` it for one platform or finding |
 | `src/components/README.md` | 100,840 | `rg` it for the component name |
-| `src/domain/README.md` | 48,187 | `rg` it for the module name |
+| `src/domain/README.md` | 48,345 | `rg` it for the module name |
 | `scripts/README.md` | 50,382 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 41,165 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |

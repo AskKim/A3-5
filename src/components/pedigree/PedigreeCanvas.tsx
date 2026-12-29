@@ -152,6 +152,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         ? a.genotypeRaw || formatGenotypeArray(a.genotype)
         : a.registrationNumber || ''
       : '';
+    const compactDetailText = a
+      ? `${a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}${
+          drawnGenerations === 5 && (a.variety || a.breed)
+            ? ` · ${a.variety || a.breed}`
+            : ''
+        }`
+      : '';
     // Compact cards beyond 4 generations keep one line; the title holds the full detail line
     // and the full genotype or registration text.
     const compactHoverTitle =
@@ -324,7 +331,10 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     >
                       {formatSexForSpecies(a.sex, speciesProfile)}
                     </span>
-                    <span className="font-mono whitespace-normal break-words min-w-0 text-right">
+                    <span
+                      className="font-mono whitespace-normal break-words min-w-0 text-right"
+                      title={genotypeOrRegText || undefined}
+                    >
                       {hasGenoText ? (
                         <ColoredGenotypeDisplay
                           provenance={animalProvenance}
@@ -339,11 +349,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 </>
               ) : (
                 <>
-                  <div className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight">
-                    {a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}
-                    {drawnGenerations === 5 && (a.variety || a.breed)
-                      ? ` · ${a.variety || a.breed}`
-                      : ''}
+                  <div
+                    title={compactDetailText}
+                    className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight"
+                  >
+                    {compactDetailText}
                   </div>
                   {hasRegBlocker && regStatus ? (
                     <div
