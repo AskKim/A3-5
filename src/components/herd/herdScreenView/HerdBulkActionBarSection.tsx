@@ -7,7 +7,7 @@ import { HerdBulkActionBar } from '../HerdBulkActionBar';
 import type { HerdScreenViewState } from './useHerdScreenView';
 
 export function HerdBulkActionBarSection({ v }: { v: HerdScreenViewState }) {
-const { visibleCheckedIds, onDeleteAnimalsBatch, effectiveWeightUnit, setMigrationModalState, speciesProfile, store, statusFilter, animals, confirmBatchDelete, setConfirmBatchDelete, setCheckedIds, setComparePair, compareTriggerRef, openBatchPrintPreview, openStockSheetPreview, openSaleSheetPreview } = v;
+const { visibleCheckedIds, onDeleteAnimalsBatch, effectiveWeightUnit, setMigrationModalState, speciesProfile, store, statusFilter, animals, confirmBatchDelete, setConfirmBatchDelete, setCheckedIds, setComparePair, compareTriggerRef, openBatchPrintPreview, openStockSheetPreview, openSaleSheetPreview, snapshot } = v;
 return (
 <HerdBulkActionBar
 {...{
@@ -29,6 +29,7 @@ return (
 },
   animals,
   weightUnit: effectiveWeightUnit,
+  animalPhotos: snapshot.animalPhotos ?? [],
 }}
 />
 );
