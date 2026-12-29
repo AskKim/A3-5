@@ -21,16 +21,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireEngineSubmodule } from './lib/framework-paths';
 
-export type DecisionLevel = 'soft' | 'rule' | 'gated';
-export type DecisionStatus = 'active' | 'superseded';
+type DecisionLevel = 'soft' | 'rule' | 'gated';
+type DecisionStatus = 'active' | 'superseded';
 
-export interface DecisionInvariant {
+interface DecisionInvariant {
   filePath: string;
   requiredSubstrings: string[];
   forbiddenSubstrings?: string[];
 }
 
-export interface DecisionRecord {
+interface DecisionRecord {
   id: string;
   decidedOn: string;
   decision: string;

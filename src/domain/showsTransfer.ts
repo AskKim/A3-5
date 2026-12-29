@@ -17,14 +17,14 @@ import { todayDateIso } from './models';
 const SHOWS_TRANSFER_KIND = 'shows';
 const SHOWS_TRANSFER_VERSION = 1;
 
-export interface ShowsTransferFile {
+interface ShowsTransferFile {
   kind: typeof SHOWS_TRANSFER_KIND;
   version: typeof SHOWS_TRANSFER_VERSION;
   exportedAtIso: string;
   shows: ShowEvent[];
 }
 
-export interface ShowsImportPlan {
+interface ShowsImportPlan {
   shows: ShowEvent[];
   rowsRead: number;
   rowsAdded: number;

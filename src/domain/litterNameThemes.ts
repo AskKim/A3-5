@@ -178,7 +178,7 @@ export const LITTER_ALPHABET: readonly string[] = [
   'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
 ];
 
-export interface GenerateLitterThemeNamesOptions {
+interface GenerateLitterThemeNamesOptions {
   themeId: string;
   customPrefix?: string;
   letter?: string;
@@ -325,7 +325,7 @@ export function isFillableLitterDraftName(opts: {
   return Boolean(placeholder) && current === placeholder;
 }
 
-export interface FillBlankLitterNamesResult<T extends { name: string }> {
+interface FillBlankLitterNamesResult<T extends { name: string }> {
   rows: T[];
   filledCount: number;
 }
