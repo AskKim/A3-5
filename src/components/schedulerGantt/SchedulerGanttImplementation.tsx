@@ -26,7 +26,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   GanttBarItem,
   buildGanttTimeline,
@@ -65,8 +65,7 @@ import {
   supportsLanWebRtcP2p,
 } from '../../app/ports/p2pLanChannel';
 import { copyTextWithFallback } from '@utils/webFileActions';
-import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
-import type { GanttPrintEvent } from '../../domain/ganttPrintSheet';
+import type { GanttPrintDays, GanttPrintEvent } from '../../domain/ganttPrintSheet';
 import {
   SHARED_CLASS_1,
   SHARED_CLASS_3,
@@ -84,9 +83,9 @@ const SHARED_CLASS_2 = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(-
 const SHARED_CLASS_5 = 'min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
 import { renderSchedulerGanttChart } from './SchedulerGanttChart';
 
-const GanttPrintSheet = retryableLazyNamedRoute<
-  ComponentProps<typeof import('../GanttPrintSheet')['GanttPrintSheet']>
->(() => import('../GanttPrintSheet'), 'GanttPrintSheet', 'Gantt wall schedule print preview');
+const PrintPreviewModal = lazy(() =>
+  import('../PrintPreviewModal').then((module) => ({ default: module.PrintPreviewModal }))
+);
 
 
 interface SchedulerGanttProps {
@@ -151,7 +150,14 @@ export function SchedulerGantt({
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [escalatingBusy, setEscalatingBusy] = useState(false);
   const [rescheduleBusyId, setRescheduleBusyId] = useState<string | null>(null);
-  const [showPrintSheet, setShowPrintSheet] = useState(false);
+  const [printDays, setPrintDays] = useState<GanttPrintDays>(14);
+  const [printSheet, setPrintSheet] = useState<{
+    html: string;
+    title: string;
+    filename: string;
+  } | null>(null);
+  const [printSheetBusy, setPrintSheetBusy] = useState(false);
+  const [printSheetError, setPrintSheetError] = useState<string | null>(null);
 
   // Drag-and-drop state
   const [dragState, setDragState] = useState<ActiveDragState | null>(null);
@@ -225,6 +231,35 @@ export function SchedulerGantt({
     }
     return out;
   }, [timeline.lanes, settings.calendarSync, taskTitleContext]);
+
+  const buildPrintSheet = useCallback(
+    async (days: GanttPrintDays) => {
+      setPrintSheetBusy(true);
+      setPrintSheetError(null);
+      try {
+        const { buildGanttPrintSheetHtml } = await import('../../domain/ganttPrintSheet');
+        const doc = buildGanttPrintSheetHtml({
+          events: printEvents,
+          startIso: today,
+          days,
+          speciesName: speciesProfile.name,
+          workspaceName: settings.workspaceName,
+        });
+        setPrintSheet({ html: doc.html, title: doc.title, filename: doc.filename });
+      } catch {
+        setPrintSheet(null);
+        setPrintSheetError('Could not open the print sheet. Try again.');
+      } finally {
+        setPrintSheetBusy(false);
+      }
+    },
+    [printEvents, today, speciesProfile.name, settings.workspaceName]
+  );
+
+  const handlePrintDaysChange = (nextDays: GanttPrintDays) => {
+    setPrintDays(nextDays);
+    if (printSheet) void buildPrintSheet(nextDays);
+  };
 
   const escalatedBars = useMemo(() => {
     const out: GanttBarItem[] = [];
@@ -687,13 +722,19 @@ export function SchedulerGantt({
 
           <button
             type="button"
-            onClick={() => setShowPrintSheet(true)}
+            onClick={() => void buildPrintSheet(printDays)}
             aria-haspopup="dialog"
-            className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            disabled={printSheetBusy}
+            className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
           >
             <Printer className={SHARED_CLASS_8} aria-hidden="true" />
             Print Timeline
           </button>
+          {printSheetError && (
+            <span role="status" className="text-[11px] text-[var(--workspace-danger)]">
+              {printSheetError}
+            </span>
+          )}
         </div>
 
         {p2pSyncEnabled && (
@@ -775,18 +816,36 @@ export function SchedulerGantt({
         onOpenAnimal: onOpenAnimal,
         startBarDrag: startBarDrag,
       })}
-      {showPrintSheet && (
-        <InlineChunkBoundary label="the Gantt wall schedule preview">
-          <Suspense fallback={null}>
-            <GanttPrintSheet
-              events={printEvents}
-              startIso={today}
-              speciesName={speciesProfile.name}
-              workspaceName={settings.workspaceName}
-              onClose={() => setShowPrintSheet(false)}
+      {printSheet && (
+        <Suspense fallback={null}>
+          <PrintPreviewModal
+              title={printSheet.title}
+              filename={printSheet.filename}
+              htmlContent={printSheet.html}
+              extraToolbarContent={
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <label
+                    htmlFor={`${baseId}-print-range`}
+                    className="font-medium text-[var(--workspace-ink)]"
+                  >
+                    Print range
+                  </label>
+                  <select
+                    id={`${baseId}-print-range`}
+                    value={printDays}
+                    onChange={(e) =>
+                      handlePrintDaysChange(Number(e.target.value) === 30 ? 30 : 14)
+                    }
+                    className="min-h-11 min-w-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-xs text-[var(--workspace-ink)]"
+                  >
+                    <option value={14}>2-Week (14 days)</option>
+                    <option value={30}>30-Day (30 days)</option>
+                  </select>
+                </div>
+              }
+              onClose={() => setPrintSheet(null)}
             />
-          </Suspense>
-        </InlineChunkBoundary>
+        </Suspense>
       )}
       {/* Selected Task Keyboard/Touch Inspector & Quick Actions */}
       {selectedTask && (

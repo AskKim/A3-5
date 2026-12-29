@@ -7,16 +7,13 @@
  * solid black hatched bar on a day track, so a cheap black-and-white printer stays readable.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure UTC date math and string builder (`ganttPrintSheet.ts`), no DOM. `buildGanttPrintWindow`
- * clips each event to the window in whole UTC day offsets, drops events wholly outside the window
- * and sorts chronologically. `buildGanttPrintSheetHtml` renders a Letter landscape sheet in the
- * same family as `withdrawalHoldPoster.ts` and `taskListPrint.ts`. No `toISOString` on parsed
- * dates: all day offsets come from `Date.UTC` day numbers.
+ * Pure UTC date math and string builder (`ganttPrintSheet.ts`), no DOM and no imports. The sheet
+ * is lazy-loaded on a button press, so keeping this module self-contained gives its chunk zero
+ * static edges and keeps it out of the precache. `buildGanttPrintWindow` clips each event to the
+ * window in whole UTC day offsets, drops events wholly outside the window and sorts
+ * chronologically. No `toISOString` on parsed dates: all day offsets come from `Date.UTC` day
+ * numbers.
  */
-
-import { escapeSafeHtml } from '@engine/primitives/index';
-import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
-import { buildPrintFileName } from './printPageBox';
 
 const SHEET_APP_NAME = 'The Free Pedigree Project';
 const SHEET_MARGIN_MM = 8;
@@ -93,6 +90,36 @@ export interface GanttPrintSheetDocument {
   readonly window: GanttPrintWindow;
   readonly printedOnIso: string;
   readonly empty: boolean;
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function slugifySegment(value: string, fallback: string): string {
+  const clean = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return clean || fallback;
+}
+
+function buildSheetFileName(
+  workspaceName: string,
+  speciesName: string,
+  kind: string,
+  printedOnIso: string
+): string {
+  return `${slugifySegment(workspaceName, 'pedigree')}-${slugifySegment(
+    speciesName,
+    'species'
+  )}-${kind}-${printedOnIso}.htm`;
 }
 
 /** Whole UTC day number for a valid `YYYY-MM-DD`, or null when the date is not real. */
@@ -212,23 +239,38 @@ function renderAxis(startDay: number, days: GanttPrintDays): string {
 }
 
 function renderBarRow(bar: GanttPrintBar, days: GanttPrintDays): string {
-  const clipNote =
-    bar.clippedStart || bar.clippedEnd
-      ? `<span class="clip-note">${bar.clippedStart ? 'starts before window' : ''}${
-          bar.clippedStart && bar.clippedEnd ? ' · ' : ''
-        }${bar.clippedEnd ? 'runs past window' : ''}</span>`
-      : '';
-  return `<li class="event-row" data-event-id="${escapeSafeHtml(bar.id)}">
+  const clipParts: string[] = [];
+  if (bar.clippedStart) clipParts.push('starts before window');
+  if (bar.clippedEnd) clipParts.push('runs past window');
+  const clipNote = clipParts.length > 0 ? ` · ${clipParts.join(' · ')}` : '';
+  return `<li class="event-row" data-event-id="${escapeHtml(bar.id)}">
       <div class="event-head">
-        <span class="event-label">${escapeSafeHtml(bar.label)}</span>
-        <span class="event-dates">${escapeSafeHtml(bar.dateRangeText)} (${bar.spanDays} day${
+        <span class="event-label">${escapeHtml(bar.label)}</span>
+        <span class="event-dates">${escapeHtml(bar.dateRangeText)} (${bar.spanDays} day${
           bar.spanDays === 1 ? '' : 's'
-        })${clipNote ? ` · ${escapeSafeHtml(clipNote.replace(/<[^>]*>/g, ''))}` : ''}</span>
+        })${escapeHtml(clipNote)}</span>
       </div>
       <div class="track" style="--days:${days}">
         <span class="bar" style="grid-column:${bar.startOffsetDays + 1} / span ${bar.spanDays}"></span>
       </div>
     </li>`;
+}
+
+function renderDocument(title: string, styles: string, body: string): string {
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="UTF-8" />',
+    '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+    '<meta name="color-scheme" content="light only" />',
+    '<meta name="workspace-page-orientation" content="landscape" />',
+    `<title>${title}</title>`,
+    `<style>${styles}</style>`,
+    '</head>',
+    `<body>${body}</body>`,
+    '</html>',
+  ].join('\n');
 }
 
 /** Builds the grayscale-safe landscape Gantt wall sheet, including its clean empty state. */
@@ -253,13 +295,11 @@ export function buildGanttPrintSheetHtml(
     <ul class="event-list">
       ${window.bars.map((bar) => renderBarRow(bar, window.days)).join('\n      ')}
     </ul>`
-      : `<p class="empty-message">No scheduled tasks in this ${rangeLabel.toLowerCase()} window (${escapeSafeHtml(
+      : `<p class="empty-message">No scheduled tasks in this ${rangeLabel.toLowerCase()} window (${escapeHtml(
           window.dateRangeText
         )}).</p>`;
 
-  const html = renderHtmlDocument({
-    title: escapeSafeHtml(`${title} - ${workspaceName}`),
-    styles: `
+  const styles = `
   @page { size: letter landscape; margin: ${SHEET_MARGIN_MM}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
   body { margin: 0; padding: 16px; font-family: Helvetica, Arial, sans-serif; }
@@ -288,42 +328,36 @@ export function buildGanttPrintSheetHtml(
     .event-label { font-size: 13px; }
     .track { height: 18px; }
   }
-`,
-    metaTags: defaultHtmlMetaTags({
-      orientation: 'landscape',
-      extra: ['<meta name="viewport" content="width=device-width, initial-scale=1" />'],
-    }),
-    body: `<main class="sheet">
+`;
+
+  const body = `<main class="sheet">
     <header class="sheet-header">
       <div>
-        <p class="sheet-kicker">${escapeSafeHtml(workspaceName)} · ${escapeSafeHtml(
-          speciesName
-        )}</p>
-        <h1 class="sheet-title">${escapeSafeHtml(title)}</h1>
+        <p class="sheet-kicker">${escapeHtml(workspaceName)} · ${escapeHtml(speciesName)}</p>
+        <h1 class="sheet-title">${escapeHtml(title)}</h1>
       </div>
       <div class="sheet-stamp">
-        <div>Printed <time datetime="${escapeSafeHtml(printedOnIso)}">${escapeSafeHtml(
+        <div>Printed <time datetime="${escapeHtml(printedOnIso)}">${escapeHtml(
           printedLabel
         )}</time></div>
-        <div>${escapeSafeHtml(countLabel)}</div>
+        <div>${escapeHtml(countLabel)}</div>
       </div>
     </header>
     ${bodyContent}
-    <footer class="sheet-footer">Printed from ${escapeSafeHtml(
+    <footer class="sheet-footer">Printed from ${escapeHtml(
       appName
-    )} on ${escapeSafeHtml(printedLabel)}. Pin this sheet where helpers can see it.</footer>
-  </main>`,
-  });
+    )} on ${escapeHtml(printedLabel)}. Pin this sheet where helpers can see it.</footer>
+  </main>`;
 
   return {
     title,
-    filename: buildPrintFileName(
+    filename: buildSheetFileName(
       workspaceName,
       speciesName,
       `gantt-${window.days}-day`,
       printedOnIso
     ),
-    html,
+    html: renderDocument(escapeHtml(`${title} - ${workspaceName}`), styles, body),
     window,
     printedOnIso,
     empty: window.bars.length === 0,
