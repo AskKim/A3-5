@@ -16,6 +16,7 @@
  */
 
 import {
+  MAX_CSV_ROWS,
   sanitizePlainText,
   sanitizeSingleLineText,
 } from '../inputSanitization';
@@ -125,15 +126,15 @@ function importJsonPedigreeEntry(
         if (depth > 8) { truncatedDepth++; return null; }
         if (!node || typeof node !== 'object' || Array.isArray(node)) return null;
         const obj = node as Record<string, unknown>;
-        const f: Record<string, unknown> = {};
-        for (const key in obj) {
+        const f: Record<string, unknown> = Object.create(null);
+        for (const key of Object.keys(obj)) {
           const norm = normalizeColumnKey(key);
           if (norm) f[norm] = obj[key];
         }
         const t = (v: unknown) => (v == null ? '' : String(v));
         const rawName = sanitizeSingleLineText(
           t(f.name ?? f.animalname ?? f.registeredname ?? f.callname),
-          2e4
+          200
         );
         const tagSource = f.tattoo ?? f.eartag ?? f.tag ?? f.id;
         const rawTag = sanitizeSingleLineText(t(tagSource), 80);
@@ -191,11 +192,13 @@ function importJsonPedigreeEntry(
         return animal;
       };
 
-      const rootNodes: unknown[] = Array.isArray(parsed)
-        ? parsed
-        : Array.isArray((parsed as Record<string, unknown>).animals)
-        ? ((parsed as Record<string, unknown>).animals as unknown[])
-        : [parsed];
+      const rootNodes: unknown[] = (
+        Array.isArray(parsed)
+          ? parsed
+          : Array.isArray((parsed as Record<string, unknown>).animals)
+          ? ((parsed as Record<string, unknown>).animals as unknown[])
+          : [parsed]
+      ).slice(0, MAX_CSV_ROWS);
 
       let jsonCount = 0;
       rootNodes.forEach((n, idx) => {
