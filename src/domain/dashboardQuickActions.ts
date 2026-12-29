@@ -10,7 +10,7 @@
  * React imports. Every `routeId` matches an exact `WorkspaceRoute` string from
  * `src/hooks/workspaceStore/workspaceRoutes.ts`.
  */
-export type DashboardQuickActionRouteId =
+type DashboardQuickActionRouteId =
   | 'bench'
   | 'herd'
   | 'breeding'
@@ -33,7 +33,7 @@ export type DashboardQuickActionId =
   | 'reports'
   | 'calendar';
 
-export interface DashboardQuickActionDef {
+interface DashboardQuickActionDef {
   id: DashboardQuickActionId;
   label: string;
   routeId: DashboardQuickActionRouteId;

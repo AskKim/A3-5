@@ -38,7 +38,7 @@ import { useSyncOutbox } from './useSyncOutbox';
 import { useStorePersistence } from './useStorePersistence';
 import { useStorageStatus } from './useStorageStatus';
 
-export interface UseWorkspaceStorePersistenceDeps {
+interface UseWorkspaceStorePersistenceDeps {
   adapterRef: MutableRefObject<StorageAdapter | null>;
   writeQueueRef: MutableRefObject<Promise<unknown>>;
   reloadFromAdapterSilentlyRef: MutableRefObject<() => Promise<void>>;

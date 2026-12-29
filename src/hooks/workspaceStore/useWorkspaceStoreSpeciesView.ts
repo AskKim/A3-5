@@ -22,7 +22,7 @@ import type { WorkspaceRoute } from './workspaceRoutes';
 import type { ActiveSpeciesData } from './workspaceStoreTypes';
 import { useSpeciesSelection } from './useSpeciesSelection';
 
-export interface UseWorkspaceStoreSpeciesViewDeps {
+interface UseWorkspaceStoreSpeciesViewDeps {
   activeSpeciesNameRef: MutableRefObject<string>;
   pedigreeAncestorCacheRef: MutableRefObject<Map<string, Animal>>;
   loadedPedigreeArchiveKeysRef: MutableRefObject<Set<string>>;
