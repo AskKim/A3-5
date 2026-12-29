@@ -9,7 +9,7 @@
  *
  * `buildCompleteArchiveSavedLine` is the saved line for both the plain and the encrypted complete
  * archive, in one place so the two cannot drift apart. The binder clause is gated on
- * `binderExportEnabled` AND a count above zero: with `binder-export` hidden the clause is absent, and
+ * `binderExportEnabled` AND a count above zero: with `binder` hidden the clause is absent, and
  * the sentence still reads whole. Defect BIND-1: the line named binder files while the module was off.
  *
  * Pure and dependency-free on purpose — the test is a string test, no DOM and no build.
@@ -22,7 +22,7 @@ interface CompleteArchiveSavedLineInput {
   readonly photoCount: number;
   /** Binder files the archive really holds; 0 when the binder exporter is off. */
   readonly binderCount: number;
-  /** True only when the binder export is available in this build (`isAppRouteEnabled('binder-export')`). */
+  /** True only when the binder export is available in this build (`isAppRouteEnabled('binder')`). */
   readonly binderExportEnabled: boolean;
   /** The size words, already formatted, e.g. `412 KiB`. */
   readonly sizeText: string;

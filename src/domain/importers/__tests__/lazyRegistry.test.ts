@@ -51,10 +51,10 @@ describe('P3 lazy importer & exporter plugin descriptors', () => {
     }
 
     expect(getExporterPluginDescriptorById('clean-csv')?.moduleId).toBe('csv-exporter');
-    expect(getExporterPluginDescriptorById('binder-htm')?.moduleId).toBe('binder-export');
+    expect(getExporterPluginDescriptorById('binder-htm')?.moduleId).toBe('binder');
     expect(getExporterPluginDescriptorById('formal-pedigree-htm')?.moduleId).toBe('pedigree-print');
     expect(getExporterPluginDescriptorById('shareable-pedigree-card')?.moduleId).toBe('pedigree-cards');
-    expect(getExporterPluginDescriptorById('pdf-report-dto-json')?.moduleId).toBe('report-dto');
+    expect(getExporterPluginDescriptorById('pdf-report-dto-json')?.moduleId).toBe('reports');
 
     const evansDesc = getExporterPluginDescriptorById('evans-xml');
     expect(evansDesc?.moduleId).toBe('evans');

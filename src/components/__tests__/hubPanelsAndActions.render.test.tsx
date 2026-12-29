@@ -180,7 +180,7 @@ describe('useHubBackupActions', () => {
   it('asks before a heavy complete-archive export on a small device', async () => {
     const { container } = renderHub({ section: 'backup' });
 
-    // `binder-export` ships hidden, so the shipped archive button is the plain complete archive.
+    // `binder` ships hidden, so the shipped archive button is the plain complete archive.
     fireEvent.click(button(/Complete Backup \(\.ZIP\)/));
 
     await waitFor(() => expect(container.textContent).toMatch(/device|memory|caution/i));

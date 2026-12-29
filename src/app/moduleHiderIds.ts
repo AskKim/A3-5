@@ -67,8 +67,6 @@ export const FRAMEWORK_MODULE_IDS = [
   'pedigree-print',
   'pedigree-cards',
   'cage-cards',
-  'binder-export',
-  'report-dto',
   'linebreeding-map',
   'descendants',
   'ownership',
@@ -141,8 +139,6 @@ export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Obj
   'pedigree-print': ACTIVE,
   'pedigree-cards': HIDDEN,
   'cage-cards': HIDDEN,
-  'binder-export': HIDDEN,
-  'report-dto': HIDDEN,
   // WO-67: Linebreeding Map gets its own module id and ships hidden by default.
   'linebreeding-map': HIDDEN,
   // WO-68: Descendant Poster gets its own module id and ships hidden by default.
@@ -327,7 +323,7 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/components/importExport/ExportersSection',
       exportName: 'ExportersSection',
-      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder-export', 'report-dto', 'evans'],
+      whenAllHidden: ['pedigree-print', 'pedigree-cards', 'binder', 'reports', 'evans'],
     },
   ],
   // Lazy panels of a route-less module: `ShellModals` imports each of these dynamically, and a

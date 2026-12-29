@@ -71,14 +71,6 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Cloud folder sync',
     terms: ['cloud folder', 'folder sync'],
   },
-  'report-dto': {
-    label: 'Normalized report DTO export',
-    terms: ['report DTO'],
-  },
-  'binder-export': {
-    label: 'Printable binder export',
-    terms: ['printable binder', 'binder export'],
-  },
   'pedigree-cards': {
     label: 'Shareable pedigree card & breeder showcase',
     terms: ['shareable pedigree card', 'share card', 'breeder showcase', 'for-sale catalog', 'for-sale showcase'],

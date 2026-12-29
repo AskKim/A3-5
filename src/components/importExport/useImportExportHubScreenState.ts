@@ -177,7 +177,7 @@ export function useImportExportHubScreenState(
   const settings = snapshot.settings;
   // The complete archive writes one Printable Binder per species, so it may only promise one while
   // the binder exporter is switched on. Read here because the backup handlers are built below.
-  const binderExportEnabled = isAppRouteEnabled('binder-export');
+  const binderExportEnabled = isAppRouteEnabled('binder');
   const includeBindersInBackupExport = binderExportEnabled && includeBindersInBackup;
 
   // Keep animal selector synced with exporter species scope

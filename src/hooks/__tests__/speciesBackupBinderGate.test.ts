@@ -126,7 +126,7 @@ async function exportAndReadOptions() {
 
 describe('a species backup and the binder module (BIND-2)', () => {
   it('holds a binder file, and names it, when the binder export is on', async () => {
-    FORCED_MODULES.add('binder-export');
+    FORCED_MODULES.add('binder');
 
     const { options, snapshot, recorded } = await exportAndReadOptions();
 
@@ -140,7 +140,7 @@ describe('a species backup and the binder module (BIND-2)', () => {
   });
 
   it('writes no binder file, and says no binder word, when the binder export is off', async () => {
-    HIDDEN_MODULES.add('binder-export');
+    HIDDEN_MODULES.add('binder');
 
     const { options, snapshot, recorded } = await exportAndReadOptions();
 

@@ -130,8 +130,8 @@ describe('exportTimestampedSpeciesBackupAction', () => {
   });
 
   it('builds a species-scoped archive, downloads it and records the export', async () => {
-    // `binder-export` is hidden in the shipped build; this case is the binder-inclusive archive.
-    FORCED_MODULES.add('binder-export');
+    // `binder` is hidden in the shipped build; this case is the binder-inclusive archive.
+    FORCED_MODULES.add('binder');
     const h = createDeps();
 
     await exportTimestampedSpeciesBackupAction(h.deps, 'Rabbit', 'manual');
@@ -163,7 +163,7 @@ describe('exportTimestampedSpeciesBackupAction', () => {
     );
   });
 
-  it('asks for no binders while the binder-export module is hidden', async () => {
+  it('asks for no binders while the binder module is hidden', async () => {
     const h = createDeps();
 
     await exportTimestampedSpeciesBackupAction(h.deps, 'Rabbit', 'manual');
