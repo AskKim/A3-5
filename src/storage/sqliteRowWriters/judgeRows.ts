@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Writes judge club, assignment and expense rows into SQLite and handles unknown fields.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Upsert writers for judge tables, known-field checks and unknown-field preservation.
+ */
+
 import {
   Database,
   normalizeJudgeAssignment,

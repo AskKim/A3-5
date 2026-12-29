@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Lists the fields where an imported animal differs from the one already in the herd.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Builds human-readable field contradictions with units, species labels and parent checks.
+ */
+
 import { Animal, formatReadableDate, formatSexForSpecies, formatWeight, resolveSpeciesProfile, resolveSpeciesWeightUnit, SpeciesProfile, WeightUnit } from '../../models';
 import { AnimalFieldContradiction, AnimalConflictFieldKey, FieldResolutionChoice } from './conflictTypes';
 import { formatParentLabel, isSameParentAnimal } from './preexistingMatchIndex';

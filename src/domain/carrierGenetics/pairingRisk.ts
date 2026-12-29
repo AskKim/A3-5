@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Works out what carrier traits a pairing could pass to offspring.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pairing carrier risk analysis from one or two lineage analyses, including shared risks and proof labels.
  */
 
 import { Animal } from '../models';

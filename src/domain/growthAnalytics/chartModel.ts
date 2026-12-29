@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the data a growth chart draws.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Comparative growth chart model and shared chart colours.
  */
 
 import {

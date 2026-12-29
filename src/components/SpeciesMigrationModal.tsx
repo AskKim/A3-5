@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The dialog that moves animals and their linked records to another species.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Modal shell for cross-species migration: composes `useSpeciesMigration` with the target picker, preview and footer in configure and confirm steps.
  */
 
 import { ArrowRightLeft, X } from 'lucide-react';

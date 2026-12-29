@@ -20,6 +20,10 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `backupIntegrity.ts` | The JSON backup seal (`_backupByteLength`, `_backupSha256`) and the exact mismatch refusal and older-file warning sentences. |
 | `dataHealthCheck.ts` | Database inspection and the safe subset of repair that never destroys good records. |
+| `dataHealthCheck/animalStructureIssues.ts` | Finds missing or impossible animal details and duplicate-identity problems for the health report. |
+| `dataHealthCheck/recordIntegrityIssues.ts` | Finds orphaned photos and records whose links point at missing animals in the health report. |
+| `dataHealthCheck/repair.ts` | Applies the safe normalizers and returns a `HealthRepairResult` without destroying good records. |
+| `dataHealthCheck/report.ts` | Runs all health issue collectors and builds the workspace health report and repair notes. |
 | `dataHealthFixers.ts` | Turns herd health checks into a calm step-by-step tidy list with plain-English wording, inline quick fixes and pedigree cycle protection. |
 | `moduleCatalog.ts` | Which modules are generic and which are animal-specific; read by the modularity gates. |
 | `bootEntryLocks.ts` | The SHA-256 lock on `src/main.tsx`, `src/App.tsx` and `index.html`, re-pinned only by `npm run relock:boot -- --write`. |
@@ -40,12 +44,22 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | File | Owns |
 | --- | --- |
 | `pedigreeCalculator.ts` | Family-tree walking and the inbreeding coefficient. |
+| `pedigreeCalculator/coiRisk.ts` | COI risk bands, ancestor contributions, `CoiAnalysis` and `PedigreeSlot` shapes. |
+| `pedigreeCalculator/cycleAndAncestorAnalysis.ts` | Pedigree cycle checks, coancestry engine, subtree counts, simple paths and common-ancestor contributions. |
+| `pedigreeCalculator/pedigreeCompletenessAndHerdMap.ts` | Pedigree completeness summary, species herd map and cycle-creation check. |
+| `pedigreeCalculator/pedigreeSlotsAndSheet.ts` | Pedigree slot building, branch viewport, print-sheet plan and sheet notices. |
+| `pedigreeCalculator/speciesCoiEvaluator.ts` | Memoized species COI evaluators and pairing and animal COI helpers. |
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
 | `linebreedingMap.ts` | Finds ancestors that appear more than once in a pedigree tree up to 8 generations deep, gives each a letter badge (A, B, C...) with Sire-side and Dam-side counts, and skips a loop in the stored parent links. |
 | `descendantTree.ts` | Builds a cycle-safe descendant chart from one foundation animal down through sons and daughters, and formats it as a printable poster. |
 | `pedigreeGapFinder.ts` | Ranks active animals closest to a full 3-generation pedigree and names only the highest-level missing ancestors, so the keeper knows which paper pedigrees unlock the most lineage. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
+| `carrierGenetics/carrierDisclosures.ts` | Species carrier trait suggestions and compact disclosure formatting; re-exports shared disclosure helpers. |
+| `carrierGenetics/coatClearances.ts` | Extracts homozygous coat clearances from genotype strings using the species coat-clear rules. |
+| `carrierGenetics/herdFilter.ts` | `HerdCarrierFilterMode` and `doesAnimalMatchCarrierFilter` over lineage analyses. |
+| `carrierGenetics/pairingRisk.ts` | Pairing carrier risk analysis from one or two lineage analyses, including shared risks and proof labels. |
+| `carrierGenetics/pedigreeSubjectGenetics.ts` | Combines genotype text and compact carrier disclosures for the pedigree view. |
 | `carrierTestCandidates.ts` | Ranks active breeding stock with unconfirmed (`suspected`) carrier traits by direct offspring count; never mutates animal or genotype records. |
 | `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
 | `geneticsEngine.ts` | Coat-color gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
@@ -59,6 +73,11 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `rebreedPrefill.ts` | Checks whether both parents from a past litter are still available to breed again and lists helpful heads-ups (archived, sample, already pending, or rest window); never auto-saves a breeding. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
+| `calendarExport/genericIcs.ts` | Generic RFC 5545 ICS builder with escaped text, folded lines, deterministic UID and output metadata. |
+| `calendarExport/googleCalendar.ts` | Deterministic Google Calendar event ids, event payloads and external calendar web URLs. |
+| `calendarExport/multiSpeciesAgenda.ts` | Multi-species agenda builder returning sorted task and birth items with overdue flags. |
+| `calendarExport/taskIcsBuilder.ts` | Assembles task, breeding and show VEVENTs with alarms, quiet hours and deep links into one ICS file. |
+| `calendarExport/taskTitlesAndDeepLinks.ts` | Calendar export context types, alarm formatting, UTC helpers, species display tokens and deep-link builders. |
 | `quietHours.ts` | Optional Quiet Hours window (default 21:00–06:30) and Morning Digest preference for local and exported calendar task reminder times; never shifts All-Day events. |
 | `calendarImportApply.ts` | The keeper's three answers per calendar row (herd, create, skip) become the pairings to save and a named skip list; a title's verb sets the breeding status. |
 | `calendarImportTasks.ts` | The chores a calendar breeding implies (the same generator the Breeding page uses), split into the ones to add and the ones already on that animal and day. |
@@ -74,6 +93,10 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `benchSession.ts` | Keeps the Bench walk-through checkmarks and "Repeat last" template saved across reloads per species, and computes weight changes since the previous weigh-in. |
 | `bodyConditionScale.ts` | Body-condition score scale labels: new scores 1–9, old untagged scores 1–5, the quiet old-scale note, and formatting that never renumbers a stored value. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `animalConflicts/breedingLitter.ts` | Plans litter kits and stillborn records and checks offspring tattoo clashes and parent sexes. |
+| `animalConflicts/concurrentEdit.ts` | Detects stale animal saves, the overwrite field diff and concurrent-edit merging. |
+| `animalConflicts/earNumberTattooCollisions.ts` | Ear-number and tattoo collision queries, clash grouping and override confirmation. |
+| `animalConflicts/workspaceAnalysisImport.ts` | Builds workspace conflict summaries and applies import conflict attention flags. |
 | `duplicateAnimalHint.ts` | Checks whether a new animal's name or ear/tattoo ID looks like an animal already in the records. |
 | `litterKitCount.ts` | One rule for how many kit records a litter holds, the missing-kit prompt, and counting Deceased litter records. |
 | `cloneLittermateDraft.ts` | Builds a clean next-littermate form draft that keeps shared litter fields — species, breed, variety, birth date, sire, dam, cage, breeder — and clears unique identity fields. |
@@ -106,6 +129,9 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `reportGenerators.ts` | Building each species report from stored records. |
 | `binder.ts` | A printable herd binder for one species; `binderSections.ts` holds its page sections — the cage capacity table, show placements, judge notes and E-Leg pages — which `binder.ts` assembles into one printable document. |
 | `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
+| `growthAnalytics/chartModel.ts` | Comparative growth chart model and shared chart colours. |
+| `growthAnalytics/dayMath.ts` | Signed and non-negative day differences and meteorological season resolution. |
+| `growthAnalytics/growthSeries.ts` | Target-weight interpolation, per-animal growth series and the workspace cohort benchmark curve. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
 | `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
 | `feedRecallImpact.ts` | Builds feed batch recall exposure impact summaries, tracing every linked cage, litter, animal and buyer by feed batch id even when the lot number is blank. |
@@ -129,6 +155,10 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `backupTimestampSlug.ts` | The date-and-random stamp used in download file names (`formatTimestampedBackupSlug`), split out of `syncAndExports.ts` so `supportBundle.ts` can name its file without loading the backup modules. |
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
+| `backupVaultMerge/coldStoreBundle.ts` | Builds cold-store bundle metadata, index entries and ZIP bytes from snapshot records. |
+| `backupVaultMerge/coldStoreBundleUnpack.ts` | Validates and unpacks a cold-store ZIP bundle, or returns its metadata only. |
+| `backupVaultMerge/exportCanary.ts` | Builds and verifies the export canary probe and computes referenced ids and safe archive names. |
+| `backupVaultMerge/restoredBundleMerge.ts` | Merges a restored cold-store bundle into the snapshot and rebuilds bundles on export. |
 | `coldStorePeek.ts` | Tags offloaded animal bundles with short personal notes and searches inside a bundle before restoring; the tag map is prototype-safe and wrapped in try/catch. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `backupSafetyCheck.ts` | Pure helpers for the 3-2-1 backup safety check card — vault check date, downloaded file honesty message, and the keeper-logged USB/SD copy date. |
@@ -223,6 +253,12 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `lostAndFound.ts` | The Admin Lost & Found list as data: each row's door (a route, the 404 document, or a panel demo), the 30-day window arithmetic, and the rule that shows the newer of the committed log and the browser's own. |
 | `mileageTaxLog.ts` | Business mileage and the tax-ready report. |
 | `clientCrm.ts` | Buyers, waitlists, reservations and sales agreements. |
+| `clientCrm/agreement.ts` | Generates the escaped HTML sales agreement from reservation and animal data. |
+| `clientCrm/csv.ts` | CSV formatters for clients, waitlist entries and reservations. |
+| `clientCrm/reminders.ts` | Evaluates CRM follow-up and deposit reminders and the dashboard summary. |
+| `clientCrm/reservations.ts` | Reservation financial evaluation and suggested agreement number. |
+| `clientCrm/shared.ts` | CRM interfaces, status sets, labels and re-exported shared helpers. |
+| `clientCrm/waitlist.ts` | Matches waitlist entries to available animals that fit the request. |
 | `sourceBreederDirectory.ts` | Read-only directory built from `Animal.breederName`, without creating CRM contacts or mixing in owner or buyer names. |
 | `judgeNotebook.ts` | Judge assignments, contacts, travel, expenses, bids and printable forms. |
 | `woolFiber.ts` | Wool/fiber harvest figures and the German Angora judging scale. |
@@ -328,6 +364,11 @@ These are re-exported from the module they came out of, so no call site moved.
 | `pdf/pdfDocument.ts` | The PDF 1.4 object, xref and trailer writer shared by the pedigree exporters. |
 | `pdf/printPageFill.ts` | The two shared print rules: the page fills with ink, and a long name is made smaller instead of cut. |
 | `pdf/pedigreePdf.ts` | Prints the multi-generation pedigree chart: page ops, header, ancestor table, footer and the assembled objects. |
+| `pdf/pedigreePdf/bytesWriter.ts` | Coordinates pages, layout, page ops and PDF objects into one `Uint8Array`. |
+| `pdf/pedigreePdf/cellLayout.ts` | Cell line limits, name wrapping and cell block layout maths for the pedigree chart. |
+| `pdf/pedigreePdf/pageOps.ts` | Creates `PedigreePageOps` and renders page headers with PDF text operations. |
+| `pdf/pedigreePdf/pdfObjects.ts` | Builds the PDF base objects and concatenates page streams into the document. |
+| `pdf/pedigreePdf/renderHelpers.ts` | Renders the ancestor table rows and footer text onto the pedigree PDF page ops. |
 | `pdf/breedingCertificatePdf.ts` | Prints the Breeding Certificate. |
 | `pdf/petBirthCertificatePdf.ts` | Prints the companion Birth Certificate keepsake. |
 | `pdf/htmlDocumentPdf.ts` | Prints a printable HTML document, such as the herd roster sheet, as a PDF. |

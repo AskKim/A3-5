@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Finds orphaned photos and records whose links point at missing animals.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Collects record integrity issues across snapshot collections.
  */
 
 import {

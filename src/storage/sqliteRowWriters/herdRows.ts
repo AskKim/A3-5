@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Writes settings, species, animal, photo and cage rows into SQLite.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Upsert writers for the core herd tables with normalized settings and images.
+ */
+
 import {
   Database,
   sanitizeSafeRasterImageDataUrl,

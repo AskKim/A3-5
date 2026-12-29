@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Exports tasks, breedings and shows to calendar files and Google Calendar.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Facade re-exporting task ICS builders, generic ICS events, multi-species agenda and Google Calendar payload helpers from `calendarExport/`.
+ */
+
 export {
   CALENDAR_ALARM_LEAD_OPTIONS,
   formatIcsAlarmTrigger,
