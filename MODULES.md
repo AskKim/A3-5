@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1517
+- **Total Non-Test Source Modules:** 1523
 - **Reusable Framework (non-content-specific):** 113 (7.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1404 (92.6%)
+- **Content-Specific Modules:** 1410 (92.6%)
   - Domain Engines (`src/domain/`): 401
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 689
+  - UI Screens & Modals (`src/components/`): 695
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1404)
+## 2. Content-Specific Modules (1410)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (401)
 
@@ -903,7 +903,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (689)
+### Content-Specific UI Screens & Modals (`src/components/`) (695)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1002,6 +1002,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/breeding/useBreedingOutcomeFormState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/useBreedingOutcomeModal.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/breeding/useBreedingPairingPreview.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/breedingCalendar/BreedingCalendarPanelPart1.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/breedingCalendar/BreedingCalendarPanelPart2.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/breedingCalendar/BreedingCalendarPanelPart3.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/breedingCalendar/BreedingCalendarPanelPart4.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/breedingCalendar/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/breedingCalendar/useBreedingCalendarPanel.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingCalendarPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedingScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/BreedPicker.tsx` | Content-specific React screen, panel, or modal component. |
