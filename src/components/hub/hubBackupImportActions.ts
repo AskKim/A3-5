@@ -28,7 +28,7 @@ import {
 import { inspectBackupArchiveOffThread } from '../../app/ports/offThreadWorkerClient';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
-import { handleBackupQuotaError, restoredBackupLine, sniffBackupBytes } from './hubBackupMessages';
+import { handleBackupQuotaError, restoredBackupLine, sniffBackupBytes, sniffNonBackupKind } from './hubBackupMessages';
 
 /** Form-draft key for the restore's file metadata (never its bytes or passphrase). */
 export const RESTORE_DRAFT_KEY = 'backup-restore:pending';
@@ -163,8 +163,10 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
     let jsonText: string | null = null;
     try {
       let kind = '';
+      let head: Uint8Array | null = null;
       try {
-        kind = sniffBackupBytes(new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64))));
+        head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
+        kind = sniffBackupBytes(head);
       } catch {
         // A file whose first bytes cannot be peeked has no proven magic.
       }
@@ -173,7 +175,8 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
         return;
       }
       if (kind !== 'json' && kind !== 'zip') {
-        setImportError(describeUnreadableBackup(safeName, null));
+        const cause = head ? new Error(`file bytes are ${sniffNonBackupKind(head)}`) : undefined;
+        setImportError(describeUnreadableBackup(safeName, null, cause));
         return;
       }
       const isJson = kind === 'json';
