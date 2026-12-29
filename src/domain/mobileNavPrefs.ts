@@ -8,6 +8,8 @@
  * slots and never orphans an enabled route.
  */
 
+import { defaultStorage } from './models';
+
 export const MOBILE_NAV_SLOTS_STORAGE_KEY = 'pedigree.mobileNavSlots.v1';
 const MAX_MOBILE_PINNED_SLOTS = 4;
 export const DEFAULT_MOBILE_PINNED_SLOTS = [
@@ -93,19 +95,9 @@ export function swapMobileNavSlot<T extends string>(
   return next;
 }
 
-function getDefaultStorage(): MobileNavStorageLike | null {
-  try {
-    if (typeof globalThis === 'undefined' || !('localStorage' in globalThis)) return null;
-    return globalThis.localStorage ?? null;
-  } catch {
-    // Storage probe or corrupt saved value: no value is available, so the default applies.
-    return null;
-  }
-}
-
 /** Loads saved mobile nav slot IDs safely; returns `null` when missing, corrupt, or blocked. */
 export function loadMobileNavSlots(storage?: MobileNavStorageLike | null): string[] | null {
-  const target = storage === undefined ? getDefaultStorage() : storage;
+  const target = storage === undefined ? defaultStorage() : storage;
   if (!target) return null;
   try {
     const raw = target.getItem(MOBILE_NAV_SLOTS_STORAGE_KEY);
@@ -124,7 +116,7 @@ export function saveMobileNavSlots(
   slots: readonly string[],
   storage?: MobileNavStorageLike | null
 ): boolean {
-  const target = storage === undefined ? getDefaultStorage() : storage;
+  const target = storage === undefined ? defaultStorage() : storage;
   if (!target) return false;
   try {
     target.setItem(MOBILE_NAV_SLOTS_STORAGE_KEY, JSON.stringify([...slots]));

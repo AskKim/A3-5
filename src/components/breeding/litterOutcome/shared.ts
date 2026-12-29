@@ -9,6 +9,7 @@
  */
 
 import { type FocusEvent } from 'react';
+import type { Animal } from '../../../domain/models';
 import type { BreedingBindings } from '../useBreedingBindings';
 
 export const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
@@ -33,6 +34,7 @@ export type LitterOutcomeModalProps = Pick<
   BreedingBindings,
   | 'animals'
   | 'baseId'
+  | 'breedings'
   | 'closeOutcomeModal'
   | 'editingRecord'
   | 'effectiveWeightUnit'
@@ -45,9 +47,7 @@ export type LitterOutcomeModalProps = Pick<
   | 'onGoToHerd'
   | 'outExistingLitterKitCount'
   | 'outFostered'
-  | 'outFosterCandidates'
-  | 'outNurseDamId'
-  | 'setOutNurseDamId'
+  | 'setOutFosterLine'
   | 'outKitCount'
   | 'outKitInheritance'
   | 'outLive'
@@ -94,4 +94,7 @@ export type LitterOutcomeModalProps = Pick<
   | 'submitOutcome'
   | 'syncOffspringDraftCount'
   | 'weightInputMeta'
->;
+> & {
+  /** Optional candidate list override for tests; the picker computes candidates otherwise. */
+  outFosterCandidates?: Animal[];
+};

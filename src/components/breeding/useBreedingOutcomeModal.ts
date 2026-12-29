@@ -32,12 +32,6 @@ import {
 } from '../../domain/animalConflicts';
 import { litterKitCount } from '../../domain/litterKitCount';
 import {
-  applyFosterPairToNotes,
-  findEligibleFosterDams,
-  parseFosterPairNote,
-  stripFosterPairNote,
-} from '../../domain/fosterPairing';
-import {
   dueBeforeBredError,
   kindlingAfterTodayError,
   kindlingBeforeBreedingError,
@@ -87,7 +81,6 @@ function describeKitInheritance(dam?: Animal, sire?: Animal, offspringLabel = 'K
 }
 
 export function useBreedingOutcomeModal(
-  breedingRecords: BreedingRecord[],
   animals: Animal[],
   herdById: Map<string, Animal>,
   speciesProfile: SpeciesProfile,
@@ -115,9 +108,7 @@ export function useBreedingOutcomeModal(
 
   // Outcome modal state
   const [editingRecord, setEditingRecord] = useState<BreedingRecord | null>(null);
-  // WO-80: the linked foster nurse dam. Her id lives in the structured `Foster pair:` note line,
-  // never on a kit's genetic parent fields.
-  const [outNurseDamId, setOutNurseDamId] = useState('');
+  const [outFosterLine, setOutFosterLine] = useState('');
   const outcomeSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const { isLockedNow: isOutcomeLockedNow } = outcomeSubmitLock;
   const closeOutcomeModal = useCallback(() => {
@@ -152,16 +143,6 @@ export function useBreedingOutcomeModal(
     () => (editingRecord ? listBreedingLitterKits(editingRecord, animals) : []),
     [editingRecord, animals]
   );
-
-  // Other same-species mothers that kindled within ±10 UTC days of the date in the dialog.
-  const outFosterCandidates = useMemo(() => {
-    if (!editingRecord) return [];
-    const currentForWindow: BreedingRecord = {
-      ...editingRecord,
-      actualBirthDateIso: outBirthIso || editingRecord.actualBirthDateIso,
-    };
-    return findEligibleFosterDams(breedingRecords, animals, currentForWindow);
-  }, [editingRecord, outBirthIso, breedingRecords, animals]);
 
   const outKitInheritance = useMemo(() => {
     if (!editingRecord) return '';
@@ -334,8 +315,8 @@ export function useBreedingOutcomeModal(
         entryMode: 'total',
       }))
     );
-    setOutNotes(stripFosterPairNote(rec.notes || ''));
-    setOutNurseDamId(parseFosterPairNote(rec.notes || '')?.nurseDamId || '');
+    setOutNotes(rec.notes || '');
+    setOutFosterLine('');
     setOutAddKitsToHerd(true);
     // A kindled litter reopens with its own kit records already in the review rows, plus blank rows
     // for any kits the survivors need that do not exist yet.
@@ -451,19 +432,12 @@ export function useBreedingOutcomeModal(
           };
         })
         .filter((x): x is LitterWeightMilestone => x !== null);
-      const fosterCount = Number(outFostered) || 0;
-      const linkedNurseDam =
-        fosterCount !== 0 && outNurseDamId ? herdById.get(outNurseDamId) : undefined;
-      const savedOutcomeNotes = applyFosterPairToNotes(
-        outNotes,
-        fosterCount !== 0 && linkedNurseDam
-          ? {
-              nurseDamId: linkedNurseDam.id,
-              nurseDamName: linkedNurseDam.name.trim() || linkedNurseDam.tattoo || 'Unnamed',
-              geneticDamName: editingRecord.damName,
-            }
-          : null
-      );
+      const baseOutcomeNotes = outNotes.replace(/\n+$/, '');
+      const savedOutcomeNotes = outFosterLine
+        ? baseOutcomeNotes
+          ? `${baseOutcomeNotes}\n${outFosterLine}`
+          : outFosterLine
+        : baseOutcomeNotes;
       const ok = await onUpdateOutcome(editingRecord, {
         status: outStatus,
         actualBirthDateIso:
@@ -574,8 +548,6 @@ export function useBreedingOutcomeModal(
     outKitCount,
     syncOffspringDraftCount,
     submitOutcome,
-    outFosterCandidates,
-    outNurseDamId,
-    setOutNurseDamId,
+    setOutFosterLine,
   ] as const;
 }

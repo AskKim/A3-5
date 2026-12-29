@@ -356,7 +356,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **note:** Raised by WO-80 (foster-kit tracking between simultaneous litters), 2026-12-29.
 - **evidence:**
   - `src/domain/fosterPairing.ts` :: FOSTER_PAIR_NOTE_PREFIX
-  - `src/components/breeding/useBreedingOutcomeModal.ts` :: applyFosterPairToNotes
+  - `src/components/breeding/litterOutcome/FosterPairSection.tsx` :: fosterPairNoteLine
 
 ## Tasks screen
 

@@ -11,7 +11,7 @@
  * storage lookup wrapped in try/catch (private mode / quota errors never crash).
  */
 
-import { collectSampleManagedAnimalIds, type WorkspaceSnapshot } from '../models';
+import { collectSampleManagedAnimalIds, defaultStorage, type WorkspaceSnapshot } from '../models';
 
 export const IMPORT_BATCH_HISTORY_STORAGE_KEY = 'pedigree.importBatches.v1';
 export const MAX_IMPORT_BATCH_HISTORY = 10;
@@ -41,20 +41,6 @@ interface RecordImportBatchResult {
   batches: ImportBatchSummary[];
   persisted: boolean;
   warning?: string;
-}
-
-function getDefaultStorage(): ImportBatchStorageAdapter | null {
-  try {
-    if (typeof globalThis === 'undefined') return null;
-    const candidate = (globalThis as { localStorage?: ImportBatchStorageAdapter }).localStorage;
-    if (!candidate || typeof candidate.getItem !== 'function' || typeof candidate.setItem !== 'function') {
-      return null;
-    }
-    return candidate;
-  } catch {
-    // Storage probe or corrupt saved value: no value is available, so the default applies.
-    return null;
-  }
 }
 
 export function createImportBatchId(nowIso = new Date().toISOString()): string {
@@ -108,7 +94,7 @@ function sanitizeBatchEntry(raw: unknown): ImportBatchSummary | null {
 
 /** Loads up to 10 recent import batches; returns [] on missing, corrupt, or unavailable storage. */
 export function loadImportBatches(
-  storage: ImportBatchStorageAdapter | null = getDefaultStorage()
+  storage: ImportBatchStorageAdapter | null = defaultStorage()
 ): ImportBatchSummary[] {
   if (!storage) return [];
   try {
@@ -160,7 +146,7 @@ function saveImportBatches(
 /** Records a new import batch at the front of history (capped at MAX_IMPORT_BATCH_HISTORY). */
 export function recordImportBatch(
   batch: ImportBatchSummary,
-  storage: ImportBatchStorageAdapter | null = getDefaultStorage()
+  storage: ImportBatchStorageAdapter | null = defaultStorage()
 ): RecordImportBatchResult {
   const existing = loadImportBatches(storage);
   const sanitized = sanitizeBatchEntry(batch);
@@ -183,7 +169,7 @@ export function recordImportBatch(
 export function markBatchUndone(
   batchId: string,
   undoneAtIso = new Date().toISOString(),
-  storage: ImportBatchStorageAdapter | null = getDefaultStorage()
+  storage: ImportBatchStorageAdapter | null = defaultStorage()
 ): RecordImportBatchResult {
   const existing = loadImportBatches(storage);
   let changed = false;
