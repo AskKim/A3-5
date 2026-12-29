@@ -92,7 +92,7 @@ export interface GanttPrintSheetDocument {
   readonly empty: boolean;
 }
 
-function escapeHtml(value: unknown): string {
+function escapeSheetHtml(value: unknown): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -101,7 +101,7 @@ function escapeHtml(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
-function slugifySegment(value: string, fallback: string): string {
+function printFileSlug(value: string, fallback: string): string {
   const clean = String(value ?? '')
     .trim()
     .toLowerCase()
@@ -116,7 +116,7 @@ function buildSheetFileName(
   kind: string,
   printedOnIso: string
 ): string {
-  return `${slugifySegment(workspaceName, 'pedigree')}-${slugifySegment(
+  return `${printFileSlug(workspaceName, 'pedigree')}-${printFileSlug(
     speciesName,
     'species'
   )}-${kind}-${printedOnIso}.htm`;
@@ -243,12 +243,12 @@ function renderBarRow(bar: GanttPrintBar, days: GanttPrintDays): string {
   if (bar.clippedStart) clipParts.push('starts before window');
   if (bar.clippedEnd) clipParts.push('runs past window');
   const clipNote = clipParts.length > 0 ? ` · ${clipParts.join(' · ')}` : '';
-  return `<li class="event-row" data-event-id="${escapeHtml(bar.id)}">
+  return `<li class="event-row" data-event-id="${escapeSheetHtml(bar.id)}">
       <div class="event-head">
-        <span class="event-label">${escapeHtml(bar.label)}</span>
-        <span class="event-dates">${escapeHtml(bar.dateRangeText)} (${bar.spanDays} day${
+        <span class="event-label">${escapeSheetHtml(bar.label)}</span>
+        <span class="event-dates">${escapeSheetHtml(bar.dateRangeText)} (${bar.spanDays} day${
           bar.spanDays === 1 ? '' : 's'
-        })${escapeHtml(clipNote)}</span>
+        })${escapeSheetHtml(clipNote)}</span>
       </div>
       <div class="track" style="--days:${days}">
         <span class="bar" style="grid-column:${bar.startOffsetDays + 1} / span ${bar.spanDays}"></span>
@@ -295,7 +295,7 @@ export function buildGanttPrintSheetHtml(
     <ul class="event-list">
       ${printWindow.bars.map((bar) => renderBarRow(bar, printWindow.days)).join('\n      ')}
     </ul>`
-      : `<p class="empty-message">No scheduled tasks in this ${rangeLabel.toLowerCase()} window (${escapeHtml(
+      : `<p class="empty-message">No scheduled tasks in this ${rangeLabel.toLowerCase()} window (${escapeSheetHtml(
           printWindow.dateRangeText
         )}).</p>`;
 
@@ -333,20 +333,20 @@ export function buildGanttPrintSheetHtml(
   const body = `<main class="sheet">
     <header class="sheet-header">
       <div>
-        <p class="sheet-kicker">${escapeHtml(workspaceName)} · ${escapeHtml(speciesName)}</p>
-        <h1 class="sheet-title">${escapeHtml(title)}</h1>
+        <p class="sheet-kicker">${escapeSheetHtml(workspaceName)} · ${escapeSheetHtml(speciesName)}</p>
+        <h1 class="sheet-title">${escapeSheetHtml(title)}</h1>
       </div>
       <div class="sheet-stamp">
-        <div>Printed <time datetime="${escapeHtml(printedOnIso)}">${escapeHtml(
+        <div>Printed <time datetime="${escapeSheetHtml(printedOnIso)}">${escapeSheetHtml(
           printedLabel
         )}</time></div>
-        <div>${escapeHtml(countLabel)}</div>
+        <div>${escapeSheetHtml(countLabel)}</div>
       </div>
     </header>
     ${bodyContent}
-    <footer class="sheet-footer">Printed from ${escapeHtml(
+    <footer class="sheet-footer">Printed from ${escapeSheetHtml(
       appName
-    )} on ${escapeHtml(printedLabel)}. Pin this sheet where helpers can see it.</footer>
+    )} on ${escapeSheetHtml(printedLabel)}. Pin this sheet where helpers can see it.</footer>
   </main>`;
 
   return {
@@ -357,7 +357,7 @@ export function buildGanttPrintSheetHtml(
       `gantt-${printWindow.days}-day`,
       printedOnIso
     ),
-    html: renderDocument(escapeHtml(`${title} - ${workspaceName}`), styles, body),
+    html: renderDocument(escapeSheetHtml(`${title} - ${workspaceName}`), styles, body),
     window: printWindow,
     printedOnIso,
     empty: printWindow.bars.length === 0,
