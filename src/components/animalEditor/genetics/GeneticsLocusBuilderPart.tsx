@@ -1,6 +1,6 @@
 import { setLocusInGenotypeString } from '../../../domain/geneticsEngine';
 import { CARD_BODY_CLASS, INK_SEMIBOLD_CLASS, MONO_INPUT_SMALL_CLASS } from '../animalEditorClasses';
-import type { AnimalEditorGeneticsSectionProps, H } from '../../../domain/animalEditorGeneticsSectionTypes';
+import type { AnimalEditorGeneticsSectionProps, H } from './shared';
 
 export function GeneticsLocusBuilderPart(props: AnimalEditorGeneticsSectionProps & H) {
   const {

@@ -7,7 +7,7 @@ import { CHECKBOX_CLASS, FIELD_HINT_BLOCK_CLASS, FIELD_INPUT_CLASS, FIELD_LABEL_
 import type {
   AnimalEditorGeneticsSectionProps,
   H,
-} from '../../../domain/animalEditorGeneticsSectionTypes';
+} from './shared';
 
 export function GeneticsGenotypePart(props: AnimalEditorGeneticsSectionProps & H) {
   const {
