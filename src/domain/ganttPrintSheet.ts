@@ -280,23 +280,23 @@ export function buildGanttPrintSheetHtml(
   const printedDay = utcDayNumber(input.printedOnIso) ?? utcDayNumber(input.startIso) ?? 0;
   const printedOnIso = isoFromUtcDayNumber(printedDay);
   const printedLabel = formatGanttPrintDate(printedDay);
-  const window = buildGanttPrintWindow(input);
+  const printWindow = buildGanttPrintWindow(input);
   const appName = (input.appName || SHEET_APP_NAME).trim() || SHEET_APP_NAME;
   const workspaceName = (input.workspaceName || '').trim() || appName;
   const speciesName = (input.speciesName || '').trim() || 'Species';
-  const rangeLabel = window.days === 14 ? '2-Week' : '30-Day';
+  const rangeLabel = printWindow.days === 14 ? '2-Week' : '30-Day';
   const title = `Gantt Wall Schedule — ${speciesName} (${rangeLabel})`;
-  const windowStartDay = utcDayNumber(window.startIso) ?? printedDay;
-  const countLabel = `${window.bars.length} scheduled item${window.bars.length === 1 ? '' : 's'} · ${window.dateRangeText}`;
+  const windowStartDay = utcDayNumber(printWindow.startIso) ?? printedDay;
+  const countLabel = `${printWindow.bars.length} scheduled item${printWindow.bars.length === 1 ? '' : 's'} · ${printWindow.dateRangeText}`;
 
   const bodyContent =
-    window.bars.length > 0
-      ? `${renderAxis(windowStartDay, window.days)}
+    printWindow.bars.length > 0
+      ? `${renderAxis(windowStartDay, printWindow.days)}
     <ul class="event-list">
-      ${window.bars.map((bar) => renderBarRow(bar, window.days)).join('\n      ')}
+      ${printWindow.bars.map((bar) => renderBarRow(bar, printWindow.days)).join('\n      ')}
     </ul>`
       : `<p class="empty-message">No scheduled tasks in this ${rangeLabel.toLowerCase()} window (${escapeHtml(
-          window.dateRangeText
+          printWindow.dateRangeText
         )}).</p>`;
 
   const styles = `
@@ -354,12 +354,12 @@ export function buildGanttPrintSheetHtml(
     filename: buildSheetFileName(
       workspaceName,
       speciesName,
-      `gantt-${window.days}-day`,
+      `gantt-${printWindow.days}-day`,
       printedOnIso
     ),
     html: renderDocument(escapeHtml(`${title} - ${workspaceName}`), styles, body),
-    window,
+    window: printWindow,
     printedOnIso,
-    empty: window.bars.length === 0,
+    empty: printWindow.bars.length === 0,
   };
 }
