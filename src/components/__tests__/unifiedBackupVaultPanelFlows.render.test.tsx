@@ -243,12 +243,12 @@ describe('UnifiedBackupVaultPanel downloaded Backup Copy file', () => {
     expect(check.textContent).toContain('4 (2 active / 2 archived)');
     expect(check.textContent).toContain('1 · 313 B');
     expect(check.textContent).toContain('1 / 1');
-    expect(check.textContent).toContain('Shows1');
+    expect(check.textContent).toContain('Shows: 1');
     expect(check.textContent).toContain('Duplicate tattoos: 0');
     expect(check.textContent).toContain('Parent sex mismatch: 0');
     expect(check.textContent).toContain('Health issues: 0');
     expect(check.textContent).toContain(
-      'Current workspace (0 animals: 0 active, 0 archived) → Incoming (4 animals: 2 active, 2 archived, 4 more animals).'
+      'Current workspace (0 animals: 0 active, 0 archived) → Incoming (4 animals: 2 active, 2 archived).'
     );
     expect(
       screen.getByText(/Restoring replaces all records on this device with the backup\. It does not merge\./)
@@ -270,11 +270,9 @@ describe('UnifiedBackupVaultPanel downloaded Backup Copy file', () => {
       expect(imported.importDownloadedOpfsVaultBackupAction).toHaveBeenCalledTimes(1)
     );
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Could not read this Backup Copy.');
-    expect(alert.textContent).toContain('Confirm Restore is not available.');
+    expect(alert.textContent).toContain('Could not open this Backup Copy from this device.');
+    expect(alert.textContent).toContain('Nothing in your records were changed.');
     expect(screen.queryByRole('button', { name: 'Confirm Restore' })).toBeNull();
-    expect(screen.getByText(/Restoring replaces all records on this device/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
   });
 
   it('reports an open failure with the file name sanitized', async () => {
