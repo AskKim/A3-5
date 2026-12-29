@@ -805,6 +805,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 ### 8.8 AI Studio sync domain additions
 
 - `src/domain/animalTimeline.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/animalExit.ts` — `pedigree-domain` — Pure exit patch helper for the Record Exit dialog (WO-78).
 - `src/domain/rebreedPrefill.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/backupSafetyCheck.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/parentProductionScorecard.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
