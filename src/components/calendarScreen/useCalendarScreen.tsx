@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Calendar screen's state hook: month navigation, selected day, category filters, moon and weather options, and derived weeks.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Builds the calendar month from shows, tasks and breedings and returns `CalendarScreenState`.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';

@@ -4,6 +4,11 @@
  *
  * Compare modal wiring for the Local Backups panel. The compare dialog and the snapshot diff
  * code it renders load only when a keeper compares or tests a backup copy.
+ *
+ * PART 1 — FOR HUMANS: The compare and backup-check modal wiring for the Local Backups panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Lazily loads the compare dialog and snapshot diff only when a keeper compares or tests a backup copy.
  */
 import { Suspense, type ComponentProps } from 'react';
 import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';

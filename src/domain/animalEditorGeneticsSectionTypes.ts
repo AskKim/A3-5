@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared prop and handler types for the animal editor genetics section and its parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Defines `AnimalEditorGeneticsSectionProps` and `H` so the section and part files share one contract.
+ */
 import type { Dispatch, SetStateAction } from 'react';
 import { extractHomozygousCoatClearances } from './carrierGenetics';
 import { getGeneticsSpecForSpecies, VarietyPresetDefinition } from './geneticsEngine';

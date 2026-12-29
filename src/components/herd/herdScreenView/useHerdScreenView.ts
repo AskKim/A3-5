@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd screen view's state hook, assembling the derived data, handlers and panel state.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Composes the herd hooks and returns `HerdScreenViewState` for the view sections.
  */
 import { useMemo } from 'react';
 import type * as React from 'react';

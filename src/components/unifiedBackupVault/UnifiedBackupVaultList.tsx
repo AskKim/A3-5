@@ -4,6 +4,11 @@
  *
  * Vault list of the Local Backups panel: OPFS Backup Copies and rolling fallback rows with
  * inline restore and delete confirmations.
+ *
+ * PART 1 — FOR HUMANS: The Local Backups list: Backup Copies and rolling fallback rows with restore, delete and check confirmations.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the vault rows and inline confirmations from the vault controller model.
  */
 import { ArrowLeftRight, Download, RotateCcw, Trash2 } from 'lucide-react';
 import { VAULT_KIND_LABELS } from '../../domain/backupVault';

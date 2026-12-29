@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The searchable list of local vet PDFs with preview and Save / Share Copy actions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the combined folder and uploaded PDF entries and the active preview controls from the panel hook.
  */
 
 import React from 'react';

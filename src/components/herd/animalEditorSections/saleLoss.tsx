@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor's sold-stock details and mortality/loss details fields.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exports `AnimalEditorSaleDetails` and `AnimalEditorLossDetails`.
+ */
 import {EDITOR_CARD_TITLE_CLASS, EDITOR_FORM_GRID_3COL_CLASS, EDITOR_FORM_GRID_3_CLASS, EDITOR_INPUT40_CLASS, EDITOR_INPUT40_MONO_CLASS, EDITOR_SECTION_CARD_CLASS, FIELD_LABEL_CLASS, RecordField,} from './shared';
 
 export function AnimalEditorSaleDetails({

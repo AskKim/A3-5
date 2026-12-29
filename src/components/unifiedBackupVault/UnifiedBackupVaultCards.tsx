@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Header, warning and action cards of the Local Backups panel (backup and restore actions).
+ *
+ * PART 1 — FOR HUMANS: The header, warning and action cards of the Local Backups panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the backup, restore and sync-folder actions from the vault controller model.
  */
 import type { ReactNode } from 'react';
 import {

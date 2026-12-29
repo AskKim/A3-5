@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The print-preview print-stage hook: builds the scoped print document and triggers printing.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Rewrites stage CSS, injects the print HTML and manages print fallback timers.
  */
 
 import { useRef, useState } from 'react';

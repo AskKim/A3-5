@@ -1,5 +1,10 @@
 /** @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The right-hand report preview pane with header, export controls, search and the results table.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the active report, empty state and export actions from the reports state.
  */
 import { ArrowLeft, Download, Printer, Search, ShieldAlert } from 'lucide-react';
 import { ReportTable } from './ReportTable';
