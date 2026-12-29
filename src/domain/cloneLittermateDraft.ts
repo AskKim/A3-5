@@ -11,7 +11,7 @@
  * never leak into the next record.
  */
 
-export interface LittermateDraftSource {
+interface LittermateDraftSource {
   species?: string;
   breed?: string;
   variety?: string;
@@ -22,7 +22,7 @@ export interface LittermateDraftSource {
   breederName?: string;
 }
 
-export interface LittermateDraftFields {
+interface LittermateDraftFields {
   species: string;
   breed: string;
   variety: string;

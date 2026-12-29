@@ -17,12 +17,12 @@ export const DEFAULT_MOBILE_PINNED_SLOTS = [
   'pedigree',
 ] as const;
 
-export interface MobileNavStorageLike {
+interface MobileNavStorageLike {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
 }
 
-export interface MobileNavLayout<T extends string> {
+interface MobileNavLayout<T extends string> {
   pinnedSlots: T[];
   moreRoutes: T[];
 }

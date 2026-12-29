@@ -48,7 +48,7 @@ const ACTION_ICONS: Readonly<Record<DashboardQuickActionId, LucideIcon>> = {
   calendar: Calendar,
 };
 
-export interface QuickActionThumbBarProps {
+interface QuickActionThumbBarProps {
   onNavigate: (route: WorkspaceRoute) => void;
 }
 

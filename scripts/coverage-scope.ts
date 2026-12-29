@@ -51,16 +51,16 @@ const WHOLE_REPO_TRIGGER_PATHS = new Set([
   'vitest.config.ts',
 ]);
 
-export type CoverageMode = 'full' | 'scoped' | 'none';
+type CoverageMode = 'full' | 'scoped' | 'none';
 
-export interface CoverageScope {
+interface CoverageScope {
   mode: CoverageMode;
   /** Repo-relative source files measured when `mode` is `scoped`. */
   include: string[];
   reason: string;
 }
 
-export interface CoverageScopeOptions {
+interface CoverageScopeOptions {
   forceFull?: boolean;
   maxScopedFiles?: number;
 }

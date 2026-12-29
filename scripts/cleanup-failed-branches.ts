@@ -59,7 +59,7 @@ type CleanupOutcome =
   | 'kept-protected'
   | 'kept-error';
 
-export interface CleanupItemResult {
+interface CleanupItemResult {
   branch: string;
   tip: string;
   ageHours: number;
@@ -92,7 +92,7 @@ export interface CleanupSummary {
   errors: string[];
 }
 
-export interface CleanupOptions {
+interface CleanupOptions {
   cwd: string;
   dryRun?: boolean;
   minAgeHours?: number;
