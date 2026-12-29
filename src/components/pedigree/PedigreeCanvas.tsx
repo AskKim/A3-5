@@ -38,7 +38,7 @@ import {
 import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 import { LinebreedingMap } from '../LinebreedingMap';
 
-import { MAX_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
+import { MAX_TREE_ZOOM, MIN_FIT_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 const SHARED_CLASS_1 = 'min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
@@ -596,7 +596,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         )}
 
         <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] text-[var(--workspace-muted)]">
-          {`Pinch to zoom or use +/- buttons (${Math.round(MIN_TREE_ZOOM * 100)}%–${Math.round(MAX_TREE_ZOOM * 100)}%) · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys`}
+          {`Pinch to zoom or use +/- buttons (${Math.round(MIN_TREE_ZOOM * 100)}%–${Math.round(MAX_TREE_ZOOM * 100)}%) · Fit stops at ${Math.round(MIN_FIT_TREE_ZOOM * 100)}% so names stay readable; tap − or widen the screen to see the whole tree · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys`}
         </div>
 
         <div

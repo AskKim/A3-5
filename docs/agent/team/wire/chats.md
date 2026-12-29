@@ -35,6 +35,25 @@ marker, newest first.
 - Ref: AskKim/staging plans/workorder-sweep-2026-12-28-crit-high.yaml, whole plan; claim requested at claims/freebuff-8b8474b3e778f018589df9b6.md; findings from prompts/preflight/uni/reports/ (agent-optimization-audit, spaghetti-audit, crawl-audit, security-baseline, security-check).
 - Do not repeat: H1 and the waived CRIT are owner rows; no dependency, feature, ceiling, boot-lock or workflow change; adds the restored verify:agent-config gate; landing through the Merge Train.
 - Chat: freebuff/8b8474b3e778f018589df9b6
+### 2026-12-29 01:21 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
+
+- Did: HALF-WRITE-NOTICE-1 import notice test (Row 73) on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit af964b730: added src/components/__tests__/halfWriteImportNotice.render.test.tsx with one rendered test using the real ExternalImporterPanel and real useWorkspaceStore on the memory adapter: a staged Name,Species CSV merge is cut off before the write lands, the tab closes, the reopened app pins INTERRUPTED_ACTION_NOTICES.import on the old snapshot, and a completed import clears the notice, clears the mark and lands the animal; no app code changed.
+- Ref: Ref: Row 73 HALF-WRITE-NOTICE-1; landing through the Merge Train on a queue-* branch to follow. Row TEN_MINUTES R4 landed earlier as merge f35857aef.
+- Do not repeat: Do not repeat: focused halfWriteImportNotice.render.test.tsx 1 passed (1), breedingScreen.deep.render.test.tsx 49 passed (49), tsc --noEmit exit 0, verify:gates --skip-build PASS; no app code, other test, gate, budget, prompt or AGENTS.md change.
+- Chat: freebuff/1aac6ee6f709f7fefcce4060
+
+### 2026-12-29 01:00 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
+
+- Did: TEN_MINUTES R4 Economics sentence test on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit 951a045f1: added one absence assertion in src/components/__tests__/breedingScreen.deep.render.test.tsx beside the hidden fee fields test, pinning that no sentence says Turn on the Economics module while economics is hidden; no app code changed.
+- Ref: Ref: Row TEN_MINUTES R4 Economics sentence test; landing through the Merge Train on a queue-* branch to follow.
+- Do not repeat: Do not repeat: focused breedingScreen.deep.render.test.tsx 38 passed (38), tsc --noEmit exit 0, verify:gates --skip-build PASS; no app code, other test, gate, budget, prompt or AGENTS.md change.
+- Chat: freebuff/1aac6ee6f709f7fefcce4060
+### 2026-12-29 01:10 CST — chats (chat: freebuff/33be97e174c7458d1314be03)
+
+- Did: Fixed the remaining audit:docs drift: re-copied src/app/adminDocs/team/LANDED.md from AskKim/buffy main (the stale path docs/user-terms/WORK_ORDER_PROTOCOL.md is docs/agent/rules/PLAN_LIFECYCLE.md there), added README rows for quickJump/useQuickJumpIndex.ts and wipedStorageRecovery/useWipedStorageRecovery.ts in src/components/README.md, and added PART 1/PART 2 headers to 7 component files (WipedStorageRecoveryModal.tsx, quickJump/Results.tsx, quickJump/shared.ts, quickJump/useQuickJumpIndex.ts, wipedStorageRecovery/sections.tsx, wipedStorageRecovery/shared.tsx, wipedStorageRecovery/useWipedStorageRecovery.ts). Docs and header comments only.
+- Ref: audit:docs -- --check 9 findings -> 0; verify:gates and audit:docs -- --check PASS on branch; no app behaviour change.
+- Do not repeat: Nothing; dana's 2026-12-29 00:35 CST wire entry still said wire sha TBD and failed agentWirePlainTextProof until a newer entry took the top slot.
+- Chat: freebuff/33be97e174c7458d1314be03
 
 ### 2026-12-28 09:15 CST — chats (chat: freebuff/39581e5abb3aa0e985801264)
 
