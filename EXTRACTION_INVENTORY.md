@@ -366,6 +366,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/readOnlySafeMode.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/releaseCopyAudit.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/descendantTree.ts` — `pedigree-domain` — Builds the bounded descendant tree and print poster document for one animal.
+- `src/domain/memorialSummary.ts` — `pedigree-domain` — Builds the memorial keepsake facts (lifespan, cycle-safe offspring counts, optional honors) for a deceased, retired or archived animal.
+- `src/domain/memorialKeepsakeDocument.ts` — `pedigree-domain` — Builds the grayscale-safe printable Memorial Keepsake HTML, loaded on demand when Print Keepsake is pressed.
 - `src/domain/rescueBundleManifest.ts` — `pedigree-domain` — Read-only Rescue Bundle manifest, text redaction and deterministic zip builder (WO-57).
 - `src/domain/reportCatalog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/reportGenerators.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
