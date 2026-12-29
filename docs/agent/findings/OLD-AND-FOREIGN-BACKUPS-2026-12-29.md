@@ -146,8 +146,8 @@ again.
   of this walk.
 - The same files were also tried at both doors where the row says so; 2B previews for old,
   foreign and missing-part files were read but not merged.
-- No screenshots are kept. The test files stayed in `/tmp/shape24` and were not added to the
-  repo.
+- No screenshots are kept. The test files were temporary scratch files under `/tmp/shape24`
+  and were not added to the repo.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -160,13 +160,13 @@ again.
   `Remove all files` between 2B cases. Herd and Settings were re-read after each case; every
   case kept `Active (1)` / `Seed Clover` / `My Workspace` / `Rabbit`.
 - **Source changes:**
-  - `src/components/hub/hubBackupMessages.ts`: `sniffNonBackupKind` names PNG, JPEG, PDF, GIF,
-    plain text or another file type from the first 64 bytes.
+  - `src/components/hub/hubBackupMessages.ts`: `sniffNonBackupKind` names `PNG image`, `text` or
+    `other data` from the uploaded bytes.
   - `src/components/hub/hubBackupImportActions.ts`: passes the sniffed content kind to
     `describeUnreadableBackup` when a 2A upload is neither JSON, ZIP nor SQLite.
-  - `src/components/hub/backupSentences.ts`: `describeRenamedContentRefusal` and
-    `describeMissingBackupPartRefusal`; the missing-part branch runs before the generic
-    wrong-file branch.
+  - `src/components/hub/backupSentences.ts`: inline branches for the `file bytes are` marker
+    and the missing-part message; the missing-part branch runs before the generic wrong-file
+    branch.
   - `src/domain/importers/csvPedigreeImporter.ts`: binary bytes under a supported text/archive
     extension throw `Unsupported binary file renamed .<ext>` instead of entering the preview.
   - `src/components/external-importer/externalImporterMessages.ts`: maps that marker and
