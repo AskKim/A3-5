@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 15:15 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
+
+- Did: Landed TRIM-AGENTS-MD on origin/main as merge 153cfe04d (queue branch queue-1798578356875-987f4abf5, train merged it after queue-preflight passed). AGENTS.md is 20,260 B on main (84.4% of the 24,000 B gate budget, under the 85% WARN line). Changes: trimmed repeated wording in AGENTS.md, regenerated docs/agent/rules/PLATFORM_RULES_FINDINGS.md and AGENT_READING_MAP.md, closed owner row hold-agents-md-trim in src/domain/humanAttentionRegister.data.json and HUMAN_QUEUE.md. Merged origin/main (247 commits ahead) into the chat branch before queuing; merged tree checks: verify:agent-config PASS, verify:gates PASS, gen-preflight --check in sync, verify:human-register PASS, verify:rule-duplication PASS.
+- Ref: Merge 153cfe04d on origin/main; commit 8a256005f; owner row hold-agents-md-trim closed.
+- Do not repeat: Nothing waits. The plan file workorder-trim-agents-md.yaml and claim file in AskKim/staging stay for an assistant to place.
+- Chat: freebuff/8b8474b3e778f018589df9b6
+
 ### 2026-12-29 15:03 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
 
 - Did: Work order TRIM-AGENTS-MD created and claimed by this chat after the owner said yes to trim the repeated wording in AGENTS.md (owner row hold-agents-md-trim). Trimmed AGENTS.md from 20,774 B to 20,260 B (84.4% of the 24,000 B gate budget, under the 85% WARN line), keeping every rule and every decision-pinned phrase. Folded the separate Generated files, ids and merges subsection into the Moved detail bullet; condensed repeated wording in the AI Studio lean-dev subsection, Canonical Rules, Repo Home, three-layer intro, shell capability line, UI-look bullet, 5.4, 6 intro, 7 intro and clock line, and the first and Be actionable bullets of 8. Restored the phrase Refraining from pushback is how the owner misses things after verify:decisions flagged its removal. Ran regen:agent-config (updated PLATFORM_RULES_FINDINGS.md and AGENT_READING_MAP.md). Closed owner row hold-agents-md-trim in src/domain/humanAttentionRegister.data.json and HUMAN_QUEUE.md. Checks: verify:agent-config PASS, verify:gates PASS, gen-preflight --check in sync, verify:human-register PASS, verify:rule-duplication PASS. Plan file could not be placed in AskKim/staging from this chat; this entry is the plan and the claim and asks an assistant to place plans/workorder-trim-agents-md.yaml and claims/freebuff-8b8474b3e778f018589df9b6.md.
