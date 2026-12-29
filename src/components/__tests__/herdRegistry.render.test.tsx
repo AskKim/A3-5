@@ -34,6 +34,10 @@ import {
   resetConnectivityStateForTests,
 } from '../../storage/storageProtection';
 
+// Several cases open the lazy Add Rabbit dialog. Start its module load with this file so the
+// transform overlaps the earlier tests instead of waiting inside the first dialog case.
+void import('../AnimalEditorModal');
+
 // `pedigree-cards` (share card & breeder showcase), `shows`, `e-legs` and `growth` (HIDE-GROWTH-1)
 // are off in the shipped build, so this suite forces them back on to drive the herd controls they
 // own; the shipped absence is asserted in `backupExportSurfaces.render.test.tsx` and
@@ -52,6 +56,27 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
         ? false
         : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
   };
+});
+
+// Every icon in the herd screen and its child panels is decorative; the tests assert text, roles
+// and classes, never the SVG artwork. Stubbing the icon components keeps the same DOM hooks while
+// avoiding icon trees rebuilt on every one of the 58 renders.
+vi.mock('lucide-react', () => {
+  const Icon = () => null;
+  const icons = [
+    'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDownUp', 'ArrowLeft',
+    'ArrowLeftRight', 'ArrowRightLeft', 'Award', 'Calendar', 'CalendarClock', 'CalendarDays',
+    'Camera', 'Check', 'CheckCircle2', 'ChevronDown', 'ChevronLeft', 'ChevronRight',
+    'ChevronUp', 'ClipboardCheck', 'Clock', 'Cloud', 'CloudOff', 'Columns2', 'Copy',
+    'Database', 'Download', 'Edit3', 'Eye', 'EyeOff', 'FileArchive', 'FileCode2', 'FileDown',
+    'FileJson2', 'FileSpreadsheet', 'FileText', 'FileUp', 'FolderSync', 'FolderUp', 'GitFork',
+    'HardDrive', 'Hash', 'Heart', 'HeartPulse', 'HelpCircle', 'ImageOff', 'Images', 'Info',
+    'KeyRound', 'Keyboard', 'Layers', 'Loader2', 'Lock', 'Mail', 'Maximize2', 'Pencil', 'Plus',
+    'Printer', 'QrCode', 'RefreshCw', 'RotateCcw', 'ScanText', 'Scissors', 'Search', 'Share2',
+    'ShieldAlert', 'ShieldCheck', 'SlidersHorizontal', 'Sparkles', 'Star', 'Tag', 'Trash2',
+    'TrendingUp', 'Undo2', 'Upload', 'X', 'ZoomIn', 'ZoomOut',
+  ];
+  return Object.fromEntries(icons.map((name) => [name, Icon]));
 });
 
 const TS = '2026-01-15T12:00:00.000Z';
