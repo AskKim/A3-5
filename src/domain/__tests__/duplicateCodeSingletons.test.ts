@@ -229,7 +229,7 @@ describe('R1 duplicate code singletons', () => {
     }
 
     // Group 15: one shared pedigree subject-genetics block.
-    expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics.ts']);
+    expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics/pedigreeSubjectGenetics.ts']);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
       'src/domain/binderSections/shared.ts',
