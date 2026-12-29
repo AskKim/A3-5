@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 07:52 CST — dana
+
+- Did: R10(b) split AnimalEditorSections (1082 lines / 43934 B baseline) into host src/components/herd/AnimalEditorSections.tsx (5 lines / 252 B) plus src/components/herd/animalEditorSections/: shared.ts (50 / 4347), identity.tsx (152 / 5379), classification.tsx (226 / 8842), saleLoss.tsx (134 / 4940), visibility.tsx (252 / 11238), lineage.tsx (267 / 11077). Total 46075 B vs cap 46130 B (under by 55 B); every file under 300 lines. Export path and names unchanged (barrel re-exports). No behavior/wording change; data-testids kept. Checks: tsc, animalEditorModal.render (39) + hiddenModuleFieldHomes (7) = 46 tests, verify:gates, build, verify:chunks, verify:bundle-budget, verify:a11y-targets, verify:silent-catches, verify:modules, verify:human-register, verify:landing-tree, verify:test-baseline all PASS. Landed merge SHA cf2710341. Inventory + MODULES.md updated.
+- Ref: R10(b) row AnimalEditorSections split landed on A3-5 main
+- Do not repeat: nothing
+
 ### 2026-12-29 05:17 CST — dana (chat: R10(b) HealthReferencePanel)
 
 - Did: Split src/components/HealthReferencePanel.tsx (1119 lines, 46796 B) into host (under 300 lines) plus src/components/healthReference/ (shared.ts, useHealthReferencePanelState.ts, useHealthReferencePanelActions.ts, useHealthReferencePanel.ts composer, HealthReferencePdfFolder.tsx, HealthReferenceBackupReminder.tsx). Total <=49136 B. Export path and props unchanged. Tests pass.
