@@ -39,10 +39,11 @@ import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import {
   detectCurrentDeviceTierForPhotos,
+  optimizePhotoFiles,
   PHOTO_OFF_DEVICE_SENTENCE,
   photoOffNoticeForAssessment,
+  validatePhotoFiles,
 } from '../app/ports/imageOptimizer';
-import { optimizePhotoFiles, validatePhotoFiles } from './photoUploadPipeline';
 import { BRIEF_FEEDBACK_MS } from '@utils/timingConstants';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';

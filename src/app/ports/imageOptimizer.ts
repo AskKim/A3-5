@@ -15,8 +15,11 @@
 import {
   detectCurrentDeviceCapabilityTier as detectDeviceCapabilityTier,
   optimizeImageFile,
+  optimizePhotoFilesWith,
   optimizeStagedImporterPhotos,
+  validatePhotoFiles as validatePhotoFilesIn,
   type BatchImportPhotoProgress,
+  type PhotoUploadPipelineResult,
 } from '../../storage/webImageOptimizer';
 
 /** Kept as a local wrapper, not a re-export, so consumers do not add a direct edge to the storage chunk. */
@@ -80,3 +83,23 @@ export function photoOffNoticeForAssessment(assessment: {
 
 /** The one photo-off sentence when this device is the low tier that keeps no photos, else null. */
 
+export type { PhotoUploadPipelineResult };
+
+/** WO-76 shared upload checks, through the optimizer layer so screens share one compression path. */
+export function validatePhotoFiles(files: File[]): { files: File[]; error: string | null } {
+  return validatePhotoFilesIn(files);
+}
+
+/** Same compression path as the animal photo gallery, through the injectable optimizer port. */
+export function optimizePhotoFiles(
+  files: File[],
+  preset: { id: import('../../domain/imageOptimizationSpec').ImageOptimizationPresetId; maxDimension: number },
+  onStatus?: (status: string) => void
+): Promise<PhotoUploadPipelineResult> {
+  return optimizePhotoFilesWith(
+    files,
+    preset,
+    (file, presetId) => getImageOptimizerPort().optimizeImageFile(file, presetId),
+    onStatus
+  );
+}
