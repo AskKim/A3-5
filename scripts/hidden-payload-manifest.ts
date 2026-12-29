@@ -30,7 +30,7 @@ import { MODULE_BUILD_PAYLOADS } from '../src/app/moduleHiderIds';
 export const MANIFEST_PATH = 'scripts/hidden-payload-manifest.json';
 
 /** One vendored file a hidden module owns. */
-export interface HiddenPayloadFile {
+interface HiddenPayloadFile {
   module: string;
   /** npm package the file was copied from, e.g. `tesseract.js`. */
   package: string;
@@ -62,7 +62,7 @@ const PAYLOAD_UPSTREAM: Readonly<Record<string, PayloadUpstream>> = Object.freez
 });
 
 /** The manifest as written to disk. */
-export interface HiddenPayloadManifest {
+interface HiddenPayloadManifest {
   note: string;
   files: Record<string, HiddenPayloadFile>;
 }
