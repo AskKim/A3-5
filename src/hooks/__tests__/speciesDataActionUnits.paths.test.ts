@@ -18,11 +18,13 @@ import {
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import {
   addSampleDataForSpeciesAction,
+  seedAllPredefinedSpeciesAction,
+} from '../workspaceStore/speciesSampleActionUnits';
+import {
   clearSelectionForRemovedAnimals,
   clearedParentLinksSentence,
   completeGettingStartedAction,
   forgetRemovedPhotos,
-  seedAllPredefinedSpeciesAction,
   writePurgedSnapshot,
 } from '../workspaceStore/speciesDataActionUnits';
 import type { SpeciesDataActionsDeps } from '../workspaceStore/speciesDataTypes';

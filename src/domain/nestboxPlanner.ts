@@ -12,9 +12,9 @@
 
 import type { BreedingRecord } from './models/herdRecords';
 
-export const AVAILABLE_NESTBOXES_STORAGE_PREFIX = 'pedigree.availableNestboxes.v1.';
+const AVAILABLE_NESTBOXES_STORAGE_PREFIX = 'pedigree.availableNestboxes.v1.';
 
-export interface NestboxWeekBucket {
+interface NestboxWeekBucket {
   weekNumber: 1 | 2 | 3 | 4 | 5;
   label: string;
   dayRange: string;
@@ -23,7 +23,7 @@ export interface NestboxWeekBucket {
   isShort: boolean;
 }
 
-export interface MonthlyNestboxPlan {
+interface MonthlyNestboxPlan {
   yearMonth: string;
   totalDue: number;
   availableNestboxes: number | null;

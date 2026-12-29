@@ -27,7 +27,7 @@ export interface ImportBatchSummary {
   undoneAt?: string;
 }
 
-export interface ImportRollbackPlan {
+interface ImportRollbackPlan {
   removableAnimalIds: string[];
   keptBecauseReferenced: Array<{ id: string; name: string; reason: string }>;
 }
@@ -37,7 +37,7 @@ export interface ImportBatchStorageAdapter {
   setItem(key: string, value: string): void;
 }
 
-export interface RecordImportBatchResult {
+interface RecordImportBatchResult {
   batches: ImportBatchSummary[];
   persisted: boolean;
   warning?: string;

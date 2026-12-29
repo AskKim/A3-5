@@ -18,6 +18,36 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 21:44 CST — bo
+
+- Did: Eleventh dead-export pass on A3-5 main: un-exported 21 internal names across 7 files in three area commits (74d039009 script verification and claims types, cca25c407 reflow route plan types, 4ed5b132b cold-store and snapshot helpers). Removed only the export keyword from types, message constants and helpers still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (8 test files, 48 tests). No report or findings file added.
+- Do not repeat: Nothing; 70 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:24 CST — bo
+
+- Did: Tenth dead-export pass on A3-5 main: un-exported 20 internal names across 16 files in three area commits (e145fcef3 importer and conflict types, 297557ff6 domain display and planning types, da6c29c68 snapshot, transfer and variety helpers). Deleted the unused ALLOWED_TRANSFER_PHOTO_MIMES constant; removed only the export keyword from the other 19 names still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (15 test files, 117 tests). No report or findings file added.
+- Do not repeat: Nothing; about 110 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:08 CST — bo
+
+- Did: Ninth dead-export pass on A3-5 main: un-exported 20 internal names across 9 files in four area commits (2b56c1658 decision and baseline check types, 3538fb123 feed recall and litter theme types, 042393715 gap finder, saved view and task pack types, 0453abfc3 sale sheet and shows transfer types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (9 test files, 57 tests). No report or findings file added.
+- Do not repeat: Nothing; about 111 candidates remain for a later bounded pass.
+
+### 2026-12-28 20:20 CST — bo
+
+- Did: Seventh dead-export pass on A3-5 main: un-exported 20 internal names across 19 files in four area commits (5c5d6c912 script report, queue and mock herd types, f1269c105 component props types, c1e60c91f conflict, feed, import, litter and nestbox types, dc57168a1 qr, rebreed, saved view, thermal and variety types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 138 tests). No report or findings file added.
+- Do not repeat: Nothing; 134 candidates remain for a later bounded pass.
+
+### 2026-12-28 20:02 CST — bo
+
+- Did: Sixth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (bd2080bf7 script report and cycle types, c34a3a374 component props types, a91cec420 e-leg and growout types, 5e1f4ab33 workspace, reminders port and quick action types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (128 test files). No report or findings file added.
+- Do not repeat: Nothing; about 155 candidates remain for a later bounded pass.
+
 ### 2026-12-28 19:32 CST — bo
 
 - Did: Fifth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (8d6ad8737 script guard and build types, d925523da animal age, nav and health types, 15d4f35d1 data health and goal finder types, 4639afe8e herd, sample tour and toast types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
@@ -35,6 +65,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fourth dead-export pass on A3-5 main: un-exported 20 internal names across 13 files in three area commits (e140a6831 script helpers, ad2cfdcde species dashboard helpers, 985823bb5 domain constants and helpers). Removed only the export keyword from names still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
 - Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (16 test files, 132 tests). No report or findings file added.
 - Do not repeat: Nothing; about 206 candidates remain for a later bounded pass.
+### 2026-12-28 20:38 CST — bo
+
+- Did: Eighth dead-export pass on A3-5 main: un-exported 20 internal names across 13 files in four area commits (79bc139c1 script scan and report types, 0d2ffa371 skip table, wake card and update row types, 48aeb7f51 form, herd view and quick action props types, fbbb1cd1b clone, memo, nav prefs and print card types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (18 test files, 165 tests). No report or findings file added.
+- Do not repeat: Nothing; about 114 candidates remain for a later bounded pass.
 
 ### 2026-12-28 17:54 CST — bo
 

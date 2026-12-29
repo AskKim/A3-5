@@ -15,10 +15,10 @@ import {
   type WorkspaceSnapshot,
 } from './models';
 
-export type BackupJsonSealState = 'sealed' | 'unsealed' | 'mismatch';
+type BackupJsonSealState = 'sealed' | 'unsealed' | 'mismatch';
 
 export const SNAPSHOT_DIFF_PREVIEW_LIMIT = 20;
-export const BACKUP_HEALTH_DRILL_STORAGE_KEY = 'pedigree.backupHealthDrill.v1';
+const BACKUP_HEALTH_DRILL_STORAGE_KEY = 'pedigree.backupHealthDrill.v1';
 
 export interface SnapshotAnimalRef {
   id: string;
@@ -39,7 +39,7 @@ export interface SnapshotDiffSummary {
   unreadableWarning?: string;
 }
 
-export type BackupDrillStatus = 'verified' | 'legacy_unsealed' | 'mismatch' | 'unreadable';
+type BackupDrillStatus = 'verified' | 'legacy_unsealed' | 'mismatch' | 'unreadable';
 
 export interface BackupDrillSummary {
   backupKey: string;
@@ -195,7 +195,7 @@ function buildUnreadableSummary(
 /**
  * Checks whether a raw backup payload is newer-schema, photos-only, or malformed before diffing.
  */
-export function detectUnreadableBackupReason(raw: unknown): string | null {
+function detectUnreadableBackupReason(raw: unknown): string | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return 'This backup could not be read because its contents are damaged or not a valid workspace snapshot.';
   }

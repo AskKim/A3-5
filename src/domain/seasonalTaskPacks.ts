@@ -20,7 +20,7 @@ export type SeasonalPackId =
   | 'show-season'
   | 'spring-sanitize';
 
-export interface SeasonalPackItem {
+interface SeasonalPackItem {
   title: string;
   category: TaskCategory;
   priority: TaskPriority;
@@ -34,7 +34,7 @@ export interface SeasonalPackDef {
   items: readonly SeasonalPackItem[];
 }
 
-export interface PlannedSeasonalTask {
+interface PlannedSeasonalTask {
   title: string;
   category: TaskCategory;
   priority: TaskPriority;

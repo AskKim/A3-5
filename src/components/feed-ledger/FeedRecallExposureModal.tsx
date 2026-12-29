@@ -26,7 +26,7 @@ import type {
 import { DialogScrollBody, DialogShell } from '../DialogShell';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 
-export interface FeedRecallExposureModalProps {
+interface FeedRecallExposureModalProps {
   batch: FeedBatch | null;
   allocations: readonly FeedAllocation[];
   cages: readonly CageLocation[];

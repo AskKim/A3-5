@@ -10,7 +10,7 @@
 
 import { isSameSpecies } from './models';
 
-export interface LitterNameThemeOption {
+interface LitterNameThemeOption {
   readonly id: string;
   readonly label: string;
   readonly kind: 'pool' | 'letter' | 'custom';
@@ -178,7 +178,7 @@ export const LITTER_ALPHABET: readonly string[] = [
   'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
 ];
 
-export interface GenerateLitterThemeNamesOptions {
+interface GenerateLitterThemeNamesOptions {
   themeId: string;
   customPrefix?: string;
   letter?: string;
@@ -186,7 +186,7 @@ export interface GenerateLitterThemeNamesOptions {
   existingNames: readonly string[];
 }
 
-export interface ExistingAnimalNameRecord {
+interface ExistingAnimalNameRecord {
   readonly name: string;
   readonly species: string;
   readonly deletedAtIso?: string;
@@ -325,7 +325,7 @@ export function isFillableLitterDraftName(opts: {
   return Boolean(placeholder) && current === placeholder;
 }
 
-export interface FillBlankLitterNamesResult<T extends { name: string }> {
+interface FillBlankLitterNamesResult<T extends { name: string }> {
   rows: T[];
   filledCount: number;
 }

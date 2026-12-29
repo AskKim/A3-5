@@ -49,7 +49,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertPushAllowedInTestOrProbe, buildQueueBranchName } from './lib/pushGuard.ts';
 
-export type CleanupOutcome =
+type CleanupOutcome =
   | 'deleted'
   | 'would-delete'
   | 'rescued'
@@ -59,7 +59,7 @@ export type CleanupOutcome =
   | 'kept-protected'
   | 'kept-error';
 
-export interface CleanupItemResult {
+interface CleanupItemResult {
   branch: string;
   tip: string;
   ageHours: number;
@@ -92,7 +92,7 @@ export interface CleanupSummary {
   errors: string[];
 }
 
-export interface CleanupOptions {
+interface CleanupOptions {
   cwd: string;
   dryRun?: boolean;
   minAgeHours?: number;
