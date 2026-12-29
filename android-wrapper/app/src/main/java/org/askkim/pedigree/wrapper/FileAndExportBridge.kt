@@ -84,8 +84,14 @@ class FileAndExportBridge(
         activity.registerForActivityResult(CreateDocumentWithMimeContract()) { uri ->
             val payload = pendingSavePayload
             pendingSavePayload = null
-            if (uri != null && payload != null && !destroyed) {
-                writeBytesToDocumentUriAsync(uri, payload.filename, payload.bytes)
+            if (uri != null) {
+                if (payload == null || destroyed) {
+                    // The Activity was recreated while SAF was open, so the staged bytes are gone.
+                    // Surface a failure instead of leaving the newly created document silently empty.
+                    showToast(activity.getString(R.string.export_save_failed))
+                } else {
+                    writeBytesToDocumentUriAsync(uri, payload.filename, payload.bytes)
+                }
             }
         }
 
