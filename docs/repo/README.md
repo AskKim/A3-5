@@ -35,7 +35,6 @@ One line per page: its path, its reader, and why it stays.
 | `docs/agent/state/MODULE_KEEP_OFF.md` | `scripts/verify-keep-off-modules.ts` (`verify:keep-off`) and `src/app/moduleHiderIds.ts` | The keep-off table the check reads; a listed module must stay hidden in the keeper build. |
 | `docs/agent/state/REMAINING_WORK.md` | hand-written (no script generates or checks its contents) and `ENGINE_DIGEST.md` / `POLL_LIST.md` / `LANDING.md` | The hand page telling where remaining work lives; plans live in `AskKim/staging` `plans/` and this repo holds no plan queue. |
 | `docs/agent/state/SITE_FIELD_GUIDE.md` | `docs/agent/rules/ARCHITECTURE_PASS.md` | The rule tells a coder to re-check this screen snapshot. |
-| `docs/agent/state/repeat-questions-2026-12-16.md` | `AGENTS.md` §1 | The standing repeat-question answers that `AGENTS.md` links by path. |
 | `docs/README.md` | `scripts/audit-docs.ts` | The docs index read by `npm run audit:docs -- --check`; a missing docs row fails that manual check (`scripts/check-doc-index.ts` was pruned in `78c9839bf`). |
 | `docs/AGENT_RULES_GENERATED_FILES.md` | `AGENTS.md` §6 | The generated-files map named by the canonical rules. |
 | `docs/DEPLOY_WHAT_PUBLISHES_WHAT.md` | `AGENTS.md` §8 | The deployment map named by the landing rules. |
