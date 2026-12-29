@@ -28,14 +28,14 @@ Final workspace counts on the screens: 3 Active rabbits (1 buck, 2 does), 0 arch
 1. **Field: 3-generation ancestor count / status on the Pedigree subject card**
    - **Screen A — Animal screen (Oakridge Juniper):** `2/14 3-gen ancestors named (14%) · incomplete pedigree`; the same Animal screen also says `Not recorded` for breeder and `Breeder: Not recorded · Owner: Oakridge Warren`.
    - **Screen B — Pedigree screen, Oakridge Juniper subject card:** `Missing: 3-Gen 2/14` (card title: `ARBA registration blocked: Incomplete 3-gen lineage (2/14 ancestors)`). The same Pedigree screen header says `Known 3-Gen: 2/14 (14%)`, `Incomplete pedigree (2/14 3-gen ancestors recorded) — 0.00% reflects missing ancestry.`, and `13 still needed: 1 recorded animal missing ARBA fields · 12 empty Gen 1–3 ancestor slots in the tree`.
-   - **Which is right and why:** `2/14` is the number **known/named**, not missing. Animal screen and the Pedigree header beat the card's word `Missing:`: 2 of 14 ancestors are recorded and 12 slots are empty. The card's `Missing: 3-Gen 2/14` reads as 2 missing, which contradicts the same screen's `12 empty Gen 1–3 ancestor slots`. **One small fix named here:** change the Pedigree card prefix from `Missing:` to `Known:` (or show the missing count `12/14`). This row is the one small fix; it is not fixed in this job.
+   - **Which is right and why:** `2/14` is the number **known/named**, not missing. Animal screen and the Pedigree header beat the card's word `Missing:`: 2 of 14 ancestors are recorded and 12 slots are empty. The card's `Missing: 3-Gen 2/14` reads as 2 missing, which contradicts the same screen's `12 empty Gen 1–3 ancestor slots`. **One small fix named here:** change the Pedigree card prefix from `Missing:` to `Known:` (or show the missing count `12/14`). **Status: FIXED 2026-12-29** — the Pedigree subject card now reads `Known 3-Gen: 2/14` (old: `Missing: 3-Gen 2/14`); card title and registration-blocked wording are unchanged.
 
 2. **Field: Sex**
    - **Screen A — Animal screen (Oakridge Juniper):** `Doe · Holland Lop — Chestnut Agouti · Birth Date Jan 15, 2025`. Other rabbit screens agree: Herd row `Doe`; Pedigree subject card `Doe`; Birth Certificate `SEX Doe`; formal print preview `Sex: Doe`; Bench row `Doe · 1,640 g`; emergency table for the parents likewise uses `Doe`/`Buck` on their normal screens.
    - **Screen B — Emergency Print Summary — Rabbit (opened from Pedigree → Emergency Summary):** table row `Oakridge Juniper` / `JN-303` / `Female` / `S: Oakridge Atlas (AT-101) · D: Oakridge Willow (WL-202)` / `2025-01-15` / `Active`; the parent rows in the same table say `Male` for Oakridge Atlas and `Female` for Oakridge Willow.
-   - **Which is right and why:** `Doe` for the rabbit focal animal (and `Buck`/`Doe` for the parents) is right for this rabbit record and matches every other rabbit screen. The Emergency Print Summary uses human-sex words `Male`/`Female` under a `Rabbit` title, so its vocabulary disagrees with the same field everywhere else. The underlying sex is not reversed; the keeper-facing term is the seam.
+   - **Which is right and why:** `Doe` for the rabbit focal animal (and `Buck`/`Doe` for the parents) is right for this rabbit record and matches every other rabbit screen. The Emergency Print Summary uses human-sex words `Male`/`Female` under a `Rabbit` title, so its vocabulary disagrees with the same field everywhere else. The underlying sex is not reversed; the keeper-facing term is the seam. **Status: FIXED 2026-12-29** — Emergency Print Summary now shows `Buck` and `Doe` (old: `Male` and `Female`); no other print wording, layout or column changed.
 
-**Row count:** 2. **Seam count:** 2. **Rows named as one small fix:** 1 (row 1).
+**Row count:** 2. **Seam count:** 2. **Rows named as one small fix:** 1 (row 1). **Rows fixed:** 2 (rows 1 and 2).
 
 ### Screens and values that agreed (no seam)
 
@@ -74,8 +74,8 @@ Screens and strips read on the same focal record:
 
 - One focal animal only; supporting parent records exist because the record requires both parents. No second animal walk was performed.
 - Only rendered screen text was read; exports, ZIP backups and PDF downloads were not opened or inspected.
-- No source code or database was read for values, and no app code was changed.
+- No source code or database was read for values during the original walk. The follow-up fix changed only the two wording places recorded in rows 1 and 2.
 - No new automated test was added.
 - Touch/keyboard/screen-reader behavior and narrow/mobile layouts were not re-walked for this shape.
 - The older monthly backup snapshot is not treated as a current record count because its timestamp is earlier than the rolling backups.
-- Row 1 names the one small fix; it is deliberately left unchanged in this job.
+- Rows 1 and 2 were fixed after the walk; row 1 was the one small fix named in the original walk.

@@ -225,6 +225,9 @@ jobs:
       - name: Verify no test-made file is sitting in the tree or on this branch
         run: npm run verify:landing-tree
 
+      - name: Verify no tracked file contains a committed secret
+        run: npm run verify:secret-scan
+
       - name: Verify module catalog, Android wrapper, Windows installer workflows, contract and versions
         run: |
           npm run verify:modules
