@@ -268,7 +268,7 @@ function groupBlocksPath(group: readonly string[], artifactPath: string): boolea
   return false;
 }
 
-export interface IndexabilityResult {
+interface IndexabilityResult {
   problems: string[];
   pageCount: number;
   sitemapCount: number;
