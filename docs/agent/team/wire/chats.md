@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 01:17 CST — chats (chat: freebuff/84eef6bb801484d3a0094194)
+
+- Did: Made the startup read list one truth across AGENT_READING_MAP, scripts/agent-rules.ts, AGENT_EXPECTATIONS.md and PLATFORM_RULES_FINDINGS.md; cut rules:load CORE/PROTOCOL output to a short AGENTS/GUARDRAILS pointer while keeping the six-file hash list, receipt and PASS; added the large-file skip rows with owner:queue and newest-wire-lines commands; named owner:queue in AGENT_EXPECTATIONS read-those-rows line; said read newest lines only in POLL_LIST; changed docs/README state/ wording; capped failing gate output in run-gates.ts to head 40 and tail 20 lines; removed the dead repeat-questions link from AGENTS.md and its stale docs/repo row.
+- Ref: Commits 1fd5ed3d6 and ef1b35760 on branch freebuff/84eef6bb801484d3a0094194, merged origin/main c42c706af and a88b69ad7; queue branch queue-1798527545925-ef1b35760; checks: regen:agent-config --check, gen-preflight --check, verify:landing-tree, verify:gates --skip-build and focused vitest files PASS.
+- Do not repeat: No prompt, master_system_prompt.md, vite.config.ts, owner row or Part 1 half changed; big docs/README row rewrite, GEMINI.md AI Studio split and WORK_ORDER_PROTOCOL read-scope change left for Kim.
+- Chat: freebuff/84eef6bb801484d3a0094194
+
 ### 2026-12-28 09:15 CST — chats (chat: freebuff/39581e5abb3aa0e985801264)
 
 - Did: Work order POST-LANDING-FOLLOWUPS created and claimed by this chat, rows 1-5 (row 1 full suite, row 2 Text Size radiogroup test, row 3 dev preview headroom rule, row 4 EXTRACTION_INVENTORY 8.8 tags, row 5 housekeeping). The duplicate-UI design call on the screens that carry both AI and main controls stays out of scope: only the owner can rule whether the doubled controls stay. The plan file itself could not be placed in AskKim/staging plans/ from this chat (no staging checkout and no write rights there); this entry is the plan and the claim on the wire, and asks an assistant to place plans/workorder-post-landing-followups.yaml with the same rows.
