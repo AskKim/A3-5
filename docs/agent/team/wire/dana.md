@@ -21,7 +21,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-29 04:20 CST — dana
 
 - Did: SWEEP-2026-12-27 R10(b) third pass on src/components/PrintPreviewModal.tsx landed on A3-5 main: host is 168 lines / 6,852 B; moved file-action/share hook usePrintPreviewFileActions.ts (142 lines / 4,421 B), logo/summary hook usePrintPreviewLogoSummary.ts (90 lines / 2,821 B), header part HeaderBlock.tsx (16 lines / 431 B); host plus all parts is 42,346 B, 329 B under the 42,675 B cap; every part is under 300 lines; exports unchanged.
-- Ref: SWEEP-2026-12-27 R10(b) row PrintPreviewModal; AskKim/A3-5 split commits 5b4260220, 418869728, 471e61d41; landing merge aa55d75f0; final main bd151a65e; queue branches queue-1798537379513-5b4260220, queue-1798537379513-418869728, queue-1798538808230-471e61d41; wire sha recorded in follow-up wire update.
+- Ref: SWEEP-2026-12-27 R10(b) row PrintPreviewModal; AskKim/A3-5 split commits 5b4260220, 418869728, 471e61d41; landing merge aa55d75f0; final main bd151a65e; queue branches queue-1798537379513-5b4260220, queue-1798537379513-418869728, queue-1798538808230-471e61d41; wire landing merge 737bac1dc.
 - Do not repeat: Do not re-add file-action/share, logo/summary or header markup to src/components/PrintPreviewModal.tsx or bypass the printPreview parts; keep the export path and all five exports; keep ModuleBadge passed from the host to HeaderBlock so the untouched consumer-list test keeps PrintPreviewModal.tsx as the only screen importer.
 
 ### 2026-12-29 04:02 CST — dana
