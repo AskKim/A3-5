@@ -808,6 +808,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/fosterPairing.ts` — `pedigree-domain` — Foster-kit pairing helper between simultaneous litters (WO-80).
 - `src/domain/animalEditorGeneticsSectionTypes.ts` — `pedigree-domain` — Prop and state types for the animal editor genetics section parts (R10(b)).
 - `src/domain/treatmentPresets.ts` — `pedigree-domain` — Saved medication and treatment presets helper (WO-81).
+- `src/domain/healthWatchPins.ts` — `pedigree-domain` — Health Watch follow-up pin helper with UTC check-in dates and safe species-scoped storage (WO-86).
 - `src/domain/rebreedPrefill.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/backupSafetyCheck.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/parentProductionScorecard.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
