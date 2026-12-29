@@ -180,7 +180,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4689
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4688
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -345,6 +345,18 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **note:** Raised by the 2026-12-26 photo viewer keeper walk, row 5.
 - **evidence:**
   - `src/components/animalPhotoGallery/AnimalPhotoShowcase.tsx` :: Set as Cover
+
+### Decide whether a linked foster pair needs its own record field
+
+- **id:** `decision-breeding-foster-dam-field`
+- **tier:** `soft`
+- **summary:** WO-80 keeps a litter's linked foster nurse dam in a structured `Foster pair:` line inside the breeding record's notes. A real `fosterDamId` field on `BreedingRecord` would need a new SQLite column and a schema version bump, so the note line carries the link today.
+- **action:** Say whether to add a `fosterDamId` column to the `breedings` table with a schema version bump, or keep the structured note line.
+- **done when:** Either a schema bump adds the column and moves the note line into it, or you accept the note line as the stored form.
+- **note:** Raised by WO-80 (foster-kit tracking between simultaneous litters), 2026-12-29.
+- **evidence:**
+  - `src/domain/fosterPairing.ts` :: FOSTER_PAIR_NOTE_PREFIX
+  - `src/components/breeding/useBreedingOutcomeModal.ts` :: applyFosterPairToNotes
 
 ## Tasks screen
 
@@ -1445,10 +1457,10 @@ Label, word and keyboard choices on the animal form and record.
 - **summary:** Herd Status values are `Kit` / `Junior` and age filters are `Kits` / `Juniors` — keep both, or rename one list?
 - **action:** Reply with one word: `Status` or `Filter` (or `Keep`). Then the affected screens follow your answer.
 - **done when:** You have answered A8 with one word, and the affected screens match your answer.
-- **note:** OWNER-CALLS-2026-12-23 row A8; raised at one-thing-two-names-2026-12-23.md:74; touches src/components/herd/AnimalEditorSections.tsx:316, :346; src/domain/models/helpers.ts:36-44; src/components/HerdScreen.tsx:1501; src/components/herd/herdSelectors.ts:100-104
+- **note:** OWNER-CALLS-2026-12-23 row A8; raised at one-thing-two-names-2026-12-23.md:74; touches src/components/herd/animalEditorSections/classification.tsx; src/domain/models/helpers.ts:36-44; src/components/HerdScreen.tsx:1501; src/components/herd/herdSelectors.ts:100-104
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | A8 |
-  - `src/components/herd/AnimalEditorSections.tsx` :: Kit
+  - `src/components/herd/animalEditorSections/classification.tsx` :: Kit
 
 ### Choose one name for the formal pedigree print
 

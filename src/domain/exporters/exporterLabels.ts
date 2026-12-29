@@ -13,7 +13,7 @@
  * this exporter makes — the browser's print dialog makes it.
  *
  * The screen builds its button with `exporterButtonText`, so the string a keeper reads is the string
- * `labelProblems` judges. `src/domain/__tests__/exporterLabelsMatchFiles.test.ts` runs every exporter
+ * `labelProblems` judges. `src/domain/__tests__/exportHelpers.test.ts` runs every exporter
  * on the sample herd and feeds the real file name in, so a label cannot drift from its exporter.
  *
  * Pure: no DOM, no storage, no browser API.

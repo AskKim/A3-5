@@ -743,6 +743,142 @@ describe('ExternalImporterPanel', () => {
     expect(snapshot.animals.length).toBe(herdCountBefore);
   });
 
+  it('SHAPE-24-RENAMED-JSON-2B-UNREFUSED-1: a PNG renamed .json refuses in the 2B preview and leaves the herd unchanged', async () => {
+    const snapshot = cloneSampleSnapshot();
+    const herdCountBefore = snapshot.animals.length;
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([pngBytes], 'photo-renamed.json', { type: 'application/json' })],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    const result = parseExternalImportMock.mock.results.at(-1);
+    expect(result?.type).toBe('return');
+    await act(async () => {
+      await expect(result?.value).rejects.toThrow(/Unsupported binary file renamed/);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"photo-renamed.json" is not a JSON file: it is another type. Nothing changed. Pick CSV, JSON, ZIP.`
+    );
+    expect(screen.queryByRole('button', { name: /Merge/i })).toBeNull();
+    expect(screen.queryByText(/Skipped unsupported file/i)).toBeNull();
+    expect(onCommitImport).not.toHaveBeenCalled();
+    expect(snapshot.animals.length).toBe(herdCountBefore);
+  });
+
+  it('SHAPE-24-RENAMED-ZIP-2B-UNCLEAR-1: a text file renamed .zip refuses with a plain ZIP sentence and leaves the herd unchanged', async () => {
+    const snapshot = cloneSampleSnapshot();
+    const herdCountBefore = snapshot.animals.length;
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [
+          new File(['This is a plain text note, not a ZIP archive.\n'], 'notes-renamed.zip', {
+            type: 'application/zip',
+          }),
+        ],
+      },
+    });
+
+    await waitFor(() =>
+      expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+    );
+    const result = parseExternalImportMock.mock.results.at(-1);
+    expect(result?.type).toBe('return');
+    await act(async () => {
+      await expect(result?.value).rejects.toThrow(/Could not open ZIP archive/);
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"notes-renamed.zip" is not a ZIP file: it does not open as ZIP. Nothing changed. Pick CSV, JSON, ZIP.`
+    );
+    expect(screen.queryByRole('button', { name: /Merge/i })).toBeNull();
+    expect(onCommitImport).not.toHaveBeenCalled();
+    expect(snapshot.animals.length).toBe(herdCountBefore);
+  });
+
+  it('SHAPE-24-PARTIAL-ZIP-2B-SOURCE-1: a partial backup ZIP names the file read before the merge button and still imports', async () => {
+    const snapshot = cloneSampleSnapshot();
+    const zipBytes = zipSync({
+      'records/animals.csv': strToU8('Tattoo,Name,Species,Sex\nM-1,Partial Rabbit,Rabbit,Doe\n'),
+      'README.txt': strToU8('This ZIP is a part of a backup.\n'),
+    });
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [
+          new File([zipBytes], 'missing-backup-part.zip', { type: 'application/zip' }),
+        ],
+      },
+    });
+
+    const warning = await screen.findByText(
+      `"missing-backup-part.zip" is a part of a backup: the app read only "records/animals.csv". A full backup carries more.`
+    );
+    const merge = await screen.findByRole('button', { name: 'Merge 1 Animal Into This App' });
+    expect(warning.compareDocumentPosition(merge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(merge);
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
+    expect(committed.animals).toHaveLength(1);
+    expect(committed.animals[0].name).toBe('Partial Rabbit');
+    expect(committed.animals[0].tattoo).toBe('M-1');
+  });
+
+  it('SHAPE-24-FOREIGN-JSON-2B-SOURCE-1: another app JSON names its origin before the merge button and still imports', async () => {
+    const snapshot = cloneSampleSnapshot();
+    const payload = JSON.stringify({
+      format: 'herdtrack-backup',
+      product: 'HerdTrack Pro',
+      herd: { name: 'Other Farm' },
+      animals: [{ name: 'Foreign Rabbit', earTag: 'F-1', species: 'Rabbit', sex: 'Doe' }],
+    });
+    parseExternalImportMock.mockImplementation(async (_id, inputs, existing, options) =>
+      UniversalPedigreeImporter.parse(inputs, existing, options)
+    );
+    const { container, onCommitImport } = renderPanel({ snapshot });
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [
+          new File([payload], 'other-product-backup.json', { type: 'application/json' }),
+        ],
+      },
+    });
+
+    const warning = await screen.findByText(
+      `"other-product-backup.json" comes from another app: only the animal rows were read.`
+    );
+    const merge = await screen.findByRole('button', { name: 'Merge 1 Animal Into This App' });
+    expect(warning.compareDocumentPosition(merge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(merge);
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+    const committed = onCommitImport.mock.calls[0]?.[0] as PlatformImportPreview;
+    expect(committed.animals).toHaveLength(1);
+    expect(committed.animals[0].name).toBe('Foreign Rabbit');
+    expect(committed.animals[0].tattoo).toBe('F-1');
+  });
+
   it('surfaces an off-thread parse failure instead of offering a merge', async () => {
     parseExternalImportMock.mockRejectedValue(new Error('Unreadable spreadsheet table'));
     const { container } = renderPanel();

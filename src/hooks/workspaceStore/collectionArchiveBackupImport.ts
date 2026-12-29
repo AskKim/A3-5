@@ -11,6 +11,7 @@
  */
 
 import { useCallback } from 'react';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 import { buildEmptyFallbackSettings } from '../../domain/models';
 import { requireAdapter } from '../../domain/models/helpers';
@@ -45,7 +46,7 @@ export function useCollectionArchiveBackupImport(deps: CollectionActionsDeps) {
       bytes: Uint8Array,
       fileName: string,
       mode: 'merge' | 'replace'
-    ): Promise<string[] | undefined> => {
+    ): Promise<ImportSummaryLine[] | undefined> => {
       return enqueueStoreMutation(async () => {
         const currentSnapshot = snapshotRef.current;
         if (!currentSnapshot) return;

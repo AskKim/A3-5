@@ -18,6 +18,47 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 13:34 CST — dana
+
+- Did: R10(b) split src/components/UnifiedBackupVaultPanel.tsx into a 31-line host plus 5 parts under src/components/unifiedBackupVault/ (shared constants/class shorthands/helpers/types, state-and-handler controller hook, backup/restore cards, vault list, compare-modal wiring); 900 lines / 48,662 B total vs 51,592 B cap (host 1,552 B; Cards 227 / 13,030 B; Compare 51 / 2,124 B; List 207 / 11,938 B; shared 93 / 4,668 B; controller 291 / 15,350 B); export name/props and importers/tests untouched, no behavior change. Checks: tsc PASS; 6 covering test files 96 tests PASS; verify:fast, verify:gates, verify:modules, verify:landing-tree, verify:human-register, verify:a11y-targets, verify:bundle-budget (dev preview 5022 KiB and keeper 4670 KiB under ceilings) PASS. Commit a20066b50; landing merge 7c669adfe; wire entry landed separately.
+- Ref: R10(b) UnifiedBackupVaultPanel split on A3-5 main; host under 300 lines, every part under 300, total under cap, existing exports and tests preserved.
+- Do not repeat: Nothing.
+
+### 2026-12-29 11:46 CST — dana
+
+- Did: R10(b) split AnimalEditorGeneticsSection.tsx into host + 3 parts (genotype, locus builder, carriers) plus shared props/type leaf in src/domain/animalEditorGeneticsSectionTypes.ts; total 21,136 B vs 23,081 B cap; host 27 lines; tests pass; landed 2946afb02.
+- Ref: AnimalEditorGeneticsSection exported name and props unchanged; importers/tests untouched; no behavior change; verify:gates, verify:layers, verify:chunks, verify:bundle-budget, verify:modules, verify:landing-tree green.
+- Do not repeat: Nothing.
+
+### 2026-12-29 10:18 CST — dana
+
+- Did: PEDIGREE-CARD-TEXT-1 landed on A3-5 main. Measured keeper build with Rabbit sample herd at 1280x900 and 390x844, 4 generations, 15 cards: before and after, 0 cut names and 0 cut detail lines at both widths (198x104 cards, no height change). Main already carried another chat's fix 398c7df91 (merged 953d38435); merged it in and added direct hover titles: compact cards at 5/6/7+ keep the one-line cut look and now carry title with the full compact detail text on .ped-id (bug 'NZR-N301 · Broken Red' at 5 gen) plus the existing full-text titles on the card and name button; the .ped-bottom genotype/registration span now carries title with the full genotype or registration text. No data, logic, wording, export, dependency, budget, ceiling, gate, workflow or App.tsx change. Checks: tsc PASS; 5 pedigree test files 111 tests PASS; verify:gates PASS; build PASS; git diff --check clean; headless Chromium measurement against rebuilt keeper dist. Commit 3b92923a3, merge-main 28f741726, landing merge 2765dce1789d9db29532ffaebd1f25a096020a04.
+- Ref: PEDIGREE-CARD-TEXT-1; src/components/pedigree/PedigreeCanvas.tsx; commit 3b92923a3, merge-main 28f741726, landing merge 2765dce1789d9db29532ffaebd1f25a096020a04.
+- Do not repeat: Do not revert the 4-generation wrapping or compact hover titles in PedigreeCanvas.tsx or the compact one-line CSS rule in src/index.css; keep 4-generation card height at 104/94 and the 390 widths and horizontal scroll rule unchanged.
+
+### 2026-12-29 09:40 CST — dana
+
+- Did: Fixed QUEUE-PREFLIGHT-PREPARE-ERROR-1 in .github/workflows/queue-preflight.yml (Kim approved 2026-12-29 07:11): npm run prepare now logs to /tmp/preflight-prepare.log, and on failure posts status 'preflight: merge-driver setup (npm run prepare) failed', prints log tail and exits 1 before fetch/merge. The git merge failure block posts 'preflight: merge conflict with origin/main' only when /tmp/preflight-merge.log shows CONFLICT or Automatic merge failed; otherwise posts 'preflight: merge with origin/main failed: <first error line>' (post_status cuts to 140 chars). Other // true lines, steps, triggers, permissions and states untouched. No test pins this workflow text. Checks: verify:gates PASS, git diff --check clean, workflow-catalog --gate PASS, adminWorkflowsCatalog.test.ts 5/5 PASS; no verify:yaml script exists. Commit 93dacc90a, landing merge 4f7a6a527.
+- Ref: QUEUE-PREFLIGHT-PREPARE-ERROR-1; .github/workflows/queue-preflight.yml; commit 93dacc90a, landing merge 4f7a6a527.
+- Do not repeat: Do not revert npm run prepare failure reporting or the real-conflict check in queue-preflight.yml; leave other // true lines, triggers, permissions and success/failure states unchanged.
+### 2026-12-29 09:57 CST — dana
+
+- Did: Lowered keeper precacheKiB ceiling in scripts/chunk-budget.json from 4689 to 4688 KiB at Kim's word (2026-12-29). The 1 KiB raised on 2026-12-28 for the iOS missing-storage-bridge warning is no longer needed after PRECACHE-DEDUP-1 freed about 318 KiB; keeper build measures about 4,378 KiB, well under 4688 KiB. Field changed: scripts/chunk-budget.json precacheKiB 4689 -> 4688 (keeper block only); precacheKiBReason sentence appended. HUMAN_QUEUE.md and src/domain/humanAttentionRegister.data.json evidence anchors updated from 4689 to 4688 to keep verify:human-register green. No other budget file, gate, workflow, AGENTS.md, prompt or src/App.tsx change. Checks: npm run build PASS (keeper precache 100 entries / 4643 KiB, under 4688); npm run verify:chunks PASS (102 chunks, 573 edges, 0 cycles, precache 100 entries / 4643 KiB, boot 16 chunks / 1187 KiB); npm run verify:bundle-budget PASS both directions (keeper 4643 KiB under 4688, dev preview 4995 KiB under 5022); npm run verify:gates PASS (34 gates). Landed merge SHA 67e9782bf.
+- Ref: Keeper precache ceiling back to 4688 KiB
+- Do not repeat: nothing
+
+### 2026-12-29 09:29 CST — dana
+
+- Did: R10(b) second pass on HealthReferencePanel parts: split the three over-300 parts into under-300 files under src/components/healthReference/. Host HealthReferencePanel.tsx 269 lines / 9654 B. New files: useHealthReferencePanelActionsFolder.ts (278 / 9808), useHealthReferencePanelActionsWiki.ts (165 / 6332), composer useHealthReferencePanelActions.ts (18 / 713); HealthReferencePdfFolder.tsx (224 / 9783), HealthReferencePdfList.tsx (148 / 6710); useHealthReferencePanelState.ts (264 / 8824), healthReferencePanelStateType.ts (87 / 4036). Plus existing HealthReferenceBackupReminder.tsx (91 / 3855), shared.ts (20 / 580), useHealthReferencePanel.ts (14 / 545). Total 60840 B vs 65000 B cap (under by 4160 B); every file under 300 lines. Export path and props unchanged. No behavior change; data-testids kept. Checks: tsc, 4 health reference render test files (49 tests), verify:gates, build, verify:chunks, verify:bundle-budget, verify:a11y-targets, verify:silent-catches, verify:modules, verify:landing-tree PASS. Landed merge SHA 6a4218a03.
+- Ref: R10(b) row HealthReferencePanel parts second pass landed on A3-5 main
+- Do not repeat: nothing
+
+### 2026-12-29 07:52 CST — dana
+
+- Did: R10(b) split AnimalEditorSections (1082 lines / 43934 B baseline) into host src/components/herd/AnimalEditorSections.tsx (5 lines / 252 B) plus src/components/herd/animalEditorSections/: shared.ts (50 / 4347), identity.tsx (152 / 5379), classification.tsx (226 / 8842), saleLoss.tsx (134 / 4940), visibility.tsx (252 / 11238), lineage.tsx (267 / 11077). Total 46075 B vs cap 46130 B (under by 55 B); every file under 300 lines. Export path and names unchanged (barrel re-exports). No behavior/wording change; data-testids kept. Checks: tsc, animalEditorModal.render (39) + hiddenModuleFieldHomes (7) = 46 tests, verify:gates, build, verify:chunks, verify:bundle-budget, verify:a11y-targets, verify:silent-catches, verify:modules, verify:human-register, verify:landing-tree, verify:test-baseline all PASS. Landed merge SHA cf2710341. Inventory + MODULES.md updated.
+- Ref: R10(b) row AnimalEditorSections split landed on A3-5 main
+- Do not repeat: nothing
+
 ### 2026-12-29 05:17 CST — dana (chat: R10(b) HealthReferencePanel)
 
 - Did: Split src/components/HealthReferencePanel.tsx (1119 lines, 46796 B) into host (under 300 lines) plus src/components/healthReference/ (shared.ts, useHealthReferencePanelState.ts, useHealthReferencePanelActions.ts, useHealthReferencePanel.ts composer, HealthReferencePdfFolder.tsx, HealthReferenceBackupReminder.tsx). Total <=49136 B. Export path and props unchanged. Tests pass.

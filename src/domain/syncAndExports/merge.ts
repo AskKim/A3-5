@@ -30,6 +30,8 @@ interface SyncMergeReport {
   animalsUpdated: number;
   /** Rows the file held that the local copy beat, so the merge can say it kept them. */
   animalsKeptNewer: number;
+  /** Matched animals whose file copy won, so the summary can name the animal and field. */
+  w: string[];
   /** Rows whose breed spelling was folded into the barn's own spelling. */
   breedsFolded: number;
   photosMerged: number;
@@ -178,7 +180,10 @@ export function mergeWorkspaceSnapshots(
   const localAnimals = local.animals.map(foldBreed);
   const incomingAnimals = incoming.animals.map(foldBreed);
 
-  const animalsRes = mergeByIdAndTimestamp(localAnimals, incomingAnimals);
+  const w: string[] = [];
+  const animalsRes = mergeByIdAndTimestamp(localAnimals, incomingAnimals, (inc) => {
+    w.push(inc.id);
+  });
   const animalPhotosRes = mergeAnimalPhotosWithBlobPreservation(
     local.animalPhotos ?? [],
     incoming.animalPhotos ?? []
@@ -278,6 +283,7 @@ export function mergeWorkspaceSnapshots(
     animalsAdded: animalsRes.added,
     animalsUpdated: animalsRes.updated,
     animalsKeptNewer: animalsRes.kept,
+    w,
     breedsFolded,
     photosMerged: animalPhotosRes.added + animalPhotosRes.updated,
     breedingsMerged: breedingsRes.added + breedingsRes.updated,

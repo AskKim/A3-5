@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (316 Non-Test Files: 62 in `src/engine/`, 254 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (317 Non-Test Files: 62 in `src/engine/`, 255 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -120,7 +120,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/shareTargetIntake.ts` — `pedigree-domain` — Decides what a share-target POST keeps, names why it refused the rest, and prints the one sentence the worker logs and the page records (IMP-443).
 - `src/domain/deepLinkRoutes.ts` — `pedigree-domain` — Allowlist and guard for `?route=` deep links, shared by the boot landing branch and the Android `OPEN_ROUTE` handler (IMP-179).
 - `src/domain/routePaths.ts` — `pedigree-domain` — The prerendered path for each deep-linkable screen and the reverse lookup the boot resolver and the offline worker share (IMP-417).
-- `src/domain/quarantineSummary.ts` — `pedigree-domain` — Pure formatter for the Quarantine Viewer: readable size, date and reason labels, plus the total size estimate.
 - `src/domain/qrCode.ts` — `pedigree-domain` — Delegates QR matrix/SVG and URL helpers to `@engine/primitives/qrCodec`.
 - `src/domain/syncOutbox.ts` — `pedigree-domain` — Delegates outbox ops, LWW comparison, and field diffing to `@engine/primitives/genericSync`.
 - `src/domain/syncRetention.ts` — `pedigree-domain` — Pure age-plus-cap retention policy for the sync operation log.
@@ -428,6 +427,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/syncOutbox/merge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncOutbox/taskDeleteOperations.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/taskListPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/recurringChore.ts` — `pedigree-domain` — Pure UTC next-due date math, duplicate guard and guarded localStorage sidecar map for repeating barn chores (WO-83).
 - `src/domain/taskMaster.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/tasksScreenPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/themePaletteBinder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -435,6 +435,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/themePalettePrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/vaultKindLabels.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/weightRangeCheck.ts` — `pedigree-domain` — Pure senior weight range check and safe per-breed bounds storage.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupHeader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Re-export barrel for the workspace backup parsers under `workspaceBackupParsing/`.
@@ -803,6 +804,10 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 ### 8.8 AI Studio sync domain additions
 
 - `src/domain/animalTimeline.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/animalExit.ts` — `pedigree-domain` — Pure exit patch helper for the Record Exit dialog (WO-78).
+- `src/domain/fosterPairing.ts` — `pedigree-domain` — Foster-kit pairing helper between simultaneous litters (WO-80).
+- `src/domain/animalEditorGeneticsSectionTypes.ts` — `pedigree-domain` — Prop and state types for the animal editor genetics section parts (R10(b)).
+- `src/domain/treatmentPresets.ts` — `pedigree-domain` — Saved medication and treatment presets helper (WO-81).
 - `src/domain/rebreedPrefill.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/backupSafetyCheck.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/parentProductionScorecard.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -813,6 +818,10 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/nestboxPlanner.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/eLegFilters.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/quickJumpIndex.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/quickSnapPhotoTarget.ts` — `pedigree-domain` — Pure helper: chooses the default animal target for a quick-snap photo from the recent and active animals.
+- `src/domain/memorialKeepsakeDocument.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/memorialSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/quarantineSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/geneticGoalFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/dataHealthFixers.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/varietyIdentifier.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -837,6 +846,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/taskSnooze.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/savedViews.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/growoutSpaceCalc.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/weanSplitPlan.ts` — `pedigree-domain` — Wean & Split Litter summary and disposition mapping (WO-79).
 - `src/domain/pedigreeGapFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/sequentialTattooId.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/dashboardQuickActions.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -848,6 +858,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/importers/importBatchHistory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/syncAndExports/thermalLabelPresetTypes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/syncAndExports/thermalLabelPresets.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/photoOrder.ts` — `pedigree-domain` — Pure gallery display helpers (WO-77): immutable photo move and focal-point class map.
 - `src/app/speciesDueCountsStore.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.

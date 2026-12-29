@@ -36,6 +36,8 @@ import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
 import { isAnimalPhotoStale } from './herdSelectors';
+import { FOCAL_POSITION_CLASSES } from '../../domain/photoOrder';
+import { readPhotoFocalPoint } from '../animalPhotoGallery/photoDisplayPrefs';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 const SHARED_CLASS_1 = 'min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium';
@@ -229,6 +231,7 @@ export function HerdListCard({
               const statusLabel = a.deletedAtIso ? 'Deleted' : a.status;
               const coi = visibleCoiByAnimalId.get(a.id);
               const coverPhoto = primaryPhotoByAnimalId.get(a.id);
+              const coverFocalPoint = readPhotoFocalPoint(a.id);
               const animalPhotos = photosByAnimalId.get(a.id);
               const photoCount = animalPhotos?.length || 0;
               const isPhotoStale = photoCount > 0 && isAnimalPhotoStale(animalPhotos, todayIso);
@@ -358,7 +361,9 @@ export function HerdListCard({
                             alt={a.name}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-full object-cover"
+                            className={`w-full h-full object-cover ${
+                              FOCAL_POSITION_CLASSES[coverFocalPoint]
+                            }`}
                           />
                         ) : (
                           <span aria-hidden="true" className={`font-display text-sm font-semibold ${sexColor}`}>

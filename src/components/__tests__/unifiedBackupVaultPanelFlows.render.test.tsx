@@ -14,12 +14,29 @@ import { zipSync, strToU8 } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
+import {
+  makeAnimal,
+  makeBreeding,
+  makeEmptySnapshot,
+  makePhoto,
+  makeSettings,
+  makeShow,
+  makeTask,
+} from '../../domain/__tests__/testFixtures';
 
 const imported = vi.hoisted(() => ({
   importDownloadedOpfsVaultBackupAction: vi.fn(),
 }));
+const opfs = vi.hoisted(() => ({
+  loadBackup: vi.fn(),
+}));
 
 vi.mock('../../hooks/workspaceStore/importDownloadedBackupCopy', () => imported);
+
+vi.mock('../../app/ports/opfsStorage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/opfsStorage')>();
+  return { ...actual, loadOpfsVaultBackup: opfs.loadBackup };
+});
 
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 
@@ -91,6 +108,7 @@ function renderPanel(
 
 beforeEach(() => {
   imported.importDownloadedOpfsVaultBackupAction.mockReset();
+  opfs.loadBackup.mockReset();
 });
 
 afterEach(() => {
@@ -186,10 +204,29 @@ describe('UnifiedBackupVaultPanel downloaded Backup Copy file', () => {
     expect(handlers.onRestoreOpfsBackup).not.toHaveBeenCalled();
   });
 
-  it('opens a valid Backup Copy ZIP and stages its restore confirmation', async () => {
+  it('opens a valid Backup Copy ZIP, checks its contents, and stages its restore confirmation', async () => {
     const opened = backup({ key: 'opened.json', fileName: 'opened.json' });
     imported.importDownloadedOpfsVaultBackupAction.mockResolvedValueOnce(opened);
-    renderPanel();
+    const checkSnapshot = makeEmptySnapshot({
+      settings: makeSettings({ workspaceName: 'Handoff Farm' }),
+      animals: [
+        makeAnimal('a1', { status: 'Active', sex: 'Male' }),
+        makeAnimal('a2', { status: 'Active', sex: 'Female' }),
+        makeAnimal('a3', { status: 'Archived', archived: true }),
+        makeAnimal('a4', { status: 'Archived', archived: true }),
+      ],
+      animalPhotos: [makePhoto('photo-1', 'a1', { storedBytes: 313, isPrimary: true })],
+      breedings: [makeBreeding('b1', { sireId: 'a1', damId: 'a2' })],
+      tasks: [makeTask({ id: 't1' })],
+      shows: [makeShow('s1')],
+    });
+    opfs.loadBackup.mockResolvedValueOnce({
+      meta: opened,
+      migrated: { snapshot: checkSnapshot },
+    });
+    renderPanel({
+      snapshot: makeEmptySnapshot({ settings: makeSettings({ workspaceName: 'Device Two Farm' }) }),
+    });
     const bytes = zipSync({ 'pedigree-backup.json': strToU8('{}') });
     fireEvent.change(screen.getByLabelText('Downloaded Backup Copy file'), {
       target: {
@@ -200,6 +237,42 @@ describe('UnifiedBackupVaultPanel downloaded Backup Copy file', () => {
       expect(imported.importDownloadedOpfsVaultBackupAction).toHaveBeenCalledTimes(1)
     );
     await waitFor(() => expect(screen.getAllByRole('button', { name: 'Confirm Restore' }).length).toBeGreaterThan(0));
+    const check = screen.getByRole('region', { name: 'Backup Copy check' });
+    expect(check.textContent).toContain('Backup Copy check: opened.json');
+    expect(check.textContent).toContain('Handoff Farm');
+    expect(check.textContent).toContain('4 (2 active / 2 archived)');
+    expect(check.textContent).toContain('1 · 313 B');
+    expect(check.textContent).toContain('1 / 1');
+    expect(check.textContent).toContain('Shows: 1');
+    expect(check.textContent).toContain('Duplicate tattoos: 0');
+    expect(check.textContent).toContain('Parent sex mismatch: 0');
+    expect(check.textContent).toContain('Health issues: 0');
+    expect(check.textContent).toContain(
+      'Current workspace (0 animals: 0 active, 0 archived) → Incoming (4 animals: 2 active, 2 archived).'
+    );
+    expect(
+      screen.getByText(/Restoring replaces all records on this device with the backup\. It does not merge\./)
+    ).toBeTruthy();
+  });
+
+  it('says when an opened Backup Copy cannot be read and keeps Confirm Restore out of reach', async () => {
+    const opened = backup({ key: 'unreadable.json', fileName: 'unreadable.json' });
+    imported.importDownloadedOpfsVaultBackupAction.mockResolvedValueOnce(opened);
+    opfs.loadBackup.mockResolvedValueOnce(null);
+    renderPanel({ snapshot: makeEmptySnapshot() });
+    const bytes = zipSync({ 'pedigree-backup.json': strToU8('{}') });
+    fireEvent.change(screen.getByLabelText('Downloaded Backup Copy file'), {
+      target: {
+        files: [new File([bytes.buffer as ArrayBuffer], 'unreadable.zip', { type: 'application/zip' })],
+      },
+    });
+    await waitFor(() =>
+      expect(imported.importDownloadedOpfsVaultBackupAction).toHaveBeenCalledTimes(1)
+    );
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Could not open this Backup Copy from this device.');
+    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(screen.queryByRole('button', { name: 'Confirm Restore' })).toBeNull();
   });
 
   it('reports an open failure with the file name sanitized', async () => {

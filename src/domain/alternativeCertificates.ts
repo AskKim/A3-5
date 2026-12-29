@@ -349,7 +349,7 @@ export function generateBreedingCertificateHtml(
         ].join('');
 
     return `<div class="animal-card ${roleClass}">
-    <div class="card-role">${escapeSafeHtml(roleTitle)}</div>
+    <h2 class="card-role">${escapeSafeHtml(roleTitle)}</h2>
     <div class="card-name">${escapeSafeHtml(animal?.name || fallbackName || 'Unknown')}</div>
     ${
       deleted
@@ -385,12 +385,12 @@ export function generateBreedingCertificateHtml(
   .animal-card { border: 1px solid ${theme.cellBorderHex}; border-radius: 6px; padding: 12px 14px; background: #ffffff; }
   .animal-card.sire { border-left: 4px solid ${theme.sireHex}; }
   .animal-card.dam { border-left: 4px solid ${theme.damHex}; }
-  .card-role { font-family: Arial, Helvetica, sans-serif; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: ${theme.mutedInkHex}; margin-bottom: 4px; }
+  .card-role { font-family: Arial, Helvetica, sans-serif; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.08em; color: ${theme.mutedInkHex}; margin: 0 0 4px; }
   .card-name { font-size: 17px; font-weight: bold; color: ${theme.primaryHex}; margin-bottom: 6px; }
   .card-meta { font-size: 12px; line-height: 1.45; color: ${theme.inkHex}; }
-  .facts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; border: 1px solid ${theme.cellBorderHex}; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; }
-  .fact-label { font-family: Arial, Helvetica, sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: ${theme.mutedInkHex}; margin-bottom: 2px; }
-  .fact-val { font-size: 13px; font-weight: bold; color: ${theme.inkHex}; }
+  .facts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px; border: 1px solid ${theme.cellBorderHex}; border-radius: 6px; padding: 12px 14px; margin: 0 0 16px; }
+  .fact-label { font-family: Arial, Helvetica, sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: ${theme.mutedInkHex}; margin: 0 0 2px; }
+  .fact-val { font-size: 13px; font-weight: bold; color: ${theme.inkHex}; margin: 0; }
   .notes-box { border: 1px solid ${theme.cellBorderHex}; border-radius: 6px; padding: 10px 14px; margin-bottom: 18px; font-size: 12px; line-height: 1.45; }
       .cert-warning {
       margin: 10px 0 0;
@@ -400,9 +400,9 @@ export function generateBreedingCertificateHtml(
       color: #6b5a3e;
       background: #faf6ee;
     }
-    .cert-clause { font-size: 12px; line-height: 1.5; color: ${theme.inkHex}; margin-bottom: 20px; }
+    .cert-clause { font-size: 12px; line-height: 1.5; color: ${theme.inkHex}; margin: 0 0 20px; }
   .sigs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 22px; }
-  .sig-block { border-top: 1px solid ${theme.inkHex}; padding-top: 6px; font-size: 11px; color: ${theme.mutedInkHex}; }
+  .sig-block { border-top: 1px solid ${theme.inkHex}; padding-top: 6px; font-size: 11px; color: ${theme.mutedInkHex}; margin: 0; }
   .cert-record-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: 0.02em; max-width: 4.9in; text-align: right; word-break: break-all; }
   .footer-meta { margin-top: 16px; border-top: 1px solid ${theme.cellBorderHex}; padding-top: 8px; display: flex; justify-content: space-between; font-size: 10.5px; color: ${theme.mutedInkHex}; flex-wrap: wrap; gap: 8px; }
   @media print {
@@ -440,48 +440,48 @@ export function generateBreedingCertificateHtml(
       )}
     </div>
 
-    <div class="facts-grid">
+    <dl class="facts-grid">
       <div>
-        <div class="fact-label">Service / Bred Date</div>
-        <div class="fact-val">${escapeSafeHtml(formatReadableDate(breeding.bredDateIso))}</div>
+        <dt class="fact-label">Service / Bred Date</dt>
+        <dd class="fact-val">${escapeSafeHtml(formatReadableDate(breeding.bredDateIso))}</dd>
       </div>
       <div>
-        <div class="fact-label">Expected ${escapeSafeHtml(speciesProfile.birthEventLabel)}</div>
-        <div class="fact-val">${escapeSafeHtml(formatReadableDate(breeding.expectedDueDateIso))}</div>
+        <dt class="fact-label">Expected ${escapeSafeHtml(speciesProfile.birthEventLabel)}</dt>
+        <dd class="fact-val">${escapeSafeHtml(formatReadableDate(breeding.expectedDueDateIso))}</dd>
       </div>
       <div>
-        <div class="fact-label">Actual ${escapeSafeHtml(speciesProfile.birthEventLabel)} Date</div>
-        <div class="fact-val">${breeding.actualBirthDateIso ? escapeSafeHtml(formatReadableDate(breeding.actualBirthDateIso)) : 'Pending / Not recorded'}</div>
+        <dt class="fact-label">Actual ${escapeSafeHtml(speciesProfile.birthEventLabel)} Date</dt>
+        <dd class="fact-val">${breeding.actualBirthDateIso ? escapeSafeHtml(formatReadableDate(breeding.actualBirthDateIso)) : 'Pending / Not recorded'}</dd>
       </div>
       <div>
-        <div class="fact-label">Breeding Status</div>
-        <div class="fact-val">${escapeSafeHtml(statusDisplay)}</div>
+        <dt class="fact-label">Breeding Status</dt>
+        <dd class="fact-val">${escapeSafeHtml(statusDisplay)}</dd>
       </div>
       <div>
-        <div class="fact-label">Projected Inbreeding (COI)</div>
-        <div class="fact-val">${(breeding.projectedCoiPercent || 0).toFixed(2)}%</div>
+        <dt class="fact-label">Projected Inbreeding (COI)</dt>
+        <dd class="fact-val">${(breeding.projectedCoiPercent || 0).toFixed(2)}%</dd>
       </div>
       <div>
-        <div class="fact-label">Stud / Service Fee</div>
-        <div class="fact-val">${escapeSafeHtml(serviceFeeDisplay)}</div>
+        <dt class="fact-label">Stud / Service Fee</dt>
+        <dd class="fact-val">${escapeSafeHtml(serviceFeeDisplay)}</dd>
       </div>
       <div>
-        <div class="fact-label">Kindling Outcome</div>
-        <div class="fact-val">${
+        <dt class="fact-label">Kindling Outcome</dt>
+        <dd class="fact-val">${
           breeding.actualBirthDateIso || breeding.liveCount > 0 || breeding.stillbornCount > 0
             ? `${breeding.liveCount} Live · ${breeding.stillbornCount} Stillborn · ${breeding.weanedCount} Weaned`
             : 'Awaiting Kindling'
-        }</div>
+        }</dd>
       </div>
       <div>
-        <div class="fact-label">Gestation Window</div>
-        <div class="fact-val">${speciesProfile.gestationDays} days</div>
+        <dt class="fact-label">Gestation Window</dt>
+        <dd class="fact-val">${speciesProfile.gestationDays} days</dd>
       </div>
       <div>
-        <div class="fact-label">Wean Target</div>
-        <div class="fact-val">${speciesProfile.weanDaysAfterBirth} days post-${escapeSafeHtml(speciesProfile.birthEventLabel.toLowerCase())}</div>
+        <dt class="fact-label">Wean Target</dt>
+        <dd class="fact-val">${speciesProfile.weanDaysAfterBirth} days post-${escapeSafeHtml(speciesProfile.birthEventLabel.toLowerCase())}</dd>
       </div>
-    </div>
+    </dl>
 
     ${
       notesDisplay
@@ -491,19 +491,19 @@ export function generateBreedingCertificateHtml(
 
     ${breederNameWarning}
 
-    <div class="cert-clause">
+    <p class="cert-clause">
       I hereby certify that the ${escapeSafeHtml(speciesProfile.femaleLabel.toLowerCase())} identified above was bred to the
       ${escapeSafeHtml(speciesProfile.maleLabel.toLowerCase())} listed above on
       <strong>${escapeSafeHtml(formatReadableDate(breeding.bredDateIso))}</strong>, and that the registration, tattoo, and parentage details recorded on this certificate are accurate to the best of my knowledge.
-    </div>
+    </p>
 
     <div class="sigs">
-      <div class="sig-block">
+      <p class="sig-block">
         ${escapeSafeHtml(speciesProfile.maleLabel)} / Stud Owner Signature (${escapeSafeHtml(studOwner || 'Authorized Breeder')}) &nbsp;&nbsp; Date: _____________
-      </div>
-      <div class="sig-block">
+      </p>
+      <p class="sig-block">
         ${escapeSafeHtml(speciesProfile.femaleLabel)} Owner / Witness Signature (${escapeSafeHtml(damOwner || 'Owner')}) &nbsp;&nbsp; Date: _____________
-      </div>
+      </p>
     </div>
 
     <div class="footer-meta">

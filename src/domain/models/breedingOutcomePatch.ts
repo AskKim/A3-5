@@ -47,6 +47,8 @@ export interface BreedingOutcomePatch {
   registerJuniorCount: number;
   /** Total kit records to hold, as decided by survivorCountForLitter. */
   registerWeanedKitCount?: number;
-  offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
+  offspringDrafts?: Array<
+    Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex' | 'disposition' | 'variety' | 'cageLocation'>
+  >;
   shiftPostBirthTasksToActualDate?: boolean;
 }

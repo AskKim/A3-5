@@ -133,8 +133,14 @@ export function ActiveSpeciesSwitcher({
         </select>
 
         <span className="text-xs text-(--workspace-muted) hidden md:inline">
-          {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
-          {profile.gestationDays}d gestation
+          <span aria-hidden="true">
+            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+            {profile.gestationDays}d gestation
+          </span>
+          <span className="sr-only">
+            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+            {profile.gestationDays} days gestation
+          </span>
         </span>
       </div>
 

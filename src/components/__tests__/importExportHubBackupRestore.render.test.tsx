@@ -14,6 +14,7 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { strToU8, zipSync } from 'fflate';
 
 import { inspectParsedArchiveBeforeRestorePure, type PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { parseWorkspaceBackupJsonWithStamp } from '../../domain/syncAndExports';
@@ -1425,6 +1426,74 @@ async function enableBackupEncryption(passphrase: string): Promise<void> {
     target: { value: passphrase },
   });
 }
+
+describe('old and foreign backup files at the restore door', () => {
+  it('SHAPE-24-RENAMED-JSON-2A-UNNAMED-1: a PNG renamed .json names the real file type and leaves the herd untouched', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onImportJson });
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+
+    fireEvent.change(firstFileInput(), {
+      target: {
+        files: [new File([pngBytes], 'photo-renamed.json', { type: 'application/json' })],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"photo-renamed.json" is not a backup: it holds PNG image. Pick a real backup. Nothing in your records was changed.`
+    );
+    expect(alert.textContent).not.toMatch(/Try that file again/);
+    expect(inspectBackupArchiveOffThread).not.toHaveBeenCalled();
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('SHAPE-24-RENAMED-ZIP-2A-UNNAMED-1: plain text renamed .zip names the real file type and leaves the herd untouched', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    fireEvent.change(firstFileInput(), {
+      target: {
+        files: [
+          new File(['This is a plain text note, not a ZIP archive.\n'], 'notes-renamed.zip', {
+            type: 'application/zip',
+          }),
+        ],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"notes-renamed.zip" is not a backup: it holds text. Pick a real backup. Nothing in your records was changed.`
+    );
+    expect(alert.textContent).not.toMatch(/Try that file again/);
+    expect(inspectBackupArchiveOffThread).not.toHaveBeenCalled();
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('SHAPE-24-MISSING-PART-2A-UNCLEAR-1: a ZIP backup with no pedigree-backup.json names the missing part', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+    renderHub({ initialSection: 'imports', onImportJson });
+    const zipBytes = zipSync({
+      'records/animals.csv': strToU8('Tattoo,Name,Species,Sex\nM-1,Missing Part Rabbit,Rabbit,Doe\n'),
+      'README.txt': strToU8('Backup copied without the main backup file.'),
+    });
+
+    fireEvent.change(firstFileInput(), {
+      target: {
+        files: [new File([zipBytes], 'missing-backup-part.zip', { type: 'application/zip' })],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(
+      `"missing-backup-part.zip" is missing parts: no pedigree-backup.json or photos/manifest.json. Pick a full backup. Nothing in your records was changed.`
+    );
+    expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+});
 
 describe('encrypted exports and archive guards', () => {
   it('writes the full JSON backup as an AES-GCM envelope instead of the herd', async () => {

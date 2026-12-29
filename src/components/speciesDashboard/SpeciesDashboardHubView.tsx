@@ -30,6 +30,7 @@ import { DashboardLayoutPresetsBar } from './DashboardLayoutPresetsBar';
 import { FirstRunBackupCard } from './FirstRunBackupCard';
 import { PinnedMemoCard } from './PinnedMemoCard';
 import { QuickActionThumbBar } from './QuickActionThumbBar';
+import { QuickSnapPhotoButton } from './QuickSnapPhotoButton';
 import { SampleHerdTourCard } from './SampleHerdTourCard';
 import { SpeciesAttentionAlerts } from './SpeciesAttentionAlerts';
 import { WithdrawalPoster } from '../WithdrawalPoster';
@@ -191,6 +192,15 @@ export function SpeciesDashboardHubView({
       <PinnedMemoCard
         speciesProfile={speciesProfile}
         onOpenMemo={() => onNavigate('memo')}
+      />
+
+      <QuickSnapPhotoButton
+        animals={animals}
+        recentAnimalId={state.store.selectedAnimalId}
+        optimizationPresetId={settings.imageOptimizationPreset}
+        onSavePhoto={async (animal, payload) => {
+          await state.store.addOptimizedAnimalPhotos(animal, [payload]);
+        }}
       />
 
       <QuickActionThumbBar onNavigate={onNavigate} />

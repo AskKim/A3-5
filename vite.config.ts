@@ -862,7 +862,17 @@ export default defineConfig(() => {
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.
             'assets/PhotoCompareDialog-*.js',
-            // The PDF action loader is reached only through dynamic `import()` when a PDF export is pressed, so it stays out of the precache and is fetched on first use.
+            // WO-81 saved medication/treatment presets: the preset strip and chips are lazy-loaded
+            // (React.lazy + dynamic import) and only needed when a Health/Vet log or Bench entry is
+            // open, so they stay off the precache and are fetched on first use.
+            'assets/TreatmentPresetStrip-*.js',
+            'assets/BenchTreatmentPresetChips-*.js',
+            // WO-83 recurring chore templates: the repeat selector and repeat badge are lazy-loaded
+            // from `RecurringChoreControls` on first use, so this new UI stays out of the precache.
+            'assets/RecurringChoreControls-*.js',
+            // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
+            'assets/HerdDeferredDialogs-*.js',
+            // The PDF action loader is reached only through dynamic `import()` when a PDF export or Print Keepsake is pressed, so it stays out of the precache and is fetched on first use.
             'assets/pedigreePdfActions-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It is precached so the screen opens
@@ -1050,7 +1060,19 @@ export default defineConfig(() => {
     },
     optimizeDeps: {
       entries: ['index.html'],
-      exclude: ['lucide-react', '@askkim/offline-pwa-engine'],
+      exclude: [
+        'lucide-react',
+        '@askkim/offline-pwa-engine',
+        '@askkim/pedigree-host',
+        '@askkim/pedigree-admin',
+        '@askkim/health-reference',
+        '@askkim/binder',
+        '@askkim/qr-codes',
+        '@askkim/youth-4h-books',
+        '@askkim/youth-ffa-books',
+        '@askkim/wool',
+        '@askkim/cages',
+      ],
       include: [
         'react',
         'react-dom',
@@ -1144,9 +1166,23 @@ export default defineConfig(() => {
               },
               {
                 // Merge the small AI Studio sync helper chunks into one shared lazy chunk so the
-                // bundle keeps the same chunk and static-edge ceilings as main.
+                // bundle keeps the same chunk and static-edge ceilings as main. `useSpeciesReset`
+                // and the `pwaUpdateManager` port ride here too: every importer already loads this
+                // chunk, so folding both in drops two chunks and nine static edges. `webFileActions`
+                // rides here for the same reason: its lazy importers already load this chunk, so it
+                // leaves boot with no new edge and no new chunk. `ModuleOwned` rides here too: it
+                // has no boot caller, only lazy screens (audit 310); every importer but
+                // `ImportReviewSection` already loads this chunk, so it leaves boot for one dev
+                // preview edge. The incoming-file port and its two share-target helpers ride here
+                // too: they have no boot caller, only the lazy ImportExportHubScreen, so they trim
+                // that chunk with no new chunk and no new static edge. The exporters section, its
+                // label table and the shared hub class helper ride here too: they trim
+                // ImportExportHubScreen again with no new chunk and no new static edge. The
+                // tidy panel and its workspace tidy helper ride here too: their only static
+                // dependencies are this chunk and `offThreadWorkerClient`, so they trim
+                // ImportExportHubScreen with no new chunk, static edge or precache KiB.
                 name: 'aiStudioShared',
-                test: /[\\/]src[\\/](?:app[\\/](?:adminQuickAddPack|ports[\\/]storageStress)\.ts|components[\\/](?:DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:arbaBreeds|mobileNavPrefs|displayPrefs|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/]workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
+                test: /[\\/]src[\\/](?:utils[\\/]webFileActions\.ts|app[\\/]ports[\\/]incomingFile\.tsx|components[\\/](?:importExport[\\/]ExportersSection\.tsx|hub[\\/](?:hubClasses\.ts|TidyPanel\.tsx))|domain[\\/]exporters[\\/]exporterLabels\.ts|app[\\/](?:adminQuickAddPack|ports[\\/](?:storageStress|pwaUpdateManager))\.ts|components[\\/](?:ModuleOwned|DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:workspaceTidy|arbaBreeds|mobileNavPrefs|displayPrefs|shareTargetInbox|shareTargetIntake|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/](?:useSpeciesReset\.ts|workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts)|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
                 includeDependenciesRecursively: false,
                 priority: 40,
               },
@@ -1181,7 +1217,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'pedigreeAppWiring',
-                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActions(?:Config)?\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
+                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActionsConfig\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 18,
               },
@@ -1342,7 +1378,10 @@ export default defineConfig(() => {
                 // `formatTags` and `vaultKindLabels` have the same callers (this chunk and the
                 // recovery modal, which already imports this chunk); grouping them here removes
                 // them from boot with no new chunk or static edge (audit 310).
-                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
+                // `backupSafetyCheck` and its card ride here too: they trim the largest keeper
+                // chunk (ImportExportHubScreen) into the existing backup chunk with no new chunk
+                // and no new static edge.
+                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels|backupSafetyCheck)\.ts|components[\\/](?:herd[\\/]ThermalLabelPresetChips|backup[\\/]BackupSafetyCheckCard)\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1525,7 +1564,7 @@ export default defineConfig(() => {
                 // it, so it stays with the lazy backup parser in `domain-backups`.
                 // `domain/styleTokens` is NOT here: its three caller chunks all already load the
                 // lazy `qrCode` chunk, so it rides there and leaves boot at zero new edges.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleOwned|ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

@@ -124,7 +124,7 @@ describe('SearchableParentPicker backlog arms', () => {
 
     cleanup();
     const second = renderPicker({ value: 'a1' });
-    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Sire' }));
     expect(second.onChange).toHaveBeenCalledWith('');
   });
 

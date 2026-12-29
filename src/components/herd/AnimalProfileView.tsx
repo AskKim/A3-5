@@ -11,13 +11,17 @@
  * keeps the same guards, thresholds and formatting.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getCullKind } from '../../domain/models';
+import { Archive, RotateCcw } from 'lucide-react';
+import { getCullKind, type Animal } from '../../domain/models';
+import type { AnimalExitPatch, AnimalExitReason } from '../../domain/animalExit';
+import { AnimalExitDialog } from './animalProfile/AnimalExitDialog';
 import { getAdjacentAnimalIds, resolveSwipeDirection } from '../../domain/adjacentAnimalNav';
 import { ParentScorecardCard } from './ParentScorecardCard';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 import type { AnimalProfileViewDeps } from './animalProfile/types';
 import { renderAnimalProfileTop } from './animalProfile/AnimalProfileTop';
 import { renderAnimalProfileHeader } from './animalProfile/AnimalProfileHeader';
+import { AnimalProfileMemorial } from './animalProfile/AnimalProfileMemorial';
 import { renderAnimalProfileGallery } from './animalProfile/AnimalProfileGallery';
 import { renderAnimalProfileLineage } from './animalProfile/AnimalProfileLineage';
 import { renderAnimalProfileBreeding } from './animalProfile/AnimalProfileBreeding';
@@ -41,6 +45,14 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   const swipeStartRef = useRef<{ x: number; y: number; active: boolean } | null>(null);
   const steppedViaNavRef = useRef(false);
   const [navAnnouncement, setNavAnnouncement] = useState('');
+  const [exitDialogOpen, setExitDialogOpen] = useState(false);
+  const [exitReceipt, setExitReceipt] = useState<{
+    animalId: string;
+    message: string;
+    previous: Animal;
+    undone?: boolean;
+    undoError?: string;
+  } | null>(null);
   const adjacentNav = useMemo(
     () => getAdjacentAnimalIds(deps.orderedAnimalIds ?? [], activeAnimal.id),
     [deps.orderedAnimalIds, activeAnimal.id]
@@ -129,6 +141,55 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
       navigateAdjacentAnimal(adjacentNav.nextId);
     }
   };
+  const handleRecordExit = async (
+    patch: AnimalExitPatch,
+    reason: AnimalExitReason,
+    exitDateIso: string
+  ): Promise<string | null> => {
+    const previous = activeAnimal;
+    const savedId = await onSaveAnimal({ ...activeAnimal, ...patch });
+    if (!savedId) return 'Could not save the exit. The record was not changed. Try again.';
+    setExitReceipt({
+      animalId: activeAnimal.id,
+      message: `${activeAnimal.name || 'This animal'} is recorded as ${reason} on ${exitDateIso}. It is archived; its record and pedigree links stay.`,
+      previous,
+    });
+    setExitDialogOpen(false);
+    return null;
+  };
+
+  const handleUndoExit = async () => {
+    if (!exitReceipt) return;
+    const previous = exitReceipt.previous;
+    const savedId = await onSaveAnimal({
+      ...activeAnimal,
+      archived: previous.archived,
+      status: previous.status,
+      notes: previous.notes,
+      cageLocation: previous.cageLocation,
+      soldDateIso: previous.soldDateIso,
+      deceasedDateIso: previous.deceasedDateIso,
+      deathCause: previous.deathCause,
+      culled: previous.culled,
+      cullKind: previous.cullKind,
+      cullDateIso: previous.cullDateIso,
+      cullReason: previous.cullReason,
+    });
+    if (!savedId) {
+      setExitReceipt({
+        ...exitReceipt,
+        undoError: 'Could not undo. The record was not changed. Try again.',
+      });
+      return;
+    }
+    setExitReceipt({
+      ...exitReceipt,
+      message: `${exitReceipt.previous.name || 'This animal'} is restored to its earlier copy.`,
+      undone: true,
+      undoError: undefined,
+    });
+  };
+
   const doeBreedings = useMemo(
     () =>
       activeAnimal.sex === 'Female'
@@ -154,8 +215,55 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
   )}
   {renderAnimalProfileTop(deps, cullKind, activeAnimal, store, speciesProfile, conflictsByAnimalId, inlineAnimalLock, onSaveAnimal, setEditingAnimal, setShowAnimalModal, showAdjacentNav, adjacentNav, navigateAdjacentAnimal)}
 
+  {exitReceipt && exitReceipt.animalId === activeAnimal.id && (
+    <div
+      role="status"
+      aria-live="polite"
+      className="rounded-2xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] p-3 text-xs flex flex-wrap items-center justify-between gap-2"
+    >
+      <div className="space-y-0.5 min-w-0">
+        <p className="font-medium text-[var(--workspace-ink)]">{exitReceipt.message}</p>
+        {!exitReceipt.undone && (
+          <p className="text-[var(--workspace-muted)]">
+            Use Undo to restore the earlier copy, or Restore to Active later.
+          </p>
+        )}
+        {exitReceipt.undoError && (
+          <p role="alert" className="text-[var(--workspace-danger)]">
+            {exitReceipt.undoError}
+          </p>
+        )}
+      </div>
+      {!exitReceipt.undone && (
+        <button
+          type="button"
+          onClick={() => void handleUndoExit()}
+          className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[var(--workspace-subtle)]"
+        >
+          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+          Undo
+        </button>
+      )}
+    </div>
+  )}
+
   <div className={`hd bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 pt-3 sm:p-6 space-y-4 sm:space-y-6${hasVeryLongWord(activeAnimal.name) ? ' hhlong' : ''}`}>
     {renderAnimalProfileHeader(deps, cullKind, detailHeadingRef, confirmFinishHardCull, setConfirmFinishHardCull, setInspectPhotoRequest, activeAnimal, activeAnimalShowSummary, effectiveWeightUnit, setEditingAnimal, setShowAnimalModal, speciesProfile, store)}
+
+    <AnimalProfileMemorial key={`memorial-${activeAnimal.id}`} deps={deps} activeAnimal={activeAnimal} activeAnimalShowSummary={activeAnimalShowSummary} />
+
+    {!activeAnimal.deletedAtIso && (
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => setExitDialogOpen(true)}
+          className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+        >
+          <Archive className="h-3.5 w-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+          Record Exit
+        </button>
+      </div>
+    )}
 
     {(activeAnimal.sex === 'Female' || activeAnimal.sex === 'Male') && (
       <ParentScorecardCard
@@ -180,6 +288,14 @@ export function AnimalProfileView({ deps }: { deps: AnimalProfileViewDeps }) {
     {renderAnimalProfileCare(deps, activeAnimal, activeAnimalShowSummary, effectiveWeightUnit, speciesProfile, store)}
   </div>
 </div>
+{exitDialogOpen && (
+  <AnimalExitDialog
+    key={`exit-${activeAnimal.id}`}
+    animal={activeAnimal}
+    onClose={() => setExitDialogOpen(false)}
+    onRecordExit={handleRecordExit}
+  />
+)}
     </>
   );
 }

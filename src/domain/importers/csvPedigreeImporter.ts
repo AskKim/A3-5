@@ -883,6 +883,12 @@ function parseTablePedigreeFiles(
         // sit on, and the export that dropped it is not what this reader reads.
         if (/\.zip$/i.test(entry.archiveName)) pendingImages.push(entry);
       } else {
+        const renamedExt = entry.extension.toLowerCase();
+        if (/^(?:csv|tsv|txt|json|zip)$/.test(renamedExt)) {
+          // Another file type renamed as a spreadsheet or archive is refused, not left as an empty
+          // preview that offers to merge zero animals.
+          throw new Error(`Unsupported binary file renamed .${renamedExt}`);
+        }
         state.binaryUnsupportedNames.push(entry.baseName);
       }
       continue;
@@ -914,6 +920,67 @@ function parseTablePedigreeFiles(
     importCsvPedigreeEntryPass1(state, entry, text, options);
   }
 
+  const appFormats = new Set(['pedigree-backup', 'pedigree-vault-backup']);
+  const readAnimalsFrom = (archiveName: string, entryPath: string) =>
+    state.diagnostics.some(
+      (d) =>
+        d.archiveName === archiveName &&
+        d.entryPath === entryPath &&
+        d.classification === 'animals' &&
+        (d.animalsRead ?? d.rowCount) > 0
+    );
+  for (const entry of entries) {
+    if (entry.isMediaOrBinary) continue;
+    const trimmed = (entry.textContent || '').trim();
+    if (!trimmed.startsWith('{')) continue;
+    let record: Record<string, unknown>;
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
+      record = parsed;
+    } catch {
+      // Malformed JSON is reported by the reader below, not by this source check.
+      continue;
+    }
+    const format = typeof record.format === 'string' ? record.format : '';
+    const product = typeof record.product === 'string' ? record.product.trim() : '';
+    if (!((format && !appFormats.has(format)) || (!format && product))) continue;
+    if (!readAnimalsFrom(entry.archiveName, entry.entryPath)) continue;
+    state.warnings.push(
+      `"${entry.baseName}" comes from another app: only the animal rows were read.`
+    );
+  }
+  for (const input of inputs) {
+    if (!/\.zip$/i.test(input.fileName)) continue;
+    const zipPaths = entries
+      .filter((entry) => entry.archiveName === input.fileName)
+      .map((entry) => entry.entryPath.replace(/\\/g, '/'));
+    if (
+      !zipPaths.some((path) => /(^|\/)(?:records\/animals\.csv|photos\/manifest\.json)$/i.test(path)) ||
+      zipPaths.some((path) => /(^|\/)pedigree-backup\.json$/i.test(path))
+    ) {
+      continue;
+    }
+    const files = Array.from(
+      new Set(
+        state.diagnostics
+          .filter(
+            (d) =>
+              d.archiveName === input.fileName &&
+              d.classification === 'animals' &&
+              (d.animalsRead ?? d.rowCount) > 0
+          )
+          .map((d) => d.entryPath.replace(/\\/g, '/'))
+      )
+    );
+    if (files.length === 0) continue;
+    const named = files.map((file) => `"${file}"`);
+    const list =
+      named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}`;
+    state.warnings.push(
+      `"${input.fileName}" is a part of a backup: the app read only ${list}. A full backup carries more.`
+    );
+  }
   resolveCsvParentLinksPass2(state, options);
   // Staged before the preview is built, so the photo sentence sits among the other warnings in the
   // order the file raised them.

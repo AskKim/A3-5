@@ -27,6 +27,7 @@ import type { AnimalProfileViewDeps } from './types';
 import type { ProfileCullKind } from './helpers';
 import { CLASSES } from './classes';
 import { BUTTON_PROPS, ICON_PROPS, inbreedingExplanationFor } from './helpers';
+import { WeightRangeBadge } from './WeightRangeBadge';
 
 export function renderAnimalProfileHeader(
   deps: AnimalProfileViewDeps,
@@ -291,6 +292,12 @@ export function renderAnimalProfileHeader(
         <div className={`${CLASSES.p} break-words`}>
           {formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)}
         </div>
+        <WeightRangeBadge
+          key={activeAnimal.id}
+          b={activeAnimal.breed}
+          w={activeAnimal.weightGrams}
+          u={effectiveWeightUnit}
+        />
       </div>
       <div>
         <div className={CLASSES.d}>

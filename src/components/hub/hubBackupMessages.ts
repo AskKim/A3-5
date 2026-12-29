@@ -66,6 +66,15 @@ export function sniffBackupBytes(bytes: Uint8Array): 'sqlite' | 'zip' | 'json' |
 }
 
 /**
+ * Names what a file holds when its first bytes are not a backup, so a renamed image or text file is
+ * refused by its real content instead of being told to try the same file again.
+ */
+export function sniffNonBackupKind(bytes: Uint8Array): string {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50) return 'PNG image';
+  return bytes.every((b) => b === 9 || b === 10 || b === 13 || b >= 32) ? 'text' : 'other data';
+}
+
+/**
  * Names a cold-store bundle that could not be read during an export, so a file never silently
  * misses an offloaded animal while its sentence still reads complete.
  */

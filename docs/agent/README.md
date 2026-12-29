@@ -34,6 +34,17 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 - [`REMAINING_WORK.md`](./state/REMAINING_WORK.md)
 - [`DUPLICATE_HELPERS_TRIAGE.md`](./state/DUPLICATE_HELPERS_TRIAGE.md)
 
+### Answer files for repeat questions
+
+These moved pages and source file answer questions agents asked more than once:
+
+- [`AskKim/buffy` `agent/per-assistant/README.md`](https://github.com/AskKim/buffy/blob/main/agent/per-assistant/README.md) — per-assistant file layout and the scratch to-do pointer rule.
+- [`AskKim/buffy` `agent/TIMINGS.md`](https://github.com/AskKim/buffy/blob/main/agent/TIMINGS.md) — shared timings; also listed below.
+- [`AskKim/buffy` `agent/RECAP_TEMPLATE.md`](https://github.com/AskKim/buffy/blob/main/agent/RECAP_TEMPLATE.md) — recap sections, including timer check and cold start.
+- [`AskKim/buffy` `ideas/where-we-are-going-2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/ideas/where-we-are-going-2026-12-16.md) — Kim's prose on upcoming modules; sister page [`the-big-picture-2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/ideas/the-big-picture-2026-12-16.md).
+- [`AskKim/buffy` `agent/team/CHAT.md`](https://github.com/AskKim/buffy/blob/main/agent/team/CHAT.md) — team work box.
+- [`scripts/lib/framework-paths.ts`](../../scripts/lib/framework-paths.ts) — fresh checkout: run `git submodule update --init packages/engine` before gates.
+
 
 ### rules/ — the detail behind a one-line rule
 

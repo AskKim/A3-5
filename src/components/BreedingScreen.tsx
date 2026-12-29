@@ -273,6 +273,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
         outConflictError={bindings.outConflictError}
         outExistingLitterKitCount={bindings.outExistingLitterKitCount}
         outFostered={bindings.outFostered}
+        outFosterCandidates={bindings.outFosterCandidates}
+        outNurseDamId={bindings.outNurseDamId}
+        setOutNurseDamId={bindings.setOutNurseDamId}
         outKitCount={bindings.outKitCount}
         outKitInheritance={bindings.outKitInheritance}
         outLive={bindings.outLive}

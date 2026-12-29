@@ -15,14 +15,14 @@ import { Loader2, Plus, Scissors, Trash2 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   formatReadableDate,
-  IagarbScorecard,
+  type IagarbScorecard,
   safeNonNegNumber,
-  SpeciesProfile,
+  type SpeciesProfile,
   todayDateIso,
   WOOL_HARVEST_METHODS,
-  WoolHarvest,
-  WoolHarvestMethod,
-  WeightUnit,
+  type WoolHarvest,
+  type WoolHarvestMethod,
+  type WeightUnit,
 } from '../domain/models';
 import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {

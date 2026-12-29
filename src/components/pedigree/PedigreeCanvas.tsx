@@ -136,16 +136,46 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
     const relationClass = isMaleSlot
       ? 'text-[var(--workspace-slate)]'
       : 'text-[var(--workspace-terracotta)]';
+    const geneticsOn = a ? isModulePanelOn('genetics') : false;
+    const hasGenoText = Boolean(
+      a && geneticsOn && (a.genotypeRaw || formatGenotypeArray(a.genotype))
+    );
+    const fullDetailLine = a
+      ? `${a.tattoo || 'No ID'} · ${a.variety || a.breed || 'No variety'}${
+          a.weightGrams > 0
+            ? ` · ${formatWeight(a.weightGrams, resolveSpeciesWeightUnit(speciesProfile, settings))}`
+            : ''
+        }`
+      : '';
+    const genotypeOrRegText = a
+      ? hasGenoText
+        ? a.genotypeRaw || formatGenotypeArray(a.genotype)
+        : a.registrationNumber || ''
+      : '';
+    const compactDetailText = a
+      ? `${a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}${
+          drawnGenerations === 5 && (a.variety || a.breed)
+            ? ` · ${a.variety || a.breed}`
+            : ''
+        }`
+      : '';
+    // Compact cards beyond 4 generations keep one line; the title holds the full detail line
+    // and the full genotype or registration text.
+    const compactHoverTitle =
+      compact && a
+        ? [a.name, fullDetailLine, genotypeOrRegText].filter(Boolean).join(' — ')
+        : undefined;
 
     return (
       <div
         key={slotKey}
+        title={compactHoverTitle}
         data-dimmed-unique={isDimmedUnique ? 'true' : undefined}
         data-arba-blocked={hasRegBlocker ? 'true' : undefined}
         data-pedigree-generation={slot.generation}
         style={style}
         className={`ped-card absolute flex flex-col justify-between rounded-xl border ${
-          compact ? 'px-2 py-1' : 'px-3 py-2'
+          compact ? 'ped-compact px-2 py-1' : 'px-3 py-2'
         } transition-all ${
           a
             ? hasRegBlocker
@@ -167,7 +197,6 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         }`}
       >
         {a ? (() => {
-          const geneticsOn = isModulePanelOn('genetics');
           const fullCarrier = geneticsOn
             ? formatCompactCarrierDisclosure(a, {
                 herdById,
@@ -183,8 +212,6 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               })
             : '';
           const animalProvenance = provenanceByAnimalId.get(a.id);
-          const hasGenoText =
-            geneticsOn && Boolean(a.genotypeRaw || formatGenotypeArray(a.genotype));
           const regDeficiencies = hasRegBlocker && regStatus ? regStatus.deficiencies : [];
           const regKnown3GenLabel = regDeficiencies
             .find((d) => d.code === 'incomplete_3gen_lineage')
@@ -198,6 +225,21 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           ]
             .filter(Boolean)
             .join(', ');
+          const nameTitle = [
+            a.name,
+            hasRegBlocker && regStatus ? regStatus.summaryText : '',
+            nodeConflict?.hasAnyConflict
+              ? nodeConflict.headlineReasons.join('; ')
+              : '',
+            isDimmedUnique ? 'Unique (non-convergent) ancestor' : '',
+            !hasRegBlocker && !nodeConflict?.hasAnyConflict
+              ? 'Click to focus'
+              : '',
+            compact ? fullDetailLine : '',
+            compact ? genotypeOrRegText : '',
+          ]
+            .filter(Boolean)
+            .join(' — ');
           return (
             <>
               <div className="ped-top flex items-center justify-between gap-1 min-w-0">
@@ -219,24 +261,10 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       inline: 'nearest',
                     })
                   }
-                  className={`ped-name font-semibold text-left hover:underline rounded inline-flex items-center min-w-0 flex-1 min-h-[24px] leading-tight focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
+                  className={`ped-name font-semibold text-left hover:underline rounded inline-flex items-center min-w-0 flex-1 min-h-[24px] leading-tight whitespace-normal break-words focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
                     compact ? 'text-[10.5px] leading-tight' : 'text-xs'
                   }`}
-                  title={
-                    [
-                      a.name,
-                      hasRegBlocker && regStatus ? regStatus.summaryText : '',
-                      nodeConflict?.hasAnyConflict
-                        ? nodeConflict.headlineReasons.join('; ')
-                        : '',
-                      isDimmedUnique ? 'Unique (non-convergent) ancestor' : '',
-                      !hasRegBlocker && !nodeConflict?.hasAnyConflict
-                        ? 'Click to focus'
-                        : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' — ')
-                  }
+                  title={nameTitle}
                 >
                   {a.name}
                 </button>
@@ -270,16 +298,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               {!compact ? (
                 <>
                   <div className="ped-id text-[11px] text-[var(--workspace-muted)] font-mono whitespace-normal break-words leading-tight">
-                    {a.tattoo || 'No ID'} · {a.variety || a.breed || 'No variety'}
-                    {a.weightGrams > 0
-                      ? ` · ${formatWeight(a.weightGrams, resolveSpeciesWeightUnit(speciesProfile, settings))}`
-                      : ''}
+                    {fullDetailLine}
                   </div>
 
                   {hasRegBlocker && regStatus && (
                     <div
                       title={regStatus.summaryText}
-                      className="text-[9.5px] font-semibold text-[var(--workspace-danger)] truncate leading-tight"
+                      className="text-[9.5px] font-semibold text-[var(--workspace-danger)] whitespace-normal break-words leading-tight"
                     >
                       {regShortList}
                     </div>
@@ -288,13 +313,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   {cardCarrier && !hasRegBlocker && (
                     <div
                       title={fullCarrier}
-                      className="text-[10px] font-medium text-[var(--workspace-terracotta)] truncate leading-tight"
+                      className="text-[10px] font-medium text-[var(--workspace-terracotta)] whitespace-normal break-words leading-tight"
                     >
                       {cardCarrier}
                     </div>
                   )}
 
-                  <div className="ped-bottom flex items-center justify-between gap-2 text-[10px] text-[var(--workspace-muted)] truncate">
+                  <div className="ped-bottom flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-[var(--workspace-muted)]">
                     <span
                       className={
                         a.sex === 'Male'
@@ -306,7 +331,10 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     >
                       {formatSexForSpecies(a.sex, speciesProfile)}
                     </span>
-                    <span className="font-mono truncate">
+                    <span
+                      className="font-mono whitespace-normal break-words min-w-0 text-right"
+                      title={genotypeOrRegText || undefined}
+                    >
                       {hasGenoText ? (
                         <ColoredGenotypeDisplay
                           provenance={animalProvenance}
@@ -321,11 +349,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 </>
               ) : (
                 <>
-                  <div className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight">
-                    {a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}
-                    {drawnGenerations === 5 && (a.variety || a.breed)
-                      ? ` · ${a.variety || a.breed}`
-                      : ''}
+                  <div
+                    title={compactDetailText}
+                    className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight"
+                  >
+                    {compactDetailText}
                   </div>
                   {hasRegBlocker && regStatus ? (
                     <div
@@ -363,13 +391,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   {relationLabel}
                 </div>
               )}
-              <div className="truncate font-medium">
+              <div className="whitespace-normal break-words font-medium">
                 {compact
                   ? 'Unknown'
                   : `Unknown ${isMaleSlot ? speciesProfile.maleLabel : speciesProfile.femaleLabel}`}
               </div>
               {!compact && hasRegBlocker && (
-                <div className="text-[9.5px] font-semibold text-[var(--workspace-danger)] truncate">
+                <div className="text-[9.5px] font-semibold text-[var(--workspace-danger)] whitespace-normal break-words">
                   Needed for 3-gen ARBA reg
                 </div>
               )}

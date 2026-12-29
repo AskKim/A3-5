@@ -8,6 +8,9 @@
 import { Camera, Star } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { AnimalPhoto } from '../../domain/models';
+import type { PhotoMoveDirection } from '../../domain/photoOrder';
+
+const MOVE_BTN_CLASS = 'min-h-11 min-w-11 border';
 
 export interface AnimalPhotoPrimaryPickerProps {
   photos: AnimalPhoto[];
@@ -17,6 +20,7 @@ export interface AnimalPhotoPrimaryPickerProps {
   openCompare: () => void;
   setSelectedPhotoId: Dispatch<SetStateAction<string | null>>;
   handleSetPrimaryPhoto: (photoId: string) => Promise<void>;
+  onMovePhoto: (photoId: string, direction: PhotoMoveDirection) => void;
 }
 
 export function AnimalPhotoPrimaryPicker({
@@ -27,6 +31,7 @@ export function AnimalPhotoPrimaryPicker({
   openCompare,
   setSelectedPhotoId,
   handleSetPrimaryPhoto,
+  onMovePhoto,
 }: AnimalPhotoPrimaryPickerProps) {
   return (
               <div
@@ -121,6 +126,21 @@ export function AnimalPhotoPrimaryPicker({
                         >
                           {p.isPrimary ? 'Primary ★' : 'Set Primary'}
                         </button>
+                        {(['up', 'down'] as const).map((direction) => {
+                          const earlier = direction === 'up';
+                          return (
+                            <button
+                              key={direction}
+                              type="button"
+                              disabled={earlier ? idx === 0 : idx === photos.length - 1}
+                              onClick={() => onMovePhoto(p.id, direction)}
+                              aria-label={`Move photo ${idx + 1} ${earlier ? 'earlier' : 'later'}`}
+                              className={MOVE_BTN_CLASS}
+                            >
+                              {earlier ? '↑' : '↓'}
+                            </button>
+                          );
+                        })}
                       </div>
                     );
                   })}

@@ -356,6 +356,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       </button>
                       <button
                         type="button"
+                        aria-label={`Breeding Certificate for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
                         onClick={() =>
                           setBreedingCertPreview({ breeding: b, customNotes: '' })
                         }

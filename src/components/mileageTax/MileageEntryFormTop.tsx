@@ -37,7 +37,10 @@ export function MileageEntryFormTop({ ctx }: { ctx: MileageTaxPanelHandle }) {
           <select
             id={`${baseId}-purpose`}
             value={form.purpose}
-            onChange={(e) => setForm((p) => ({ ...p, purpose: e.target.value as any }))}
+            onChange={(e) => {
+              const nextPurpose = MILEAGE_TRIP_PURPOSES.find((item) => item === e.target.value);
+              if (nextPurpose) setForm((p) => ({ ...p, purpose: nextPurpose }));
+            }}
             className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           >
             {MILEAGE_TRIP_PURPOSES.map((purpose) => (

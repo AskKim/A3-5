@@ -14,14 +14,23 @@ import type { VaultBackupMetadata } from '../../domain/backupVault';
 import type { RollingBackupMeta } from '../../storage/storageProtection';
 import type { BackupSyncStatus } from '../../storage/localSyncFolderHandles';
 import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
+import { makeEmptySnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 
 const imported = vi.hoisted(() => ({
   importBackup: vi.fn(),
+}));
+const opfs = vi.hoisted(() => ({
+  loadBackup: vi.fn(),
 }));
 
 vi.mock('../../hooks/workspaceStore/importDownloadedBackupCopy', () => ({
   importDownloadedOpfsVaultBackupAction: imported.importBackup,
 }));
+
+vi.mock('../../app/ports/opfsStorage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/opfsStorage')>();
+  return { ...actual, loadOpfsVaultBackup: opfs.loadBackup };
+});
 
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 
@@ -106,6 +115,7 @@ function renderPanel(
 afterEach(() => {
   cleanup();
   imported.importBackup.mockReset();
+  opfs.loadBackup.mockReset();
   vi.restoreAllMocks();
 });
 
@@ -182,8 +192,16 @@ describe('UnifiedBackupVaultPanel paths', () => {
       note: 'Imported copy',
     });
     imported.importBackup.mockResolvedValue(opened);
+    opfs.loadBackup.mockResolvedValueOnce({
+      meta: opened,
+      migrated: { snapshot: makeEmptySnapshot({ settings: makeSettings({ workspaceName: 'Handoff Farm' }) }) },
+    });
     const onDeleteOpfsBackup = vi.fn(async () => undefined);
-    renderPanel({ opfsBackups: [existing], onDeleteOpfsBackup });
+    renderPanel({
+      opfsBackups: [existing],
+      onDeleteOpfsBackup,
+      snapshot: makeEmptySnapshot({ settings: makeSettings({ workspaceName: 'Device Two Farm' }) }),
+    });
 
     fireEvent.click(screen.getByRole('button', { name: 'Open Backup Copy from Device' }));
     const input = screen.getByLabelText('Downloaded Backup Copy file') as HTMLInputElement;
@@ -197,7 +215,10 @@ describe('UnifiedBackupVaultPanel paths', () => {
     fireEvent.change(input, { target: { files: [zipFile('imported-1.zip')] } });
     await waitFor(() => expect(imported.importBackup).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getByText(/Imported copy/)).toBeTruthy());
-    expect(screen.getByRole('button', { name: 'Confirm Restore' })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm Restore' })).toBeTruthy());
+    expect(screen.getByRole('region', { name: 'Backup Copy check' }).textContent).toContain(
+      'Handoff Farm'
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('button', { name: 'Confirm Restore' })).toBeNull();
@@ -216,14 +237,18 @@ describe('UnifiedBackupVaultPanel paths', () => {
   it('keeps a single list row when an uploaded Backup Copy is already in the vault list', async () => {
     const existing = makeVaultBackup();
     imported.importBackup.mockResolvedValue(existing);
-    renderPanel({ opfsBackups: [existing] });
+    opfs.loadBackup.mockResolvedValueOnce({
+      meta: existing,
+      migrated: { snapshot: makeEmptySnapshot() },
+    });
+    renderPanel({ opfsBackups: [existing], snapshot: makeEmptySnapshot() });
 
     fireEvent.change(screen.getByLabelText('Downloaded Backup Copy file'), {
       target: { files: [zipFile('same-key.zip')] },
     });
     await waitFor(() => expect(imported.importBackup).toHaveBeenCalled());
     expect(screen.getAllByText(/Local backup · v6 · 12 animals/)).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'Confirm Restore' })).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm Restore' })).toBeTruthy());
   });
 
   it('refuses an oversized file before reading it', async () => {

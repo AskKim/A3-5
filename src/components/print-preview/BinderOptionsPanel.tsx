@@ -14,19 +14,22 @@ import {
   insertBinderDividerTabs,
   type BinderDividerGroupBy,
 } from '../../domain/binderDividerTabs';
-import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ModuleOwned } from '../ModuleOwned';
 
 export interface BinderOptionsPanelProps {
   binderArchivedCount?: number;
   binderPrintOptions?: BinderOptions;
   onChangeBinderPrintOptions?: (next: BinderOptions) => void;
+  /** Host switch for the `cages` module; keeps `BinderOptionsPanel` free of `@app/` imports. */
+  cagesEnabled?: boolean;
 }
 
 interface BinderDividerTabsProps {
   animals: readonly Animal[];
   base: string;
   onHtml: (html: string) => void;
+  /** Host switch for the `cages` module; keeps `Tabs` free of `@app/` imports. */
+  cagesEnabled?: boolean;
 }
 
 export interface BinderInkToggleProps {
@@ -34,13 +37,17 @@ export interface BinderInkToggleProps {
 }
 
 export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
-  const { binderArchivedCount = 0, binderPrintOptions, onChangeBinderPrintOptions } = props;
+  const {
+    binderArchivedCount = 0,
+    binderPrintOptions,
+    onChangeBinderPrintOptions,
+    cagesEnabled = false,
+  } = props;
 
   if (!binderPrintOptions || !onChangeBinderPrintOptions) {
     return null;
   }
 
-  const cagesEnabled = isAppRouteEnabled('cages');
   return (
     <ModuleOwned moduleId="binder" label="Printable Binder Options">
           <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/80 space-y-2 text-xs">
@@ -231,10 +238,11 @@ export function Tabs({
   animals,
   base,
   onHtml,
+  cagesEnabled = false,
 }: BinderDividerTabsProps) {
   return (
     <ModuleOwned moduleId="binder" label="Binder Divider Tabs">
-      <DividerTabsInner animals={animals} base={base} onHtml={onHtml} />
+      <DividerTabsInner animals={animals} base={base} onHtml={onHtml} cagesEnabled={cagesEnabled} />
     </ModuleOwned>
   );
 }
@@ -243,10 +251,10 @@ function DividerTabsInner({
   animals,
   base,
   onHtml,
+  cagesEnabled = false,
 }: BinderDividerTabsProps) {
   const [groupBy, setGroupBy] = useState<BinderDividerGroupBy>('breed');
   const [showTabs, setShowTabs] = useState(false);
-  const cagesEnabled = isAppRouteEnabled('cages');
   const selectId = useId();
   const toggleId = useId();
   const groups = useMemo(() => groupBinderDividerAnimals(animals, groupBy), [animals, groupBy]);

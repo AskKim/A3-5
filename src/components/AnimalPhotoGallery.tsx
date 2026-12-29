@@ -19,23 +19,21 @@ import {
   OptimizedImagePayload,
   resolveImageOptimizationPreset,
 } from '../domain/imageOptimizationSpec';
-import {
-  isImageFileLike,
-  MAX_PHOTO_BATCH_COUNT,
-  MAX_PHOTO_UPLOAD_BYTES,
-  rasterMimeTypeFromBytes,
-  sanitizeFileName,
-  validateUploadFileSize,
-} from '../domain/inputSanitization';
 import { Animal, AnimalPhoto } from '../domain/models';
+import { movePhotoItem, type PhotoFocalPoint, type PhotoMoveDirection } from '../domain/photoOrder';
+import {
+  readPhotoFocalPoint,
+  writePhotoFocalPoint,
+} from './animalPhotoGallery/photoDisplayPrefs';
 import type { PhotoCompareDialogProps } from './PhotoCompareDialog';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import {
   detectCurrentDeviceTierForPhotos,
-  getImageOptimizerPort,
+  optimizePhotoFiles,
   PHOTO_OFF_DEVICE_SENTENCE,
   photoOffNoticeForAssessment,
+  validatePhotoFiles,
 } from '../app/ports/imageOptimizer';
 import { BRIEF_FEEDBACK_MS } from '@utils/timingConstants';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -86,7 +84,7 @@ export const MAX_DECODED_GALLERY_PHOTOS = 3;
 
 export function AnimalPhotoGallery({
   animal,
-  photos,
+  photos: photosProp,
   optimizationPresetId,
   onLoadFullPhoto,
   onReleaseFullPhoto,
@@ -120,6 +118,12 @@ export function AnimalPhotoGallery({
   const [hydratedUrls, setHydratedUrls] = useState<Record<string, string>>({});
   const [loadingPhotoId, setLoadingPhotoId] = useState<string | null>(null);
   const [CompareDialog, setCompareDialog] = useState<ComponentType<PhotoCompareDialogProps> | null>(null);
+  const [moveOrder, setMoveOrder] = useState<AnimalPhoto[] | null>(null);
+  const [reorderAnnouncement, setReorderAnnouncement] = useState('');
+
+  // A reorder keeps its order this visit; the photo moved to position 1 also becomes primary so the
+  // Herd card and a reload keep it first. A primary write or animal change drops the local order.
+  const photos = moveOrder ?? photosProp;
 
   const preset = resolveImageOptimizationPreset(optimizationPresetId);
   const photoOffNotice =
@@ -229,6 +233,7 @@ export function AnimalPhotoGallery({
       return {};
     });
     setLoadingPhotoId(null);
+    setMoveOrder(null);
   }, [animal.id]);
 
   // Lazily and sequentially fetch full-resolution URL from SQLite when viewing a dehydrated photo
@@ -352,58 +357,19 @@ export function AnimalPhotoGallery({
     const pickedFiles = Array.from(fileList ?? []).filter((f): f is File => Boolean(f));
     try {
       await uploadLock.runLocked(async () => {
-        const files = pickedFiles.filter(isImageFileLike);
-        if (files.length === 0) {
-          setUploadError('Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF, BMP, HEIC, HEIF).');
+        const validation = validatePhotoFiles(pickedFiles);
+        if (validation.error) {
+          setUploadError(validation.error);
           return;
         }
-        if (files.length > MAX_PHOTO_BATCH_COUNT) {
-          setUploadError(
-            `Selected ${files.length} images. To protect mobile browser memory, please add up to ${MAX_PHOTO_BATCH_COUNT} photos per batch.`
-          );
-          return;
-        }
-
-        for (const file of files) {
-          const sizeCheck = validateUploadFileSize(
-            file.name,
-            file.size,
-            MAX_PHOTO_UPLOAD_BYTES,
-            'a photo upload'
-          );
-          if (!sizeCheck.ok) {
-            setUploadError(sizeCheck.error);
-            return;
-          }
-        }
-
         setUploadError(null);
         setIsOptimizing(true);
-        const optimizedBatch: OptimizedImagePayload[] = [];
-        const failedNames: string[] = [];
-        const failedReasons: string[] = [];
-
         try {
-          for (let i = 0; i < files.length; i++) {
-            setOptimizeStatus(`Optimizing ${i + 1} of ${files.length} (${preset.maxDimension}px)...`);
-            const head = new Uint8Array(await files[i].slice(0, 16).arrayBuffer());
-            if (!rasterMimeTypeFromBytes(head)) {
-              failedNames.push(sanitizeFileName(files[i].name));
-              continue;
-            }
-            try {
-              const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
-              optimizedBatch.push(result);
-            } catch (err) {
-              const reason = err instanceof Error ? err.message : '';
-              // A pixel-limit refusal already names the dimension problem; everything else is a decode failure.
-              if (reason.includes('too large to add')) {
-                failedReasons.push(reason);
-              } else {
-                failedNames.push(sanitizeFileName(files[i].name));
-              }
-            }
-          }
+          const { optimizedBatch, error } = await optimizePhotoFiles(
+            validation.files,
+            preset,
+            setOptimizeStatus
+          );
 
           if (optimizedBatch.length > 0) {
             try {
@@ -417,14 +383,7 @@ export function AnimalPhotoGallery({
               return;
             }
           }
-          if (failedReasons.length > 0 || failedNames.length > 0) {
-            setUploadError(
-              failedReasons.slice(0, 3).join(' ') +
-                (failedNames.length > 0
-                  ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. ${failedNames.length === 1 ? 'This file is not a readable image.' : 'These files are not readable images.'}`
-                  : '')
-            );
-          }
+          setUploadError(error);
         } finally {
           setIsOptimizing(false);
           setOptimizeStatus('');
@@ -462,10 +421,21 @@ export function AnimalPhotoGallery({
     try {
       setUploadError(null);
       await onSetPrimary(photoId);
+      setMoveOrder(null);
     } catch {
       // Surfaced to user via setUploadError.
       setUploadError('Could not make this the primary photo. Try again.');
     }
+  };
+
+  const handleMovePhoto = (photoId: string, direction: PhotoMoveDirection) => {
+    const fromIndex = photos.findIndex((photo) => photo.id === photoId);
+    const nextOrder = movePhotoItem(photos, fromIndex, direction);
+    if (nextOrder[fromIndex] === photos[fromIndex]) return;
+    setMoveOrder(nextOrder);
+    setReorderAnnouncement(`Photo ${fromIndex + 1} ${direction}.`);
+    // Position 1 is the cover position, so the Herd card follows the new first photo.
+    if (!nextOrder[0].isPrimary) void handleSetPrimaryPhoto(nextOrder[0].id);
   };
 
   const handleDeletePhoto = async (photoId: string) => {
@@ -588,7 +558,31 @@ export function AnimalPhotoGallery({
                 openCompare={openCompare}
                 setSelectedPhotoId={setSelectedPhotoId}
                 handleSetPrimaryPhoto={handleSetPrimaryPhoto}
+                onMovePhoto={handleMovePhoto}
               />
+            )}
+
+            {/* Cover Focal Point: only changes the CSS crop position, never the stored photo */}
+            <select
+              key={animal.id}
+              aria-label="Cover Focal Point"
+              defaultValue={readPhotoFocalPoint(animal.id)}
+              onChange={(event) =>
+                writePhotoFocalPoint(animal.id, event.target.value as PhotoFocalPoint)
+              }
+              className="min-h-11 border"
+            >
+              {['Top', 'Center', 'Left', 'Right'].map((label) => (
+                <option key={label} value={label.toLowerCase()}>
+                  {label}
+                </option>
+              ))}
+            </select>
+
+            {reorderAnnouncement && (
+              <output aria-live="polite" className="sr-only">
+                {reorderAnnouncement}
+              </output>
             )}
           </div>
         )

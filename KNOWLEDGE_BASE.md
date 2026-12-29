@@ -124,20 +124,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1380 TypeScript/TSX/CSS files, 316,406 lines.
-- **Tests:** 1076 test files, 318,825 lines, run by Vitest.
-- **Module split:** 1479 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1366 content-specific modules.
-- **npm scripts:** 108 declared in `package.json`.
+- **Source files:** 1418 TypeScript/TSX/CSS files, 319,458 lines.
+- **Tests:** 1085 test files, 320,278 lines, run by Vitest.
+- **Module split:** 1517 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1404 content-specific modules.
+- **npm scripts:** 109 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 662 | 148,149 |
-| `src/domain/` | 390 | 99,081 |
-| `src/storage/` | 108 | 26,714 |
-| `src/hooks/` | 130 | 23,313 |
-| `src/app/` | 67 | 10,019 |
+| `src/components/` | 689 | 149,677 |
+| `src/domain/` | 401 | 100,487 |
+| `src/storage/` | 108 | 26,787 |
+| `src/hooks/` | 130 | 23,316 |
+| `src/app/` | 67 | 10,046 |
 | `src/utils/` | 14 | 2,745 |
-| `src/index.css/` | 1 | 2,321 |
+| `src/index.css/` | 1 | 2,336 |
 | `src/App.tsx/` | 1 | 1,728 |
 | `src/native/` | 4 | 1,460 |
 | `src/sw.ts/` | 1 | 750 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.2% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.1% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 390 | 26.4% |
-| App composition (`src/app/`) | 67 | 4.5% |
-| Storage adapters (`src/storage/`) | 108 | 7.3% |
+| Domain engines (`src/domain/`) | 401 | 26.4% |
+| App composition (`src/app/`) | 67 | 4.4% |
+| Storage adapters (`src/storage/`) | 108 | 7.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
-| State hooks (`src/hooks/`) | 130 | 8.8% |
-| UI screens (`src/components/`) | 662 | 44.8% |
+| State hooks (`src/hooks/`) | 130 | 8.6% |
+| UI screens (`src/components/`) | 689 | 45.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1479 | 100% |
+| **Total** | 1517 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -245,7 +245,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
-| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
+| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 93 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 36 |
@@ -1163,11 +1163,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-108 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+109 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (52)**
+**Verification gates (53)**
 
 | Script | Command |
 | --- | --- |
@@ -1223,6 +1223,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:landing-merge` | `tsx scripts/verify-landing-merge.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
 | `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
+| `npm run verify:plugin-packages` | `tsx scripts/verify-plugin-packages.ts` |
 
 **Generators and registries (5)**
 
@@ -1309,15 +1310,24 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 Every package in `package.json` is listed below with the reason it is there and the number of source files that name it. The install is `npm ci` from the committed lockfile; `.npmrc` sets `legacy-peer-deps=true`, `audit=false` and `fund=false`. The `workbox-build` override pins its `glob` dependency.
 
-### Runtime dependencies (10)
+### Runtime dependencies (19)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
+| `@askkim/binder` | `0.1.0-alpha.3` | 3 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
+| `@askkim/cages` | `0.1.0-alpha.3` | 3 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
+| `@askkim/health-reference` | `0.1.0-alpha.3` | 3 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
+| `@askkim/pedigree-admin` | `0.1.0-alpha.3` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.2` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 8 `@askkim/*` pedigree plugins, pinned exact on npm. |
+| `@askkim/qr-codes` | `0.1.0-alpha.3` | 3 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
+| `@askkim/wool` | `0.1.0-alpha.3` | 3 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
+| `@askkim/youth-4h-books` | `0.1.0-alpha.3` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
+| `@askkim/youth-ffa-books` | `0.1.0-alpha.3` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 310 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 491 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 315 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 504 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1347,7 +1357,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.6` | 17 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 9 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 12 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 

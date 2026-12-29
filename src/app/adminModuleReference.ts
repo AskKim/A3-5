@@ -296,7 +296,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     title: 'Evans XML import and export',
     summary:
       'Reads an Evans XML export (the ExportedData .XML file, not a .XPEDX file) into a review, installs the animals with their sire and dam links, and writes the same XML shape back out.',
-    suite: 'src/domain/__tests__/evansImporterEntry.test.ts',
+    suite: 'src/domain/__tests__/importerHelpers.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
