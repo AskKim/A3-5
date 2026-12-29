@@ -356,7 +356,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **note:** Raised by WO-80 (foster-kit tracking between simultaneous litters), 2026-12-29.
 - **evidence:**
   - `src/domain/fosterPairing.ts` :: FOSTER_PAIR_NOTE_PREFIX
-  - `src/components/breeding/useBreedingOutcomeModal.ts` :: applyFosterPairToNotes
+  - `src/components/breeding/litterOutcome/FosterPairSection.tsx` :: fosterPairNoteLine
 
 ## Tasks screen
 
@@ -672,15 +672,6 @@ Choices about repo gates, branches, prompts and old folders and branches that wa
 - **done when:** `release.yml` uses `npm ci` alone, or you accept the fallback.
 - **evidence:**
   - `.github/workflows/release.yml` :: npm install --legacy-peer-deps
-### Decide the AGENTS.md trim
-
-- **id:** `hold-agents-md-trim`
-- **tier:** `soft`
-- **summary:** Preflight found repeated wording in `AGENTS.md` that can be trimmed; Bo held the edit for you.
-- **action:** Say yes to trim the repeated wording, or keep `AGENTS.md` as it is.
-- **done when:** `AGENTS.md` is trimmed with gates green, or you accept it as is.
-- **evidence:**
-  - `AGENTS.md` :: PLANS: mine=
 ## Accounts and secrets
 
 <!-- human-queue-section: accounts -->

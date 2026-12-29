@@ -335,28 +335,6 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Hidden for this tag because the printed card surface has not been verified against a real thermal printer or sheet cut. The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
   },
-  'binder-export': {
-    id: 'binder-export',
-    title: 'Printable binder export',
-    summary:
-      'The printable per-species binder as a standalone .HTM export from the hub.',
-    suite: 'src/domain/__tests__/exportersRegistry.test.ts',
-    evidence: 'tested',
-    hideEffect: 'launcher',
-    hideNote:
-      'Hidden as a scope cut, not by a ruling. The Printable Binder card leaves the Import/Export hub, so a keeper can no longer export the binder as a standalone .HTM file. The Binder content module and its print preview are separate and stay. The exporter section is stubbed only once every export format is hidden.',
-  },
-  'report-dto': {
-    id: 'report-dto',
-    title: 'Normalized report DTO',
-    summary:
-      'The normalized PDF-ready report DTO as .JSON, for a report pipeline outside the app.',
-    suite: 'src/domain/__tests__/exportersRegistry.test.ts',
-    evidence: 'tested',
-    hideEffect: 'launcher',
-    hideNote:
-      'Hidden because no keeper screen uses the report JSON yet. The Normalized Species Report DTO (.JSON) card leaves the Import/Export hub, so a keeper can no longer download the PDF-ready report data. The Reports screen and its own report catalogue are a separate module. The exporter section is stubbed only once every export format is hidden.',
-  },
   importExport: {
     id: 'importExport',
     title: 'Import/Export',

@@ -62,14 +62,12 @@ import {
   getCurrentGoogleCalendarUser,
   getGoogleCalendarAccessToken,
   hasShippedGoogleCalendarClientId,
-  initGoogleCalendarAuth,
   listWritableGoogleCalendars,
   pushGenericTasksToGoogleCalendar,
   resetGoogleCalendarClientConfiguration,
   resolveGoogleCalendarClientId,
   setGoogleCalendarAccessToken,
   shouldTrySilentGoogleCalendarAuth,
-  signInGoogleCalendar,
   signOutGoogleCalendar,
   startGoogleCalendarOAuthRedirect,
 } from '@app/pedigreeCalendarClient';
@@ -935,23 +933,11 @@ describe('googleCalendarClient', () => {
     expect(getGoogleCalendarAccessToken()).toBe('pasted');
   });
 
-  it('reports sign-in as unavailable and clears the session on sign-out', async () => {
-    const diagnostic = vi.fn();
-    configureGoogleCalendarClient({ onDiagnosticEvent: diagnostic });
-    await expect(signInGoogleCalendar()).rejects.toThrow('Direct Google Calendar sign-in is disabled');
-    expect(diagnostic).toHaveBeenCalledTimes(1);
-
+  it('clears the session on sign-out', async () => {
     setGoogleCalendarAccessToken('tok');
     await signOutGoogleCalendar();
     expect(getGoogleCalendarAccessToken()).toBeNull();
     expect(getCurrentGoogleCalendarUser()).toBeNull();
-  });
-
-  it('reports a failed auth init and returns a no-op unsubscribe', () => {
-    const onFailure = vi.fn();
-    const unsubscribe = initGoogleCalendarAuth(undefined, onFailure);
-    expect(onFailure).toHaveBeenCalledWith(null);
-    expect(() => unsubscribe()).not.toThrow();
   });
 
   it('passes the server date header to the configured hook', async () => {

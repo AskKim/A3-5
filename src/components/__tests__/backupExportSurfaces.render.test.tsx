@@ -49,8 +49,8 @@ const { HIDDEN_MODULES, FORCED_ENABLED, DEFAULT_FORCED } = vi.hoisted(() => {
     'p2p-sync',
     'cloud-sync',
     'herdboss',
-    'report-dto',
-    'binder-export',
+    'reports',
+    'binder',
     'pedigree-cards',
   ] as const;
   return {
@@ -365,14 +365,14 @@ describe('ImportExportHubScreen framework-module gating', () => {
     cleanup();
 
     HIDDEN_MODULES.clear();
-    HIDDEN_MODULES.add('binder-export');
+    HIDDEN_MODULES.add('binder');
     renderHub();
     expect(screen.queryAllByRole('heading', { name: /Printable Binder/i })).toHaveLength(0);
     expect(screen.getAllByRole('heading', { name: /Shareable Pedigree Card/i }).length).toBe(1);
     cleanup();
 
     HIDDEN_MODULES.clear();
-    HIDDEN_MODULES.add('report-dto');
+    HIDDEN_MODULES.add('reports');
     renderHub();
     expect(
       screen.queryAllByRole('heading', { name: /Normalized Species Report DTO/i })
@@ -403,8 +403,8 @@ describe('ImportExportHubScreen framework-module gating', () => {
       'csv-exporter',
       'pedigree-print',
       'pedigree-cards',
-      'binder-export',
-      'report-dto',
+      'binder',
+      'reports',
       'ics-calendar',
       'herdboss',
     ]) {
@@ -426,8 +426,8 @@ describe('ImportExportHubScreen framework-module gating', () => {
       'csv-exporter',
       'pedigree-print',
       'pedigree-cards',
-      'binder-export',
-      'report-dto',
+      'binder',
+      'reports',
       'ics-calendar',
       'ocr-parser',
     ]) {

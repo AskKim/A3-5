@@ -10,6 +10,8 @@
  * React imports. Every `routeId` matches an exact `WorkspaceRoute` string from
  * `src/hooks/workspaceStore/workspaceRoutes.ts`.
  */
+import { defaultStorage } from './models';
+
 type DashboardQuickActionRouteId =
   | 'bench'
   | 'herd'
@@ -147,18 +149,8 @@ export function swapQuickActionSlot(
   return next;
 }
 
-function getDefaultStorage(): QuickActionStorageLike | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    return localStorage;
-  } catch {
-    // Storage probe or corrupt saved value: no value is available, so the default applies.
-    return null;
-  }
-}
-
 export function loadDashboardQuickActionIds(
-  storage: QuickActionStorageLike | null | undefined = getDefaultStorage()
+  storage: QuickActionStorageLike | null | undefined = defaultStorage()
 ): unknown {
   if (!storage) return [];
   try {
@@ -174,7 +166,7 @@ export function loadDashboardQuickActionIds(
 
 export function saveDashboardQuickActionIds(
   ids: readonly DashboardQuickActionId[],
-  storage: QuickActionStorageLike | null | undefined = getDefaultStorage()
+  storage: QuickActionStorageLike | null | undefined = defaultStorage()
 ): boolean {
   if (!storage) return false;
   const seen = new Set<DashboardQuickActionId>();

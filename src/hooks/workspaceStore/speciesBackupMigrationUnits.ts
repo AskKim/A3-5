@@ -48,7 +48,7 @@ async function runExportTimestampedSpeciesBackup(
   );
   const hydrated = await deps.hydrateSnapshotForExport(snapshot, speciesName);
   const { buildCompleteBackupZipToOpfsTmpOffThread } = await loadOffThreadWorkerClient();
-  const binderEnabled = isAppRouteEnabled('binder-export');
+  const binderEnabled = isAppRouteEnabled('binder');
   const archive = await buildCompleteBackupZipToOpfsTmpOffThread(hydrated, speciesName, {
     backupScope: 'species',
     backupReason: reason,

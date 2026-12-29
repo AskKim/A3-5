@@ -10,42 +10,50 @@ describe('googleCalendarClient Firebase-free offline behavior', () => {
     vi.resetModules();
   });
 
-  it('starts disconnected with no user or access token and cleanly detaches auth listener', async () => {
+  it('starts disconnected with no user or access token and clears the session on sign-out', async () => {
     const client = await import('../pedigreeCalendarClient');
-    const onSuccess = vi.fn();
-    const onFailure = vi.fn();
 
     expect(client.getCurrentGoogleCalendarUser()).toBeNull();
     expect(client.getGoogleCalendarAccessToken()).toBeNull();
 
-    const cleanup = client.initGoogleCalendarAuth(onSuccess, onFailure);
-    expect(onSuccess).not.toHaveBeenCalled();
-    expect(onFailure).toHaveBeenCalledWith(null);
-    cleanup();
+    client.setGoogleCalendarAccessToken('pasted-token');
+    expect(client.getGoogleCalendarAccessToken()).toBe('pasted-token');
 
     await client.signOutGoogleCalendar();
     expect(client.getGoogleCalendarAccessToken()).toBeNull();
+    expect(client.getCurrentGoogleCalendarUser()).toBeNull();
   });
 
-  it('rejects direct signInGoogleCalendar cleanly and directs users to offline .ICS export', async () => {
+  it('no longer exports the retired Firebase-era auth entry points', async () => {
     const client = await import('../pedigreeCalendarClient');
 
-    await expect(client.signInGoogleCalendar()).rejects.toThrow(/Firebase removed/i);
-    expect(client.getGoogleCalendarAccessToken()).toBeNull();
-    expect(client.getCurrentGoogleCalendarUser()).toBeNull();
+    expect('initGoogleCalendarAuth' in client).toBe(false);
+    expect('signInGoogleCalendar' in client).toBe(false);
   });
 
   it('resets configured diagnostic hooks cleanly via resetGoogleCalendarClientConfiguration', async () => {
     const client = await import('../pedigreeCalendarClient');
-    const onDiag = vi.fn();
-    client.configureGoogleCalendarClient({ onDiagnosticEvent: onDiag });
+    const onServerDateHeader = vi.fn();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ items: [] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json', date: 'Thu, 01 Jan 2026 00:00:00 GMT' },
+        })
+      )
+    );
+    try {
+      client.configureGoogleCalendarClient({ onServerDateHeader });
+      await client.listWritableGoogleCalendars('token');
+      expect(onServerDateHeader).toHaveBeenCalledTimes(1);
 
-    await expect(client.signInGoogleCalendar()).rejects.toThrow();
-    expect(onDiag).toHaveBeenCalledTimes(1);
-
-    onDiag.mockClear();
-    client.resetGoogleCalendarClientConfiguration();
-    await expect(client.signInGoogleCalendar()).rejects.toThrow();
-    expect(onDiag).not.toHaveBeenCalled();
+      onServerDateHeader.mockClear();
+      client.resetGoogleCalendarClientConfiguration();
+      await client.listWritableGoogleCalendars('token');
+      expect(onServerDateHeader).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -266,14 +266,14 @@
       return;
     }
     clearBootMarkers();
+    var cleanSearch = searchStr
+      .replace(/([?&])emergency_reset=true(&|$)/i, function (_m, p1, p2) {
+        return p2 ? p1 : '';
+      })
+      .replace(/[?&]$/, '');
     purgeSwAndCachesPreservingDb(function () {
       try {
         if (window.history && window.history.replaceState) {
-          var cleanSearch = searchStr
-            .replace(/([?&])emergency_reset=true(&|$)/i, function (_m, p1, p2) {
-              return p2 ? p1 : '';
-            })
-            .replace(/[?&]$/, '');
           var cleanUrl =
             window.location.pathname + cleanSearch + (window.location.hash || '');
           window.history.replaceState(null, '', cleanUrl);
@@ -299,7 +299,7 @@
       onAction: function () {
         var btn = this;
         var loc = window.location;
-        var target = loc.pathname + (loc.hash || '');
+        var target = loc.pathname + cleanSearch + (loc.hash || '');
         var offline = function () {
           btn.previousSibling.textContent =
             'The app needs the network to reopen. The records on this device are safe. Reconnect and press the button again.';

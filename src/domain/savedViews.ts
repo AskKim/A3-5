@@ -12,6 +12,7 @@
  */
 
 import { randomHexToken } from '@engine/primitives/randomToken';
+import { defaultStorage } from './models';
 
 export const HERD_SAVED_VIEWS_STORAGE_KEY = 'pedigree.herd.savedViews.v1';
 export const MAX_SAVED_VIEWS_PER_SCOPE = 12;
@@ -61,16 +62,6 @@ interface DeletePresetViewResult<TFilter> {
 }
 
 const warnedStorageKeys = new Set<string>();
-
-function getDefaultStorage(): SavedViewsStorageAdapter | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    return localStorage;
-  } catch {
-    // The failure is shown to the user in this panel's error message.
-    return null;
-  }
-}
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -146,7 +137,7 @@ export function loadSavedViews<TFilter>(
   sanitize: (raw: unknown) => TFilter,
   storage?: SavedViewsStorageAdapter | null
 ): ScopedSavedViewsStore<TFilter> {
-  const target = storage === undefined ? getDefaultStorage() : storage;
+  const target = storage === undefined ? defaultStorage() : storage;
   if (!target) return createEmptySavedViewsStore<TFilter>();
 
   let rawText: string | null = null;
@@ -221,7 +212,7 @@ export function persistSavedViews<TFilter>(
   store: ScopedSavedViewsStore<TFilter>,
   storage?: SavedViewsStorageAdapter | null
 ): PersistSavedViewsResult {
-  const target = storage === undefined ? getDefaultStorage() : storage;
+  const target = storage === undefined ? defaultStorage() : storage;
   if (!target) return { ok: false, quotaExceeded: false };
 
   try {
