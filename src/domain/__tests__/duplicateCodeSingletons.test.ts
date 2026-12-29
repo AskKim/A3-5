@@ -205,7 +205,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/pdf/blankPedigreePdf.ts',
       'src/domain/pdf/petBirthCertificatePdf.ts',
       'src/domain/pdf/breedingCertificatePdf.ts',
-      'src/domain/pdf/pedigreePdf/cellLayout.ts',
+      'src/domain/pdf/pedigreePdf/pdfObjects.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -229,7 +229,7 @@ describe('R1 duplicate code singletons', () => {
     }
 
     // Group 15: one shared pedigree subject-genetics block.
-    expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics.ts']);
+    expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics/pedigreeSubjectGenetics.ts']);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
       'src/domain/binderSections/shared.ts',

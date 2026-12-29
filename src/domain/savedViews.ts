@@ -35,7 +35,7 @@ export interface SavedViewsStorageAdapter {
   setItem(key: string, value: string): void;
 }
 
-export interface PersistSavedViewsResult {
+interface PersistSavedViewsResult {
   ok: boolean;
   quotaExceeded: boolean;
   warning?: string;

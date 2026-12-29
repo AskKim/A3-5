@@ -35,7 +35,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 
 const { HIDDEN_MODULES, FORCED_ENABLED, mocks, sharedSnapshot } = vi.hoisted(() => ({
   /** Holds the full snapshot built inside the store mock so the suite does not build it twice. */
@@ -96,8 +96,8 @@ vi.mock('@utils/lazyRoute', async (importOriginal) => {
 
 vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../hooks/useWorkspaceStore')>();
-  const { buildFullPredefinedSampleSnapshot: buildSnapshot } = await import(
-    '../../domain/sampleData'
+  const { makeCompactSampleSnapshot: buildSnapshot } = await import(
+    '../../domain/__tests__/testFixtures'
   );
   const snapshot = buildSnapshot();
   sharedSnapshot.current = snapshot;
@@ -192,7 +192,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
 
 const snapshot = sharedSnapshot.current
   ? structuredClone(sharedSnapshot.current as WorkspaceSnapshot)
-  : buildFullPredefinedSampleSnapshot();
+  : makeCompactSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 
 function renderHub(options?: {

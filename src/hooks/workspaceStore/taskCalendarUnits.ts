@@ -16,7 +16,6 @@ import { runMutation, loadCalendarExport, loadPedigreeCalendarClient } from './s
 import { deleteEntityRecord } from './entityCrudController';
 import type { TaskCalendarActionsDeps } from './taskCalendarActionDeps';
 import { getBrowserOnlineStatus, GOOGLE_CALENDAR_OFFLINE_MESSAGE } from '../../storage/storageProtection';
-import { copyTextWithFallback } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
 
@@ -441,6 +440,7 @@ export async function copyTaskAppLinkAction(
   const { buildTaskAppDeepLink } = await loadCalendarExport();
   const link = buildTaskAppDeepLink(base, task);
   if (!link) return;
+  const { copyTextWithFallback } = await import('@utils/webFileActions');
   const mode = await copyTextWithFallback(link);
   if (mode !== 'unsupported') {
     notify('Copied direct app task link to clipboard.');

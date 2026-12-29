@@ -18,7 +18,6 @@ import {
   readOpfsColdBundleBlob,
 } from '../../storage/opfsStorage';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
-import { downloadBlobDirect } from '@utils/webFileActions';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
 import { loadBackupVault } from './slicePorts';
@@ -101,6 +100,7 @@ export function useSyncColdStoreActions(deps: SyncActionsDeps) {
         notify(message);
         throw new Error(message);
       }
+      const { downloadBlobDirect } = await import('@utils/webFileActions');
       await downloadBlobDirect(res.fileName, res.blob);
       notify(`Downloaded ${res.fileName}.`);
     },

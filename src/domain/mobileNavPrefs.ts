@@ -9,7 +9,7 @@
  */
 
 export const MOBILE_NAV_SLOTS_STORAGE_KEY = 'pedigree.mobileNavSlots.v1';
-export const MAX_MOBILE_PINNED_SLOTS = 4;
+const MAX_MOBILE_PINNED_SLOTS = 4;
 export const DEFAULT_MOBILE_PINNED_SLOTS = [
   'dashboard',
   'herd',

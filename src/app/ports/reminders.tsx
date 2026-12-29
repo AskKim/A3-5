@@ -56,7 +56,7 @@ interface ReminderRunResult extends ReminderDeliveryResult {
 }
 
 /** Everything a reminder surface needs, with no storage or feature import on the component side. */
-export interface RemindersPort {
+interface RemindersPort {
   loadState(): ReminderPersistedState;
   getPermission(): ReminderPermissionState;
   requestPermission(): Promise<ReminderPermissionState>;

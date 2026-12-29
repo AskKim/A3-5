@@ -23,7 +23,7 @@ export interface TattooPatternConfig {
 
 export const DEFAULT_TATTOO_PATTERN_PREFIX = 'pedigree.tattooPattern.v1.';
 export const MAX_TATTOO_PREFIX_LENGTH = 10;
-export const MAX_TATTOO_SCAN_EXTRA = 500;
+const MAX_TATTOO_SCAN_EXTRA = 500;
 
 export interface TattooPatternStorageAdapter {
   getItem(key: string): string | null;
@@ -53,7 +53,7 @@ function getTattooPatternStorageKey(speciesKey: string): string {
  * Validates and clamps a raw tattoo pattern configuration.
  * Returns `null` if the input is not a valid pattern object.
  */
-export function sanitizeTattooPatternConfig(raw: unknown): TattooPatternConfig | null {
+function sanitizeTattooPatternConfig(raw: unknown): TattooPatternConfig | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const obj = raw as Record<string, unknown>;
   const prefix =

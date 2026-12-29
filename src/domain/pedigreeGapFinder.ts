@@ -19,7 +19,7 @@ import {
 } from './models';
 import { buildPedigreeSlots, buildSpeciesHerdMap } from './pedigreeCalculator';
 
-export const DEFAULT_PEDIGREE_GAP_MAX_RESULTS = 15;
+const DEFAULT_PEDIGREE_GAP_MAX_RESULTS = 15;
 const THREE_GEN_MAX_SLOTS = 14;
 
 export interface PedigreeGapItem {

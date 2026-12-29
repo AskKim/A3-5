@@ -20,7 +20,7 @@ import {
 } from '../../domain/savedViews';
 import type { PersistedHerdFilter, SavePresetOutcome } from './useHerdFilterState';
 
-export interface HerdSavedViewsBarProps {
+interface HerdSavedViewsBarProps {
   scopeKey?: string;
   presets: SavedViewRecord<PersistedHerdFilter>[];
   activePresetId: string | null;

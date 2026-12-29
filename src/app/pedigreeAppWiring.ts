@@ -94,10 +94,14 @@ import {
 import {
   configureWebFileBridge,
   configureWebFileRuntime,
-  shareTextFileOrDownload,
-} from '@utils/webFileActions';
+} from '@utils/webFileActionsConfig';
 
-export { shareTextFileOrDownload };
+export async function shareTextFileOrDownload(
+  params: Parameters<typeof import('@utils/webFileActions').shareTextFileOrDownload>[0]
+): Promise<import('@utils/webFileActions').FileShareOutcome> {
+  const { shareTextFileOrDownload: share } = await import('@utils/webFileActions');
+  return share(params);
+}
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';

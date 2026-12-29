@@ -292,7 +292,7 @@ export function countHerdFilterTabCounts(
   };
 }
 
-export interface HerdVisibleFacetCounts {
+interface HerdVisibleFacetCounts {
   activeCount: number;
   cullCount: number;
   archivedCount: number;
