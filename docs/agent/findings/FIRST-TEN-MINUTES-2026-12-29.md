@@ -81,18 +81,20 @@ says whether the app answers that question anywhere on that screen.
    Exact words: banner heading `New changes since your last backup`, then `Your last backup
    was saved Dec 29, 2026, 5:46 AM. Records were updated Dec 29, 2026, 5:46 AM.` Question:
    "I just saved a backup. Why does it say new changes, and do I need to save again?"
-   Answered: **no** (the banner shows two timestamps and no sentence saying whether the
-   latest records are in the backup).
+   Answered: was **no** (the banner showed two timestamps and no sentence saying whether the
+   latest records were in the backup). **Fixed 2026-12-29 on ee5f3914 / index-CCdm5Nv7.js:** the sentence now reads `Your last
+   backup was saved Dec 29, 2026, 5:46 AM. Records were updated Dec 29, 2026, 5:46 AM, so
+   your latest edits are not in that backup yet.` and the heading stays `New changes since
+   your last backup`. Now Answered: **yes**.
 
 10. **[2f5465cc / index-CSmPYBH_.js] Breeding Record — pairing logger, Rest window.**
     Exact words: `Rest window:` with buttons `14d`, `21d`, `30d` (`21d` selected), and
     `No prior recorded litter date.` Question: "What is the rest window, and which one
     should I pick?" Answered: **no** (the screen says earlier texts apply only with a
     prior litter date, but never says what the rest window is the wait for or how to
-    choose 14, 21 or 30 days). **This is the one row that one sentence on screen can fix:
-    add a sentence beside `Rest window:` that says it is the wait after a litter before
-    the doe is bred again, and pick the days your breed needs.** I stopped there and did
-    not change it.
+    choose 14, 21 or 30 days). **Fixed 2026-12-29 on ee5f3914 / index-CCdm5Nv7.js:** one sentence now sits under the
+    `14d` / `21d` / `30d` buttons: `Rest window is the wait after a litter before the doe
+    is bred again.` The field and its value are unchanged. Now Answered: **yes**.
 
 11. **[2f5465cc / index-CSmPYBH_.js] Breeding Record — ledger row after logging.**
     Exact words: `Logged First Doe × First Buck and scheduled 6 tasks.`, ledger row
@@ -107,25 +109,32 @@ says whether the app answers that question anywhere on that screen.
     photos · 2.6 KB · Banner 1-click save`, and `Backup Copy (Fallback) · IndexedDB
     Fallback · 2 animals · 0 photos · 1 species · 4.0 KB` with `Compare` and `Restore`.
     Question: "What is an IndexedDB Fallback Backup Copy, and is it a real backup I can
-    restore?" Answered: **no** (the page never explains `Fallback` or `IndexedDB`; it does
-    say `Backup Copies are real backups.` and `Backup files in .JSON, .ZIP, or raw .SQLITE
-    can be restored.`).
+    restore?" Answered: was **no** (the page did not explain `Fallback` or `IndexedDB`; it
+    only said `Backup Copies are real backups.` and `Backup files in .JSON, .ZIP, or raw
+    .SQLITE can be restored.`). **Fixed 2026-12-29 on ee5f3914 / index-CCdm5Nv7.js:** the row keeps `Backup Copy
+    (Fallback)`, drops `IndexedDB Fallback · ` from the keeper's line (it now starts
+    `2 animals · 0 photos · 1 species · 4.0 KB`), and adds the line `A Backup Copy the app
+    keeps in this browser. You can restore it.` The delete button's accessible name is now
+    `Delete Backup Copy <date>`. Now Answered: **yes**.
 
 13. **[2f5465cc / index-CSmPYBH_.js] Import/Export — Backup Status, after Complete Backup (.ZIP).**
     Exact words: `Backup Status`, `New changes since your last backup`, `just now`, and
     `Your latest workspace edits are covered by your backup from Dec 29, 2026, 5:46 AM.`
     Question: "Do I have changes that are not in the backup, or are my latest edits
-    covered?" Answered: **no** (the heading says new changes since the backup while the
-    sentence under it says the latest edits are covered; the screen does not resolve the
-    two).
+    covered?" Answered: was **no** (the heading said new changes since the backup while
+    the sentence under it said the latest edits were covered). **Fixed 2026-12-29 on ee5f3914 / index-CCdm5Nv7.js:** the
+    hub now shows the same sentence as row 9 under `New changes since your last backup`:
+    `Your last backup was saved Dec 29, 2026, 5:46 AM. Records were updated Dec 29, 2026,
+    5:46 AM, so your latest edits are not in that backup yet.` Now Answered: **yes**.
 
 ### Count
 
 - Numbered rows: **13**.
-- Rows the app does not answer: **8** (rows 2, 6, 7, 9, 10, 11, 12, 13).
-- Rows the app answers on that screen: **5** (rows 1, 3, 4, 5, 8).
-- Row named for a one-sentence fix, not changed here: **row 10** (Breeding Record, Rest
-  window).
+- Rows the app does not answer: **4** (rows 2, 6, 7, 11; was 8 before the 2026-12-29
+  wording fix).
+- Rows the app answers on that screen: **9** (rows 1, 3, 4, 5, 8, and fixed rows 9, 10,
+  12, 13).
+- Rows fixed 2026-12-29: **4** (rows 9, 10, 12, 13).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -158,6 +167,26 @@ says whether the app answers that question anywhere on that screen.
   (`Welcome back`, four choices, `I'm new — set me up`).
 - Browser state only was changed (one workspace and its downloaded backup file); no app
   code, tests, config, launch files or budget files were changed.
+
+### Wording fix check (2026-12-29)
+
+- Production keeper build `npm run build` on `ee5f39145`; `dist/build.json` records entry
+  `assets/index-CCdm5Nv7.js`, commit `ee5f3914`, `builtAt` `2026-12-29T10:57:39.683Z`, `dev
+  false`. Served on port 3006 at 390 × 844.
+- Row 10 on `/breeding/`: `Rest window:` `14d` `21d` `30d` then `Rest window is the wait
+  after a litter before the doe is bred again.` Field and selected value unchanged.
+- Row 12 on `/import-export/`: `Backup Copy (Fallback) · 12/29/2026, 6:01:23 AM`, `2
+  animals · 0 photos · 1 species · 4.0 KB`, `A Backup Copy the app keeps in this browser.
+  You can restore it.` `Compare` and `Restore` unchanged; no horizontal overflow.
+- Rows 9 and 13: `New changes since your last backup`, `just now` on `/import-export/`
+  and `Your last backup was saved Dec 29, 2026, 6:01 AM. Records were updated Dec 29,
+  2026, 6:01 AM, so your latest edits are not in that backup yet.` on both `/import-export/`
+  and `/herd/`. Buttons unchanged (`Save a backup`, `Open Backups`, `Remind me in 24
+  hours`).
+- Focused checks: `npx tsc --noEmit` PASS; `npx vitest run` on `backupStatus.test.ts`,
+  `UnifiedBackupVaultPanel.paths.test.tsx` and `tierARecoveryAndEditor.render.test.tsx`
+  65/65 pass (two existing delete-button name queries updated from `Delete IndexedDB
+  Backup Copy` to `Delete Backup Copy`; no new test).
 
 ### Source anchors
 

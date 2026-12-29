@@ -215,7 +215,7 @@ describe('AnimalEditorModal refusals', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'Birth date cannot be in the future.'
+      'Birth date cannot be in the future. Pick today or an earlier date.'
     );
     expect(onSave).not.toHaveBeenCalled();
 

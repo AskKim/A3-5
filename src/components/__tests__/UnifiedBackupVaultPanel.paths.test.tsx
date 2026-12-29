@@ -168,7 +168,7 @@ describe('UnifiedBackupVaultPanel paths', () => {
     expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1');
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB Backup Copy/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete Backup Copy/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Keep' }));
     expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
     expect(onDeleteRollingBackup).not.toHaveBeenCalled();
