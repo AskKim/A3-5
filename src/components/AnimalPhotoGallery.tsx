@@ -632,9 +632,11 @@ export function AnimalPhotoGallery({
               ))}
             </select>
 
-            <output aria-live="polite" className="sr-only">
-              {reorderAnnouncement}
-            </output>
+            {reorderAnnouncement && (
+              <output aria-live="polite" className="sr-only">
+                {reorderAnnouncement}
+              </output>
+            )}
           </div>
         )
       )}
