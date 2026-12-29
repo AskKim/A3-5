@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 18:14 CST — bo
+
+- Did: Split src/components/PairingComparisonMatrix.tsx (1237 lines) by job into src/components/pairingComparisonMatrix/ part files: PairingComparisonMatrix.tsx (365 lines), ComparisonTableSection.tsx (445), GoalFinderPanel.tsx (221), CandidatePickerPanel.tsx (188), ComparisonControlsRow.tsx (143), PairingComparisonMatrixHeader.tsx (126), ComparisonSummaryStrip.tsx (63), shared.ts (53) and index.ts (12); the public barrel src/components/PairingComparisonMatrix.tsx is now 11 lines and exports only PairingComparisonMatrix. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and no other component touched. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for this component (5 files, 179 tests) PASS. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
 ### 2026-12-28 17:29 CST — bo
 
 - Did: Split the remaining src/components/breeding/litterOutcome/LitterOutcomeModal.tsx (1146 lines) by job into six part files in the same litterOutcome/ folder: LitterOutcomeDateFields.tsx, LitterOutcomeCountsPanel.tsx, LitterOutcomeHerdToggle.tsx, LitterOutcomeOffspringPanel.tsx, LitterOutcomeGrowoutPanel.tsx and LitterOutcomeFooter.tsx, plus index.ts re-exporting only LitterOutcomeModal. The dialog file is now 454 lines and the public barrel src/components/breeding/LitterOutcomeModal.tsx keeps its path and export name. Code moved as it is, no renamed imported name, no behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and no other component touched. MODULES.md regenerated.

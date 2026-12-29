@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1324
-- **Reusable Framework (non-content-specific):** 112 (8.5%)
+- **Total Non-Test Source Modules:** 1333
+- **Reusable Framework (non-content-specific):** 112 (8.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 20
-- **Content-Specific Modules:** 1212 (91.5%)
+- **Content-Specific Modules:** 1221 (91.6%)
   - Domain Engines (`src/domain/`): 344
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 129
-  - UI Screens & Modals (`src/components/`): 555
+  - UI Screens & Modals (`src/components/`): 564
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -165,7 +165,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1212)
+## 2. Content-Specific Modules (1221)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (344)
 
@@ -844,7 +844,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (555)
+### Content-Specific UI Screens & Modals (`src/components/`) (564)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1189,6 +1189,15 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ModuleOwnershipInventory.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ModuleReferenceScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PairingComparisonMatrix.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/CandidatePickerPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/ComparisonControlsRow.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/ComparisonSummaryStrip.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/ComparisonTableSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/GoalFinderPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/index.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/PairingComparisonMatrix.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/PairingComparisonMatrixHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pairingComparisonMatrix/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PdfPrintWarningDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/BlankTemplatePrintPreview.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/EmergencySummaryDialog.tsx` | Content-specific React screen, panel, or modal component. |
