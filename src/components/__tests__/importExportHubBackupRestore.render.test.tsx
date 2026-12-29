@@ -50,7 +50,7 @@ import {
 } from '../hub/hubBackupImportActions';
 
 // These cases drive the shared sync panel, which ships hidden with `p2p-sync` and `cloud-sync`,
-// and the binder-inclusive archive, which ships hidden with `binder-export`.
+// and the binder-inclusive archive, which ships hidden with `binder`.
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
   const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
@@ -58,7 +58,7 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   return {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      id === 'binder-export' || forced(config, id),
+      id === 'binder' || forced(config, id),
   };
 });
 

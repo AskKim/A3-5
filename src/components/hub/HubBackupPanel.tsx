@@ -47,7 +47,7 @@ interface HubBackupPanelProps {
   backupStatus: BackupStatusEvaluation | null;
   backupSyncStatus: BackupSyncStatus | null;
   backupVaultEnabled: boolean;
-  /** False when `binder-export` is hidden, so the complete archive button cannot promise binders. */
+  /** False when `binder` is hidden, so the complete archive button cannot promise binders. */
   binderExportEnabled: boolean;
   /** The keeper's per-backup binder choice; unchecking skips the slow pages (batch 11). */
   includeBindersInBackup: boolean;

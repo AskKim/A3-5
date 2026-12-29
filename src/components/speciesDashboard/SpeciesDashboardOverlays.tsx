@@ -334,7 +334,7 @@ export function SpeciesDashboardSettingsSection({
             type="button"
             onClick={() => store.exportTimestampedSpeciesBackup(speciesProfile.name, 'manual')}
             title={
-              isAppRouteEnabled('binder-export')
+              isAppRouteEnabled('binder')
                 ? 'Downloads timestamped .ZIP with species JSON, records CSV, organized photos, and a Printable Binder (.HTM)'
                 : 'Downloads timestamped .ZIP with species JSON, records CSV, and organized photos'
             }
@@ -342,7 +342,7 @@ export function SpeciesDashboardSettingsSection({
           >
             <Download className={SHARED_CLASS_4} aria-hidden="true" />
             Backup {speciesProfile.name} (
-            {isAppRouteEnabled('binder-export') ? '.ZIP + Binder' : '.ZIP'})
+            {isAppRouteEnabled('binder') ? '.ZIP + Binder' : '.ZIP'})
           </button>
         )}
 
