@@ -136,6 +136,16 @@ Choices about what version comes next, what V4 and V5 include, and which modules
   - `docs/app/admin/QR_HANDOFF_2026-12-16.md` :: OPEN — no decision needed today
   - `src/domain/shareablePedigreeCard.ts` :: The QR code is a link into the app on the device that made this card.
 
+### Decide whether to build a storage quarantine store
+
+- **id:** `decision-quarantine-store-missing`
+- **tier:** `soft`
+- **summary:** WO-59 asked for a quarantine viewer for corrupt or set-aside database and image copies. No storage quarantine store exists in the app or in the engine, so nothing sets copies aside and the viewer can only say the list is unavailable.
+- **action:** Say whether to build a storage quarantine store first, or close WO-59.
+- **done when:** A storage quarantine store lists set-aside copies and the viewer shows them, or WO-59 is closed as not needed.
+- **evidence:**
+  - `src/domain/quarantineSummary.ts` :: no storage quarantine store exists in the app or the engine yet
+
 ## Build, budget and browsers
 
 <!-- human-queue-section: build-budget-browsers -->
