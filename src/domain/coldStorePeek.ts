@@ -6,8 +6,6 @@
  * PART 2 — FOR AI / DEVELOPERS: Zero DOM/React/fflate imports (never imports backupVaultMerge.ts). Prototype-safe tag map backed by localStorage try/catch.
  */
 
-import { getDefaultLocalStorage } from './localStorageAccess';
-
 export const COLD_STORE_TAGS_STORAGE_KEY = 'pedigree.coldStoreTags.v1';
 export const MAX_COLD_STORE_TAG_LENGTH = 40;
 export const MAX_COLD_STORE_PEEK_ROWS = 50;
@@ -51,8 +49,17 @@ export function parseColdStoreTagMap(rawJson: string | null): Record<string, str
   }
 }
 
+function getDefaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | undefined {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : undefined;
+  } catch {
+    // Storage probe: unavailable storage means the default applies.
+    return undefined;
+  }
+}
+
 export function loadColdStoreTags(
-  storage: Pick<Storage, 'getItem'> | null | undefined = getDefaultLocalStorage()
+  storage: Pick<Storage, 'getItem'> | undefined = getDefaultStorage()
 ): Record<string, string> {
   if (!storage) return createEmptyTagMap();
   try {
@@ -66,7 +73,7 @@ export function loadColdStoreTags(
 export function saveColdStoreTag(
   coldKey: string,
   rawTag: string,
-  storage: Pick<Storage, 'getItem' | 'setItem'> | null | undefined = getDefaultLocalStorage()
+  storage: Pick<Storage, 'getItem' | 'setItem'> | undefined = getDefaultStorage()
 ): { ok: boolean; tags: Record<string, string> } {
   const current = loadColdStoreTags(storage);
   const key = coldKey.trim();

@@ -2,9 +2,8 @@
 
 The pedigree domain itself: the record shapes, the biology, the calendar maths, the import/export
 formats, sync reconciliation and the engineering registries. Pure TypeScript — no React, no JSX, and
-no unguarded `window`/`document`/`localStorage` access: the preference helpers read device storage
-only through `localStorageAccess.ts`, and the only other exceptions are the boot-lock checksums in
-`bootEntryLocks.ts` and the page generator in `breederShowcase.ts`.
+no `window`/`document`/`localStorage` access (the only two exceptions are the boot-lock checksums in
+`bootEntryLocks.ts` and the page generator in `breederShowcase.ts`).
 
 Imports: `@engine/*` and its own files only. The domain is never imported by `@engine/*` or
 `@features/*`; `src/app`, `src/hooks`, `src/storage` and `src/components` consume it.
@@ -79,7 +78,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `calendarExport/multiSpeciesAgenda.ts` | Multi-species agenda builder returning sorted task and birth items with overdue flags. |
 | `calendarExport/taskIcsBuilder.ts` | Assembles task, breeding and show VEVENTs with alarms, quiet hours and deep links into one ICS file. |
 | `calendarExport/taskTitlesAndDeepLinks.ts` | Calendar export context types, alarm formatting, UTC helpers, species display tokens and deep-link builders. |
-| `localStorageAccess.ts` | One shared probe for the domain preference helpers that read and write `localStorage` through a small `getItem`/`setItem` shape; returns `null` when storage is missing or blocked. |
 | `quietHours.ts` | Optional Quiet Hours window (default 21:00–06:30) and Morning Digest preference for local and exported calendar task reminder times; never shifts All-Day events. |
 | `calendarImportApply.ts` | The keeper's three answers per calendar row (herd, create, skip) become the pairings to save and a named skip list; a title's verb sets the breeding status. |
 | `calendarImportTasks.ts` | The chores a calendar breeding implies (the same generator the Breeding page uses), split into the ones to add and the ones already on that animal and day. |

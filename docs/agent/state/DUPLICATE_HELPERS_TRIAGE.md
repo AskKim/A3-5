@@ -15,12 +15,12 @@ The helper scan lists names that two or more files define with different bodies.
 files is not always a copy: the app has many small `handleSave`/`handleCopy` handlers, and store
 actions that load a unit module and hand the call to it. The scan cannot tell those from a real copy.
 
-This landing merged the two groups that were safe real copies into one shared helper each:
-`getDefaultStorage` (eleven domain preference files now use `src/domain/localStorageAccess.ts`), and
-`readRows` (both CSV importers now use `readCsvFileRows` in `src/domain/inputSanitization.ts`). The
-scan now prints COUNT 51.
+This landing merged the one group that was a safe real copy without growing the build: `readRows`
+(both CSV importers now use `readCsvFileRows` in `src/domain/inputSanitization.ts`). The scan now
+prints COUNT 52. `getDefaultStorage` is a real copy too, but a shared module for it adds one
+all-modules build chunk and that build sits at its fixed ceiling, so it stays split for now.
 
-The other 51 groups stay on purpose; Part 2 says why for each one. Run `npm run scan:duplicate-helpers`
+The other 52 groups stay on purpose; Part 2 says why for each one. Run `npm run scan:duplicate-helpers`
 to see the live list.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -28,11 +28,10 @@ to see the live list.
 Run `npm run scan:duplicate-helpers -- --details` to print each body. The 53 groups from the sweep
 triage as follows; any group not named as consolidated is a keep, never an unopened copy.
 
-### Consolidated in this landing (2 groups, 13 files)
+### Consolidated in this landing (1 group, 3 files)
 
 | Group | Canonical home | Files changed |
 | --- | --- | --- |
-| `getDefaultStorage` | `src/domain/localStorageAccess.ts` (`getDefaultLocalStorage`) | `calendarFilters.ts`, `coldStorePeek.ts`, `dashboardPresets.ts`, `dashboardQuickActions.ts`, `importers/importBatchHistory.ts`, `memoTemplates.ts`, `mobileNavPrefs.ts`, `quietHours.ts`, `savedViews.ts`, `sequentialTattooId.ts`, `syncAndExports/thermalLabelPresets.ts` |
 | `readRows` | `src/domain/inputSanitization.ts` (`readCsvFileRows`) | `importers/kindlingCsvImport.ts`, `importers/taskCsvImport.ts` |
 
 `readCsvFileRows` takes the refusal sentences as options because the two importers keep different
@@ -57,10 +56,11 @@ seam that keeps the chunk split.
 `src/storage/opfs/index.ts` re-exports the implementation from `rawDump.ts` and `inspection.ts`
 through typed wrappers. Same pattern, same reason.
 
-### Keep — same name, behaviour differs on purpose (8 groups)
+### Keep — same name, behaviour differs on purpose (9 groups)
 
 | Group | Why it stays split |
 | --- | --- |
+| `getDefaultStorage` | Eleven private copies in domain preference files, and the cleanest consolidation candidate. A new shared module imported by all eleven adds one chunk to the all-modules build: local `npm run verify:audit-budget -- --build` measured 143 chunks (at the ceiling) and CI with `DEV_PAGES_REPO` set measured 144, crossing the fixed 143 ceiling. Until a chunk cut frees room, the copies stay; a ceiling raise is out of scope. |
 | `safeCents` | `economicsLedger/shared.ts` clamps and rounds any finite number; `judgeNotebook.ts` keeps only positive finite values unrounded. Pointing judge notebook at the ledger helper measured 145 audit-build chunks against the 143 ceiling (`npm run build:audit && npm run verify:audit-budget`), so it stays split; a ceiling raise is out of scope. |
 | `normalizeSpeciesKey` | `benchSession.ts` folds whitespace to `_` for a storage key; `dashboardPresets.ts` only trims and lowercases. |
 | `storageKeyForSpecies` | `breedingRestWindow.ts` keeps spaces; `nestboxPlanner.ts` replaces them with `-`. Both prefixes and keys are pinned by tests. |

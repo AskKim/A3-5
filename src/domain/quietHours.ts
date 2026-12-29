@@ -11,8 +11,6 @@
  * All `localStorage` access is guarded in `try/catch` via an optional minimal storage adapter.
  */
 
-import { getDefaultLocalStorage } from './localStorageAccess';
-
 export const QUIET_HOURS_STORAGE_KEY = 'pedigree.quietHours.v1';
 
 export interface QuietHoursPrefs {
@@ -106,12 +104,29 @@ export function resolveEffectiveReminderTime(
   return reminderTimeLocal;
 }
 
+function getDefaultStorage(): QuietHoursStorageAdapter | null {
+  try {
+    const candidate = (globalThis as { localStorage?: QuietHoursStorageAdapter }).localStorage;
+    if (
+      candidate &&
+      typeof candidate.getItem === 'function' &&
+      typeof candidate.setItem === 'function'
+    ) {
+      return candidate;
+    }
+    return null;
+  } catch {
+    // Storage probe or corrupt saved value: no value is available, so the default applies.
+    return null;
+  }
+}
+
 /**
  * Loads quiet-hours preferences safely. Corrupt JSON, missing storage, or throwing adapters
  * fall back cleanly to `DEFAULT_QUIET_HOURS_PREFS`.
  */
 export function loadQuietHoursPrefs(storage?: QuietHoursStorageAdapter): QuietHoursPrefs {
-  const target = storage ?? getDefaultLocalStorage();
+  const target = storage ?? getDefaultStorage();
   if (!target) return { ...DEFAULT_QUIET_HOURS_PREFS };
   try {
     const raw = target.getItem(QUIET_HOURS_STORAGE_KEY);
@@ -131,7 +146,7 @@ export function saveQuietHoursPrefs(
   storage?: QuietHoursStorageAdapter
 ): QuietHoursPrefs {
   const normalized = normalizeQuietHoursPrefs(prefs);
-  const target = storage ?? getDefaultLocalStorage();
+  const target = storage ?? getDefaultStorage();
   if (!target) return normalized;
   try {
     target.setItem(QUIET_HOURS_STORAGE_KEY, JSON.stringify(normalized));
