@@ -21,9 +21,10 @@ import { isSameSpecies, todayDateIso, type BreedingRecord } from '../../domain/m
 interface NestboxPlannerStripProps {
   breedings: ReadonlyArray<BreedingRecord>;
   speciesName: string;
+  onLogBreeding: () => void;
 }
 
-export function NestboxPlannerStrip({ breedings, speciesName }: NestboxPlannerStripProps) {
+export function NestboxPlannerStrip({ breedings, speciesName, onLogBreeding }: NestboxPlannerStripProps) {
   const inputId = useId();
   const yearMonth = todayDateIso().slice(0, 7);
 
@@ -123,6 +124,21 @@ export function NestboxPlannerStrip({ breedings, speciesName }: NestboxPlannerSt
           )}
         </div>
       </div>
+
+      {plan.totalDue === 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2">
+          <p className="min-w-0 text-xs text-[var(--workspace-muted)]">
+            Log a breeding above and set its bred date to see its due date and nestbox needs here.
+          </p>
+          <button
+            type="button"
+            onClick={onLogBreeding}
+            className="min-h-11 px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 shrink-0"
+          >
+            Log a breeding
+          </button>
+        </div>
+      )}
 
       {plan.totalDue > 0 && (
         <ul className="flex flex-wrap gap-2" aria-label="Weekly nestbox demand">

@@ -1020,6 +1020,12 @@ export function AnimalEditorLineageParents({
                 );
               })()}
             </div>
+            {projectedCoi && (
+              <p className="text-xs text-[var(--workspace-muted)]">
+                COI shows how closely related the parents are, and a low number such as 0.00%
+                means no shared ancestor was found in the recorded pedigree.
+              </p>
+            )}
 
             <div className={EDITOR_FORM_GRID_4_CLASS}>
               <RecordField

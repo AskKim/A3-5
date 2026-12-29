@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 03:03 CST — chats (chat: freebuff/live-docs-precache-audit-2026-12-29)
+
+- Did: Listed docs/agent/findings/PRECACHE_AUDIT_308.md on docs/agent/LIVE_DOCS.txt so verify:live-docs passes; the page is a real keeper precache audit landed at a134c24a9 with its docs/README row but no live-list line.
+- Ref: verify:live-docs PASS with the page present; no page content, check, prompt, vite.config.ts or ceiling changed.
+- Do not repeat: Nothing; refresh the audit appendix later if Kim wants current chunk hashes.
+- Chat: freebuff/live-docs-precache-audit-2026-12-29
+
 ### 2026-12-29 02:37 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
 
 - Did: Merge-train recovery for SWEEP-2026-12-28-CRIT-HIGH (H2-H7): first queue branch queue-1798530480715-b7c0f7337 passed preflight but was parked failed-1798530480715-b7c0f7337 on a conflict in generated docs/agent/rules/PLATFORM_RULES_FINDINGS.md. Merged origin/main 0db848564, kept main's copy of that generated file and reran npm run regen:agent-config (merged tree commit d3808ed6c). On the merged tree: tsc PASS, verify:gates (32 gates) PASS, verify:landing-tree PASS, gen-preflight --check in sync, build PASS, verify:chunks PASS, and 13 focused test files / 246 tests PASS. Full-suite verify:test-baseline locally had only the known wire test failure from the same-minute dana entry whose Ref says wire sha TBD; routeTable and calendarImportModal pass when run alone.

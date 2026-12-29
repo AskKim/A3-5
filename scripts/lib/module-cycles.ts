@@ -85,7 +85,8 @@ function resolveFile(target: string): string | null {
  */
 export function findModuleCycles(
   rootDir: string,
-  dirs: readonly string[] = MODULE_CYCLE_DIRS
+  dirs: readonly string[] = MODULE_CYCLE_DIRS,
+  readFileText: (absFile: string) => string = (absFile) => fs.readFileSync(absFile, 'utf8')
 ): string[] {
   const files = dirs
     .flatMap((dir) => walkNonTestSources(rootDir, dir))
@@ -93,7 +94,7 @@ export function findModuleCycles(
   const adjacency = new Map<string, string[]>();
 
   for (const absFile of files) {
-    const content = fs.readFileSync(absFile, 'utf8');
+    const content = readFileText(absFile);
     const deps: string[] = [];
     IMPORT_SPECIFIER.lastIndex = 0;
     let match: RegExpExecArray | null;

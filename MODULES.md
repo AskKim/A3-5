@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1436
-- **Reusable Framework (non-content-specific):** 113 (7.9%)
+- **Total Non-Test Source Modules:** 1476
+- **Reusable Framework (non-content-specific):** 113 (7.7%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1323 (92.1%)
+- **Content-Specific Modules:** 1363 (92.3%)
   - Domain Engines (`src/domain/`): 389
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 620
+  - UI Screens & Modals (`src/components/`): 660
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1323)
+## 2. Content-Specific Modules (1363)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (389)
 
@@ -891,7 +891,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (620)
+### Content-Specific UI Screens & Modals (`src/components/`) (660)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -912,18 +912,22 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/animalEditor/AnimalEditorDetailsFields.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorFooter.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorGeneticsSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/AnimalEditorModalSections.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorOffloadPrompt.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorPhotoSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorSaveFeedback.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/animalEditorSaveHandlers.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorSpeciesFields.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/DeleteAnimalDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/EarNumberCollisionDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/EditorWarning.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/Ownership.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorConflictState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorFieldInputs.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorForm.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorGeneticsRules.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/animalEditor/useAnimalEditorModalController.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorModalState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorModalUnits.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/useAnimalEditorRules.ts` | Content-specific React screen, panel, or modal component. |
@@ -1132,6 +1136,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/GettingStartedScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/HealthReferenceBackupReminder.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/HealthReferencePdfFolder.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/useHealthReferencePanel.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/useHealthReferencePanelActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/healthReference/useHealthReferencePanelState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/HealthReferencePanelPluginProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/HelpDocumentationModal.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1163,6 +1173,16 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/HerdSaleSheetModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdSavedViewsBar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/HerdScreenView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdBulkActionBarSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdFilterBar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdListCardSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdListHeader.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdOverlaysSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdPendingDraftBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdProfilePanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/HerdToolbarActions.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/useHerdScreenView.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdScreenViewPrintImports.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdSelectors.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/LegEntryButton.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1256,6 +1276,17 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/LinebreedingMap.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/LostAndFoundPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageEntryFormBottom.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageEntryFormTop.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageEntryModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageKpiCards.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileagePurposeBreakdown.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageToolbar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/MileageTripList.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/useMileageTaxPanel.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/useMileageTaxPanelActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/mileageTax/useMileageTaxPanelState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNav.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MobileBottomNavEnhanced.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1308,9 +1339,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/print-preview/printPreviewTypes.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/attempts.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/FooterActionRow.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/HeaderBlock.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/PdfPrintWarningBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/PreviewStageBlock.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewFileActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewLogoSummary.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/usePrintPreviewPrintStage.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/usePrintPreviewZoom.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewButton.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1326,6 +1360,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ReadOnlySafeModeBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/RecordField.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReportsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/EmptyStates.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/ReportsDirectory.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/ReportsPreview.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/ReportTable.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/reportsScreen/useReportsScreen.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/RouteHeading.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/admin.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/bench.tsx` | Content-specific React screen, panel, or modal component. |

@@ -517,7 +517,7 @@ if (duplicatePrecacheUrls.length > 0) {
 if (!fs.existsSync(BUDGET)) {
   budgetFailures.push(`missing ${path.relative(ROOT, BUDGET)}; run \`npm run verify:chunks -- --write-budget\``);
 } else {
-  const budget = JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as ChunkBudget;
+  const budget = budgetBefore ?? (JSON.parse(fs.readFileSync(BUDGET, 'utf8')) as ChunkBudget);
 
   /**
    * The caps this build is judged against.

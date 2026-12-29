@@ -216,7 +216,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The hint, the accessible name and the matched fields agree, and the no-match state offers a clear path for every active filter.
 - **note:** Raised by the 2026-12-15 Herd screen keeper walk; the missing visible label is already in the 2026-12-15 keyboard pass finding.
 - **evidence:**
-  - `src/components/herd/HerdScreenView.tsx` :: Search ${speciesProfile.name} by name
+  - `src/components/herd/herdScreenView/HerdFilterBar.tsx` :: Search ${speciesProfile.name} by name
   - `docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md` :: decision-herd-search-copy
 
 ### Settle what earns Grand Champion status and what the award words mean
@@ -454,7 +454,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** A failed Mileage CSV export either shows an inline action notice in wording you chose or the findings page records that the diagnostics alert is accepted.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/components/MileageTaxPanel.tsx` :: downloadMileageTaxCsv = async () =>
+  - `src/components/mileageTax/useMileageTaxPanelActions.ts` :: downloadMileageTaxCsv = useCallback(async
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Mileage export error presentation
 
 ### Decide how a processed harvest shows its Scheduled date

@@ -35,16 +35,16 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 117,962 | grep the file path you care about |
-| `MODULES.md` | 169,277 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 150,128 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 118,207 | grep the file path you care about |
+| `MODULES.md` | 174,019 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 150,242 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 146,785 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 123,385 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,020,219 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `HUMAN_QUEUE.md` | 123,425 | `npm run owner:queue` |
+| `docs/agent/team/wire/chats.md` | 1,020,796 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 455,096 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 58,433 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
-| `docs/agent/team/wire/dana.md` | 263,733 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 276,142 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
 | `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
 | `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
@@ -54,7 +54,7 @@ larger than every source file in the project:
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 29,858 | `rg` it for one platform or finding |
 | `src/components/README.md` | 100,840 | `rg` it for the component name |
 | `src/domain/README.md` | 48,417 | `rg` it for the module name |
-| `scripts/README.md` | 49,033 | `rg` it for the script or npm name |
+| `scripts/README.md` | 49,497 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 40,808 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 

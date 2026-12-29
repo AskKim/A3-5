@@ -159,14 +159,14 @@ describe('HerdScreen care log, breed menu and print previews', () => {
 
   it('opens the batch print preview and the tick sheet for selected animals', async () => {
     renderHerd();
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
 
     fireEvent.click(screen.getByRole('button', { name: 'Batch Print (1)' }));
     expect(await screen.findByRole('dialog', { name: /Batch Print/ })).toBeTruthy();
 
     cleanup();
     renderHerd();
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Tick Sheet (up to 12)' }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
   });

@@ -169,7 +169,13 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               >
                 <div className="text-[var(--workspace-muted)]">{label}</div>
                 <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">{value}</div>
-                <div className={CLASSES.b}>{detail}</div>
+                <div className={CLASSES.b}>
+                  {label === 'Breedings / Litters' ? (
+                    <>
+                      {detail.split('/')[0]}/<wbr />{detail.split('/')[1]}
+                    </>
+                  ) : detail}
+                </div>
               </div>
             ))}
           </div>

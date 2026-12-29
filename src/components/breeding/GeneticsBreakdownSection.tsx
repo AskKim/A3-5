@@ -79,6 +79,10 @@ export function GeneticsBreakdownSection(props: GeneticsBreakdownSectionProps) {
                   >
                     {coiAnalysis.risk.label} — {coiAnalysis.risk.guidance}
                   </div>
+                  <p className={`text-xs mt-1 ${MUTED_TEXT}`}>
+                    COI shows how closely related the parents are, and a low number such as 0.00%
+                    means no shared ancestor was found in the recorded pedigree.
+                  </p>
                 </div>
                 <div className="text-right text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                   <div>

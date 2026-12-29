@@ -237,7 +237,7 @@ export function UnifiedBackupVaultPanel({
       const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
       if (!safeName.toLowerCase().endsWith('.zip') || !hasZipMagic(head)) {
         setVaultError(
-          `File "${safeName}" is not a valid Backup Copy .ZIP file. Nothing in your records were changed.`
+          `File "${safeName}" is not a valid Backup Copy .ZIP file. Pick another Backup Copy .ZIP file with Open Backup Copy from Device. Nothing in your records were changed.`
         );
         return;
       }
@@ -924,12 +924,15 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className={SHARED_CLASS_10}>
-                    IndexedDB Fallback · {rb.animalCount} animal
+                    {rb.animalCount} animal
                     {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
                     {(rb.photoCount ?? 0) === 1 ? '' : 's'} ·{' '}
                     {rb.speciesCount} species · {formatByteSizePure(rb.byteSize)}
                     {drillStamps[`idb:${rb.key}`] ? ` · ${drillStamps[`idb:${rb.key}`].label}` : ''}
                   </div>
+                  <p className={SHARED_CLASS_11}>
+                    A Backup Copy the app keeps in this browser. You can restore it.
+                  </p>
                 </div>
 
                 <div className={SHARED_CLASS_9}>
@@ -1014,7 +1017,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmRestoreKey(null);
                           setConfirmDeleteKey(`idb:${rb.key}`);
                         }}
-                        aria-label={`Delete IndexedDB Backup Copy ${rb.savedAtIso}`}
+                        aria-label={`Delete Backup Copy ${rb.savedAtIso}`}
                         className={SHARED_CLASS_2}
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
