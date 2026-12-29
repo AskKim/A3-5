@@ -11,9 +11,8 @@ memory.
 This page is that list. Read it at the start of every polling cycle or wake, before you decide what
 to do. Inside one turn these pages do not change, so once per poll is enough.
 
-`npm run verify:poll-list` fails when this page loses a read or when an A3-5 path named here no
-longer exists. It checks the list and its paths only: no check can see whether a chat really read
-them.
+This page has no gate: the older `verify:poll-list` check was pruned on 2026-12-26, so the list is
+a reading rule only. No check can see whether a chat really read it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -33,7 +32,4 @@ At every poll or wake, read:
    `agent/IDLE_WORK_SHAPES.md`.
 10. When closing a row, `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
 
-**The check.** `npm run verify:poll-list` (`scripts/verify-poll-list.ts`) fails when an item above
-is missing from this page or when a backticked A3-5 path on this page does not exist on disk
-(`AskKim/buffy` paths are in another repo and skipped). `--rule <path>` reads a scratch copy for a
-deliberate-failure proof.
+**No gate.** `verify:poll-list` and its script were pruned on 2026-12-26; this page is a reading rule.
