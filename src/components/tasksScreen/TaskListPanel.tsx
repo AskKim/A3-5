@@ -8,7 +8,7 @@
  * Moved out of `TasksScreen.tsx` unchanged; presentational, driven by the screen's state and handlers.
  */
 import { CheckCircle2, Circle, Edit3, Trash2 } from 'lucide-react';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { lazy, Suspense, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import type { useActionNotice } from '@utils/useActionNotice';
 import type { useVirtualWindow } from '@utils/useVirtualWindow';
 import { ActionNotice } from '../ActionNotice';
@@ -16,6 +16,11 @@ import { canSnoozeTask } from '../../domain/taskSnooze';
 import { normalizeTaskZone } from '../../domain/taskZoneFilter';
 import type { WorkspaceTask } from '../../domain/models';
 import { dueLabel, dueTone, statusWordFor, type TaskFilter } from './shared';
+
+// WO-83: the repeat badge is lazy-loaded so its UI stays off the service-worker precache.
+const RepeatBadge = lazy(() =>
+  import('./RecurringChoreControls').then((module) => ({ default: module.RepeatBadge }))
+);
 interface TaskListPanelProps {
   taskListRef: RefObject<HTMLElement | null>;
   visible: WorkspaceTask[];
@@ -26,6 +31,7 @@ interface TaskListPanelProps {
   linkedStatusFor: (task: WorkspaceTask) => string;
   linkedBreedingLabelFor: (task: WorkspaceTask) => string;
   todayIso: string;
+  recurrenceDaysFor: (task: WorkspaceTask) => number | null;
   toggleTask: (task: WorkspaceTask) => Promise<void>;
   onOpenAnimal: (animalId: string) => void;
   busyTaskId: string | null;
@@ -55,6 +61,7 @@ export function TaskListPanel({
   linkedStatusFor,
   linkedBreedingLabelFor,
   todayIso,
+  recurrenceDaysFor,
   toggleTask,
   onOpenAnimal,
   busyTaskId,
@@ -105,6 +112,7 @@ export function TaskListPanel({
           const linkedStatus = linkedStatusFor(task);
           const linkedBreedingLabel = linkedBreedingLabelFor(task);
           const statusWord = statusWordFor(task, todayIso);
+          const repeatDays = recurrenceDaysFor(task);
           return (
           <div key={task.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
             <button
@@ -151,6 +159,11 @@ export function TaskListPanel({
                 <span className={`font-mono ${dueTone(task, todayIso)}`}>
                   {dueLabel(task, todayIso)}
                 </span>
+                {repeatDays ? (
+                  <Suspense fallback={null}>
+                    <RepeatBadge days={repeatDays} />
+                  </Suspense>
+                ) : null}
                 <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)]">
                   {task.category}
                 </span>
