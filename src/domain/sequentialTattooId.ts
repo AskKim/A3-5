@@ -13,6 +13,7 @@
  */
 
 import { isSameSpecies, normalizeBreedKey, type Animal } from './models';
+import { getDefaultLocalStorage } from './localStorageAccess';
 
 export interface TattooPatternConfig {
   prefix: string;
@@ -29,16 +30,6 @@ export interface TattooPatternStorageAdapter {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem?(key: string): void;
-}
-
-function getDefaultStorage(): TattooPatternStorageAdapter | null {
-  try {
-    const ls = (globalThis as { localStorage?: TattooPatternStorageAdapter }).localStorage;
-    return ls && typeof ls.getItem === 'function' && typeof ls.setItem === 'function' ? ls : null;
-  } catch {
-    // Storage probe or corrupt saved value: no value is available, so the default applies.
-    return null;
-  }
 }
 
 function normalizeTattooPatternSpeciesKey(speciesKey: string): string {
@@ -75,7 +66,7 @@ export function loadTattooPattern(
 ): TattooPatternConfig | null {
   const key = normalizeTattooPatternSpeciesKey(speciesKey);
   if (!key) return null;
-  const adapter = storage === undefined ? getDefaultStorage() : storage;
+  const adapter = storage === undefined ? getDefaultLocalStorage() : storage;
   if (!adapter) return null;
   try {
     const raw = adapter.getItem(getTattooPatternStorageKey(key));
@@ -96,7 +87,7 @@ export function saveTattooPattern(
   if (!key) return false;
   const clean = sanitizeTattooPatternConfig(config);
   if (!clean) return false;
-  const adapter = storage === undefined ? getDefaultStorage() : storage;
+  const adapter = storage === undefined ? getDefaultLocalStorage() : storage;
   if (!adapter) return false;
   try {
     adapter.setItem(getTattooPatternStorageKey(key), JSON.stringify(clean));
@@ -113,7 +104,7 @@ export function clearTattooPattern(
 ): boolean {
   const key = normalizeTattooPatternSpeciesKey(speciesKey);
   if (!key) return false;
-  const adapter = storage === undefined ? getDefaultStorage() : storage;
+  const adapter = storage === undefined ? getDefaultLocalStorage() : storage;
   if (!adapter) return false;
   try {
     if (typeof adapter.removeItem === 'function') {

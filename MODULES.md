@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1434
+- **Total Non-Test Source Modules:** 1436
 - **Reusable Framework (non-content-specific):** 113 (7.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1321 (92.1%)
-  - Domain Engines (`src/domain/`): 387
+- **Content-Specific Modules:** 1323 (92.1%)
+  - Domain Engines (`src/domain/`): 389
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1321)
+## 2. Content-Specific Modules (1323)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (387)
+### Domain Engines & Compatibility Facades (`src/domain/`) (389)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -340,6 +340,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/csvDateWindow.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvMappingRecipes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/csvRows.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/csvStarterTemplate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/evans/evansImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/evans/evansPreview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -374,6 +375,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/linebreedingMap.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/litterKitCount.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/litterNameThemes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/localStorageAccess.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/lostAndFound.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/memoTemplates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/mileageTaxLog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

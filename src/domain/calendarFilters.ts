@@ -11,6 +11,7 @@
  */
 
 import type { BreedingCalendarEvent } from './breedingCalendar';
+import { getDefaultLocalStorage } from './localStorageAccess';
 
 type BreedingCalendarEventKind = BreedingCalendarEvent['kind'];
 
@@ -55,18 +56,9 @@ export function filterCalendarEvents<T extends { kind: BreedingCalendarEventKind
 type ReadableStorage = Pick<Storage, 'getItem'>;
 type WritableStorage = Pick<Storage, 'setItem'>;
 
-function getDefaultStorage(): Storage | null {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : null;
-  } catch {
-    // Storage probe or corrupt saved value: no value is available, so the default applies.
-    return null;
-  }
-}
-
 /** Reads the persisted set of disabled category IDs safely; corrupt or unavailable storage returns empty. */
 export function loadDisabledCalendarCategories(
-  storage: ReadableStorage | null = getDefaultStorage()
+  storage: ReadableStorage | null = getDefaultLocalStorage()
 ): Set<CalendarCategoryId> {
   const disabled = new Set<CalendarCategoryId>();
   if (!storage) return disabled;
@@ -93,7 +85,7 @@ export function loadDisabledCalendarCategories(
  */
 export function loadCalendarFilterPrefs(
   enabledCategories: readonly CalendarCategoryId[],
-  storage: ReadableStorage | null = getDefaultStorage()
+  storage: ReadableStorage | null = getDefaultLocalStorage()
 ): Set<CalendarCategoryId> {
   const disabled = loadDisabledCalendarCategories(storage);
   const active = new Set<CalendarCategoryId>();
@@ -108,7 +100,7 @@ export function loadCalendarFilterPrefs(
 /** Saves the disabled category IDs to storage inside try/catch; returns false if persistence fails. */
 export function saveCalendarFilterPrefs(
   disabledIds: ReadonlySet<CalendarCategoryId>,
-  storage: WritableStorage | null = getDefaultStorage()
+  storage: WritableStorage | null = getDefaultLocalStorage()
 ): boolean {
   if (!storage) return false;
   try {

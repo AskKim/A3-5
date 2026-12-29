@@ -8,6 +8,7 @@
 
 import type { ThermalCageCardOptions } from './thermalCageCard';
 import type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
+import { getDefaultLocalStorage } from '../localStorageAccess';
 
 export type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
 
@@ -62,17 +63,8 @@ function isThermalLabelPresetId(value: unknown): value is ThermalLabelPresetId {
   return typeof value === 'string' && PRESET_BY_ID.has(value);
 }
 
-function getDefaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | undefined {
-  try {
-    return typeof localStorage !== 'undefined' ? localStorage : undefined;
-  } catch {
-    // The failure is shown to the user in this panel's error message.
-    return undefined;
-  }
-}
-
 export function loadThermalLabelPreset(
-  storage: Pick<Storage, 'getItem'> | undefined = getDefaultStorage()
+  storage: Pick<Storage, 'getItem'> | null | undefined = getDefaultLocalStorage()
 ): ThermalLabelPresetId | null {
   if (!storage) return null;
   try {
@@ -90,7 +82,7 @@ export function loadThermalLabelPreset(
 
 export function saveThermalLabelPreset(
   id: ThermalLabelPresetId,
-  storage: Pick<Storage, 'setItem'> | undefined = getDefaultStorage()
+  storage: Pick<Storage, 'setItem'> | null | undefined = getDefaultLocalStorage()
 ): boolean {
   if (!storage || !isThermalLabelPresetId(id)) return false;
   try {

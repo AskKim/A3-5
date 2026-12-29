@@ -11,6 +11,7 @@
  * computed strictly from `allEnabledIds` so disabled module names are never leaked into the UI.
  */
 import type { SpeciesHubBlockId } from './models/primitives';
+import { getDefaultLocalStorage } from './localStorageAccess';
 
 export const DASHBOARD_PRESET_STORAGE_KEY_PREFIX = 'pedigree.dashboardPreset.v1.';
 
@@ -252,19 +253,9 @@ export function formatDashboardPresetCaption(
   return orderedLabels.join(' + ');
 }
 
-function getDefaultStorage(): DashboardPresetStorageLike | null {
-  try {
-    if (typeof localStorage === 'undefined') return null;
-    return localStorage;
-  } catch {
-    // The failure is shown to the user in this panel's error message.
-    return null;
-  }
-}
-
 export function loadDashboardHiddenBlocks(
   speciesKey: string,
-  storage: DashboardPresetStorageLike | null | undefined = getDefaultStorage()
+  storage: DashboardPresetStorageLike | null | undefined = getDefaultLocalStorage()
 ): SpeciesHubBlockId[] {
   if (!storage) return [];
   const normalized = normalizeSpeciesKey(speciesKey);
@@ -292,7 +283,7 @@ export function loadDashboardHiddenBlocks(
 export function saveDashboardHiddenBlocks(
   speciesKey: string,
   hiddenIds: readonly SpeciesHubBlockId[],
-  storage: DashboardPresetStorageLike | null | undefined = getDefaultStorage()
+  storage: DashboardPresetStorageLike | null | undefined = getDefaultLocalStorage()
 ): boolean {
   if (!storage) return false;
   const normalized = normalizeSpeciesKey(speciesKey);
