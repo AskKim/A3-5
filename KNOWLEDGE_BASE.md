@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1424 TypeScript/TSX/CSS files, 320,234 lines.
+- **Source files:** 1425 TypeScript/TSX/CSS files, 319,274 lines.
 - **Tests:** 1087 test files, 320,530 lines, run by Vitest.
-- **Module split:** 1523 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1410 content-specific modules.
+- **Module split:** 1524 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1411 content-specific modules.
 - **npm scripts:** 109 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 696 | 150,694 |
-| `src/domain/` | 400 | 100,184 |
+| `src/components/` | 701 | 150,862 |
+| `src/domain/` | 396 | 99,056 |
 | `src/storage/` | 108 | 26,919 |
 | `src/hooks/` | 130 | 23,316 |
 | `src/app/` | 67 | 9,976 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.1% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 400 | 26.3% |
+| Domain engines (`src/domain/`) | 396 | 26.0% |
 | App composition (`src/app/`) | 67 | 4.4% |
 | Storage adapters (`src/storage/`) | 108 | 7.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 8.5% |
-| UI screens (`src/components/`) | 696 | 45.7% |
+| UI screens (`src/components/`) | 701 | 46.0% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1523 | 100% |
+| **Total** | 1524 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1316,7 +1316,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `@askkim/binder` | `0.1.0-alpha.1` | 3 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
 | `@askkim/cages` | `0.1.0-alpha.1` | 3 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
-| `@askkim/care-log` | `0.1.0-alpha.4` | 3 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
+| `@askkim/care-log` | `0.1.0-alpha.5` | 4 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
 | `@askkim/health-reference` | `0.1.0-alpha.1` | 3 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
@@ -1326,10 +1326,10 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-economics` | `0.1.0-alpha.1` | 3 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.2` | 4 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
 | `@askkim/pedigree-evans` | `0.1.0-alpha.1` | 3 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
-| `@askkim/pedigree-feed` | `0.1.0-alpha.1` | 3 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
-| `@askkim/pedigree-genetics` | `0.1.0-alpha.1` | 3 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
+| `@askkim/pedigree-feed` | `0.1.0-alpha.2` | 8 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
+| `@askkim/pedigree-genetics` | `0.1.0-alpha.2` | 4 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
 | `@askkim/pedigree-growth` | `0.1.0-alpha.1` | 3 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
-| `@askkim/pedigree-host` | `0.1.0-alpha.2` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.3` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
 | `@askkim/pedigree-journal` | `0.1.0-alpha.1` | 3 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
 | `@askkim/pedigree-judge` | `0.1.0-alpha.1` | 3 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.1` | 3 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
@@ -1342,7 +1342,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 316 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `1.96.0` | 320 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `19.3.1` | 505 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
