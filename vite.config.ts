@@ -750,6 +750,11 @@ export default defineConfig(() => {
       teamworkDocsPlugin({ devPreview }),
       VitePWA({
         registerType: 'prompt',
+        // `src/main.tsx` imports `virtual:pwa-register`, so the plugin builds the registration
+        // module itself and the page controls when an update takes over. Pin the script injection
+        // off: `auto` can decide to inject `registerSW.js` when its module-load check races the
+        // build's HTML pass, and the built-worker test forbids that injected registration script.
+        injectRegister: false,
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
         // the offline worker is hand-written in `src/sw.ts` and Workbox only injects the precache
         // manifest into it. `rollupFormat: 'iife'` keeps it a classic script, so registration stays
@@ -1057,6 +1062,16 @@ export default defineConfig(() => {
       ],
     },
     build: {
+      // The shared archive worker is emitted as a main-build chunk. Its dynamic imports must not
+      // inject the page's module-preload <link> helper, because a worker has no document or window.
+      modulePreload: {
+        resolveDependencies(_filename, deps, context) {
+          if (context.hostType === 'js' && /(?:^|[\\/])archiveAndImport\.worker-[^/]+\.js$/.test(context.hostId)) {
+            return [];
+          }
+          return deps;
+        },
+      },
       reportCompressedSize: false,
       target: [...BUILD_SYNTAX_TARGETS],
       cssTarget: [...BUILD_CSS_TARGETS],
@@ -1111,7 +1126,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'carrierGenetics',
-                test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics(?:\.ts|[\\/].*)|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts|transferPacket\.ts)$/,
+                test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics(?:\.ts|[\\/].*)|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 43,
               },
@@ -1125,7 +1140,7 @@ export default defineConfig(() => {
                 // Merge the small AI Studio sync helper chunks into one shared lazy chunk so the
                 // bundle keeps the same chunk and static-edge ceilings as main.
                 name: 'aiStudioShared',
-                test: /[\\/]src[\\/](?:app[\\/](?:adminQuickAddPack|ports[\\/]storageStress)\.ts|components[\\/](?:DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:arbaBreeds|mobileNavPrefs|displayPrefs|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/]workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|customSpeciesFields|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
+                test: /[\\/]src[\\/](?:app[\\/](?:adminQuickAddPack|ports[\\/]storageStress)\.ts|components[\\/](?:DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:arbaBreeds|mobileNavPrefs|displayPrefs|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/]workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|quickJumpIndex|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|transferPacket)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
                 includeDependenciesRecursively: false,
                 priority: 40,
               },
@@ -1192,7 +1207,7 @@ export default defineConfig(() => {
                 // rides in `offThreadWorkerClient`, which it already imports for the support
                 // bundle, so the split costs no chunk and boot gains nothing.
                 name: 'offThreadWorkerClient',
-                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$|[\\/]src[\\/]domain[\\/]customSpeciesFields\.ts$/,
                 includeDependenciesRecursively: true,
                 priority: 26,
               },

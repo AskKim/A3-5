@@ -109,7 +109,15 @@ const walkFiles = (root: string, relativeDir: string, extensions: string[]): str
   return found;
 };
 
-const read = (root: string, relative: string): string => fs.readFileSync(path.join(root, ...relative.split('/')), 'utf8');
+const fileTextCache = new Map<string, string>();
+const read = (root: string, relative: string): string => {
+  const file = path.join(root, ...relative.split('/'));
+  const cached = fileTextCache.get(file);
+  if (cached !== undefined) return cached;
+  const text = fs.readFileSync(file, 'utf8');
+  fileTextCache.set(file, text);
+  return text;
+};
 
 /** Remove comments outside strings so a filename in a comment is not counted as a reader. */
 const withoutComments = (text: string): string => {

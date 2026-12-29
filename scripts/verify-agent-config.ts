@@ -77,13 +77,20 @@ export const AGENT_FILES = [
 /** Needles that make the plan claim protocol real in the digest. */
 const CLAIM_NEEDLES = ['AskKim/staging', 'claims/', 'claim', 'heartbeat'] as const;
 
-const readText = (root: string, rel: string): string | undefined => {
+type FileTextCache = Map<string, string | undefined>;
+
+const readText = (root: string, rel: string, cache?: FileTextCache): string | undefined => {
+  const key = path.resolve(root, rel);
+  if (cache?.has(key)) return cache.get(key);
+  let text: string | undefined;
   try {
-    return fs.readFileSync(path.join(root, rel), 'utf8');
+    text = fs.readFileSync(key, 'utf8');
   } catch {
     // A missing or unreadable file is reported as a problem by the caller.
-    return undefined;
+    text = undefined;
   }
+  cache?.set(key, text);
+  return text;
 };
 
 /** Problems in the digest's plan claim protocol line. */
@@ -102,7 +109,8 @@ export function digestClaimProblems(digestSource: string | undefined): string[] 
 /** Every cited `npm run <script>` in the binding rule files that `scripts` does not hold. */
 export function citedNpmCommandProblems(
   root: string,
-  scripts: Record<string, string> | undefined
+  scripts: Record<string, string> | undefined,
+  cache?: FileTextCache
 ): string[] {
   const problems: string[] = [];
   if (scripts === undefined) return ['package.json has no scripts object'];
@@ -119,7 +127,7 @@ export function citedNpmCommandProblems(
   for (const rel of files) {
     if (seen.has(rel)) continue;
     seen.add(rel);
-    const text = readText(root, rel);
+    const text = readText(root, rel, cache);
     if (text === undefined) {
       problems.push(`${rel} is missing`);
       continue;
@@ -175,34 +183,36 @@ export function aiderReadProblems(
 /** Every problem the gate reports for `root`; an empty list is a pass. */
 export function agentConfigProblems(root: string = process.cwd()): string[] {
   const problems: string[] = [];
+  const fileTextCache: FileTextCache = new Map();
+  const read = (rel: string): string | undefined => readText(root, rel, fileTextCache);
 
-  const rendered = renderAll(root);
+  const rendered = renderAll(root, fileTextCache);
   problems.push(...rendered.problems);
-  for (const rel of driftedFiles(root, rendered)) {
+  for (const rel of driftedFiles(root, rendered, fileTextCache)) {
     problems.push(`${rel} differs from its render; run \`npm run regen:agent-config\``);
   }
 
-  problems.push(...digestClaimProblems(readText(root, DIGEST_PATH)));
+  problems.push(...digestClaimProblems(read(DIGEST_PATH)));
 
   let scripts: Record<string, string> | undefined;
   try {
-    const parsed = JSON.parse(readText(root, 'package.json') ?? '') as { scripts?: Record<string, string> };
+    const parsed = JSON.parse(read('package.json') ?? '') as { scripts?: Record<string, string> };
     scripts = parsed.scripts;
   } catch {
     // Reported below as an unreadable package.json.
     scripts = undefined;
   }
   if (scripts === undefined) problems.push('package.json is missing or has no scripts object');
-  else problems.push(...citedNpmCommandProblems(root, scripts));
+  else problems.push(...citedNpmCommandProblems(root, scripts, fileTextCache));
 
   problems.push(
-    ...aiderReadProblems(readText(root, '.aider.conf.yml'), (rel) => {
-      const text = readText(root, rel);
+    ...aiderReadProblems(read('.aider.conf.yml'), (rel) => {
+      const text = read(rel);
       return text === undefined ? undefined : Buffer.byteLength(text, 'utf8');
     })
   );
 
-  const hook = readText(root, 'scripts/post-git-merge.sh');
+  const hook = read('scripts/post-git-merge.sh');
   if (hook === undefined) {
     problems.push('scripts/post-git-merge.sh is missing');
   } else {
@@ -211,13 +221,13 @@ export function agentConfigProblems(root: string = process.cwd()): string[] {
     }
   }
 
-  const findings = readText(root, FINDINGS_PATH);
+  const findings = read(FINDINGS_PATH);
   if (findings === undefined) {
     problems.push(`${FINDINGS_PATH} is missing`);
   } else {
     problems.push(...pathScopedRowProblems(findings, (rel) => fs.existsSync(path.join(root, rel))));
     for (const rule of SCOPED_RULES) {
-      const text = readText(root, rule.path);
+      const text = read(rule.path);
       if (text === undefined) continue;
       for (const needle of rule.needles) {
         if (!text.includes(needle)) {

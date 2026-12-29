@@ -64,6 +64,14 @@ interface ChunkBudget {
 
 const DIST = path.resolve('dist');
 const failures: string[] = [];
+const fileTextCache = new Map<string, string>();
+function readFileOnce(file: string): string {
+  const cached = fileTextCache.get(file);
+  if (cached !== undefined) return cached;
+  const text = fs.readFileSync(file, 'utf8');
+  fileTextCache.set(file, text);
+  return text;
+}
 
 function fail(message: string): void {
   failures.push(message);
@@ -188,7 +196,7 @@ function verifyPrecacheSetEquality(precacheUrls: readonly string[]): void {
   // Every excluded page still has to be answerable offline. Its own document is the first answer;
   // the precached landing shell the worker resolves a route from is the second. Neither is a fail.
   const workerFile = path.join(DIST, 'sw.js');
-  const worker = fs.existsSync(workerFile) ? fs.readFileSync(workerFile, 'utf8') : '';
+  const worker = fs.existsSync(workerFile) ? readFileOnce(workerFile) : '';
   const navigationFallback =
     worker.includes('registerRoute') && worker.includes('navigate') && worker.includes('404.html');
   const landingShell = actualSet.has('index.html');
@@ -312,7 +320,7 @@ if (!manifest) {
     .readdirSync(path.join(DIST, 'assets'))
     .filter((file) => file.endsWith('.js'));
   const serviceWorker = fs.existsSync(path.join(DIST, 'sw.js'))
-    ? fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8')
+    ? readFileOnce(path.join(DIST, 'sw.js'))
     : '';
 
   // A route imports its screen dynamically, so the placeholder is a chunk of its own: every omitted
@@ -423,6 +431,9 @@ if (!manifest) {
         .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(DIST, entry.name, 'index.html')))
         .map((entry) => `${entry.name}/index.html`),
     ];
+    const htmlText = new Map(
+      htmlPages.map((page) => [page, fs.readFileSync(path.join(DIST, page), 'utf8')])
+    );
     for (const id of hiddenDeepLinks) {
       if (fs.existsSync(path.join(DIST, id, 'index.html'))) {
         fail(`\`${id}\` is hidden but its prerendered page still ships: ${id}/index.html`);
@@ -432,7 +443,7 @@ if (!manifest) {
       }
       const linkPattern = new RegExp(`href="[^"]*/${id}/`);
       for (const page of htmlPages) {
-        const html = fs.readFileSync(path.join(DIST, page), 'utf8');
+        const html = htmlText.get(page) ?? '';
         if (linkPattern.test(html)) {
           fail(`\`${id}\` is hidden but ${page} still links to its path`);
         }
