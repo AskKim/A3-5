@@ -32,7 +32,14 @@ function git(argv) {
  * hashed with --write-hash) before this is read, so an uncommitted edit cannot masquerade as a
  * reviewed Phase A.
  */
+let scopeHashComputed = false;
+let cachedScopeHash = null;
+
 export function phaseAScopeHash() {
+  // Resolve the tracked tree once per script run: the state reader and writer may each ask for the
+  // same HEAD tree more than once, and the answer cannot change inside one process.
+  if (scopeHashComputed) return cachedScopeHash;
+  scopeHashComputed = true;
   const tree = git(['ls-tree', '-r', 'HEAD']);
   if (tree === null) return null;
   const lines = tree
@@ -44,7 +51,8 @@ export function phaseAScopeHash() {
       return `${sha} ${filePath}`;
     })
     .sort();
-  return createHash('sha256').update(lines.join('\n')).digest('hex');
+  cachedScopeHash = createHash('sha256').update(lines.join('\n')).digest('hex');
+  return cachedScopeHash;
 }
 
 /** Top heading and line count of the improvement log, stored as `improvement_log_anchor`. */
