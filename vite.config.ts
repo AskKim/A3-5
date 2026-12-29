@@ -1333,7 +1333,10 @@ export default defineConfig(() => {
                 // screen that imports the backup/export barrel.
                 // `workspaceBackupHeader` is only called by the lazy backup parser and the wiped
                 // storage recovery modal; keeping it here drops it from the boot closure.
-                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
+                // `formatTags` and `vaultKindLabels` have the same callers (this chunk and the
+                // recovery modal, which already imports this chunk); grouping them here removes
+                // them from boot with no new chunk or static edge (audit 310).
+                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels)\.ts|components[\\/]herd[\\/]ThermalLabelPresetChips\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1430,6 +1433,17 @@ export default defineConfig(() => {
                 priority: 12,
               },
               {
+                // `domain/styleTokens` has no boot caller. Its three caller chunks (shareable
+                // pedigree card, breeder showcase and print preview) all already load the lazy
+                // `qrCode` chunk, so grouping it here removes it from boot with no new chunk or
+                // static edge (audit 310). The other modules are the print/share primitives the
+                // automatic chunker already put in `qrCode`; listing them keeps that one chunk.
+                name: 'qrCode',
+                test: /[\\/]src[\\/]domain[\\/](?:styleTokens|qrCode|pairingLabel|pedigreeAncestorCell|pedigreePrintStyles|printPageBox|themePalettePrint)\.ts$|(?:[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/]primitives[\\/]qrCodec\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
                 // `engine/render/htmlDocument` is the shared page shell for the 21 export builders.
                 // It is grouped here on purpose: two boot-resident exporters import it, so a
                 // standalone shared module would become a 32nd boot chunk (+1 KiB) for ~700 bytes
@@ -1499,13 +1513,13 @@ export default defineConfig(() => {
                 // `domain/backupIntegrity` joins because the lazy backup-file-transfer unit and the
                 // statically loaded syncAndExports both read its seal check; left alone it hoisted
                 // into a 19th boot chunk for bytes boot already loads.
-                // `domain/vaultKindLabels` stays so the recovery modal's kind-label helper shares
-                // this chunk instead of loading the full backup reader or vault, without adding a
-                // chunk or edge. `domain/workspaceBackupHeader` is not here: nothing in boot calls
+                // `domain/vaultKindLabels` and `domain/formatTags` are NOT here: both are called
+                // only by lazy chunks, so they ride in `domain-backups` and leave boot (audit
+                // 310). `domain/workspaceBackupHeader` is not here either: nothing in boot calls
                 // it, so it stays with the lazy backup parser in `domain-backups`.
-                // `domain/formatTags` joins because both the boot chunk and the backup reader now
-                // read the format-tag matcher; left alone it became a shared boot chunk.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|vaultKindLabels|formatTags|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|styleTokens|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleOwned|ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$/,
+                // `domain/styleTokens` is NOT here: its three caller chunks all already load the
+                // lazy `qrCode` chunk, so it rides there and leaves boot at zero new edges.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleOwned|ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
