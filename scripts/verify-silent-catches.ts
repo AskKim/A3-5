@@ -38,12 +38,12 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
-export interface CommentSpan {
+interface CommentSpan {
   start: number;
   end: number;
 }
 
-export interface CatchClause {
+interface CatchClause {
   line: number;
   silent: boolean;
   hasReason: boolean;
@@ -255,7 +255,7 @@ function writeBaseline(measurement: Measurement): void {
   process.stdout.write('[verify:silent-catches] PASS — the tree now matches its recorded baseline.\n');
 }
 
-export interface EvaluationResult {
+interface EvaluationResult {
   failures: string[];
   shrinkable: string[];
   total: number;

@@ -55,7 +55,7 @@ const UTC_STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const KEY_VALUE = /^([A-Za-z_]+):\s*(.*)$/;
 const LIST_ITEM = /^-\s*([A-Za-z_]+):\s*(.*)$/;
 
-export interface ClaimHold {
+interface ClaimHold {
   /** Claim file name inside `claims/`. */
   readonly file: string;
   readonly plan: string;
@@ -69,7 +69,7 @@ export interface ClaimHold {
   readonly live: boolean;
 }
 
-export interface StagingClaimsResult {
+interface StagingClaimsResult {
   readonly filesRead: number;
   readonly claimsRead: number;
   readonly holds: readonly ClaimHold[];
