@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 11:46 CST — dana
+
+- Did: R10(b) split AnimalEditorGeneticsSection.tsx into host + 3 parts (genotype, locus builder, carriers) plus shared props/type leaf in src/domain/animalEditorGeneticsSectionTypes.ts; total 21,136 B vs 23,081 B cap; host 27 lines; tests pass; landed 2946afb02.
+- Ref: AnimalEditorGeneticsSection exported name and props unchanged; importers/tests untouched; no behavior change; verify:gates, verify:layers, verify:chunks, verify:bundle-budget, verify:modules, verify:landing-tree green.
+- Do not repeat: Nothing.
+
 ### 2026-12-29 10:18 CST — dana
 
 - Did: PEDIGREE-CARD-TEXT-1 landed on A3-5 main. Measured keeper build with Rabbit sample herd at 1280x900 and 390x844, 4 generations, 15 cards: before and after, 0 cut names and 0 cut detail lines at both widths (198x104 cards, no height change). Main already carried another chat's fix 398c7df91 (merged 953d38435); merged it in and added direct hover titles: compact cards at 5/6/7+ keep the one-line cut look and now carry title with the full compact detail text on .ped-id (bug 'NZR-N301 · Broken Red' at 5 gen) plus the existing full-text titles on the card and name button; the .ped-bottom genotype/registration span now carries title with the full genotype or registration text. No data, logic, wording, export, dependency, budget, ceiling, gate, workflow or App.tsx change. Checks: tsc PASS; 5 pedigree test files 111 tests PASS; verify:gates PASS; build PASS; git diff --check clean; headless Chromium measurement against rebuilt keeper dist. Commit 3b92923a3, merge-main 28f741726, landing merge 2765dce1789d9db29532ffaebd1f25a096020a04.
