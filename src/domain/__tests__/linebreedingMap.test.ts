@@ -8,7 +8,7 @@ import {
   analyzeRepeatedAncestors,
   linebreedingBadgeLabel,
   MAX_LINEBREEDING_GENERATIONS,
-} from '../linebreedingMap';
+} from '@askkim/pedigree-charts';
 import { makeAnimal } from './testFixtures';
 
 function animal(id: string, overrides: Partial<Animal> = {}): Animal {
