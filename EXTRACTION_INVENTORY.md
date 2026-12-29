@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (315 Non-Test Files: 62 in `src/engine/`, 253 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (316 Non-Test Files: 62 in `src/engine/`, 254 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -128,7 +128,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/snapshotChecksum.ts` — `pedigree-domain` — Canonical snapshot SHA-256 (payload/order normalized) behind restore checksum verification.
 - `src/domain/themePalette.ts` — `pedigree-domain` — Delegates palette math and CSS variable generation to `@engine/primitives/themeColor`.
 
-### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 236 files)
+### 1.3 Pedigree Domain Engines in `src/domain/` (`pedigree-domain` — 237 files)
 - `src/domain/adminPluginTypes.ts` — `pedigree-domain` — Plain host-prop contracts (`AdminPluginProps` and service slices) shared by the Admin screens and `adminViewHost`.
 - `src/domain/adminQuickAdd.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/alerts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -437,6 +437,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/themePalettePrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/vaultKindLabels.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/weightRangeCheck.ts` — `pedigree-domain` — Pure senior weight range check and safe per-breed bounds storage.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupHeader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Re-export barrel for the workspace backup parsers under `workspaceBackupParsing/`.
