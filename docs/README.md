@@ -116,10 +116,10 @@ render is stale.
 
 - [`agent/README.md`](./agent/README.md) — the index of the four folders below, and the page to open when you want one page that lists them all.
 
-`state/` is what is true at the start of a run and `rules/` is the detail behind one-line rules.
+`state/` is what is true now; read a page there only when a run needs it. `rules/` is the detail behind one-line rules.
 A page under `rules/` is never deleted alone: deleting it deletes a rule's explanation.
 
-#### `state/` — read at the start of a run
+#### `state/` — read only when a run needs one of these pages
 
 - [`SITE_FIELD_GUIDE.md`](./agent/state/SITE_FIELD_GUIDE.md) — A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it.
 - [`V4_ENGINE_SHAPE_SURVEY.md`](./app/admin/V4_ENGINE_SHAPE_SURVEY.md) — Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects.
