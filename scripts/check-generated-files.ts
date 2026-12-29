@@ -73,7 +73,7 @@ const ISSUE_TITLE = 'Generated files check';
 /** Most finding lines shown per check in the issue body before a pointer to run the command. */
 const MAX_LISTED = 20;
 
-export interface GeneratedCheckSummary {
+interface GeneratedCheckSummary {
   id: string;
   command: string;
   status: number;
@@ -84,7 +84,7 @@ export interface GeneratedCheckSummary {
   findings: string[];
 }
 
-export interface GeneratedFilesCheckSummary {
+interface GeneratedFilesCheckSummary {
   date: string;
   finishedAt: string;
   baseSha: string;
@@ -94,7 +94,7 @@ export interface GeneratedFilesCheckSummary {
   clean: boolean;
 }
 
-export interface GeneratedFilesCheckOptions {
+interface GeneratedFilesCheckOptions {
   cwd: string;
   baseSha?: string;
   /** Override the clock (milliseconds since epoch) for deterministic tests. */
