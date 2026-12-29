@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (316 Non-Test Files: 62 in `src/engine/`, 254 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (317 Non-Test Files: 62 in `src/engine/`, 255 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -427,6 +427,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/syncOutbox/merge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncOutbox/taskDeleteOperations.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/taskListPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/recurringChore.ts` — `pedigree-domain` — Pure UTC next-due date math, duplicate guard and guarded localStorage sidecar map for repeating barn chores (WO-83).
 - `src/domain/taskMaster.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/tasksScreenPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/themePaletteBinder.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -804,6 +805,8 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 
 - `src/domain/animalTimeline.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/animalExit.ts` — `pedigree-domain` — Pure exit patch helper for the Record Exit dialog (WO-78).
+- `src/domain/fosterPairing.ts` — `pedigree-domain` — Foster-kit pairing helper between simultaneous litters (WO-80).
+- `src/domain/animalEditorGeneticsSectionTypes.ts` — `pedigree-domain` — Prop and state types for the animal editor genetics section parts (R10(b)).
 - `src/domain/rebreedPrefill.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/backupSafetyCheck.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/parentProductionScorecard.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -858,7 +861,4 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/app/speciesDueCountsStore.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
-- `src/domain/treatmentPresets.ts` — `pedigree-domain` — Saved medication and treatment presets: species-scoped localStorage load/save/delete with 25-preset cap and negative-withdrawal rejection.
-- `src/domain/recurringChore.ts` — `pedigree-domain` — WO-83 recurring chore templates: pure UTC date math, duplicate guard, device-local sidecar map.
-- `src/domain/animalEditorGeneticsSectionTypes.ts` — `pedigree-domain` — Shared types for the animal editor genetics section split (WO-82).
 - `src/utils/quickJumpTrigger.ts` — `extractable-ui-util` — Reusable UI/runtime utility from AI Studio sync.

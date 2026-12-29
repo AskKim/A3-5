@@ -36,12 +36,14 @@ function Harness({
   submitOutcome = vi.fn(async () => undefined),
   hasLitterTattooConflict = false,
   litterTattooConflicts = [],
+  fosterCandidates = [],
 }: {
   initialDrafts?: LitterOffspringDraft[];
   setBreedingCertPreview?: ModalProps['setBreedingCertPreview'];
   submitOutcome?: ModalProps['submitOutcome'];
   hasLitterTattooConflict?: boolean;
   litterTattooConflicts?: ModalProps['litterTattooConflicts'];
+  fosterCandidates?: ModalProps['outFosterCandidates'];
 }) {
   const [
     outStatus,
@@ -114,6 +116,9 @@ function Harness({
       outConflictError={outConflictError}
       outExistingLitterKitCount={0}
       outFostered={outFostered}
+      outFosterCandidates={fosterCandidates}
+      outNurseDamId=""
+      setOutNurseDamId={vi.fn()}
       outKitCount={outKitCount}
       outKitInheritance="Each kit inherits breed from the dam."
       outLive={outLive}
@@ -287,6 +292,21 @@ describe('LitterOutcomeModal paths', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Go back and fix the counts' }));
     expect(screen.queryByRole('alertdialog', { name: 'No kits at all?' })).toBeNull();
+  });
+
+  it('reveals the optional foster pair picker only when a foster count is typed', () => {
+    const nurseCandidate = snapshot.animals.find((a) => a.sex === 'Female') ?? snapshot.animals[0];
+    render(<Harness fosterCandidates={[nurseCandidate]} />);
+
+    expect(screen.queryByLabelText('Foster Pair (optional)')).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^Fostered /), { target: { value: '2' } });
+
+    const select = screen.getByLabelText('Foster Pair (optional)') as HTMLSelectElement;
+    expect(Array.from(select.options).map((opt) => opt.value)).toEqual(['', nurseCandidate.id]);
+    expect(screen.getByText(/Genetic parents stay unchanged on pedigrees/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText(/^Fostered /), { target: { value: '0' } });
+    expect(screen.queryByLabelText('Foster Pair (optional)')).toBeNull();
   });
 
   it('passes the record and notes to the breeding certificate preview', () => {
