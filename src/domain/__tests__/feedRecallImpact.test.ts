@@ -3,7 +3,7 @@ import {
   buildFeedRecallExposure,
   buildRecallExposurePrintHtml,
   formatRecallExposureText,
-} from '../feedRecallImpact';
+} from '@askkim/pedigree-feed/feedRecallImpact';
 import { traceFeedLotToCagesAndLitters } from '../feedInventory';
 import type { Animal, BreedingRecord, CageLocation, FeedAllocation, FeedBatch } from '../models';
 

@@ -15,7 +15,7 @@ import {
   buildFeedRecallExposure,
   buildRecallExposurePrintHtml,
   formatRecallExposureText,
-} from '../../domain/feedRecallImpact';
+} from '@askkim/pedigree-feed/feedRecallImpact';
 import type {
   Animal,
   BreedingRecord,

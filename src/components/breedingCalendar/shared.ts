@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared props and class names for the breeding calendar panel split.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Defines `BreedingCalendarPanelProps` and the shared `SHARED_CLASS_*` strings.
  */
 import type {
   Animal,

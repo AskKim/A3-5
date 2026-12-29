@@ -21,7 +21,7 @@
 
 import {
   FEED_MANUFACTURER_DIRECTORY,
-} from '../../domain/feedManufacturerDirectory';
+} from '@askkim/pedigree-feed/feedManufacturerDirectory';
 import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';

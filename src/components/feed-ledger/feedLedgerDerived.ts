@@ -18,7 +18,7 @@ import {
   type FeedDirectoryCategory,
   filterFeedManufacturerDirectory,
   matchManufacturerForBrand,
-} from '../../domain/feedManufacturerDirectory';
+} from '@askkim/pedigree-feed/feedManufacturerDirectory';
 import {
   type FeedAllocationTargetType,
   type FeedBatch,

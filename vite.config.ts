@@ -1043,6 +1043,10 @@ export default defineConfig(() => {
     resolve: {
       alias: [
         { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
+        { find: /^@askkim\/pedigree-host\/domain\/(.+)$/, replacement: `${path.resolve(import.meta.dirname, 'src/domain')}/$1` },
+      { find: /^@askkim\/offline-pwa-engine\/engine\/(.+)$/, replacement: `${path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/engine')}/$1` },
+      { find: '@askkim/offline-pwa-engine/engine/primitives', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/engine/primitives/index.ts') },
+        { find: '@askkim/offline-pwa-engine/engine/render', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/engine/render/htmlDocument.ts') },
         { find: '@engine/react', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/utils') },
         { find: '@engine', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/engine') },
         { find: '@features', replacement: path.resolve(import.meta.dirname, 'node_modules/@askkim/offline-pwa-engine/src/features') },

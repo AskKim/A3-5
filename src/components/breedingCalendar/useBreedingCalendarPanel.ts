@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The breeding calendar state hook: month, selected day, moon phases, holidays, weather cache and events.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Composes the calendar model and weather actions and returns `BreedingCalendarPanelState`.
  */
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { FormEvent } from 'react';

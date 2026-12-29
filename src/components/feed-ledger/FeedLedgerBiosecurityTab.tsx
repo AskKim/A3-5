@@ -22,7 +22,7 @@
 import { useState } from 'react';
 import {
   FeedDirectoryCategory,
-} from '../../domain/feedManufacturerDirectory';
+} from '@askkim/pedigree-feed/feedManufacturerDirectory';
 import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';

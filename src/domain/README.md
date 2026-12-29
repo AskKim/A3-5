@@ -50,7 +50,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeCalculator/pedigreeSlotsAndSheet.ts` | Pedigree slot building, branch viewport, print-sheet plan and sheet notices. |
 | `pedigreeCalculator/speciesCoiEvaluator.ts` | Memoized species COI evaluators and pairing and animal COI helpers. |
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
-| `linebreedingMap.ts` | Finds ancestors that appear more than once in a pedigree tree up to 8 generations deep, gives each a letter badge (A, B, C...) with Sire-side and Dam-side counts, and skips a loop in the stored parent links. |
 | `descendantTree.ts` | Builds a cycle-safe descendant chart from one foundation animal down through sons and daughters, and formats it as a printable poster. |
 | `pedigreeGapFinder.ts` | Ranks active animals closest to a full 3-generation pedigree and names only the highest-level missing ancestors, so the keeper knows which paper pedigrees unlock the most lineage. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
@@ -254,7 +253,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
 | `showsTransfer.ts` | Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added through the shared backup show parser. |
-| `eLegFilters.ts` | Filter and attachment-integrity checks for the E-Legs screen ("All", "Missing Photo", "Missing Cert #"), evaluated strictly per leg. |
 | `syncAndExports/thermalLabelPresetTypes.ts` | The names of the ready-made thermal cage card presets, shared so the card builder and the preset list do not import each other. |
 | `syncAndExports/thermalLabelPresets.ts` | Ready-made layout presets for thermal cage cards — big print for quick barn reads, QR barn cards and show carrier tags. |
 
