@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1381
+- **Total Non-Test Source Modules:** 1386
 - **Reusable Framework (non-content-specific):** 113 (8.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1268 (91.8%)
-  - Domain Engines (`src/domain/`): 381
+- **Content-Specific Modules:** 1273 (91.8%)
+  - Domain Engines (`src/domain/`): 386
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1268)
+## 2. Content-Specific Modules (1273)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (381)
+### Domain Engines & Compatibility Facades (`src/domain/`) (386)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -434,6 +434,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreeAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAncestorCell.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeCalculator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/coiRisk.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/cycleAndAncestorAnalysis.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/pedigreeCompletenessAndHerdMap.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/pedigreeSlotsAndSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeCalculator/speciesCoiEvaluator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeDepthRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeGapFinder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

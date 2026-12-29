@@ -45,14 +45,14 @@ interface HumanQueueItem {
   readonly evidence: readonly HumanQueueEvidence[];
 }
 
-export interface HumanQueueSection {
+interface HumanQueueSection {
   readonly id: string;
   readonly title: string;
   readonly intro: string;
   readonly items: readonly HumanQueueItem[];
 }
 
-export interface ParsedHumanQueue {
+interface ParsedHumanQueue {
   readonly reviewedOn: string;
   readonly sections: readonly HumanQueueSection[];
   readonly problems: readonly string[];
