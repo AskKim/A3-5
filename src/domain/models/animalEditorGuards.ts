@@ -21,7 +21,9 @@ import { YMD_DATE } from './primitives';
 /** A rabbit cannot be born after today. Returns the sentence for the birth-date field. */
 export function futureBirthDateMessage(birthDateIso: string, todayIso: string): string | null {
   if (!YMD_DATE.test(birthDateIso) || !YMD_DATE.test(todayIso)) return null;
-  return birthDateIso > todayIso ? 'Birth date cannot be in the future.' : null;
+  return birthDateIso > todayIso
+    ? 'Birth date cannot be in the future. Pick today or an earlier date.'
+    : null;
 }
 
 /** Refuses a death date before the animal's own birth date. */

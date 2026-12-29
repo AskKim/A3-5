@@ -184,7 +184,7 @@ export function describeUnreadableBackup(
   }
   if (/\.html?$/i.test(fileName)) {
     const chartExt = /\.html$/i.test(fileName) ? '.HTML' : '.HTM';
-    return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet.${NOTHING_CHANGED_TEXT}`;
+    return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet. Pick a .JSON, .ZIP or .SQLITE backup instead.${NOTHING_CHANGED_TEXT}`;
   }
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =
