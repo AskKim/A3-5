@@ -16,7 +16,7 @@ import {
   isSameSpecies,
 } from './models';
 
-export const OPEN_BREEDING_STATUSES: ReadonlySet<BreedingStatus> = new Set<BreedingStatus>([
+const OPEN_BREEDING_STATUSES: ReadonlySet<BreedingStatus> = new Set<BreedingStatus>([
   'Planned',
   'Bred',
   'Palpated Positive',
