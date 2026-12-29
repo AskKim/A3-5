@@ -260,7 +260,7 @@ export function getConflictSortPriority(summary: AnimalConflictSummary | undefin
  * The stamp is internal save-guard bookkeeping and is never stored on the animal row.
  */
 
-export interface DuplicateTattooPeer {
+interface DuplicateTattooPeer {
   peer: Animal;
   sameSex: boolean;
 }
