@@ -14,7 +14,7 @@ export type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
 export const THERMAL_LABEL_PRESET_STORAGE_KEY = 'pedigree.thermalLabelPreset.v1';
 
 
-export interface ThermalLabelPreset {
+interface ThermalLabelPreset {
   id: ThermalLabelPresetId;
   label: string;
   description: string;

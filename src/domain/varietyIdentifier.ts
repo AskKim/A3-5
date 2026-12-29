@@ -39,7 +39,7 @@ export interface VarietyIdentifierAnswers {
   detail: KitDetail;
 }
 
-export interface VarietySuggestion {
+interface VarietySuggestion {
   variety: string;
   matchScore: number;
   note: string;

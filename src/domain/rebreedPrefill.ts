@@ -33,7 +33,7 @@ export interface RebreedPairRequest {
   damName: string;
 }
 
-export interface RebreedPrefillResult {
+interface RebreedPrefillResult {
   sireId: string;
   damId: string;
   warnings: string[];
