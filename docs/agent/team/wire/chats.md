@@ -22,6 +22,53 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 03:03 CST — chats (chat: freebuff/live-docs-precache-audit-2026-12-29)
+
+- Did: Listed docs/agent/findings/PRECACHE_AUDIT_308.md on docs/agent/LIVE_DOCS.txt so verify:live-docs passes; the page is a real keeper precache audit landed at a134c24a9 with its docs/README row but no live-list line.
+- Ref: verify:live-docs PASS with the page present; no page content, check, prompt, vite.config.ts or ceiling changed.
+- Do not repeat: Nothing; refresh the audit appendix later if Kim wants current chunk hashes.
+- Chat: freebuff/live-docs-precache-audit-2026-12-29
+
+### 2026-12-29 02:37 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
+
+- Did: Merge-train recovery for SWEEP-2026-12-28-CRIT-HIGH (H2-H7): first queue branch queue-1798530480715-b7c0f7337 passed preflight but was parked failed-1798530480715-b7c0f7337 on a conflict in generated docs/agent/rules/PLATFORM_RULES_FINDINGS.md. Merged origin/main 0db848564, kept main's copy of that generated file and reran npm run regen:agent-config (merged tree commit d3808ed6c). On the merged tree: tsc PASS, verify:gates (32 gates) PASS, verify:landing-tree PASS, gen-preflight --check in sync, build PASS, verify:chunks PASS, and 13 focused test files / 246 tests PASS. Full-suite verify:test-baseline locally had only the known wire test failure from the same-minute dana entry whose Ref says wire sha TBD; routeTable and calendarImportModal pass when run alone.
+- Ref: AskKim/staging plans/workorder-sweep-2026-12-28-crit-high.yaml (H2-H7 built on merged tree d3808ed6c; H1 owner-only); claim claims/freebuff-8b8474b3e778f018589df9b6.md; commits d28572972, 8f5b81c15, 9ac37efe3, ed20c2aa6, 5f40d0a42, 2e4c13b28, 3bb1b4b0b, d3808ed6c; queue branch queued for the merge train
+- Do not repeat: H1 needs the owner's Google Search Console and Bing verification strings (account-verification-strings); failed-1798530480715-b7c0f7337 is ours and can be removed after this lands; no other chat is blocked.
+- Chat: freebuff/8b8474b3e778f018589df9b6
+
+### 2026-12-29 01:45 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
+
+- Did: Built work order SWEEP-2026-12-28-CRIT-HIGH rows H2-H7 as six row commits: d28572972 H2 verify:agent-config gate restored (6 invariants, wired in verify:gates, 7 unit tests), 8f5b81c15 H3 stale npm run citations fixed, 9ac37efe3 H4 ENGINE_DIGEST claim line added and primers regenerated, ed20c2aa6 H5 Aider read set cut to AGENTS.md only (under 24,000 B gate budget), 5f40d0a42 H6 HubImportsPanel split into header, native restore, inspection, external and calendar sub-panels plus leaf classes and types modules, 2e4c13b28 H7 AnimalPhotoGallery split into upload header, empty state, showcase, primary picker, lightbox and shared hint; animal photo anchors in HUMAN_QUEUE.md move to the new files. H1 (crawl verification strings) stays owner-only with row account-verification-strings; CRIT leaked Google API key is owner-waived in chat and stays with owner row settings-rotate-leaked-key with no code or threat-model change. Checks on the row tree: npm run verify:gates (32 gates) PASS, verify:agent-config PASS, verify:landing-tree PASS, gen-preflight --check in sync, npm run build PASS, verify:chunks PASS; focused vitest 12 files / 202 tests PASS (verifyAgentConfig, regenAgentConfig, postGitMergeHook, pathScopedTable, mergeHookGuard, 4 animalPhotoGallery render tests, AnimalPhotoGallery.paths, photoHomeMigration, componentsScreenPanelsResiduals, hubImportsPanel render+states, componentsEditorAndModalResiduals, importOutcomeMessages). Component splits are pure JSX extraction with unchanged DOM; no browser look check was run for this reason.
+- Ref: AskKim/staging plans/workorder-sweep-2026-12-28-crit-high.yaml (H2-H7 built, H1 owner-only); claim claims/freebuff-8b8474b3e778f018589df9b6.md; queue branch queued for the merge train
+- Do not repeat: H1 needs the owner's Google Search Console and Bing verification strings (account-verification-strings); no other chat is blocked.
+- Chat: freebuff/8b8474b3e778f018589df9b6
+
+### 2026-12-29 00:29 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
+
+- Did: Work order SWEEP-2026-12-28-CRIT-HIGH created and claimed by this chat from the 2026-12-28 full sweep report (AskKim/A3-5 origin/main aa08bdeed, 0.1.0-alpha.4). Rows: H1 owner-only crawl verification (account-verification-strings, no agent change); H2 restore a rule-file drift gate as npm run verify:agent-config and wire it into verify:gates; H3 fix stale npm run citations in AGENT_READING_MAP.md and POLL_LIST.md; H4 add the plan claim/touch/heartbeat protocol line to ENGINE_DIGEST.md and regenerate primers; H5 cut the Aider read set under the 24,000 B per-file budget and record the Gemini aggregate correction; H6 split HubImportsPanel into sub-panels; H7 extract the photo tile and upload dialog out of AnimalPhotoGallery. CRIT leaked Google API key is owner-waived in chat: the owner said the Google Cloud project is slated for deletion within days; it stays with owner row settings-rotate-leaked-key and no code or threat-model change. The plan file could not be placed in AskKim/staging plans/ from this chat (no staging checkout and no write rights there); this entry is the plan and the claim on the wire and asks an assistant to place plans/workorder-sweep-2026-12-28-crit-high.yaml with the same rows and claim claims/freebuff-8b8474b3e778f018589df9b6.md.
+- Ref: AskKim/staging plans/workorder-sweep-2026-12-28-crit-high.yaml, whole plan; claim requested at claims/freebuff-8b8474b3e778f018589df9b6.md; findings from prompts/preflight/uni/reports/ (agent-optimization-audit, spaghetti-audit, crawl-audit, security-baseline, security-check).
+- Do not repeat: H1 and the waived CRIT are owner rows; no dependency, feature, ceiling, boot-lock or workflow change; adds the restored verify:agent-config gate; landing through the Merge Train.
+- Chat: freebuff/8b8474b3e778f018589df9b6
+### 2026-12-29 02:27 CST — chats (chat: freebuff/eb21266e84496ed3e5dfe2b3)
+
+- Did: Fixed coverage scoping in CI: verify checkout is shallow and a depth-1 base fetch left git merge-base failing, so scoped coverage silently fell back to the full run; the workflow now deepens HEAD and the base until a merge base exists, coverage-scope logs an explicit FALLBACK reason and still runs the full coverage gate, and tests cover normal, missing-base and shallow-clone scoping.
+- Ref: A3-5 commit c7057ae76 on branch freebuff/eb21266e84496ed3e5dfe2b3, queue-1798531535359-8700bada5; focused coverageScope tests and tsc PASS; landing through the Merge Train.
+- Do not repeat: Nothing; no coverage floor, vitest.config.ts or master_system_prompt.md change.
+- Chat: freebuff/eb21266e84496ed3e5dfe2b3
+
+### 2026-12-29 01:21 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
+
+- Did: HALF-WRITE-NOTICE-1 import notice test (Row 73) on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit af964b730: added src/components/__tests__/halfWriteImportNotice.render.test.tsx with one rendered test using the real ExternalImporterPanel and real useWorkspaceStore on the memory adapter: a staged Name,Species CSV merge is cut off before the write lands, the tab closes, the reopened app pins INTERRUPTED_ACTION_NOTICES.import on the old snapshot, and a completed import clears the notice, clears the mark and lands the animal; no app code changed.
+- Ref: Ref: Row 73 HALF-WRITE-NOTICE-1; landing through the Merge Train on a queue-* branch to follow. Row TEN_MINUTES R4 landed earlier as merge f35857aef.
+- Do not repeat: Do not repeat: focused halfWriteImportNotice.render.test.tsx 1 passed (1), breedingScreen.deep.render.test.tsx 49 passed (49), tsc --noEmit exit 0, verify:gates --skip-build PASS; no app code, other test, gate, budget, prompt or AGENTS.md change.
+- Chat: freebuff/1aac6ee6f709f7fefcce4060
+
+### 2026-12-29 01:17 CST — chats (chat: freebuff/84eef6bb801484d3a0094194)
+
+- Did: Made the startup read list one truth across AGENT_READING_MAP, scripts/agent-rules.ts, AGENT_EXPECTATIONS.md and PLATFORM_RULES_FINDINGS.md; cut rules:load CORE/PROTOCOL output to a short AGENTS/GUARDRAILS pointer while keeping the six-file hash list, receipt and PASS; added the large-file skip rows with owner:queue and newest-wire-lines commands; named owner:queue in AGENT_EXPECTATIONS read-those-rows line; said read newest lines only in POLL_LIST; changed docs/README state/ wording; capped failing gate output in run-gates.ts to head 40 and tail 20 lines; removed the dead repeat-questions link from AGENTS.md and its stale docs/repo row.
+- Ref: Commits 1fd5ed3d6 and ef1b35760 on branch freebuff/84eef6bb801484d3a0094194, merged origin/main c42c706af and a88b69ad7; queue branch queue-1798527545925-ef1b35760; checks: regen:agent-config --check, gen-preflight --check, verify:landing-tree, verify:gates --skip-build and focused vitest files PASS.
+- Do not repeat: No prompt, master_system_prompt.md, vite.config.ts, owner row or Part 1 half changed; big docs/README row rewrite, GEMINI.md AI Studio split and WORK_ORDER_PROTOCOL read-scope change left for Kim.
+- Chat: freebuff/84eef6bb801484d3a0094194
 ### 2026-12-29 01:00 CST — chats (chat: freebuff/1aac6ee6f709f7fefcce4060)
 
 - Did: TEN_MINUTES R4 Economics sentence test on AskKim/A3-5 branch freebuff/1aac6ee6f709f7fefcce4060 commit 951a045f1: added one absence assertion in src/components/__tests__/breedingScreen.deep.render.test.tsx beside the hidden fee fields test, pinning that no sentence says Turn on the Economics module while economics is hidden; no app code changed.

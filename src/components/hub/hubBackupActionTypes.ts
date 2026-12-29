@@ -10,7 +10,7 @@ import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector'
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { UnpackedColdStoreBundle } from '../../domain/backupVaultMerge';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
+import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './hubImportsTypes';
 import type { HeavyZipExportGate, TierStoragePolicy, DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityProfile';
 
 /** Metadata for a restore the keeper started; the File bytes and passphrase are never stored. */

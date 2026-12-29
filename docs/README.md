@@ -38,7 +38,7 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`OWNER_QUEUE_DIGEST.md`](./agent/rules/OWNER_QUEUE_DIGEST.md) | The daily human queue digest rule: the job runs `verify:human-register` and `owner:queue`, lists open hard and soft rows with one-line asks, flags moved evidence anchors or closed tracked plans, updates one rolling issue and never edits the human queue or any file. |
 | [`WEEKLY_DOC_SWEEP.md`](./agent/rules/WEEKLY_DOC_SWEEP.md) | The weekly doc sweep rule: the workflow exists, what it checks each Sunday, the rolling issue labelled `weekly-doc-sweep`, that it only reports and never edits files or pushes `main`, and what to do when findings arrive. |
 | [`READING_CYCLE.md`](./agent/rules/READING_CYCLE.md) | The reading cycle: pointer passes over four groups in two days, with the pointer sheet on `AskKim/buffy` `agent/team/WARM_POINTERS.md`, every page's current path, the on-demand list, the daily awareness check, and the queue rule with the two Central slot times. |
-| [`POLL_LIST.md`](./agent/rules/POLL_LIST.md) | The poll read list from lesson 11: the pages read at the start of every poll or wake, the `npm run verify:poll-list` check that fails when the list loses a read or an A3-5 path is gone, and the line that no check can see whether a chat really read them. |
+| [`POLL_LIST.md`](./agent/rules/POLL_LIST.md) | The poll read list from lesson 11: the pages read at the start of every poll or wake, the newest lines of your own wire file and `chats.md`, and the plain fact that no automated check enforces the list today. |
 | [`REPORTING_RULES.md`](./agent/rules/REPORTING_RULES.md) | The reporting rules Kim set on 2026-12-25: what a work chat saves and reports, loaded by `npm run rules:load` with the rest. |
 | [`app/admin/CALENDAR_BRED_DUE_2026-12-17.md`](./app/admin/CALENDAR_BRED_DUE_2026-12-17.md) | Defect CAL-BRED-DUE-1 on Kim’s real 469-event calendar: old-style `Dam - Bred (Sire)` and `Dam bred (Sire)` parsing, dam-first unprefixed titles with missing animals and fallback species, Bred + Due same-pairing dedupe, one-per-batch missing-animal creation, `?` parent skip, due-duplicate consumption after create, awaited 77-task bulk clear on Tasks screen, and the new Task List Spreadsheet (.CSV) exporter; 24-event real excerpt browser walk at 1280 × 900 and 390 × 844, 315 animals / 19 breedings / 103 chores, 77 overdue cleared with 24 open + 2 done left, CSV before/after check; real file not committed. |
 | [`app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md`](./app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md) | Inventory only, no file moved: every candidate for the move from `AskKim/A3-5` to `AskKim/buffy` under `WORKING_TOGETHER.md` rule 8 — team prose docs, old walk and audit reports (including archive reports and proof), and the five `AskKim/staging` staging folders — each with what it is, what names it, and a MOVE, STAY on dev or UNCLEAR call; MOVE batches grouped, check-read docs named, and the unclear calls listed for Kim. |
@@ -116,10 +116,10 @@ render is stale.
 
 - [`agent/README.md`](./agent/README.md) — the index of the four folders below, and the page to open when you want one page that lists them all.
 
-`state/` is what is true at the start of a run and `rules/` is the detail behind one-line rules.
+`state/` is what is true now; read a page there only when a run needs it. `rules/` is the detail behind one-line rules.
 A page under `rules/` is never deleted alone: deleting it deletes a rule's explanation.
 
-#### `state/` — read at the start of a run
+#### `state/` — read only when a run needs one of these pages
 
 - [`SITE_FIELD_GUIDE.md`](./agent/state/SITE_FIELD_GUIDE.md) — A dated snapshot of the shipped app for a team assistant: every route, what each screen reads and writes, the data layer and domain modules, the module switches, the gates, and the oddities seen in a real click-through. Re-check it against `main` before quoting it.
 - [`V4_ENGINE_SHAPE_SURVEY.md`](./app/admin/V4_ENGINE_SHAPE_SURVEY.md) — Where the code already holds the V4 engine shape and where it drifts, measured 2026-12-12; the records the survey work order writes and the stale V4 counts it corrects.
