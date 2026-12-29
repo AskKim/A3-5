@@ -1,5 +1,5 @@
 # A3-5 docs pages that must stay
-docs/agent/findings/SCREEN-READER-FLOW-2026-12-29.md — live reader: kept screen-reader flow walk findings for production keeper builds; build stamps, 13 numbered rows with exact accessible names and roles, four fixed rows and their fix record, focus after Back, second walk on the breeding flow and limits
+docs/agent/findings/SCREEN-READER-FLOW-2026-12-29.md — live reader: kept screen-reader flow walk findings for production keeper builds; build stamps, 13 numbered rows with exact accessible names and roles, four fixed rows and their fix record, focus after Back, second walk on the breeding flow (rows 7–13 fixed 2026-12-29, row 6 left alone) and limits
 docs/agent/findings/OFFLINE-SAVE-NEEDS-NETWORK-2026-12-28.md — live reader: kept finding for the offline save precache fix; cause, measured numbers and browser proof
 docs/agent/findings/INTERRUPTED-SAVE-DISMISS-2026-12-28.md — live reader: kept finding for the interrupted-save notice dismissal fix; cause and fix record
 docs/agent/findings/NARROW-DENSE-SCREENS-2026-12-29.md — live reader: kept narrow-width walk finding for dense screens at 320 and 390 px; pedigree and import review rows with build stamp

@@ -248,6 +248,21 @@ All four hold on the merged build, on the same animal `Copper Creek Firestorm (N
     date), but a screen reader cannot move by section or field and hears label and value run
     together for every field after the Dam block.
 
+### Fix record — 2026-12-29 (Part 3)
+
+Checked in Chromium's accessibility tree (1024 × 693) on the sample Rabbit herd, production keeper
+build **56cdab82 / index-HW1oaIA0.js**, `builtAt` `2026-12-29T12:26:01.669Z` (`dev false`), same
+pair `Copper Creek Firestorm (NZR-201)` and `Copper Creek Crimson Clover (NZR-202)`:
+
+- Row 6 — left alone: the browser-native date field still reads `Month Month`, `Day Day`, `Year Year`, `Show date picker Show date picker`.
+- Row 7 — Fixed: polite live region and `combobox` description read `Selected Sire (Buck): Copper Creek Firestorm, ear number NZR-201.` / `Selected Dam (Doe): Copper Creek Crimson Clover, ear number NZR-202.`.
+- Row 8 — Fixed: the buttons read `Clear Sire (Buck)` and `Clear Dam (Doe)`.
+- Row 9 — Fixed: the buttons read `Or type a new name for Sire (Buck)` and `Or type a new name for Dam (Doe)`.
+- Row 10 — Fixed: buttons read `14 days`, `21 days` (`pressed`), `30 days`; paragraph reads `Rested — 95 days since last litter`; top line reads `Buck / Doe / Kit · 31 days gestation` (visible text unchanged).
+- Row 11 — Fixed: `list "Scheduled tasks preview"` with six `listitem`s, one per task.
+- Row 12 — Fixed: `Breeding Certificate for Copper Creek Crimson Clover and Copper Creek Firestorm, bred Dec 29, 2026` (and the same for every other ledger row, with pair and date).
+- Row 13 — Fixed: `Sire (Buck)` and `Dam (Doe)` are headings level 2; the nine facts are `term`/`definition` pairs in one `dl`; the certification sentence and each signature line are separate `paragraph`s.
+
 ### What read cleanly in this flow
 
 Header navigation, `Species:` combobox (`Rabbit (1 overdue)`), `Include Archived (282)`
