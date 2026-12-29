@@ -27,7 +27,7 @@ import path from 'node:path';
 /** The three trees that leave with the engine. `src/utils` travels as support, not as a package. */
 export const FRAMEWORK_LAYERS = Object.freeze(['engine', 'features', 'utils'] as const);
 
-export type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
+type FrameworkLayer = (typeof FRAMEWORK_LAYERS)[number];
 
 /** Command a fresh clone needs before any gate can read the engine submodule. */
 const ENGINE_SUBMODULE_FIX = 'git submodule update --init packages/engine';
