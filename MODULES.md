@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1422
+- **Total Non-Test Source Modules:** 1423
 - **Reusable Framework (non-content-specific):** 113 (7.9%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1309 (92.1%)
-  - Domain Engines (`src/domain/`): 386
+- **Content-Specific Modules:** 1310 (92.1%)
+  - Domain Engines (`src/domain/`): 387
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1309)
+## 2. Content-Specific Modules (1310)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (386)
+### Domain Engines & Compatibility Facades (`src/domain/`) (387)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -195,6 +195,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/backupArchive/photoEntries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupArchive/streamingZip.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupArchive/types.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/backupDrillStamps.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupIntegrity.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupSafetyCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupStatus.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

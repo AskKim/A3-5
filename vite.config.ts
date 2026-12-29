@@ -1297,6 +1297,17 @@ export default defineConfig(() => {
                 priority: 12,
               },
               {
+                // The import review sections already form one lazy chunk reached on the first
+                // staged import preview. The backup compare dialog and its snapshot diff ride
+                // there too: a keeper opens them only after pressing Compare or Test, so they
+                // leave the Import/Export hub chunk while reusing this chunk's existing edges to
+                // the icons and shared foundations chunks.
+                name: 'ImportReviewSection',
+                test: /[\\/]src[\\/](?:components[\\/](?:external-importer[\\/](?:ImportReviewSection|ImportMappingSection)\.tsx|backup[\\/]BackupCompareModal\.tsx)|domain[\\/](?:importers[\\/]csvMappingRecipes\.ts|snapshotCompare\.ts))$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
                 name: 'domain-backups',
                 // The backup parser joins this chunk: the Shows transfer planner reads shows through
                 // the same parser, and left alone that second importer split the parser into an
