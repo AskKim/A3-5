@@ -7,6 +7,7 @@ docs/agent/findings/ERROR-MESSAGES-2026-12-29.md — live reader: kept error and
 docs/agent/findings/EMPTY-STATES-2026-12-29.md — live reader: kept empty-state walk finding for keeper screens; reasons, next steps, silent rows and build stamp
 docs/agent/findings/CSV-WORKER-DOCUMENT-2026-12-29.md — live reader: kept CSV worker findings page for the page-only document read fix; before and after walks with worker on and off
 docs/agent/findings/TAB-ORDER-FORMS-2026-12-29.md — live reader: kept tab-order and focus walk finding for the longest form (Add/Edit Rabbit); build stamp, 44 stops, BAD rows and form action focus
+docs/agent/findings/ONE-RECORD-2026-12-29.md — live reader: kept one-record end-to-end seam finding for the production keeper build; build stamp, 2 numbered seams and limits
 docs/agent/findings/PRECACHE_AUDIT_308.md — live reader: kept precache audit finding for the keeper offline precache; 102 entries, biggest entries and candidates a fresh install could drop without losing offline boot
 docs/agent/findings/FIRST-TEN-MINUTES-2026-12-29.md — live reader: kept first-ten-minutes walk finding for the core loop on the production keeper build; 13 numbered rows with build stamp
 docs/agent/findings/OFFLINE-AND-FULL-2026-12-29.md — live reader: kept offline and near-full storage core-loop walk finding for the production keeper build; 7 numbered rows, offline notice and queue results, near-full storage stalls and build stamp
