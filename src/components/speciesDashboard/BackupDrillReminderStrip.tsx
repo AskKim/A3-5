@@ -17,7 +17,7 @@
  */
 import { useMemo, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import { todayDateIso, type WorkspaceSnapshot } from '../../domain/models';
 import {
   computeBackupDrillSnoozeUntilIso,
   readBackupDrillSnoozedUntilIso,
@@ -41,7 +41,7 @@ export function BackupDrillReminderStrip({
   snapshot,
   onOpenBackup,
 }: BackupDrillReminderStripProps) {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayDateIso();
   const drillState = useMemo(() => readDrillReminderState(), []);
   const [snoozedUntilIso, setSnoozedUntilIso] = useState<string | null>(() =>
     readBackupDrillSnoozedUntilIso()
