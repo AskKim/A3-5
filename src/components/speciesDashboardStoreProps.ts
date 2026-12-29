@@ -64,6 +64,7 @@ export type SpeciesDashboardStore = Pick<
   WorkspaceStore,
   | 'activeSpeciesName'
   | 'updateSettings'
+  | 'addOptimizedAnimalPhotos'
   | 'applySmartTaskEscalations'
   | 'assignAnimalToCage'
   | 'backupSyncStatus'
@@ -96,6 +97,7 @@ export type SpeciesDashboardStore = Pick<
   | 'saveSpeciesProfile'
   | 'saveTask'
   | 'seedSpeciesSampleData'
+  | 'selectedAnimalId'
   | 'setHighlightedCageId'
   | 'setHighlightedTaskId'
   | 'syncOperations'
