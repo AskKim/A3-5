@@ -3,7 +3,7 @@ import { Download } from 'lucide-react';
 
 import { CalendarDeliveryMode } from '../../../domain/models';
 
-import type { CalendarSectionProps, H } from './shared';
+import type { CalendarSectionProps, H } from '../CalendarSection';
 
 export function CalendarSectionPart1(props: CalendarSectionProps & H) {
   const { calendarSync, updateCalendarSync } = props;

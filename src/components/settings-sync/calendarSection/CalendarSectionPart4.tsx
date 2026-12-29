@@ -6,7 +6,7 @@ import {
   formatCalendarAlarmSummary,
 } from '../../../domain/calendarExport';
 
-import type { CalendarSectionProps, H } from './shared';
+import type { CalendarSectionProps, H } from '../CalendarSection';
 
 export function CalendarSectionPart4(props: CalendarSectionProps & H) {
   const {
