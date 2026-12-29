@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Calculates inbreeding for one animal or a pairing per species.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Creates memoized species COI evaluators and exposes pairing and animal COI helpers.
+ */
+
 import { Animal } from '../models';
 import { CoiAnalysis, cycleCoiResult, describeCycleCoiRisk, describeCoiRisk } from './coiRisk';
 import { CoancestryEngine, collectSimplePaths, computeCommonAncestorContributions, countDirectAncestors, countSubtree, hasPedigreeCycleFromRoots, SimplePathsResult } from './cycleAndAncestorAnalysis';

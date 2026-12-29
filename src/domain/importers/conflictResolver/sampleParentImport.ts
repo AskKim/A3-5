@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Decides what an import does with animals linked to a sample parent.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Sample-parent import choices, impact summary and applying keep-mine, keep-as-sample or skip.
+ */
+
 import { fnv1a32Base36 } from '@engine/primitives/crypto';
 import { Animal, BreedingRecord, collectSampleManagedAnimalIds, formatCountNoun, isSameSpecies, isSampleTestingId } from '../../models';
 import { normStr } from './preexistingMatchIndex';

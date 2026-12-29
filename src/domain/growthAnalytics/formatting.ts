@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Formats growth rates and weight axis ticks for charts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Rate-of-gain text and compact axis-tick number formatting.
  */
 
 import {

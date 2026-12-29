@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Lets the keeper pick or type the species to migrate animals into.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the predefined-species select and custom species input for the migration form.
  */
 
 import { CLASSES, SHARED_TEXT_1 } from './shared';

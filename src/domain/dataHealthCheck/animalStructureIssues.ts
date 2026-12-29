@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Finds missing or impossible animal details and duplicate-identity problems.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Collects animal structure and conflict issues for the health report.
  */
 
 import { analyzeWorkspaceAnimalConflicts } from '../animalConflicts';

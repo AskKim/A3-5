@@ -27,6 +27,7 @@ into storage or the domain to get its work done.
 | `useKeyboardInset.ts` | Publishes how much of the viewport the on-screen keyboard covers as `--kb-inset` on `<html>`, so form-bearing sheets shrink above it instead of hiding the field being typed in. |
 | `packages/engine/src/utils/useVirtualWindow.ts` | Zero-dependency scroll-window virtualizer for long lists and tables. |
 | `webFileActions.ts` | Browser export wrappers: share-first file export, direct and OPFS-staged downloads, text/blob reading, copy-text fallback, and native bridge hooks for a wrapper shell. |
+| `webFileActionsConfig.ts` | Holds the configurable native export bridge and OPFS temp hooks for `webFileActions`. |
 | `webPdfActions.ts` | Raster → baseline JPEG conversion on an offscreen canvas and pure PDF byte download, with no PDF library and no network. |
 
 ## The one import rule

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Finds the existing herd animal that an imported row refers to.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Indexed lookup by species and identity keys with parent-label helpers.
+ */
+
 import { Animal, isSampleTestingId } from '../../models';
 import { PreexistingAnimalMatch } from './conflictTypes';
 export function normStr(val: string | undefined | null): string {

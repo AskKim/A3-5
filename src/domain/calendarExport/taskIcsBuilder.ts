@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the `.ics` calendar of tasks, breedings and shows.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Assembles task, breeding and show VEVENTs with alarms, quiet hours and deep links into one ICS file.
+ */
+
 import { escapeIcsText, foldIcsContentLines, formatIcsAlarmTrigger } from '@engine/codecs/textFormats';
 import { formatUtcStamp } from '@engine/codecs/icsStamp';
 import { slugifySegment } from '@engine/primitives/sanitization';

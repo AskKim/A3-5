@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Draws the page header and PDF content operations for the pedigree chart.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Creates `PedigreePageOps` and renders page headers with PDF text operations.
  */
 
 import {

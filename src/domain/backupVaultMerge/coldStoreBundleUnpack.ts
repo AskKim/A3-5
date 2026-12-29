@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Reads a cold-store ZIP bundle back into records, photos and metadata.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Validates bundle metadata and archive limits, returning an `UnpackedColdStoreBundle` or a metadata-only peek.
+ */
+
 import { strFromU8 } from 'fflate';
 import { formatTagMatches } from '../formatTags';
 import { binaryToDataUrl } from '@engine/binaryEncoding';

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Summarises how complete a pedigree is and builds the species herd map.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Completeness counts, species herd map and cycle-creation check.
+ */
+
 import { Animal, isSameSpecies } from '../models';
 import { CoiAnalysis } from './coiRisk';
 export interface PedigreeCompletenessSummary {

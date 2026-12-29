@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Finds animals that share an ear number or tattoo at the species uniqueness level.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Collision queries, clash grouping, override confirmation and same-sex duplicate-tattoo checks.
  */
 
 import {

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Date difference and season helpers for growth charts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Signed and non-negative day diffs and meteorological season resolution.
  */
 
 import {

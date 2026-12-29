@@ -12,6 +12,11 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | File | Owns |
 | --- | --- |
 | `conflictResolver.ts` | When an import matches an animal you already have, it works out whether the two records agree and asks before overwriting. It also holds the sample-parent guard every door shares: imported animals a sample parent would make sample data are flagged by name in the preview, and the keeper keeps them as theirs, keeps them as sample data, or skips them — never silently deleted. |
+| `conflictResolver/conflictResolution.ts` | Row-fold conflicts, initial selection defaults and applying chosen values into resolved animals. |
+| `conflictResolver/contradictionBuilder.ts` | Builds human-readable field contradictions with units, species labels and parent checks. |
+| `conflictResolver/pedigreeLinkSanitization.ts` | Clears impossible parent links in an import preview and returns plain warnings. |
+| `conflictResolver/preexistingMatchIndex.ts` | Indexed lookup by species and identity keys with parent-label helpers. |
+| `conflictResolver/sampleParentImport.ts` | Sample-parent import choices, impact summary and applying keep-mine, keep-as-sample or skip. |
 | `csvColumnMapper.ts` | Lets you match the columns in a spreadsheet to the fields the app uses. |
 | `csvMappingRecipes.ts` | Saves and re-applies named spreadsheet column-mapping recipes so repeat imports restore every matching column override in one tap. |
 | `csvDateWindow.ts` | The past-to-future birth-date window a spreadsheet import can keep, with the calendar import's recent and wider presets. |

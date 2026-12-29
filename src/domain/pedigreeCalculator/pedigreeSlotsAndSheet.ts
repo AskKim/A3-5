@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Lays out pedigree slots and print-sheet pages.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Slot building, branch viewport, sheet plan and sheet notices.
+ */
+
 import { Animal, BiologicalSex, formatAncestorLabel, getSpeciesParentLabels, SpeciesProfile } from '../models';
 import { PedigreeSlot } from './coiRisk';
 function slotRoleLabel(gen: number, idx: number, speciesProfile?: SpeciesProfile): string {

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds one agenda of upcoming tasks and expected births across species.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure multi-species agenda builder returning sorted task and birth items with overdue flags.
+ */
+
 import { ACTIVE_PREBIRTH_STATUSES, addDaysIso, Animal, WorkspaceTask, BreedingRecord, CalendarSyncSettings, isSameSpecies, SpeciesProfile, linkedAnimalStatusLabel } from '../models';
 import { CalendarExportContext } from './taskTitlesAndDeepLinks';
 import { isRealIsoCalendarDate, formatSystemTaskTitle } from './taskTitlesAndDeepLinks';

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Clears impossible parent links in an import preview and returns plain warnings.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Sanitizes imported pedigree links for sex, age and future-birth disagreements without refusing the record.
+ */
+
 import { Animal, localDayIso, nowIsoUtc } from '../../models';
 /**
  * Pedigree sanity for an import preview: impossible links are cleared here,
