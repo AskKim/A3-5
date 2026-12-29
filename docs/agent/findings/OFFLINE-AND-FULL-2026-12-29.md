@@ -71,7 +71,7 @@ the recovery controls are already on that screen).
 Rows 1 and 2 are offline-walk notice/queue results. Rows 3–7 are the blocked or wrong steps in the
 near-full storage walk. Stamps in the row headings apply to that row.
 
-1. **[49d2dbb5 / assets/index-CUmMoovd.js] Open app with network cut — offline banner hidden at desktop width (notice gap).**
+1. **[49d2dbb5 / assets/index-CUmMoovd.js] Open app with network cut — offline banner hidden at desktop width (notice gap). FIXED 2026-12-29.**
    Step: open the app from cache with the network cut at 1280 × 900, then move through Herd,
    Breeding Record and Import/Export.
    Screen: header on every screen at 1280 × 900; checked at 390 × 844 for comparison.
@@ -82,6 +82,8 @@ near-full storage walk. Stamps in the row headings apply to that row.
    Time to say anything: 0 ms for the banner at 1280 × 900 (never shown; checked 1.5 s after load
    and on later screens); the app was usable in 351–394 ms and the `Offline Ready` chip was present.
    Carry on: **Yes** — all core-loop steps saved and were usable.
+   **Fix (2026-12-29):** `src/index.css` lets this banner show at every width; the words and
+   place are unchanged.
 
 2. **[49d2dbb5 / assets/index-CUmMoovd.js] Bring network back after the offline loop — queued outbox rows stay queued (wrong result if arrival was expected).**
    Step: after the offline core loop, turn the network back on, wait 4 s, reload, and read
@@ -108,7 +110,7 @@ near-full storage walk. Stamps in the row headings apply to that row.
    Carry on: **No for this animal** (it was not added); **yes for the rest of the walk** — the
    modal could be cancelled and the existing animals used.
 
-4. **[49d2dbb5 / assets/index-CUmMoovd.js] Add a care note — Save Entry fails with no message (stall, silent; named small fix).**
+4. **[49d2dbb5 / assets/index-CUmMoovd.js] Add a care note — Save Entry fails with no message (stall, silent; FIXED 2026-12-29).**
    Step: Herd → `Storage Buck` → `Log weight or care`, Journal Note, date 2026-12-29, note
    `Full-storage care check`, press `Save Entry` with quota just below usage.
    Screen: Herd — animal profile — Weights & Care Journal modal.
@@ -126,6 +128,10 @@ near-full storage walk. Stamps in the row headings apply to that row.
    short `Not saved. Open the warning` line never shows beside `Save Entry`. One small fix is to
    let the care-log `\bentry\b` rule win for `save ... entry` (or name the action `save care log
    entry`) so the existing failure line appears at the form.
+   **Fix (2026-12-29):** `src/components/saveFailureScope.ts` now maps the care-log action
+   `save <type> entry` (all eight care-log types, including `Journal Note`) to the `care` area,
+   so `SaveFailureNotice` beside `Save Entry` shows the existing `Not saved. Open the warning`
+   line. Nothing else in that save path changed.
 
 5. **[49d2dbb5 / assets/index-CUmMoovd.js] Log a breeding — Log Rabbit Breeding blocked by full storage (stall, clearly reported).**
    Step: Breeding Record, Sire `Storage Buck`, Dam `Storage Doe`, bred date 2026-12-29, press
@@ -138,7 +144,7 @@ near-full storage walk. Stamps in the row headings apply to that row.
    Carry on: **No for this pairing** (not logged); **yes for the rest of the walk** — entries were
    kept, and the keeper could save a backup or free space and retry.
 
-6. **[49d2dbb5 / assets/index-CUmMoovd.js] Save Local Backup Now — “Not saved” / “Nothing was changed” but a Fallback backup is added (wrong result).**
+6. **[49d2dbb5 / assets/index-CUmMoovd.js] Save Local Backup Now — “Not saved” / “Nothing was changed” but a Fallback backup is added (wrong result; FIXED 2026-12-29).**
    Step: Import/Export → `Save Local Backup Now` with quota just below usage; then reload.
    Screen: Import/Export — System Backup — Local Backups.
    Saw: at the click the inline status read `Not saved. Open the warning` with the global
@@ -151,6 +157,11 @@ near-full storage walk. Stamps in the row headings apply to that row.
    Time to say anything: 182 ms (status message). The reload notice appeared on the next load.
    Carry on: **Yes** — the app stayed usable, but the message and the Local Backups list disagree
    about whether anything was saved or changed.
+   **Fix (2026-12-29):** the rolling fallback is a real, restorable copy, so the list keeps it.
+   When the local file copy fails but the fallback lands, `saveManualOpfsVaultBackupAction` now
+   reports `Saved Backup Copy (Fallback) to browser storage. Open Recovery & Backups to see it.`,
+   clears the unfinished-action mark, and shows no `Not saved` line or reload alert. If no copy
+   lands, the failure report and unfinished-action alert stay as before.
 
 7. **[49d2dbb5 / assets/index-CUmMoovd.js] Complete Backup (.ZIP) — archive fails by full storage, JSON works (stall, workaround given and proven).**
    Step: Import/Export → `Complete Backup (.ZIP)` with quota just below usage; then follow the
@@ -165,8 +176,12 @@ near-full storage walk. Stamps in the row headings apply to that row.
    Time to say anything: ZIP failure 287 ms; JSON download 70 ms.
    Carry on: **Yes** — the suggested JSON backup worked and gave a valid file.
 
-No app code was changed; no new automated test was added. Row 4 is the one small fix named here;
-the other rows are reported and left for the next job.
+The walk itself changed no app code. A later message-fix pass (2026-12-29) fixed rows 1, 4 and
+6: the offline banner now shows at every width, the care-note save failure now shows the existing
+short line, and the local-backup fallback result now matches the Local Backups list. Rows 2, 3
+and 5 were left alone: row 2 is queued work for a separate sync question; rows 3 and 5 already
+report the blocked save plainly. Row 7 was left alone because its message and JSON workaround
+already work. No new automated test was added.
 
 ### Limits
 
@@ -246,4 +261,5 @@ Row 4 is one small fix: align the care-log action label with `saveFailureScopeFo
 right scope) so the existing `Not saved. Open the warning` line appears beside `Save Entry` when a
 care note fails to save. Rows 3, 5 and 7 already give a clear failure message and next step. Row 6
 needs a look at why a fallback snapshot is written while the manual Backup Copy is reported
-`Not saved` and the reload notice says `Nothing was changed`.
+`Not saved` and the reload notice says `Nothing was changed`. Both row 4 and row 6 were fixed in
+the 2026-12-29 message-fix pass recorded in those rows.

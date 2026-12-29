@@ -185,10 +185,19 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           const animalProvenance = provenanceByAnimalId.get(a.id);
           const hasGenoText =
             geneticsOn && Boolean(a.genotypeRaw || formatGenotypeArray(a.genotype));
-          const regShortList =
-            hasRegBlocker && regStatus
-              ? regStatus.deficiencies.map((d) => d.shortLabel).join(', ')
-              : '';
+          const regDeficiencies = hasRegBlocker && regStatus ? regStatus.deficiencies : [];
+          const regKnown3GenLabel = regDeficiencies
+            .find((d) => d.code === 'incomplete_3gen_lineage')
+            ?.shortLabel.replace(/^3-Gen\s+/, '3-Gen: ');
+          const regMissingLabels = regDeficiencies
+            .filter((d) => d.code !== 'incomplete_3gen_lineage')
+            .map((d) => d.shortLabel);
+          const regShortList = [
+            regKnown3GenLabel ? `Known ${regKnown3GenLabel}` : '',
+            regMissingLabels.length > 0 ? `Missing: ${regMissingLabels.join(', ')}` : '',
+          ]
+            .filter(Boolean)
+            .join(', ');
           return (
             <>
               <div className="ped-top flex items-center justify-between gap-1 min-w-0">
@@ -272,7 +281,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       title={regStatus.summaryText}
                       className="text-[9.5px] font-semibold text-[var(--workspace-danger)] truncate leading-tight"
                     >
-                      Missing: {regShortList}
+                      {regShortList}
                     </div>
                   )}
 
@@ -323,7 +332,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       title={regStatus.summaryText}
                       className="text-[8.5px] font-semibold text-[var(--workspace-danger)] truncate leading-none"
                     >
-                      Missing: {regShortList}
+                      {regShortList}
                     </div>
                   ) : (
                     cardCarrier && (
