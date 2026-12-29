@@ -37,7 +37,7 @@ larger than every source file in the project:
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 117,962 | grep the file path you care about |
 | `MODULES.md` | 167,529 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 150,023 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `KNOWLEDGE_BASE.md` | 150,137 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 146,785 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 123,336 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,015,460 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
@@ -54,7 +54,7 @@ larger than every source file in the project:
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 29,858 | `rg` it for one platform or finding |
 | `src/components/README.md` | 100,840 | `rg` it for the component name |
 | `src/domain/README.md` | 48,111 | `rg` it for the module name |
-| `scripts/README.md` | 49,033 | `rg` it for the script or npm name |
+| `scripts/README.md` | 49,497 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 40,860 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
