@@ -320,7 +320,7 @@ describe('HerdScreen filter tabs and live counts', () => {
     fireEvent.change(search, { target: { value: 'zzz' } });
     expect(
       screen.getByText(
-        'No rabbit animals match this filter. Change the search, or clear it to see all your rabbits.'
+        'No rabbit animals match this filter. Change the search, or clear it to see all your rabbits. This search looks at rabbits only, and Quick jump search searches every species.'
       )
     ).toBeTruthy();
 
