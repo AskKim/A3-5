@@ -21,7 +21,7 @@ import type { WorkspaceSnapshot } from '../../domain/models';
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1';
 
-export interface ImportRollbackConfirmProps {
+interface ImportRollbackConfirmProps {
   batch: ImportBatchSummary;
   snapshot: WorkspaceSnapshot;
   busy: boolean;
@@ -109,7 +109,7 @@ export function ImportRollbackConfirmDialog({
   );
 }
 
-export interface ImportBatchHistorySectionProps {
+interface ImportBatchHistorySectionProps {
   batches: ImportBatchSummary[];
   snapshot: WorkspaceSnapshot;
   isOpen: boolean;
