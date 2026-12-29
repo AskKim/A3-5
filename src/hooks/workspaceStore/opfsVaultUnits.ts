@@ -100,6 +100,17 @@ export async function saveManualOpfsVaultBackupAction(
       void deps.refreshStorageStatus();
     }
     if (opfsSupported && meta === null) {
+      if (rollingSaved) {
+        // The rolling Backup Copy (Fallback) is a real, restorable copy in Local Backups. Report
+        // the copy that landed instead of claiming nothing was saved, and clear the unfinished
+        // action mark so the next open does not say nothing changed.
+        await (await loadPendingKeeperAction()).c();
+        clearStorageFullKnown();
+        deps.notify(
+          'Saved Backup Copy (Fallback) to browser storage. Open Recovery & Backups to see it.'
+        );
+        return null;
+      }
       reportPersistenceFailure(
         action,
         opfsRes.status === 'rejected' ? opfsRes.reason : new Error()
