@@ -40,6 +40,12 @@ import { localSaveNotice } from '../../app/localSaveNotice';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
 import {
+  deleteTreatmentPreset,
+  loadTreatmentPresets,
+  saveTreatmentPreset,
+  type TreatmentPreset,
+} from '../../domain/treatmentPresets';
+import {
   formatBodyConditionScore,
   OLD_BODY_CONDITION_NOTE,
   resolveBodyConditionScale,
@@ -168,6 +174,12 @@ export function HerdCareJournal({
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
   const [dateRefusal, setDateRefusal] = useState<string | null>(null);
+  const [treatmentPresets, setTreatmentPresets] = useState<TreatmentPreset[]>(() =>
+    loadTreatmentPresets(activeAnimal.species)
+  );
+  const [presetAnnouncement, setPresetAnnouncement] = useState('');
+  const [pendingDeletePresetId, setPendingDeletePresetId] = useState<string | null>(null);
+  const cancelDeletePresetRef = useRef<HTMLButtonElement | null>(null);
   const dateInputRef = useRef<HTMLInputElement | null>(null);
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const logToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -185,6 +197,21 @@ export function HerdCareJournal({
     returnFocusAfterDeleteRef.current = true;
     setPendingDeleteLogId(null);
   };
+  useEffect(() => {
+    setTreatmentPresets(loadTreatmentPresets(activeAnimal.species));
+  }, [activeAnimal.species]);
+  useEffect(() => {
+    if (!pendingDeletePresetId) return;
+    cancelDeletePresetRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setPendingDeletePresetId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pendingDeletePresetId]);
   const activeWeightUnit = logWeightUnit ?? effectiveWeightUnit;
   const activeWeightMeta = getWeightInputMeta(activeWeightUnit);
   // The care log's own submit refusal names the unit and example, so only the ounces-overflow
@@ -220,6 +247,36 @@ export function HerdCareJournal({
     activeAnimalLogs.length === 1 ? 'entry' : 'entries'
   }`;
   const showsEnabled = isAppRouteEnabled('shows');
+  const applyTreatmentPreset = (preset: TreatmentPreset) => {
+    setLogMedicationName(preset.medication);
+    setLogDosage(preset.doseGuide);
+    setLogAdministrationRoute(preset.route);
+    setLogWithdrawalDays(String(preset.withdrawalDays ?? ''));
+    setPresetAnnouncement(`Applied preset ${preset.label}.`);
+  };
+  const saveCurrentTreatmentPreset = () => {
+    const label = logMedicationName.trim() || 'Preset';
+    const ok = saveTreatmentPreset(activeAnimal.species, {
+      id: '',
+      label,
+      medication: logMedicationName.trim(),
+      doseGuide: logDosage.trim(),
+      route: logAdministrationRoute.trim(),
+      withdrawalDays: Number(logWithdrawalDays) || 0,
+    });
+    if (ok) {
+      setTreatmentPresets(loadTreatmentPresets(activeAnimal.species));
+      setPresetAnnouncement(`Saved preset ${label}.`);
+    } else {
+      setPresetAnnouncement('Could not save preset (limit reached or invalid).');
+    }
+  };
+  const confirmDeleteTreatmentPreset = (id: string) => {
+    deleteTreatmentPreset(activeAnimal.species, id);
+    setTreatmentPresets(loadTreatmentPresets(activeAnimal.species));
+    setPendingDeletePresetId(null);
+    setPresetAnnouncement('Preset deleted.');
+  };
   const careLogTypes = showsEnabled
     ? CARE_LOG_TYPES
     : CARE_LOG_TYPES.filter((type) => type !== 'Show / Leg');
@@ -474,6 +531,74 @@ export function HerdCareJournal({
               <div className={SHARED_CLASS_6}>
                 Medication &amp; Withdrawal Details
               </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-[var(--workspace-muted)]">
+                  Apply preset:
+                </span>
+                {treatmentPresets.length === 0 && (
+                  <span className="text-[11px] text-[var(--workspace-muted)]">
+                    None saved yet.
+                  </span>
+                )}
+                {treatmentPresets.map((preset) =>
+                  pendingDeletePresetId === preset.id ? (
+                    <div
+                      key={preset.id}
+                      className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2"
+                    >
+                      <span className="text-[11px] font-medium text-[var(--workspace-danger)]">
+                        Delete preset {preset.label}?
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => confirmDeleteTreatmentPreset(preset.id)}
+                        className="min-h-[44px] px-2.5 py-1 rounded-md bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold"
+                      >
+                        Yes, delete
+                      </button>
+                      <button
+                        ref={cancelDeletePresetRef}
+                        autoFocus
+                        type="button"
+                        onClick={() => setPendingDeletePresetId(null)}
+                        className="min-h-[44px] px-2.5 py-1 rounded-md border border-[var(--workspace-border)] text-[11px]"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  ) : (
+                    <span key={preset.id} className="inline-flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => applyTreatmentPreset(preset)}
+                        className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+                      >
+                        {preset.label}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Delete preset ${preset.label}`}
+                        onClick={() => setPendingDeletePresetId(preset.id)}
+                        className="min-h-11 min-w-11 rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  )
+                )}
+                <button
+                  type="button"
+                  onClick={saveCurrentTreatmentPreset}
+                  className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-medium"
+                >
+                  Save current as preset
+                </button>
+              </div>
+              {presetAnnouncement && (
+                <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+                  {presetAnnouncement}
+                </p>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <input
                   type="text"
