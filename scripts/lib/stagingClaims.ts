@@ -40,7 +40,7 @@ export const BUFFY_HOLD_HOURS = 1;
 /** The only row value a hold may use; it covers the whole plan. */
 const WHOLE_PLAN_ROW = '*';
 
-export type ClaimHolder = 'work-chat' | 'buffy';
+type ClaimHolder = 'work-chat' | 'buffy';
 
 const HOLD_MS: Readonly<Record<ClaimHolder, number>> = {
   'work-chat': WORK_CHAT_HOLD_HOURS * 60 * 60 * 1000,

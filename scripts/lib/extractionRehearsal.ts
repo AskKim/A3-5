@@ -40,7 +40,7 @@ export function createRehearsalTempRoot(prefix = 'engine-extraction-rehearsal-')
   return canonicalizeRehearsalRoot(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
 }
 
-export interface RehearsalVitestPaths {
+interface RehearsalVitestPaths {
   readonly trees: readonly string[];
   readonly engineDir: string;
   readonly featuresDir: string;

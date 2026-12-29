@@ -25,7 +25,7 @@
  */
 
 /** What a line claimed, so a reader knows how to check it themselves. */
-export type ClaimKind = 'path' | 'script' | 'route' | 'page';
+type ClaimKind = 'path' | 'script' | 'route' | 'page';
 
 /** One promise the tree could not back. */
 export interface Claim {
