@@ -53,7 +53,7 @@ import {
   type ELegAttachmentCheckResult,
   type ELegCheckable,
   type ELegVaultFilter,
-} from '../domain/eLegFilters';
+} from '@askkim/pedigree-elegs/eLegFilters';
 
 export interface ELegsScreenProps {
   animals: Animal[];
