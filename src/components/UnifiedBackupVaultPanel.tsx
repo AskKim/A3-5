@@ -27,7 +27,8 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 import { VAULT_KIND_LABELS, VaultBackupMetadata } from '../domain/backupVault';
 import { RescueBundleLink } from './development/RescueBundlePanel';
 import { MAX_ZIP_ARCHIVE_BYTES, hasZipMagic, sanitizeFileName, validateUploadFileSize } from '../domain/inputSanitization';
@@ -42,16 +43,11 @@ import {
   readDeclaredSchemaVersion,
   type WorkspaceSnapshot,
 } from '../domain/models';
-import {
-  buildBackupHealthDrillSummary,
-  compareWorkspaceSnapshots,
-  formatShortDrillDate,
-  loadBackupDrillStamps,
-  removeBackupDrillStamp,
-  saveBackupDrillStamp,
-  type BackupDrillSummary,
-  type SnapshotDiffSummary,
-  type StoredBackupDrillStamp,
+import { loadBackupDrillStamps, removeBackupDrillStamp, saveBackupDrillStamp } from '../domain/backupDrillStamps';
+import type {
+  BackupDrillSummary,
+  SnapshotDiffSummary,
+  StoredBackupDrillStamp,
 } from '../domain/snapshotCompare';
 import { BackupSyncStatus } from '../app/ports/localSyncChannels';
 import {
@@ -64,9 +60,14 @@ import {
 } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspectorHost';
-import { BackupCompareModal } from './backup/BackupCompareModal';
 import { BackupSafetyCheckCard } from './backup/BackupSafetyCheckCard';
 import { importDownloadedOpfsVaultBackupAction } from '../hooks/workspaceStore/importDownloadedBackupCopy';
+
+// The compare dialog and the snapshot diff code it renders load only when a keeper compares or
+// tests a backup copy, so they stay on that later load instead of the hub's first paint.
+const BackupCompareModal = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./backup/BackupCompareModal')['BackupCompareModal']>
+>(() => import('./backup/BackupCompareModal'), 'BackupCompareModal', 'backup compare');
 
 const MUTED = 'text-[var(--workspace-muted)]';
 const INK = 'text-[var(--workspace-ink)]';
@@ -236,7 +237,7 @@ export function UnifiedBackupVaultPanel({
       const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
       if (!safeName.toLowerCase().endsWith('.zip') || !hasZipMagic(head)) {
         setVaultError(
-          `File "${safeName}" is not a valid Backup Copy .ZIP file. Nothing in your records were changed.`
+          `File "${safeName}" is not a valid Backup Copy .ZIP file. Pick another Backup Copy .ZIP file with Open Backup Copy from Device. Nothing in your records were changed.`
         );
         return;
       }
@@ -335,6 +336,8 @@ export function UnifiedBackupVaultPanel({
     setVaultError(null);
     setComparingKey(rowKey);
     try {
+      const { buildBackupHealthDrillSummary, compareWorkspaceSnapshots, formatShortDrillDate } =
+        await import('../domain/snapshotCompare');
       const checkedAtIso = new Date().toISOString();
       if (target.source === 'opfs') {
         const loaded = await loadOpfsVaultBackup(target.item.key, currentSnapshot.settings);
@@ -921,12 +924,15 @@ export function UnifiedBackupVaultPanel({
                     </span>
                   </div>
                   <div className={SHARED_CLASS_10}>
-                    IndexedDB Fallback · {rb.animalCount} animal
+                    {rb.animalCount} animal
                     {rb.animalCount === 1 ? '' : 's'} · {rb.photoCount ?? 0} photo
                     {(rb.photoCount ?? 0) === 1 ? '' : 's'} ·{' '}
                     {rb.speciesCount} species · {formatByteSizePure(rb.byteSize)}
                     {drillStamps[`idb:${rb.key}`] ? ` · ${drillStamps[`idb:${rb.key}`].label}` : ''}
                   </div>
+                  <p className={SHARED_CLASS_11}>
+                    A Backup Copy the app keeps in this browser. You can restore it.
+                  </p>
                 </div>
 
                 <div className={SHARED_CLASS_9}>
@@ -1011,7 +1017,7 @@ export function UnifiedBackupVaultPanel({
                           setConfirmRestoreKey(null);
                           setConfirmDeleteKey(`idb:${rb.key}`);
                         }}
-                        aria-label={`Delete IndexedDB Backup Copy ${rb.savedAtIso}`}
+                        aria-label={`Delete Backup Copy ${rb.savedAtIso}`}
                         className={SHARED_CLASS_2}
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1026,26 +1032,30 @@ export function UnifiedBackupVaultPanel({
       )}
 
       {compareState && (
-        <BackupCompareModal
-          title={compareState.title}
-          subtitle={compareState.subtitle}
-          diff={compareState.diff}
-          drillSummary={compareState.drillSummary}
-          isSandbox={compareState.isSandbox}
-          onClose={closeCompareModal}
-          onProceedToRestore={
-            compareState.restoreTargetKey
-              ? () => {
-                  const key = compareState.restoreTargetKey;
-                  setCompareState(null);
-                  if (key) {
-                    setConfirmDeleteKey(null);
-                    setConfirmRestoreKey(key);
-                  }
-                }
-              : undefined
-          }
-        />
+        <InlineChunkBoundary label="the backup compare dialog">
+          <Suspense fallback={null}>
+            <BackupCompareModal
+              title={compareState.title}
+              subtitle={compareState.subtitle}
+              diff={compareState.diff}
+              drillSummary={compareState.drillSummary}
+              isSandbox={compareState.isSandbox}
+              onClose={closeCompareModal}
+              onProceedToRestore={
+                compareState.restoreTargetKey
+                  ? () => {
+                      const key = compareState.restoreTargetKey;
+                      setCompareState(null);
+                      if (key) {
+                        setConfirmDeleteKey(null);
+                        setConfirmRestoreKey(key);
+                      }
+                    }
+                  : undefined
+              }
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
     </div>
   );

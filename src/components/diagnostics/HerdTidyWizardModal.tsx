@@ -39,7 +39,7 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 
-export interface HerdTidyWizardModalProps {
+interface HerdTidyWizardModalProps {
   report: HealthReport;
   activeSpecies: string;
   speciesProfile?: SpeciesProfile;

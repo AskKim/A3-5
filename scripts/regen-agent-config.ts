@@ -63,7 +63,7 @@ export const DIGEST_PRIMER_CAP_BYTES = 6_000;
  */
 export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
-const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
+export const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
 const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
 
 /**
@@ -158,7 +158,7 @@ const COUNT_WORDS = [
   'twenty',
 ];
 
-export interface PrimerSpec {
+interface PrimerSpec {
   /** Repo-relative path of the generated file. */
   path: string;
   /** Platform name shown in the file. */
@@ -270,6 +270,8 @@ function renderPrimer(spec: PrimerSpec, digest: string, delta: string): string {
   return `${parts.join('\n\n')}\n`;
 }
 
+type FileTextCache = Map<string, string | undefined>;
+
 const readText = (root: string, rel: string): string | undefined => {
   try {
     return fs.readFileSync(path.join(root, rel), 'utf8');
@@ -279,11 +281,25 @@ const readText = (root: string, rel: string): string | undefined => {
   }
 };
 
+const readCached = (root: string, rel: string, cache?: FileTextCache): string | undefined => {
+  if (!cache) return readText(root, rel);
+  const key = path.resolve(root, rel);
+  if (cache.has(key)) return cache.get(key);
+  const text = readText(root, rel);
+  cache.set(key, text);
+  return text;
+};
+
 /** Measured bytes of `rel`: the render this pass wrote when there is one, else the file on disk. */
-function measuredSize(root: string, files: Map<string, string>, rel: string): number | undefined {
+function measuredSize(
+  root: string,
+  files: Map<string, string>,
+  rel: string,
+  cache?: FileTextCache
+): number | undefined {
   const rendered = files.get(rel);
   if (rendered !== undefined) return byteLength(rendered);
-  const text = readText(root, rel);
+  const text = readCached(root, rel, cache);
   return text === undefined ? undefined : byteLength(text);
 }
 
@@ -304,7 +320,8 @@ export function rewriteSkipRows(
   map: string,
   root: string,
   files: Map<string, string>,
-  ledgers: readonly { path: string; advice: string }[] = SKIP_TABLE_LEDGERS
+  ledgers: readonly { path: string; advice: string }[] = SKIP_TABLE_LEDGERS,
+  cache?: FileTextCache
 ): { text: string; problems: string[] } {
   const problems: string[] = [];
   let text = map
@@ -312,7 +329,7 @@ export function rewriteSkipRows(
     .map((line) => {
       const row = parseSkipTableRow(line);
       if (row === null) return line;
-      const bytes = measuredSize(root, files, row.path);
+      const bytes = measuredSize(root, files, row.path, cache);
       return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
     })
     .join('\n');
@@ -324,7 +341,7 @@ export function rewriteSkipRows(
     .split('\n')
     .filter((line) => {
       const row = parseSkipTableRow(line);
-      return row === null || measuredSize(root, files, row.path) !== undefined;
+      return row === null || measuredSize(root, files, row.path, cache) !== undefined;
     })
     .join('\n');
 
@@ -335,7 +352,7 @@ export function rewriteSkipRows(
   const added: string[] = [];
   for (const ledger of ledgers) {
     if (hasRow(ledger.path)) continue;
-    const bytes = measuredSize(root, files, ledger.path);
+    const bytes = measuredSize(root, files, ledger.path, cache);
     if (bytes === undefined) continue;
     added.push(`| \`${ledger.path}\` | ${fmt(bytes)} | ${ledger.advice} |`);
   }
@@ -370,12 +387,13 @@ export function rewriteFindingsSizes(
   page: string,
   root: string,
   files: Map<string, string>,
-  scoped: readonly { path: string; platform: string; needles: readonly string[] }[] = SCOPED_RULES
+  scoped: readonly { path: string; platform: string; needles: readonly string[] }[] = SCOPED_RULES,
+  cache?: FileTextCache
 ): { text: string; problems: string[] } {
   const problems: string[] = [];
   let out = page;
   const need = (rel: string): number => {
-    const bytes = measuredSize(root, files, rel);
+    const bytes = measuredSize(root, files, rel, cache);
     if (bytes === undefined) {
       problems.push(`${FINDINGS_PATH} names \`${rel}\`, which is not in the tree`);
       return 0;
@@ -410,7 +428,7 @@ export function rewriteFindingsSizes(
   const freebuff = sizes.get('FREEBUFF.md') ?? 0;
   const master = need('prompts/master_system_prompt.md');
   const route = agents + gemini + master;
-  const agentsChars = (readText(root, 'AGENTS.md') ?? '').length;
+  const agentsChars = (readCached(root, 'AGENTS.md', cache) ?? '').length;
 
   const rowPattern = (rel: string): RegExp =>
     new RegExp(`^(\\| \`${rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\` \\| )\\d[\\d,]*( \\|)`, 'm');
@@ -437,7 +455,7 @@ export function rewriteFindingsSizes(
         if (
           rel !== undefined &&
           !scopedPaths.includes(rel) &&
-          measuredSize(root, files, rel) === undefined
+          measuredSize(root, files, rel, cache) === undefined
         ) {
           lines.splice(at, 1);
         }
@@ -539,11 +557,11 @@ export function rewriteFindingsSizes(
 }
 
 /** Render every generated file from the sources under `root`; `problems` are budget or source failures. */
-export function renderAll(root: string): Rendered {
+export function renderAll(root: string, cache: FileTextCache = new Map()): Rendered {
   const files = new Map<string, string>();
   const problems: string[] = [];
 
-  const agents = readText(root, 'AGENTS.md');
+  const agents = readCached(root, 'AGENTS.md', cache);
   if (agents === undefined) problems.push('AGENTS.md is missing');
   else if (byteLength(agents) > AGENTS_CAP_BYTES) {
     problems.push(
@@ -551,7 +569,7 @@ export function renderAll(root: string): Rendered {
     );
   }
 
-  const digestSource = readText(root, DIGEST_PATH);
+  const digestSource = readCached(root, DIGEST_PATH, cache);
   if (digestSource === undefined) problems.push(`${DIGEST_PATH} is missing`);
   else if (byteLength(digestSource) > DIGEST_CAP_BYTES) {
     problems.push(`${DIGEST_PATH} is ${fmt(byteLength(digestSource))} B, over its ${fmt(DIGEST_CAP_BYTES)} B budget`);
@@ -564,7 +582,7 @@ export function renderAll(root: string): Rendered {
   const digest = partTwo(digestSource ?? '');
 
   for (const spec of AGENT_PRIMERS) {
-    const source = readText(root, `docs/agent/platforms/${spec.source}.md`);
+    const source = readCached(root, `docs/agent/platforms/${spec.source}.md`, cache);
     if (source === undefined) {
       problems.push(`docs/agent/platforms/${spec.source}.md is missing (${spec.platform} has no delta)`);
       continue;
@@ -591,16 +609,16 @@ export function renderAll(root: string): Rendered {
     }
   }
 
-  const map = readText(root, READING_MAP_PATH);
+  const map = readCached(root, READING_MAP_PATH, cache);
   if (map !== undefined) {
-    const rewrittenMap = rewriteSkipRows(map, root, files);
+    const rewrittenMap = rewriteSkipRows(map, root, files, SKIP_TABLE_LEDGERS, cache);
     problems.push(...rewrittenMap.problems);
     files.set(READING_MAP_PATH, rewrittenMap.text);
   }
 
-  const findings = readText(root, FINDINGS_PATH);
+  const findings = readCached(root, FINDINGS_PATH, cache);
   if (findings !== undefined) {
-    const rewritten = rewriteFindingsSizes(findings, root, files);
+    const rewritten = rewriteFindingsSizes(findings, root, files, SCOPED_RULES, cache);
     problems.push(...rewritten.problems);
     files.set(FINDINGS_PATH, rewritten.text);
   }
@@ -608,13 +626,18 @@ export function renderAll(root: string): Rendered {
 }
 
 /** Repo-relative paths whose on-disk text differs from the render. */
-export function driftedFiles(root: string, rendered: Rendered): string[] {
-  return [...rendered.files].filter(([rel, text]) => readText(root, rel) !== text).map(([rel]) => rel);
+export function driftedFiles(
+  root: string,
+  rendered: Rendered,
+  cache: FileTextCache = new Map()
+): string[] {
+  return [...rendered.files].filter(([rel, text]) => readCached(root, rel, cache) !== text).map(([rel]) => rel);
 }
 
 export function run(root: string, mode: 'write' | 'check'): number {
-  const rendered = renderAll(root);
-  const drifted = driftedFiles(root, rendered);
+  const cache: FileTextCache = new Map();
+  const rendered = renderAll(root, cache);
+  const drifted = driftedFiles(root, rendered, cache);
   for (const problem of rendered.problems) console.error(`[regen:agent-config] ${problem}`);
   if (mode === 'check') {
     if (drifted.length > 0) {

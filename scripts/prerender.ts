@@ -41,7 +41,7 @@ import { pruneSitemapRoutes, visibleDeepLinkRoutes } from './hidden-omission-pla
 import { resolveSiteIdentity, type SiteIdentity } from './siteIdentity';
 
 /** What one prerendered page says about its screen. */
-export interface PrerenderPageCopy {
+interface PrerenderPageCopy {
   /** Page-level `<h1>` and the name used in the title and breadcrumb. */
   readonly title: string;
   /** The one description sentence shared by meta, Open Graph, Twitter and JSON-LD. */

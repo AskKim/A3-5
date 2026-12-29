@@ -7,7 +7,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 
 | Script | Called by | Purpose |
 | --- | --- | --- |
-| `scripts/agent-rules.ts` | `npm run rules:load`, `scripts/verify-agent-config.ts` | Loads the binding rule files for a session |
+| `scripts/agent-rules.ts` | `npm run rules:load` | Loads the binding rule files for a session |
 | `scripts/ask-append.ts` | `npm run ask:append` | The one command an author runs to ask or to answer |
 | `scripts/ask-index.ts` | `npm run ask:index`, `scripts/check-generated-files.ts`, `scripts/lib/teamAsk.ts`, `scripts/verify-ask-index.ts`, `scripts/verify-live-docs.ts`, app `src/domain/__tests__/generatedFilesCheck.test.ts`, workflow `ci.yml` | Rebuilds the ask index page from the author files |
 | `scripts/assert-dev-pages-repo.ts` | `scripts/siteIdentity.ts`, `scripts/verify-dev-preview-admin.ts`, `scripts/verify-pages-publication.ts`, app `src/domain/__tests__/devPagesRepoGuard.test.ts`, workflow `ai-studio-1-launch-dev-repo.yml`, workflow `deploy-pages.yml` | Stops the dev GitHub Pages workflow from publishing anywhere except the dev repository |
@@ -48,7 +48,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/indexnow.mjs` | `npm run indexnow`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `scripts/knowledge-base.ts` | Tells IndexNow which pages just changed, so Bing and its partners re-crawl them |
 | `scripts/install-git-hooks.mjs` | `npm run prepare`, hook `.githooks/pre-push`, workflow `ai-studio-1-launch-dev-repo.yml` | Installs the repo-local Git hooks |
 | `scripts/knowledge-base.ts` | `gates.json` (`verify:knowledge-base`), `npm run knowledge:write`, `npm run verify:knowledge-base`, `scripts/check-generated-files.ts`, `scripts/nightly-upkeep.ts`, `scripts/verify-live-docs.ts`, app `src/domain/__tests__/generatedFilesCheck.test.ts`, app `src/domain/__tests__/postGitMergeHook.test.ts`, workflow `ci.yml` | Builds the one written map of this whole project |
-| `scripts/land.ts` | `npm run land:batch`, `npm run land`, `scripts/agent-rules.ts`, `scripts/check-generated-files.ts`, `scripts/lib/__tests__/landingMerge.test.ts`, `scripts/lib/__tests__/mergeIntegrityLegs.test.ts`, `scripts/merge-train.ts`, `scripts/pre-merge-check.ts`, `scripts/verify-agent-config.ts`, app `src/app/adminWorkflows.ts`, app `src/domain/__tests__/landBatch.test.ts`, … | Lands this chat's commit on main through the single-writer Merge Train |
+| `scripts/land.ts` | `npm run land:batch`, `npm run land`, `scripts/agent-rules.ts`, `scripts/check-generated-files.ts`, `scripts/lib/__tests__/landingMerge.test.ts`, `scripts/lib/__tests__/mergeIntegrityLegs.test.ts`, `scripts/merge-train.ts`, `scripts/pre-merge-check.ts`, app `src/app/adminWorkflows.ts`, app `src/domain/__tests__/landBatch.test.ts`, … | Lands this chat's commit on main through the single-writer Merge Train |
 | `scripts/layer-allowlist.json` | `scripts/audit-layers.ts`, workflow `guardrails.yml` | no stated purpose |
 | `scripts/lib/__tests__/architectureScanArms.test.ts` | `npm test` (vitest) | These tests prove the architecture file walker answers correctly when a directory… |
 | `scripts/lib/__tests__/architectureTables.test.ts` | `npm test` (vitest) | These tests prove the two shared architecture helpers on the cases a… |
@@ -71,7 +71,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/lib/path-scoped-table.ts` | `scripts/verify-agent-config.ts`, app `src/domain/__tests__/pathScopedTable.test.ts` | Parses the survey table of directory-scoped rule files |
 | `scripts/lib/processCommand.ts` | `scripts/check-doc-index.ts`, `scripts/coverage-scope.ts`, `scripts/lib/buildAudit.ts`, `scripts/rehearse-engine-extraction.ts`, `scripts/run-gates.ts`, `scripts/verify-audit-budget.ts`, `scripts/verify-memory-budget.ts`, `scripts/verify-syntax-floor.ts`, app `src/domain/__tests__/windowsGates.test.ts` | One place that knows how to start npm and a package's own… |
 | `scripts/lib/pushGuard.ts` | `scripts/cleanup-failed-branches.ts`, `scripts/land.ts`, `scripts/merge-train.ts`, app `src/domain/__tests__/landBranchGuard.test.ts` | Keeps Merge Train branches to one shape and keeps tests and probes… |
-| `scripts/lib/skip-table.ts` | `scripts/lib/__tests__/architectureTables.test.ts`, `scripts/regen-agent-config.ts`, `scripts/verify-agent-config.ts`, app `src/domain/__tests__/regenAgentConfig.test.ts`, app `src/domain/__tests__/skipTable.test.ts` | The reading map's skip table budgets a few large files by their… |
+| `scripts/lib/skip-table.ts` | `scripts/lib/__tests__/architectureTables.test.ts`, `scripts/regen-agent-config.ts`, app `src/domain/__tests__/regenAgentConfig.test.ts`, app `src/domain/__tests__/skipTable.test.ts` | The reading map's skip table budgets a few large files by their… |
 | `scripts/lib/stagingClaims.ts` | `scripts/lib/__tests__/stagingClaims.test.ts`, `scripts/verify-claims.ts` | This module reads the claim files in AskKim/staging claims/ |
 | `scripts/lib/start-here.ts` | `scripts/start-here.ts`, app `src/app/__tests__/startHere.test.ts` | The reading half of npm run start:here |
 | `scripts/lib/teamAsk.ts` | `scripts/ask-append.ts`, `scripts/ask-index.ts`, `scripts/lib/teamWake.ts`, `scripts/verify-ask-index.ts`, `scripts/verify-ask.ts`, app `src/domain/__tests__/teamAskPerAuthor.test.ts`, app `src/domain/__tests__/windowsGates.test.ts` | Each assistant keeps its own ask file |
@@ -110,6 +110,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/run-gates.ts` | `npm run verify:gates`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, `scripts/verify-sweep-parity.ts`, app `src/domain/__tests__/runGatesSpawn.test.ts`, app `src/domain/__tests__/sweepParity.test.ts` | npm run verify:gates runs every static gate from one list, in parallel |
 | `scripts/scan-duplicate-helpers.ts` | `npm run scan:duplicate-helpers` | Lists helper names that two or more files define with different bodies |
 | `scripts/screens-walk.mjs` | `npm run screens:walk` | One command that drives the app in a real browser and prints… |
+| `scripts/secret-scan-allowlist.json` | `scripts/verify-secret-scan.ts` | Exact-path allowlist of harmless example secret strings with a one-line reason each |
 | `scripts/silent-catch-baseline.json` | `scripts/verify-silent-catches.ts` | no stated purpose |
 | `scripts/siteIdentity.ts` | `index.html`, `scripts/prerender.ts`, `scripts/verify-chunk-graph.ts`, `scripts/verify-dev-preview-admin.ts`, `scripts/verify-hidden-boot.ts`, `scripts/verify-indexability.ts`, `scripts/verify-offline-deep-links.ts`, `scripts/verify-reflow-browser.ts`, `scripts/verify-site-identity.ts`, `scripts/vite-plugin-llms-alternate.ts`, `vite.config.ts`, app `src/domain/__tests__/builtSiteBase.test.ts`, … | Resolves the site's public address once |
 | `scripts/sites-stage.mjs` | `npm run sites:stage` | Copies the built app into the folder Freebuff Sites uploads, leaving out… |
@@ -118,7 +119,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-a11y-keyboard.ts` | `gates.json` (`verify:a11y-keyboard`), `npm run verify:a11y-keyboard`, app `src/domain/__tests__/verifyA11yKeyboard.test.ts`, app `src/domain/__tests__/verifyA11yOverflowContainers.test.ts` | Checks scroll containers are reachable and named for keyboard users |
 | `scripts/verify-a11y-targets.ts` | `gates.json` (`verify:a11y-targets`), `npm run verify:a11y-targets` | Stops a control from shipping with a tap target smaller than 24x24 px |
 | `scripts/verify-active-adapter-imports.ts` | `gates.json` (`verify:active-adapter`), `npm run verify:active-adapter` | Checks the open adapter handle has only two allowed callers |
-| `scripts/verify-agent-config.ts` | `gates.json` (`verify:agent-config`), `npm run verify:agent-config` | Checks platform rule files keep required rules and valid pointers |
+| `scripts/verify-agent-config.ts` | `gates.json` (`verify:agent-config`), `npm run verify:agent-config` | Checks rule files match their render, claim protocol, cited commands, Aider read budget, merge hook and scoped rows |
 | `scripts/verify-agent-doc-links.ts` | `gates.json` (`verify:agent-doc-links`), `npm run verify:agent-doc-links`, app `src/domain/__tests__/agentDocLinks.test.ts` | Checks Markdown links in docs resolve to real targets |
 | `scripts/verify-android.ts` | `gates.json` (`verify:android`), `npm run verify:android`, `scripts/verify-bridge-contract.ts` | Checks everything about the Android wrapper that can be checked without building an APK |
 | `scripts/verify-ask-index.ts` | `gates.json` (`verify:ask-index`), `npm run verify:ask-index` | Checks the generated ask index matches the author files |
@@ -159,11 +160,11 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-naming.ts` | `gates.json` (`verify:naming`), `npm run verify:naming`, app `src/domain/__tests__/runGatesSpawn.test.ts` | Blocks the app's retired old name from creeping back into files |
 | `scripts/verify-offline-deep-links.ts` | `npm run check:offline-deep-links` | npm run check:offline-deep-links answers "does a deep link still open with the… |
 | `scripts/verify-pages-publication.ts` | `gates.json` (`verify:pages-publication`), `npm run verify:pages-publication` | Protects the live GitHub Pages publish path from being simplified or switched off |
-| `scripts/verify-poll-list.ts` | `gates.json` (`verify:poll-list`), `npm run verify:poll-list`, app `src/domain/__tests__/verifyPollList.test.ts` | Lesson 11 says the pages that go stale while a chat sleeps… |
 | `scripts/verify-readmes.ts` | `gates.json` (`verify:readmes`), `npm run verify:readmes` | Checks every layer folder has a README and that it names the… |
 | `scripts/verify-reflow-browser.ts` | `npm run verify:reflow-browser` | Opens the built app at 400% and 200% zoom and fails if… |
 | `scripts/verify-reflow.ts` | `gates.json` (`verify:reflow`), `npm run verify:reflow` | Stops a form control from pushing its neighbour off screen at 400% zoom |
 | `scripts/verify-rule-duplication.ts` | `gates.json` (`verify:docs`), `npm run verify:docs`, app `src/domain/__tests__/ruleDuplication.test.ts` | The rules an assistant reads live in AGENTS.md, the pages under docs/agent/… |
+| `scripts/verify-secret-scan.ts` | `gates.json` (`verify:secret-scan`), `npm run verify:secret-scan` | Scans tracked text files for high-confidence committed secrets without printing the value |
 | `scripts/verify-silent-catches.ts` | `gates.json` (`verify:silent-catches`), `npm run verify:silent-catches`, `scripts/count-long-functions.ts`, app `src/domain/__tests__/verifySilentCatches.test.ts` | Stops a new catch from swallowing an error without saying why |
 | `scripts/verify-site-identity.ts` | `npm run verify:site-identity`, `scripts/verify-pages-publication.ts`, workflow `deploy-pages.yml` | Checks a finished build's canonical links, sitemap and 404 redirect all agree… |
 | `scripts/verify-structure.ts` | `gates.json` (`verify:docs`), `npm run verify:docs`, app `src/domain/__tests__/verifyStructure.test.ts` | Fails when .github/structure.txt and the real tree disagree |

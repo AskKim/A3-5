@@ -10,7 +10,7 @@
  * React imports. Every `routeId` matches an exact `WorkspaceRoute` string from
  * `src/hooks/workspaceStore/workspaceRoutes.ts`.
  */
-export type DashboardQuickActionRouteId =
+type DashboardQuickActionRouteId =
   | 'bench'
   | 'herd'
   | 'breeding'
@@ -21,7 +21,7 @@ export type DashboardQuickActionRouteId =
   | 'calendar';
 
 export const DASHBOARD_QUICK_ACTIONS_STORAGE_KEY = 'pedigree.dashboardQuickActions.v1';
-export const MAX_QUICK_ACTIONS = 4;
+const MAX_QUICK_ACTIONS = 4;
 
 export type DashboardQuickActionId =
   | 'bench'
@@ -33,7 +33,7 @@ export type DashboardQuickActionId =
   | 'reports'
   | 'calendar';
 
-export interface DashboardQuickActionDef {
+interface DashboardQuickActionDef {
   id: DashboardQuickActionId;
   label: string;
   routeId: DashboardQuickActionRouteId;

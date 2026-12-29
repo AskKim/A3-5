@@ -23,7 +23,7 @@ import { buildSpeciesHerdMap, wouldCreateCycle } from './pedigreeCalculator';
 
 export const TIDY_GROUP_VISIBLE_LIMIT = 10;
 
-export type QuickFixInputKind = 'date' | 'text' | 'select-sex' | 'open-profile';
+type QuickFixInputKind = 'date' | 'text' | 'select-sex' | 'open-profile';
 
 export interface DataHealthFixStep {
   id: string;
@@ -41,7 +41,7 @@ export interface DataHealthFixStep {
   brokenParentFields?: Array<'sireId' | 'damId'>;
 }
 
-export interface DataHealthStepGroup {
+interface DataHealthStepGroup {
   code: string;
   groupTitle: string;
   explanation: string;

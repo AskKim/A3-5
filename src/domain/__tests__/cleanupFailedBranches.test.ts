@@ -15,10 +15,10 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   type CleanupSummary,
   PROTECTED_FAILED_BRANCHES,
@@ -50,14 +50,102 @@ interface RepoFixture {
   baseSha: string;
 }
 
-function setupFixture(): RepoFixture {
-  const base = mkdtempSync(join(tmpdir(), 'failed-cleanup-'));
+const emptyGlobalConfig = join(mkdtempSync(join(tmpdir(), 'failed-cleanup-gitcfg-')), 'gitconfig');
+const emptyEnvTemplate = mkdtempSync(join(tmpdir(), 'failed-cleanup-gittemplate-'));
+writeFileSync(emptyGlobalConfig, '');
+const savedEnv: Record<string, string | undefined> = {};
+const hermeticEnv: Record<string, string> = {
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: emptyGlobalConfig,
+  GIT_TEMPLATE_DIR: emptyEnvTemplate,
+};
+const liveTempDirs: string[] = [];
+
+function resolveRefFile(gitDir: string, ref: string): string | undefined {
+  const loose = join(gitDir, ref);
+  if (existsSync(loose)) return readFileSync(loose, 'utf8').trim();
+  const packed = join(gitDir, 'packed-refs');
+  if (!existsSync(packed)) return undefined;
+  for (const line of readFileSync(packed, 'utf8').split('\n')) {
+    const [sha, name] = line.split(' ');
+    if (name === ref) return sha;
+  }
+  return undefined;
+}
+
+function readRef(repoDir: string, ref: string): string {
+  const sha = resolveRefFile(join(repoDir, '.git'), ref);
+  if (!sha) throw new Error(`ref ${ref} not found in ${repoDir}`);
+  return sha;
+}
+
+function headSha(repoDir: string): string {
+  const head = readFileSync(join(repoDir, '.git', 'HEAD'), 'utf8').trim();
+  if (head.startsWith('ref: ')) return readRef(repoDir, head.slice(5));
+  return head;
+}
+
+function listRemoteHeads(gitDir: string): string[] {
+  const heads = new Set<string>();
+  const walk = (dir: string, prefix: string) => {
+    if (!existsSync(dir)) return;
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(join(dir, entry.name), rel);
+      else heads.add(rel);
+    }
+  };
+  walk(join(gitDir, 'refs', 'heads'), '');
+  const packed = join(gitDir, 'packed-refs');
+  if (existsSync(packed)) {
+    for (const line of readFileSync(packed, 'utf8').split('\n')) {
+      const [sha, name] = line.split(' ');
+      if (!sha || !name?.startsWith('refs/heads/')) continue;
+      heads.add(name.slice('refs/heads/'.length));
+    }
+  }
+  return [...heads];
+}
+
+beforeAll(() => {
+  for (const [key, value] of Object.entries(hermeticEnv)) {
+    savedEnv[key] = process.env[key];
+    process.env[key] = value;
+  }
+});
+
+afterEach(() => {
+  for (const dir of liveTempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+afterAll(() => {
+  for (const [key, value] of Object.entries(savedEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  if (fixtureTemplates) rmSync(dirname(fixtureTemplates.bare), { recursive: true, force: true });
+  rmSync(dirname(emptyGlobalConfig), { recursive: true, force: true });
+  rmSync(emptyEnvTemplate, { recursive: true, force: true });
+});
+
+// Built once per test process: the seed bare origin plus dev and work clones. Each test copies
+// these templates into its own temp directory and repoints the clones' origin at the copied bare
+// repo, so the seed commit and clone setup are paid once per file instead of once per test.
+let fixtureTemplates: RepoFixture | null = null;
+function getFixtureTemplates(): RepoFixture {
+  if (fixtureTemplates && existsSync(fixtureTemplates.bare)) return fixtureTemplates;
+  const base = mkdtempSync(join(tmpdir(), 'failed-cleanup-template-'));
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
   const work = join(base, 'work');
+  // An empty template skips the sample hooks git writes into every repo while keeping the bare
+  // repo's hooks directory for the cleanup worktree's own commands.
+  const emptyTemplate = join(base, 'empty-template');
+  mkdirSync(emptyTemplate);
 
-  git(base, ['init', '--bare', '-q', '-b', 'main', bare]);
-  git(base, ['clone', '-q', bare, dev]);
+  git(base, ['init', '--bare', '-q', '-b', 'main', `--template=${emptyTemplate}`, bare]);
+  mkdirSync(join(bare, 'hooks'), { recursive: true });
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, dev]);
   git(dev, ['config', 'user.name', 'Test User']);
   git(dev, ['config', 'user.email', 'test@example.com']);
   git(dev, ['checkout', '-q', '-B', 'main']);
@@ -67,11 +155,31 @@ function setupFixture(): RepoFixture {
   git(dev, ['commit', '-q', '-m', 'init']);
   git(dev, ['push', '-q', '-u', 'origin', 'main']);
 
-  git(base, ['clone', '-q', bare, work]);
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, work]);
   git(work, ['config', 'user.name', 'Cleanup']);
   git(work, ['config', 'user.email', 'cleanup@example.com']);
 
-  return { bare, dev, work, baseSha: git(dev, ['rev-parse', 'HEAD']) };
+  fixtureTemplates = { bare, dev, work, baseSha: headSha(dev) };
+  return fixtureTemplates;
+}
+
+function setupFixture(): RepoFixture {
+  const base = mkdtempSync(join(tmpdir(), 'failed-cleanup-'));
+  liveTempDirs.push(base);
+  const bare = join(base, 'origin.git');
+  const dev = join(base, 'dev');
+  const work = join(base, 'work');
+  const templates = getFixtureTemplates();
+
+  cpSync(templates.bare, bare, { recursive: true });
+  cpSync(templates.dev, dev, { recursive: true });
+  cpSync(templates.work, work, { recursive: true });
+  for (const repo of [dev, work]) {
+    const configPath = join(repo, '.git', 'config');
+    writeFileSync(configPath, readFileSync(configPath, 'utf8').split(templates.bare).join(bare), 'utf8');
+  }
+
+  return { bare, dev, work, baseSha: templates.baseSha };
 }
 
 /** Advance `main` with one commit, so older base commits become ancestors of current main. */
@@ -80,7 +188,7 @@ function advanceMain(fx: RepoFixture, rel: string, content: string, message: str
   writeFile(fx.dev, rel, content);
   git(fx.dev, ['add', '-A']);
   git(fx.dev, ['commit', '-q', '-m', message]);
-  const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+  const sha = headSha(fx.dev);
   git(fx.dev, ['push', '-q', 'origin', 'main']);
   return sha;
 }
@@ -90,11 +198,12 @@ function pushFailedBranch(fx: RepoFixture, branch: string, sha: string): void {
 }
 
 function branchExists(fx: RepoFixture, branch: string): boolean {
-  const out = spawnSync('git', ['ls-remote', '--heads', 'origin', `refs/heads/${branch}`], {
-    cwd: fx.dev,
-    encoding: 'utf8',
-  });
-  return out.status === 0 && out.stdout.trim().length > 0;
+  return resolveRefFile(fx.bare, `refs/heads/${branch}`) !== undefined;
+}
+
+/** Read every remote head from the bare copy's ref files, with no git child process. */
+function remoteHeads(fx: RepoFixture): Set<string> {
+  return new Set(listRemoteHeads(fx.bare));
 }
 
 async function runCleanup(fx: RepoFixture, overrides: Parameters<typeof cleanupFailedBranches>[0] extends infer T ? Partial<T> : never = {}) {
@@ -119,17 +228,17 @@ describe('cleanup-failed-branches', () => {
     // A failed branch whose tip is an older commit on main is fully merged.
     pushFailedBranch(fx, 'failed-1000-merged', oldBase);
     // Non-failed prefixes must never be listed or deleted, even when their tips are on main.
-    for (const other of ['queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other']) {
-      git(fx.dev, ['push', '-q', 'origin', `${oldBase}:refs/heads/${other}`]);
-    }
+    const otherBranches = ['queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other'];
+    git(fx.dev, ['push', '-q', 'origin', ...otherBranches.map((other) => `${oldBase}:refs/heads/${other}`)]);
 
     const { summary } = await runCleanup(fx);
 
     expect(summary.deleted).toBe(1);
     expect(summary.processed.map((item) => item.branch)).toEqual(['failed-1000-merged']);
-    expect(branchExists(fx, 'failed-1000-merged')).toBe(false);
-    for (const other of ['main', 'queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other']) {
-      expect(branchExists(fx, other), other).toBe(true);
+    const heads = remoteHeads(fx);
+    expect(heads.has('failed-1000-merged')).toBe(false);
+    for (const other of ['main', ...otherBranches]) {
+      expect(heads.has(other), other).toBe(true);
     }
   });
 
@@ -139,7 +248,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'src/unique.ts', 'export const unique = 1;\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'unique work']);
-    const uniqueSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const uniqueSha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-2000-uniq', uniqueSha);
 
     const { summary, reports } = await runCleanup(fx);
@@ -163,7 +272,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'src/not-on-main.ts', 'export const missing = 1;\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'work not on main']);
-    const mixedSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const mixedSha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-3000-mixed', mixedSha);
 
     const { summary } = await runCleanup(fx);
@@ -183,13 +292,13 @@ describe('cleanup-failed-branches', () => {
     // ancestor of main, which the old rule kept forever.
     git(fx.dev, ['checkout', '-q', '-b', 'merge-only', baseSha]);
     git(fx.dev, ['merge', '-q', '--no-ff', mainWithPatch, '-m', 'merge main feature into branch']);
-    const mergeOnlySha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const mergeOnlySha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-4000-mergeonly', mergeOnlySha);
     git(fx.work, ['fetch', '-q', 'origin']);
     const cherry = git(fx.work, ['cherry', 'origin/main', 'origin/failed-4000-mergeonly']);
     expect(cherry.split('\n').filter((line) => line.startsWith('+'))).toHaveLength(0);
     expect(
-      spawnSync('git', ['merge-base', '--is-ancestor', mergeOnlySha, git(fx.work, ['rev-parse', 'origin/main'])], {
+      spawnSync('git', ['merge-base', '--is-ancestor', mergeOnlySha, readRef(fx.work, 'refs/remotes/origin/main')], {
         cwd: fx.work,
       }).status
     ).toBe(1);
@@ -215,7 +324,7 @@ describe('cleanup-failed-branches', () => {
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'line not on main']);
     git(fx.dev, ['merge', '-q', '--no-ff', mainWithPatch, '-m', 'merge main into unlanded branch']);
-    const unlandedSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const unlandedSha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-4100-unlanded', unlandedSha);
     git(fx.work, ['fetch', '-q', 'origin']);
     const cherry = git(fx.work, ['cherry', 'origin/main', 'origin/failed-4100-unlanded']);
@@ -233,21 +342,24 @@ describe('cleanup-failed-branches', () => {
   it('never deletes the two named protected failed-* branches, even when their tips are merged', async () => {
     const fx = setupFixture();
     advanceMain(fx, 'src/main2.ts', 'export const main2 = 1;\n', 'main advances again');
-    const mainTip = git(fx.dev, ['rev-parse', 'main']);
+    const mainTip = readRef(fx.dev, 'refs/heads/main');
 
-    for (const protectedBranch of PROTECTED_FAILED_BRANCHES) {
-      pushFailedBranch(fx, protectedBranch, mainTip);
-    }
-    pushFailedBranch(fx, 'failed-5000-merged', mainTip);
+    git(fx.dev, [
+      'push',
+      '-q',
+      'origin',
+      ...[...PROTECTED_FAILED_BRANCHES, 'failed-5000-merged'].map((branch) => `${mainTip}:refs/heads/${branch}`),
+    ]);
 
     const { summary } = await runCleanup(fx);
 
     expect(summary.deleted).toBe(1);
+    const heads = remoteHeads(fx);
     for (const protectedBranch of PROTECTED_FAILED_BRANCHES) {
-      expect(branchExists(fx, protectedBranch), protectedBranch).toBe(true);
+      expect(heads.has(protectedBranch), protectedBranch).toBe(true);
       expect(summary.processed.find((item) => item.branch === protectedBranch)?.outcome).toBe('kept-protected');
     }
-    expect(branchExists(fx, 'failed-5000-merged')).toBe(false);
+    expect(heads.has('failed-5000-merged')).toBe(false);
   });
 
   it('dry run reports what it would delete and deletes nothing', async () => {
@@ -297,7 +409,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'src/rescued.ts', 'export const rescued = 1;\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'rescued feature']);
-    const rescueSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const rescueSha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-9000-rescue', rescueSha);
     advanceMain(fx, 'src/other.ts', 'export const other = 1;\n', 'main moves ahead');
 
@@ -331,7 +443,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'src/base.ts', 'export const base = 99;\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'conflicting edit']);
-    const conflictSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const conflictSha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-9100-conflict', conflictSha);
     pushFailedBranch(fx, PROTECTED_FAILED_BRANCHES[0], conflictSha);
     advanceMain(fx, 'src/base.ts', 'export const base = 2;\n', 'conflicting main edit');
@@ -345,8 +457,9 @@ describe('cleanup-failed-branches', () => {
     });
 
     expect(summary.deletedStale).toBe(1);
-    expect(branchExists(fx, 'failed-9100-conflict')).toBe(false);
-    expect(branchExists(fx, PROTECTED_FAILED_BRANCHES[0])).toBe(true);
+    const heads = remoteHeads(fx);
+    expect(heads.has('failed-9100-conflict')).toBe(false);
+    expect(heads.has(PROTECTED_FAILED_BRANCHES[0])).toBe(true);
     expect(formatCleanupReport(summary)).toContain('Deleted (stale unresolvable)');
   });
 
@@ -356,14 +469,14 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'src/base.ts', 'export const base = 42;\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'conflicting edit']);
-    const conflictSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const conflictSha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-9200-a-conflict', conflictSha);
 
     git(fx.dev, ['checkout', '-q', '-b', 'clean-after', fx.baseSha]);
     writeFile(fx.dev, 'src/after.ts', 'export const after = 1;\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'clean edit after conflict']);
-    const cleanSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const cleanSha = headSha(fx.dev);
     pushFailedBranch(fx, 'failed-9200-b-clean', cleanSha);
 
     advanceMain(fx, 'src/base.ts', 'export const base = 7;\n', 'main conflict edit');
@@ -379,8 +492,9 @@ describe('cleanup-failed-branches', () => {
     });
     expect(skipped.rescued).toBe(0);
     expect(skipped.deletedStale).toBe(0);
-    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(true);
-    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+    const skippedHeads = remoteHeads(fx);
+    expect(skippedHeads.has('failed-9200-a-conflict')).toBe(true);
+    expect(skippedHeads.has('failed-9200-b-clean')).toBe(true);
 
     // With maxRescuePerRun=1, the instant conflict does NOT consume the slot, so the clean branch IS rescued.
     const { summary: rescued } = await runCleanup(fx, {
@@ -392,8 +506,9 @@ describe('cleanup-failed-branches', () => {
     });
     expect(rescued.rescued).toBe(1);
     expect(rescued.deletedStale).toBe(1);
-    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(false);
-    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+    const rescuedHeads = remoteHeads(fx);
+    expect(rescuedHeads.has('failed-9200-a-conflict')).toBe(false);
+    expect(rescuedHeads.has('failed-9200-b-clean')).toBe(true);
   });
 
   it('rescues a branch with strictly additive conflicts in docs/README.md and docs/agent/LIVE_DOCS.txt', async () => {
@@ -402,7 +517,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'seed doc indexes']);
-    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const seededSha = headSha(fx.dev);
     git(fx.dev, ['push', '-q', 'origin', 'main']);
 
     // Incoming branch adds row b
@@ -411,7 +526,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'docs/agent/LIVE_DOCS.txt', 'docs/a.md\ndocs/b.md\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'add b doc']);
-    pushFailedBranch(fx, 'failed-9300-doc-index', git(fx.dev, ['rev-parse', 'HEAD']));
+    pushFailedBranch(fx, 'failed-9300-doc-index', headSha(fx.dev));
 
     // Main adds row c at the exact same spot
     git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);
@@ -445,7 +560,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "base";\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'add test']);
-    const seededSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const seededSha = headSha(fx.dev);
     git(fx.dev, ['push', '-q', 'origin', 'main']);
 
     // Incoming branch edits both a source file and the test file
@@ -454,7 +569,7 @@ describe('cleanup-failed-branches', () => {
     writeFile(fx.dev, 'src/__tests__/sample.test.ts', 'export const v = "theirs";\n');
     git(fx.dev, ['add', '-A']);
     git(fx.dev, ['commit', '-q', '-m', 'feature and conflicting test']);
-    pushFailedBranch(fx, 'failed-9400-test-conflict', git(fx.dev, ['rev-parse', 'HEAD']));
+    pushFailedBranch(fx, 'failed-9400-test-conflict', headSha(fx.dev));
 
     // Main edits the test file
     git(fx.dev, ['checkout', '-q', '-B', 'main', seededSha]);

@@ -30,13 +30,11 @@ import {
 } from './models';
 import { collectSampleManagedAnimalIds } from './models/helpers/sampleData';
 import { buildPedigreeSlots, calculateAnimalCoi, type PedigreeSlot } from './pedigreeCalculator';
+import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from './breederShowcase';
 
-/** A sale sheet holds at least this many selected animals. */
-export const SALE_SHEET_MIN_ANIMALS = 2;
-/** A sale sheet holds at most this many selected animals. */
-export const SALE_SHEET_MAX_ANIMALS = 8;
+export { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from './breederShowcase';
 
-export interface SaleSheetOptions {
+interface SaleSheetOptions {
   /** Animal ids in the order the keeper ticked them; extra ids past 8 are ignored. */
   selectedAnimalIds: readonly string[];
   /** Show the asking price when one is set (default: true). */
@@ -55,7 +53,7 @@ export interface SaleSheetOptions {
   title?: string;
 }
 
-export interface SaleSheetResult {
+interface SaleSheetResult {
   html: string;
   filename: string;
   animalCount: number;

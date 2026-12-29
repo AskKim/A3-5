@@ -33,13 +33,13 @@ export type KitDetail =
   | 'dark-ears-nose'
   | 'unsure';
 
-export interface VarietyIdentifierAnswers {
+interface VarietyIdentifierAnswers {
   baseShade: KitBaseShade;
   pattern: KitPattern;
   detail: KitDetail;
 }
 
-export interface VarietySuggestion {
+interface VarietySuggestion {
   variety: string;
   matchScore: number;
   note: string;

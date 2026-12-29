@@ -25,7 +25,7 @@
  */
 
 /** What a line claimed, so a reader knows how to check it themselves. */
-export type ClaimKind = 'path' | 'script' | 'route' | 'page';
+type ClaimKind = 'path' | 'script' | 'route' | 'page';
 
 /** One promise the tree could not back. */
 export interface Claim {
@@ -39,7 +39,7 @@ export interface Claim {
 }
 
 /** Everything a claim may be checked against; built once from the tree. */
-export interface World {
+interface World {
   /** Every repository path, forward-slashed, relative to the root. */
   files: Set<string>;
   /** Every file name without its folders, for a path written with the wrong prefix. */

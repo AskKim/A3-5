@@ -33,7 +33,7 @@ import {
 } from '../../domain/models';
 import { formatWeightInputValue } from '../../domain/models/weightInput';
 
-export interface AnimalEditorFormState {
+interface AnimalEditorFormState {
   tattoo: string;
   name: string;
   breed: string;

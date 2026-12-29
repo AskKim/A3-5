@@ -10,12 +10,14 @@
  * ticked-id set, the confirm flag and the batch handlers; this module renders the same element tree
  * and keeps the same guards, so nothing about the flow moved.
  */
-import { useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import type React from 'react';
-import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
-import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/saleSheetExport';
+import type { ComponentProps } from 'react';
+import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, Download, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { AnimalSubsetExportPanel } from '../AnimalSubsetExportPanel';
+import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/breederShowcase';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import type { Animal, WeightUnit } from '../../domain/models';
+import type { Animal, AnimalPhoto, WeightUnit } from '../../domain/models';
 import type { BulkHerdUpdateResult } from '../../domain/bulkHerdUpdates';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -23,11 +25,17 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import { useUndoToast } from '../../hooks/useUndoToast';
 import { UndoToastBanner } from '../common/UndoToastBanner';
 import type { ArchiveUndoRecord } from '../../hooks/workspaceStore/useAnimalsCrud';
-import {
-  BulkAssignCageDialog,
-  BulkLogGroupCareDialog,
-  BulkSetStatusDialog,
-} from './HerdBulkActionDialogs';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
+
+const BulkAssignCageDialog = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./HerdBulkActionDialogs')['BulkAssignCageDialog']>
+>(() => import('./HerdDeferredDialogs'), 'BulkAssignCageDialog', 'Assign Cage');
+const BulkSetStatusDialog = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./HerdBulkActionDialogs')['BulkSetStatusDialog']>
+>(() => import('./HerdDeferredDialogs'), 'BulkSetStatusDialog', 'Set Status');
+const BulkLogGroupCareDialog = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./HerdBulkActionDialogs')['BulkLogGroupCareDialog']>
+>(() => import('./HerdDeferredDialogs'), 'BulkLogGroupCareDialog', 'Log Group Care');
 
 const SHARED_CLASS_1 = 'min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
 const SALE_SHEET_BUTTON_CLASS = `${SHARED_CLASS_1} disabled:opacity-50 disabled:cursor-not-allowed`;
@@ -53,6 +61,8 @@ interface HerdBulkActionBarProps {
   animals?: readonly Animal[];
   /** The active weight unit shown in the Log Group Care dialog. */
   weightUnit?: WeightUnit;
+  /** Stored photos offered by the Export Selected preview (opt-in, off by default). */
+  animalPhotos?: readonly AnimalPhoto[];
   onCompareTwo?: (
     firstId: string,
     secondId: string,
@@ -96,9 +106,12 @@ export function HerdBulkActionBar({
   setMigrationModalState,
   animals = [],
   weightUnit = 'lbs_oz',
+  animalPhotos = [],
   onCompareTwo,
 }: HerdBulkActionBarProps) {
   const undoToast = useUndoToast(8000);
+  const exportTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const [showExportPreview, setShowExportPreview] = useState(false);
   const saleSheetTooMany = checkedIds.length > SALE_SHEET_MAX_ANIMALS;
   const saleSheetReady =
     checkedIds.length >= SALE_SHEET_MIN_ANIMALS && !saleSheetTooMany;
@@ -256,6 +269,17 @@ export function HerdBulkActionBar({
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Batch Print ({checkedIds.length})
+          </button>
+
+          <button
+            ref={exportTriggerRef}
+            type="button"
+            onClick={() => setShowExportPreview(true)}
+            title="Preview and download a JSON subset of the selected animals plus their linked ancestors"
+            className={SHARED_CLASS_1}
+          >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            Export Selected
           </button>
 
           <button
@@ -446,31 +470,55 @@ export function HerdBulkActionBar({
     </div>
   )}
 
-    {activeDialog === 'cage' && checkedIds.length > 0 && (
-      <BulkAssignCageDialog
+    {showExportPreview && checkedIds.length > 0 && (
+      <AnimalSubsetExportPanel
+        modal
         animals={animals}
-        checkedIds={checkedIds}
-        onApply={applyAnimalUpdate}
-        onClose={() => setActiveDialog(null)}
+        photos={animalPhotos}
+        fixedSelectedIds={checkedIds}
+        onClose={() => {
+          setShowExportPreview(false);
+          requestAnimationFrame(() => exportTriggerRef.current?.focus());
+        }}
       />
+    )}
+    {activeDialog === 'cage' && checkedIds.length > 0 && (
+      <InlineChunkBoundary label="the Assign Cage dialog">
+        <Suspense fallback={null}>
+          <BulkAssignCageDialog
+            animals={animals}
+            checkedIds={checkedIds}
+            onApply={applyAnimalUpdate}
+            onClose={() => setActiveDialog(null)}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     )}
     {activeDialog === 'status' && checkedIds.length > 0 && (
-      <BulkSetStatusDialog
-        animals={animals}
-        checkedIds={checkedIds}
-        onApply={applyAnimalUpdate}
-        onClose={() => setActiveDialog(null)}
-      />
+      <InlineChunkBoundary label="the Set Status dialog">
+        <Suspense fallback={null}>
+          <BulkSetStatusDialog
+            animals={animals}
+            checkedIds={checkedIds}
+            onApply={applyAnimalUpdate}
+            onClose={() => setActiveDialog(null)}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     )}
     {activeDialog === 'care' && checkedIds.length > 0 && (
-      <BulkLogGroupCareDialog
-        animals={animals}
-        checkedIds={checkedIds}
-        weightUnit={weightUnit}
-        speciesName={speciesProfile.name}
-        onApply={applyCareUpdate}
-        onClose={() => setActiveDialog(null)}
-      />
+      <InlineChunkBoundary label="the Log Group Care dialog">
+        <Suspense fallback={null}>
+          <BulkLogGroupCareDialog
+            animals={animals}
+            checkedIds={checkedIds}
+            weightUnit={weightUnit}
+            speciesName={speciesProfile.name}
+            onApply={applyCareUpdate}
+            onClose={() => setActiveDialog(null)}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     )}
 
     {/* Outside the ticked-row guard: the selection clears after a bulk update, and the confirmation stays. */}

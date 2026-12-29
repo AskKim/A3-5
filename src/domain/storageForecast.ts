@@ -56,12 +56,12 @@ export interface StorageContributorItem {
 }
 
 /** A ranked contributor row; the final row may be the rolled-up `Other` bucket. */
-export interface StorageContributor extends StorageContributorItem {
+interface StorageContributor extends StorageContributorItem {
   readonly bytes: number;
 }
 
 /** The computed forecast and its plain-English sentence. */
-export interface StorageForecast {
+interface StorageForecast {
   readonly usedBytes: number;
   readonly freeBytes: number | null;
   readonly bytesPerDay: number;

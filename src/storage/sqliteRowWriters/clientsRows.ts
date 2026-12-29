@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Writes client, waitlist, reservation, wool and mileage rows into SQLite.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Upsert writers for CRM, wool and mileage tables with normalized fields.
+ */
+
 import {
   Database,
   AnimalReservation,

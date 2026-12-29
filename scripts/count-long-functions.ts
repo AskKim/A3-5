@@ -16,7 +16,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { maskSource } from './verify-silent-catches';
 
-export interface LongFunctionSpan {
+interface LongFunctionSpan {
   file: string;
   name: string;
   startLine: number;

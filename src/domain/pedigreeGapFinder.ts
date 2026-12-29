@@ -19,10 +19,10 @@ import {
 } from './models';
 import { buildPedigreeSlots, buildSpeciesHerdMap } from './pedigreeCalculator';
 
-export const DEFAULT_PEDIGREE_GAP_MAX_RESULTS = 15;
+const DEFAULT_PEDIGREE_GAP_MAX_RESULTS = 15;
 const THREE_GEN_MAX_SLOTS = 14;
 
-export interface PedigreeGapItem {
+interface PedigreeGapItem {
   animalId: string;
   name: string;
   tattoo: string;
@@ -39,7 +39,7 @@ export interface PedigreeGapReport {
   blankCount: number;
 }
 
-export interface FindPedigreeGapsOptions {
+interface FindPedigreeGapsOptions {
   speciesName: string;
   speciesProfile?: SpeciesProfile;
   herdById?: Map<string, Animal>;

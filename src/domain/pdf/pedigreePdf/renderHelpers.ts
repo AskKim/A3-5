@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Draws the pedigree ancestor table and page footer.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the ancestor table rows and footer text onto the pedigree PDF page ops.
  */
 
 import {

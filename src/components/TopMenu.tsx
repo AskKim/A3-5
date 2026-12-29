@@ -13,6 +13,7 @@
  */
 
 import type { KeyboardEvent } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   ArrowLeftRight,
   BookOpen,
@@ -69,6 +70,7 @@ export function TopMenu({
     onClose();
     action();
   };
+  const adminEnabled = isAppRouteEnabled('admin');
   const items: Array<{
     label: string;
     icon: typeof Settings;
@@ -79,7 +81,7 @@ export function TopMenu({
     { label: 'Settings', icon: Settings, action: onSettings },
     { label: 'Developer', icon: ShieldAlert, action: onDeveloper },
     { label: 'Import / Export', icon: ArrowLeftRight, action: onImportExport },
-    { label: 'Admin', icon: ShieldCheck, action: onAdmin },
+    ...(adminEnabled ? [{ label: 'Admin', icon: ShieldCheck, action: onAdmin }] : []),
     ...(memoEnabled ? [{ label: 'Memo Pad', icon: StickyNote, action: onMemoPad }] : []),
     { label: 'Refresh app', icon: RefreshCw, action: () => window.location.reload() },
     { label: 'Search (coming soon)', icon: Search, disabled: true, dashed: true },
@@ -99,7 +101,7 @@ export function TopMenu({
       <div
         role="menu"
         onKeyDown={handleMenuKeyDown}
-        className="fixed right-2 top-16 z-(--z-chrome) w-64 rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
+        className="fixed right-2 top-16 z-(--z-chrome) w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
       >
         {items.map(({ label, icon: Icon, action, disabled, dashed }, index) => (
           <button

@@ -6,7 +6,7 @@
 // prompts/preflight/uni/scripts/preflight-lint.mjs — Zero-dependency preflight integrity, mate-link & prefix linter
 // Last Updated: 2026-11-28T00:00:00-08:00
 
-import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync as readFile, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { RETIRED_MARKER, renderAll } from './gen-preflight.mjs';
@@ -19,6 +19,13 @@ const launcher = join(root, 'pf-launcher.md');
 const checkPrefix = process.argv.includes('--check-prefix');
 const MAX_FILE_SIZE = 262144; // 256 KB
 const errors = [];
+const fileTextCache = new Map();
+const readFileOnce = (file, _encoding) => {
+  if (fileTextCache.has(file)) return fileTextCache.get(file);
+  const text = readFile(file, 'utf8');
+  fileTextCache.set(file, text);
+  return text;
+};
 
 const forbidden = [
   /PF-launcher\.md/,
@@ -49,13 +56,13 @@ for (const f of allFiles) {
   if (statSync(f).size > MAX_FILE_SIZE) continue;
   if (f.endsWith('.json')) {
     try {
-      JSON.parse(readFileSync(f, 'utf8'));
+      JSON.parse(readFileOnce(f, 'utf8'));
     } catch (err) {
       errors.push(`Invalid JSON in ${f}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   if (f.endsWith('.md') && !f.includes('feedback')) {
-    const txt = readFileSync(f, 'utf8');
+    const txt = readFileOnce(f, 'utf8');
     for (const rx of forbidden) {
       if (rx.test(txt)) errors.push(`Forbidden legacy pattern ${rx} in ${f}`);
     }
@@ -63,7 +70,7 @@ for (const f of allFiles) {
 }
 
 if (existsSync(launcher) && statSync(launcher).size <= MAX_FILE_SIZE) {
-  const lTxt = readFileSync(launcher, 'utf8');
+  const lTxt = readFileOnce(launcher, 'utf8');
   const cStart = lTxt.indexOf('=== CONSTRAINTS ===');
   const cEnd = lTxt.indexOf('===================', cStart);
   const cBlock = cStart !== -1 && cEnd !== -1 ? lTxt.slice(cStart, cEnd) : lTxt;
@@ -89,8 +96,8 @@ if (existsSync(runDir) && existsSync(readDir)) {
     const pPath = join(runDir, file);
     const rPath = join(readDir, mate);
     if (statSync(pPath).size <= MAX_FILE_SIZE && statSync(rPath).size <= MAX_FILE_SIZE) {
-      const pTxt = readFileSync(pPath, 'utf8');
-      const rTxt = readFileSync(rPath, 'utf8');
+      const pTxt = readFileOnce(pPath, 'utf8');
+      const rTxt = readFileOnce(rPath, 'utf8');
       if (!pTxt.includes(`prompts/preflight/uni/run/read/${mate}`)) {
         errors.push(`Missing mate link in ${file} -> ${mate}`);
       }
@@ -117,7 +124,7 @@ if (existsSync(runDir) && existsSync(readDir)) {
   const at = (txt, pattern) => (pattern instanceof RegExp ? txt.search(pattern) : txt.indexOf(pattern));
   const checkDualAudience = (path, first, second, label) => {
     if (!existsSync(path) || statSync(path).size > MAX_FILE_SIZE) return;
-    const txt = readFileSync(path, 'utf8');
+    const txt = readFileOnce(path, 'utf8');
     const a = at(txt, first);
     const b = at(txt, second);
     if (a === -1 || b === -1) {
@@ -135,7 +142,7 @@ if (existsSync(runDir) && existsSync(readDir)) {
 }
 
 if (existsSync(cleanTemplate) && statSync(cleanTemplate).size <= MAX_FILE_SIZE) {
-  const ct = readFileSync(cleanTemplate, 'utf8');
+  const ct = readFileOnce(cleanTemplate, 'utf8');
   // The launcher no longer rewrites itself. A step line carrying the removed retirement marker is
   // a rollback to the old self-rewrite behaviour, in the template or in the launcher itself.
   if (ct.split('\n').some((line) => RETIRED_MARKER.test(line))) {
@@ -143,7 +150,7 @@ if (existsSync(cleanTemplate) && statSync(cleanTemplate).size <= MAX_FILE_SIZE) 
   }
 }
 if (existsSync(launcher) && statSync(launcher).size <= MAX_FILE_SIZE) {
-  const lt = readFileSync(launcher, 'utf8');
+  const lt = readFileOnce(launcher, 'utf8');
   if (lt.split('\n').some((line) => RETIRED_MARKER.test(line))) {
     errors.push('Launcher contains a retired SINGLE-USE-COMPLETED step line; the launcher must never rewrite itself');
   }
@@ -152,7 +159,7 @@ if (existsSync(launcher) && statSync(launcher).size <= MAX_FILE_SIZE) {
 if (checkPrefix && existsSync(launcher) && existsSync(cleanTemplate)) {
   const getPrefix = (p) => {
     if (statSync(p).size > MAX_FILE_SIZE) return '';
-    const t = readFileSync(p, 'utf8');
+    const t = readFileOnce(p, 'utf8');
     const idx = t.indexOf('===================');
     return idx === -1
       ? ''
@@ -169,7 +176,7 @@ if (checkPrefix && existsSync(launcher) && existsSync(cleanTemplate)) {
 const statePath = join('docs', 'preflight-state.json');
 if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
   try {
-    const state = JSON.parse(readFileSync(statePath, 'utf8'));
+    const state = JSON.parse(readFileOnce(statePath, 'utf8'));
     const leakPattern = /\/Users\/|\/home\/|C:\\Users\\/;
     if (state.last_error && leakPattern.test(state.last_error)) {
       errors.push('Local path leak detected in docs/preflight-state.json last_error');
@@ -194,7 +201,7 @@ if (!existsSync(manifestPath)) {
   errors.push(`Missing ${manifestPath}`);
 } else if (statSync(manifestPath).size <= MAX_FILE_SIZE) {
   try {
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const manifest = JSON.parse(readFileOnce(manifestPath, 'utf8'));
     const steps = Array.isArray(manifest.steps) ? manifest.steps : [];
     if (steps.length === 0) errors.push(`No steps declared in ${manifestPath}`);
     const seenIds = new Set();
@@ -227,7 +234,7 @@ if (!existsSync(manifestPath)) {
     let completed = new Set();
     if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
       try {
-        const state = JSON.parse(readFileSync(statePath, 'utf8'));
+        const state = JSON.parse(readFileOnce(statePath, 'utf8'));
         completed = new Set(
           (Array.isArray(state.history) ? state.history : [])
             .filter((h) => h && h.status === 'completed')
@@ -260,13 +267,13 @@ if (!existsSync(manifestPath)) {
 // `manifest/preflight.manifest.json`, so a hand edit that misses it is caught here instead of
 // silently disagreeing with the wiring table on the next run.
 try {
-  for (const [relPath, expected] of renderAll()) {
+  for (const [relPath, expected] of renderAll(fileTextCache)) {
     if (!existsSync(relPath)) {
       errors.push(`Generated file is missing: ${relPath} (run \`npm run preflight:gen -- --write\`)`);
       continue;
     }
     if (statSync(relPath).size > MAX_FILE_SIZE) continue;
-    if (readFileSync(relPath, 'utf8') !== expected) {
+    if (readFileOnce(relPath, 'utf8') !== expected) {
       errors.push(`Generated file is stale: ${relPath} (run \`npm run preflight:gen -- --write\`)`);
     }
   }
@@ -280,7 +287,7 @@ try {
 // report states one.
 const triagePath = join(root, 'reports', '_triage.md');
 if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
-  const triageLines = readFileSync(triagePath, 'utf8').split('\n');
+  const triageLines = readFileOnce(triagePath, 'utf8').split('\n');
   triageLines.forEach((line, idx) => {
     const text = line.trim();
     if (!text || text.startsWith('#')) return;
@@ -310,7 +317,7 @@ if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
       return;
     }
     if (statSync(reportPath).size <= MAX_FILE_SIZE) {
-      const scored = /^(?:SCORE|DELTA):/m.test(readFileSync(reportPath, 'utf8'));
+      const scored = /^(?:SCORE|DELTA):/m.test(readFileOnce(reportPath, 'utf8'));
       if (scored && !/score\s+\d+/i.test(text)) {
         errors.push(`${where} must carry the score its report states (\`score <n>\`)`);
       }
@@ -327,12 +334,12 @@ const runPromptNames = existsSync(runDir) ? readdirSync(runDir).filter((f) => f.
 const promptText = runPromptNames
   .map((f) => join(runDir, f))
   .filter((f) => existsSync(f) && statSync(f).size <= MAX_FILE_SIZE)
-  .map((f) => readFileSync(f, 'utf8'))
+  .map((f) => readFileOnce(f, 'utf8'))
   .join('\n');
 let pkgScripts = {};
 if (existsSync('package.json')) {
   try {
-    const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+    const pkg = JSON.parse(readFileOnce('package.json', 'utf8'));
     pkgScripts = pkg.scripts && typeof pkg.scripts === 'object' ? pkg.scripts : {};
   } catch {
     // package.json is npm's file, not this linter's schema.
@@ -342,7 +349,7 @@ let coverage = {};
 let manifestSteps = [];
 if (existsSync(manifestPath) && statSync(manifestPath).size <= MAX_FILE_SIZE) {
   try {
-    const parsed = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const parsed = JSON.parse(readFileOnce(manifestPath, 'utf8'));
     manifestSteps = Array.isArray(parsed.steps) ? parsed.steps : [];
     coverage = parsed.coverage && typeof parsed.coverage === 'object' ? parsed.coverage : {};
   } catch {
@@ -357,7 +364,7 @@ if (manifestSteps.length > 0 && Object.keys(coverage).length === 0) {
 const completedStepIds = new Set();
 if (existsSync(statePath) && statSync(statePath).size <= MAX_FILE_SIZE) {
   try {
-    const state = JSON.parse(readFileSync(statePath, 'utf8'));
+    const state = JSON.parse(readFileOnce(statePath, 'utf8'));
     for (const entry of Array.isArray(state.history) ? state.history : []) {
       if (entry && entry.status === 'completed') {
         if (typeof entry.step_id === 'string') completedStepIds.add(entry.step_id);
@@ -428,7 +435,7 @@ for (const [family, owners] of Object.entries(declaredTriage)) {
 if (existsSync(triagePath) && statSync(triagePath).size <= MAX_FILE_SIZE) {
   const seenFamilies = new Set();
   const newestByFamily = new Map();
-  const triageLines = readFileSync(triagePath, 'utf8').split('\n');
+  const triageLines = readFileOnce(triagePath, 'utf8').split('\n');
   triageLines.forEach((line, index) => {
     const text = line.trim();
     if (!text || text.startsWith('#')) return;
@@ -473,7 +480,7 @@ const gatesListPath = join(process.cwd(), 'scripts', 'gates.json');
 let listedGates = [];
 if (existsSync(gatesListPath)) {
   try {
-    const parsed = JSON.parse(readFileSync(gatesListPath, 'utf8'));
+    const parsed = JSON.parse(readFileOnce(gatesListPath, 'utf8'));
     if (Array.isArray(parsed)) {
       listedGates = parsed
         .filter((entry) => typeof entry === 'string')
@@ -523,7 +530,7 @@ if (!existsSync(configPath)) {
   errors.push(`Missing ${configPath}`);
 } else if (statSync(configPath).size <= MAX_FILE_SIZE) {
   try {
-    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    const config = JSON.parse(readFileOnce(configPath, 'utf8'));
     const placeholders = [];
     const scanValues = (value, keyPath) => {
       if (typeof value === 'string') {

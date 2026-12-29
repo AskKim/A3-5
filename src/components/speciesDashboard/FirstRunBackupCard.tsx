@@ -51,7 +51,7 @@ function loadFirstRunBackupDismissed(): boolean {
   }
 }
 
-export function saveFirstRunBackupDismissed(dismissed: boolean): void {
+function saveFirstRunBackupDismissed(dismissed: boolean): void {
   try {
     if (typeof localStorage === 'undefined') return;
     localStorage.setItem(FIRST_RUN_BACKUP_STORAGE_KEY, JSON.stringify({ dismissed }));

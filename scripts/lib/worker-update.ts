@@ -22,7 +22,7 @@
  */
 
 /** One line of the update table. */
-export interface UpdateRow {
+interface UpdateRow {
   question: string;
   answer: string;
   pass: boolean;
@@ -44,7 +44,7 @@ export function precacheCacheNames(keys: string[]): string[] {
 }
 
 /** What the update set was observed to contain after the update. */
-export interface UpdateSetObservation {
+interface UpdateSetObservation {
   /** The origin both builds are served from, e.g. `http://127.0.0.1:47831`. */
   origin: string;
   /** The build base; `/` for this repo (the checklist's `/app/` becomes `/`). */

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Writes feed, ledger, processing and youth-project rows into SQLite.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Upsert writers for feed, economics and project-book tables with sanitized fields.
+ */
+
 import {
   Database,
   sanitizeSafeRasterImageDataUrl,

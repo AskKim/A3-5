@@ -13,7 +13,7 @@
 
 import { MAX_SPECIES_MEMO_CHARS, sanitizeSpeciesMemo } from './speciesMemo';
 
-export type MemoTemplateId =
+type MemoTemplateId =
   | 'feed-ratio'
   | 'vet-contacts'
   | 'show-numbers'

@@ -9,14 +9,14 @@
  * Pure derived math helper (zero DOM/React imports) for WO-32.
  */
 
-export interface GrowoutSpaceInput {
+interface GrowoutSpaceInput {
   maleCount: number;
   femaleCount: number;
   unknownCount: number;
   maxPerPen?: number;
 }
 
-export interface GrowoutSpaceLabels {
+interface GrowoutSpaceLabels {
   malePlural?: string;
   maleSingular?: string;
   femalePlural?: string;
@@ -24,7 +24,7 @@ export interface GrowoutSpaceLabels {
   offspringPlural?: string;
 }
 
-export interface GrowoutSpaceResult {
+interface GrowoutSpaceResult {
   maleCount: number;
   femaleCount: number;
   unknownCount: number;

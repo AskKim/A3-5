@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds a printable sales agreement page for a reservation.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Generates the escaped HTML sales agreement from reservation and animal data.
+ */
+
 import {
   Animal,
   formatCurrencyCents,

@@ -38,7 +38,7 @@ import {
 import { ColoredGenotypeDisplay } from './../ColoredGenotypeDisplay';
 import { LinebreedingMap } from '../LinebreedingMap';
 
-import { MAX_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
+import { MAX_TREE_ZOOM, MIN_FIT_TREE_ZOOM, MIN_TREE_ZOOM, pedigreeGenerationLabel } from './pedigreeTypes';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 const SHARED_CLASS_1 = 'min-h-[34px] min-w-[34px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
@@ -185,10 +185,19 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           const animalProvenance = provenanceByAnimalId.get(a.id);
           const hasGenoText =
             geneticsOn && Boolean(a.genotypeRaw || formatGenotypeArray(a.genotype));
-          const regShortList =
-            hasRegBlocker && regStatus
-              ? regStatus.deficiencies.map((d) => d.shortLabel).join(', ')
-              : '';
+          const regDeficiencies = hasRegBlocker && regStatus ? regStatus.deficiencies : [];
+          const regKnown3GenLabel = regDeficiencies
+            .find((d) => d.code === 'incomplete_3gen_lineage')
+            ?.shortLabel.replace(/^3-Gen\s+/, '3-Gen: ');
+          const regMissingLabels = regDeficiencies
+            .filter((d) => d.code !== 'incomplete_3gen_lineage')
+            .map((d) => d.shortLabel);
+          const regShortList = [
+            regKnown3GenLabel ? `Known ${regKnown3GenLabel}` : '',
+            regMissingLabels.length > 0 ? `Missing: ${regMissingLabels.join(', ')}` : '',
+          ]
+            .filter(Boolean)
+            .join(', ');
           return (
             <>
               <div className="ped-top flex items-center justify-between gap-1 min-w-0">
@@ -272,7 +281,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       title={regStatus.summaryText}
                       className="text-[9.5px] font-semibold text-[var(--workspace-danger)] truncate leading-tight"
                     >
-                      Missing: {regShortList}
+                      {regShortList}
                     </div>
                   )}
 
@@ -323,7 +332,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       title={regStatus.summaryText}
                       className="text-[8.5px] font-semibold text-[var(--workspace-danger)] truncate leading-none"
                     >
-                      Missing: {regShortList}
+                      {regShortList}
                     </div>
                   ) : (
                     cardCarrier && (
@@ -596,7 +605,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         )}
 
         <div className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] text-[var(--workspace-muted)]">
-          {`Pinch to zoom or use +/- buttons (${Math.round(MIN_TREE_ZOOM * 100)}%–${Math.round(MAX_TREE_ZOOM * 100)}%) · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys`}
+          {`Pinch to zoom or use +/- buttons (${Math.round(MIN_TREE_ZOOM * 100)}%–${Math.round(MAX_TREE_ZOOM * 100)}%) · Fit stops at ${Math.round(MIN_FIT_TREE_ZOOM * 100)}% so names stay readable; tap − or widen the screen to see the whole tree · Pan: drag with one finger on a touch screen, scroll with a mouse wheel or scroll bar, or use the arrow keys`}
         </div>
 
         <div

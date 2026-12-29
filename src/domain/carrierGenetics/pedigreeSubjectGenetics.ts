@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the genetics summary shown beside a pedigree subject.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Combines genotype text and compact carrier disclosures for the pedigree view.
  */
 
 import { Animal } from '../models';

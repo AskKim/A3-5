@@ -54,7 +54,7 @@ export interface RescueBundleStorageSummary {
   readonly storageCheckedAtIso: string | null;
 }
 
-export interface RescueBundleSummary {
+interface RescueBundleSummary {
   readonly format: 'pedigree-rescue-bundle-manifest';
   readonly version: 1;
   readonly generatedAtIso: string;

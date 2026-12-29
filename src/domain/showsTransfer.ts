@@ -14,17 +14,17 @@ import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from './showRe
 import { parseWorkspaceBackupHerdRecords } from './workspaceBackupParsing';
 import { todayDateIso } from './models';
 
-export const SHOWS_TRANSFER_KIND = 'shows';
-export const SHOWS_TRANSFER_VERSION = 1;
+const SHOWS_TRANSFER_KIND = 'shows';
+const SHOWS_TRANSFER_VERSION = 1;
 
-export interface ShowsTransferFile {
+interface ShowsTransferFile {
   kind: typeof SHOWS_TRANSFER_KIND;
   version: typeof SHOWS_TRANSFER_VERSION;
   exportedAtIso: string;
   shows: ShowEvent[];
 }
 
-export interface ShowsImportPlan {
+interface ShowsImportPlan {
   shows: ShowEvent[];
   rowsRead: number;
   rowsAdded: number;

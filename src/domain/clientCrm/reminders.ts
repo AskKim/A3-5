@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Lists follow-up and deposit reminders for buyers and reservations.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Evaluates CRM reminder rows and dashboard summary from clients, waitlists and reservations.
+ */
+
 import {
   AnimalReservation,
   ClientContact,

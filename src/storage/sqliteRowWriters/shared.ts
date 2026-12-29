@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared database types and re-exported helpers for the SQLite row writers.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Re-exports the database type, domain helpers and `queryExistingImageColumnValue`.
+ */
+
 import type { Database as SqlDatabase } from 'sql.js';
 import { sanitizeSafeRasterImageDataUrl as _sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 

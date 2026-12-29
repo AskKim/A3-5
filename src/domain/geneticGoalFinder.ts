@@ -23,12 +23,12 @@ import {
   getPedigreeCompletenessSummary,
 } from './pedigreeCalculator';
 
-export const DEFAULT_MAX_GOAL_PAIRS_EVALUATED = 500;
-export const DEFAULT_GOAL_RESULTS_LIMIT = 15;
+const DEFAULT_MAX_GOAL_PAIRS_EVALUATED = 500;
+const DEFAULT_GOAL_RESULTS_LIMIT = 15;
 
 const OTHER_BUCKET_LABEL = 'other (all remaining varieties)';
 
-export interface GeneticGoalEvaluation {
+interface GeneticGoalEvaluation {
   coiPercent: number;
   hasPedigreeCycle?: boolean;
   isIncompleteZeroOutcross?: boolean;
@@ -38,7 +38,7 @@ export interface GeneticGoalEvaluation {
   isCustomSpeciesFallback?: boolean;
 }
 
-export interface GeneticGoalRankedPair {
+interface GeneticGoalRankedPair {
   pairKey: string;
   sire: Animal;
   dam: Animal;
@@ -150,7 +150,7 @@ export function createDefaultGoalPairEvaluator(
   };
 }
 
-export interface FindBestPairsParams {
+interface FindBestPairsParams {
   males: readonly Animal[];
   females: readonly Animal[];
   speciesName: string;

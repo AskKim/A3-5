@@ -17,11 +17,33 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { analyzeMergeIntegrity, type MergeIntegrityConfig } from '../merge-integrity';
 
 const repos: string[] = [];
 let shallowCloneSeq = 0;
+
+// Every fixture repo sets its own user.name/user.email and commit.gpgsign, so the host's system
+// and global git config are never needed. Skipping them keeps the fixtures hermetic and stops each
+// git child process from reading the host config on every start.
+const GIT_HERMETIC_ENV: Record<string, string> = {
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
+};
+const savedGitEnv: Record<string, string | undefined> = {};
+beforeAll(() => {
+  for (const [key, value] of Object.entries(GIT_HERMETIC_ENV)) {
+    savedGitEnv[key] = process.env[key];
+    process.env[key] = value;
+  }
+});
+afterAll(() => {
+  for (const [key, value] of Object.entries(savedGitEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  if (templateRoot) fs.rmSync(templateRoot, { recursive: true, force: true });
+});
 
 function git(dir: string, args: string[]): string {
   const run = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
@@ -31,15 +53,53 @@ function git(dir: string, args: string[]): string {
   return (run.stdout ?? '').trim();
 }
 
-function repo(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-integrity-legs-'));
-  repos.push(dir);
+// Built once per test process: an initialized repo with the fixture user config. Each test copies
+// it into its own temp directory, so git init and the three config writes are paid once per file
+// instead of once per test. An empty git template skips the sample hooks in every copy.
+let templateRoot: string | null = null;
+let templateRepo: string | null = null;
+function getTemplateRepo(): string {
+  if (templateRepo) return templateRepo;
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-integrity-legs-template-'));
+  templateRoot = base;
+  const emptyTemplate = path.join(base, 'empty-template');
+  fs.mkdirSync(emptyTemplate);
+  const dir = path.join(base, 'repo');
   fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
-  git(dir, ['init', '-q', '-b', 'main', '.']);
+  git(dir, ['init', '-q', '-b', 'main', `--template=${emptyTemplate}`, '.']);
   git(dir, ['config', 'user.email', 'probe@example.com']);
   git(dir, ['config', 'user.name', 'Probe']);
   git(dir, ['config', 'commit.gpgsign', 'false']);
+  templateRepo = dir;
+  return templateRepo;
+}
+
+function repo(): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'merge-integrity-legs-'));
+  repos.push(dir);
+  fs.cpSync(getTemplateRepo(), dir, { recursive: true });
+  fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
   return dir;
+}
+
+/** Reads the current branch tip from the loose ref file instead of spawning git rev-parse. */
+function headSha(dir: string): string {
+  const gitDir = path.join(dir, '.git');
+  const head = fs.readFileSync(path.join(gitDir, 'HEAD'), 'utf8').trim();
+  if (head.startsWith('ref: ')) {
+    const refPath = path.join(gitDir, head.slice(5).trim());
+    if (fs.existsSync(refPath)) return fs.readFileSync(refPath, 'utf8').trim();
+  }
+  return git(dir, ['rev-parse', 'HEAD']);
+}
+
+const rootShas = new Map<string, string>();
+function rootSha(dir: string): string {
+  const cached = rootShas.get(dir);
+  if (cached) return cached;
+  const sha = git(dir, ['rev-list', '--max-parents=0', 'HEAD']);
+  rootShas.set(dir, sha);
+  return sha;
 }
 
 function write(dir: string, file: string, body: string): void {
@@ -55,6 +115,7 @@ function gitMayFail(dir: string, args: string[]): void {
 function commitAll(dir: string, message: string): void {
   git(dir, ['add', '-A']);
   git(dir, ['commit', '-qm', message]);
+  if (!rootShas.has(dir)) rootShas.set(dir, headSha(dir));
 }
 
 function config(
@@ -63,7 +124,7 @@ function config(
   over: Partial<MergeIntegrityConfig> = {}
 ): MergeIntegrityConfig {
   return {
-    cutoff: git(dir, ['rev-list', '--max-parents=0', 'HEAD']),
+    cutoff: rootSha(dir),
     mustExist: [],
     regeneratedPaths: [],
     ignorePathPrefixes: [],
@@ -91,7 +152,7 @@ function secondParentTreeMerge(dir: string): string {
   gitMayFail(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
   git(dir, ['read-tree', '--reset', '-u', 'main']);
   git(dir, ['commit', '-qm', 'merge main keeping second parent tree']);
-  return git(dir, ['rev-parse', 'HEAD']);
+  return headSha(dir);
 }
 
 afterEach(() => {
@@ -106,7 +167,7 @@ describe('merge-integrity detection legs', () => {
 
     const { problems, notes } = analyzeMergeIntegrity({
       root: dir,
-      config: { cutoff: git(dir, ['rev-parse', 'HEAD']), mustExist: [], allowedDrops: [] },
+      config: { cutoff: headSha(dir), mustExist: [], allowedDrops: [] },
     });
 
     expect(problems).toEqual([]);
@@ -129,7 +190,7 @@ describe('merge-integrity detection legs', () => {
       root: clone,
       ref: 'HEAD',
       config: {
-        cutoff: git(origin, ['rev-parse', 'HEAD']),
+        cutoff: headSha(origin),
         mustExist: [],
         allowedDrops: [],
       },
@@ -172,7 +233,7 @@ describe('merge-integrity detection legs', () => {
       root: dir,
       ref: 'HEAD',
       config: {
-        cutoff: git(dir, ['rev-list', '--max-parents=0', 'HEAD']),
+        cutoff: rootSha(dir),
         mustExist: [],
         allowedDrops: [],
       },
@@ -280,7 +341,7 @@ describe('merge-integrity detection legs', () => {
     commitAll(dir, 'main edits shared');
     git(dir, ['checkout', '-q', 'branch']);
     git(dir, ['merge', '-q', '-s', 'ours', '--no-ff', '-m', 'merge main taking ours', 'main']);
-    const merge = git(dir, ['rev-parse', 'HEAD']);
+    const merge = headSha(dir);
 
     const { problems } = analyzeMergeIntegrity({
       root: dir,
@@ -307,7 +368,7 @@ describe('merge-integrity detection legs', () => {
     gitMayFail(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
     git(dir, ['rm', '-qf', 'src/both.ts', 'src/first.ts', 'src/second.ts']);
     git(dir, ['commit', '-qm', 'merge main and drop three paths']);
-    const merge = git(dir, ['rev-parse', 'HEAD']);
+    const merge = headSha(dir);
 
     const { problems } = analyzeMergeIntegrity({
       root: dir,
@@ -342,7 +403,7 @@ describe('merge-integrity detection legs', () => {
     git(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
     git(dir, ['rm', '-q', 'src/both.ts']);
     git(dir, ['commit', '-qm', 'merge main and drop both.ts']);
-    const merge = git(dir, ['rev-parse', 'HEAD']);
+    const merge = headSha(dir);
     const first = git(dir, ['rev-parse', `${merge}^1`]);
 
     const { problems } = analyzeMergeIntegrity({
@@ -424,7 +485,7 @@ describe('merge-integrity detection legs', () => {
     git(dir, ['merge', '-q', '--no-commit', '--no-ff', 'main']);
     git(dir, ['checkout', 'main', '--', 'src/guard.ts']);
     commitAll(dir, 'merge main keeping stale guard');
-    const merge = git(dir, ['rev-parse', 'HEAD']);
+    const merge = headSha(dir);
     write(dir, 'src/guard.ts', 'export const guard = 1;\nexport const fixed = true;\n');
     commitAll(dir, 'restore the fixed guard');
 
@@ -486,7 +547,7 @@ describe('merge-integrity detection legs', () => {
     const dir = repo();
     write(dir, 'src/shared.ts', 'export const shared = 1;\n');
     commitAll(dir, 'base on main');
-    const cutoff = git(dir, ['rev-parse', 'HEAD']);
+    const cutoff = headSha(dir);
     git(dir, ['checkout', '--orphan', 'other']);
     git(dir, ['rm', '-rf', '--cached', '.']);
     fs.rmSync(path.join(dir, 'src/shared.ts'));
@@ -504,7 +565,7 @@ describe('merge-integrity detection legs', () => {
       'merge unrelated histories keeping first tree',
       'other',
     ]);
-    const merge = git(dir, ['rev-parse', 'HEAD']);
+    const merge = headSha(dir);
 
     const { problems } = analyzeMergeIntegrity({
       root: dir,

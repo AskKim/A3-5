@@ -892,7 +892,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
       within(card).getByRole('button', { name: 'Open Rabbit memo pad' }).parentElement?.className
     ).toContain('hs-actions');
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
+    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-head,[\s\S]*?flex-wrap:\s*wrap/);
     expect(css).toMatch(/\.hs-actions button,[^{]*\{[^}]*min-width:\s*44px/);
     expect(css).toMatch(/\.hs-name\s*\{[^}]*font-size:\s*18px/);
   });

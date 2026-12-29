@@ -48,7 +48,7 @@ export interface BootChunk {
 }
 
 /** The boot closure of one build: its entry chunk and every chunk reachable from it. */
-export interface BootClosure {
+interface BootClosure {
   /** The entry chunk's file name, or `null` when no `index-*.js` is present. */
   readonly entry: string | null;
   /** Chunks in the closure, largest first. */
@@ -58,7 +58,7 @@ export interface BootClosure {
 }
 
 /** One hidden module found in the boot closure: who owns it, and what it costs. */
-export interface BootOffender {
+interface BootOffender {
   /** The hidden module id. */
   readonly module: string;
   /** The module that owns it, when it has one. */
@@ -230,7 +230,7 @@ export function offenderLine(offender: BootOffender): string {
 }
 
 /** What the allowlist says about a build: the entries that are wrong, and the offenders they leave. */
-export interface BootExemptionReport {
+interface BootExemptionReport {
   /** Envelope problems: a stale entry, a reasonless entry, or an id that is not hidden. */
   readonly problems: readonly string[];
   /** Offenders no entry explains. Any entry here fails the gate. */

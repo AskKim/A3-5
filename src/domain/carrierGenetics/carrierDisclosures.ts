@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shows an animal confirmed, suspected and cleared carrier traits in plain words.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Species trait suggestions and compact disclosure formatting; re-exports shared disclosure helpers.
  */
 
 import {

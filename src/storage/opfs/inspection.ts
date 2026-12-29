@@ -52,7 +52,11 @@ import {
 } from '../storageProtection';
 import { scopeStorageKey } from '../storageNamespace';
 
-import { dumpIndexedDbDatabaseToOpfs } from './rawDump';
+export {
+  dumpRawRecordsToOpfsRecoveryBackup,
+  dumpIndexedDbDatabaseToOpfs,
+} from './rawDump';
+export type { RawStoreBatch } from './rawDump';
 
 
 // ---------------------------------------------------------------------------
@@ -168,4 +172,4 @@ export async function inspectOpfsNamespaces(): Promise<OpfsNamespacesInspectionR
   };
 }
 
-registerIndexedDbOpfsDumper((dbName, reason) => dumpIndexedDbDatabaseToOpfs(dbName, reason));
+

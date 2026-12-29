@@ -53,7 +53,7 @@ let activeRoot = process.cwd();
 
 
 
-export interface AnalyzeMergeIntegrityOptions {
+interface AnalyzeMergeIntegrityOptions {
   /** Repository root the git commands run in. */
   root: string;
   /** The commit the audit is asked about: HEAD, origin/main or a fetched tip. */
@@ -67,12 +67,12 @@ export interface AnalyzeMergeIntegrityOptions {
   config: MergeIntegrityConfig;
 }
 
-export interface MergeIntegrityOutcome {
+interface MergeIntegrityOutcome {
   problems: string[];
   notes: string[];
 }
 
-export interface AllowedDrop {
+interface AllowedDrop {
   merge: string;
   /** The exact paths this entry excuses. Nothing else about the merge is excused. */
   paths: string[];

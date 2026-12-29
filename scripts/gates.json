@@ -8,6 +8,7 @@
   "verify:fixtures",
   "verify:active-adapter",
   "verify:docs",
+  "verify:agent-config",
   "verify:layers",
   "verify:engine",
   "verify:boot-shims",
@@ -26,7 +27,9 @@
   "verify:silent-catches",
   "verify:landing-merge",
   "verify:memory",
+  "verify:team-copy-drift",
   "verify:landing-tree",
+  "verify:secret-scan",
   "verify:pages-publication",
   "verify:decisions",
   "verify:audit-budget -- --build"

@@ -28,6 +28,10 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `sqliteRowMappers/recordRows.ts` | Maps youth project book, wool harvest, mileage log, journal entry and task rows back into app records; moved out of `sqliteRowMappers.ts`. |
 | `sqliteRowMappers/settingsRows.ts` | Maps the workspace settings row and species profile rows back into app records; moved out of `sqliteRowMappers.ts`. |
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |
+| `sqliteRowWriters/breedingAndCareRows.ts` | Upsert writers for breeding, task, care-log, show and journal rows. |
+| `sqliteRowWriters/clientsRows.ts` | Upsert writers for client, waitlist, reservation, wool and mileage rows. |
+| `sqliteRowWriters/feedRows.ts` | Upsert writers for feed, ledger, processing and youth-project rows. |
+| `sqliteRowWriters/herdRows.ts` | Upsert writers for settings, species, animal, photo and cage rows. |
 | `sqliteMutationHelpers.ts` | Transaction envelope plus the generic batch-write and multi-row-delete shapes every write path shares. |
 | `sqliteSnapshotReaders.ts` | Reads every barn table back out of the in-memory database and rebuilds the domain snapshot. |
 | `webSqliteEntityWrites.ts` | The abstract base class holding every `save*`/`delete*` entity write, the shared batch/delete helpers and the fallback snapshot mergers (IMP-555). |

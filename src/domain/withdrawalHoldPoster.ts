@@ -38,7 +38,7 @@ const POSTER_MARGIN_MM = 8;
 export const WITHDRAWAL_HOLD_MISSING_DATE_LABEL = 'CLEAR DATE MISSING — HOLD';
 
 /** One animal's active hold as printed on the barn poster. */
-export interface WithdrawalHoldPosterRow {
+interface WithdrawalHoldPosterRow {
   readonly animalId: string;
   readonly animalName: string;
   readonly tattoo: string;

@@ -17,7 +17,7 @@ import { recordDateRefusalMessage } from '../../../domain/models/helpers';
 describe('the animal form refuses what a rabbit cannot be', () => {
   it('refuses a birth date in the future, and says so next to the field', () => {
     expect(futureBirthDateMessage('2030-01-01', '2026-12-12')).toBe(
-      'Birth date cannot be in the future.'
+      'Birth date cannot be in the future. Pick today or an earlier date.'
     );
     expect(futureBirthDateMessage('2026-12-12', '2026-12-12')).toBeNull();
     expect(futureBirthDateMessage('2026-01-01', '2026-12-12')).toBeNull();

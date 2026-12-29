@@ -11,16 +11,16 @@ memory.
 This page is that list. Read it at the start of every polling cycle or wake, before you decide what
 to do. Inside one turn these pages do not change, so once per poll is enough.
 
-`npm run verify:poll-list` fails when this page loses a read or when an A3-5 path named here no
-longer exists. It checks the list and its paths only: no check can see whether a chat really read
-them.
+No automated check enforces this list today: no check can see whether a chat really read these
+pages, and no script checks that the list lost no read or that its A3-5 paths still exist.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 At every poll or wake, read:
 
-1. `docs/agent/team/wire/INDEX.md` and your own wire file
-   `docs/agent/team/wire/<author>.md`.
+1. `docs/agent/team/wire/INDEX.md`, the newest lines of your own wire file
+   `docs/agent/team/wire/<author>.md` only (`tail -n 40`), never the whole author file, and the
+   newest lines of `docs/agent/team/wire/chats.md` only (`tail -n 40`).
 2. `docs/agent/team/ask/INDEX.md`.
 3. All four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder:
    `memory.md`, `tasks.md`, `scratch.md`, `self.md`.
@@ -33,7 +33,5 @@ At every poll or wake, read:
    `agent/IDLE_WORK_SHAPES.md`.
 10. When closing a row, `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
 
-**The check.** `npm run verify:poll-list` (`scripts/verify-poll-list.ts`) fails when an item above
-is missing from this page or when a backticked A3-5 path on this page does not exist on disk
-(`AskKim/buffy` paths are in another repo and skipped). `--rule <path>` reads a scratch copy for a
-deliberate-failure proof.
+**The check.** None. No automated check enforces this list today; keep the reads and the A3-5
+paths correct by hand.

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared types and re-exported helpers for the pedigree PDF.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Re-exports PDF primitives, models and pedigree helpers plus `PedigreeRenderContext`.
  */
 
 import type {

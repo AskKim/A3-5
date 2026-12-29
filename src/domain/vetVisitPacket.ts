@@ -76,7 +76,7 @@ interface VetVisitPacketCareNote {
   readonly notes: string;
 }
 
-export interface VetVisitPacket {
+interface VetVisitPacket {
   readonly generatedDateIso: string;
   readonly generatedDate: string;
   readonly signalment: VetVisitPacketSignalment;

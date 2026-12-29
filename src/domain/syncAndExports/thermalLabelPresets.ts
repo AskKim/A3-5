@@ -14,7 +14,7 @@ export type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
 export const THERMAL_LABEL_PRESET_STORAGE_KEY = 'pedigree.thermalLabelPreset.v1';
 
 
-export interface ThermalLabelPreset {
+interface ThermalLabelPreset {
   id: ThermalLabelPresetId;
   label: string;
   description: string;
@@ -58,7 +58,7 @@ const PRESET_BY_ID = new Map<string, ThermalLabelPreset>(
   THERMAL_LABEL_PRESETS.map((preset) => [preset.id, preset])
 );
 
-export function isThermalLabelPresetId(value: unknown): value is ThermalLabelPresetId {
+function isThermalLabelPresetId(value: unknown): value is ThermalLabelPresetId {
   return typeof value === 'string' && PRESET_BY_ID.has(value);
 }
 

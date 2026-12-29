@@ -15,7 +15,7 @@ import { pathToFileURL } from 'node:url';
 
 const MIN_STATEMENTS = 50;
 
-export interface SummaryEntry {
+interface SummaryEntry {
   statements?: { total: number; covered: number };
 }
 

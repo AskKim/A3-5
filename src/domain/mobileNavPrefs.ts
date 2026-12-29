@@ -9,7 +9,7 @@
  */
 
 export const MOBILE_NAV_SLOTS_STORAGE_KEY = 'pedigree.mobileNavSlots.v1';
-export const MAX_MOBILE_PINNED_SLOTS = 4;
+const MAX_MOBILE_PINNED_SLOTS = 4;
 export const DEFAULT_MOBILE_PINNED_SLOTS = [
   'dashboard',
   'herd',
@@ -17,12 +17,12 @@ export const DEFAULT_MOBILE_PINNED_SLOTS = [
   'pedigree',
 ] as const;
 
-export interface MobileNavStorageLike {
+interface MobileNavStorageLike {
   getItem: (key: string) => string | null;
   setItem: (key: string, value: string) => void;
 }
 
-export interface MobileNavLayout<T extends string> {
+interface MobileNavLayout<T extends string> {
   pinnedSlots: T[];
   moreRoutes: T[];
 }

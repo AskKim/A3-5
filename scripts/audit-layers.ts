@@ -208,6 +208,15 @@ const sourceRoots = SOURCE_ROOTS.map((root) => {
 });
 const scannedFiles = sourceRoots.flatMap((root) => root.files);
 const scannedSummary = sourceRoots.map((root) => `${root.label}:${root.files.length}`).join(', ');
+const sourceTextCache = new Map<string, string>();
+function readSourceText(file: string): string {
+  const key = path.resolve(file);
+  const cached = sourceTextCache.get(key);
+  if (cached !== undefined) return cached;
+  const text = fs.readFileSync(file, 'utf8');
+  sourceTextCache.set(key, text);
+  return text;
+}
 
 const violations = new Set<string>();
 const uiStorageEdges = new Set<string>();
@@ -216,7 +225,7 @@ for (const file of scannedFiles) {
   const rel = path.relative(ROOT, file).split(path.sep).join('/');
   const normalizedRel = normalizeFrameworkPath(rel);
   const layer = layerOf(rel);
-  const text = fs.readFileSync(file, 'utf8');
+  const text = readSourceText(file);
 
   for (const spec of extractStaticSpecifiers(text)) {
     if (LAZY_ONLY_DRIVER_SPECIFIER.test(spec)) {
@@ -340,7 +349,7 @@ if (fresh.length > 0 || stale.length > 0) process.exit(1);
 // A cycle inside a layer passes every direction rule above (the imports are all legal) and only
 // shows up as an undefined binding at runtime or a failing chart in the full suite. Checking the
 // graph here means a cycle fails the pre-landing gate that already walks imports.
-const moduleCycles = findModuleCycles(ROOT);
+const moduleCycles = findModuleCycles(ROOT, undefined, readSourceText);
 if (moduleCycles.length > 0) {
   console.error(
     `[verify:layers] FAIL — ${moduleCycles.length} circular module import(s); move the shared piece into a leaf module instead of importing back:`

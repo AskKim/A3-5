@@ -33,9 +33,9 @@ const MODULE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs'] as cons
 const STYLE_SOURCE_EXTENSIONS = ['.ts', '.tsx'] as const;
 
 /** Resolves one import specifier to an absolute file path, or `null` when it is not a local file. */
-export type ImportResolver = (specifier: string, importer: string) => Promise<string | null> | string | null;
+type ImportResolver = (specifier: string, importer: string) => Promise<string | null> | string | null;
 
-export interface KeeperCssExclusionsOptions {
+interface KeeperCssExclusionsOptions {
   /** Project root. */
   readonly root: string;
   /** True for the owner's dev preview build, which keeps Admin on. */
@@ -47,7 +47,7 @@ export interface KeeperCssExclusionsOptions {
 }
 
 /** One source file the keeper build leaves out. */
-export interface KeeperCssExclusionSet {
+interface KeeperCssExclusionSet {
   /** Absolute paths of every `.ts`/`.tsx` file outside `__tests__` that is not reachable. */
   readonly excluded: readonly string[];
   /** Absolute paths reachable from the app entry after hidden route screens and stubs are cut. */

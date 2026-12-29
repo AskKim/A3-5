@@ -21,7 +21,7 @@ export type GlossaryTermId =
   | 'adg'
   | 'dress-out';
 
-export interface GlossaryEntry {
+interface GlossaryEntry {
   id: GlossaryTermId;
   label: string;
   shortTitle: string;

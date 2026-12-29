@@ -90,11 +90,11 @@ describe('Herd bulk Assign Cage dialog', () => {
   it('previews the count, refuses a blank cage, changes only cageLocation and announces the count', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
-    fireEvent.click(screen.getByLabelText('Select Cedar'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
+    fireEvent.click(screen.getByLabelText(/^Select Cedar, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Assign Cage' }));
 
-    const dialog = screen.getByRole('dialog', { name: 'Assign Cage' });
+    const dialog = await screen.findByRole('dialog', { name: 'Assign Cage' });
     const inside = within(dialog);
     expect(dialog.textContent).toContain('Update 2 selected animals');
 
@@ -128,16 +128,16 @@ describe('Herd bulk Assign Cage dialog', () => {
   it('closes on Escape and returns focus to the button that opened it', async () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     const opener = screen.getByRole('button', { name: 'Assign Cage' });
     opener.focus();
     fireEvent.click(opener);
-    expect(screen.getByRole('dialog', { name: 'Assign Cage' })).toBeTruthy();
+    expect(await screen.findByRole('dialog', { name: 'Assign Cage' })).toBeTruthy();
 
     fireEvent.keyDown(document, { key: 'Escape' });
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(document.activeElement).toBe(opener);
+    await waitFor(() => expect(document.activeElement).toBe(opener));
   });
 });
 
@@ -145,10 +145,10 @@ describe('Herd bulk Set Status dialog', () => {
   it('changes only status and the chosen For Sale flag and leaves cage and notes alone', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Set Status' }));
 
-    const dialog = screen.getByRole('dialog', { name: 'Set Status' });
+    const dialog = await screen.findByRole('dialog', { name: 'Set Status' });
     const inside = within(dialog);
     expect(dialog.textContent).toContain('Update 1 selected animal');
 
@@ -173,11 +173,11 @@ describe('Herd bulk Log Group Care dialog', () => {
   it('refuses a bad weight inline, then logs a parsed weight for every selected animal', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
-    fireEvent.click(screen.getByLabelText('Select Cedar'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
+    fireEvent.click(screen.getByLabelText(/^Select Cedar, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Log Group Care' }));
 
-    const dialog = screen.getByRole('dialog', { name: 'Log Group Care' });
+    const dialog = await screen.findByRole('dialog', { name: 'Log Group Care' });
     const inside = within(dialog);
     expect(dialog.textContent).toContain('Update 2 selected animals');
 

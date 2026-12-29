@@ -31,7 +31,7 @@ import { SaveFailureNotice } from './SaveFailureNotice';
 export type { DiagnosticsAndSupportPanelProps };
 
 /** The 14 members both developer workspaces pass to the panel identically. */
-export type DiagnosticsPanelSharedProps = Pick<
+type DiagnosticsPanelSharedProps = Pick<
   DiagnosticsAndSupportPanelProps,
   'snapshot' | 'deviceCapability' | 'storageStatus' | 'onRefreshStorageStatus' | keyof DiagnosticsHandlerProps
 >;
