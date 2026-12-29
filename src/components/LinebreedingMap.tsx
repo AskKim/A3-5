@@ -14,7 +14,7 @@
 import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { isModulePanelOn } from '../app/moduleHiderIds';
-import { analyzeRepeatedAncestors, type RepeatedAncestor } from '../domain/linebreedingMap';
+import { analyzeRepeatedAncestors, type RepeatedAncestor } from '@askkim/pedigree-charts';
 import type { Animal } from '../domain/models';
 import type { PedigreeSlot } from '../domain/pedigreeCalculator';
 

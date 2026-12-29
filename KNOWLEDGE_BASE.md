@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1418 TypeScript/TSX/CSS files, 319,439 lines.
+- **Source files:** 1417 TypeScript/TSX/CSS files, 319,267 lines.
 - **Tests:** 1085 test files, 320,313 lines, run by Vitest.
-- **Module split:** 1517 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1404 content-specific modules.
+- **Module split:** 1516 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1403 content-specific modules.
 - **npm scripts:** 109 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 689 | 149,677 |
-| `src/domain/` | 401 | 100,490 |
+| `src/domain/` | 400 | 100,318 |
 | `src/storage/` | 108 | 26,811 |
 | `src/hooks/` | 130 | 23,316 |
 | `src/app/` | 67 | 10,000 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.1% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 401 | 26.4% |
+| Domain engines (`src/domain/`) | 400 | 26.4% |
 | App composition (`src/app/`) | 67 | 4.4% |
 | Storage adapters (`src/storage/`) | 108 | 7.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 8.6% |
 | UI screens (`src/components/`) | 689 | 45.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1517 | 100% |
+| **Total** | 1516 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1316,12 +1316,12 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `@askkim/binder` | `0.1.0-alpha.1` | 3 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
 | `@askkim/cages` | `0.1.0-alpha.1` | 3 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
-| `@askkim/care-log` | `0.1.0-alpha.1` | 3 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
+| `@askkim/care-log` | `0.1.0-alpha.4` | 3 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
 | `@askkim/health-reference` | `0.1.0-alpha.1` | 3 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
 | `@askkim/pedigree-calendar` | `0.1.0-alpha.1` | 3 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
-| `@askkim/pedigree-charts` | `0.1.0-alpha.1` | 3 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
+| `@askkim/pedigree-charts` | `0.1.0-alpha.2` | 4 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
 | `@askkim/pedigree-crm` | `0.1.0-alpha.1` | 3 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
 | `@askkim/pedigree-economics` | `0.1.0-alpha.1` | 3 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.1` | 3 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
@@ -1334,8 +1334,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-judge` | `0.1.0-alpha.1` | 3 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.1` | 3 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
 | `@askkim/pedigree-shows` | `0.1.0-alpha.1` | 3 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
-| `@askkim/pwa-diagnostics` | `0.1.0-alpha.2` | 3 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
-| `@askkim/pwa-import-export` | `0.1.0-alpha.1` | 3 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
+| `@askkim/pwa-diagnostics` | `0.1.0-alpha.3` | 3 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
+| `@askkim/pwa-import-export` | `0.1.0-alpha.2` | 3 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
 | `@askkim/qr-codes` | `0.1.0-alpha.1` | 3 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
 | `@askkim/wool` | `0.1.0-alpha.1` | 3 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
 | `@askkim/youth-4h-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
