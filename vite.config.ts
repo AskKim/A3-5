@@ -1055,7 +1055,18 @@ export default defineConfig(() => {
     },
     optimizeDeps: {
       entries: ['index.html'],
-      exclude: ['lucide-react', '@askkim/offline-pwa-engine'],
+      exclude: [
+        'lucide-react',
+        '@askkim/offline-pwa-engine',
+        '@askkim/pedigree-admin',
+        '@askkim/health-reference',
+        '@askkim/binder',
+        '@askkim/qr-codes',
+        '@askkim/youth-4h-books',
+        '@askkim/youth-ffa-books',
+        '@askkim/wool',
+        '@askkim/cages',
+      ],
       include: [
         'react',
         'react-dom',
