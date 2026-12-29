@@ -152,6 +152,7 @@ export function useSpeciesMigration({
       await onConfirmMigrate(effectiveAnimalIds, effectiveTarget, migrationOptions);
       onClose();
     } catch {
+      // Reported to the user via setErrorMsg; migration did not complete.
       setErrorMsg('Could not migrate the selected records. Check your device storage, then try again.');
     } finally {
       setIsMigrating(false);
