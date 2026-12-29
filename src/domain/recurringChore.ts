@@ -76,6 +76,7 @@ function recurrenceStorage(): Storage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
   } catch {
+    // Blocked privacy mode: no storage is readable, so the repeat rule is not persisted.
     return null;
   }
 }
@@ -95,6 +96,7 @@ export function readRecurringChoreDaysMap(): Record<string, number> {
     }
     return map;
   } catch {
+    // Corrupt or unreadable saved data falls back to the empty repeat map.
     return {};
   }
 }
@@ -112,6 +114,7 @@ export function setTaskRecurrenceDays(taskId: string, intervalDays: number | nul
     }
     storage.setItem(RECURRING_CHORE_STORAGE_KEY, JSON.stringify(map));
   } catch {
+    // Quota or blocked storage: the repeat rule is skipped and the chore still works.
     return;
   }
 }
