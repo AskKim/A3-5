@@ -41,7 +41,7 @@ interface PersistSavedViewsResult {
   warning?: string;
 }
 
-export type UpsertPresetViewResult<TFilter> =
+type UpsertPresetViewResult<TFilter> =
   | {
       ok: true;
       store: ScopedSavedViewsStore<TFilter>;
@@ -55,7 +55,7 @@ export type UpsertPresetViewResult<TFilter> =
       store: ScopedSavedViewsStore<TFilter>;
     };
 
-export interface DeletePresetViewResult<TFilter> {
+interface DeletePresetViewResult<TFilter> {
   store: ScopedSavedViewsStore<TFilter>;
   deleted: SavedViewRecord<TFilter> | null;
 }

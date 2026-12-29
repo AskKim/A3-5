@@ -34,7 +34,7 @@ export interface SeasonalPackDef {
   items: readonly SeasonalPackItem[];
 }
 
-export interface PlannedSeasonalTask {
+interface PlannedSeasonalTask {
   title: string;
   category: TaskCategory;
   priority: TaskPriority;
