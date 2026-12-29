@@ -52,7 +52,7 @@ export function ParentScorecardCard({
   const fosteredNote = scorecard.totalWeaned > scorecard.totalLiveBorn;
   const lastLitterValue =
     scorecard.daysSinceLastLitter !== null
-      ? `${scorecard.daysSinceLastLitter}d ago`
+      ? `${scorecard.daysSinceLastLitter} ${scorecard.daysSinceLastLitter === 1 ? 'day' : 'days'} ago`
       : scorecard.lastLitterDateIso
         ? scorecard.lastLitterDateIso
         : '—';
