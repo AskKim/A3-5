@@ -415,7 +415,7 @@ async function landBatch(params: {
   );
 }
 
-export interface TrainStatus {
+interface TrainStatus {
   state: string;
   description: string;
   createdAt: string;

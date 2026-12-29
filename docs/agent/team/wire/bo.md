@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 22:48 CST — bo
+
+- Did: Fourteenth dead-export pass on A3-5 main: un-exported 17 internal names across 11 files in three area commits (land, doc-claim and plugin option types; species due, forecast and preset helpers; transfer, vet visit and poster types). Removed only the export keyword from types, one function and one constant still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes, the exporter registry and BuildIdentity (imported by vite.config.ts).
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (16 test files, 172 tests). No report or findings file added.
+- Do not repeat: Nothing; 13 candidates remain in the src, scripts and checks census for a later bounded pass.
+
 ### 2026-12-28 22:29 CST — bo
 
 - Did: Thirteenth dead-export pass on A3-5 main: un-exported 20 internal types across 17 files in three area commits (620fa8ec6 script library option and helper types, 537edd551 verification result and source types, 57347ff03 report, prerender and site identity types). Removed only the export keyword from types still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.

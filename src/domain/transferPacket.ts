@@ -43,11 +43,11 @@ export const TRANSFER_PACKET_FORMAT = 'free-pedigree-transfer' as const;
 export const TRANSFER_PACKET_VERSION = 1 as const;
 export const MAX_TRANSFER_PACKET_BYTES = 2 * 1024 * 1024;
 export const TRANSFER_PACKET_EXTENSION = '.pedigree-transfer.json' as const;
-export const TRANSFER_PACKET_PLATFORM_ID = 'transfer-packet' as const;
+const TRANSFER_PACKET_PLATFORM_ID = 'transfer-packet' as const;
 
 const FORBIDDEN_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-export interface TransferAnimalNode {
+interface TransferAnimalNode {
   packetLocalId: string;
   name: string;
   species: string;
@@ -77,11 +77,11 @@ export interface PedigreeTransferPacketV1 {
   nodes: TransferAnimalNode[]; // Max 15 for 3-gen, max 31 for 4-gen
 }
 
-export type TransferPacketValidationResult =
+type TransferPacketValidationResult =
   | { ok: true; packet: PedigreeTransferPacketV1 }
   | { ok: false; error: string };
 
-export interface TransferPacketDuplicateMatch {
+interface TransferPacketDuplicateMatch {
   packetLocalId: string;
   incomingName: string;
   incomingTattoo: string;
@@ -111,7 +111,7 @@ export type TransferPacketImportPlan =
       error: string;
     };
 
-export interface BuildTransferPacketOptions {
+interface BuildTransferPacketOptions {
   maxGenerations: 3 | 4;
   includePhoto?: boolean;
   subjectPhotoDataUrl?: string | null;
@@ -895,7 +895,7 @@ export function buildTransferPacketImportPreview(
   };
 }
 
-export interface EmergencyHerdSummaryRow {
+interface EmergencyHerdSummaryRow {
   id: string;
   name: string;
   tattoo: string;

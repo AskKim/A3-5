@@ -158,7 +158,7 @@ const COUNT_WORDS = [
   'twenty',
 ];
 
-export interface PrimerSpec {
+interface PrimerSpec {
   /** Repo-relative path of the generated file. */
   path: string;
   /** Platform name shown in the file. */
