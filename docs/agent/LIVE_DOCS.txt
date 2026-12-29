@@ -80,6 +80,8 @@ docs/user-terms/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE.
 docs/agent/state/MODULE_KEEP_OFF.md — check: verify:keep-off-modules and src/app/moduleHiderIds.ts read it
 docs/agent/state/REMAINING_WORK.md — no render: the plans live in `AskKim/staging`, so the page reads 0 (`PLANS-RUN-DROP-1`, 2026-12-19)
 docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
+docs/agent/state/DUPLICATE_HELPERS_TRIAGE.md — live reader: dated triage record for the `npm run scan:duplicate-helpers` groups from the 2026-12-28 sweep, one consolidated and 52 kept with the reason each stays split; docs/README.md and docs/agent/README.md list it
+docs/agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md — live reader: shape 26 findings page that records the Storage Stress photo-load fix and its checks, kept on main by its landing commit 7b80fa705
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
