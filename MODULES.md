@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1348
-- **Reusable Framework (non-content-specific):** 113 (8.4%)
+- **Total Non-Test Source Modules:** 1355
+- **Reusable Framework (non-content-specific):** 113 (8.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1235 (91.6%)
-  - Domain Engines (`src/domain/`): 350
+- **Content-Specific Modules:** 1242 (91.7%)
+  - Domain Engines (`src/domain/`): 357
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1235)
+## 2. Content-Specific Modules (1242)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (350)
+### Domain Engines & Compatibility Facades (`src/domain/`) (357)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -231,6 +231,13 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/calendarImportSettings.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportTasks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/carrierGenetics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/carrierGenetics/carrierDisclosures.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/carrierGenetics/coatClearances.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/carrierGenetics/herdFilter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/carrierGenetics/lineage.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/carrierGenetics/pairingRisk.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/carrierGenetics/pedigreeSubjectGenetics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/carrierGenetics/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/carrierTestCandidates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/clientCrm.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/clientCrm/agreement.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
