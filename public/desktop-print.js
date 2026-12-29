@@ -6,8 +6,8 @@
  * print dialog, and closes the print window when the dialog closes.
  * PART 2 — FOR AI / DEVELOPERS: The shell calls window.__pedigreePrint(payload) after the page
  * loads. This file holds no app code, starts no app script, and touches no app storage. It sanitises
- * the document with the same rules as `sanitizePrintStageHtml` in
- * `src/features/document-export/printStagePresenters.ts` plus the same DOM scrub as the web print
+ * the document with the same rules as `sanitizePrintStageHtml` in `@askkim/offline-pwa-engine`
+ * (`@features/document-export/printStagePresenters`) plus the same DOM scrub as the web print
  * stage. It closes its window only after `afterprint` (or when `window.print()` throws), through
  * plugin:window|close (capability print, core:window:allow-close).
  */
