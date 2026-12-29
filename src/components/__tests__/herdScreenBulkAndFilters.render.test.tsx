@@ -539,7 +539,7 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('archives the checked animals and empties the selection', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
 
     await waitFor(() =>
@@ -553,7 +553,7 @@ describe('HerdScreen multi-select bulk actions', () => {
 
     // Hazel is archived, so she is listed under the Archived status, not the Active one.
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
-    fireEvent.click(screen.getByLabelText('Select Hazel'));
+    fireEvent.click(screen.getByLabelText(/^Select Hazel, ear number /));
     expect(screen.getByRole('button', { name: 'Restore to Active' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restore to Active' }));
 
@@ -567,8 +567,8 @@ describe('HerdScreen multi-select bulk actions', () => {
     setSandboxModuleOverride('growth', 'active');
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
-    fireEvent.click(screen.getByLabelText('Select Sage'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
+    fireEvent.click(screen.getByLabelText(/^Select Sage, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Compare Rate of Gain (2)' }));
 
     expect(harness.onCompareGrowthForAnimals).toHaveBeenCalledWith(['a-doe', 'a-sage']);
@@ -577,7 +577,7 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('asks for a second press before deleting and cancels without deleting', () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
     expect(screen.getByRole('button', { name: 'Confirm Delete (1)' })).toBeTruthy();
 
@@ -589,8 +589,8 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('deletes the checked animals on the confirming press', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
-    fireEvent.click(screen.getByLabelText('Select Sage'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
+    fireEvent.click(screen.getByLabelText(/^Select Sage, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (2)' }));
 
@@ -862,7 +862,7 @@ describe('HerdScreen species migration dialog', () => {
   it('opens the migration dialog for the checked animals', async () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Move to Species' }));
 
     expect(await screen.findByLabelText('Close migration modal')).toBeTruthy();
