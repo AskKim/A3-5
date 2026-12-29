@@ -137,6 +137,10 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
   };
+  const goToPairingLogger = () => {
+    scrollLoggerIntoView();
+    focusHeading('pl');
+  };
   const [editingPairingId, setEditingPairingId] = useState<string | null>(null);
   const editingPairingBaseRevRef = useRef<number | null>(null);
   const editingPairing = useMemo(
@@ -613,6 +617,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     females,
     filteredBreedings,
     geneticsPreview,
+    goToPairingLogger,
     handleLoadPairingFromMatrix,
     handleRebreedPair,
     handleLogSubmit,
