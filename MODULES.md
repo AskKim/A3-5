@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1360
+- **Total Non-Test Source Modules:** 1361
 - **Reusable Framework (non-content-specific):** 113 (8.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1247 (91.7%)
+- **Content-Specific Modules:** 1248 (91.7%)
   - Domain Engines (`src/domain/`): 362
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
-  - State Store Hook (`src/hooks/`): 129
+  - State Store Hook (`src/hooks/`): 130
   - UI Screens & Modals (`src/components/`): 572
   - Root Entry & Styles (`src/`): 5
 
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1247)
+## 2. Content-Specific Modules (1248)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (362)
 
@@ -729,7 +729,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/native/pedigreeBridge/factory.ts` | App-specific native wrapper bridge adapter. |
 | `src/native/pedigreeBridge/shared.ts` | App-specific native wrapper bridge adapter. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (129)
+### Content-Specific State Controller Hook (`src/hooks/`) (130)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -790,6 +790,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/speciesBackupMigrationUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesDataActionUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesDataTypes.ts` | Content-specific application state hook. |
+| `src/hooks/workspaceStore/speciesSampleActionUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/speciesSelectors.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/startupHydrationTypes.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/startupLanding.ts` | Content-specific application state hook. |
