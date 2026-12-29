@@ -959,14 +959,48 @@ async fn bridge_shell_open_folder(app: AppHandle, kind: String) -> Result<serde_
     }
 }
 
+/// Bounds one discovery reply set so a flood of datagrams cannot grow memory without limit.
+const MAX_LAN_DISCOVERY_PEERS: usize = 64;
+
+/// One active LAN discovery responder, stopped when its discovery command returns.
+static LAN_RESPONDER: Mutex<Option<LanResponder>> = Mutex::new(None);
+
+struct LanResponder {
+    stop: Arc<AtomicBool>,
+    join: Option<JoinHandle<()>>,
+}
+
+fn stop_lan_responder() {
+    if let Ok(mut guard) = LAN_RESPONDER.lock() {
+        if let Some(mut responder) = guard.take() {
+            responder.stop.store(true, Ordering::SeqCst);
+            if let Some(join) = responder.join.take() {
+                let _ = join.join();
+            }
+        }
+    }
+}
+
+/// Stops the responder when the owning discovery command returns or is cancelled.
+struct LanResponderGuard;
+
+impl Drop for LanResponderGuard {
+    fn drop(&mut self) {
+        stop_lan_responder();
+    }
+}
+
 fn spawn_lan_responder(app_id: String, product_name: String) {
-    thread::spawn(move || {
+    stop_lan_responder();
+    let stop = Arc::new(AtomicBool::new(false));
+    let thread_stop = Arc::clone(&stop);
+    let join = thread::spawn(move || {
         let Ok(socket) = UdpSocket::bind(("0.0.0.0", shell_phase3::LAN_DISCOVERY_PORT)) else {
             return;
         };
-        let _ = socket.set_read_timeout(Some(Duration::from_millis(500)));
+        let _ = socket.set_read_timeout(Some(Duration::from_millis(150)));
         let mut buf = [0u8; 512];
-        loop {
+        while !thread_stop.load(Ordering::SeqCst) {
             match socket.recv_from(&mut buf) {
                 Ok((n, addr)) => {
                     let text = String::from_utf8_lossy(&buf[..n]);
@@ -989,11 +1023,18 @@ fn spawn_lan_responder(app_id: String, product_name: String) {
             }
         }
     });
+    if let Ok(mut guard) = LAN_RESPONDER.lock() {
+        *guard = Some(LanResponder {
+            stop,
+            join: Some(join),
+        });
+    }
 }
 
 /// Broadcasts one LAN discovery request and returns the shell peers that reply.
 #[tauri::command]
 async fn bridge_lan_discover_peers(
+    app: AppHandle,
     timeout_ms: Option<u64>,
 ) -> Result<serde_json::Value, String> {
     let timeout = timeout_ms.unwrap_or(800).clamp(100, 3000);
@@ -1002,6 +1043,22 @@ async fn bridge_lan_discover_peers(
     socket
         .set_read_timeout(Some(Duration::from_millis(150)))
         .map_err(|err| err.to_string())?;
+    let product_name = {
+        let fallback = app
+            .config()
+            .product_name
+            .clone()
+            .unwrap_or_else(|| "Free Pedigree Project".to_string());
+        match app.try_state::<SandboxManager>() {
+            Some(manager) => match manager.inner.lock() {
+                Ok(guard) => guard.product_name.clone(),
+                Err(_) => fallback,
+            },
+            None => fallback,
+        }
+    };
+    spawn_lan_responder(app.config().identifier.clone(), product_name);
+    let _responder_guard = LanResponderGuard;
     socket
         .send_to(
             shell_phase3::LAN_DISCOVERY_REQUEST.as_bytes(),
@@ -1028,6 +1085,9 @@ async fn bridge_lan_discover_peers(
                             "name": peer.name,
                             "app": peer.app,
                         }));
+                        if peers.len() >= MAX_LAN_DISCOVERY_PEERS {
+                            break;
+                        }
                     }
                 }
             }
@@ -1306,7 +1366,12 @@ async fn bridge_sandbox_create(
     }
     drop(guard);
     if should_restart {
-        app.request_restart();
+        let app = app.clone();
+        thread::spawn(move || {
+            // Give the IPC reply time to reach the page before the process restarts.
+            thread::sleep(Duration::from_millis(250));
+            app.request_restart();
+        });
     }
     Ok(out)
 }
@@ -1327,7 +1392,12 @@ async fn bridge_sandbox_switch(app: AppHandle, id: String) -> Result<serde_json:
     let out = manifest_to_json(&guard);
     drop(guard);
     if should_restart {
-        app.request_restart();
+        let app = app.clone();
+        thread::spawn(move || {
+            // Give the IPC reply time to reach the page before the process restarts.
+            thread::sleep(Duration::from_millis(250));
+            app.request_restart();
+        });
     }
     Ok(out)
 }
@@ -1621,7 +1691,6 @@ if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.
                 let _ = jumplist::register(&app.config().identifier);
             }
             spawn_backup_scheduler(app.handle().clone());
-            spawn_lan_responder(app.config().identifier.clone(), product_name.clone());
 
             let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
             let back_item = MenuItem::with_id(app, "back", "Back", true, None::<&str>)?;

@@ -1,5 +1,10 @@
 /** @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Reports screen's state hook: species and report selection, search, rows, export and print preview.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Builds the report catalogue and generated rows and returns `ReportsState`.
  */
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';

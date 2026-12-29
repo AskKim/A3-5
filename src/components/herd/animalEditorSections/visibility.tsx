@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor's visibility toggles and for-sale showcase panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exports `AnimalEditorVisibilityToggles` and `AnimalEditorShowcasePanel`.
+ */
 import {AlertCircle, AnimalWithdrawalEvaluation, CageAssignmentCapacityWarning, EDITOR_CANVAS_FRAME_CLASS, EDITOR_CHECK_ACCENT_CLASS, EDITOR_CHECK_ROW_CLASS, EDITOR_CHECK_SAGE_CLASS, EDITOR_FORM_GRID_3COL_CLASS, EDITOR_FORM_GRID_3_CLASS, EDITOR_INPUT38_CLASS, EDITOR_MUTED_HINT_CLASS, FIELD_LABEL_CLASS, IdLabels, RecordField, ShieldAlert, TEXT_INK_CLASS, WARNING_BOX_CLASS, formatReadableDate,} from './shared';
 
 export function AnimalEditorVisibilityToggles({

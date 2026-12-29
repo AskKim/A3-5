@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd bulk action bar section shown while animals are ticked.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Passes the ticked ids and batch actions from the herd screen view state to `HerdBulkActionBar`.
  */
 import { HerdBulkActionBar } from '../HerdBulkActionBar';
 

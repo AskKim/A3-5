@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd list card section: virtualised animal rows with photos, conflicts and tick boxes.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Passes the filtered rows, maps and row actions from the herd screen view state to `HerdListCard`.
  */
 import { HerdListCard } from '../HerdListCard';
 

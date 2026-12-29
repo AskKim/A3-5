@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The animal editor's identity fields, remote-update banner and duplicate note.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exports `AnimalEditorRemoteUpdateBanner`, `AnimalEditorIdentityFields` and `AnimalEditorDuplicateNote`.
+ */
 import {AlertTriangle, Animal, BASIC_GRID_CLASS, EDITOR_ALERT_ICON_CLASS, FIELD_ERROR_CLASS, FIELD_INPUT_CLASS, FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS, IdLabels, ReactNode, RecordField, RefObject, SpeciesProfile, formatSexForSpecies,} from './shared';
 
 export function AnimalEditorRemoteUpdateBanner({

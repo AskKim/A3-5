@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The mileage trip ledger with search, edit, delete confirmation and the empty state.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the filtered trips and row actions from the panel hook.
+ */
 import { Car, Edit3, Plus, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { makeEmptyForm, logToFormState } from './shared';

@@ -8,6 +8,7 @@
 
 package org.askkim.pedigree.wrapper
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -24,7 +25,7 @@ import java.util.Locale
  * - Only same-origin `https://` requests (`activeOrigin`) are allowed to stay inside the WebView.
  * - `http://`, `file://`, `content://`, `javascript:`, `data:`, and `blob:` are unconditionally
  *   blocked and recorded in [DiagnosticRingBuffer].
- * - Google/Firebase OAuth hosts (`accounts.google.com`, `*.firebaseapp.com/__/auth`) are never
+ * - Google/Microsoft OAuth hosts (`accounts.google.com`, `login.microsoftonline.com`) are never
  *   permitted inside an embedded WebView (`403 disallowed_useragent`); they always launch in
  *   Custom Tabs with sharing disabled (`SHARE_STATE_OFF`) to protect authorization URLs/states.
  */
@@ -35,6 +36,8 @@ class ExternalNavigationBridge(
     private val deliver: (String) -> Boolean = { false }
 ) {
     private var pendingOAuthState: String? = null
+    private var pendingOAuthExpiresAtMs: Long = 0L
+    private val oauthPrefs = activity.getSharedPreferences(OAUTH_PREFS_NAME, Context.MODE_PRIVATE)
     private var pendingOAuthEnvelope: String? = null
     /**
      * Handles WebView navigation requests. Returns `true` if handled/blocked natively,
@@ -137,8 +140,7 @@ class ExternalNavigationBridge(
         val returnedState = data.getQueryParameter("state")?.trim().orEmpty()
         val providerError = data.getQueryParameter("error")?.trim().orEmpty()
         val code = data.getQueryParameter("code")?.trim().orEmpty()
-        val expectedState = pendingOAuthState
-        pendingOAuthState = null
+        val expectedState = consumePendingOAuthState()
 
         val payload = JSONObject()
         val safeState = returnedState.take(MAX_OAUTH_STATE_CHARS)
@@ -205,7 +207,48 @@ class ExternalNavigationBridge(
 
     private fun rememberOAuthRequest(uri: Uri) {
         val state = uri.getQueryParameter("state")?.trim().orEmpty()
-        pendingOAuthState = if (state.isEmpty() || state.length > MAX_OAUTH_STATE_CHARS) null else state
+        val safeState = if (state.isEmpty() || state.length > MAX_OAUTH_STATE_CHARS) null else state
+        pendingOAuthState = safeState
+        pendingOAuthExpiresAtMs = if (safeState != null) {
+            System.currentTimeMillis() + OAUTH_STATE_TTL_MS
+        } else {
+            0L
+        }
+        val editor = oauthPrefs.edit()
+            .remove(KEY_OAUTH_STATE)
+            .remove(KEY_OAUTH_STATE_EXPIRES_AT)
+        if (safeState != null) {
+            editor.putString(KEY_OAUTH_STATE, safeState)
+                .putLong(KEY_OAUTH_STATE_EXPIRES_AT, pendingOAuthExpiresAtMs)
+        }
+        editor.apply()
+    }
+
+    /** Reads and clears the persisted OAuth state so it survives Activity recreation but expires fast. */
+    private fun consumePendingOAuthState(): String? {
+        val persistedState = oauthPrefs.getString(KEY_OAUTH_STATE, null)
+        val storedState = persistedState ?: pendingOAuthState
+        val expiresAtMs = if (persistedState != null) {
+            oauthPrefs.getLong(KEY_OAUTH_STATE_EXPIRES_AT, 0L)
+        } else {
+            pendingOAuthExpiresAtMs
+        }
+        pendingOAuthState = null
+        pendingOAuthExpiresAtMs = 0L
+        oauthPrefs.edit()
+            .remove(KEY_OAUTH_STATE)
+            .remove(KEY_OAUTH_STATE_EXPIRES_AT)
+            .apply()
+        return if (
+            storedState != null &&
+            storedState.isNotEmpty() &&
+            storedState.length <= MAX_OAUTH_STATE_CHARS &&
+            expiresAtMs > System.currentTimeMillis()
+        ) {
+            storedState
+        } else {
+            null
+        }
     }
 
     private fun isOAuthRedirectUri(uri: Uri): Boolean {
@@ -294,16 +337,7 @@ class ExternalNavigationBridge(
 
     private fun isOAuthUri(uri: Uri): Boolean {
         val host = uri.host?.lowercase(Locale.US) ?: return false
-        val path = uri.path?.lowercase(Locale.US) ?: ""
-        if (host == "accounts.google.com") {
-            return true
-        }
-        if ((host.endsWith(".firebaseapp.com") || host.endsWith(".web.app")) &&
-            path.startsWith("/__/auth")
-        ) {
-            return true
-        }
-        return false
+        return host == "accounts.google.com" || host == "login.microsoftonline.com"
     }
 
     companion object {
@@ -312,6 +346,10 @@ class ExternalNavigationBridge(
         val OAUTH_REDIRECT_SCHEME = BuildConfig.OAUTH_REDIRECT_SCHEME
         val OAUTH_REDIRECT_PATH = BuildConfig.OAUTH_REDIRECT_PATH
         val OAUTH_REDIRECT_URI = BuildConfig.OAUTH_REDIRECT_URI
+        private const val OAUTH_PREFS_NAME = "pedigree_wrapper_oauth"
+        private const val KEY_OAUTH_STATE = "pending_oauth_state"
+        private const val KEY_OAUTH_STATE_EXPIRES_AT = "pending_oauth_state_expires_at"
+        private const val OAUTH_STATE_TTL_MS = 10 * 60 * 1000L
         private const val MAX_OAUTH_STATE_CHARS = 256
         private const val MAX_OAUTH_CODE_CHARS = 2048
         private const val MAX_OAUTH_ERROR_CHARS = 64

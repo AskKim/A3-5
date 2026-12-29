@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The selected animal's profile panel inside the herd screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Passes the profile state, handlers and wool panel from the herd screen view state to `AnimalProfileView`.
  */
 import { AnimalProfileView } from '../AnimalProfileView';
 import { WoolHarvestPanel } from './shared';

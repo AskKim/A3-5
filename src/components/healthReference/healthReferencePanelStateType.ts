@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The state shape returned by the Health Reference panel's state hook.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Declares `HealthReferencePanelState` for the panel hooks and their part components.
  */
 
 import React from 'react';

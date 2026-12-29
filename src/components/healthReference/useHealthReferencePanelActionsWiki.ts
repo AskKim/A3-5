@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Wiki-link and source-policy actions for the Health Reference panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Handles opening curated links, offline refusal, and preferred or restricted source edits.
  */
 
 import { useCallback } from 'react';

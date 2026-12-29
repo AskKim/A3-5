@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Empty states for ReportsScreen: no species added, and a report with no rows.
+ *
+ * PART 1 — FOR HUMANS: The empty states for ReportsScreen: no species added, and a report with no rows.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exports `NoSpeciesReports` and `EmptyReportRows`, including the reset-filters action.
  */
 
 import { RotateCcw } from 'lucide-react';

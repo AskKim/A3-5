@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The print-preview logo and summary hook: loads, optimizes and remembers the breeder logo.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Exposes logo state, summary copy and the logo-load error for the preview modal.
  */
 
 import React, { useMemo, useRef, useState } from 'react';

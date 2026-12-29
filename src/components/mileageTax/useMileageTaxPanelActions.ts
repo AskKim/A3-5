@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Save, delete, filter and print actions for the Mileage & Tax panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Builds the action handlers over the panel state and props.
+ */
 import { FormEvent, useCallback } from 'react';
 import { foldSearchText } from '../../domain/inputSanitization';
 import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';

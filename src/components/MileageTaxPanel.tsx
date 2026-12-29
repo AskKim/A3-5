@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Mileage & Tax panel inside the ledger: toolbar, summary cards, purpose breakdown, trip ledger and the entry modal.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Composes the `mileageTax/` parts over `useMileageTaxPanel` and opens `PrintPreviewModal` for the annual report.
+ */
 import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { useMileageTaxPanel } from './mileageTax/useMileageTaxPanel';

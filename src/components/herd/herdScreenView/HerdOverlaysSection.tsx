@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd screen's overlays: animal editor, cold store, print preview, sale sheet, compare and QR scanner.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Passes the overlay state and handlers from the herd screen view state to `HerdOverlays`.
  */
 import { todayDateIso } from '../../../domain/models';
 import { HerdOverlays } from '../HerdOverlays';

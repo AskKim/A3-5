@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The lower half of the mileage entry form: rate presets, odometer and deduction preview fields.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the bottom fields and helpers from the mileage panel hook.
+ */
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
 export function MileageEntryFormBottom({ ctx }: { ctx: MileageTaxPanelHandle }) {
   const {

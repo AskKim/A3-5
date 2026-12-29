@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The print-preview share, download and PDF action hook.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Tracks busy and error state and runs each file action through the guarded attempts module.
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
