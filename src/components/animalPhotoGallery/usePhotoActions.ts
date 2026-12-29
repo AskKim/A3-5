@@ -72,7 +72,7 @@ export function usePhotoActions(state: PhotoState) {
         captionPulseTimerRef.current = null;
         setCaptionSavedPulse(false);
       }, BRIEF_FEEDBACK_MS);
-    } catch {
+    } catch { // Surfaced to the user via setUploadError.
       setUploadError('Could not save the photo caption. Try again.');
     }
   };
@@ -81,7 +81,7 @@ export function usePhotoActions(state: PhotoState) {
     try {
       setUploadError(null);
       await onSetPrimary(photoId);
-    } catch {
+    } catch { // Surfaced to the user via setUploadError.
       setUploadError('Could not make this the primary photo. Try again.');
     }
   };
@@ -101,7 +101,7 @@ export function usePhotoActions(state: PhotoState) {
         delete next[photoId];
         return next;
       });
-    } catch {
+    } catch { // Surfaced to the user via setUploadError.
       setUploadError('Could not delete this photo. Try again.');
     } finally {
       deletingPhotoRef.current = false;
@@ -155,7 +155,7 @@ export function usePhotoActions(state: PhotoState) {
             try {
               const result = await getImageOptimizerPort().optimizeImageFile(files[i], preset.id);
               optimizedBatch.push(result);
-            } catch (err) {
+            } catch (err) { // Decode failure counted per file; not surfaced here.
               const reason = err instanceof Error ? err.message : '';
               if (reason.includes('too large to add')) {
                 failedReasons.push(reason);
@@ -170,7 +170,7 @@ export function usePhotoActions(state: PhotoState) {
               if (photos.length + optimizedBatch.length >= 2) {
                 setShowPrimaryPrompt(true);
               }
-            } catch (err) {
+            } catch (err) { // Surfaced to the user via setUploadError.
               setUploadError(state.errorText(err, 'Could not save the photos. Try again.'));
               return;
             }
@@ -188,7 +188,7 @@ export function usePhotoActions(state: PhotoState) {
           setOptimizeStatus('');
         }
       });
-    } catch (err) {
+    } catch (err) { // Surfaced to the user via setUploadError.
       setIsOptimizing(false);
       setOptimizeStatus('');
       setUploadError(state.errorText(err, 'Could not add the photos. Try again.'));
