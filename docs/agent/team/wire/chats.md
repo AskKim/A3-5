@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 15:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Split src/components/BreedingCalendarPanel.tsx (922 lines, 39223 B) into host (34 lines) plus src/components/breedingCalendar/{useBreedingCalendarPanel, Part1-4, shared}; inlined the 34px hit-area class in Part1 to satisfy verify:a11y-targets. Host and all parts under 300 lines; total 29456 B vs 41184 B cap. No behavior change.
+- Ref: Rebased onto origin/main 20e484b4a; tsc --noEmit, covering test (27 pass), verify:modules, verify:gates (34/34), verify:chunks and verify:bundle-budget pass: dev preview 110 entries / 5017 KiB of 5027, keeper 100 / 4666 of 4688.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-29 15:15 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
 
 - Did: Landed TRIM-AGENTS-MD on origin/main as merge 153cfe04d (queue branch queue-1798578356875-987f4abf5, train merged it after queue-preflight passed). AGENTS.md is 20,260 B on main (84.4% of the 24,000 B gate budget, under the 85% WARN line). Changes: trimmed repeated wording in AGENTS.md, regenerated docs/agent/rules/PLATFORM_RULES_FINDINGS.md and AGENT_READING_MAP.md, closed owner row hold-agents-md-trim in src/domain/humanAttentionRegister.data.json and HUMAN_QUEUE.md. Merged origin/main (247 commits ahead) into the chat branch before queuing; merged tree checks: verify:agent-config PASS, verify:gates PASS, gen-preflight --check in sync, verify:human-register PASS, verify:rule-duplication PASS.
