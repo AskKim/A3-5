@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1271 TypeScript/TSX/CSS files, 312,912 lines.
+- **Source files:** 1275 TypeScript/TSX/CSS files, 312,913 lines.
 - **Tests:** 1071 test files, 317,492 lines, run by Vitest.
-- **Module split:** 1370 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1257 content-specific modules.
+- **Module split:** 1374 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1261 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 572 | 145,693 |
-| `src/domain/` | 371 | 98,175 |
+| `src/domain/` | 375 | 98,176 |
 | `src/storage/` | 108 | 26,594 |
 | `src/hooks/` | 130 | 23,302 |
 | `src/app/` | 67 | 10,019 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.5% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.2% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.5% |
-| Domain engines (`src/domain/`) | 371 | 27.1% |
+| Domain engines (`src/domain/`) | 375 | 27.3% |
 | App composition (`src/app/`) | 67 | 4.9% |
 | Storage adapters (`src/storage/`) | 108 | 7.9% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 9.5% |
-| UI screens (`src/components/`) | 572 | 41.8% |
+| UI screens (`src/components/`) | 572 | 41.6% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1370 | 100% |
+| **Total** | 1374 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1309,7 +1309,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
-| `fflate` | `0.8.4` | 15 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 281 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `19.3.1` | 464 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
