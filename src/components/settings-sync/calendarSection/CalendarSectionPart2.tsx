@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Google Calendar connect, calendar list, event fetch and disconnect controls.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the Google connection state, token draft and event-fetch actions from the calendar section props.
+ */
 import { CLASSES } from '../settingsClasses';
 import {
   CheckCircle2,
