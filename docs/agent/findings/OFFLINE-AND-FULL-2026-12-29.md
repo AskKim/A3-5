@@ -72,6 +72,7 @@ Rows 1 and 2 are offline-walk notice/queue results. Rows 3–7 are the blocked o
 near-full storage walk. Stamps in the row headings apply to that row.
 
 1. **[49d2dbb5 / assets/index-CUmMoovd.js] Open app with network cut — offline banner hidden at desktop width (notice gap). FIXED 2026-12-29.**
+   **Verify (92d3d2d1 / assets/index-XKlrBaXX.js): FIXED** — banner shows at 1280 px and 390 px with the same words and place.
    Step: open the app from cache with the network cut at 1280 × 900, then move through Herd,
    Breeding Record and Import/Export.
    Screen: header on every screen at 1280 × 900; checked at 390 × 844 for comparison.
@@ -111,6 +112,7 @@ near-full storage walk. Stamps in the row headings apply to that row.
    modal could be cancelled and the existing animals used.
 
 4. **[49d2dbb5 / assets/index-CUmMoovd.js] Add a care note — Save Entry fails with no message (stall, silent; FIXED 2026-12-29).**
+   **Verify (92d3d2d1 / assets/index-XKlrBaXX.js): FIXED** — `Not saved. Open the warning` shows at 1280 px and 390 px beside `Save Entry`; entries stay 0 and the note stays filled.
    Step: Herd → `Storage Buck` → `Log weight or care`, Journal Note, date 2026-12-29, note
    `Full-storage care check`, press `Save Entry` with quota just below usage.
    Screen: Herd — animal profile — Weights & Care Journal modal.
@@ -145,6 +147,7 @@ near-full storage walk. Stamps in the row headings apply to that row.
    kept, and the keeper could save a backup or free space and retry.
 
 6. **[49d2dbb5 / assets/index-CUmMoovd.js] Save Local Backup Now — “Not saved” / “Nothing was changed” but a Fallback backup is added (wrong result; FIXED 2026-12-29).**
+   **Verify (92d3d2d1 / assets/index-XKlrBaXX.js): FIXED** — at 1280 px the fallback lands and the list keeps it with the saved message; at 390 px neither copy lands and the list stays unchanged under `Not saved. Open the warning` / `Nothing was changed`.
    Step: Import/Export → `Save Local Backup Now` with quota just below usage; then reload.
    Screen: Import/Export — System Backup — Local Backups.
    Saw: at the click the inline status read `Not saved. Open the warning` with the global
