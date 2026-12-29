@@ -89,6 +89,16 @@ describe('herd list card', () => {
     expect(screen.getByText(/Withdrawal:/)).toBeTruthy();
   });
 
+  it('names the row button with the ear number and the row details (screen-reader flow row 1)', () => {
+    renderHerd();
+    const row = screen.getByRole('button', { name: /^Open Willow/ });
+    const name = row.getAttribute('aria-label') ?? '';
+    expect(name).toContain('A-9');
+    expect(name).toContain('Doe');
+    expect(name).toContain('New Zealand');
+    expect(name).toContain('Active');
+  });
+
   it('keeps the herd list in the page scroll, with no height-capped nested scroll box', () => {
     const archived = makeAnimal('a-archived', {
       name: 'Autumn',
@@ -131,7 +141,7 @@ describe('herd list card', () => {
 
   it('selects an animal from its row checkbox', () => {
     renderHerd();
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     expect(screen.getByText(/1 Rabbit selected/)).toBeTruthy();
   });
 
@@ -152,10 +162,10 @@ describe('herd list card', () => {
     renderHerd(null, [deletedMarker, archivedAnimal]);
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Archived' } });
 
-    const freyaRow = screen.getByRole('button', { name: 'Open Freya' });
+    const freyaRow = screen.getByRole('button', { name: /^Open Freya,/ });
     expect(freyaRow.textContent).toContain('· Deleted');
     expect(freyaRow.textContent).not.toContain('Archived');
-    const autumnRow = screen.getByRole('button', { name: 'Open Autumn' });
+    const autumnRow = screen.getByRole('button', { name: /^Open Autumn,/ });
     expect(autumnRow.textContent).toContain('· Archived');
   });
 });

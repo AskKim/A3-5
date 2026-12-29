@@ -58,7 +58,26 @@ export function renderAnimalProfileTop(
     <>
   {/* One shared top row: Back top-left, with the two record moves beside it on a phone. */}
   <div className="flex flex-wrap items-center gap-3">
-    <BackControl onBack={() => store.setSelectedAnimalId(null)} />
+    <BackControl
+      onBack={() => {
+        const returnedId = activeAnimal.id;
+        store.setSelectedAnimalId(null);
+        // Match the other focus returns: land on the row the animal was opened from, or on
+        // the herd list heading when that row is not shown, instead of leaving focus on <body>.
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const row = Array.from(
+              document.querySelectorAll<HTMLElement>('[data-animal-open-id]')
+            ).find((el) => el.dataset.animalOpenId === returnedId);
+            if (row) {
+              row.focus();
+              return;
+            }
+            document.getElementById('hl')?.focus();
+          });
+        });
+      }}
+    />
     {showAdjacentNav && (
       <div
         role="group"
