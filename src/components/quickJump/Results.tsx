@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The list of Quick-Jump search matches: each row shows the item's icon, name, subtitle and kind, marks the highlighted row, and notes sample items and other-species switches.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `QuickJumpResults` renders the ranked `QuickJumpItem` list as ARIA `option` buttons (`${optionPrefix}-${idx}`), with hover and keyboard selection wired to the dialog.
  */
 
 import { Compass, PawPrint, CalendarCheck, FileText, CornerDownLeft } from 'lucide-react';

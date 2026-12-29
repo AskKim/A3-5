@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The recovery dialog's state and actions: restore the latest local backup, a Backup Copy, offloaded animals or an uploaded backup file; warn before an older unsealed backup; and start over with sample or empty data.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `useWipedStorageRecovery` owns the dialog's busy, note, error and confirm state, file-size and magic-byte checks, pending unsealed-upload confirmation, and async handlers over the recovery props; returns `null` while closed and exposes `View`.
  */
 
 import { useRef, useState } from 'react';

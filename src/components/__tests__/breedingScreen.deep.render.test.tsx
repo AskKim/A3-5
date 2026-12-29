@@ -578,6 +578,8 @@ describe('BreedingScreen pairing logger', () => {
     renderScreen();
     expect(screen.queryByLabelText('Stud or service fee direction')).toBeNull();
     expect(screen.queryByText('Stud / Service Fee (Optional)')).toBeNull();
+    // TEN_MINUTES R4: no sentence may tell a keeper to turn on a hidden module's switch.
+    expect(screen.queryByText(/Turn on the Economics module/i)).toBeNull();
   });
 
   it('hides a saved fee in the ledger while economics is off and reads it back when on', () => {
