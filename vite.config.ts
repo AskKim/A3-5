@@ -30,6 +30,7 @@ import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
 import { sharedArchiveWorkerPlugin } from './scripts/vite-plugin-shared-archive-worker.ts';
+import { sharedMapDepsPlugin } from './scripts/vite-plugin-shared-map-deps.ts';
 import { runtimeCacheManifestPlugin } from './scripts/vite-plugin-runtime-cache-manifest.ts';
 import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
@@ -747,6 +748,7 @@ export default defineConfig(() => {
       // Prompts Directory inflates it when it opens. Data, not code — see `dataChunks` below.
       promptsProsePlugin(),
       sharedArchiveWorkerPlugin(),
+      sharedMapDepsPlugin(),
       teamworkDocsPlugin({ devPreview }),
       VitePWA({
         registerType: 'prompt',
