@@ -237,7 +237,7 @@ export function UnifiedBackupVaultPanel({
       const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
       if (!safeName.toLowerCase().endsWith('.zip') || !hasZipMagic(head)) {
         setVaultError(
-          `File "${safeName}" is not a valid Backup Copy .ZIP file. Nothing in your records were changed.`
+          `File "${safeName}" is not a valid Backup Copy .ZIP file. Pick another Backup Copy .ZIP file with Open Backup Copy from Device. Nothing in your records were changed.`
         );
         return;
       }

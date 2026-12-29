@@ -487,7 +487,7 @@ export function validateTransferPacket(raw: unknown): TransferPacketValidationRe
   if (obj.format !== TRANSFER_PACKET_FORMAT) {
     return {
       ok: false,
-      error: 'This file is not a Free Pedigree transfer packet.',
+      error: 'This file is not a Free Pedigree transfer packet. Press Clear, then choose a .pedigree-transfer.json file.',
     };
   }
   if (typeof obj.version !== 'number' || obj.version !== TRANSFER_PACKET_VERSION) {

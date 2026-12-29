@@ -114,7 +114,8 @@ export function NewTaskForm({
                       </div>
                       {taskTitleError && (
                         <p id="err" role="alert">
-                          Task title is required.
+                          Task title is required. Type a title in the Task title box, then press Save
+                          Task.
                         </p>
                       )}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
