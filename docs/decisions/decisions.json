@@ -1882,6 +1882,15 @@
       "level": "rule",
       "status": "active",
       "where": "src/storage/storageProtection.ts"
+    },
+    {
+      "id": "2026-12-29-leaked-google-key-accepted-for-deletion",
+      "decidedOn": "2026-12-29",
+      "decision": "The leaked Google API key stays in the repo and in the owner row `settings-rotate-leaked-key`. We do not rotate or remove it, because Google does not let the owner delete that key ID directly and the Google Cloud project that owns the key is scheduled for deletion in a few days, which removes the key with it.",
+      "why": "The Google console still reports the key as leaked, and removal of the key depends on the project deletion completing.",
+      "level": "soft",
+      "status": "active",
+      "where": "docs/THREAT_MODEL.md"
     }
   ]
 }
