@@ -11,7 +11,7 @@
  * the exact names the JSX already used and the markup is unchanged apart from its indentation.
  */
 import type React from 'react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Award, Edit3, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
@@ -39,9 +39,6 @@ import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
-const TreatmentPresetStrip = lazy(() =>
-  import('./TreatmentPresetStrip').then((m) => ({ default: m.TreatmentPresetStrip }))
-);
 import {
   formatBodyConditionScore,
   OLD_BODY_CONDITION_NOTE,
@@ -171,7 +168,6 @@ export function HerdCareJournal({
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
   const [dateRefusal, setDateRefusal] = useState<string | null>(null);
-  const [presetAnnouncement, setPresetAnnouncement] = useState('');
   const dateInputRef = useRef<HTMLInputElement | null>(null);
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const logToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -478,25 +474,6 @@ export function HerdCareJournal({
               <div className={SHARED_CLASS_6}>
                 Medication &amp; Withdrawal Details
               </div>
-              <Suspense fallback={null}>
-                <TreatmentPresetStrip
-                  species={activeAnimal.species}
-                  currentMedication={logMedicationName}
-                  currentDoseGuide={logDosage}
-                  currentRoute={logAdministrationRoute}
-                  currentWithdrawalDays={logWithdrawalDays}
-                  setMedication={setLogMedicationName}
-                  setDoseGuide={setLogDosage}
-                  setRoute={setLogAdministrationRoute}
-                  setWithdrawalDays={setLogWithdrawalDays}
-                  onAnnounce={setPresetAnnouncement}
-                />
-              </Suspense>
-              {presetAnnouncement && (
-                <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
-                  {presetAnnouncement}
-                </p>
-              )}
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <input
                   type="text"

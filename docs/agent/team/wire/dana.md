@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 13:34 CST — dana
+
+- Did: R10(b) split src/components/UnifiedBackupVaultPanel.tsx into a 31-line host plus 5 parts under src/components/unifiedBackupVault/ (shared constants/class shorthands/helpers/types, state-and-handler controller hook, backup/restore cards, vault list, compare-modal wiring); 900 lines / 48,662 B total vs 51,592 B cap (host 1,552 B; Cards 227 / 13,030 B; Compare 51 / 2,124 B; List 207 / 11,938 B; shared 93 / 4,668 B; controller 291 / 15,350 B); export name/props and importers/tests untouched, no behavior change. Checks: tsc PASS; 6 covering test files 96 tests PASS; verify:fast, verify:gates, verify:modules, verify:landing-tree, verify:human-register, verify:a11y-targets, verify:bundle-budget (dev preview 5022 KiB and keeper 4670 KiB under ceilings) PASS. Commit a20066b50; landing merge 7c669adfe; wire entry landed separately.
+- Ref: R10(b) UnifiedBackupVaultPanel split on A3-5 main; host under 300 lines, every part under 300, total under cap, existing exports and tests preserved.
+- Do not repeat: Nothing.
+
 ### 2026-12-29 11:46 CST — dana
 
 - Did: R10(b) split AnimalEditorGeneticsSection.tsx into host + 3 parts (genotype, locus builder, carriers) plus shared props/type leaf in src/domain/animalEditorGeneticsSectionTypes.ts; total 21,136 B vs 23,081 B cap; host 27 lines; tests pass; landed 2946afb02.
