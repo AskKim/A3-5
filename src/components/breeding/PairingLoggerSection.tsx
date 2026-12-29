@@ -673,14 +673,24 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               {previewTasks.map((pt) => (
                 <li
                   key={pt.id}
-                  className="flex items-start justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
+                  className="text-[var(--workspace-muted)] font-mono tabular-nums"
                 >
-                  <span className="min-w-0 break-words font-sans text-[var(--workspace-ink)]">
-                    {pt.displayTitle}
-                  </span>
-                  <span className="shrink-0 whitespace-nowrap">
-                    {formatReadableDate(pt.dueDateIso)}
-                  </span>
+                  <dl className="m-0 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <dt className="sr-only">Task</dt>
+                      <dd className="m-0 min-w-0 break-words font-sans text-[var(--workspace-ink)]">
+                        {pt.displayTitle}
+                      </dd>
+                    </div>
+                    <div className="shrink-0 whitespace-nowrap">
+                      <dt className="sr-only">Due date</dt>
+                      <dd className="m-0">
+                        <time dateTime={pt.dueDateIso}>
+                          {formatReadableDate(pt.dueDateIso)}
+                        </time>
+                      </dd>
+                    </div>
+                  </dl>
                 </li>
               ))}
             </ul>
