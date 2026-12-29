@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1526
+- **Total Non-Test Source Modules:** 1532
 - **Reusable Framework (non-content-specific):** 113 (7.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1413 (92.6%)
+- **Content-Specific Modules:** 1419 (92.6%)
   - Domain Engines (`src/domain/`): 397
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 702
+  - UI Screens & Modals (`src/components/`): 708
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1413)
+## 2. Content-Specific Modules (1419)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (397)
 
@@ -899,7 +899,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (702)
+### Content-Specific UI Screens & Modals (`src/components/`) (708)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1362,6 +1362,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/pedigree/usePedigreeLayout.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/usePedigreeScreenBindings.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/pedigree/usePedigreeZoom.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigreeOcr/PedigreeOcrScannerPanelPart1.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigreeOcr/PedigreeOcrScannerPanelPart2.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigreeOcr/PedigreeOcrScannerPanelPart3.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigreeOcr/PedigreeOcrScannerPanelPart4.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigreeOcr/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/pedigreeOcr/usePedigreeOcrScanner.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PhotoCompareDialog.tsx` | Content-specific React screen, panel, or modal component. |
