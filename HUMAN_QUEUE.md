@@ -1454,10 +1454,10 @@ Label, word and keyboard choices on the animal form and record.
 - **summary:** Herd Status values are `Kit` / `Junior` and age filters are `Kits` / `Juniors` — keep both, or rename one list?
 - **action:** Reply with one word: `Status` or `Filter` (or `Keep`). Then the affected screens follow your answer.
 - **done when:** You have answered A8 with one word, and the affected screens match your answer.
-- **note:** OWNER-CALLS-2026-12-23 row A8; raised at one-thing-two-names-2026-12-23.md:74; touches src/components/herd/AnimalEditorSections.tsx:316, :346; src/domain/models/helpers.ts:36-44; src/components/HerdScreen.tsx:1501; src/components/herd/herdSelectors.ts:100-104
+- **note:** OWNER-CALLS-2026-12-23 row A8; raised at one-thing-two-names-2026-12-23.md:74; touches src/components/herd/animalEditorSections/classification.tsx; src/domain/models/helpers.ts:36-44; src/components/HerdScreen.tsx:1501; src/components/herd/herdSelectors.ts:100-104
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | A8 |
-  - `src/components/herd/AnimalEditorSections.tsx` :: Kit
+  - `src/components/herd/animalEditorSections/classification.tsx` :: Kit
 
 ### Choose one name for the formal pedigree print
 

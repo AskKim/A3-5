@@ -14,12 +14,13 @@
 import { useMemo, useState } from 'react';
 import type { Animal, SpeciesProfile, WorkspaceSettings } from '../../domain/models';
 import {
-  BatchPrintOptions,
+  type BatchPrintOptions,
   buildBatchPrintFileName,
   computeBatchPrintPageCount,
   generateBatchPrintHtml,
   getBatchPrintLayoutSpec,
 } from '../../domain/batchPrint';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
 import { Tabs } from '../print-preview/BinderOptionsPanel';
@@ -128,7 +129,12 @@ export function HerdBatchPrintPreview({
         batchPageCount={batchPrintPageCount}
         batchPhotoHydrating={batchPhotoHydrating}
         extraToolbarContent={
-          <Tabs animals={batchPrintSubjects} base={batchPrintHtml} onHtml={setDividerHtml} />
+          <Tabs
+            animals={batchPrintSubjects}
+            base={batchPrintHtml}
+            onHtml={setDividerHtml}
+            cagesEnabled={isAppRouteEnabled('cages')}
+          />
         }
         onClose={onClose}
       />

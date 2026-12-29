@@ -55,6 +55,7 @@ function PanelHarness({ initial = base, onChange }: { initial?: BinderOptions; o
     <BinderOptionsPanel
       binderArchivedCount={2}
       binderPrintOptions={options}
+      cagesEnabled
       onChangeBinderPrintOptions={(next) => {
         onChange?.(next);
         setOptions(next);
@@ -154,7 +155,7 @@ describe('Tabs', () => {
     setSandboxModuleOverride('binder', 'active');
     resetSandboxModuleOverridesCache();
     const onHtml = vi.fn();
-    rerender(<Tabs animals={animals} base="<html><body><p>x</p></body></html>" onHtml={onHtml} />);
+    rerender(<Tabs animals={animals} base="<html><body><p>x</p></body></html>" onHtml={onHtml} cagesEnabled />);
 
     expect(screen.getByText('2 tabs · 2 animals')).toBeTruthy();
     expect(onHtml).toHaveBeenLastCalledWith('');

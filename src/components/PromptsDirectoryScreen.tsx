@@ -40,8 +40,8 @@ import {
   PROMPTS_FILE_STRUCTURE_BREADCRUMB,
   PROMPTS_FOLDER_PATH,
   PROMPTS_MOVED_DOCUMENTATION_NOTE,
-  PromptCatalogEntry,
-  PromptsCatalogManifest,
+  type PromptCatalogEntry,
+  type PromptsCatalogManifest,
 } from '../domain/promptsCatalog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { AdminPromptsServices } from '../domain/adminPluginTypes';
