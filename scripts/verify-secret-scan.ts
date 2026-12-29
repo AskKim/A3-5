@@ -175,6 +175,7 @@ function loadAllowlist(): { entries: Map<string, AllowlistEntry>; error?: string
   try {
     parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
   } catch (error) {
+    // Invalid JSON is returned as an allowlist error; main prints it and fails closed with exit 2.
     return { entries: new Map(), error: `${ALLOWLIST_PATH} is not valid JSON: ${String(error)}` };
   }
   if (!Array.isArray(parsed)) {
