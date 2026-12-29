@@ -35,11 +35,11 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 117,603 | grep the file path you care about |
-| `MODULES.md` | 166,414 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 117,991 | grep the file path you care about |
+| `MODULES.md` | 167,640 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 150,023 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 146,785 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 123,336 | `npm run owner:queue` |
+| `HUMAN_QUEUE.md` | 123,350 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,014,091 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 455,096 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
