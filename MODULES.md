@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1481
+- **Total Non-Test Source Modules:** 1480
 - **Reusable Framework (non-content-specific):** 113 (7.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1368 (92.4%)
+- **Content-Specific Modules:** 1367 (92.4%)
   - Domain Engines (`src/domain/`): 390
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 664
+  - UI Screens & Modals (`src/components/`): 663
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1368)
+## 2. Content-Specific Modules (1367)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (390)
 
@@ -892,7 +892,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (664)
+### Content-Specific UI Screens & Modals (`src/components/`) (663)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1330,7 +1330,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/PedigreeOcrScannerPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PedigreeScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PhotoCompareDialog.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/photoUploadPipeline.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrimaryNav.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrimaryNavEnhanced.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/print-preview/BatchPrintPanel.tsx` | Content-specific React screen, panel, or modal component. |
