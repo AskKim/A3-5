@@ -387,7 +387,7 @@ export interface LitterOffspringDraft {
   sex: BiologicalSex;
 }
 
-export interface LitterTattooConflictDetail {
+interface LitterTattooConflictDetail {
   rowIndex: number;
   tattoo: string;
   sex: BiologicalSex;

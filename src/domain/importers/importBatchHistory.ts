@@ -37,7 +37,7 @@ export interface ImportBatchStorageAdapter {
   setItem(key: string, value: string): void;
 }
 
-export interface RecordImportBatchResult {
+interface RecordImportBatchResult {
   batches: ImportBatchSummary[];
   persisted: boolean;
   warning?: string;
