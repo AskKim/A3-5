@@ -198,7 +198,11 @@ export function BreedingScreen(props: BreedingScreenProps) {
           <span>Breeding Calendar</span>
         </button>
       </div>
-      <NestboxPlannerStrip breedings={breedings} speciesName={speciesProfile.name} />
+      <NestboxPlannerStrip
+        breedings={breedings}
+        speciesName={speciesProfile.name}
+        onLogBreeding={bindings.goToPairingLogger}
+      />
       <BreedingLabsPanels
         activeData={bindings.activeData}
         animals={animals}

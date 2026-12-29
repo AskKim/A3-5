@@ -16,9 +16,9 @@ breedings, litters, tasks, memos or backups. No app code changed.
 
 Two questions per row: does the empty state say **why** it is empty, and does it say **what to do
 next**? A **silent** screen here means it fails at least one of the two. No reachable empty state
-is fully silent (missing both). Two rows miss the next step: the Breeding nestbox panel and the
-unreachable Journal route. Journal is not switched on in the production keeper build, so its
-empty state could not be reached.
+is fully silent (missing both). One row misses the next step: the unreachable Journal route (row 27). The Breeding nestbox panel
+(row 21) was fixed on 2026-12-29; its original walk and fix are recorded below. Journal is not
+switched on in the production keeper build, so its empty state could not be reached.
 
 1. **[ed1154f8 / index-CWLGMbHK.js] Home — All Species, no animals.**
    Reached at `/` after Getting Started with all 11 species selected and `Add your first animal`.
@@ -145,14 +145,16 @@ empty state could not be reached.
     bred date to log this breeding.` Why: **yes**. Next: **yes** (use the pairing logger above;
     `Log Rabbit Breeding`). Silent? No.
 
-21. **[ed1154f8 / index-CWLGMbHK.js] Breeding Record — Nestboxes Needed This Month panel.**
+21. **[ed1154f8 / index-CWLGMbHK.js; fixed 2026-12-29 on bd151a65 + row 21 fix / index-CRstiLBY.js] Breeding Record — Nestboxes Needed This Month panel.**
     Same `/breeding/` screen, panel `Breeding Calendar` → `Nestboxes Needed This Month (2026-12)`.
-    Exact words: `No active breedings due in 2026-12.` and the adjacent label `Available nestboxes`.
-    Why: **yes** (no active breedings due that month). Next: **no**; the panel gives no sentence or
-    button that says to log a breeding, set a due date or add nestboxes. The ledger sentence below
-    gives the next step for the screen, but this empty panel does not. Silent? **Partly** (missing
-    next step). A keeper is likely to ignore the panel or leave for the hub; they are not told to
-    log a breeding with a due date.
+    Before the fix, exact words: `No active breedings due in 2026-12.` and the adjacent label
+    `Available nestboxes`; the panel had no sentence or button with a next step. Why: **yes** (no
+    active breedings due that month). Next: was **no**. Silent? was **Partly** (missing next step).
+    **Fixed:** the panel keeps `No active breedings due in 2026-12.` and adds `Log a breeding above
+    and set its bred date to see its due date and nestbox needs here.` with one sage button,
+    `Log a breeding`. Pressing it scrolls to the pairing logger above and lands on the focused
+    `Rabbit Breeding Record` heading. Checked at 320 px, 390 px and 1280 px desktop with no
+    horizontal overflow. Now Why: **yes**. Next: **yes**. Silent? **No**.
 
 22. **[ed1154f8 / index-CWLGMbHK.js] Pedigree — no animals.**
     Reached at `/pedigree/`, Species `Rabbit`, with 0 animals. Exact words: `Add a rabbit in the
@@ -205,8 +207,8 @@ empty state could not be reached.
 
 - Numbered rows: **27**.
 - Fully silent rows (no why and no next): **0**.
-- Rows missing what to do next: **2** (row 21 Breeding nestbox panel; row 27 unreachable Journal
-  route has no journal next step).
+- Rows missing what to do next: **1** (row 27 unreachable Journal route has no journal next
+  step). Row 21 was fixed on 2026-12-29 after this walk.
 - Reachable screens whose empty state says both why and what to do next: all the others.
 - Unreachable screen: **1** (Journal; not switched on in the production keeper build).
 
@@ -250,7 +252,11 @@ empty state could not be reached.
   `src/components/tasksScreen/shared.ts` lines 55-59 (`Open`, `Done`, `All`).
 - Bench: `src/components/bench/BenchEmptyQueue.tsx` lines 50-65.
 - Breeding: `src/components/breeding/BreedingLedgerSection.tsx` lines 142-151; nestbox panel
-  `src/components/breeding/NestboxPlannerStrip.tsx` line 86 has the reason but no next-step copy.
+  `src/components/breeding/NestboxPlannerStrip.tsx`: the original walk found only the reason at
+  old line 86 with no next-step copy. The row 21 fix adds the empty-state sentence and sage
+  `Log a breeding` button; `src/components/breeding/useBreedingBindings.tsx` `goToPairingLogger`
+  scrolls the logger into view and focuses the `pl` heading; `src/components/BreedingScreen.tsx`
+  passes that handler to the panel.
 - Pedigree: `src/components/pedigree/PedigreeEmptyState.tsx`; no-parent guidance
   `src/components/pedigree/PedigreeControlsPanel.tsx` line 568 and `PedigreeCanvas.tsx` line 613;
   link dialog `src/components/pedigree/PedigreeLinkParentDialog.tsx` lines 160-168.
@@ -263,6 +269,23 @@ empty state could not be reached.
   `/journal/` returns the not-found shell. The route source is `src/components/routes/journal.tsx`
   and the empty UI exists in `src/components/journal/JournalEmptyState.tsx`, but it is not
   reachable in this production keeper build.
+
+### Row 21 fix walk (2026-12-29)
+
+- After the fix, production keeper build `npm run build` on `bd151a65` plus the row 21 fix in the
+  working tree; `dist/build.json` recorded entry `assets/index-CRstiLBY.js`, commit `bd151a65`,
+  `builtAt` `2026-12-29T10:24:49.406Z`, `dev false`. Served from the same port 3009 local server
+  and preview hostname. The workspace had Rabbit selected and 0 breedings.
+- Widths walked: 320 × 700, 390 × 844, and desktop 1280 × 800. At each width the panel read
+  `Nestboxes Needed This Month (2026-12)`, `No active breedings due in 2026-12.`, `Available
+  nestboxes`, `Log a breeding above and set its bred date to see its due date and nestbox needs
+  here.`, and the button read `Log a breeding`. No width had horizontal page overflow.
+- Button measured 111 × 44 px at 320 px, 118 × 44 px at 390 px, and 118 × 44 px at desktop. The
+  style matches the other empty-state action buttons: `min-h-11 px-4 py-2 rounded-lg
+  bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold`.
+- Pressing the button at every width moved the page to the pairing logger above: scroll position
+  became 0, the focused element was the `Rabbit Breeding Record` heading (`id="pl"`), and that
+  heading was in view at 301 px (320), 261 px (390), and 281 px (desktop) from the viewport top.
 
 ### Limits
 
