@@ -59,49 +59,57 @@ const safeParseJson: SafeParseSqliteJsonFn = <T,>(raw: unknown, fallback: T): T 
 describe('snapshot round trip through the restore check', () => {
   let SQL: SqlJsStatic;
   let db: Database | null = null;
-
-  beforeAll(async () => {
-    SQL = await initSqlJs();
-  });
+  let sampleSnapshot: WorkspaceSnapshot;
+  let roundTrip: { loaded: WorkspaceSnapshot; committed: WorkspaceSnapshot };
 
   afterEach(() => {
     db?.close();
     db = null;
   });
 
-  const writeAndReadBack = (): { loaded: WorkspaceSnapshot; committed: WorkspaceSnapshot } => {
-    db = new SQL.Database();
-    db.run(PEDIGREE_SQLITE_SCHEMA);
-    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
-    upsertSettingsRow(db, loaded.settings);
-    for (const row of loaded.speciesProfiles) upsertSpeciesRow(db, row);
-    for (const row of loaded.animals) upsertAnimalRow(db, row);
-    for (const row of loaded.animalPhotos ?? []) upsertAnimalPhotoRow(db, row);
-    for (const row of loaded.cages) upsertCageRow(db, row);
-    for (const row of loaded.breedings) upsertBreedingRow(db, row);
-    for (const row of loaded.tasks) upsertTaskRow(db, row);
-    for (const row of loaded.careLogs) upsertCareLogRow(db, row);
-    for (const row of loaded.shows) upsertShowRow(db, row);
-    for (const row of loaded.feedBatches ?? []) upsertFeedBatchRow(db, row);
-    for (const row of loaded.feedAllocations ?? []) upsertFeedAllocationRow(db, row);
-    for (const row of loaded.ledgerEntries ?? []) upsertLedgerEntryRow(db, row);
-    for (const row of loaded.processingLogs ?? []) upsertProcessingLogRow(db, row);
-    for (const row of loaded.youthProjectBooks ?? []) upsertYouthProjectBookRow(db, row);
-    for (const row of loaded.clientContacts ?? []) upsertClientContactRow(db, row);
-    for (const row of loaded.waitlistEntries ?? []) upsertWaitlistEntryRow(db, row);
-    for (const row of loaded.animalReservations ?? []) upsertAnimalReservationRow(db, row);
-    for (const row of loaded.woolHarvests ?? []) upsertWoolHarvestRow(db, row);
-    for (const row of loaded.mileageLogs ?? []) upsertMileageLogRow(db, row);
-    for (const row of loaded.journalEntries ?? []) upsertJournalEntryRow(db, row);
-    for (const row of loaded.judgeClubs ?? []) upsertJudgeClubRow(db, row);
-    for (const row of loaded.judgeAssignments ?? []) upsertJudgeAssignmentRow(db, row);
-    for (const row of loaded.judgeExpenses ?? []) upsertJudgeExpenseRow(db, row);
-    const committed = readSnapshotFromDatabase(db, undefined, { safeParseJson });
-    return { loaded, committed };
-  };
+  function writeAndReadBack(): { loaded: WorkspaceSnapshot; committed: WorkspaceSnapshot } {
+    const database = new SQL.Database();
+    try {
+      database.run(PEDIGREE_SQLITE_SCHEMA);
+      const loaded = sampleSnapshot;
+      upsertSettingsRow(database, loaded.settings);
+      for (const row of loaded.speciesProfiles) upsertSpeciesRow(database, row);
+      for (const row of loaded.animals) upsertAnimalRow(database, row);
+      for (const row of loaded.animalPhotos ?? []) upsertAnimalPhotoRow(database, row);
+      for (const row of loaded.cages) upsertCageRow(database, row);
+      for (const row of loaded.breedings) upsertBreedingRow(database, row);
+      for (const row of loaded.tasks) upsertTaskRow(database, row);
+      for (const row of loaded.careLogs) upsertCareLogRow(database, row);
+      for (const row of loaded.shows) upsertShowRow(database, row);
+      for (const row of loaded.feedBatches ?? []) upsertFeedBatchRow(database, row);
+      for (const row of loaded.feedAllocations ?? []) upsertFeedAllocationRow(database, row);
+      for (const row of loaded.ledgerEntries ?? []) upsertLedgerEntryRow(database, row);
+      for (const row of loaded.processingLogs ?? []) upsertProcessingLogRow(database, row);
+      for (const row of loaded.youthProjectBooks ?? []) upsertYouthProjectBookRow(database, row);
+      for (const row of loaded.clientContacts ?? []) upsertClientContactRow(database, row);
+      for (const row of loaded.waitlistEntries ?? []) upsertWaitlistEntryRow(database, row);
+      for (const row of loaded.animalReservations ?? []) upsertAnimalReservationRow(database, row);
+      for (const row of loaded.woolHarvests ?? []) upsertWoolHarvestRow(database, row);
+      for (const row of loaded.mileageLogs ?? []) upsertMileageLogRow(database, row);
+      for (const row of loaded.journalEntries ?? []) upsertJournalEntryRow(database, row);
+      for (const row of loaded.judgeClubs ?? []) upsertJudgeClubRow(database, row);
+      for (const row of loaded.judgeAssignments ?? []) upsertJudgeAssignmentRow(database, row);
+      for (const row of loaded.judgeExpenses ?? []) upsertJudgeExpenseRow(database, row);
+      const committed = readSnapshotFromDatabase(database, undefined, { safeParseJson });
+      return { loaded, committed };
+    } finally {
+      database.close();
+    }
+  }
+
+  beforeAll(async () => {
+    SQL = await initSqlJs();
+    sampleSnapshot = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    roundTrip = writeAndReadBack();
+  });
 
   it('keeps every stated value, so the restore check passes', () => {
-    const { loaded, committed } = writeAndReadBack();
+    const { loaded, committed } = roundTrip;
     expect(committed.animals).toHaveLength(loaded.animals.length);
     expect(snapshotStatedValuesSurvived(loaded, committed)).toBe(true);
     // Documents the defect: the hashes differ only by writer defaults, which is why the
@@ -110,7 +118,7 @@ describe('snapshot round trip through the restore check', () => {
   });
 
   it('still fails when the committed read landed a different value', () => {
-    const { loaded, committed } = writeAndReadBack();
+    const { loaded, committed } = roundTrip;
     const target = committed.animals[0];
     const tampered: WorkspaceSnapshot = {
       ...committed,
@@ -122,7 +130,7 @@ describe('snapshot round trip through the restore check', () => {
   });
 
   it('fails when a row is missing from the committed read', () => {
-    const { loaded, committed } = writeAndReadBack();
+    const { loaded, committed } = roundTrip;
     expect(
       snapshotStatedValuesSurvived(loaded, {
         ...committed,
@@ -134,7 +142,7 @@ describe('snapshot round trip through the restore check', () => {
   it('keeps the stillborn record setting through SQLite', () => {
     db = new SQL.Database();
     db.run(PEDIGREE_SQLITE_SCHEMA);
-    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    const loaded = sampleSnapshot;
     const base = loaded.speciesProfiles[0];
     if (!base) throw new Error('sample has no species profile');
     const target = { ...base, recordStillbornOffspring: true };
@@ -149,7 +157,7 @@ describe('snapshot round trip through the restore check', () => {
   it('keeps a breeding palpation result and date through SQLite', () => {
     db = new SQL.Database();
     db.run(PEDIGREE_SQLITE_SCHEMA);
-    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    const loaded = sampleSnapshot;
     const base = loaded.breedings[0];
     if (!base) throw new Error('sample has no breeding');
     const target = {
@@ -170,7 +178,7 @@ describe('snapshot round trip through the restore check', () => {
   it('stores a new BCS scale tag and leaves an old untagged score as 3', () => {
     db = new SQL.Database();
     db.run(PEDIGREE_SQLITE_SCHEMA);
-    const loaded = buildFullPredefinedSampleSnapshot() as WorkspaceSnapshot;
+    const loaded = sampleSnapshot;
     const animal = loaded.animals[0];
     const baseLog = loaded.careLogs[0];
     if (!animal || !baseLog) throw new Error('sample has no animal or care log');
