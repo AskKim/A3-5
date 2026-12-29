@@ -38,7 +38,7 @@ const MIME: Readonly<Record<string, string>> = {
 };
 
 /** A served `dist/` and the way to stop it. */
-export type ServedBuild = { origin: string; close: () => Promise<void> };
+type ServedBuild = { origin: string; close: () => Promise<void> };
 
 /**
  * Serve the production build on an ephemeral loopback port.
