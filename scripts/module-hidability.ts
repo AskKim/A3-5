@@ -18,7 +18,7 @@
  */
 
 /** One `MODULE_SHARED_CODE` entry as the checker needs it. */
-export interface SharedCodeDeclaration {
+interface SharedCodeDeclaration {
   /** One sentence saying why the code cannot leave with the module. */
   readonly reason: string;
   /** Repo-relative staying files that import it. */
