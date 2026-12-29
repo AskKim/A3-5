@@ -2,7 +2,7 @@ import { reconcileCarrierTraitLists } from '../../../domain/carrierGenetics';
 import { CLEARED_CARRIER_PROOF_LABELS, ClearedCarrierProofType } from '../../../domain/models';
 import { CarrierTraitCombobox } from '../../CarrierTraitCombobox';
 import { MUTED_TEXT_11_CLASS, MUTED_TEXT_XS_MEDIUM_CLASS } from '../animalEditorClasses';
-import type { AnimalEditorGeneticsSectionProps, H } from '../../../domain/animalEditorGeneticsSectionTypes';
+import type { AnimalEditorGeneticsSectionProps, H } from './shared';
 
 export function GeneticsCarriersPart(props: AnimalEditorGeneticsSectionProps & H) {
   const {
