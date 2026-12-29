@@ -99,7 +99,7 @@ export function TopMenu({
       <div
         role="menu"
         onKeyDown={handleMenuKeyDown}
-        className="fixed right-2 top-16 z-(--z-chrome) w-64 rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
+        className="fixed right-2 top-16 z-(--z-chrome) w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
       >
         {items.map(({ label, icon: Icon, action, disabled, dashed }, index) => (
           <button
