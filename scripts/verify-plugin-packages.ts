@@ -105,12 +105,33 @@ async function main(): Promise<void> {
     errors.push(`${hostName} must be pinned to an exact version, found "${declaredHost}".`);
   } else {
     const hostDir = path.join(root, 'node_modules', ...hostName.split('/'));
+    const hostPkgPath = path.join(hostDir, 'package.json');
+    if (!fs.existsSync(hostPkgPath)) {
+      errors.push(`${hostName} is not installed at ${hostPkgPath}. Run npm ci.`);
+    } else {
+      const hostPkg = JSON.parse(fs.readFileSync(hostPkgPath, 'utf8')) as InstalledPluginPackageJson & {
+        exports?: Record<string, unknown>;
+      };
+      if (hostPkg.name !== hostName) {
+        errors.push(`Installed package at ${hostDir} has name "${hostPkg.name ?? '(none)'}".`);
+      }
+      if (hostPkg.version !== declaredHost) {
+        errors.push(
+          `${hostName}: installed version ${hostPkg.version ?? '(none)'} does not match package.json ${declaredHost}.`
+        );
+      }
+      for (const subpath of ['./domain/*', './components/*', './utils/*']) {
+        if (!hostPkg.exports || !(subpath in hostPkg.exports)) {
+          errors.push(`${hostName} package.json exports is missing "${subpath}".`);
+        }
+      }
+    }
     const hostEntry = path.join(hostDir, 'dist', 'index.js');
     if (!fs.existsSync(hostEntry)) {
       errors.push(`${hostName} is missing compiled entry ${hostEntry}.`);
     } else {
       const hostMod = (await import(pathToFileURL(hostEntry).href)) as {
-        HOST_MANIFEST?: { packageName?: string; version?: string };
+        HOST_MANIFEST?: { packageName?: string; version?: string; sourceFileCount?: number };
       };
       if (!hostMod.HOST_MANIFEST) {
         errors.push(`${hostName} does not export HOST_MANIFEST from dist/index.js.`);
@@ -120,6 +141,9 @@ async function main(): Promise<void> {
         }
         if (hostMod.HOST_MANIFEST.version !== declaredHost) {
           errors.push(`${hostName} HOST_MANIFEST.version is "${hostMod.HOST_MANIFEST.version ?? '(none)'}", expected "${declaredHost}".`);
+        }
+        if (!hostMod.HOST_MANIFEST.sourceFileCount || hostMod.HOST_MANIFEST.sourceFileCount <= 0) {
+          errors.push(`${hostName} HOST_MANIFEST.sourceFileCount must be positive.`);
         }
       }
     }
