@@ -15,7 +15,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -50,14 +50,24 @@ interface RepoFixture {
   baseSha: string;
 }
 
-function setupFixture(): RepoFixture {
-  const base = mkdtempSync(join(tmpdir(), 'failed-cleanup-'));
+// Built once per test process: the seed bare origin plus dev and work clones. Each test copies
+// these templates into its own temp directory and repoints the clones' origin at the copied bare
+// repo, so the seed commit and clone setup are paid once per file instead of once per test.
+let fixtureTemplates: RepoFixture | null = null;
+function getFixtureTemplates(): RepoFixture {
+  if (fixtureTemplates && existsSync(fixtureTemplates.bare)) return fixtureTemplates;
+  const base = mkdtempSync(join(tmpdir(), 'failed-cleanup-template-'));
   const bare = join(base, 'origin.git');
   const dev = join(base, 'dev');
   const work = join(base, 'work');
+  // An empty template skips the sample hooks git writes into every repo while keeping the bare
+  // repo's hooks directory for the cleanup worktree's own commands.
+  const emptyTemplate = join(base, 'empty-template');
+  mkdirSync(emptyTemplate);
 
-  git(base, ['init', '--bare', '-q', '-b', 'main', bare]);
-  git(base, ['clone', '-q', bare, dev]);
+  git(base, ['init', '--bare', '-q', '-b', 'main', `--template=${emptyTemplate}`, bare]);
+  mkdirSync(join(bare, 'hooks'), { recursive: true });
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, dev]);
   git(dev, ['config', 'user.name', 'Test User']);
   git(dev, ['config', 'user.email', 'test@example.com']);
   git(dev, ['checkout', '-q', '-B', 'main']);
@@ -67,11 +77,30 @@ function setupFixture(): RepoFixture {
   git(dev, ['commit', '-q', '-m', 'init']);
   git(dev, ['push', '-q', '-u', 'origin', 'main']);
 
-  git(base, ['clone', '-q', bare, work]);
+  git(base, ['clone', '-q', `--template=${emptyTemplate}`, bare, work]);
   git(work, ['config', 'user.name', 'Cleanup']);
   git(work, ['config', 'user.email', 'cleanup@example.com']);
 
-  return { bare, dev, work, baseSha: git(dev, ['rev-parse', 'HEAD']) };
+  fixtureTemplates = { bare, dev, work, baseSha: git(dev, ['rev-parse', 'HEAD']) };
+  return fixtureTemplates;
+}
+
+function setupFixture(): RepoFixture {
+  const base = mkdtempSync(join(tmpdir(), 'failed-cleanup-'));
+  const bare = join(base, 'origin.git');
+  const dev = join(base, 'dev');
+  const work = join(base, 'work');
+  const templates = getFixtureTemplates();
+
+  cpSync(templates.bare, bare, { recursive: true });
+  cpSync(templates.dev, dev, { recursive: true });
+  cpSync(templates.work, work, { recursive: true });
+  for (const repo of [dev, work]) {
+    const configPath = join(repo, '.git', 'config');
+    writeFileSync(configPath, readFileSync(configPath, 'utf8').split(templates.bare).join(bare), 'utf8');
+  }
+
+  return { bare, dev, work, baseSha: templates.baseSha };
 }
 
 /** Advance `main` with one commit, so older base commits become ancestors of current main. */
@@ -97,6 +126,18 @@ function branchExists(fx: RepoFixture, branch: string): boolean {
   return out.status === 0 && out.stdout.trim().length > 0;
 }
 
+/** One `ls-remote` for a whole assertion group instead of one git child per branch. */
+function remoteHeads(fx: RepoFixture): Set<string> {
+  const out = spawnSync('git', ['ls-remote', '--heads', 'origin'], { cwd: fx.dev, encoding: 'utf8' });
+  if (out.status !== 0) return new Set();
+  return new Set(
+    out.stdout
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/)[1]?.replace(/^refs\/heads\//, '') ?? '')
+      .filter(Boolean)
+  );
+}
+
 async function runCleanup(fx: RepoFixture, overrides: Parameters<typeof cleanupFailedBranches>[0] extends infer T ? Partial<T> : never = {}) {
   const reports: CleanupSummary[] = [];
   const summary = await cleanupFailedBranches({
@@ -119,17 +160,17 @@ describe('cleanup-failed-branches', () => {
     // A failed branch whose tip is an older commit on main is fully merged.
     pushFailedBranch(fx, 'failed-1000-merged', oldBase);
     // Non-failed prefixes must never be listed or deleted, even when their tips are on main.
-    for (const other of ['queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other']) {
-      git(fx.dev, ['push', '-q', 'origin', `${oldBase}:refs/heads/${other}`]);
-    }
+    const otherBranches = ['queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other'];
+    git(fx.dev, ['push', '-q', 'origin', ...otherBranches.map((other) => `${oldBase}:refs/heads/${other}`)]);
 
     const { summary } = await runCleanup(fx);
 
     expect(summary.deleted).toBe(1);
     expect(summary.processed.map((item) => item.branch)).toEqual(['failed-1000-merged']);
-    expect(branchExists(fx, 'failed-1000-merged')).toBe(false);
-    for (const other of ['main', 'queue-1000-waiting', 'backup/state', 'release', 'docs/note', 'fix/other']) {
-      expect(branchExists(fx, other), other).toBe(true);
+    const heads = remoteHeads(fx);
+    expect(heads.has('failed-1000-merged')).toBe(false);
+    for (const other of ['main', ...otherBranches]) {
+      expect(heads.has(other), other).toBe(true);
     }
   });
 
@@ -235,19 +276,22 @@ describe('cleanup-failed-branches', () => {
     advanceMain(fx, 'src/main2.ts', 'export const main2 = 1;\n', 'main advances again');
     const mainTip = git(fx.dev, ['rev-parse', 'main']);
 
-    for (const protectedBranch of PROTECTED_FAILED_BRANCHES) {
-      pushFailedBranch(fx, protectedBranch, mainTip);
-    }
-    pushFailedBranch(fx, 'failed-5000-merged', mainTip);
+    git(fx.dev, [
+      'push',
+      '-q',
+      'origin',
+      ...[...PROTECTED_FAILED_BRANCHES, 'failed-5000-merged'].map((branch) => `${mainTip}:refs/heads/${branch}`),
+    ]);
 
     const { summary } = await runCleanup(fx);
 
     expect(summary.deleted).toBe(1);
+    const heads = remoteHeads(fx);
     for (const protectedBranch of PROTECTED_FAILED_BRANCHES) {
-      expect(branchExists(fx, protectedBranch), protectedBranch).toBe(true);
+      expect(heads.has(protectedBranch), protectedBranch).toBe(true);
       expect(summary.processed.find((item) => item.branch === protectedBranch)?.outcome).toBe('kept-protected');
     }
-    expect(branchExists(fx, 'failed-5000-merged')).toBe(false);
+    expect(heads.has('failed-5000-merged')).toBe(false);
   });
 
   it('dry run reports what it would delete and deletes nothing', async () => {
@@ -345,8 +389,9 @@ describe('cleanup-failed-branches', () => {
     });
 
     expect(summary.deletedStale).toBe(1);
-    expect(branchExists(fx, 'failed-9100-conflict')).toBe(false);
-    expect(branchExists(fx, PROTECTED_FAILED_BRANCHES[0])).toBe(true);
+    const heads = remoteHeads(fx);
+    expect(heads.has('failed-9100-conflict')).toBe(false);
+    expect(heads.has(PROTECTED_FAILED_BRANCHES[0])).toBe(true);
     expect(formatCleanupReport(summary)).toContain('Deleted (stale unresolvable)');
   });
 
@@ -379,8 +424,9 @@ describe('cleanup-failed-branches', () => {
     });
     expect(skipped.rescued).toBe(0);
     expect(skipped.deletedStale).toBe(0);
-    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(true);
-    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+    const skippedHeads = remoteHeads(fx);
+    expect(skippedHeads.has('failed-9200-a-conflict')).toBe(true);
+    expect(skippedHeads.has('failed-9200-b-clean')).toBe(true);
 
     // With maxRescuePerRun=1, the instant conflict does NOT consume the slot, so the clean branch IS rescued.
     const { summary: rescued } = await runCleanup(fx, {
@@ -392,8 +438,9 @@ describe('cleanup-failed-branches', () => {
     });
     expect(rescued.rescued).toBe(1);
     expect(rescued.deletedStale).toBe(1);
-    expect(branchExists(fx, 'failed-9200-a-conflict')).toBe(false);
-    expect(branchExists(fx, 'failed-9200-b-clean')).toBe(true);
+    const rescuedHeads = remoteHeads(fx);
+    expect(rescuedHeads.has('failed-9200-a-conflict')).toBe(false);
+    expect(rescuedHeads.has('failed-9200-b-clean')).toBe(true);
   });
 
   it('rescues a branch with strictly additive conflicts in docs/README.md and docs/agent/LIVE_DOCS.txt', async () => {
