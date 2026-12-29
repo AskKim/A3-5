@@ -80,6 +80,7 @@ async function fetchSource(pair: FilePair): Promise<SourceResult> {
     }
     return { pair, sourceBytes: new Uint8Array(await response.arrayBuffer()), error: null };
   } catch (error) {
+    // The caller prints this returned error and exits 1, so the catch is not silent.
     return { pair, sourceBytes: null, error: `could not fetch ${url}: ${String(error)}` };
   }
 }
