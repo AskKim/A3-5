@@ -104,6 +104,7 @@ interface SpeciesDashboardHubViewProps {
   overlayDeps: SpeciesDashboardOverlayDeps;
   hubBlockDeps: SpeciesHubBlockDeps;
   speciesSettingsSection: ReactNode;
+  backupDrillReminder?: ReactNode;
   snapshot: WorkspaceSnapshot;
   onSaveAnimalDraft: (draft: AnimalSaveDraft) => Promise<string | null>;
 }
@@ -118,6 +119,7 @@ export function SpeciesDashboardHubView({
   overlayDeps,
   hubBlockDeps,
   speciesSettingsSection,
+  backupDrillReminder,
   snapshot,
   onSaveAnimalDraft,
 }: SpeciesDashboardHubViewProps) {
@@ -183,6 +185,8 @@ export function SpeciesDashboardHubView({
           else onNavigate('importExport');
         }}
       />
+
+      {backupDrillReminder}
 
       <PinnedMemoCard
         speciesProfile={speciesProfile}
