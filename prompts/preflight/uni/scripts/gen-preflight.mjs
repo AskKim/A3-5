@@ -55,8 +55,11 @@ export const RETIRED_MARKER = /^\s*-\s*\[SINGLE-USE-COMPLETED:/;
 
 const LABEL = { FIRST_TIME: 'FIRST-TIME-SINGLE-USE', REUSABLE: 'REUSABLE' };
 
-function read(file) {
-  return fs.readFileSync(file, 'utf8');
+function read(file, cache) {
+  if (cache?.has(file)) return cache.get(file);
+  const text = fs.readFileSync(file, 'utf8');
+  cache?.set(file, text);
+  return text;
 }
 
 export function validateManifest(data) {
@@ -246,11 +249,11 @@ export function renderWiring(data) {
 }
 
 /** Render every derived file, keyed by workspace-relative path. */
-export function renderAll() {
-  const data = JSON.parse(read(MANIFEST));
+export function renderAll(cache = new Map()) {
+  const data = JSON.parse(read(MANIFEST, cache));
   const errors = validateManifest(data);
   if (errors.length > 0) throw new Error(`manifest validation failed: ${errors.join('; ')}`);
-  const launcher = renderLauncher(read(LAUNCHER), data);
+  const launcher = renderLauncher(read(LAUNCHER, cache), data);
   return new Map([
     [LAUNCHER, launcher],
     [TEMPLATE, renderTemplate(launcher, data)],
@@ -263,9 +266,10 @@ function main() {
   const write = args.includes('--write');
   const check = args.includes('--check');
 
+  const cache = new Map();
   let rendered;
   try {
-    rendered = renderAll();
+    rendered = renderAll(cache);
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
     process.exit(1);
@@ -273,7 +277,7 @@ function main() {
 
   const drift = [];
   for (const [file, expected] of rendered) {
-    const actual = fs.existsSync(file) ? read(file) : null;
+    const actual = fs.existsSync(file) ? read(file, cache) : null;
     if (actual === expected) continue;
     drift.push(`${file} (${actual === null ? 'missing' : 'stale'})`);
     if (write) {
@@ -282,7 +286,7 @@ function main() {
     }
   }
 
-  const steps = JSON.parse(read(MANIFEST)).steps;
+  const steps = JSON.parse(read(MANIFEST, cache)).steps;
   if (check && drift.length > 0) {
     console.error(`PREFLIGHT_GEN_STALE:\n${drift.map((d) => `- ${d}`).join('\n')}`);
     process.exit(1);
