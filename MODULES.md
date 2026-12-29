@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1360
+- **Total Non-Test Source Modules:** 1364
 - **Reusable Framework (non-content-specific):** 113 (8.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1247 (91.7%)
-  - Domain Engines (`src/domain/`): 362
+- **Content-Specific Modules:** 1251 (91.7%)
+  - Domain Engines (`src/domain/`): 366
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1247)
+## 2. Content-Specific Modules (1251)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (362)
+### Domain Engines & Compatibility Facades (`src/domain/`) (366)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -179,6 +179,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/alerts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/alternativeCertificates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalConflicts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/breedingLitter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/concurrentEdit.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/earNumberTattooCollisions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/animalConflicts/workspaceAnalysisImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalTimeline.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalUsage.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/arbaBreeds.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
