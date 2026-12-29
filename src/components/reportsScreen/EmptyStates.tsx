@@ -23,7 +23,7 @@ export function EmptyReportRows({ state }: { state: ReportsState }) {
     <div className="p-8 text-center space-y-3">
       <p className="text-base text-[var(--workspace-muted)]">
         {state.tableSearch.trim()
-          ? `No rows in ${state.activeReport?.title} matched "${state.tableSearch}".`
+          ? 'No rows' + ` in ${state.activeReport?.title} matched "${state.tableSearch}".`
           : state.activeReport?.emptyMessage}
       </p>
       {state.hasActiveFilters && (
