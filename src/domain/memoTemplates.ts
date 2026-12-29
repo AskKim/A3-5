@@ -12,6 +12,7 @@
  */
 
 import { MAX_SPECIES_MEMO_CHARS, sanitizeSpeciesMemo } from './speciesMemo';
+import { defaultStorage } from './models';
 
 type MemoTemplateId =
   | 'feed-ratio'
@@ -80,16 +81,6 @@ export interface MemoPinStorageAdapter {
   setItem(key: string, value: string): void;
 }
 
-function getDefaultStorage(): MemoPinStorageAdapter | null {
-  try {
-    const ls = (globalThis as { localStorage?: MemoPinStorageAdapter }).localStorage;
-    return ls && typeof ls.getItem === 'function' && typeof ls.setItem === 'function' ? ls : null;
-  } catch {
-    // Storage probe or corrupt saved value: no value is available, so the default applies.
-    return null;
-  }
-}
-
 function normalizeMemoPinSpeciesKey(speciesKey: string): string {
   return String(speciesKey || '').trim().toLowerCase();
 }
@@ -104,7 +95,7 @@ export function loadMemoPinPreference(
 ): boolean {
   const key = normalizeMemoPinSpeciesKey(speciesKey);
   if (!key) return false;
-  const adapter = storage === undefined ? getDefaultStorage() : storage;
+  const adapter = storage === undefined ? defaultStorage() : storage;
   if (!adapter) return false;
   try {
     return adapter.getItem(getMemoPinStorageKey(key)) === 'true';
@@ -121,7 +112,7 @@ export function saveMemoPinPreference(
 ): boolean {
   const key = normalizeMemoPinSpeciesKey(speciesKey);
   if (!key) return false;
-  const adapter = storage === undefined ? getDefaultStorage() : storage;
+  const adapter = storage === undefined ? defaultStorage() : storage;
   if (!adapter) return false;
   try {
     adapter.setItem(getMemoPinStorageKey(key), pinned ? 'true' : 'false');

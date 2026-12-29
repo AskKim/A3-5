@@ -10,7 +10,7 @@
  * state is the ultrasound disclosure's open flag, derived from the record it opens on.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import {
   dueBeforeBredError,
@@ -20,7 +20,6 @@ import {
 } from '../../../domain/models/breedingDateRules';
 import { litterKitCountMessage } from '../../../domain/litterKitCount';
 import { formatPairingLabel } from '../../../domain/pairingLabel';
-import { formatFosterSummary } from '../../../domain/fosterPairing';
 import {
   calculateSplitSexGrowout,
   countOffspringDraftSexes,
@@ -39,9 +38,7 @@ import {
   todayDateIso,
 } from '../../../domain/models';
 import { DialogScrollBody, DialogShell } from '../../DialogShell';
-import { RecordField } from '../../RecordField';
 import { applyAnimalNamePrefix } from '../../../domain/models/helpers';
-import { hintRelaxed, mutedLabel, panelCanvas } from './shared';
 import type { LitterOutcomeModalProps } from './shared';
 import { LitterMilestonesPanel } from './LitterMilestonesPanel';
 import { LitterOutcomeDateFields } from './LitterOutcomeDateFields';
@@ -51,8 +48,12 @@ import { LitterOutcomeOffspringPanel } from './LitterOutcomeOffspringPanel';
 import { LitterOutcomeGrowoutPanel } from './LitterOutcomeGrowoutPanel';
 import { LitterOutcomeFooter } from './LitterOutcomeFooter';
 
+const LitterFosterPairSection = lazy(() =>
+  import('./FosterPairSection').then((module) => ({ default: module.FosterPairSection }))
+);
+
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { animals, onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outFosterCandidates, outNurseDamId, setOutNurseDamId, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, submitOutcome, weightInputMeta } = props;
+  const { animals, breedings, onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outFosterCandidates, setOutFosterLine, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, submitOutcome, weightInputMeta } = props;
   const sampleManagedIds = collectSampleManagedAnimalIds(animals);
   const sampleParentLitter = Boolean(
     editingRecord &&
@@ -63,27 +64,6 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const young = pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase();
   // WO-80: the optional foster pair only appears while a non-zero foster count is typed. It links
   // a nurse dam for barn checks; the kits' genetic dam and sire are never rewritten.
-  const fosteredDelta = Number(outFostered) || 0;
-  const showFosterPair = fosteredDelta !== 0;
-  const fosterPairId = `${baseId}-out-foster-nurse`;
-  const fosterNoteId = `${baseId}-out-foster-note`;
-  const fosterOptions = useMemo(() => {
-    const options = outFosterCandidates.map((animal) => ({
-      id: animal.id,
-      label: animal.name.trim() || animal.tattoo || 'Unnamed',
-    }));
-    if (outNurseDamId && !options.some((opt) => opt.id === outNurseDamId)) {
-      const saved = animals.find((animal) => animal.id === outNurseDamId);
-      if (saved) options.unshift({ id: saved.id, label: saved.name.trim() || saved.tattoo || 'Unnamed' });
-    }
-    return options;
-  }, [outFosterCandidates, outNurseDamId, animals]);
-  const linkedNurseName = fosterOptions.find((opt) => opt.id === outNurseDamId)?.label || '';
-  const fosterSummary = formatFosterSummary({
-    fosteredCount: fosteredDelta,
-    nurseDamName: linkedNurseName,
-    geneticDamName: editingRecord?.damName ?? '',
-  });
   const editingRecordId = editingRecord?.id ?? '';
   const [outcomeTriedToSave, setOutcomeTriedToSave] = useState(false);
   const [birthDateTouched, setBirthDateTouched] = useState(false);
@@ -373,38 +353,20 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             usDueErrorId={usDueErrorId}
           />
 
-          {showFosterPair && (
-            <div className={panelCanvas}>
-              <RecordField
-                htmlFor={fosterPairId}
-                labelClassName={mutedLabel}
-                label={<>Foster Pair (optional)</>}
-              >
-                <select
-                  id={fosterPairId}
-                  value={outNurseDamId}
-                  onChange={(e) => setOutNurseDamId(e.target.value)}
-                  aria-describedby={fosterNoteId}
-                  className="w-full min-w-0 min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
-                >
-                  <option value="">No linked nurse dam</option>
-                  {fosterOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </RecordField>
-              <p id={fosterNoteId} role="status" className={hintRelaxed}>
-                {fosterSummary}
-              </p>
-              {outFosterCandidates.length === 0 && (
-                <p className={hintRelaxed}>
-                  No other same-species mothers gave birth within 10 days of this litter date.
-                </p>
-              )}
-            </div>
-          )}
+          <Suspense fallback={null}>
+            <LitterFosterPairSection
+              baseId={baseId}
+              breedingRecords={breedings}
+              animals={animals}
+              editingRecord={editingRecord}
+              outBirthIso={outBirthIso}
+              outFostered={outFostered}
+              setOutNotes={setOutNotes}
+              setOutFosterLine={setOutFosterLine}
+              outFosterCandidates={outFosterCandidates}
+              geneticDamName={editingRecord.damName}
+            />
+          </Suspense>
 
           {/* Litter Weight-Gain Milestones (3-week, 6-week, 8-week / Weaning) — Growth owns this
               data collection: hidden, the dialog stops collecting milestones for the lab. */}

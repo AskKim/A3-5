@@ -103,6 +103,7 @@ function Harness({
   return (
     <LitterOutcomeModal
       animals={snapshot.animals}
+      breedings={snapshot.breedings}
       baseId="litter-test"
       closeOutcomeModal={vi.fn()}
       editingRecord={editingRecord}
@@ -117,8 +118,7 @@ function Harness({
       outExistingLitterKitCount={0}
       outFostered={outFostered}
       outFosterCandidates={fosterCandidates}
-      outNurseDamId=""
-      setOutNurseDamId={vi.fn()}
+      setOutFosterLine={vi.fn()}
       outKitCount={outKitCount}
       outKitInheritance="Each kit inherits breed from the dam."
       outLive={outLive}
@@ -294,14 +294,14 @@ describe('LitterOutcomeModal paths', () => {
     expect(screen.queryByRole('alertdialog', { name: 'No kits at all?' })).toBeNull();
   });
 
-  it('reveals the optional foster pair picker only when a foster count is typed', () => {
+  it('reveals the optional foster pair picker only when a foster count is typed', async () => {
     const nurseCandidate = snapshot.animals.find((a) => a.sex === 'Female') ?? snapshot.animals[0];
     render(<Harness fosterCandidates={[nurseCandidate]} />);
 
     expect(screen.queryByLabelText('Foster Pair (optional)')).toBeNull();
     fireEvent.change(screen.getByLabelText(/^Fostered /), { target: { value: '2' } });
 
-    const select = screen.getByLabelText('Foster Pair (optional)') as HTMLSelectElement;
+    const select = (await screen.findByLabelText('Foster Pair (optional)')) as HTMLSelectElement;
     expect(Array.from(select.options).map((opt) => opt.value)).toEqual(['', nurseCandidate.id]);
     expect(screen.getByText(/Genetic parents stay unchanged on pedigrees/)).toBeTruthy();
 

@@ -862,6 +862,10 @@ export default defineConfig(() => {
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.
             'assets/PhotoCompareDialog-*.js',
+            // WO-80 foster-pairing picker and helper: loaded only through dynamic `import()` when the
+            // litter outcome dialog opens or a foster count is typed, so this new chunk stays out of
+            // the install precache and the foster feature finds its own room.
+            'assets/FosterPairSection-*.js',
             // WO-81 saved medication/treatment presets: the preset strip and chips are lazy-loaded
             // (React.lazy + dynamic import) and only needed when a Health/Vet log or Bench entry is
             // open, so they stay off the precache and are fetched on first use.
