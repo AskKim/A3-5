@@ -124,14 +124,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1281 TypeScript/TSX/CSS files, 312,921 lines.
+- **Source files:** 1282 TypeScript/TSX/CSS files, 312,939 lines.
 - **Tests:** 1071 test files, 317,578 lines, run by Vitest.
-- **Module split:** 1380 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1267 content-specific modules.
+- **Module split:** 1381 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1268 content-specific modules.
 - **npm scripts:** 105 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 572 | 145,725 |
+| `src/components/` | 573 | 145,743 |
 | `src/domain/` | 381 | 98,152 |
 | `src/storage/` | 108 | 26,594 |
 | `src/hooks/` | 130 | 23,302 |
@@ -158,9 +158,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 108 | 7.8% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 9.4% |
-| UI screens (`src/components/`) | 572 | 41.4% |
+| UI screens (`src/components/`) | 573 | 41.5% |
 | Root entry & styles (`src/`) | 5 | 0.4% |
-| **Total** | 1380 | 100% |
+| **Total** | 1381 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
