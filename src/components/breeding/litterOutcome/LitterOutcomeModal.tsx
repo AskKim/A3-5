@@ -66,6 +66,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const [selectedThemeLetter, setSelectedThemeLetter] = useState<string>('A');
   const [customThemePrefix, setCustomThemePrefix] = useState<string>('');
   const [themeFillStatus, setThemeFillStatus] = useState<string>('');
+  const [weanSplitOpen, setWeanSplitOpen] = useState(false);
   const themePanelId = `${baseId}-name-theme-panel`;
   const themeSelectId = `${baseId}-name-theme-select`;
   const themeLetterId = `${baseId}-name-theme-letter`;
@@ -186,6 +187,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     setBirthDateTouched(false);
     setThemeHelperOpen(false);
     setThemeFillStatus('');
+    setWeanSplitOpen(false);
     setGrowoutMaxPerPenInput('4');
     setPreviewMaleInput('0');
     setPreviewFemaleInput('0');
@@ -373,6 +375,9 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             baseId={baseId}
             speciesProfile={speciesProfile}
             outOffspringDrafts={outOffspringDrafts}
+            outStatus={outStatus}
+            weanSplitOpen={weanSplitOpen}
+            setWeanSplitOpen={setWeanSplitOpen}
             idLabels={idLabels}
             outKitInheritance={outKitInheritance}
             onGoToHerd={onGoToHerd}
