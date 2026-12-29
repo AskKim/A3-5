@@ -94,8 +94,8 @@ const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.freeze({
   'formal-pedigree-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',
   'breeder-showcase-html': 'pedigree-cards',
-  'binder-htm': 'binder-export',
-  'pdf-report-dto-json': 'report-dto',
+  'binder-htm': 'binder',
+  'pdf-report-dto-json': 'reports',
   'calendar-ics': 'ics-calendar',
 });
 

@@ -19,7 +19,7 @@ describe('HubBackupPanel', () => {
 
   it('offers every archive shape', () => {
     renderHub({ section: 'backup' });
-    // `binder-export` is hidden in the shipped build, so the archive cannot promise binders; the
+    // `binder` is hidden in the shipped build, so the archive cannot promise binders; the
     // binder-inclusive label is covered in the hub suites that force the module on.
     expect(button(/Complete Backup \(\.ZIP\)/)).toBeTruthy();
     expect(
