@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1476
-- **Reusable Framework (non-content-specific):** 113 (7.7%)
+- **Total Non-Test Source Modules:** 1478
+- **Reusable Framework (non-content-specific):** 113 (7.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1363 (92.3%)
-  - Domain Engines (`src/domain/`): 388
+- **Content-Specific Modules:** 1365 (92.4%)
+  - Domain Engines (`src/domain/`): 389
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 661
+  - UI Screens & Modals (`src/components/`): 662
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1363)
+## 2. Content-Specific Modules (1365)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (388)
+### Domain Engines & Compatibility Facades (`src/domain/`) (389)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -548,6 +548,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/varietyIdentifier.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/vaultKindLabels.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/vetVisitPacket.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/weightRangeCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/withdrawalHoldPoster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupHeader.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -890,7 +891,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (661)
+### Content-Specific UI Screens & Modals (`src/components/`) (662)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1156,6 +1157,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/animalProfile/classes.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/animalProfile/helpers.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/animalProfile/types.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/animalProfile/WeightRangeBadge.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/AnimalProfileView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/AnimalTimelineSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/CompareTwoAnimalsModal.tsx` | Content-specific React screen, panel, or modal component. |
