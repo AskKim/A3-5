@@ -13,9 +13,20 @@
  */
 
 import type { Animal, BreedingRecord } from './models';
-import { isAnimalArchived, isSameSpecies } from './models';
 
 const DAY_MS = 86_400_000;
+
+function isAnimalArchived(animal: Partial<Pick<Animal, 'archived' | 'status'>> | undefined | null): boolean {
+  if (!animal) return false;
+  if (animal.status === 'Archived' || animal.status === 'Deceased' || animal.status === 'Sold') {
+    return true;
+  }
+  return Boolean(animal.archived);
+}
+
+function isSameSpecies(a: string | undefined, b: string | undefined): boolean {
+  return (a || '').trim().toLowerCase() === (b || '').trim().toLowerCase();
+}
 const YMD = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** UTC midnight of a valid `YYYY-MM-DD` date, or `null` when the text is not a real date. */
