@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 15:15 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
+
+- Did: Landed TRIM-AGENTS-MD on origin/main as merge 153cfe04d (queue branch queue-1798578356875-987f4abf5, train merged it after queue-preflight passed). AGENTS.md is 20,260 B on main (84.4% of the 24,000 B gate budget, under the 85% WARN line). Changes: trimmed repeated wording in AGENTS.md, regenerated docs/agent/rules/PLATFORM_RULES_FINDINGS.md and AGENT_READING_MAP.md, closed owner row hold-agents-md-trim in src/domain/humanAttentionRegister.data.json and HUMAN_QUEUE.md. Merged origin/main (247 commits ahead) into the chat branch before queuing; merged tree checks: verify:agent-config PASS, verify:gates PASS, gen-preflight --check in sync, verify:human-register PASS, verify:rule-duplication PASS.
+- Ref: Merge 153cfe04d on origin/main; commit 8a256005f; owner row hold-agents-md-trim closed.
+- Do not repeat: Nothing waits. The plan file workorder-trim-agents-md.yaml and claim file in AskKim/staging stay for an assistant to place.
+- Chat: freebuff/8b8474b3e778f018589df9b6
+
 ### 2026-12-29 15:04 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Closed three stale test rows in docs/agent/state/REMAINING_WORK.md: A11Y F2 (src/components/__tests__/appFooterLandmark.render.test.tsx:96-100, header A11Y-F2-FOOTER-LANDMARK-TEST-1, footer is the one contentinfo landmark), A11Y F3 (src/components/__tests__/tasksScreen.render.test.tsx:647, alert text, aria-invalid=true, aria-describedby=err, clears), Security F6 (src/domain/__tests__/stageBResilience.test.ts:761, DEFAULT_PBKDF2_ITERATIONS === 600_000). Each row closed because its test is already on origin/main 3d92447a8. A11Y F4 left open per owner. Docs only.
