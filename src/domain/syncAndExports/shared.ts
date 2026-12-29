@@ -38,7 +38,8 @@ export function compareMergeRecords(a: MergeableRecord, b: MergeableRecord): num
 
 export function mergeByIdAndTimestamp<T extends MergeableRecord>(
   localList: T[],
-  incomingList: T[]
+  incomingList: T[],
+  onMatched?: (incoming: T) => void
 ): { merged: T[]; added: number; updated: number; kept: number } {
   const map = new Map<string, T>();
   for (const item of localList) {
@@ -58,6 +59,7 @@ export function mergeByIdAndTimestamp<T extends MergeableRecord>(
     } else if (compareMergeRecords(inc, existing) > 0) {
       map.set(inc.id, inc);
       updated++;
+      onMatched?.(inc);
     } else {
       // The local copy won, so the file's copy was dropped. Saying nothing
       // here made an older import look like a no-op instead of a decision the keeper should see.

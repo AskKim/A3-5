@@ -224,6 +224,8 @@ export interface AdminPluginProps {
   readonly installerBuilds: AdminInstallerBuildsPageServices;
 }
 
+import type { ImportSummaryLine } from './importedAnimalCompleteness';
+
 /** Minimal workspace-store members the Admin backup and restore cards use. */
 export interface AdminStoreActions {
   readonly hydrateSnapshotForExport: (
@@ -233,12 +235,12 @@ export interface AdminStoreActions {
   readonly importJsonBackup: (
     jsonText: string,
     mode: 'merge' | 'replace'
-  ) => Promise<string[] | undefined>;
+  ) => Promise<ImportSummaryLine[] | undefined>;
   readonly importBackupArchiveBytes: (
     bytes: Uint8Array,
     fileName: string,
     mode: 'merge' | 'replace'
-  ) => Promise<string[] | undefined>;
+  ) => Promise<ImportSummaryLine[] | undefined>;
 }
 
 /**

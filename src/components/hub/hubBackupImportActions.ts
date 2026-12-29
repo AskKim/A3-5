@@ -6,6 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { FormEvent } from 'react';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import type { RestoreDraft, useHubBackupActionsParams } from './hubBackupActionTypes';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
 import {
@@ -270,7 +271,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
    * Hands the restore's words to the card when there is one, and otherwise to this panel's own line.
    * The panel's line is cleared in the first case: the card is where the words live now.
    */
-  const publishRestoreSummary = (lines: string[]) => {
+  const publishRestoreSummary = (lines: ImportSummaryLine[]) => {
     if (onRestoreSummary) {
       onRestoreSummary(lines);
       setImportFeedback(null);
