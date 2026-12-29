@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Summarises herd conflicts for the workspace and flags import conflicts that need attention.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Builds `AnimalConflictSummary` rows, applies import conflict attention flags and orders conflict cards.
  */
 
 import {

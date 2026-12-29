@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds Google Calendar events and web links for herd tasks.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Deterministic event ids, event payloads and external calendar web URLs for tasks.
+ */
+
 import { sha256HexPure } from '@engine/primitives/crypto';
 import { addDaysIso, Animal, WorkspaceTask, CalendarSyncSettings, isSameSpecies, normalizeCalendarSyncSettings } from '../models';
 import { loadQuietHoursPrefs, parseTimeMinutes, resolveEffectiveReminderTime } from '../quietHours';

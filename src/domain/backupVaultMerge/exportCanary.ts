@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Makes a small export probe and checks a backup round-trip keeps the herd whole.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Builds and verifies the canary probe and computes pedigree-referenced ids and safe archive folder names.
+ */
+
 import { formatTagMatches } from '../formatTags';
 import { sha256HexPure, sha256HexTextStream } from '@engine/primitives/crypto';
 import { Animal, CURRENT_BACKUP_SCHEMA_VERSION, nowIsoUtc, WorkspaceSnapshot } from '../models';

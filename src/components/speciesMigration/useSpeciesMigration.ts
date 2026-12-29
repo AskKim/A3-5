@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The form state and rules behind the species migration dialog.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Computes movable animals, connected pedigree family, target options, validation and the confirm write.
  */
 
 import { useMemo, useState } from 'react';

@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Describes inbreeding risk in a percentage band and names the pedigree slots.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * COI risk descriptors, ancestor contributions, `CoiAnalysis` and `PedigreeSlot` shapes.
+ */
+
 import { Animal, BiologicalSex } from '../models';
 type CoiRiskCode = 'OUTCROSS' | 'LOW' | 'MODERATE' | 'LINEBRED' | 'HIGH' | 'CYCLE' | 'UNKNOWN';
 

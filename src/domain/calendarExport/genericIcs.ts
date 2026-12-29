@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Turns a list of events into one downloadable `.ics` calendar file.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Generic RFC 5545 ICS builder with escaped text, folded lines, deterministic UID and output metadata.
+ */
+
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { escapeIcsText, foldIcsContentLines } from '@engine/codecs/textFormats';
 import { formatUtcStamp } from '@engine/codecs/icsStamp';

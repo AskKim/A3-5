@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Merges a restored cold-store bundle back into the live snapshot and rebuilds bundles on export.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure snapshot merge helpers for restored bundles and export re-packaging.
+ */
+
 import { sanitizeColdKey } from '../inputSanitization';
 import { Animal, AnimalPhoto, CareLog, isSameSpecies, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, WorkspaceSnapshot } from '../models';
 import { UnpackedColdStoreBundle, ColdStoreIndexEntry, buildColdStoreBundle } from './coldStoreBundle';

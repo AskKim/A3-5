@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Which carrier traits an animal has, how they pass down and what a pairing risks.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Facade re-exporting carrier disclosures, coat clearances, lineage analysis, pairing risk, herd filter and pedigree subject genetics from `carrierGenetics/`.
  */
 
 // Re-exported for the screens that already read carrier risks through this module: they get allele

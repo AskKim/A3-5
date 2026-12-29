@@ -1,3 +1,13 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Resolves imported animal conflicts by the keeper field choices.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Row-fold conflicts, initial selection defaults and applying chosen values into resolved animals.
+ */
+
 import { reconcileCarrierTraitLists } from '../../carrierGenetics';
 import { parseGenotypeString } from '../../geneticsEngine';
 import { Animal, WorkspaceSnapshot, isSameSpecies, normalizeRufusLevel, nowIsoUtc, SpeciesProfile, WeightUnit } from '../../models';

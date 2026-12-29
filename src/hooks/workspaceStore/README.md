@@ -168,6 +168,13 @@ store may gain a wiring call and a key, never a body.
 | `useCageLocationActions.ts` | Saving and deleting a cage location through the shared CRUD controller. |
 | `useSnapshotReloadWatchers.ts` | The listeners that keep the open barn in step with other tabs and the file system, and trim memory when the tab hides. |
 | `workspaceShellEffectsUnits.ts` | The route-driven shell effects: the Google Calendar auth listener and the sync outbox hydration/release. |
+| `showAndFeedActionUnits.ts` | Port-driven action functions for saving and deleting shows, show leg deltas, feed batches and feed allocations, plus the feed-tag auto-purge. |
+| `speciesSampleActionUnits.ts` | Port-driven sample and purge action units: seeding sample data, removing sample data, deleting species records and restoring factory defaults. |
+| `useWorkspaceStoreDataAccess.ts` | The store hook that packs the read-side data access and selector helpers screens receive. |
+| `useWorkspaceStorePersistence.ts` | The store hook that wires the save queue and persistence-failure reporting. |
+| `useWorkspaceStoreSpeciesView.ts` | The store hook that computes the species-isolated view, conflict counts and COI figure for the shown animal. |
+| `useWorkspaceStoreStartup.ts` | The store hook that runs startup hydration, shell effects and first-screen landing selection. |
+| `useWorkspaceStoreState.ts` | The store hook that creates the React state, refs and setters shared by the slices. |
 | `workspaceStoreConcerns.ts` | Workspace route history: keep the screen address and the phone's Back button in step with the app's own history stack, including opening and closing an animal profile. |
 
 ## What stays in the store
