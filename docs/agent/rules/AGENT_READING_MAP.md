@@ -55,7 +55,7 @@ larger than every source file in the project:
 | `src/components/README.md` | 100,840 | `rg` it for the component name |
 | `src/domain/README.md` | 48,111 | `rg` it for the module name |
 | `scripts/README.md` | 49,033 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 41,073 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,860 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
@@ -70,7 +70,7 @@ bundle.
 | Browser / WebView / Apple / desktop shells and bridge contracts | [`PLATFORM_SHELLS.md`](./PLATFORM_SHELLS.md) |
 | Plan claims, claim lifetimes, work-order files | [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md) |
 | Live branches, Pages plumbing, blocked checks | [`LIVE_HOSTING_AND_TOPOLOGY.md`](./LIVE_HOSTING_AND_TOPOLOGY.md) |
-| Poll read list (lesson 11) | [`POLL_LIST.md`](./POLL_LIST.md), `npm run verify:poll-list` |
+| Poll read list (lesson 11) | [`POLL_LIST.md`](./POLL_LIST.md) — no automated check today |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
