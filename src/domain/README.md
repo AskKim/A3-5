@@ -148,6 +148,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `healthReferenceConcerns/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
 | `vetVisitPacket.ts` | Builds a one-page Veterinary Visit Packet from records the app already holds — signalment, age, body condition score, recent weights, active withdrawal holds and the last 14 days of care notes; missing fields print "Not recorded". |
 | `treatmentPresets.ts` | Saved treatment presets (medication name, dose note, route, withdrawal days) that a keeper reuses for routine preventative care, stored per species on this device only. |
+| `healthWatchPins.ts` | Short "Watch Closely" pins for one animal (3 or 7 days, with a reason), UTC check-in due math, and safe species-scoped storage capped at 50 active pins. |
 | `weightRangeCheck.ts` | Compares an animal's weight with a breed's optional min/max weight bounds and stores the keeper's own bounds per breed on this device. |
 
 ## Backups, sync and storage policy

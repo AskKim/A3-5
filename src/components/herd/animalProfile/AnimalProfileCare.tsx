@@ -8,12 +8,17 @@
  * Section of `src/components/herd/AnimalProfileView.tsx`, moved verbatim to
  * `src/components/herd/animalProfile/AnimalProfileCare.tsx`.
  */
-import { Suspense } from 'react';
+import { lazy, Suspense } from 'react';
 import { HerdCareJournal } from '../HerdCareJournal';
 import { AnimalTimelineSection } from '../AnimalTimelineSection';
 import { ModuleOwned } from '../../ModuleOwned';
 import type { AnimalProfileViewDeps } from './types';
 import { CLASSES } from './classes';
+
+// WO-86: the Watch Closely control loads in its own lazy chunk, excluded from the precache.
+const WatchCloselyControl = lazy(() =>
+  import('../../HealthWatchUi').then((module) => ({ default: module.WatchCloselyControl }))
+);
 
 export function renderAnimalProfileCare(
   deps: AnimalProfileViewDeps,
@@ -26,6 +31,14 @@ export function renderAnimalProfileCare(
   const editingCareLogId = deps.editingCareLogId ?? null;
   return (
     <>
+    <Suspense fallback={null}>
+      <WatchCloselyControl
+        animalId={activeAnimal.id}
+        animalName={activeAnimal.name}
+        species={speciesProfile.name}
+      />
+    </Suspense>
+
     {/* Weight Sparkline & Cage-Side Care / Show Leg Journal */}
     <HerdCareJournal
       activeAnimal={activeAnimal}

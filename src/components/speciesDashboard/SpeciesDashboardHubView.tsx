@@ -11,7 +11,7 @@
  */
 
 import { Sparkles } from 'lucide-react';
-import { type ComponentProps, type ReactNode, useMemo, useRef, useState } from 'react';
+import { lazy, type ComponentProps, type ReactNode, Suspense, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled, isModulePanelOn } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
@@ -50,6 +50,11 @@ const SchedulerGantt = lazyNamedRoute<
 const HerdTidyWizardModal = lazyNamedRoute<
   ComponentProps<typeof import('../diagnostics/HerdTidyWizardModal')['HerdTidyWizardModal']>
 >(() => import('../diagnostics/HerdTidyWizardModal'), 'HerdTidyWizardModal', 'Tidy Herd Wizard');
+
+// WO-86: the Health Watch card loads in its own lazy chunk, excluded from the precache.
+const HealthWatchCard = lazy(() =>
+  import('../HealthWatchUi').then((module) => ({ default: module.HealthWatchCard }))
+);
 
 export function buildSpeciesDashboardOverlayDeps(
   state: SpeciesDashboardState,
@@ -234,6 +239,15 @@ export function SpeciesDashboardHubView({
         onOpenAnimal={onOpenAnimal}
         onNavigate={onNavigate}
       />
+
+      <Suspense fallback={null}>
+        <HealthWatchCard
+          species={speciesProfile.name}
+          animals={animals}
+          todayIso={state.today}
+          onOpenAnimal={onOpenAnimal}
+        />
+      </Suspense>
 
       {tidyCount > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]">
