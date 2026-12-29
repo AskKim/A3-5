@@ -373,6 +373,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 {males.length > 0 && (
                   <button
                     type="button"
+                    aria-label={usingQuickSire ? undefined : `Or type a new name for ${parentLabels.sire}`}
                     onClick={() => setQuickAddSire((v) => !v)}
                     className={SAGE_LINK}
                   >
@@ -428,6 +429,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 {females.length > 0 && (
                   <button
                     type="button"
+                    aria-label={usingQuickDam ? undefined : `Or type a new name for ${parentLabels.dam}`}
                     onClick={() => setQuickAddDam((v) => !v)}
                     className={SAGE_LINK}
                   >
@@ -478,6 +480,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                       <button
                         key={days}
                         type="button"
+                        aria-label={`${days} days`}
                         aria-pressed={minRestDays === days}
                         onClick={() => handleSelectRestDays(days)}
                         className={`min-h-11 min-w-11 px-2.5 py-1 rounded-lg border text-xs font-medium tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
@@ -497,7 +500,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   {damRestStatus && damRestStatus.status === 'rested' && (
                     <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)]">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{`Rested — ${damRestStatus.daysSince}d since last litter`}</span>
+                      <span aria-hidden="true">{`Rested — ${damRestStatus.daysSince}d since last litter`}</span>
+                      <span className="sr-only">
+                        {`Rested — ${damRestStatus.daysSince} ${damRestStatus.daysSince === 1 ? 'day' : 'days'} since last litter`}
+                      </span>
                     </p>
                   )}
                   {damRestStatus && damRestStatus.status === 'resting' && (
@@ -507,7 +513,10 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-terracotta)]"
                     >
                       <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span>{`Resting — ${damRestStatus.daysRemaining}d left of ${minRestDays}d window`}</span>
+                      <span aria-hidden="true">{`Resting — ${damRestStatus.daysRemaining}d left of ${minRestDays}d window`}</span>
+                      <span className="sr-only">
+                        {`Resting — ${damRestStatus.daysRemaining} ${damRestStatus.daysRemaining === 1 ? 'day' : 'days'} left of ${minRestDays} ${minRestDays === 1 ? 'day' : 'days'} window`}
+                      </span>
                     </p>
                   )}
                   {damRestStatus && damRestStatus.status === 'no-history' && (
@@ -657,9 +666,12 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
           </label>
 
           {autoCascade && previewTasks.length > 0 && (
-            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1 text-xs">
+            <ul
+              aria-label="Scheduled tasks preview"
+              className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1 text-xs"
+            >
               {previewTasks.map((pt) => (
-                <div
+                <li
                   key={pt.id}
                   className="flex items-start justify-between gap-3 text-[var(--workspace-muted)] font-mono tabular-nums"
                 >
@@ -669,9 +681,9 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   <span className="shrink-0 whitespace-nowrap">
                     {formatReadableDate(pt.dueDateIso)}
                   </span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
 
           {sampleParentSelected && <SampleParentWarning subject="offspring" />}

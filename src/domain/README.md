@@ -15,7 +15,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `models.ts` | The core record shapes — animals, litters, housing, health, settings — the shared id/date helpers, and the one species parent-label helper (`getSpeciesParentLabels`). |
 | `customSpeciesFields.ts` | Lets each species add up to 5 optional extra fields (like Horn Status or Fleece Micron) without changing species that do not need them. |
 | `arbaIdentity.ts` | The two fields Kim ruled are identity, not layout — the ARBA registration number and the Grand Champion number — and the rule that hiding may remove their row and nothing else; the guard is `src/domain/__tests__/arbaIdentityFields.test.ts`. |
-| `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping. |
+| `inputSanitization.ts` | Cleaning and refusal of anything arriving from a file or form: oversize payloads, prototype keys, zip-slip paths, CSV/HTML escaping, and the shared CSV row reader `readCsvFileRows` used by both CSV importers. |
 | `importedAnimalCompleteness.ts` | The gate an imported animal record must pass: a name or a tattoo, so nothing anonymous reaches the herd and shows up as "Unnamed". |
 | `snapshotChecksum.ts` | The snapshot fingerprint a restore uses to prove it brought back exactly what was saved. |
 | `backupIntegrity.ts` | The JSON backup seal (`_backupByteLength`, `_backupSha256`) and the exact mismatch refusal and older-file warning sentences. |
