@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared props and helper types for the calendar section split.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Defines `CalendarSectionProps` and `H` from the Settings sync bindings and the quiet-hours state.
  */
 
 import type { SettingsSyncBindings } from '../useSettingsSyncBindings';

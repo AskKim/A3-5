@@ -60,7 +60,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `carrierGenetics/herdFilter.ts` | `HerdCarrierFilterMode` and `doesAnimalMatchCarrierFilter` over lineage analyses. |
 | `carrierGenetics/pairingRisk.ts` | Pairing carrier risk analysis from one or two lineage analyses, including shared risks and proof labels. |
 | `carrierGenetics/pedigreeSubjectGenetics.ts` | Combines genotype text and compact carrier disclosures for the pedigree view. |
-| `carrierTestCandidates.ts` | Ranks active breeding stock with unconfirmed (`suspected`) carrier traits by direct offspring count; never mutates animal or genotype records. |
 | `formatTags.ts` | Persisted format tags: writers and readers share the canonical `pedigree-*` spelling through one matcher. |
 | `geneticsEngine.ts` | Coat-color gene maths facade re-exporting `genetics/` (`speciesSpecs.ts`, `genotypeParsing.ts`, `alleleInference.ts`, `pairingSimulation.ts`; still marked under development). |
 | `pairingMatrix.ts` | One candidate compared against several partners. |
@@ -139,14 +138,11 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `growthAnalytics/dayMath.ts` | Signed and non-negative day differences and meteorological season resolution. |
 | `growthAnalytics/growthSeries.ts` | Target-weight interpolation, per-animal growth series and the workspace cohort benchmark curve. |
 | `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
-| `feedManufacturerDirectory.ts` | An on-device feed-manufacturer contact directory for recalls. |
-| `feedRecallImpact.ts` | Builds feed batch recall exposure impact summaries, tracing every linked cage, litter, animal and buyer by feed batch id even when the lot number is blank. |
 | `healthReference.ts` | Health reading links, the vet-PDF folder pointer and its backup reminder. |
 | `healthReferenceConcerns/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of `healthReference.ts`. |
 | `healthReferenceConcerns/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
 | `healthReferenceConcerns/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
 | `healthReferenceConcerns/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
-| `vetVisitPacket.ts` | Builds a one-page Veterinary Visit Packet from records the app already holds — signalment, age, body condition score, recent weights, active withdrawal holds and the last 14 days of care notes; missing fields print "Not recorded". |
 | `treatmentPresets.ts` | Saved treatment presets (medication name, dose note, route, withdrawal days) that a keeper reuses for routine preventative care, stored per species on this device only. |
 | `healthWatchPins.ts` | Short "Watch Closely" pins for one animal (3 or 7 days, with a reason), UTC check-in due math, and safe species-scoped storage capped at 50 active pins. |
 | `weightRangeCheck.ts` | Compares an animal's weight with a breed's optional min/max weight bounds and stores the keeper's own bounds per breed on this device. |
