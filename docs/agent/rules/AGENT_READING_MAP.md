@@ -35,9 +35,9 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 119,242 | grep the file path you care about |
-| `MODULES.md` | 175,792 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 150,463 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 119,487 | grep the file path you care about |
+| `MODULES.md` | 176,378 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 150,464 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,451 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 124,150 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,026,119 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
