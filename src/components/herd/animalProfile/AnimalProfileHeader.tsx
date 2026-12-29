@@ -293,6 +293,7 @@ export function renderAnimalProfileHeader(
           {formatWeight(activeAnimal.weightGrams, effectiveWeightUnit)}
         </div>
         <WeightRangeBadge
+          key={activeAnimal.id}
           breed={activeAnimal.breed}
           weightGrams={activeAnimal.weightGrams}
           weightUnit={effectiveWeightUnit}
