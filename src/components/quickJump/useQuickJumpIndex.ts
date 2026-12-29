@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the Quick-Jump search index from the workspace: enabled screens, live animals, open tasks and memo pads, then ranks them against the typed query.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `useQuickJumpIndex` memoizes active-only `QuickJumpItem` rows and an `IndexedEntry` map (sample, cross-species and duplicate-name metadata) from the snapshot and enabled routes, and ranks at most 25 matches with `rankQuickJumpItems`.
  */
 
 import { useMemo } from 'react';
