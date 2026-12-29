@@ -13,7 +13,7 @@
  * with automatic advance and zero modal switching.
  */
 
-import { type ComponentProps, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, type ComponentProps, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { resolveAnimalAgeBadge } from '../domain/ageBadge';
@@ -73,7 +73,9 @@ import { renderBenchEmptyQueue } from './bench/BenchEmptyQueue';
 import { renderBenchEntryCard } from './bench/BenchEntryCard';
 import { renderBenchQueueList } from './bench/BenchQueueList';
 import { listHerdBreeds } from './herd/herdSelectors';
-import { loadTreatmentPresets } from '../domain/treatmentPresets';
+const BenchTreatmentPresetChips = lazy(() =>
+  import('./BenchTreatmentPresetChips').then((m) => ({ default: m.BenchTreatmentPresetChips }))
+);
 
 const QrCardScannerModal = lazyNamedRoute<
   ComponentProps<typeof import('./common/QrCardScannerModal')['QrCardScannerModal']>
@@ -469,11 +471,6 @@ export function BenchScreen({
     selectedBcs === null &&
     customBcsInput.trim() === '';
 
-  const treatmentPresets = useMemo(() => loadTreatmentPresets(speciesProfile.name), [speciesProfile.name]);
-  const applyBenchTreatmentPreset = (preset: { label: string; medication: string; doseGuide: string; route: string; withdrawalDays: number }) => {
-    const parts = [preset.medication, preset.doseGuide, preset.route, preset.withdrawalDays ? `Withdrawal ${preset.withdrawalDays}d` : ''].filter(Boolean);
-    setNotesInput(parts.join(' · '));
-  };
   const activeWithdrawal = activeAnimal ? withdrawalByAnimalId.get(activeAnimal.id) : undefined;
   const activeAgeBadge = useMemo(
     () => (activeAnimal ? resolveAnimalAgeBadge(activeAnimal, todayIso) : null),
@@ -745,21 +742,9 @@ export function BenchScreen({
       ) : (
         /* Active Cage-Side Bench Card */
         <div className="space-y-2">
-          {treatmentPresets.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 px-1 pb-2">
-              <span className="text-xs font-medium text-[var(--workspace-muted)]">Preset:</span>
-              {treatmentPresets.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => applyBenchTreatmentPreset(preset)}
-                  className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          )}
+          <Suspense fallback={null}>
+            <BenchTreatmentPresetChips species={speciesProfile.name} onApply={setNotesInput} />
+          </Suspense>
           {renderBenchEntryCard([
           activeCardRef,
           queueSectionRef,
