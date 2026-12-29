@@ -18,6 +18,7 @@ import {
   Copy,
   FolderSync,
   Layers,
+  Printer,
   Radio,
   RefreshCw,
   Send,
@@ -25,7 +26,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { ComponentProps, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   GanttBarItem,
   buildGanttTimeline,
@@ -64,6 +65,8 @@ import {
   supportsLanWebRtcP2p,
 } from '../../app/ports/p2pLanChannel';
 import { copyTextWithFallback } from '@utils/webFileActions';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
+import type { GanttPrintEvent } from '../../domain/ganttPrintSheet';
 import {
   SHARED_CLASS_1,
   SHARED_CLASS_3,
@@ -80,6 +83,10 @@ import { renderSchedulerGanttP2pDrawer } from './SchedulerGanttP2pDrawer';
 const SHARED_CLASS_2 = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] font-mono text-[11px]';
 const SHARED_CLASS_5 = 'min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
 import { renderSchedulerGanttChart } from './SchedulerGanttChart';
+
+const GanttPrintSheet = retryableLazyNamedRoute<
+  ComponentProps<typeof import('../GanttPrintSheet')['GanttPrintSheet']>
+>(() => import('../GanttPrintSheet'), 'GanttPrintSheet', 'Gantt wall schedule print preview');
 
 
 interface SchedulerGanttProps {
@@ -144,6 +151,7 @@ export function SchedulerGantt({
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [escalatingBusy, setEscalatingBusy] = useState(false);
   const [rescheduleBusyId, setRescheduleBusyId] = useState<string | null>(null);
+  const [showPrintSheet, setShowPrintSheet] = useState(false);
 
   // Drag-and-drop state
   const [dragState, setDragState] = useState<ActiveDragState | null>(null);
@@ -202,6 +210,21 @@ export function SchedulerGantt({
     }),
     [animals, breedings, speciesProfile]
   );
+
+  const printEvents = useMemo<GanttPrintEvent[]>(() => {
+    const out: GanttPrintEvent[] = [];
+    for (const lane of timeline.lanes) {
+      for (const bar of lane.bars) {
+        out.push({
+          id: `${lane.laneId}:${bar.task.id}`,
+          label: formatSystemTaskTitle(bar.task, settings.calendarSync, taskTitleContext),
+          startIso: bar.effectiveStartIso,
+          endIso: bar.effectiveDueIso,
+        });
+      }
+    }
+    return out;
+  }, [timeline.lanes, settings.calendarSync, taskTitleContext]);
 
   const escalatedBars = useMemo(() => {
     const out: GanttBarItem[] = [];
@@ -661,6 +684,16 @@ export function SchedulerGantt({
             />
             Show Done
           </label>
+
+          <button
+            type="button"
+            onClick={() => setShowPrintSheet(true)}
+            aria-haspopup="dialog"
+            className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Printer className={SHARED_CLASS_8} aria-hidden="true" />
+            Print Timeline
+          </button>
         </div>
 
         {p2pSyncEnabled && (
@@ -742,6 +775,19 @@ export function SchedulerGantt({
         onOpenAnimal: onOpenAnimal,
         startBarDrag: startBarDrag,
       })}
+      {showPrintSheet && (
+        <InlineChunkBoundary label="the Gantt wall schedule preview">
+          <Suspense fallback={null}>
+            <GanttPrintSheet
+              events={printEvents}
+              startIso={today}
+              speciesName={speciesProfile.name}
+              workspaceName={settings.workspaceName}
+              onClose={() => setShowPrintSheet(false)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
+      )}
       {/* Selected Task Keyboard/Touch Inspector & Quick Actions */}
       {selectedTask && (
         <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">

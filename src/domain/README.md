@@ -86,6 +86,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `calendarImportSample.ts` | Builds the walk-through sample calendar from the keeper's own herd: one match, one misspelt name, one unknown code, one non-pairing. |
 | `calendarFilters.ts` | Turns Shows, Tasks and Breedings on or off on the Calendar and remembers what was hidden; only disabled categories are stored, so new categories start on. |
 | `scheduler.ts` | The barn timeline and priority ordering of upcoming jobs. |
+| `ganttPrintSheet.ts` | The black-and-white printable Gantt wall schedule: clips events to a 2-week or 30-day UTC day window, sorts them chronologically, and builds the landscape sheet with text dates and hatched bars. |
 | `taskMaster.ts` | The master task list and chore chaining when a chore completes. |
 | `taskSnooze.ts` | Snoozes tasks by whole calendar days and lists overdue tasks accurately across month, year and leap-year boundaries; impossible calendar dates are rejected. |
 | `taskZoneFilter.ts` | Optional Zone / Person tags on barn chores so helpers can filter and print just their own building or assignment sheet. |
