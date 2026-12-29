@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 05:17 CST — dana (chat: R10(b) HealthReferencePanel)
+
+- Did: Split src/components/HealthReferencePanel.tsx (1119 lines, 46796 B) into host (under 300 lines) plus src/components/healthReference/ (shared.ts, useHealthReferencePanelState.ts, useHealthReferencePanelActions.ts, useHealthReferencePanel.ts composer, HealthReferencePdfFolder.tsx, HealthReferenceBackupReminder.tsx). Total <=49136 B. Export path and props unchanged. Tests pass.
+- Ref: R10(b) row HealthReferencePanel split landed via merge train
+- Do not repeat: nothing
+- Chat: R10(b) HealthReferencePanel
+
 ### 2026-12-29 04:20 CST — dana
 
 - Did: SWEEP-2026-12-27 R10(b) third pass on src/components/PrintPreviewModal.tsx landed on A3-5 main: host is 168 lines / 6,852 B; moved file-action/share hook usePrintPreviewFileActions.ts (142 lines / 4,421 B), logo/summary hook usePrintPreviewLogoSummary.ts (90 lines / 2,821 B), header part HeaderBlock.tsx (16 lines / 431 B); host plus all parts is 42,346 B, 329 B under the 42,675 B cap; every part is under 300 lines; exports unchanged.
