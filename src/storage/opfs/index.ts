@@ -16,6 +16,9 @@
  * - `inspection.ts`: read-only namespace inspection
  */
 
+import type { VaultBackupMetadata } from '../../domain/backupVault';
+import { registerIndexedDbOpfsDumper } from '../storageProbes';
+
 export {
   EXPORT_CANARY_INTERVAL_MS,
   CANARY_FAILURE_COOLDOWN_MS,
@@ -50,16 +53,53 @@ export {
   importOpfsVaultBackup,
 } from './vault';
 
+export { isVersionError } from '../storageProbes';
 export type { RawStoreBatch } from './rawDump';
-export {
-  dumpRawRecordsToOpfsRecoveryBackup,
-  dumpIndexedDbDatabaseToOpfs,
-  isVersionError,
-} from './rawDump';
-
 export type {
   OpfsNamespaceEntryInfo,
   OpfsNamespaceSummary,
   OpfsNamespacesInspectionReport,
 } from './inspection';
-export { inspectOpfsNamespaces } from './inspection';
+
+type OpfsLazyActions = typeof import('./inspection');
+const loadOpfsLazyActions = (): Promise<OpfsLazyActions> => import('./inspection');
+
+/**
+ * Dumps salvaged snapshot or raw IndexedDB object stores to OPFS `/backups/recovery-pre-reset-*.json`
+ * when a schema migration or IndexedDB `VersionError` aborts before attempting any reset.
+ */
+export async function dumpRawRecordsToOpfsRecoveryBackup(
+  params: Parameters<
+    typeof import('./rawDump')['dumpRawRecordsToOpfsRecoveryBackup']
+  >[0]
+): Promise<VaultBackupMetadata | null> {
+  const { dumpRawRecordsToOpfsRecoveryBackup: run } = await loadOpfsLazyActions();
+  return run(params);
+}
+
+/**
+ * Attempts a version-less `indexedDB.open(dbName)` (opening at whatever disk version exists)
+ * to extract surviving object store contents into OPFS `/backups/recovery-pre-reset-*.json`
+ * when a `VersionError` or `onupgradeneeded` failure happens.
+ */
+export async function dumpIndexedDbDatabaseToOpfs(
+  dbName: string,
+  reason: string
+): Promise<VaultBackupMetadata | null> {
+  const { dumpIndexedDbDatabaseToOpfs: run } = await loadOpfsLazyActions();
+  return run(dbName, reason);
+}
+
+/**
+ * Inspects `/tmp`, `/backups`, and `/cold` OPFS namespaces read-only, reporting per-file
+ * byte footprints without modifying handles or locks.
+ */
+export async function inspectOpfsNamespaces(): Promise<import('./inspection').OpfsNamespacesInspectionReport> {
+  const { inspectOpfsNamespaces: run } = await loadOpfsLazyActions();
+  return run();
+}
+
+// Keep the rescue dumper registered at boot without keeping the dump code in the boot chunk.
+registerIndexedDbOpfsDumper((dbName, reason) =>
+  loadOpfsLazyActions().then(({ dumpIndexedDbDatabaseToOpfs: run }) => run(dbName, reason))
+);
