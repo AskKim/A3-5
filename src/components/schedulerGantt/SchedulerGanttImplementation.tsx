@@ -247,6 +247,7 @@ export function SchedulerGantt({
         });
         setPrintSheet({ html: doc.html, title: doc.title, filename: doc.filename });
       } catch {
+        // Surfaced to the keeper through the status line below the toolbar button.
         setPrintSheet(null);
         setPrintSheetError('Could not open the print sheet. Try again.');
       } finally {
