@@ -22,7 +22,7 @@
  */
 
 /** One line of the update table. */
-export interface UpdateRow {
+interface UpdateRow {
   question: string;
   answer: string;
   pass: boolean;
