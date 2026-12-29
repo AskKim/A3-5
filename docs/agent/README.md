@@ -23,7 +23,7 @@ map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md).
 A page under `rules/` is not scratch: remove it only together with the pointer to it in the
 always-loaded file. `state/` pages are rewritten as the work moves.
 
-### state/ — what is true at the start of a run
+### state/ — read only when a run needs one of these pages
 
 Only the standing state pages remain, each listed with its reason in [`docs/README.md`](../README.md):
 
