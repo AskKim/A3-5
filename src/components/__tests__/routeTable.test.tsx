@@ -20,7 +20,7 @@ import { afterEach, beforeAll, afterAll, describe, expect, it, vi } from 'vitest
 import { ROUTES, ROUTE_LABELS, ROUTE_VIEWS } from '../routes';
 import type { RouteRenderContext } from '../routes/types';
 import { RouteHeading } from '../RouteHeading';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
 import { useDeviceCapability } from '../../storage/deviceCapabilityDetector';
 import { createMemoryStorageAdapter } from '../../hooks/__tests__/support/memoryStorageAdapter';
@@ -69,32 +69,9 @@ function preloadRouteScreens(): Promise<unknown> {
 }
 
 // The route table suite checks wiring, headings, module owners and navigation, not sample-data
-// volume. Build the shipped sample once, then keep a compact, consistent slice of the default
-// species (Rabbit): 16 animals with their own records. The store, context and every screen stay
-// real; the DOM no longer renders 3,440 animals and their records 27 times in the heading sweep.
-const fullSampleSnapshot = buildFullPredefinedSampleSnapshot();
-const sampleSpecies = fullSampleSnapshot.settings.defaultSpecies;
-const sampleAnimals = fullSampleSnapshot.animals
-  .filter((animal) => animal.species === sampleSpecies)
-  .slice(0, 16);
-const sampleAnimalIds = new Set(sampleAnimals.map((animal) => animal.id));
-const sampleSnapshot: WorkspaceSnapshot = {
-  ...fullSampleSnapshot,
-  animals: sampleAnimals,
-  cages: fullSampleSnapshot.cages.filter((cage) => cage.species === sampleSpecies),
-  breedings: fullSampleSnapshot.breedings.filter((breeding) => breeding.species === sampleSpecies),
-  tasks: fullSampleSnapshot.tasks.filter((task) => task.species === sampleSpecies),
-  careLogs: fullSampleSnapshot.careLogs.filter(
-    (log) => log.species === sampleSpecies && sampleAnimalIds.has(log.animalId)
-  ),
-  shows: fullSampleSnapshot.shows.filter((show) => show.species === sampleSpecies),
-  animalPhotos: fullSampleSnapshot.animalPhotos.filter((photo) =>
-    sampleAnimalIds.has(photo.animalId)
-  ),
-  woolHarvests: (fullSampleSnapshot.woolHarvests ?? []).filter((harvest) =>
-    sampleAnimalIds.has(harvest.animalId)
-  ),
-};
+// volume. The shared compact sample snapshot keeps the real store, context and every screen while
+// keeping the DOM small across the 27-screen heading sweep and the route mount checks.
+const sampleSnapshot: WorkspaceSnapshot = makeCompactSampleSnapshot();
 const cloneSampleSnapshot = (): WorkspaceSnapshot => structuredClone(sampleSnapshot);
 
 interface MountedWorkspace {
@@ -150,6 +127,17 @@ function renderRoute(route: keyof typeof ROUTES, context: RouteRenderContext) {
   return render(<Suspense fallback={<p>loading route</p>}>{ROUTE_VIEWS[route].render(context)}</Suspense>);
 }
 
+// One real workspace serves the heading sweep and all six route render tests; mounting it once
+// removes a second store load from the file.
+let workspace!: MountedWorkspace;
+beforeAll(async () => {
+  const [mounted] = await Promise.all([mountWorkspace(), preloadRouteScreens()]);
+  workspace = mounted;
+});
+afterAll(() => {
+  workspace?.unmount();
+});
+
 describe('the route table', () => {
   const routeIds = Object.keys(ROUTES) as Array<keyof typeof ROUTES>;
 
@@ -189,8 +177,6 @@ describe('the page heading', () => {
   const lazyRouteWait = { timeout: 10_000 };
 
   it('gives every route exactly one <h1> and it is #page-title', async () => {
-    // Load the screen modules while the workspace store is still opening.
-    const [workspace] = await Promise.all([mountWorkspace(), preloadRouteScreens()]);
     const problems: string[] = [];
 
     // Mount every route first and wait for all lazy screens together. React holds a resolved
@@ -244,7 +230,6 @@ describe('the page heading', () => {
       unmount();
     }
 
-    workspace.unmount();
     expect(problems).toEqual([]);
     // The sweep mounts every route and waits for each lazy chunk, so its own budget is the number of
     // routes times the widest wait. The 15 s default ran out under a loaded full-suite run and read as
@@ -256,16 +241,6 @@ describe('the route renders', () => {
   // A lazy screen chunk resolves through a dynamic import; under a loaded full-suite run that can
   // take longer than the default one-second wait, so every lazy mount gets the same wide budget.
   const lazyRouteWait = { timeout: 10_000 };
-
-  // The real workspace is mounted once for all six mount tests; each test unmounts only its screen
-  // (afterEach cleanup) and the store stays alive across them.
-  let workspace!: MountedWorkspace;
-  beforeAll(async () => {
-    workspace = await mountWorkspace();
-  });
-  afterAll(() => {
-    workspace?.unmount();
-  });
 
   it('mounts the module-switched helper page with its owner and its way back', async () => {
     const { container } = renderRoute('hider-helper', workspace.context);
