@@ -12,10 +12,18 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = process.cwd();
 const LOG = join(ROOT, 'prompts/preflight/uni/scripts/preflight-log.mjs');
@@ -38,12 +46,62 @@ const runnable = (phase: string) => sweepSteps.filter((step) => step.phase === p
 const phaseA = runnable('A');
 const phaseB = runnable('B');
 
+const dirs: string[] = [];
+let templateRoot: string | null = null;
+let templateRepo: string | null = null;
+
+// Every fixture repo sets its own user.name/user.email and commit.gpgsign, so the host's system
+// and global git config are never needed. Skipping them keeps the fixtures hermetic and stops each
+// git child process from reading the host config on every start.
+const GIT_HERMETIC_ENV: Record<string, string> = {
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
+};
+const savedGitEnv: Record<string, string | undefined> = {};
+beforeAll(() => {
+  for (const [key, value] of Object.entries(GIT_HERMETIC_ENV)) {
+    savedGitEnv[key] = process.env[key];
+    process.env[key] = value;
+  }
+});
+afterAll(() => {
+  for (const [key, value] of Object.entries(savedGitEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+  if (templateRoot) rmSync(templateRoot, { recursive: true, force: true });
+});
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
 const git = (dir: string, args: string[]) =>
   spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+
+// Built once per test process: an initialized repo with the fixture user config. Each test copies
+// it into its own temp directory, so git init and the three config writes are paid once per file
+// instead of once per test. An empty git template skips the sample hooks in every copy.
+function getTemplateRepo(): string {
+  if (templateRepo) return templateRepo;
+  const base = mkdtempSync(join(tmpdir(), 'pf-phase-passthrough-template-'));
+  templateRoot = base;
+  const emptyTemplate = join(base, 'empty-template');
+  mkdirSync(emptyTemplate);
+  const dir = join(base, 'repo');
+  mkdirSync(dir);
+  git(dir, ['init', '-q', '-b', 'main', `--template=${emptyTemplate}`, '.']);
+  git(dir, ['config', 'user.email', 'test@example.com']);
+  git(dir, ['config', 'user.name', 'Test']);
+  git(dir, ['config', 'commit.gpgsign', 'false']);
+  templateRepo = dir;
+  return templateRepo;
+}
 
 /** A throwaway workspace with the real manifest and launcher, a seeded state and one commit. */
 function fixture(overrides: Record<string, unknown> = {}): string {
   const dir = mkdtempSync(join(tmpdir(), 'pf-phase-passthrough-'));
+  dirs.push(dir);
+  cpSync(getTemplateRepo(), dir, { recursive: true });
   mkdirSync(join(dir, 'prompts/preflight/uni/manifest'), { recursive: true });
   mkdirSync(join(dir, 'docs'), { recursive: true });
   writeFileSync(join(dir, MANIFEST_REL), JSON.stringify(manifest, null, 2));
@@ -72,9 +130,6 @@ function fixture(overrides: Record<string, unknown> = {}): string {
       2
     )
   );
-  git(dir, ['init', '-q']);
-  git(dir, ['config', 'user.email', 'test@example.com']);
-  git(dir, ['config', 'user.name', 'Test']);
   git(dir, ['add', '-A']);
   git(dir, ['commit', '-q', '-m', 'fixture']);
   return dir;
@@ -103,7 +158,16 @@ const logStep = (dir: string, step: string, extra: string[] = []) =>
     ...extra,
   ]);
 
-const headSha = (dir: string) => git(dir, ['rev-parse', 'HEAD']).stdout.trim();
+/** Reads the current branch tip from the loose ref file instead of spawning git rev-parse. */
+const headSha = (dir: string) => {
+  const gitDir = join(dir, '.git');
+  const head = readFileSync(join(gitDir, 'HEAD'), 'utf8').trim();
+  if (head.startsWith('ref: ')) {
+    const refPath = join(gitDir, head.slice(5).trim());
+    if (existsSync(refPath)) return readFileSync(refPath, 'utf8').trim();
+  }
+  return (git(dir, ['rev-parse', 'HEAD']).stdout ?? '').trim();
+};
 
 describe('preflight phase pass-through', () => {
   it('writes the Phase A exit when a freebuff run completes its last runnable step', () => {
