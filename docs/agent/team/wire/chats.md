@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 06:13 CST — chats (chat: freebuff/8b8474b3e778f018589df9b6)
+
+- Did: Work order SWEEP-2026-12-28-MED-LOW created and claimed by this chat from the 2026-12-28 full sweep report MED rows (LOW totals 0 in the report; MED 6: a11y-setup, a11y-check, spaghetti-audit, agent-optimization-audit x2, reusability-check). Rows: M1 consolidate getDefaultStorage in 11 domain preference files to src/domain/localStorageAccess.ts; M2 consolidate readRows in kindling/task CSV importers to src/domain/importers/csvRows.ts; M3 triage record docs/agent/state/DUPLICATE_HELPERS_TRIAGE.md for all 53 scan:duplicate-helpers groups (2 consolidated, 51 kept with reasons); M4 verify:agent-config already present on main from SWEEP-2026-12-28-CRIT-HIGH H2, re-checked PASS; M5 safeCents consolidation declined: pointing judgeNotebook at economicsLedger/shared measured 145 audit-build chunks against the 143 ceiling (npm run build:audit + verify:audit-budget), so it stays split and the reason is in the triage page. Owner rows: AGENTS.md 20,774 B against 24,000 B gate budget stays owner row hold-agents-md-trim; the a11y rendered walk and print-media rows stay host-blocked because Chromium lacks libglib-2.0.so.0 here (run verify:reflow-browser and verify:print-pages on a host with Chromium libraries). Plan file could not be placed in AskKim/staging from this chat (no staging checkout and no write rights); this entry is the plan and the claim and asks an assistant to place plans/workorder-sweep-2026-12-28-med-low.yaml with the same rows and claims/freebuff-8b8474b3e778f018589df9b6.md.
+- Ref: AskKim/staging plans/workorder-sweep-2026-12-28-med-low.yaml, whole plan; claim requested at claims/freebuff-8b8474b3e778f018589df9b6.md; findings from prompts/preflight/uni/reports/ (a11y-baseline, a11y-check, spaghetti-audit, agent-optimization-audit, reusability-audit, final-report); commits 7ac32b4b3, 4fffa415c, 1c428a4b9, merge d74c8bc09; queue branch queued for the merge train.
+- Do not repeat: Owner rows hold-agents-md-trim, a11y rendered walk on a Chromium host and crawl strings account-verification-strings stay owner-side; no dependency, feature, ceiling, boot-lock or workflow change and no gate/cap/ceiling edit.
+- Chat: freebuff/8b8474b3e778f018589df9b6
+
 ### 2026-12-29 03:03 CST — chats (chat: freebuff/live-docs-precache-audit-2026-12-29)
 
 - Did: Listed docs/agent/findings/PRECACHE_AUDIT_308.md on docs/agent/LIVE_DOCS.txt so verify:live-docs passes; the page is a real keeper precache audit landed at a134c24a9 with its docs/README row but no live-list line.
