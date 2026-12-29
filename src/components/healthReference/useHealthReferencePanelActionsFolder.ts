@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Folder, PDF preview and upload actions for the Health Reference panel.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Handles connecting and refreshing the vet-PDF folder, previewing and saving PDFs, and the backup reminder writes.
  */
 
 import { useCallback } from 'react';

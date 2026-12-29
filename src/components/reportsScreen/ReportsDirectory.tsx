@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Left column: searchable report directory and its no-match state.
+ *
+ * PART 1 — FOR HUMANS: The searchable report directory column and its no-match state.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the report template categories and entries from the reports state.
  */
 
 import { ChevronRight, ClipboardList, Search } from 'lucide-react';

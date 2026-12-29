@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Shared types and helpers for the animal editor modal split.
+ *
+ * PART 1 — FOR HUMANS: Shared types and the money parser for the animal editor modal split.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Defines `AnimalEditorModalProps` and `parseMoneyToCents` used by the modal and its parts.
  */
 import type { ShowEvent, WorkspaceSnapshot } from '../../domain/models';
 import {

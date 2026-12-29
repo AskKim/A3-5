@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The herd screen's toolbar actions: add animal, quick add, batch tools and QR scan entries.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the route-gated action buttons from the herd screen view state.
  */
 import { ChevronDown, ClipboardCheck, Plus, QrCode, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../../app/ModuleHider';

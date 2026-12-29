@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The sandboxed print preview dialog for pedigrees, cards and documents: options, preview stage, zoom and file actions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Composes the `print-preview/` panels and `printPreview/` hooks around one preview document.
  */
 
 import { useEffect, useId, useRef } from 'react';

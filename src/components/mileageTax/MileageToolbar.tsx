@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The mileage panel toolbar: add trip, year and purpose filters, print and export actions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders the filters and actions from the mileage panel hook.
+ */
 import { Download, Plus, Printer } from 'lucide-react';
 import { makeEmptyForm } from './shared';
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';

@@ -55,6 +55,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeGapFinder.ts` | Ranks active animals closest to a full 3-generation pedigree and names only the highest-level missing ancestors, so the keeper knows which paper pedigrees unlock the most lineage. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
+| `animalEditorGeneticsSectionTypes.ts` | Shared prop and handler types for the animal editor genetics section and its parts. |
 | `carrierGenetics/carrierDisclosures.ts` | Species carrier trait suggestions and compact disclosure formatting; re-exports shared disclosure helpers. |
 | `carrierGenetics/coatClearances.ts` | Extracts homozygous coat clearances from genotype strings using the species coat-clear rules. |
 | `carrierGenetics/herdFilter.ts` | `HerdCarrierFilterMode` and `doesAnimalMatchCarrierFilter` over lineage analyses. |
@@ -72,6 +73,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `parentProductionScorecard.ts` | Summarizes confirmed litters, survival rate, weaning stats and days since the last litter for a dam or sire profile card. |
 | `rebreedPrefill.ts` | Checks whether both parents from a past litter are still available to breed again and lists helpful heads-ups (archived, sample, already pending, or rest window); never auto-saves a breeding. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
+| `fosterPairing.ts` | Foster-kit pairing between two litters born close together: lists eligible same-species dams within ±10 days and reads/writes the plain-English summary note line. |
 | `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
 | `calendarExport/genericIcs.ts` | Generic RFC 5545 ICS builder with escaped text, folded lines, deterministic UID and output metadata. |
 | `calendarExport/googleCalendar.ts` | Deterministic Google Calendar event ids, event payloads and external calendar web URLs. |
@@ -119,10 +121,14 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `speciesDueCounts.ts` | Counts overdue and due-today chores for each species so the species switcher shows which barn needs attention first, with no clutter when nothing is due. |
 | `seasonalTaskPacks.ts` | Ready-made seasonal barn-prep chore packs (Winter Freeze, Summer Heat, Show Season Kickoff, Spring Sanitize) that preview before adding and skip open duplicates. |
 | `bulkHerdUpdates.ts` | Exact field changes for the bulk herd actions — assign a cage, set a status or the For Sale flag, and log one care or weight entry — so a batch update changes only what the keeper chose. |
+| `recurringChore.ts` | The repeat rule for everyday barn chores: the next due date (pure UTC date math), the duplicate guard and the device-local map that remembers which chore repeats. |
 | `ownershipAttribution.ts` | Builds the one ownership line a pedigree card shows when an animal is co-owned, leased or at stud service; a custom line always wins. |
 | `adjacentAnimalNav.ts` | Steps to the previous or next animal in the current herd list without going back to the list screen. |
 | `ageBadge.ts` | Turns a birth date into a short readable age badge (days, weeks, or years and months) plus a full spoken description for screen readers; rejects malformed, impossible and future dates. |
 | `animalTimeline.ts` | Merges one animal's dated life milestones, weights, breeding records, health notes and show honors into one chronological timeline; never invents a blank or invalid date. |
+| `animalExit.ts` | Builds the record changes for one calm exit: sale, death, cull or rehome; archives the animal, clears the cage if asked and adds one timestamped note line without deleting the record. |
+| `photoOrder.ts` | Pure helpers that reorder an animal's gallery photos and pick the CSS position class for a cover photo's focal point. |
+| `quickSnapPhotoTarget.ts` | Picks the animal the quick Snap Animal Photo button suggests first. |
 | `compareTwoAnimals.ts` | Builds the side-by-side comparison rows for two selected animals, marks differences case-insensitively and uses '—' for missing or blank values. |
 | `savedViews.ts` | Remembers the last list filter and saves named 1-tap views (like "For Sale" or "Active Withdrawal") per species, keeping sample herd views separate. |
 | `sequentialTattooId.ts` | Remembers an optional per-species tattoo or ear-tag pattern (like WC26-01) and suggests the first unused number in that species. |
@@ -142,6 +148,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `healthReferenceConcerns/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
 | `healthReferenceConcerns/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
 | `vetVisitPacket.ts` | Builds a one-page Veterinary Visit Packet from records the app already holds — signalment, age, body condition score, recent weights, active withdrawal holds and the last 14 days of care notes; missing fields print "Not recorded". |
+| `treatmentPresets.ts` | Saved treatment presets (medication name, dose note, route, withdrawal days) that a keeper reuses for routine preventative care, stored per species on this device only. |
+| `weightRangeCheck.ts` | Compares an animal's weight with a breed's optional min/max weight bounds and stores the keeper's own bounds per breed on this device. |
 
 ## Backups, sync and storage policy
 
@@ -163,11 +171,15 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `coldStorePeek.ts` | Tags offloaded animal bundles with short personal notes and searches inside a bundle before restoring; the tag map is prototype-safe and wrapped in try/catch. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
 | `backupSafetyCheck.ts` | Pure helpers for the 3-2-1 backup safety check card — vault check date, downloaded file honesty message, and the keeper-logged USB/SD copy date. |
+| `backupDrillReminder.ts` | Decides when the monthly Backup Drill reminder strip should appear and remembers a one-week snooze so the reminder stays quiet. |
+| `backupDrillStamps.ts` | Stores the Backup Health Drill "Verified OK" stamps on this device, so a verified backup keeps its stamp after a reload. |
 | `snapshotCompare.ts` | Read-only comparison between the live herd and a saved backup, plus health-drill summary wording; compares strictly by animal id and never mutates either snapshot. |
 | `interruptedActionNotice.ts` | The exact three lines shown after a cut-off save, import or ZIP backup reopens in the old state. |
 | `freshShellReloadKeys.ts` | The app's stored session key and precache message names for the stale-shell recovery reload; the shared helper in `src/utils/freshShellReload.ts` carries no app name. |
 | `archiveInspector.ts` | Dry-run inspection of a backup before a restore. |
+| `quarantineSummary.ts` | Turns a set-aside copy's raw details (date, size and reason) into plain words a keeper can read and adds up the space it takes. |
 | `encryptedExport.ts` | Password-protected export envelopes. |
+| `subsetExport.ts` | Builds a small, shareable JSON file holding only the animals the keeper selected plus the linked parents and grandparents needed to read their pedigrees. |
 | `workspaceBackupParsing.ts` | Readers that normalize a JSON backup one entity family at a time; `syncAndExports.ts` keeps the entry point. |
 | `workspaceBackupParsing/clientRegisters.ts` | Reads client contacts, waitlist entries and animal reservations from a backup; moved out of `workspaceBackupParsing.ts`. |
 | `workspaceBackupParsing/speciesProfiles.ts` | Reads the species profile list from a backup, or the shipped presets when none exist; moved out of `workspaceBackupParsing.ts`. |
@@ -227,6 +239,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `breedingTickSheetPrint.ts` | The tick sheet of recent breedings for the Tasks screen: one portrait Letter page, one line per breeding from the last 35 or 60 days, each a tick box, the sire, the dam, the bred date and the due date. Row height is one rule: a full page of rows reaches the bottom of the page, a short list keeps a comfortable height and stops, and a long list never squeezes below the minimum. |
 | `tasksScreenPrint.ts` | The paper copy of the tasks the Tasks screen is showing: the same filtered and sorted rows, in order, each a tick box, title, due date, category, priority and linked animal. Letter portrait, black ink on white; rows never split across a page and the table header repeats on each printed page. |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
+| `memorialKeepsakeDocument.ts` | Builds the printable Memorial Keepsake card HTML for the print preview. |
+| `memorialSummary.ts` | The facts behind a deceased, retired or archived animal's memorial keepsake: lifespan, offspring counts and show honors. |
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |

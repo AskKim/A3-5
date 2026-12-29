@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The carrier-trait fields and clearance proofs inside the animal editor's genetics section.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders suspected and confirmed carrier pickers and the cleared-carrier proof rows from the section props.
+ */
 import { reconcileCarrierTraitLists } from '../../../domain/carrierGenetics';
 import { CLEARED_CARRIER_PROOF_LABELS, ClearedCarrierProofType } from '../../../domain/models';
 import { CarrierTraitCombobox } from '../../CarrierTraitCombobox';

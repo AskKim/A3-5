@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared props, form state and form helpers for the Mileage & Tax panel parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Defines `MileageTaxPanelProps`, `MileageFormState`, `makeEmptyForm` and `logToFormState`.
+ */
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import {
   WorkspaceSettings,

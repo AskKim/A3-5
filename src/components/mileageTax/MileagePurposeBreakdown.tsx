@@ -1,3 +1,12 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The mileage breakdown by trip purpose.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Renders per-purpose trip counts and deductible amounts from the panel hook.
+ */
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
 export function MileagePurposeBreakdown({ ctx }: { ctx: MileageTaxPanelHandle }) {
   const { summary, currencyCode } = ctx;
