@@ -842,6 +842,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/taskSnooze.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/savedViews.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/growoutSpaceCalc.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/weanSplitPlan.ts` — `pedigree-domain` — Wean & Split Litter summary and disposition mapping (WO-79).
 - `src/domain/pedigreeGapFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/sequentialTattooId.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/dashboardQuickActions.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.

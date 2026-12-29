@@ -452,7 +452,14 @@ export function useBreedingOutcomeModal(
           regCount > 0 && outOffspringDrafts.length > 0
             ? outOffspringDrafts
                 .slice(0, regCount)
-                .map(({ name, tattoo, sex }) => ({ name, tattoo, sex }))
+                .map(({ name, tattoo, sex, disposition, variety, cageLocation }) => ({
+                  name,
+                  tattoo,
+                  sex,
+                  ...(disposition ? { disposition } : {}),
+                  ...(variety ? { variety } : {}),
+                  ...(cageLocation ? { cageLocation } : {}),
+                }))
             : undefined,
         shiftPostBirthTasksToActualDate:
           outShiftPostBirthTasks && outcomeStalePostBirth.staleEntries.length > 0,

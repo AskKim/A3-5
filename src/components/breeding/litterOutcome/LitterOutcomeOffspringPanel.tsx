@@ -22,6 +22,7 @@ import {
 import { isAppRouteEnabled } from '../../../app/ModuleHider';
 import { juniorAgeMonthsForSpecies } from '../../../domain/models/helpers';
 import { RecordField } from '../../RecordField';
+import { summarizeWeanSplit } from '../../../domain/weanSplitPlan';
 import { mutedLabel, inkSemibold, hintRelaxed, mutedSmall } from './shared';
 import type { LitterOutcomeModalProps } from './shared';
 
@@ -29,6 +30,9 @@ interface LitterOutcomeOffspringPanelProps {
   baseId: LitterOutcomeModalProps['baseId'];
   speciesProfile: LitterOutcomeModalProps['speciesProfile'];
   outOffspringDrafts: LitterOutcomeModalProps['outOffspringDrafts'];
+  outStatus: LitterOutcomeModalProps['outStatus'];
+  weanSplitOpen: boolean;
+  setWeanSplitOpen: Dispatch<SetStateAction<boolean>>;
   idLabels: LitterOutcomeModalProps['idLabels'];
   outKitInheritance: LitterOutcomeModalProps['outKitInheritance'];
   onGoToHerd: LitterOutcomeModalProps['onGoToHerd'];
@@ -65,6 +69,9 @@ export function LitterOutcomeOffspringPanel({
   baseId,
   speciesProfile,
   outOffspringDrafts,
+  outStatus,
+  weanSplitOpen,
+  setWeanSplitOpen,
   idLabels,
   outKitInheritance,
   onGoToHerd,
@@ -96,6 +103,11 @@ export function LitterOutcomeOffspringPanel({
   handleFillBlankNames,
   updateOutcomeDraft,
 }: LitterOutcomeOffspringPanelProps) {
+  const weanSplit = summarizeWeanSplit(outOffspringDrafts);
+  const weanSplitVisible = outStatus === 'Weaned' || weanSplitOpen;
+  const weanSplitPanelId = `${baseId}-wean-split-panel`;
+  const focusRing =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]';
   return (
     <>
             {outOffspringDrafts.length > 0 && (
@@ -239,6 +251,39 @@ export function LitterOutcomeOffspringPanel({
                   </div>
                 </div>
 
+                <div className="rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => setWeanSplitOpen((open) => !open)}
+                    aria-expanded={weanSplitVisible}
+                    aria-controls={weanSplitPanelId}
+                    className={`w-full min-h-11 px-2 flex items-center justify-between gap-2 text-left text-xs font-semibold text-[var(--workspace-ink)] rounded-md hover:bg-[var(--workspace-subtle)] ${focusRing}`}
+                  >
+                    <span>Wean &amp; Split View</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 motion-safe:transition-transform ${
+                        weanSplitVisible ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div id={weanSplitPanelId} hidden={!weanSplitVisible} className="space-y-2 pt-1">
+                    <p
+                      role="status"
+                      aria-live="polite"
+                      className="text-[11px] font-medium text-[var(--workspace-ink)]"
+                    >
+                      Keep {weanSplit.keep} · For Sale {weanSplit.forSale} · Growout {weanSplit.growout}
+                      {' · '}
+                      {weanSplit.female} female · {weanSplit.male} male · {weanSplit.unknown} unknown
+                    </p>
+                    <p className={hintRelaxed}>
+                      Optional per {speciesProfile.offspringLabel.toLowerCase()}: disposition, provisional
+                      variety and cage. For Sale sets the For Sale flag; Growout adds a Growout note.
+                    </p>
+                  </div>
+                </div>
+
                 <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5 scrollbar-themed">
                   {outOffspringDrafts.map((row, idx) => {
                     const rowConflict = litterTattooConflicts.find((c) => c.rowIndex === idx);
@@ -291,6 +336,40 @@ export function LitterOutcomeOffspringPanel({
                           </option>
                           <option value="Unknown">Unknown</option>
                         </select>
+                        {weanSplitVisible && (
+                          <>
+                            <select
+                              aria-label={`${speciesProfile.offspringLabel} #${idx + 1} disposition`}
+                              value={row.disposition ?? 'keep'}
+                              onChange={(e) =>
+                                updateOutcomeDraft(idx, {
+                                  disposition: e.target.value as LitterOutcomeModalProps['outOffspringDrafts'][number]['disposition'],
+                                })
+                              }
+                              className={`sm:col-span-4 min-w-0 min-h-11 px-2.5 rounded-full bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs ${focusRing}`}
+                            >
+                              <option value="keep">Keep</option>
+                              <option value="for-sale">For Sale</option>
+                              <option value="growout">Growout</option>
+                            </select>
+                            <input
+                              type="text"
+                              aria-label={`${speciesProfile.offspringLabel} #${idx + 1} provisional variety`}
+                              placeholder="Provisional variety"
+                              value={row.variety ?? ''}
+                              onChange={(e) => updateOutcomeDraft(idx, { variety: e.target.value })}
+                              className={`sm:col-span-4 min-w-0 min-h-11 px-2 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs ${focusRing}`}
+                            />
+                            <input
+                              type="text"
+                              aria-label={`${speciesProfile.offspringLabel} #${idx + 1} cage`}
+                              placeholder="Cage"
+                              value={row.cageLocation ?? ''}
+                              onChange={(e) => updateOutcomeDraft(idx, { cageLocation: e.target.value })}
+                              className={`sm:col-span-4 min-w-0 min-h-11 px-2 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs ${focusRing}`}
+                            />
+                          </>
+                        )}
                       </div>
                     );
                   })}
