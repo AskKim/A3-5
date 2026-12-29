@@ -10,8 +10,9 @@
  * ticked-id set, the confirm flag and the batch handlers; this module renders the same element tree
  * and keeps the same guards, so nothing about the flow moved.
  */
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import type React from 'react';
+import type { ComponentProps } from 'react';
 import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
 import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/saleSheetExport';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -23,11 +24,17 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 import { useUndoToast } from '../../hooks/useUndoToast';
 import { UndoToastBanner } from '../common/UndoToastBanner';
 import type { ArchiveUndoRecord } from '../../hooks/workspaceStore/useAnimalsCrud';
-import {
-  BulkAssignCageDialog,
-  BulkLogGroupCareDialog,
-  BulkSetStatusDialog,
-} from './HerdBulkActionDialogs';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
+
+const BulkAssignCageDialog = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./HerdBulkActionDialogs')['BulkAssignCageDialog']>
+>(() => import('./HerdDeferredDialogs'), 'BulkAssignCageDialog', 'Assign Cage');
+const BulkSetStatusDialog = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./HerdBulkActionDialogs')['BulkSetStatusDialog']>
+>(() => import('./HerdDeferredDialogs'), 'BulkSetStatusDialog', 'Set Status');
+const BulkLogGroupCareDialog = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./HerdBulkActionDialogs')['BulkLogGroupCareDialog']>
+>(() => import('./HerdDeferredDialogs'), 'BulkLogGroupCareDialog', 'Log Group Care');
 
 const SHARED_CLASS_1 = 'min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
 const SALE_SHEET_BUTTON_CLASS = `${SHARED_CLASS_1} disabled:opacity-50 disabled:cursor-not-allowed`;
@@ -447,30 +454,42 @@ export function HerdBulkActionBar({
   )}
 
     {activeDialog === 'cage' && checkedIds.length > 0 && (
-      <BulkAssignCageDialog
-        animals={animals}
-        checkedIds={checkedIds}
-        onApply={applyAnimalUpdate}
-        onClose={() => setActiveDialog(null)}
-      />
+      <InlineChunkBoundary label="the Assign Cage dialog">
+        <Suspense fallback={null}>
+          <BulkAssignCageDialog
+            animals={animals}
+            checkedIds={checkedIds}
+            onApply={applyAnimalUpdate}
+            onClose={() => setActiveDialog(null)}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     )}
     {activeDialog === 'status' && checkedIds.length > 0 && (
-      <BulkSetStatusDialog
-        animals={animals}
-        checkedIds={checkedIds}
-        onApply={applyAnimalUpdate}
-        onClose={() => setActiveDialog(null)}
-      />
+      <InlineChunkBoundary label="the Set Status dialog">
+        <Suspense fallback={null}>
+          <BulkSetStatusDialog
+            animals={animals}
+            checkedIds={checkedIds}
+            onApply={applyAnimalUpdate}
+            onClose={() => setActiveDialog(null)}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     )}
     {activeDialog === 'care' && checkedIds.length > 0 && (
-      <BulkLogGroupCareDialog
-        animals={animals}
-        checkedIds={checkedIds}
-        weightUnit={weightUnit}
-        speciesName={speciesProfile.name}
-        onApply={applyCareUpdate}
-        onClose={() => setActiveDialog(null)}
-      />
+      <InlineChunkBoundary label="the Log Group Care dialog">
+        <Suspense fallback={null}>
+          <BulkLogGroupCareDialog
+            animals={animals}
+            checkedIds={checkedIds}
+            weightUnit={weightUnit}
+            speciesName={speciesProfile.name}
+            onApply={applyCareUpdate}
+            onClose={() => setActiveDialog(null)}
+          />
+        </Suspense>
+      </InlineChunkBoundary>
     )}
 
     {/* Outside the ticked-row guard: the selection clears after a bulk update, and the confirmation stays. */}

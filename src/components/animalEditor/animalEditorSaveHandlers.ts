@@ -140,6 +140,7 @@ export function createAnimalEditorSaveHandlers(ctx: AnimalEditorSaveContext) {
           offloadedColdKey: initialAnimal?.offloadedColdKey, offloadedAtIso: initialAnimal?.offloadedAtIso,
         }, stagedPhotos.length > 0 ? stagedPhotos : undefined);
       } catch (err) {
+        // Surface conflict or save error in modal UI.
         if (err instanceof ConcurrentEditConflictError) {
           cloneAfterSaveRef.current = false;
           setConcurrentConflict({
@@ -158,7 +159,8 @@ export function createAnimalEditorSaveHandlers(ctx: AnimalEditorSaveContext) {
         setSubmitGuardError('Could not save record to browser storage — your typed entries have been kept intact. Open Recovery & Backups to export or free space, then try again.');
         return;
       }
-      if (weightUnit !== preferredUnit) try { await onRememberWeightUnit?.(weightUnit); } catch { /* preference write never fails the save */ }
+      if (weightUnit !== preferredUnit) try { await onRememberWeightUnit?.(weightUnit); } catch { // preference write never fails the save
+      }
       const savedId = typeof savedResult === 'string' && savedResult.trim() ? savedResult.trim() : initialAnimal?.id || '';
       if (becomingRetired && opfsSupported && onOffloadRetiredAnimal && savedId) {
         cloneAfterSaveRef.current = false;

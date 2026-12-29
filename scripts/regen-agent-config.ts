@@ -63,7 +63,7 @@ export const DIGEST_PRIMER_CAP_BYTES = 6_000;
  */
 export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
-const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
+export const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
 const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
 
 /**
