@@ -135,6 +135,7 @@ A page under `rules/` is never deleted alone: deleting it deletes a rule's expla
 - [`EMPTY-STATES-2026-12-29.md`](./agent/findings/EMPTY-STATES-2026-12-29.md) — phone-first then desktop walk of reachable empty states on a no-animal workspace and an animal-with-no-records workspace for build `ed1154f8 / index-CWLGMbHK.js`: 27 numbered rows; reasons, next steps, and the two empty-state rows missing a next step (Breeding nestbox panel; Journal unreachable in the keeper build).
 - [`NARROW-DENSE-SCREENS-2026-12-29.md`](./agent/findings/NARROW-DENSE-SCREENS-2026-12-29.md) — narrow-width walk of the six dense screens at 320 and 390 px in the production keeper build: two clear breaks (pedigree chart opens off its subject at 320 px; Import review file row collapses at 320 px) and four screens that held; report only, no app code changed.
 - [`PRECACHE_AUDIT_308.md`](./agent/findings/PRECACHE_AUDIT_308.md) — read-only audit of the keeper offline precache: 102 entries / 4,735,046 B inside the unchanged ceiling, the biggest entries listed, and which entries a fresh install could drop without losing offline boot.
+- [`FIRST-TEN-MINUTES-2026-12-29.md`](./agent/findings/FIRST-TEN-MINUTES-2026-12-29.md) — first-ten-minutes walk of the core loop on the production keeper build `2f5465cc / index-CSmPYBH_.js` with an empty herd and no history: 13 numbered rows of keeper questions, 8 the app does not answer on that screen, one named for a one-sentence fix (Breeding Record Rest window); report only, no app code changed.
 
 #### `rules/` — the detail behind a one-line rule
 
