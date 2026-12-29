@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_DISPLAY_PREFS } from '../../domain/displayPrefs';
 import {
   applyDisplayPrefsToDocument,
+  bindDisplayPrefsToDocument,
   getScopedDisplayPrefsStorageKey,
   readDisplayPrefs,
   updateDisplayPrefs,
@@ -20,6 +21,7 @@ describe('displayPrefsStorage', () => {
     document.documentElement.style.removeProperty('--app-text-scale');
     delete document.documentElement.dataset.contrast;
     delete document.documentElement.dataset.calm;
+    document.documentElement.removeAttribute('data-privacy-blur');
     document.head.innerHTML = '<meta name="theme-color" content="#f2e9da">';
   });
 
@@ -83,5 +85,25 @@ describe('displayPrefsStorage', () => {
     expect(document.documentElement.style.getPropertyValue('--app-text-scale')).toBe('1');
     expect(document.documentElement.dataset.contrast).toBe('default');
     expect(document.documentElement.dataset.calm).toBe('off');
+  });
+
+  it('keeps Privacy Blur saved through other preference updates and applies it on reload', () => {
+    writeDisplayPrefs({
+      textScale: '100',
+      barnSunlight: false,
+      calmInterface: false,
+      privacyBlur: true,
+    });
+    const updated = updateDisplayPrefs({ textScale: '125' });
+    expect(updated.privacyBlur).toBe(true);
+    expect(readDisplayPrefs().privacyBlur).toBe(true);
+    expect(document.documentElement.getAttribute('data-privacy-blur')).toBe('true');
+
+    document.documentElement.removeAttribute('data-privacy-blur');
+    const cleanup = bindDisplayPrefsToDocument(document.documentElement, 'light', () => {});
+    expect(document.documentElement.getAttribute('data-privacy-blur')).toBe('true');
+    updateDisplayPrefs({ privacyBlur: false });
+    expect(document.documentElement.hasAttribute('data-privacy-blur')).toBe(false);
+    cleanup();
   });
 });
