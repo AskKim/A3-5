@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 09:40 CST — dana
+
+- Did: Fixed QUEUE-PREFLIGHT-PREPARE-ERROR-1 in .github/workflows/queue-preflight.yml (Kim approved 2026-12-29 07:11): npm run prepare now logs to /tmp/preflight-prepare.log, and on failure posts status 'preflight: merge-driver setup (npm run prepare) failed', prints log tail and exits 1 before fetch/merge. The git merge failure block posts 'preflight: merge conflict with origin/main' only when /tmp/preflight-merge.log shows CONFLICT or Automatic merge failed; otherwise posts 'preflight: merge with origin/main failed: <first error line>' (post_status cuts to 140 chars). Other // true lines, steps, triggers, permissions and states untouched. No test pins this workflow text. Checks: verify:gates PASS, git diff --check clean, workflow-catalog --gate PASS, adminWorkflowsCatalog.test.ts 5/5 PASS; no verify:yaml script exists. Commit 93dacc90a, landing merge 4f7a6a527.
+- Ref: QUEUE-PREFLIGHT-PREPARE-ERROR-1; .github/workflows/queue-preflight.yml; commit 93dacc90a, landing merge 4f7a6a527.
+- Do not repeat: Do not revert npm run prepare failure reporting or the real-conflict check in queue-preflight.yml; leave other // true lines, triggers, permissions and success/failure states unchanged.
+
+### 2026-12-29 09:29 CST — dana
+
+- Did: R10(b) second pass on HealthReferencePanel parts: split the three over-300 parts into under-300 files under src/components/healthReference/. Host HealthReferencePanel.tsx 269 lines / 9654 B. New files: useHealthReferencePanelActionsFolder.ts (278 / 9808), useHealthReferencePanelActionsWiki.ts (165 / 6332), composer useHealthReferencePanelActions.ts (18 / 713); HealthReferencePdfFolder.tsx (224 / 9783), HealthReferencePdfList.tsx (148 / 6710); useHealthReferencePanelState.ts (264 / 8824), healthReferencePanelStateType.ts (87 / 4036). Plus existing HealthReferenceBackupReminder.tsx (91 / 3855), shared.ts (20 / 580), useHealthReferencePanel.ts (14 / 545). Total 60840 B vs 65000 B cap (under by 4160 B); every file under 300 lines. Export path and props unchanged. No behavior change; data-testids kept. Checks: tsc, 4 health reference render test files (49 tests), verify:gates, build, verify:chunks, verify:bundle-budget, verify:a11y-targets, verify:silent-catches, verify:modules, verify:landing-tree PASS. Landed merge SHA 6a4218a03.
+- Ref: R10(b) row HealthReferencePanel parts second pass landed on A3-5 main
+- Do not repeat: nothing
+
 ### 2026-12-29 07:52 CST — dana
 
 - Did: R10(b) split AnimalEditorSections (1082 lines / 43934 B baseline) into host src/components/herd/AnimalEditorSections.tsx (5 lines / 252 B) plus src/components/herd/animalEditorSections/: shared.ts (50 / 4347), identity.tsx (152 / 5379), classification.tsx (226 / 8842), saleLoss.tsx (134 / 4940), visibility.tsx (252 / 11238), lineage.tsx (267 / 11077). Total 46075 B vs cap 46130 B (under by 55 B); every file under 300 lines. Export path and names unchanged (barrel re-exports). No behavior/wording change; data-testids kept. Checks: tsc, animalEditorModal.render (39) + hiddenModuleFieldHomes (7) = 46 tests, verify:gates, build, verify:chunks, verify:bundle-budget, verify:a11y-targets, verify:silent-catches, verify:modules, verify:human-register, verify:landing-tree, verify:test-baseline all PASS. Landed merge SHA cf2710341. Inventory + MODULES.md updated.

@@ -19,7 +19,7 @@ This is a hand-written map of where remaining work lives. It is a pointer, not a
 
 ## Pre-v4 open items — Kim's list (2026-12-25)
 
-Kim clears this list before she tags v4. Owners: Kim 13, Bea 1, Nora 1, chats 9.
+Kim clears this list before she tags v4. Owners: Kim 5, Bea 1, Nora 1, chats 10.
 
 One row per open item. This list pulls only what the records call open, empty or unresolved. It
 invents no owner and no reason. Owners are as the record names them; `chats` is the wire chat at
