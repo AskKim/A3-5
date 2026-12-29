@@ -58,7 +58,7 @@ interface KnownRedEntry {
 }
 
 /** What the committed list says, or why it cannot be used. */
-export interface KnownRedList {
+interface KnownRedList {
   entries: KnownRedEntry[];
   problems: string[];
 }
