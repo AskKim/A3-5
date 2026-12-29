@@ -373,6 +373,7 @@ function importCsvPedigreeEntryPass1(
     /** Rows that named nobody and were left behind, so the counts are not short by stealth. A
      *  comma-only line never reaches the row loop, so the reader's own blank-row count seeds it. */
     let rowsNamedNobody = blankRowCount;
+    const badPhotoCountWarnings: string[] = [];
     const duplicatesBefore = state.duplicateRowCount;
 
     rows.forEach((row, rIdx) => {
@@ -446,8 +447,19 @@ function importCsvPedigreeEntryPass1(
       const askingPriceCents = parseCurrencyToCents(pickField(row, 'askingPriceCents'));
       const saleNotes = sanitizePlainText(pickField(row, 'saleNotes'), 2000);
       const photoCountRaw = pickField(row, 'photoCount');
+      const photoCountIsUnreadable = photoCountRaw !== '' && !/^\d+$/.test(photoCountRaw);
       const photoCount = /^\d+$/.test(photoCountRaw) ? Number(photoCountRaw) : 0;
       const primaryPhotoFile = sanitizeSingleLineText(pickField(row, 'primaryPhotoFile'), 260);
+      if (photoCountIsUnreadable) {
+        const shownCount = sanitizeSingleLineText(photoCountRaw, 60);
+        const shownAnimal = sanitizeSingleLineText(animalName || tattoo, 80);
+        badPhotoCountWarnings.push(
+          `In "${entry.baseName}", row ${rIdx + 2}, Photo_Count "${shownCount}" for "${shownAnimal}" is not a number and was set to 0.` +
+            (primaryPhotoFile
+              ? ` The photo named in Primary_Photo_File, "${primaryPhotoFile}", will still be added to this animal if the image is in the ZIP.`
+              : '')
+        );
+      }
       const soldDateIso = otherDate(pickField(row, 'soldDateIso'));
       const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
       const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
@@ -513,7 +525,7 @@ function importCsvPedigreeEntryPass1(
         true
       );
 
-      if (photoCount > 0 && primaryPhotoFile) {
+      if ((photoCount > 0 || photoCountIsUnreadable) && primaryPhotoFile) {
         state.csvPhotoRefs.set(subject.id, primaryPhotoFile);
       }
 
@@ -570,6 +582,7 @@ function importCsvPedigreeEntryPass1(
       );
     }
 
+    warnings.push(...badPhotoCountWarnings);
     appendImportReadWarnings(warnings, readCounts);
   } catch (err) {
     // A broken data row keeps the reader's row number and names the field that is wrong, so the

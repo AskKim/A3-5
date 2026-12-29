@@ -4,7 +4,7 @@
 **Walk date:** 2026-12-29
 **Shape:** 11 — one record followed end to end across every screen that shows it.
 
-## PART 1 — what the screens say
+## PART 1 — FOR HUMANS: what the screens say
 
 ### The record and its setup
 
@@ -51,7 +51,7 @@ Final workspace counts on the screens: 3 Active rabbits (1 buck, 2 does), 0 arch
 
 Fields that are simply absent on a screen (for example Pedigree cards show variety without breed, Breeding Certificate does not name the kit, Birth Certificate omits breeder/owner under privacy mode, Emergency Summary omits breed/weight) are omissions, not contradictory values, and are not counted as seams.
 
-## PART 2 — FOR AI AND DEVELOPERS
+## PART 2 — FOR AI / DEVELOPERS
 
 ### Method and screens read
 
