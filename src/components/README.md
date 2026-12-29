@@ -241,6 +241,11 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | --- | --- |
 | `BreedingScreen.tsx` | The breeding workspace: pair selection, possible coat colors, logging. |
 | `BreedingCalendarPanel.tsx` | The offline month calendar with moon phases and the opt-in weather strip. |
+| `breedingCalendar/BreedingCalendarPanelPart1.tsx` | The breeding calendar header: month controls, title, event counts and view toggles. |
+| `breedingCalendar/BreedingCalendarPanelPart2.tsx` | The breeding calendar summary strip: weather prompt, month event counts and legend. |
+| `breedingCalendar/BreedingCalendarPanelPart3.tsx` | The optional online 7-day weather forecast drawer for the breeding calendar. |
+| `breedingCalendar/BreedingCalendarPanelPart4.tsx` | The breeding calendar month grid and selected-day details panel. |
+| `breedingCalendar/useBreedingCalendarPanel.ts` | The breeding calendar state hook: month, selected day, moon phases, holidays, weather cache and events. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
 | `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `calendarImport/CalendarImportSections.tsx` | The calendar import dialog render — modal shell and chrome, date window, file picker, status and empty states, review list and apply panel; moved out of `CalendarImportModal`. |
@@ -642,6 +647,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `breeding/litterOutcome/LitterOutcomeGrowoutPanel.tsx` | The litter outcome growout panel: per-pen limits, sex previews and space summary; state stays in the modal. |
 | `breeding/litterOutcome/LitterOutcomeHerdToggle.tsx` | The litter outcome add-kits-to-herd toggle with the kit-count prompt and sample-parent note; state stays in the modal. |
 | `breeding/litterOutcome/LitterOutcomeOffspringPanel.tsx` | The litter outcome offspring panel: kit names, sexes, statuses and litter-prefix controls; state stays in the modal. |
+| `breeding/litterOutcome/FosterPairSection.tsx` | The optional Foster Pair picker shown in the litter outcome dialog while a non-zero foster count is typed, plus the pure helper it needs. |
 | `breeding/KindlingCsvImportCard.tsx` | The kindling import door: a file picker over the kindling CSV reader that says on screen how many rows came in, how many were already here, and each refused row with its line and reason. |
 | `breeding/BreedingTickSheetPrintButton.tsx` | The Tasks screen's Breeding Tick Sheet button and its 35 / 60 day choice, which opens the print preview of the breedings made in that window. |
 | `breeding/useBreedingBindings.tsx` | Every hook, handler, lock and gate behind the breeding screen, returned as typed bindings the panels take a slice of. |

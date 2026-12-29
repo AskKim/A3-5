@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   rankCarrierTestCandidates,
   type CarrierAnalysisSubset,
-} from '../carrierTestCandidates';
+} from '@askkim/pedigree-genetics/carrierTestCandidates';
 import type { Animal } from '../models';
 
 function makeAnimal(overrides: Partial<Animal> & { id: string; name: string }): Animal {

@@ -16,7 +16,7 @@
 
 import { escapeCsvCell } from '@engine/codecs/csvCells';
 import { diffCalendarDaysIso } from './facilityBoard';
-import { FEED_MANUFACTURER_DIRECTORY } from './feedManufacturerDirectory';
+import { FEED_MANUFACTURER_DIRECTORY } from '@askkim/pedigree-feed/feedManufacturerDirectory';
 import {
   Animal,
   BreedingRecord,
