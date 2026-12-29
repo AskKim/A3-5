@@ -45,6 +45,7 @@ import {
   hiddenRouteIdsFor,
   hiddenStubSource,
   loadRouteSources,
+  moduleKey,
   parseRouteScreens,
   planHiddenOmission,
   resolveScreenPath,
@@ -70,7 +71,7 @@ interface StubTarget {
   readonly exportName: string;
 }
 
-export interface OmitHiddenScreensOptions {
+interface OmitHiddenScreensOptions {
   /** True for the owner's dev preview build, which keeps `DEV_PREVIEW_MODULES` on. */
   readonly devPreview?: boolean;
 }
@@ -138,10 +139,21 @@ export function omitHiddenScreensPlugin(options: OmitHiddenScreensOptions = {}):
         });
       }
     },
-    resolveId(source, importer) {
-      if (importer === undefined || !source.startsWith('.')) return null;
+    async resolveId(source, importer) {
+      if (importer === undefined) return null;
       if (screenPaths.size === 0 && stubPaths.size === 0) return null;
-      const resolved = path.resolve(path.dirname(importer), source);
+      let resolved: string;
+      if (source.startsWith('.')) {
+        resolved = moduleKey(path.resolve(path.dirname(importer), source));
+      } else if (source.startsWith('@askkim/')) {
+        // A package under `node_modules/@askkim/*` ships compiled JavaScript: resolve its real
+        // entry, then compare by the extension-free key so a `.d.ts` path matches the same module.
+        const target = await this.resolve(source, importer, { skipSelf: true });
+        if (target === null) return null;
+        resolved = moduleKey(target.id.split('?')[0]);
+      } else {
+        return null;
+      }
       const stub = stubPaths.get(resolved);
       if (stub !== undefined) {
         appliedStubs.add(stub.modulePath);

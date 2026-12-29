@@ -12,7 +12,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   detectCurrentBrowserCompatibility,
@@ -21,6 +21,24 @@ import {
 } from '../../storage/deviceCapabilityDetector';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { DevelopmentScreen } from '../DevelopmentScreen';
+
+// Every icon in the console and its child workspaces is decorative and no test asserts the SVG
+// artwork. Stubbing the icon components keeps the same labels, roles and DOM hooks without
+// rebuilding icon trees on every console open and re-render.
+vi.mock('lucide-react', () => {
+  const Icon = () => null;
+  const names = [
+    'Activity', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowLeftRight', 'BookOpen',
+    'Bug', 'Calendar', 'Camera', 'Check', 'CheckCircle2', 'ChevronDown', 'ChevronUp', 'Clock',
+    'Cloud', 'CloudOff', 'Copy', 'Cpu', 'Database', 'Download', 'Eye', 'EyeOff', 'FileArchive',
+    'FileCode2', 'FileJson2', 'FileSpreadsheet', 'FileText', 'FileUp', 'FolderSearch', 'FolderSync',
+    'FolderUp', 'HardDrive', 'HelpCircle', 'Image', 'Images', 'Info', 'KeyRound', 'Layers',
+    'Lightbulb', 'ListOrdered', 'Loader2', 'Lock', 'Mail', 'Plus', 'Radio', 'RefreshCw',
+    'RotateCcw', 'ScanText', 'Search', 'Share2', 'ShieldAlert', 'ShieldCheck', 'Sparkles', 'Tag',
+    'Terminal', 'Trash2', 'Unlock', 'Upload', 'Wifi', 'WifiOff', 'Wrench', 'X', 'Zap',
+  ];
+  return Object.fromEntries(names.map((name) => [name, Icon]));
+});
 
 const portState = vi.hoisted(() => ({
   logDiagnosticEvent: vi.fn(),
@@ -38,6 +56,7 @@ const portState = vi.hoisted(() => ({
   setManualOffline: vi.fn(),
   probeNow: vi.fn(async () => ({})),
   loadSyncOps: vi.fn(async () => []),
+  syncCommitHandlers: [] as Array<() => void>,
   verifyQuota: vi.fn(),
 }));
 
@@ -140,6 +159,13 @@ vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => ({
   loadAllSyncOperationsFromIdb: portState.loadSyncOps,
   loadAllSyncConflictsFromIdb: async () => [],
   getCurrentTabId: () => 'tab-abcdef1234567890',
+  subscribeCrossTabDbCommits: (handler: () => void) => {
+    portState.syncCommitHandlers.push(handler);
+    return () => {
+      const index = portState.syncCommitHandlers.indexOf(handler);
+      if (index >= 0) portState.syncCommitHandlers.splice(index, 1);
+    };
+  },
 }));
 
 vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
@@ -242,8 +268,11 @@ function opfsReport() {
   };
 }
 
+// The console only reads the compact snapshot; build it once for all 17 renders in this file.
+const sharedSampleSnapshot = makeCompactSampleSnapshot();
+
 function renderConsole(overrides: Partial<React.ComponentProps<typeof DevelopmentScreen>> = {}) {
-  const snapshot = makeCompactSampleSnapshot();
+  const snapshot = sharedSampleSnapshot;
   const deviceCapability = makeDeviceCapability();
   const handlers = {
     onBackToSettings: vi.fn(),
@@ -316,6 +345,9 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  portState.syncCommitHandlers.length = 0;
+  portState.loadSyncOps.mockReset();
+  portState.loadSyncOps.mockResolvedValue([]);
   portState.verifyQuota.mockReset();
   portState.verifyQuota.mockResolvedValue(quotaProbeResult());
   portState.inspectOpfs.mockResolvedValue(opfsReport());
@@ -571,6 +603,28 @@ describe('DevelopmentScreen runtime workspaces', () => {
     expect(screen.queryByRole('button', { name: /Open Sync & Delta Channel UI/ })).toBeNull();
     fireEvent.click(openHub);
     expect(onOpenImportExportHub).toHaveBeenCalledWith('sync');
+  });
+
+  it('loads queued outbox ops on open and refreshes when a save commits', async () => {
+    const queued = [{ op_id: 'op-1' }, { op_id: 'op-2' }] as never;
+    portState.loadSyncOps.mockResolvedValue(queued);
+    renderConsole({ syncOperations: [] });
+    openWorkspace(/Runtime & Sync/);
+
+    await waitFor(() =>
+      expect(screen.getAllByText(/2 ops · 0 conflicts/).length).toBeGreaterThan(0)
+    );
+    portState.loadSyncOps.mockResolvedValue([
+      { op_id: 'op-1' },
+      { op_id: 'op-2' },
+      { op_id: 'op-3' },
+    ] as never);
+    act(() => {
+      for (const handler of [...portState.syncCommitHandlers]) handler();
+    });
+    await waitFor(() =>
+      expect(screen.getAllByText(/3 ops · 0 conflicts/).length).toBeGreaterThan(0)
+    );
   });
 
   it('rejects a short diagnostic message and then records a validated event', async () => {

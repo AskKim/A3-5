@@ -1,4 +1,14 @@
-/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Keyboard support for tab lists: arrow keys move between tabs, Home and End
+ * jump to the first or last tab, and the selected tab takes focus.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `useTabListKeyboard` returns one key handler for `role="tablist"` controls (ARIA tabs pattern),
+ * wrapping Left/Right and mapping Home/Up and End/Down.
+ */
 import { useCallback, type KeyboardEvent } from 'react';
 
 /**

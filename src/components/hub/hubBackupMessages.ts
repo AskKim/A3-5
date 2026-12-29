@@ -6,9 +6,10 @@
  * PART 2 — FOR AI / DEVELOPERS: Extracted module; see parent panel/hook for wiring.
  */
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
-import { isQuotaExceededError, writeStorageFullKnown } from '../../app/ports/storageProtection';
+import { isQuotaExceededError, reportStorageWriteFailure } from '../../app/ports/storageProtection';
+import { hasJsonMagic, hasZipMagic, sanitizeFileName } from '../../domain/inputSanitization';
 
-export const ENCRYPTION_PASSPHRASE_MIN_MESSAGE =
+const ENCRYPTION_PASSPHRASE_MIN_MESSAGE =
   'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.';
 
 export function backupPassphraseMissing(
@@ -22,7 +23,7 @@ export function backupPassphraseMissing(
 }
 
 export function handleBackupQuotaError(err: unknown): void {
-  if (isQuotaExceededError(err)) writeStorageFullKnown();
+  if (isQuotaExceededError(err)) reportStorageWriteFailure('save backup file', err);
 }
 
 export function embeddedPhotosNote(count: number): string {
@@ -45,7 +46,7 @@ export function restoredBackupLine(
   const archived = `${archivedCount.toLocaleString()} archived`;
   const offloaded = `${offloadedCount.toLocaleString()} offloaded`;
   const photos = `${photoCount.toLocaleString()} photo${photoCount === 1 ? '' : 's'}`;
-  return `Restored ${kind} "${fileName}" — ${animals} (${active}, ${archived}${offloadedCount > 0 ? `, ${offloaded}` : ''}) and ${photos}.`;
+  return `Restored ${kind} "${sanitizeFileName(fileName)}" — ${animals} (${active}, ${archived}${offloadedCount > 0 ? `, ${offloaded}` : ''}) and ${photos}.`;
 }
 
 export function skippedPhotoNote(count: number | undefined): string {
@@ -60,23 +61,17 @@ export function sniffBackupBytes(bytes: Uint8Array): 'sqlite' | 'zip' | 'json' |
   if (bytes.length >= 16 && decoder.decode(bytes.subarray(0, 16)) === 'SQLite format 3\0') {
     return 'sqlite';
   }
-  if (
-    bytes.length >= 4 &&
-    bytes[0] === 0x50 &&
-    bytes[1] === 0x4b &&
-    (bytes[2] === 3 || bytes[2] === 5 || bytes[2] === 7) &&
-    (bytes[3] === 4 || bytes[3] === 6 || bytes[3] === 8)
-  ) {
-    return 'zip';
-  }
-  try {
-    return decoder.decode(bytes.subarray(0, 64)).replace(/^\uFEFF/, '').trimStart().startsWith('{')
-      ? 'json'
-      : '';
-  } catch {
-    // Absence is the answer: bytes that do not decode as UTF-8 are not a JSON backup.
-    return '';
-  }
+  if (hasZipMagic(bytes)) return 'zip';
+  return hasJsonMagic(bytes.subarray(0, 64)) ? 'json' : '';
+}
+
+/**
+ * Names what a file holds when its first bytes are not a backup, so a renamed image or text file is
+ * refused by its real content instead of being told to try the same file again.
+ */
+export function sniffNonBackupKind(bytes: Uint8Array): string {
+  if (bytes[0] === 0x89 && bytes[1] === 0x50) return 'PNG image';
+  return bytes.every((b) => b === 9 || b === 10 || b === 13 || b >= 32) ? 'text' : 'other data';
 }
 
 /**

@@ -5,6 +5,12 @@ import {
   reconcileReloadSelections,
   retainIfPresent,
 } from '../workspaceStore/useSnapshotReload';
+import {
+  reloadFromAdapterAction,
+  type ReloadFromAdapterDeps,
+} from '../workspaceStore/snapshotReloadActions';
+import type { StorageAdapter } from '../../storage/storageAdapter';
+import type { WorkspaceSnapshot } from '../../domain/models';
 
 const noSelections = {
   selectedAnimalId: null,
@@ -43,6 +49,54 @@ describe('reconcileActiveSpecies', () => {
     expect(reconcileActiveSpecies(fresh, 'Alpaca')).toBe(
       fresh.settings.defaultSpecies || 'Alpaca'
     );
+  });
+});
+
+describe('reloadFromAdapterAction selection reconciliation', () => {
+  it('clears gone ids and wrong species on the full reload used by restores', async () => {
+    const fresh = makeEmptySnapshot({
+      animals: [makeAnimal('a1', { species: 'Rabbit' })],
+    });
+    let currentSnapshot: WorkspaceSnapshot | null = makeEmptySnapshot();
+    let selected: string | null = 'gone-animal';
+    let pedigree: string | null = 'a1';
+    let highlighted: string | null = 'gone-task';
+    let species = 'Alpaca';
+    const adapter = { loadSnapshot: async () => fresh } as unknown as StorageAdapter;
+    const deps: ReloadFromAdapterDeps = {
+      adapterRef: { current: adapter },
+      snapshotRef: { current: currentSnapshot },
+      pedigreeAncestorCacheRef: { current: new Map() },
+      loadedPedigreeArchiveKeysRef: { current: new Set() },
+      setSnapshot: (next) => {
+        currentSnapshot = typeof next === 'function' ? next(currentSnapshot) : next;
+      },
+      refreshStorageStatus: () => undefined,
+      refreshVaultAndColdStore: async () => undefined,
+      setSelectedAnimalId: (next) => {
+        selected = typeof next === 'function' ? next(selected) : next;
+      },
+      setPedigreeAnimalId: (next) => {
+        pedigree = typeof next === 'function' ? next(pedigree) : next;
+      },
+      setHighlightedTaskId: (next) => {
+        highlighted = typeof next === 'function' ? next(highlighted) : next;
+      },
+      setActiveSpeciesName: (next) => {
+        species = typeof next === 'function' ? next(species) : next;
+      },
+    };
+
+    await reloadFromAdapterAction(deps, {
+      latestDatabaseEpochRef: { current: 3 },
+      lastAppliedDatabaseEpochRef: { current: 0 },
+    });
+
+    expect(selected).toBeNull();
+    expect(pedigree).toBe('a1');
+    expect(highlighted).toBeNull();
+    expect(species).toBe('Rabbit');
+    expect(currentSnapshot).toBe(fresh);
   });
 });
 

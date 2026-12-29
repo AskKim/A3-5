@@ -18,17 +18,13 @@
  *    for future external platform schemas.
  */
 
-import { Suspense, lazy, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useId, useMemo, useRef } from 'react';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
+import type { ImportSummaryLine } from '../domain/importedAnimalCompleteness';
 import {
   getHeavyZipExportGate,
   getTierStoragePolicy,
 } from '../domain/deviceCapability';
-import { EncryptedPayloadEnvelope } from '../domain/encryptedExport';
-import {
-  normalizePedigreeGenerationDepth,
-  PedigreeGenerationDepth,
-} from '../domain/models';
 import { BUILTIN_NON_NATIVE_EXPORTERS } from '../domain/exporters/registry';
 import type { ConflictSelectionMap } from '../domain/importers/conflictResolver';
 import type {
@@ -39,8 +35,6 @@ import {
   AnimalPhoto,
   WorkspaceSnapshot,
   WorkspaceSettings,
-  isAnimalArchived,
-  isSameSpecies,
 } from '../domain/models';
 import type { SyncOperation } from '../domain/syncOutbox';
 import { getIncomingFilePort } from '../app/ports/incomingFile';
@@ -50,7 +44,10 @@ import {
 } from '../app/ports/deviceCapabilityDetector';
 // Development only: the panel reads `?devHarness=1`, so it stays in its own chunk and a normal
 // Production visit never downloads it.
-const SyncConflictHarnessPanel = lazy(() =>
+import { InlineChunkBoundary, retryableLazy } from '@utils/lazyRoute';
+const SyncConflictHarnessPanel = retryableLazy<
+  React.ComponentProps<typeof import('./SyncConflictHarnessPanel')['SyncConflictHarnessPanel']>
+>(() =>
   import('./SyncConflictHarnessPanel').then((mod) => ({ default: mod.SyncConflictHarnessPanel }))
 );
 import { supportsDirectoryPicker } from '../app/ports/localSyncChannels';
@@ -58,25 +55,25 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { supportsPassphraseCrypto } from '../app/ports/passphraseCrypto';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { ExportersSection } from './importExport/ExportersSection';
-import { useSyncConflictSlice } from '../hooks/workspaceStore/syncConflictSlice';
-import { useSyncStateSlice } from '../hooks/workspaceStore/syncStateSlice';
-import { useVaultSlice } from '../hooks/workspaceStore/vaultSlice';
+import { useImportExportHub } from './importExport/useImportExportHub';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { HubHeader } from './hub/HubHeader';
 import { HubSyncPanel } from './hub/HubSyncPanel';
 import { HubBackupPanel } from './hub/HubBackupPanel';
-import { describeImportApplied, HubImportsPanel } from './hub/HubImportsPanel';
+import { HubImportsPanel } from './hub/HubImportsPanel';
 import { RestoreResultCard } from './hub/RestoreResultCard';
-import { useHubBackupActions } from './hub/useHubBackupActions';
-import { useHubImportActions } from './hub/useHubImportActions';
 import { ColdStoreModal } from './ColdStoreModal';
 import { CalendarImportModal } from './CalendarImportModal';
-import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
-import { isHerdRosterCsvText } from '../domain/csvExport';
-import { readBlobAsText } from '@utils/es2018Shims';
 import { SampleDataNudges } from './SampleDataNudges';
+import { AnimalSubsetExportPanel } from './AnimalSubsetExportPanel';
+import {
+  useImportExportHubScreenState,
+  type ImportExportHubSection,
+} from './importExport/useImportExportHubScreenState';
+
+export type { ImportExportHubSection };
 
 /** Shared lock key for the bulk conflict-resolve buttons (never a real conflict id). */
 const BULK_RESOLVE_LOCK_KEY = '__bulk_conflict_resolve__';
@@ -115,8 +112,6 @@ const IMPORTER_MODULE_FLAGS: ReadonlyArray<{ importerId: string; moduleId: strin
   { importerId: 'evans-xml', moduleId: 'evans' },
 ]);
 
-export type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
-
 interface ImportExportHubScreenProps {
   snapshot: WorkspaceSnapshot;
   engineName: string;
@@ -126,6 +121,7 @@ interface ImportExportHubScreenProps {
   onConsumedInitialSection?: () => void;
   onOpenSettings: () => void;
   onOpenReports?: () => void;
+  onOpen?: (animalId: string) => void;
   recordBackupExport: (
     format: 'zip' | 'sqlite' | 'json',
     fileName?: string
@@ -136,13 +132,20 @@ interface ImportExportHubScreenProps {
     optimizedPhotos?: AnimalPhoto[],
     conflictSelections?: ConflictSelectionMap
   ) => Promise<PlatformImportApplySummary | void>;
+  onRollbackImportBatch?: (batchId: string) => Promise<{
+    ok: boolean;
+    removedCount: number;
+    keptBecauseReferenced: Array<{ id: string; name: string; reason: string }>;
+    alreadyUndone?: boolean;
+    error?: string;
+  }>;
   /** Resolves with the import summary lines, when the import produced them. */
-  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<string[] | undefined>;
+  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<ImportSummaryLine[] | undefined>;
   onImportBackupArchive: (
     bytes: Uint8Array,
     fileName: string,
     mode: 'merge' | 'replace'
-  ) => Promise<string[] | undefined>;
+  ) => Promise<ImportSummaryLine[] | undefined>;
   onImportDeltaOperations: (ops: SyncOperation[]) => Promise<void>;
   onBuildLocalDeltaJson: () => { filename: string; content: string; markExported?: () => void };
   onExportSqliteBytes: () => Promise<Uint8Array | null>;
@@ -192,9 +195,11 @@ export function ImportExportHubScreen({
   onConsumedInitialSection,
   onOpenSettings,
   onOpenReports,
+  onOpen,
   recordBackupExport,
   onUpdateSettings,
   onApplyPlatformImport,
+  onRollbackImportBatch,
   onImportJson,
   onImportBackupArchive,
   onImportDeltaOperations,
@@ -217,162 +222,26 @@ export function ImportExportHubScreen({
   saveTask,
   deleteTasks,
 }: ImportExportHubScreenProps) {
-  const {
-    syncConflicts: syncConflictsProp,
-    resolveSyncConflict,
-    dismissSyncConflict,
-  } = useSyncConflictSlice();
-  const {
-    opfsSupported,
-    opfsVaultBackups,
-    rollingBackups,
-    coldStoreBundles,
-    onSaveManualOpfsVaultBackup,
-    onCreateVerifiedPreUpgradeBackup,
-    onRestoreOpfsVaultBackup,
-    onDeleteOpfsVaultBackup,
-    onRestoreRollingBackup,
-  } = useVaultSlice();
-  const {
-    backupStatus,
-    syncOperations,
-    backupSyncStatus,
-    pruneSyncWarning,
-    storageStatus,
-    cloudSyncState,
-    cloudSyncBusy,
-    onConnectBackupSync,
-    onReauthorizeBackupSync,
-    onDisconnectBackupSync,
-    onSyncVaultToSyncNow,
-    onDismissPruneWarning,
-    onUpdateCloudSyncSettings,
-    onConnectCloudSyncToken,
-    onDisconnectCloudSync,
-    onStartCloudSyncPkce,
-    onRunManualCloudSyncNow,
-    onResetAndRetryCloudSync,
-    onDismissCloudCircuitBreakerWarning,
-  } = useSyncStateSlice();
   const platformBridge = usePlatformBridge();
   const baseId = useId();
-  const [sectionView, setSectionView] = useState<ImportExportHubSection>(initialSection);
-  /** The region the section tabs control: the chosen section is brought into view inside it. */
-  const sectionPanelRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (initialSection && initialSection !== 'all') {
-      setSectionView(initialSection);
-      // The header and the telemetry strip push the chosen section's first door below a phone's
-      // first screen (the import doors measured y 1155 against an 844 px screen at 390), so the
-      // section the keeper asked for is brought into view. No copy and no layout change; the
-      // unified view is left at the top (keeper walk finding 5, 2026-12-14).
-      sectionPanelRef.current?.scrollIntoView?.({ block: 'start' });
-      onConsumedInitialSection?.();
-    }
-  }, [initialSection, onConsumedInitialSection]);
-
-  // System Backup state
-  const [encryptBackupExport, setEncryptBackupExport] = useState(false);
-  const [excludeSampleDataFromBackups, setExcludeSampleDataFromBackups] = useState(false);
-  // Binder pages are the slow, heavy part of a complete backup at herd scale,
-  // so including them is the keeper's per-backup choice (batch 11), on by default.
-  const [includeBindersInBackup, setIncludeBindersInBackup] = useState(true);
-  const [backupExportPassphrase, setBackupExportPassphrase] = useState('');
-  const [showBackupExportPassphrase, setShowBackupExportPassphrase] = useState(false);
-  const [zipExportBusy, setZipExportBusy] = useState<
-    'complete' | 'photos' | 'json' | 'json-light' | 'csv' | null
-  >(null);
-  const [pendingHeavyZipExport, setPendingHeavyZipExport] = useState<'complete' | 'photos' | null>(
-    null
+  // Flat tuple from the state hook: the values this file itself renders, then the partial prop
+  // bundles for the hub panels, modals and the hub data hook.
+  const [
+    sectionView,
+    setSectionView,
+    sectionPanelRef,
+    excludeSampleDataFromBackups,
+    restoreResultLines,
+    restoreResultRef,
+    stateProps,
+  ] = useImportExportHubScreenState(
+    snapshot,
+    activeSpeciesName,
+    initialSection,
+    onConsumedInitialSection,
+    saveCalendarAnimal,
+    writeCalendarBreeding
   );
-  const [preUpgradeFeedback, setPreUpgradeFeedback] = useState<string | null>(null);
-  const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
-  const [backupError, setBackupError] = useState<string | null>(null);
-  const [showColdStoreModal, setShowColdStoreModal] = useState(false);
-
-  // Native Imports & Sync state
-  const [importError, setImportError] = useState<string | null>(null);
-  const [importFeedback, setImportFeedback] = useState<string | null>(null);
-  // The restore's own summary. It lives here, not in the import panel, so the panel can unmount
-  // without taking the keeper's words with it.
-  const [restoreResultLines, setRestoreResultLines] = useState<string[] | null>(null);
-  const restoreResultRef = useRef<HTMLDivElement | null>(null);
-  // The result card sits above the panels; after a restore confirm, bring it into view so the
-  // keeper sees what was restored without scrolling back up.
-  useEffect(() => {
-    if (restoreResultLines && restoreResultLines.length > 0) {
-      restoreResultRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
-    }
-  }, [restoreResultLines]);
-  const [syncError, setSyncError] = useState<string | null>(null);
-  const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
-  // Neutral, non-error status: dismissing a directory picker is a normal choice, not a failure.
-  const [syncNeutral, setSyncNeutral] = useState<string | null>(null);
-  const [folderSyncBusy, setFolderSyncBusy] = useState(false);
-  const [encryptOutgoingSync, setEncryptOutgoingSync] = useState(false);
-  const [syncPassphrase, setSyncPassphrase] = useState('');
-  const [showSyncPassphrase, setShowSyncPassphrase] = useState(false);
-  const [pendingLargeRestore, setPendingLargeRestore] = useState<{
-    file: File;
-    kind: 'archive' | 'sqlite';
-    mode?: 'merge' | 'replace';
-  } | null>(null);
-  const [restoreInspectBusy, setRestoreInspectBusy] = useState(false);
-  const [pendingRestorePassphrasePrompt, setPendingRestorePassphrasePrompt] = useState<{
-    fileName: string;
-    sourceFormat: 'json' | 'zip';
-    mode: 'merge' | 'replace';
-    envelope: EncryptedPayloadEnvelope;
-    passphrase: string;
-    error: string | null;
-  } | null>(null);
-  const [pendingRestoreInspection, setPendingRestoreInspection] = useState<{
-    inspection: PreRestoreArchiveInspection;
-    mode: 'merge' | 'replace';
-    jsonText?: string;
-    archiveBytes?: Uint8Array;
-    sqliteBytes?: Uint8Array;
-  } | null>(null);
-  const [stagedOcrPreview, setStagedOcrPreview] = useState<{
-    key: string;
-    preview: PlatformImportPreview;
-  } | null>(null);
-  const [nativeCsvSeed, setNativeCsvSeed] = useState<{ key: string; file: File } | null>(null);
-  const nativeCsvSeedSeqRef = useRef(0);
-  const nativeCsvScrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (nativeCsvScrollTimerRef.current !== null) clearTimeout(nativeCsvScrollTimerRef.current);
-    },
-    []
-  );
-
-  // Exporters state (Section 3)
-  const [exporterSpeciesScope, setExporterSpeciesScope] = useState<string>(
-    activeSpeciesName || snapshot.speciesProfiles[0]?.name || ''
-  );
-  const [exporterAnimalId, setExporterAnimalId] = useState<string>('');
-  const [exporterGenerations, setExporterGenerations] = useState<PedigreeGenerationDepth>(
-    normalizePedigreeGenerationDepth(snapshot.settings.defaultGenerations, 3)
-  );
-  const [binderIncludeArchived, setBinderIncludeArchived] = useState(false);
-  const [showCalendarImport, setShowCalendarImport] = useState(false);
-  // The hub's calendar review writes through the same writer as the Settings calendar section: the
-  // animal the title names is saved first, then the breeding goes through the store's cascade.
-  const createCalendarBreedings = useMemo(
-    () =>
-      buildCalendarImportBreedingWriter({
-        saveAnimal: saveCalendarAnimal,
-        logBreedingWithCascade: writeCalendarBreeding,
-      }),
-    [saveCalendarAnimal, writeCalendarBreeding]
-  );
-  const [exporterFeedback, setExporterFeedback] = useState<{
-    message: string;
-    warnings: string[];
-  } | null>(null);
-  const [exporterError, setExporterError] = useState<string | null>(null);
 
   // Async submit locks
   const archiveExportLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
@@ -391,9 +260,6 @@ export function ImportExportHubScreen({
   const deltaImportRef = useRef<HTMLInputElement | null>(null);
 
   const settings = snapshot.settings;
-  // The complete archive writes one Printable Binder per species, so it may only promise one while
-  // the binder exporter is switched on. Read here because the backup handlers are built below.
-  const binderExportEnabled = isAppRouteEnabled('binder-export');
   // The dev-preview download note belongs to the admin toolkit: turning admin off turns it off.
   const showDevPreviewDownloadNote = import.meta.env.DEV && isAppRouteEnabled('admin');
   const allPhotos = snapshot.animalPhotos ?? [];
@@ -420,93 +286,105 @@ export function ImportExportHubScreen({
   // Inside the Android/iOS wrapper the delta export shares through the native bridge rather than
   // `navigator.share`, so the shell's own share capability has to count here too.
   const nativeShareSupported = platformBridge.getCapabilities().canShareBinary;
-  const unresolvedConflicts = syncConflictsProp.filter((c) => !c.resolved);
-  const totalVaultEntries = opfsVaultBackups.length + rollingBackups.length;
 
-  // Keep animal selector synced with exporter species scope
-  const scopedExporterAnimals = useMemo(() => {
-    const filtered = exporterSpeciesScope
-      ? snapshot.animals.filter((a) => isSameSpecies(a.species, exporterSpeciesScope))
-      : snapshot.animals;
-    return [...filtered].sort((a, b) => {
-      const archDiff = (isAnimalArchived(a) ? 1 : 0) - (isAnimalArchived(b) ? 1 : 0);
-      if (archDiff !== 0) return archDiff;
-      return (a.name || '').localeCompare(b.name || '');
-    });
-  }, [snapshot.animals, exporterSpeciesScope]);
-
-  useEffect(() => {
-    if (scopedExporterAnimals.length === 0) {
-      if (exporterAnimalId !== '') setExporterAnimalId('');
-      return;
-    }
-    const stillExists = scopedExporterAnimals.some((a) => a.id === exporterAnimalId);
-    if (!stillExists) {
-      setExporterAnimalId(scopedExporterAnimals[0].id);
-    }
-  }, [scopedExporterAnimals, exporterAnimalId]);
-
-  const resolvedBinderSpecies =
-    exporterSpeciesScope ||
-    activeSpeciesName ||
-    settings.defaultSpecies ||
-    snapshot.speciesProfiles[0]?.name ||
-    'Rabbit';
+  // Shared prop sources: values that go into two hub children or both hub data arguments keep
+  // one emitted property key and are spread where they go.
+  const panelShare = { snapshot, activeDeviceTier };
+  const hubArgsShare = { ...panelShare, onHydrateSnapshotForExport };
 
   // =========================================================================
   // Section 1: System Backup Handlers
   // =========================================================================
 
   const {
-    handleDownloadRecordsCsv,
-    handleDownloadTimestampedFullBackup,
-    handleDownloadDatabaseOnlyBackup,
-    handleDownloadCompleteZip,
-    handleDownloadPhotosOnlyZip,
-    handleDownloadSqlite,
-    handleBackupArchiveUpload,
-    handleDecryptAndInspectBackup,
-    handleConfirmPendingRestore,
-    handleSqliteUpload,
-  } = useHubBackupActions({
-    activeDeviceTier,
-    activeTierPolicy,
-    allPhotos,
-    archiveExportLock,
-    backupExportPassphrase,
-    encryptBackupExport,
-    excludeSampleDataFromBackups,
-    heavyZipGate,
-    includeBinders: binderExportEnabled && includeBindersInBackup,
-    pendingRestoreInspection,
-    pendingRestorePassphrasePrompt,
-    restoreCommitLock,
-    setBackupError,
-    setBackupFeedback,
-    setImportError,
-    setImportFeedback,
-    onRestoreSummary: setRestoreResultLines,
-    setPendingHeavyZipExport,
-    setPendingLargeRestore,
-    setPendingRestoreInspection,
-    setPendingRestorePassphrasePrompt,
-    setRestoreInspectBusy,
-    setZipExportBusy,
-    sqliteExportLock,
-    onHydrateSnapshotForExport,
-    onInspectSqliteRestoreBytes,
-    onImportBackupArchive,
-    snapshot,
-    onImportSqliteBytes,
-    onImportJson,
-    onExportSqliteBytes,
-    recordBackupExport,
+    syncConflict: { syncConflicts: syncConflictsProp, resolveSyncConflict, dismissSyncConflict },
+    vault: {
+      opfsSupported,
+      opfsVaultBackups,
+      rollingBackups,
+      coldStoreBundles,
+      onSaveManualOpfsVaultBackup,
+      onCreateVerifiedPreUpgradeBackup,
+      onRestoreOpfsVaultBackup,
+      onDeleteOpfsVaultBackup,
+      onRestoreRollingBackup,
+    },
+    syncState: {
+      backupStatus,
+      syncOperations,
+      backupSyncStatus,
+      pruneSyncWarning,
+      storageStatus,
+      cloudSyncState,
+      cloudSyncBusy,
+      onConnectBackupSync,
+      onReauthorizeBackupSync,
+      onDisconnectBackupSync,
+      onSyncVaultToSyncNow,
+      onDismissPruneWarning,
+      onUpdateCloudSyncSettings,
+      onConnectCloudSyncToken,
+      onDisconnectCloudSync,
+      onStartCloudSyncPkce,
+      onRunManualCloudSyncNow,
+      onResetAndRetryCloudSync,
+      onDismissCloudCircuitBreakerWarning,
+    },
+    backup: {
+      handleDownloadRecordsCsv,
+      handleDownloadTimestampedFullBackup,
+      handleDownloadDatabaseOnlyBackup,
+      handleDownloadCompleteZip,
+      handleDownloadPhotosOnlyZip,
+      handleDownloadSqlite,
+      handleBackupArchiveUpload,
+      handleDecryptAndInspectBackup,
+      handleConfirmPendingRestore,
+      handleSqliteUpload,
+    },
+    imports: {
+      handleDeltaFilesUpload,
+      syncContextRef,
+      executeResumeDirectorySync,
+      handleDirectorySync,
+      handleRunExporter,
+    },
+  } = useImportExportHub({
+    backup: {
+      ...hubArgsShare,
+      ...stateProps.ba,
+      activeTierPolicy,
+      allPhotos,
+      archiveExportLock,
+      heavyZipGate,
+      restoreCommitLock,
+      sqliteExportLock,
+      onInspectSqliteRestoreBytes,
+      onImportBackupArchive,
+      onImportSqliteBytes,
+      onImportJson,
+      onExportSqliteBytes,
+      recordBackupExport,
+    },
+    imports: {
+      ...hubArgsShare,
+      ...stateProps.ia,
+      deltaUploadLock,
+      exporterActionLock,
+      folderSyncLock,
+      settings,
+      onImportDeltaOperations,
+      deviceId,
+    },
   });
+  const unresolvedConflicts = syncConflictsProp.filter((c) => !c.resolved);
+  const totalVaultEntries = opfsVaultBackups.length + rollingBackups.length;
   const incomingUploadRef = useRef({
     archive: handleBackupArchiveUpload,
     sqlite: handleSqliteUpload,
   });
   incomingUploadRef.current = { archive: handleBackupArchiveUpload, sqlite: handleSqliteUpload };
+  const setImportError = stateProps.ba.setImportError;
   useEffect(() => {
     const port = getIncomingFilePort();
     if (!port.isSupported()) return;
@@ -522,83 +400,11 @@ export function ImportExportHubScreen({
         } else {
           await incomingUploadRef.current.archive(file, 'replace');
         }
-      })();
+      })().catch(() => {
+        setImportError('Could not open the handed-off file. Try again.');
+      });
     });
-  }, []);
-
-  const {
-    handleDeltaFilesUpload,
-    syncContextRef,
-    executeResumeDirectorySync,
-    handleDirectorySync,
-    handleRunExporter,
-  } = useHubImportActions({
-    activeDeviceTier,
-    binderIncludeArchived,
-    deltaUploadLock,
-    encryptOutgoingSync,
-    exporterActionLock,
-    exporterAnimalId,
-    exporterGenerations,
-    exporterSpeciesScope,
-    folderSyncLock,
-    resolvedBinderSpecies,
-    setExporterError,
-    setExporterFeedback,
-    setFolderSyncBusy,
-    setSyncError,
-    setSyncFeedback,
-    setSyncNeutral,
-    settings,
-    syncOperations,
-    syncPassphrase,
-    onHydrateSnapshotForExport,
-    onImportDeltaOperations,
-    deviceId,
-    snapshot,
-  });
-  // The restore door's refusal belongs to its own attempt: a file picked for the external importer
-  // starts a new one, and a finished external import answers with its own sentence and counts.
-  const handleExternalImportAttempted = () => {
-    setImportError(null);
-    setImportFeedback(null);
-  };
-  const handleExternalImportCommitted = (summary: PlatformImportApplySummary | null) => {
-    setImportError(null);
-    setImportFeedback(describeImportApplied(summary));
-  };
-  // The native roster CSV door in 2A accepts only the app's own Herd Records Spreadsheet. Other
-  // programs' CSVs are sent to 2B instead of opening the mapping review here.
-  const handleNativeCsvFilePicked = async (file: File | undefined) => {
-    if (!file) return;
-    handleExternalImportAttempted();
-    let isOwnRoster = false;
-    try {
-      isOwnRoster = isHerdRosterCsvText(await readBlobAsText(file));
-    } catch {
-      // A file that cannot be read as text is not the app's own roster CSV.
-    }
-    if (!isOwnRoster) {
-      setImportError(
-        `"${file.name}" belongs in section 2B below if it is the 15-column starter template or another program's spreadsheet. Import Herd (.CSV) in 2A takes only the 41-column Herd export this app writes in 01 · System Backup. Nothing in your records was changed.`
-      );
-      return;
-    }
-    nativeCsvSeedSeqRef.current += 1;
-    setNativeCsvSeed({
-      key: `native-roster-csv-${nativeCsvSeedSeqRef.current}-${file.name}`,
-      file,
-    });
-    if (typeof document !== 'undefined') {
-      if (nativeCsvScrollTimerRef.current !== null) clearTimeout(nativeCsvScrollTimerRef.current);
-      nativeCsvScrollTimerRef.current = setTimeout(() => {
-        nativeCsvScrollTimerRef.current = null;
-        document
-          .getElementById('external-platform-importer')
-          ?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-      }, 60);
-    }
-  };
+  }, [setImportError]);
 
   const csvImportEnabled = isAppRouteEnabled('csv-importer');
   const platformImporterIds = IMPORTER_MODULE_FLAGS.filter((entry) =>
@@ -663,7 +469,7 @@ export function ImportExportHubScreen({
         }}
       />
       <div ref={restoreResultRef}>
-        <RestoreResultCard lines={restoreResultLines} />
+        <RestoreResultCard lines={restoreResultLines} onOpen={onOpen} />
       </div>
       {!excludeSampleDataFromBackups && (
         <SampleDataNudges
@@ -673,9 +479,11 @@ export function ImportExportHubScreen({
         />
       )}
       {new URLSearchParams(window.location.search).get('devHarness') === '1' && (
-        <Suspense fallback={null}>
-          <SyncConflictHarnessPanel snapshot={snapshot} />
-        </Suspense>
+        <InlineChunkBoundary label="the sync conflict test panel">
+          <Suspense fallback={null}>
+            <SyncConflictHarnessPanel snapshot={snapshot} />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
       {/* One panel region: the section tabs above control it, whichever section (or all of them)
           it holds, and it is named by the tab that is selected. */}
@@ -690,6 +498,7 @@ export function ImportExportHubScreen({
       {/* =================================================================== */}
       <HubSyncPanel
         {...{
+          ...stateProps.s,
           BULK_RESOLVE_LOCK_KEY,
           baseId,
           cloudSyncBusy,
@@ -702,8 +511,6 @@ export function ImportExportHubScreen({
           deltaUploadLock,
           dirPickerSupported,
           dismissSyncConflict,
-          encryptOutgoingSync,
-          folderSyncBusy,
           folderSyncLock,
           handleDeltaFilesUpload,
           handleDirectorySync,
@@ -717,20 +524,10 @@ export function ImportExportHubScreen({
           onUpdateCloudSyncSettings,
           peerSyncEnabled,
           resolveSyncConflict,
-          setEncryptOutgoingSync,
-          setShowSyncPassphrase,
-          setSyncError,
-          setSyncFeedback,
-          setSyncPassphrase,
-          showSyncPassphrase,
           showSyncSection,
           storageStatus,
           syncConflictsProp,
-          syncError,
-          syncFeedback,
-          syncNeutral,
           syncOperations,
-          syncPassphrase,
           unresolvedConflicts,
           webShareSupported,
           deviceCapability,
@@ -741,23 +538,16 @@ export function ImportExportHubScreen({
       {/* =================================================================== */}
       <HubBackupPanel
         {...{
-          activeDeviceTier,
+          ...panelShare,
+          ...stateProps.b,
           allPhotos,
           archiveExportLock,
           coldStoreBundles,
-          backupError,
-          backupExportPassphrase,
-          backupFeedback,
           backupStatus,
           backupSyncStatus,
           backupVaultEnabled,
           baseId,
           cryptoSupported,
-          encryptBackupExport,
-          excludeSampleDataFromBackups,
-          binderExportEnabled: binderExportEnabled && includeBindersInBackup,
-          includeBindersInBackup,
-          setIncludeBindersInBackup,
           handleDownloadRecordsCsv,
           handleDownloadCompleteZip,
           handleDownloadDatabaseOnlyBackup,
@@ -778,26 +568,14 @@ export function ImportExportHubScreen({
           onSyncVaultToSyncNow,
           opfsSupported,
           opfsVaultBackups,
-          pendingHeavyZipExport,
           preUpgradeBackupLock,
-          preUpgradeFeedback,
           pruneSyncWarning,
           rollingBackups,
-          setBackupExportPassphrase,
-          setEncryptBackupExport,
-          setExcludeSampleDataFromBackups,
-          setPendingHeavyZipExport,
-          setPreUpgradeFeedback,
-          setShowColdStoreModal,
-          setShowBackupExportPassphrase,
-          showBackupExportPassphrase,
           showBackupSection,
           showDevPreviewDownloadNote,
           sqliteExportLock,
-          zipExportBusy,
           onDeleteRollingBackup,
           onDownloadOpfsVaultBackup,
-          snapshot,
           activeSpeciesName,
           onDeleteTidyTasks: deleteTasks ?? deleteCalendarTasks,
           onSaveTidyTask: saveTask,
@@ -805,49 +583,40 @@ export function ImportExportHubScreen({
         }}
       />
       {/* =================================================================== */}
+      {showBackupSection && (
+        <AnimalSubsetExportPanel
+          animals={snapshot.animals}
+          photos={snapshot.animalPhotos ?? []}
+          workspaceName={snapshot.settings.workspaceName}
+          heading="Export Subset (Breed / Selection)"
+        />
+      )}
+      {/* =================================================================== */}
       <HubImportsPanel
         {...{
-          activeDeviceTier,
+          ...panelShare,
+          ...stateProps.i,
           activeTierPolicy,
           baseId,
           csvImportEnabled,
-          nativeCsvSeed,
-          onNativeCsvFilePicked: handleNativeCsvFilePicked,
           handleBackupArchiveUpload,
           handleConfirmPendingRestore,
           handleDecryptAndInspectBackup,
           handleSqliteUpload,
-          importError,
-          importFeedback,
           importerPanelEnabled,
           isSqliteUnavailable,
           mergeFileRef,
           ocrScannerEnabled,
-          pendingLargeRestore,
-          pendingRestoreInspection,
-          pendingRestorePassphrasePrompt,
           platformImporterIds,
           replaceFileRef,
           restoreCommitLock,
-          restoreInspectBusy,
-          setPendingLargeRestore,
-          setPendingRestoreInspection,
-          setPendingRestorePassphrasePrompt,
-          setStagedOcrPreview,
           showImportsSection,
           sqliteFileRef,
-          stagedOcrPreview,
           activeSpeciesName,
           deviceCapability,
           onApplyPlatformImport,
-          onExternalImportAttempted: handleExternalImportAttempted,
-          onExternalImportCommitted: handleExternalImportCommitted,
+          onRollbackImportBatch,
           snapshot,
-          onOpenCalendarImport: () => setShowCalendarImport(true),
-          onOpenBackupSection: () => {
-            setSectionView('backup');
-            sectionPanelRef.current?.scrollIntoView?.({ block: 'start' });
-          },
         }}
       />
       {/* =================================================================== */}
@@ -855,22 +624,11 @@ export function ImportExportHubScreen({
       {/* =================================================================== */}
       {showExportersSection && (
         <ExportersSection
+          {...stateProps.e}
           baseId={baseId}
           snapshot={snapshot}
-          exporterSpeciesScope={exporterSpeciesScope}
-          setExporterSpeciesScope={setExporterSpeciesScope}
-          exporterGenerations={exporterGenerations}
-          setExporterGenerations={setExporterGenerations}
-          binderIncludeArchived={binderIncludeArchived}
-          setBinderIncludeArchived={setBinderIncludeArchived}
-          exporterError={exporterError}
-          exporterFeedback={exporterFeedback}
           exporters={exporters}
           exporterActionLock={exporterActionLock}
-          scopedExporterAnimals={scopedExporterAnimals}
-          exporterAnimalId={exporterAnimalId}
-          setExporterAnimalId={setExporterAnimalId}
-          resolvedBinderSpecies={resolvedBinderSpecies}
           handleRunExporter={handleRunExporter}
         />
       )}
@@ -878,7 +636,7 @@ export function ImportExportHubScreen({
 
       {/* Cold store Management Modal */}
       <ColdStoreModal
-        isOpen={showColdStoreModal}
+        {...stateProps.k}
         opfsSupported={opfsSupported}
         coldBundles={coldStoreBundles}
         autoOffloadEnabled={Boolean(settings.autoOffloadRetiredToOpfs)}
@@ -900,17 +658,19 @@ export function ImportExportHubScreen({
             await onDeleteColdStoreBundle(coldKey);
           }
         }}
-        onClose={() => setShowColdStoreModal(false)}
+        onPeekArchive={async (coldKey) => {
+          const { loadOpfsColdBundle } = await import('../app/ports/opfsStorage');
+          const loaded = await loadOpfsColdBundle(coldKey, settings);
+          return loaded?.unpacked ?? null;
+        }}
       />
 
       {/* Calendar review: it writes only the rows the keeper confirmed, through the store's cascade. */}
       <CalendarImportModal
-        open={showCalendarImport}
-        onClose={() => setShowCalendarImport(false)}
+        {...stateProps.c}
         speciesProfiles={snapshot.speciesProfiles}
         animals={snapshot.animals}
         settings={normalizeCalendarImportSettings(snapshot.settings.calendarImport)}
-        onCreateBreedings={createCalendarBreedings}
         tasks={snapshot.tasks}
         breedings={snapshot.breedings}
         onDeleteTask={deleteCalendarTask}

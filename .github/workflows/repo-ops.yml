@@ -32,7 +32,7 @@ jobs:
       contents: read
       issues: write
     with:
-      site-urls: ${{ vars.LIVE_SITE_URLS || 'auto' }}
+      site-urls: '["https://askkim.github.io/A3-5/"]'
       docs-globs: "README.md,CONTRIBUTING.md,ARCHITECTURE.md,ROADMAP.md,docs"
       expected-pages-branch: workflow
 

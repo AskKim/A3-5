@@ -13,6 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
+import { CrmClientPicker } from './CrmClientPicker';
 import { CrmOptionList } from './CrmOptionList';
 import { WAITLIST_INTENTS, WAITLIST_STATUSES, WaitlistIntent, WaitlistStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
@@ -22,8 +23,8 @@ import { X } from 'lucide-react';
 export function WaitlistFormDialog({ bindings }: { bindings: Pick<
     CrmBindings,
     | 'activeBreedings'
-    | 'clientById'
     | 'clientContacts'
+    | 'crmFormError'
     | 'currencyCode'
     | 'handleSaveWaitlistForm'
     | 'setWaitlistDraft'
@@ -32,7 +33,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
     | 'waitlistDraft'
     | 'waitlistSubmitLock'
   > }) {
-  const { activeBreedings, clientById, clientContacts, currencyCode, handleSaveWaitlistForm, setWaitlistDraft, speciesProfile, waitlistDialogRef, waitlistDraft, waitlistSubmitLock } = bindings;
+  const { activeBreedings, clientContacts, crmFormError, currencyCode, handleSaveWaitlistForm, setWaitlistDraft, speciesProfile, waitlistDialogRef, waitlistDraft, waitlistSubmitLock } = bindings;
   return (
     <>
         {/* WAITLIST MODAL */}
@@ -63,32 +64,29 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                 </button>
               </div>
 
+              {crmFormError && (
+                <div role="alert" className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium">
+                  {crmFormError}
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <label className="space-y-1">
-                  <span className="font-semibold">Saved Client</span>
-                  <select
-                    value={waitlistDraft.clientId}
-                    onChange={(e) => {
-                      const selected = clientById.get(e.target.value);
-                      setWaitlistDraft((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              clientId: e.target.value,
-                              clientName: selected?.fullName || prev.clientName,
-                            }
-                          : prev
-                      );
-                    }}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-                  >
-                    <CrmOptionList
-                      kind="client"
-                      emptyLabel="-- Enter name directly --"
-                      records={clientContacts}
-                    />
-                  </select>
-                </label>
+                <CrmClientPicker
+                  value={waitlistDraft.clientId}
+                  emptyLabel="-- Enter name directly --"
+                  records={clientContacts}
+                  onSelect={(clientId, clientName) =>
+                    setWaitlistDraft((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            clientId,
+                            clientName: clientName || prev.clientName,
+                          }
+                        : prev
+                    )
+                  }
+                />
 
                 <label className="space-y-1">
                   <span className="font-semibold">Buyer Name *</span>
@@ -101,7 +99,7 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, clientName: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -269,16 +267,15 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                 <label className="space-y-1">
                   <span className="font-semibold">Max Budget ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={waitlistDraft.maxBudget}
                     onChange={(e) =>
                       setWaitlistDraft((prev) =>
                         prev ? { ...prev, maxBudget: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 

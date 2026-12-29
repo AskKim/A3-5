@@ -19,7 +19,7 @@ import {
 import { localSaveNotice } from '../../app/localSaveNotice';
 import type { SettingsAndSyncScreenProps } from './settingsSyncTypes';
 
-export type SettingsSaveFeedbackInput = [
+type SettingsSaveFeedbackInput = [
   workspaceName: string,
   breederName: string,
   breederEmail: string,

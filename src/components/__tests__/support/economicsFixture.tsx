@@ -51,7 +51,7 @@ export const processingLog = (o: Partial<ProcessingLog> & Pick<ProcessingLog, 'i
   ...o,
 });
 
-const projectBook = (o: Partial<YouthProjectBook> & Pick<YouthProjectBook, 'id'>): YouthProjectBook => ({
+export const projectBook = (o: Partial<YouthProjectBook> & Pick<YouthProjectBook, 'id'>): YouthProjectBook => ({
   species: 'Rabbit',
   organization: '4-H',
   projectTitle: 'Rabbit SAE',
@@ -75,7 +75,7 @@ const projectBook = (o: Partial<YouthProjectBook> & Pick<YouthProjectBook, 'id'>
   ...o,
 });
 
-function workspace(): {
+export function workspace(): {
   activeData: ActiveSpeciesData;
   settings: WorkspaceSettings;
   snapshot: WorkspaceSnapshot;

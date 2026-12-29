@@ -45,7 +45,7 @@ This step owns exactly one question: **did a user-visible result, or an existing
 |---|---|---|
 | Inheritance / genetics | `src/domain/geneticsEngine.ts` | `src/domain/__tests__/geneticsEngine.test.ts` |
 | Lineage / pedigree graph | `src/domain/pedigreeCalculator.ts` | `src/domain/__tests__/pedigreeCalculator.test.ts`, `pedigreeAnalysis.test.ts` |
-| Dates, schedules, reminders | `src/domain/scheduler.ts`, `src/domain/models.ts` | `src/domain/__tests__/scheduler.test.ts`, `modelsDateParsing.test.ts` |
+| Dates, schedules, reminders | `src/domain/scheduler.ts`, `src/domain/models.ts` | `src/domain/__tests__/scheduler.test.ts`, `dateAndAgeHelpers.test.ts` |
 | Schema version and refusal | `src/domain/upgradeGate.ts`, `src/domain/speciesMigration.ts` | `src/domain/__tests__/upgradeGate.test.ts`, `src/storage/__tests__/schemaMigrations.test.ts`, `speciesMigration.test.ts` |
 | Archived-row mapping | `src/domain/syncAndExports.ts` (`parseWorkspaceBackupJson`) | `src/domain/__tests__/syncAndExports.test.ts`, `herdBossImporter.test.ts` |
 | Seeded sample data | `src/domain/sampleData.ts`, `src/domain/__tests__/testFixtures.ts` | `src/domain/__tests__/sampleData.test.ts` |

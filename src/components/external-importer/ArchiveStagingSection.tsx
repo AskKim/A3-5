@@ -246,9 +246,9 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
               {stagedArchives.map((arch, idx) => (
                 <div
                   key={arch.fileName}
-                  className="flex items-center justify-between gap-2 px-3 py-2 text-base"
+                  className="flex items-center justify-between gap-2 px-3 py-2 text-base max-[24rem]:flex-wrap"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2 min-w-0 max-[24rem]:w-full max-[24rem]:[display:grid] max-[24rem]:[grid-template-columns:auto_auto_minmax(0,1fr)] max-[24rem]:items-center max-[24rem]:gap-y-1">
                     <FileArchive
                       className={`w-4 h-4 ${CLASSES.n}`}
                       aria-hidden="true"
@@ -256,10 +256,10 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                     <span className={`${CLASSES.I} shrink-0`}>
                       {importer.id === 'herdboss' ? 'ZIP' : 'File'} #{idx + 1}:
                     </span>
-                    <span className="font-medium min-w-0 break-words" title={arch.fileName}>
+                    <span className="font-medium min-w-0 break-words max-[24rem]:truncate" title={arch.fileName}>
                       {arch.fileName}
                     </span>
-                    <span className={`font-mono ${CLASSES.b} shrink-0`}>
+                    <span className={`font-mono ${CLASSES.b} shrink-0 max-[24rem]:col-start-2 max-[24rem]:row-start-2 max-[24rem]:justify-self-start`}>
                       ({formatByteSizePure(
                         arch.bytes.byteLength > 0
                           ? arch.bytes.byteLength
@@ -275,7 +275,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
                       )
                     }
                     aria-label={`Remove ${arch.fileName}`}
-                    className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                    className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0 max-[24rem]:ml-auto"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

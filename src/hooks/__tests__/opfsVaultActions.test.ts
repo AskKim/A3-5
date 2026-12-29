@@ -88,6 +88,7 @@ function makeDeps(over: Partial<OpfsVaultDeps> = {}) {
       calls.push('syncState');
     }),
     clearWipedRecoveryContext: vi.fn(),
+    getActiveSpeciesName: () => 'Rabbit',
     setActiveSpeciesName: vi.fn(),
     reloadFromAdapter: vi.fn(async () => {
       calls.push('reload');
@@ -221,7 +222,10 @@ describe('saveManualOpfsVaultBackupAction', () => {
       expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
 
       const quota = Object.assign(new Error('quota exceeded'), { name: 'QuotaExceededError' });
-      const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)) });
+      const port = makePort({
+        saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)),
+        saveRollingSnapshotBackup: vi.fn(async () => false),
+      });
       const cut = makeDeps({ storage: port });
       await expect(saveManualOpfsVaultBackupAction(cut.deps)).resolves.toBeNull();
 
@@ -234,7 +238,7 @@ describe('saveManualOpfsVaultBackupAction', () => {
       expect(INTERRUPTED_ACTION_NOTICES.backup).toBe(
         'Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.'
       );
-      expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+      expect(localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).not.toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }
@@ -242,7 +246,10 @@ describe('saveManualOpfsVaultBackupAction', () => {
 
   it('reports a full-storage OPFS refusal as a failure, with no success toast or backup record', async () => {
     const quota = Object.assign(new Error('quota exceeded'), { name: 'QuotaExceededError' });
-    const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)) });
+    const port = makePort({
+      saveOpfsVaultBackup: vi.fn(async () => Promise.reject(quota)),
+      saveRollingSnapshotBackup: vi.fn(async () => false),
+    });
     const { deps, notify } = makeDeps({ storage: port });
 
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
@@ -252,7 +259,10 @@ describe('saveManualOpfsVaultBackupAction', () => {
   });
 
   it('reports a null OPFS write as a failure when OPFS is supported', async () => {
-    const port = makePort({ saveOpfsVaultBackup: vi.fn(async () => null) });
+    const port = makePort({
+      saveOpfsVaultBackup: vi.fn(async () => null),
+      saveRollingSnapshotBackup: vi.fn(async () => false),
+    });
     const { deps, notify } = makeDeps({ storage: port });
 
     await expect(saveManualOpfsVaultBackupAction(deps)).resolves.toBeNull();
@@ -356,6 +366,20 @@ describe('restoreOpfsVaultBackupAction', () => {
     expect(replaced.settings.lastBackupMeta).toBeUndefined();
     expect(deps.setActiveSpeciesName).toHaveBeenCalledWith('Guinea Pig');
     expect(deps.clearWipedRecoveryContext).toHaveBeenCalledTimes(1);
+  });
+
+  it('puts the old species back when verification fails', async () => {
+    const { deps } = makeDeps({
+      getActiveSpeciesName: () => 'Old Species',
+      readCommittedSnapshot: vi.fn(async () => snapshotOf(1)),
+    });
+
+    await expect(restoreOpfsVaultBackupAction(deps, 'k')).rejects.toThrow(
+      /Restore.*verification failed/
+    );
+
+    expect(deps.setActiveSpeciesName).toHaveBeenCalledWith('Old Species');
+    expect(deps.reloadFromAdapter).toHaveBeenCalled();
   });
 
   it('notes a schema migration in the toast', async () => {

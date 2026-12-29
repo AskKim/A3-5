@@ -178,6 +178,23 @@ describe('deleting one species’ records', () => {
     ]);
   });
 
+  it('clears animal editor drafts for purged ids and keeps drafts for surviving animals', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(mixedRabbitSnapshot(), recorded);
+    const purgedKey = 'pedigree.formDraft.animal-editor:initial|Rabbit|seed-rabbit-1';
+    const keptKey = 'pedigree.formDraft.animal-editor:initial|Rabbit|rabbit-real-1';
+    window.localStorage.setItem(purgedKey, 'draft');
+    window.localStorage.setItem(keptKey, 'draft');
+    try {
+      await deleteSpeciesTestingDataAction(deps, 'Rabbit');
+      expect(window.localStorage.getItem(purgedKey)).toBeNull();
+      expect(window.localStorage.getItem(keptKey)).toBe('draft');
+    } finally {
+      window.localStorage.removeItem(purgedKey);
+      window.localStorage.removeItem(keptKey);
+    }
+  });
+
   it('removes every record for one species while keeping the profile configured', async () => {
     const recorded = recordedState();
     const deps = makeDeps(mixedRabbitSnapshot(), recorded);

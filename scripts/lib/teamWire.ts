@@ -39,7 +39,7 @@ export const WIRE_INDEX_PATH = `${WIRE_DIR}/INDEX.md`;
 export const PERSON_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora'] as const;
 type PersonAuthor = (typeof PERSON_AUTHORS)[number];
 /** The one author file an agent chat may write to. Its entries carry a free-text chat label. */
-const CHAT_AUTHOR = 'chats' as const;
+export const CHAT_AUTHOR = 'chats' as const;
 /** The roster. Short, lowercase, stable; the file name is the author name. */
 export const WIRE_AUTHORS = [...PERSON_AUTHORS, CHAT_AUTHOR] as const;
 type WireAuthor = (typeof WIRE_AUTHORS)[number];

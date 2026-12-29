@@ -22,8 +22,9 @@
  *   - shared layers `src/engine/**` and `src/features/**`, because a change there can move coverage
  *     in every area;
  *   - more than `MAX_SCOPED_FILES` changed source files;
- *   - a missing or zero base ref (first push), so a shallow clone that cannot fetch the base falls
- *     back to the safe whole-repo run.
+ *   - a missing or zero base ref (first push), or a base whose merge base cannot be computed (for
+ *     example a shallow clone CI could not deepen). Such a fallback logs a clear FALLBACK line
+ *     with the reason and still runs the full coverage gate.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -51,16 +52,18 @@ const WHOLE_REPO_TRIGGER_PATHS = new Set([
   'vitest.config.ts',
 ]);
 
-export type CoverageMode = 'full' | 'scoped' | 'none';
+type CoverageMode = 'full' | 'scoped' | 'none';
 
-export interface CoverageScope {
+interface CoverageScope {
   mode: CoverageMode;
   /** Repo-relative source files measured when `mode` is `scoped`. */
   include: string[];
   reason: string;
+  /** True when scoping could not be computed, so the full run is an honest fallback. */
+  fallback?: boolean;
 }
 
-export interface CoverageScopeOptions {
+interface CoverageScopeOptions {
   forceFull?: boolean;
   maxScopedFiles?: number;
 }
@@ -136,17 +139,27 @@ function git(root: string, args: string[]): GitResult {
   };
 }
 
-function scopeFromGit(root: string, baseRef: string): CoverageScope {
+export function scopeFromGit(root: string, baseRef: string): CoverageScope {
   if (/^0+$/.test(baseRef)) {
-    return { mode: 'full', include: [], reason: 'no previous main commit on this push' };
+    return { mode: 'full', include: [], reason: 'no previous main commit on this push', fallback: true };
   }
   const base = git(root, ['rev-parse', '--verify', `${baseRef}^{commit}`]);
   if (base.status !== 0) {
-    return { mode: 'full', include: [], reason: `base ${baseRef} is not available in this clone` };
+    return {
+      mode: 'full',
+      include: [],
+      reason: `base ${baseRef} is not available in this clone`,
+      fallback: true,
+    };
   }
   const mergeBase = git(root, ['merge-base', base.output, 'HEAD']);
   if (mergeBase.status !== 0) {
-    return { mode: 'full', include: [], reason: `no merge base between ${baseRef} and HEAD` };
+    return {
+      mode: 'full',
+      include: [],
+      reason: `no merge base between ${baseRef} and HEAD`,
+      fallback: true,
+    };
   }
   const diff = git(root, [
     'diff',
@@ -156,13 +169,22 @@ function scopeFromGit(root: string, baseRef: string): CoverageScope {
     `${mergeBase.output}..HEAD`,
   ]);
   if (diff.status !== 0) {
-    return { mode: 'full', include: [], reason: 'git diff against the base failed' };
+    return { mode: 'full', include: [], reason: 'git diff against the base failed', fallback: true };
   }
   const changed = diff.output.split('\n').map((line) => line.trim()).filter(Boolean);
   return resolveCoverageScope(changed);
 }
 
 function printScope(scope: CoverageScope): void {
+  if (scope.fallback) {
+    console.log(
+      `[coverage-scope] FALLBACK to full coverage run: coverage scoping could not be computed (${scope.reason}).`
+    );
+    console.log(
+      '[coverage-scope] running the FULL coverage gate (all tests, coverage floor and zero-coverage check) instead of a scoped run.'
+    );
+    return;
+  }
   const files = scope.include.length > 0 ? ` (${scope.include.join(', ')})` : '';
   console.log(`[coverage-scope] mode=${scope.mode} reason=${scope.reason}${files}`);
   if (scope.mode === 'scoped') {

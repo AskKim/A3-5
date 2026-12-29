@@ -20,17 +20,14 @@ import type {
   WorkspaceSnapshot,
   WorkspaceTask,
   BreedingRecord,
-  LitterWeightMilestone,
   PalpationResult,
-  ServiceFeeDirection,
-  UltrasoundResult,
 } from '../../domain/models';
+import type { BreedingOutcomePatch, BreedingTaskOutcomeUndo } from '../../domain/models/breedingOutcomePatch';
 import {
   listBreedingLitterKits,
   listBreedingStillbornRecords,
   planLitterKitRecords,
   planLitterStillbornRecords,
-  type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
   formatReadableDate,
@@ -52,10 +49,80 @@ import type {
 } from './breedingTypes';
 export type { BreedingAdapter, BreedingDeps, LogBreedingParams } from './breedingTypes';
 import {
+  buildTaskDeleteOperations,
   createOutboxOperation,
   diffEntityFieldsToOperations,
+  type SyncEntityType,
   type SyncOperation,
 } from '../../domain/syncOutbox';
+
+function pushEntityDiff<T extends { id: string; _rev?: number }>(
+  ops: SyncOperation[],
+  deps: BreedingDeps,
+  ts: string,
+  entityType: SyncEntityType,
+  previous: T | undefined,
+  next: T,
+  recordRev: number
+): void {
+  ops.push(
+    ...diffEntityFieldsToOperations({
+      entityType,
+      previous,
+      next,
+      deviceId: deps.deviceId,
+      nextCounter: deps.allocateNextLogicalCounter,
+      timestamp: ts,
+      recordRev,
+    })
+  );
+}
+
+async function saveBreedingWithDiff(
+  deps: BreedingDeps,
+  ts: string,
+  previous: BreedingRecord,
+  next: BreedingRecord,
+  ops: SyncOperation[]
+): Promise<BreedingRecord> {
+  const recordRev = deps.nextEntityRev(previous.id, previous._rev);
+  const saved: BreedingRecord = { ...next, _rev: recordRev, updatedAt: ts };
+  await deps.adapter.saveBreeding(saved);
+  pushEntityDiff(ops, deps, ts, 'breeding', previous, saved, recordRev);
+  return saved;
+}
+
+function outcomeNotes(notes: string, extra?: string): string {
+  const trimmed = extra?.trim();
+  return trimmed ? [notes, trimmed].filter(Boolean).join(' · ') : notes;
+}
+
+function patchOr<T>(value: T | undefined, fallback: T): T {
+  return value !== undefined ? value : fallback;
+}
+
+function patchCount(value: number | undefined, fallback = 0): number {
+  return value === undefined ? fallback : Math.max(0, Math.round(Number(value) || 0));
+}
+
+function deleteOutboxOp(
+  deps: BreedingDeps,
+  ts: string,
+  entityType: SyncEntityType,
+  entityUuid: string,
+  recordRev: number
+): SyncOperation {
+  return createOutboxOperation({
+    entityType,
+    entityUuid,
+    deviceId: deps.deviceId,
+    logicalCounter: deps.allocateNextLogicalCounter(),
+    fieldName: '__delete__',
+    newValue: true,
+    timestamp: ts,
+    recordRev,
+  });
+}
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
 
@@ -80,33 +147,11 @@ export type BreedingTaskCheckoffAction = (
       weanedCount: number;
       notes?: string;
     }
+  | { kind: 'undo_recorded'; previous: BreedingTaskOutcomeUndo }
 ) & {
   /** The screen shows its own placed notice, so the page-wide banner stays quiet. */
   suppressStatusMessage?: boolean;
 };
-
-interface BreedingOutcomePatch {
-  status: BreedingRecord['status'];
-  actualBirthDateIso: string;
-  liveCount: number;
-  stillbornCount: number;
-  fosteredCount: number;
-  weanedCount: number;
-  weanedDateIso?: string;
-  serviceFeeCents?: number;
-  serviceFeeDirection?: ServiceFeeDirection;
-  ultrasoundDateIso?: string;
-  ultrasoundResult?: UltrasoundResult;
-  ultrasoundFetalCount?: number;
-  ultrasoundProjectedDueIso?: string;
-  litterWeightMilestones?: LitterWeightMilestone[];
-  notes: string;
-  registerJuniorCount: number;
-  /** Total kit records to hold, as decided by survivorCountForLitter. */
-  registerWeanedKitCount?: number;
-  offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
-  shiftPostBirthTasksToActualDate?: boolean;
-}
 
 /** Log a pairing; the pairing body is lazy so it stays out of the boot closure. */
 export async function logBreedingAction(
@@ -201,10 +246,7 @@ export async function updateBreedingOutcomeAction(
         ownerName: currentSnapshot.settings.workspaceName || '',
         breederName: currentSnapshot.settings.breederName || dam?.breederName || '',
         birthDateIso: patch.actualBirthDateIso,
-        weanedDateIso:
-          patch.weanedDateIso !== undefined
-            ? patch.weanedDateIso
-            : existing.weanedDateIso || '',
+        weanedDateIso: patchOr(patch.weanedDateIso, existing.weanedDateIso || ''),
         ts,
         nextRev: deps.nextEntityRev,
       });
@@ -234,22 +276,11 @@ export async function updateBreedingOutcomeAction(
           [...existingKits, ...existingStillborn].map((kit) => [kit.id, kit])
         );
         for (const kit of allKits) {
-          ops.push(
-            ...diffEntityFieldsToOperations({
-              entityType: 'animal',
-              previous: previousById.get(kit.id),
-              next: kit,
-              deviceId: deps.deviceId,
-              nextCounter: deps.allocateNextLogicalCounter,
-              timestamp: ts,
-              recordRev: kit._rev ?? 1,
-            })
-          );
+          pushEntityDiff(ops, deps, ts, 'animal', previousById.get(kit.id), kit, kit._rev ?? 1);
         }
         createdAny = createdAny || createdCount > 0 || updatedCount > 0 || stillbornPlan.createdCount > 0;
       }
 
-      const breedingRev = deps.nextEntityRev(existing.id, existing._rev);
       const updated: BreedingRecord = {
         ...existing,
         status: patch.status,
@@ -258,56 +289,31 @@ export async function updateBreedingOutcomeAction(
         stillbornCount: patch.stillbornCount,
         fosteredCount: patch.fosteredCount,
         weanedCount: patch.weanedCount,
-        weanedDateIso:
-          patch.weanedDateIso !== undefined
-            ? patch.weanedDateIso
-            : existing.weanedDateIso || '',
+        weanedDateIso: patchOr(patch.weanedDateIso, existing.weanedDateIso || ''),
         offspringCreated: createdAny,
-        serviceFeeCents:
-          patch.serviceFeeCents !== undefined
-            ? Math.max(0, Math.round(Number(patch.serviceFeeCents) || 0))
-            : existing.serviceFeeCents ?? 0,
-        serviceFeeDirection:
-          patch.serviceFeeDirection !== undefined
-            ? normalizeServiceFeeDirection(patch.serviceFeeDirection)
-            : normalizeServiceFeeDirection(existing.serviceFeeDirection),
-        ultrasoundDateIso:
-          patch.ultrasoundDateIso !== undefined
-            ? patch.ultrasoundDateIso
-            : existing.ultrasoundDateIso || '',
-        ultrasoundResult:
-          patch.ultrasoundResult !== undefined
-            ? normalizeUltrasoundResult(patch.ultrasoundResult)
-            : normalizeUltrasoundResult(existing.ultrasoundResult),
-        ultrasoundFetalCount:
-          patch.ultrasoundFetalCount !== undefined
-            ? Math.max(0, Math.round(Number(patch.ultrasoundFetalCount) || 0))
-            : existing.ultrasoundFetalCount ?? 0,
-        ultrasoundProjectedDueIso:
-          patch.ultrasoundProjectedDueIso !== undefined
-            ? patch.ultrasoundProjectedDueIso
-            : existing.ultrasoundProjectedDueIso || '',
-        litterWeightMilestones:
-          patch.litterWeightMilestones !== undefined
-            ? normalizeLitterWeightMilestones(patch.litterWeightMilestones)
-            : normalizeLitterWeightMilestones(existing.litterWeightMilestones),
+        serviceFeeCents: patchCount(patch.serviceFeeCents, existing.serviceFeeCents ?? 0),
+        serviceFeeDirection: normalizeServiceFeeDirection(
+          patch.serviceFeeDirection ?? existing.serviceFeeDirection
+        ),
+        ultrasoundDateIso: patchOr(patch.ultrasoundDateIso, existing.ultrasoundDateIso || ''),
+        ultrasoundResult: normalizeUltrasoundResult(
+          patchOr(patch.ultrasoundResult, existing.ultrasoundResult)
+        ),
+        ultrasoundFetalCount: patchCount(
+          patch.ultrasoundFetalCount,
+          existing.ultrasoundFetalCount ?? 0
+        ),
+        ultrasoundProjectedDueIso: patchOr(
+          patch.ultrasoundProjectedDueIso,
+          existing.ultrasoundProjectedDueIso || ''
+        ),
+        litterWeightMilestones: normalizeLitterWeightMilestones(
+          patchOr(patch.litterWeightMilestones, existing.litterWeightMilestones)
+        ),
         notes: patch.notes,
-        _rev: breedingRev,
-        updatedAt: ts,
       };
 
-      await deps.adapter.saveBreeding(updated);
-      ops.push(
-        ...diffEntityFieldsToOperations({
-          entityType: 'breeding',
-          previous: existing,
-          next: updated,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: breedingRev,
-        })
-      );
+      const saved = await saveBreedingWithDiff(deps, ts, existing, updated, ops);
 
       let clearedTaskCount = 0;
       let shiftedTaskCount = 0;
@@ -321,26 +327,13 @@ export async function updateBreedingOutcomeAction(
         if (pendingCleanup.length > 0) {
           await deps.adapter.deleteTasksBatch(pendingCleanup.map((t) => t.id));
           clearedTaskCount = pendingCleanup.length;
-          for (const ct of pendingCleanup) {
-            ops.push(
-              createOutboxOperation({
-                entityType: 'task',
-                entityUuid: ct.id,
-                deviceId: deps.deviceId,
-                logicalCounter: deps.allocateNextLogicalCounter(),
-                fieldName: '__delete__',
-                newValue: true,
-                timestamp: ts,
-                recordRev: deps.nextEntityRev(ct.id, ct._rev),
-              })
-            );
-          }
+          ops.push(...buildTaskDeleteOperations(pendingCleanup, deps, ts));
         }
       } else if (patch.status === 'Born' || patch.status === 'Weaned') {
         shiftedTaskCount = await syncBirthTasks(
           deps,
           currentSnapshot.tasks,
-          updated,
+          saved,
           effectiveSp,
           ts,
           Boolean(patch.shiftPostBirthTasksToActualDate && patch.actualBirthDateIso),
@@ -349,7 +342,7 @@ export async function updateBreedingOutcomeAction(
         );
       }
 
-      await closeKindlingChores(deps, currentSnapshot, updated, ts, ops);
+      await closeKindlingChores(deps, currentSnapshot, saved, ts, ops);
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
@@ -461,6 +454,41 @@ export async function completeBreedingTaskWithOutcomeAction(
       if (!outcome.suppressStatusMessage) deps.notify(message);
     };
 
+    if (outcome.kind === 'undo_recorded') {
+      const currentTask = currentSnapshot.tasks.find((row) => row.id === task.id);
+      if (!currentTask) return true;
+      try {
+        const taskRev = deps.nextEntityRev(currentTask.id, currentTask._rev);
+        const reopenedTask: WorkspaceTask = {
+          ...currentTask,
+          completed: false,
+          _rev: taskRev,
+          updatedAt: ts,
+        };
+        await deps.adapter.saveTask(reopenedTask);
+        pushEntityDiff(ops, deps, ts, 'task', currentTask, reopenedTask, taskRev);
+        const linkedBreeding = currentTask.linkedBreedingId
+          ? currentSnapshot.breedings.find((b) => b.id === currentTask.linkedBreedingId)
+          : undefined;
+        if (linkedBreeding) {
+          await saveBreedingWithDiff(
+            deps,
+            ts,
+            linkedBreeding,
+            { ...linkedBreeding, ...outcome.previous },
+            ops
+          );
+        }
+        await deps.recordOutboxOps(ops);
+        await deps.reloadFromAdapter();
+        notify(localSaveNotice('Task reopened.'));
+        return true;
+      } catch (err) {
+        deps.reportPersistenceFailure('revert breeding outcome task', err);
+        return false;
+      }
+    }
+
     try {
       const breeding = task.linkedBreedingId
         ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
@@ -490,17 +518,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         updatedAt: ts,
       };
       await deps.adapter.saveTask(completedTask);
-      ops.push(
-        ...diffEntityFieldsToOperations({
-          entityType: 'task',
-          previous: task,
-          next: completedTask,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: taskRev,
-        })
-      );
+      pushEntityDiff(ops, deps, ts, 'task', task, completedTask, taskRev);
 
       if (!breeding) {
         await deps.recordOutboxOps(ops);
@@ -531,26 +549,12 @@ export async function completeBreedingTaskWithOutcomeAction(
             : breeding.status === 'Palpated Positive'
               ? 'Bred'
               : breeding.status;
-        const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
-        const updatedBreeding: BreedingRecord = {
-          ...breeding,
-          status: nextStatus,
-          palpationResult,
-          palpationDateIso,
-          _rev: breedingRev,
-          updatedAt: ts,
-        };
-        await deps.adapter.saveBreeding(updatedBreeding);
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'breeding',
-            previous: breeding,
-            next: updatedBreeding,
-            deviceId: deps.deviceId,
-            nextCounter: deps.allocateNextLogicalCounter,
-            timestamp: ts,
-            recordRev: breedingRev,
-          })
+        const updatedBreeding = await saveBreedingWithDiff(
+          deps,
+          ts,
+          breeding,
+          { ...breeding, status: nextStatus, palpationResult, palpationDateIso },
+          ops
         );
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
@@ -565,28 +569,12 @@ export async function completeBreedingTaskWithOutcomeAction(
       }
 
       if (outcome.kind === 'missed') {
-        const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
-        const nextNotes = outcome.notes?.trim()
-          ? [breeding.notes, outcome.notes.trim()].filter(Boolean).join(' · ')
-          : breeding.notes;
-        const updatedBreeding: BreedingRecord = {
-          ...breeding,
-          status: 'Missed',
-          notes: nextNotes,
-          _rev: breedingRev,
-          updatedAt: ts,
-        };
-        await deps.adapter.saveBreeding(updatedBreeding);
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'breeding',
-            previous: breeding,
-            next: updatedBreeding,
-            deviceId: deps.deviceId,
-            nextCounter: deps.allocateNextLogicalCounter,
-            timestamp: ts,
-            recordRev: breedingRev,
-          })
+        const updatedBreeding = await saveBreedingWithDiff(
+          deps,
+          ts,
+          breeding,
+          { ...breeding, status: 'Missed', notes: outcomeNotes(breeding.notes, outcome.notes) },
+          ops
         );
 
         const pendingCleanup = getPendingBreedingCleanupTasks(
@@ -597,20 +585,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         );
         if (pendingCleanup.length > 0) {
           await deps.adapter.deleteTasksBatch(pendingCleanup.map((t) => t.id));
-          for (const ct of pendingCleanup) {
-            ops.push(
-              createOutboxOperation({
-                entityType: 'task',
-                entityUuid: ct.id,
-                deviceId: deps.deviceId,
-                logicalCounter: deps.allocateNextLogicalCounter(),
-                fieldName: '__delete__',
-                newValue: true,
-                timestamp: ts,
-                recordRev: deps.nextEntityRev(ct.id, ct._rev),
-              })
-            );
-          }
+          ops.push(...buildTaskDeleteOperations(pendingCleanup, deps, ts));
         }
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
@@ -625,33 +600,21 @@ export async function completeBreedingTaskWithOutcomeAction(
       }
 
       if (outcome.kind === 'weaned') {
-        const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
-        const nextNotes = outcome.notes?.trim()
-          ? [breeding.notes, outcome.notes.trim()].filter(Boolean).join(' · ')
-          : breeding.notes;
-        const weanedCount = Math.max(0, Math.round(Number(outcome.weanedCount) || 0));
+        const weanedCount = patchCount(outcome.weanedCount);
         const weanedDateIso =
           outcome.weaningDateIso || breeding.weanedDateIso || breeding.actualBirthDateIso || '';
-        const updatedBreeding: BreedingRecord = {
-          ...breeding,
-          status: 'Weaned',
-          weanedCount,
-          weanedDateIso,
-          notes: nextNotes,
-          _rev: breedingRev,
-          updatedAt: ts,
-        };
-        await deps.adapter.saveBreeding(updatedBreeding);
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'breeding',
-            previous: breeding,
-            next: updatedBreeding,
-            deviceId: deps.deviceId,
-            nextCounter: deps.allocateNextLogicalCounter,
-            timestamp: ts,
-            recordRev: breedingRev,
-          })
+        const updatedBreeding = await saveBreedingWithDiff(
+          deps,
+          ts,
+          breeding,
+          {
+            ...breeding,
+            status: 'Weaned',
+            weanedCount,
+            weanedDateIso,
+            notes: outcomeNotes(breeding.notes, outcome.notes),
+          },
+          ops
         );
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
@@ -660,36 +623,24 @@ export async function completeBreedingTaskWithOutcomeAction(
       }
 
       // outcome.kind === 'birth_recorded'
-      const breedingRev = deps.nextEntityRev(breeding.id, breeding._rev);
-      const nextNotes = outcome.notes?.trim()
-        ? [breeding.notes, outcome.notes.trim()].filter(Boolean).join(' · ')
-        : breeding.notes;
-      const updatedBreeding: BreedingRecord = {
-        ...breeding,
-        status: breeding.status === 'Weaned' ? 'Weaned' : 'Born',
-        actualBirthDateIso:
-          outcome.actualBirthDateIso || breeding.actualBirthDateIso || breeding.expectedDueDateIso,
-        liveCount: Math.max(0, Math.round(outcome.liveCount)),
-        stillbornCount: Math.max(0, Math.round(outcome.stillbornCount)),
-        fosteredCount:
-          outcome.fosteredCount !== undefined
-            ? Math.round(outcome.fosteredCount)
-            : breeding.fosteredCount,
-        notes: nextNotes,
-        _rev: breedingRev,
-        updatedAt: ts,
-      };
-      await deps.adapter.saveBreeding(updatedBreeding);
-      ops.push(
-        ...diffEntityFieldsToOperations({
-          entityType: 'breeding',
-          previous: breeding,
-          next: updatedBreeding,
-          deviceId: deps.deviceId,
-          nextCounter: deps.allocateNextLogicalCounter,
-          timestamp: ts,
-          recordRev: breedingRev,
-        })
+      const updatedBreeding = await saveBreedingWithDiff(
+        deps,
+        ts,
+        breeding,
+        {
+          ...breeding,
+          status: breeding.status === 'Weaned' ? 'Weaned' : 'Born',
+          actualBirthDateIso:
+            outcome.actualBirthDateIso || breeding.actualBirthDateIso || breeding.expectedDueDateIso,
+          liveCount: Math.max(0, Math.round(outcome.liveCount)),
+          stillbornCount: Math.max(0, Math.round(outcome.stillbornCount)),
+          fosteredCount:
+            outcome.fosteredCount !== undefined
+              ? Math.round(outcome.fosteredCount)
+              : breeding.fosteredCount,
+          notes: outcomeNotes(breeding.notes, outcome.notes),
+        },
+        ops
       );
 
       const shiftedCount = await syncBirthTasks(
@@ -733,27 +684,9 @@ export async function deleteBreedingAction(deps: BreedingDeps, id: string): Prom
     try {
       await deps.adapter.deleteBreeding(id);
       const ops: SyncOperation[] = [
-        createOutboxOperation({
-          entityType: 'breeding',
-          entityUuid: id,
-          deviceId: deps.deviceId,
-          logicalCounter: deps.allocateNextLogicalCounter(),
-          fieldName: '__delete__',
-          newValue: true,
-          timestamp: ts,
-          recordRev: deps.nextEntityRev(id, target?._rev),
-        }),
+        deleteOutboxOp(deps, ts, 'breeding', id, deps.nextEntityRev(id, target?._rev)),
         ...linkedTasks.map((t) =>
-          createOutboxOperation({
-            entityType: 'task',
-            entityUuid: t.id,
-            deviceId: deps.deviceId,
-            logicalCounter: deps.allocateNextLogicalCounter(),
-            fieldName: '__delete__',
-            newValue: true,
-            timestamp: ts,
-            recordRev: deps.nextEntityRev(t.id, t._rev),
-          })
+          deleteOutboxOp(deps, ts, 'task', t.id, deps.nextEntityRev(t.id, t._rev))
         ),
       ];
       await deps.recordOutboxOps(ops);
@@ -888,16 +821,6 @@ async function persistTaskBatch(
   const aligned = tasks.map((t) => ({ ...t, _rev: deps.nextEntityRev(t.id, prevById.get(t.id)?._rev) }));
   await deps.adapter.saveTasksBatch(aligned);
   for (const t of aligned) {
-    ops.push(
-      ...diffEntityFieldsToOperations({
-        entityType: 'task',
-        previous: prevById.get(t.id),
-        next: t,
-        deviceId: deps.deviceId,
-        nextCounter: deps.allocateNextLogicalCounter,
-        timestamp: ts,
-        recordRev: t._rev,
-      })
-    );
+    pushEntityDiff(ops, deps, ts, 'task', prevById.get(t.id), t, t._rev);
   }
 }

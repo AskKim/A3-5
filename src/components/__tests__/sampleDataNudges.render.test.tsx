@@ -45,7 +45,11 @@ describe('SampleDataNudges', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove sample data' }));
     expect(onRemove).not.toHaveBeenCalled();
-    expect(screen.getByText('Remove 3 sample animals? This cannot be undone.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Remove 3 sample animals? Only sample animals leave; your own animals stay. This cannot be undone.'
+      )
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onRemove).toHaveBeenCalledTimes(1);
@@ -70,7 +74,7 @@ describe('SampleDataNudges', () => {
 
   it('stays dismissed until the counts change', () => {
     const { rerender } = render(<SampleDataNudges snapshot={snapshot} variant="export" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Keep sample animals in this backup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep sample animals' }));
     expect(screen.queryByText(/will be in this backup/)).toBeNull();
 
     rerender(<SampleDataNudges snapshot={snapshot} variant="export" />);

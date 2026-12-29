@@ -49,8 +49,10 @@ describe('contentPluginManifest (P5a)', () => {
 
   it('matches DEEP_LINKABLE_ROUTE_NAMES for content routes', () => {
     const deepLinkContentIds = listDeepLinkableContentPluginIds();
+    // `importExport`, `settings` and `development` are shell routes, not content plugins; keep
+    // them out of the content-route comparison now that Development is deep-linkable too.
     const domainContentDeepLinks = DEEP_LINKABLE_ROUTE_NAMES.filter(
-      (id) => id !== 'importExport' && id !== 'settings'
+      (id) => id !== 'importExport' && id !== 'settings' && id !== 'development'
     );
     expect(new Set(deepLinkContentIds)).toEqual(new Set(domainContentDeepLinks));
     expect(listContentPlugins('route')).toHaveLength(18);

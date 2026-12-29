@@ -106,6 +106,18 @@ vi.mock('@app/PlatformBridgeContext', () => ({
   usePlatformBridge: () => hubBridge.bridge,
 }));
 
+// The hub holds every export button disabled for a 300ms post-settle cooldown after each submit.
+// These tests check the guard dialogs, not that pause, so the cooldown is zero here; the lock still
+// blocks a click while the async submit runs, and every test still waits for the button to re-enable.
+vi.mock('@utils/useAsyncSubmitLock', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@utils/useAsyncSubmitLock')>();
+  return {
+    ...actual,
+    useAsyncSubmitLock: (options?: { postSettleCooldownMs?: number }) =>
+      actual.useAsyncSubmitLock({ ...options, postSettleCooldownMs: 0 }),
+  };
+});
+
 vi.mock('@utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   return {
@@ -516,7 +528,7 @@ describe('large restore warnings', () => {
   it('warns before an over-ceiling archive restore and lets the owner back out', async () => {
     renderHub({ deviceCapability: tierOneDevice(), initialSection: 'imports' });
 
-    const big = new File(['x'.repeat(limit + 1024)], 'huge-backup.json', {
+    const big = new File(['{"animals":[]}'.padEnd(limit + 1024, ' ')], 'huge-backup.json', {
       type: 'application/json',
     });
     fireEvent.change(fileInput('.json,.zip,application/json,application/zip'), {
@@ -561,7 +573,9 @@ describe('large restore warnings', () => {
       onInspectSqliteRestoreBytes,
     });
 
-    const big = new File([new Uint8Array(limit + 2048)], 'huge.sqlite', {
+    const sqliteBytes = new Uint8Array(limit + 2048);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'));
+    const big = new File([sqliteBytes], 'huge.sqlite', {
       type: 'application/vnd.sqlite3',
     });
     fireEvent.change(fileInput('.sqlite,.db,.sqlite3'), { target: { files: [big] } });
@@ -885,7 +899,9 @@ describe('SQLite import without a preview step', () => {
     const onImportSqliteBytes = vi.fn(async () => undefined);
     renderHub({ initialSection: 'imports', onImportSqliteBytes });
 
-    const file = new File([new Uint8Array([1, 2, 3])], 'small.sqlite', {
+    const sqliteBytes = new Uint8Array(100);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'));
+    const file = new File([sqliteBytes], 'small.sqlite', {
       type: 'application/vnd.sqlite3',
     });
     fireEvent.change(fileInput('.sqlite,.db,.sqlite3'), { target: { files: [file] } });
@@ -1081,8 +1097,10 @@ describe('files handed over by the shell', () => {
 
   it('imports a database handed over by another app', async () => {
     const onImportSqliteBytes = vi.fn(async () => undefined);
+    const sqliteBytes = new Uint8Array(100);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'));
     setIncomingFilePort(
-      fakePort(new File([new Uint8Array([1, 2, 3])], 'shared.sqlite', { type: 'application/vnd.sqlite3' }))
+      fakePort(new File([sqliteBytes], 'shared.sqlite', { type: 'application/vnd.sqlite3' }))
     );
     renderHub({ initialSection: 'imports', onImportSqliteBytes });
 

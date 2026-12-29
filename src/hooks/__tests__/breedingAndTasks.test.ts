@@ -9,6 +9,7 @@ import {
   saveTaskAction,
   type BreedingAndTasksDeps,
 } from '../workspaceStore/useBreedingAndTasks';
+import { lazySaveImportedTasks } from '../workspaceStore/logBreedingActionLazy';
 
 vi.mock('@utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@utils/webFileActions')>();
@@ -80,7 +81,9 @@ function createDeps(snapshot: WorkspaceSnapshot | null, online = true) {
       current: {
         saveAnimalsBatch: async () => {},
         saveBreeding: async () => {},
-        saveTasksBatch: async () => {},
+        saveTasksBatch: async (tasks) => {
+          savedTasks.push(...tasks);
+        },
         saveTask: async (task) => {
           savedTasks.push(task);
         },
@@ -209,6 +212,21 @@ describe('saveTaskAction', () => {
     });
 
     expect(second.pending).toEqual([]);
+  });
+});
+
+describe('lazySaveImportedTasks', () => {
+  it('saves every imported task in one batch and keeps its exported timestamps', async () => {
+    const { deps, savedTasks, failures } = createDeps(snapshotWithTasks([]));
+    const imported = makeTask('import-1', {
+      title: 'Imported chore',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    });
+
+    expect(await lazySaveImportedTasks(deps, [imported])).toBe(true);
+    expect(savedTasks).toEqual([imported]);
+    expect(failures).toEqual([]);
   });
 });
 

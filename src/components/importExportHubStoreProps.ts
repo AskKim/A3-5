@@ -32,6 +32,7 @@ import type { ImportExportHubScreen, ImportExportHubSection } from './ImportExpo
 type ImportExportHubStore = Pick<
   WorkspaceStore,
   | 'applyPlatformImportPreview'
+  | 'rollbackImportBatch'
   | 'buildLocalDeltaJsonPayload'
   | 'deleteColdStoreBundle'
   | 'deleteRollingIdbBackupByKey'
@@ -100,6 +101,7 @@ export function buildImportExportHubStoreProps(
       void store.updateSettings(patch, options);
     },
     onApplyPlatformImport: store.applyPlatformImportPreview,
+    onRollbackImportBatch: store.rollbackImportBatch,
     onImportJson: store.importJsonBackup,
     onImportBackupArchive: store.importBackupArchiveBytes,
     onImportDeltaOperations: store.importDeltaOperations,

@@ -16,7 +16,7 @@ import {
   ChevronUp,
 } from 'lucide-react';
 
-import type { DiagnosticsAndSupportPanelProps } from './diagnostics/diagnosticsTypes';
+import type { DiagnosticsAndSupportPanelProps, DiagnosticsHandlerProps } from './diagnostics/diagnosticsTypes';
 import { useDiagnosticsBindings } from './diagnostics/useDiagnosticsBindings';
 import { DiagnosticsMetricsCard } from './diagnostics/DiagnosticsMetricsCard';
 import { DiagnosticsStorageCard } from './diagnostics/DiagnosticsStorageCard';
@@ -29,6 +29,32 @@ import { DiagnosticsCacheRecoveryCard } from './diagnostics/DiagnosticsCacheReco
 import { SaveFailureNotice } from './SaveFailureNotice';
 
 export type { DiagnosticsAndSupportPanelProps };
+
+/** The 14 members both developer workspaces pass to the panel identically. */
+type DiagnosticsPanelSharedProps = Pick<
+  DiagnosticsAndSupportPanelProps,
+  'snapshot' | 'deviceCapability' | 'storageStatus' | 'onRefreshStorageStatus' | keyof DiagnosticsHandlerProps
+>;
+
+/** Builds the shared panel bundle so both workspaces spread the same members into the panel. */
+export function buildDiagnosticsPanelSharedProps(props: DiagnosticsPanelSharedProps): DiagnosticsPanelSharedProps {
+  return {
+    snapshot: props.snapshot,
+    deviceCapability: props.deviceCapability,
+    storageStatus: props.storageStatus,
+    onRefreshStorageStatus: props.onRefreshStorageStatus,
+    onScanDatabaseHealth: props.onScanDatabaseHealth,
+    onRepairDatabaseHealth: props.onRepairDatabaseHealth,
+    onResetDatabaseConnection: props.onResetDatabaseConnection,
+    onPurgeCorruptedCaches: props.onPurgeCorruptedCaches,
+    onLocateConflicts: props.onLocateConflicts,
+    onHydrateSnapshotForExport: props.onHydrateSnapshotForExport,
+    onAnalyzePhotoFootprint: props.onAnalyzePhotoFootprint,
+    onPruneOrphanPhotos: props.onPruneOrphanPhotos,
+    onReoptimizeOversizedPhotos: props.onReoptimizeOversizedPhotos,
+    onPruneFullResPhotoPayloads: props.onPruneFullResPhotoPayloads,
+  };
+}
 
 export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProps) {
   const bindings = useDiagnosticsBindings(props);

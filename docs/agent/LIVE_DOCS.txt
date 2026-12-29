@@ -48,6 +48,7 @@ docs/agent/rules/DOC_INDEX_ROWS.md — poll: docs/agent/rules/READING_CYCLE.md n
 docs/agent/rules/ENGINE_DIGEST.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
 docs/agent/rules/ENGINE_REPO_SETUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/FRIEND_TEST_KIT.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/GUARDRAILS.md — check: scripts/agent-rules.ts RULES lists it and rules:load loads it
 docs/user-terms/FULL_SWEEP_RUNBOOK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/HIDE_MODULE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/IOS_STORAGE_ROUTING.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -63,10 +64,9 @@ docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md — poll: docs/agent/rule
 docs/agent/rules/OWNER_QUEUE_DIGEST.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/rules/POLL_LIST.md — check: verify:poll-list reads it
+docs/agent/rules/POLL_LIST.md — rule: read at every poll or wake, no automated check today
 docs/agent/rules/READING_CYCLE.md — poll: docs/agent/rules/POLL_LIST.md reads it
 docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -82,7 +82,6 @@ docs/agent/state/REMAINING_WORK.md — no render: the plans live in `AskKim/stag
 docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
-docs/agent/state/repeat-questions-2026-12-16.md — rule: AGENTS.md §1 names it
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -131,14 +130,6 @@ docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims fol
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it
 docs/agent/state/windows-shell-phase2-2026-12-21.md — live reader: src/domain/humanAttentionRegister.ts
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
-docs/agent/findings/RESTORE-REPLACE-NONANIMAL-LOSS-UNNAMED-1.md — live reader: kept finding about the Import / Export replace warning that names dropped animals and not dropped breedings, tasks, photos or shows
-docs/agent/findings/HOME-UPDATE-READY-TWICE-1.md — live reader: kept finding about Home showing two App Update Ready notices after Manual Offline Mode turns off, fixed 2026-12-26 so the app-wide notice is the one owner
-docs/agent/findings/OFFLINE-SWITCH-RELOAD-REQUESTS-1.md — live reader: kept finding about GET /favicon.ico and GET /sw.js reaching the origin on reload while Manual Offline Mode is on
-docs/agent/findings/AIRPLANE-SAVE-WALK-46.md — live reader: kept finding about airplane mode cut during nine saves with Manual Offline Mode off: no action lost typed data and every save succeeded on the device
-docs/agent/findings/LONG-NAMES-BIG-NUMBERS-47.md — live reader: kept finding about long names and big numbers at 390 x 844 and 1280 x 900: Home heading, Herd row, Animal profile, Settings, Breeding ledger, Bench and Pedigree spill or cut names, tags and one weight
-docs/agent/state/SHAPE-72-NETWORK-ROWS-2026-12-26.md — live reader: kept shape 72 state page about network rows: drop mid-save, return, drop again; offline queue then restore; hiccup shorter than one retry; one defect NET-ROW-72-1, no saved twice or lost case
-docs/agent/findings/NET-ROW-72-1.md — live reader: kept finding about Developer Sync Outbox showing 0 ops while 11 saved ops are queued, same as QUEUE-STALE-1
-docs/agent/findings/UPDATE-CHAIN-NETWORK-71.md — live reader: kept finding about an update grabbed, network lost, then tab return or device wake starting the new build offline; uncached privacy, notices, print and unlinked static pages fail offline
 
 
 

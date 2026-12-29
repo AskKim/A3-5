@@ -549,6 +549,7 @@ describe('the rescue IndexedDB open', () => {
     const requests = stubManualIdbOpen();
 
     const pending = dumpIndexedDbDatabaseToOpfs('pedigree-db', 'VersionError on open');
+    await vi.waitFor(() => expect(requests.length).toBeGreaterThan(0));
     const request = requests[0];
     request.error = new Error('the database is locked by another tab');
     request.onerror?.();

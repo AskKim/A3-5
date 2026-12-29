@@ -17,6 +17,7 @@ import {
 } from '../../domain/alerts';
 import { buildFacilityBoardModel } from '../../domain/facilityBoard';
 import {
+  ACTIVE_PREBIRTH_AND_BORN_STATUSES,
   countOpenTasks,
   type Animal,
   type BreedingRecord,
@@ -28,7 +29,7 @@ import {
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
 
-export type SpeciesDashboardDerivedInput = [
+type SpeciesDashboardDerivedInput = [
   animals: WorkspaceSnapshot['animals'],
   breedings: BreedingRecord[],
   tasks: WorkspaceSnapshot['tasks'],
@@ -52,7 +53,7 @@ export function useSpeciesDashboardDerived(
   const activeGestations = useMemo(
     () =>
       breedings.filter((b) =>
-        ['Planned', 'Bred', 'Palpated Positive', 'Born'].includes(b.status)
+        ACTIVE_PREBIRTH_AND_BORN_STATUSES.has(b.status)
       ),
     [breedings]
   );

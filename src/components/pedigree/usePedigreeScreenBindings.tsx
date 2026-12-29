@@ -28,6 +28,7 @@ export {
   MAX_DRAWN_PEDIGREE_GENERATIONS,
   MAX_TREE_ZOOM,
   MIN_DRAWN_PEDIGREE_GENERATIONS,
+  MIN_FIT_TREE_ZOOM,
   MIN_TREE_ZOOM,
   resolveDrawnPedigreeGenerations,
   resolveOpeningTreeZoom,

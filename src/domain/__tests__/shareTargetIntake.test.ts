@@ -18,6 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { SHARE_INBOX_CACHE, SHARE_INBOX_NAME_HEADER } from '../shareTargetInbox';
 import {
   SHARE_INTAKE_MESSAGE_TYPE,
+  SHARE_TEXT_MAX_CHARS,
   describeShareIntake,
   intakeSharedFiles,
   isDeclaredShareBodyTooLarge,
@@ -183,6 +184,22 @@ describe('share-target intake', () => {
     expect(describeShareIntake(result).level).toBe('warn');
   });
 
+  it('refuses an empty shared file with a clear reason instead of parking it', async () => {
+    const { deps, writes } = makeDeps();
+
+    const result = await intakeSharedFiles(
+      shareRequest({ files: [new File([], 'empty.json', { type: 'application/json' })] }),
+      deps
+    );
+
+    expect(result).toEqual({ status: 'rejected', reason: 'empty-file' });
+    expect(writes).toEqual([]);
+    expect(describeShareIntake(result)).toEqual({
+      level: 'warn',
+      message: 'A shared file was refused: it is empty (0 bytes)',
+    });
+  });
+
   it('refuses an oversized file instead of buffering it into the cache', async () => {
     const { deps, writes } = makeDeps({ maxFileBytes: 4 });
 
@@ -271,6 +288,25 @@ describe('share-target intake', () => {
     expect(result).toEqual({ status: 'rejected', reason: 'storage-failure' });
     expect(writes).toEqual([`${APP_URL}__shared-file-0`]);
     expect(deletes).toEqual([`${APP_URL}__shared-file-0`]);
+  });
+
+  it('refuses over-limit share text with a file before parking it, but keeps text-only shares as text-only', async () => {
+    const { deps, writes } = makeDeps();
+    const longText = 'x'.repeat(SHARE_TEXT_MAX_CHARS + 1);
+
+    const withFile = await intakeSharedFiles(
+      shareRequest({ files: [fileOf('herd.json', '{}')], text: longText }),
+      deps
+    );
+    const textOnly = await intakeSharedFiles(shareRequest({ text: longText }), deps);
+
+    expect(withFile).toEqual({ status: 'rejected', reason: 'text-too-long' });
+    expect(writes).toEqual([]);
+    expect(describeShareIntake(withFile)).toEqual({
+      level: 'warn',
+      message: 'A shared link or text was refused: it is too long',
+    });
+    expect(textOnly).toEqual({ status: 'rejected', reason: 'text-only' });
   });
 
   it('names a text-only share and an empty one separately', async () => {

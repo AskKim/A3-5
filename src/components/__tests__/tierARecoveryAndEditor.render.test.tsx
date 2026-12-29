@@ -498,6 +498,35 @@ describe('WipedStorageRecoveryModal', () => {
     );
   });
 
+  it('refuses a wrong-type recovery file before import and sanitizes its name', async () => {
+    const onImportJsonReplace = vi.fn(async () => undefined);
+    render(
+      <WipedStorageRecoveryModal
+        context={{
+          detected: true,
+          reason: 'sentinel',
+          sentinel: null,
+          latestOpfsBackup: null,
+          opfsBackupsCount: 0,
+          opfsColdCount: 0,
+          rollingBackupsCount: 0,
+        }}
+        {...baseProps}
+        onImportJsonReplace={onImportJsonReplace}
+      />
+    );
+
+    const file = new File(['<html>'], 'C:\\temp/bad\u0007.json', { type: 'application/json' });
+    fireEvent.change(screen.getByLabelText('Choose a backup file to recover from'), {
+      target: { files: [file] },
+    });
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('C:tempbad.json'));
+    expect(screen.getByRole('alert').textContent).not.toContain('C:\\');
+    expect(screen.getByRole('alert').textContent).toMatch(/could not be read as a backup/i);
+    expect(onImportJsonReplace).not.toHaveBeenCalled();
+  });
+
   it('keeps the reset offer on screen when an empty restart fails', async () => {
     const onStartOverEmpty = vi.fn(async () => {
       throw new Error('Could not clear the prior-use flag');
@@ -740,6 +769,19 @@ describe('UnifiedBackupVaultPanel', () => {
     ).toBe('.zip,application/zip');
   });
 
+  it('refuses a wrong-type Backup Copy file before import and sanitizes its name', async () => {
+    renderPanel();
+    const file = new File(['not a zip'], 'C:\\temp/bad\u0007.zip', { type: 'application/zip' });
+    fireEvent.change(screen.getByLabelText('Downloaded Backup Copy file'), {
+      target: { files: [file] },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('C:tempbad.zip');
+    expect(alert.textContent).not.toContain('C:\\');
+    expect(alert.textContent).toMatch(/not a valid Backup Copy \.ZIP file/i);
+  });
+
   it('saves a manual snapshot with the entered note', async () => {
     const onSaveManualVaultBackup = vi.fn(async () => undefined);
     renderPanel({ onSaveManualVaultBackup });
@@ -782,7 +824,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onDeleteRollingBackup = vi.fn(async () => undefined);
     renderPanel({ rollingBackups: [makeRollingBackup()], onDeleteRollingBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /Delete IndexedDB Backup Copy/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Delete Backup Copy/i }));
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     await waitFor(() => expect(onDeleteRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });

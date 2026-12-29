@@ -71,6 +71,10 @@ export function useSnapshotReload(deps: SnapshotReloadDeps): SnapshotReload {
       refreshVaultAndColdStore,
       setSnapshot,
       snapshotRef,
+      deps.setActiveSpeciesName,
+      deps.setHighlightedTaskId,
+      deps.setPedigreeAnimalId,
+      deps.setSelectedAnimalId,
     ]
   );
 

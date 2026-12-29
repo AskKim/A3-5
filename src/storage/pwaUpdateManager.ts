@@ -49,11 +49,14 @@ import {
 import { getSafeLocalStorage } from './storageProbes';
 import { clearDeploymentWorkerAndCaches, scopeStorageKey } from './storageNamespace';
 import {
+  clearStorageFullKnown,
   getAdjustedNowIsoUtc,
   getConnectivitySnapshot,
   getEffectiveOnlineStatus,
+  isQuotaExceededError,
   markNetworkUnreachable,
   recordAcceptedResponseDateSkew,
+  reportStorageWriteFailure,
 } from './storageProtection';
 
 export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
@@ -181,9 +184,11 @@ export function setPwaUpdatePolicy(policy: PwaUpdatePolicy): void {
     const ls = getSafeLocalStorage();
     if (ls) {
       ls.setItem(PWA_UPDATE_POLICY_KEY, policy);
+      clearStorageFullKnown();
     }
-  } catch {
+  } catch (err) {
     // Ignore storage restriction
+    if (isQuotaExceededError(err)) reportStorageWriteFailure('save update settings', err);
   }
   setState({
     policy,
@@ -543,7 +548,8 @@ async function fetchJsonNoStore(
       });
       if (!res.ok) return null;
       const contentType = res.headers?.get?.('content-type') || '';
-      if (contentType && !/json|text\/plain/i.test(contentType)) return null;
+      // A sign-in page or other HTML answer where JSON was expected is not a usable network.
+      if (contentType && !/json|text\/plain/i.test(contentType)) throw 0;
       const json = await res.json();
       recordAcceptedResponseDateSkew(res);
       return json;
@@ -562,14 +568,20 @@ async function fetchJsonNoStore(
   }
 }
 
-export async function fetchUpgradeGateDecision(options?: {
+interface UpgradeGateDecisionRead {
+  decision: UpgradeGateDecision | null;
+  /** True only when at least one manifest read parsed; a cached decision is not a remote check. */
+  manifestsRead: boolean;
+}
+
+async function readUpgradeGateDecision(options?: {
   fetchImpl?: typeof fetch;
   currentAppVersion?: string;
   currentSchemaVersion?: number;
-}): Promise<UpgradeGateDecision | null> {
+}): Promise<UpgradeGateDecisionRead> {
   const fetchFn =
     options?.fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
-  if (!fetchFn) return null;
+  if (!fetchFn) return { decision: null, manifestsRead: false };
 
   const [rawVersion, rawStatus] = await Promise.all([
     fetchJsonNoStore(manifestUrl('version.json'), fetchFn),
@@ -580,7 +592,7 @@ export async function fetchUpgradeGateDecision(options?: {
   const remoteStatus = parseStatusManifestJson(rawStatus);
 
   if (!remoteVersion && !remoteStatus) {
-    return currentState.gateDecision;
+    return { decision: currentState.gateDecision, manifestsRead: false };
   }
 
   const decision = evaluateUpgradeGate({
@@ -599,13 +611,21 @@ export async function fetchUpgradeGateDecision(options?: {
     lastCheckedAtIso: getAdjustedNowIsoUtc(),
   });
 
-  return decision;
+  return { decision, manifestsRead: true };
+}
+
+export async function fetchUpgradeGateDecision(options?: {
+  fetchImpl?: typeof fetch;
+  currentAppVersion?: string;
+  currentSchemaVersion?: number;
+}): Promise<UpgradeGateDecision | null> {
+  return (await readUpgradeGateDecision(options)).decision;
 }
 
 export async function checkForPwaUpdateNow(options?: {
   force?: boolean;
   fetchImpl?: typeof fetch;
-}): Promise<'checked' | 'pinned' | 'offline' | 'blocked' | 'unavailable'> {
+}): Promise<'checked' | 'pinned' | 'offline' | 'blocked' | 'unreachable' | 'unavailable'> {
   if (currentState.policy === 'pinned' && !options?.force) {
     return 'pinned';
   }
@@ -633,7 +653,9 @@ export async function checkForPwaUpdateNow(options?: {
 
   setState({ checking: true });
   try {
-    const decision = await fetchUpgradeGateDecision({ fetchImpl: options?.fetchImpl });
+    const { decision, manifestsRead } = await readUpgradeGateDecision({
+      fetchImpl: options?.fetchImpl,
+    });
     if (
       decision &&
       (decision.status === 'blocked_revoked' ||
@@ -662,6 +684,11 @@ export async function checkForPwaUpdateNow(options?: {
       }
       scheduleAutoApplyCheck();
       return 'checked';
+    }
+    // A failed manifest read returned the cached decision. Report that the server was not
+    // reached instead of letting the panel print the remote verification sentence.
+    if (!manifestsRead) {
+      return decision ? 'unreachable' : 'unavailable';
     }
     return decision ? 'checked' : 'unavailable';
   } catch {
@@ -1050,7 +1077,7 @@ export function usePwaUpdateStatus(): {
   applyUpdate: () => Promise<boolean>;
   dismissUpdate: () => void;
   setPolicy: (policy: PwaUpdatePolicy) => void;
-  checkNow: (force?: boolean) => Promise<'checked' | 'pinned' | 'offline' | 'blocked' | 'unavailable'>;
+  checkNow: (force?: boolean) => Promise<'checked' | 'pinned' | 'offline' | 'blocked' | 'unreachable' | 'unavailable'>;
   markBackupVerified: (verified: boolean) => void;
 } {
   const [state, setLocalState] = useState<PwaUpdateState>(currentState);

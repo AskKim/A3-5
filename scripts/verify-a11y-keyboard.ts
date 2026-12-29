@@ -72,7 +72,7 @@ const FOCUSABLE_MARKERS = [
   'contentEditable',
 ];
 
-export interface SourceFile {
+interface SourceFile {
   file: string;
   text: string;
 }

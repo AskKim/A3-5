@@ -81,7 +81,7 @@ export type {
 const MAX_SYNC_CONFLICT_ENTRIES = 200;
 /** Review rows returned to a caller: the retention cap is also the read cap, so a legacy store cannot hand back an unbounded list. */
 const MAX_SYNC_CONFLICT_REVIEW_ROWS = MAX_SYNC_CONFLICT_ENTRIES;
-export const LOGICAL_COUNTER_LOCK_NAME = scopeStorageKey('pedigree_logical_counter_v1');
+export const LOGICAL_COUNTER_LOCK_NAME = LOGICAL_COUNTER_LS_KEY;
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
 
 export { runTrackedTx };

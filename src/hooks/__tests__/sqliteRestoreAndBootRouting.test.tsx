@@ -217,6 +217,32 @@ describe('SQLite import seam', () => {
     expect(adapter.read().settings.backupReminderSnoozedUntilMs).toBeUndefined();
   });
 
+  it('clears selections that are not in the loaded database and says so', async () => {
+    const { adapter, view } = mountStore();
+    await booted(view);
+    const current = view.result.current.snapshot!;
+    const gone = current.animals[current.animals.length - 1]!;
+    const imported: WorkspaceSnapshot = {
+      ...current,
+      animals: current.animals.slice(0, 2),
+      tasks: [],
+      animalPhotos: [],
+    };
+    adapter.importRawSqliteBytes = vi.fn(async () => structuredClone(imported));
+    await act(async () => {
+      view.result.current.setSelectedAnimalId(gone.id);
+      view.result.current.setHighlightedTaskId(current.tasks[0]?.id ?? null);
+    });
+
+    await act(async () => {
+      await view.result.current.importSqliteBytes(BYTES);
+    });
+
+    await waitFor(() => expect(view.result.current.selectedAnimalId).toBeNull());
+    expect(view.result.current.highlightedTaskId).toBeNull();
+    expect(view.result.current.statusMessage).toContain('the selection was cleared.');
+  });
+
   it('keeps the current herd and reports the file when the import fails', async () => {
     const { adapter, view } = mountStore();
     await booted(view);

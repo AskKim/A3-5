@@ -32,6 +32,7 @@ import {
   describeExternalImportFailure,
   type ExternalImportReceipt,
 } from './externalImporterMessages';
+import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 
 export function useExternalImporterCommit(
   snapshot: WorkspaceSnapshot,
@@ -63,6 +64,7 @@ export function useExternalImporterCommit(
   const dismissImportReceipt = () => setImportReceipt(null);
   const [isImporting, setIsImporting] = useState<boolean>(false);
   const [importAndOptimizePhotos, setImportAndOptimizePhotos] = useState<boolean>(true);
+  const [markNewPedigreePending, setMarkNewPedigreePending] = useState<boolean>(false);
   const [importPreset, setImportPreset] = useState<ImageOptimizationPresetId>(
     snapshot.settings.imageOptimizationPreset || 'balanced'
   );
@@ -82,7 +84,10 @@ export function useExternalImporterCommit(
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.pedigreeImporting = '1';
     }
+    let pendingAction: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
     try {
+      pendingAction = await loadPendingKeeperAction();
+      await pendingAction.b('import', snapshot);
       let optimizedPhotos: AnimalPhoto[] = [];
       if (importAndOptimizePhotos && preview.stagedPhotos.length > 0) {
         setPhotoProgress({
@@ -102,11 +107,12 @@ export function useExternalImporterCommit(
       const commitPlatformName = ownHerdExport ? OWN_HERD_CSV_PLATFORM_NAME : preview.platformName;
       const hasArchiveOverrides = Object.keys(archiveOverrides).length > 0;
       const previewToCommit: PlatformImportPreview =
-        ownHerdExport || hasArchiveOverrides || preview.sampleParentImpact
+        ownHerdExport || hasArchiveOverrides || preview.sampleParentImpact || markNewPedigreePending
           ? {
               ...preview,
               sampleParentChoice,
               ...(ownHerdExport ? { platformName: OWN_HERD_CSV_PLATFORM_NAME } : {}),
+              ...(markNewPedigreePending ? { markNewAnimalsPedigreePending: true } : {}),
               ...(hasArchiveOverrides
                 ? {
                     animals: preview.animals.map((a) =>
@@ -138,6 +144,7 @@ export function useExternalImporterCommit(
         rowsLeftOutByDateWindow: preview.csvDateWindowLeftOutCount ?? 0,
         sampleRemovedNote: applied?.sampleRemovedNote?.trim() ?? '',
         ownHerdCsv: ownHerdExport,
+        ...(applied?.batchId ? { batchId: applied.batchId } : {}),
       });
       setStagedArchives([]);
       setCsvColumnMapping({});
@@ -145,6 +152,7 @@ export function useExternalImporterCommit(
       setLikelyMatchChoices({});
       setArchiveOverrides({});
       setSampleParentChoice('keep-mine');
+      setMarkNewPedigreePending(false);
       setShowImportLifecycleList(false);
       setShowDiagnostics(false);
       onReviewCleared();
@@ -156,6 +164,7 @@ export function useExternalImporterCommit(
         describeExternalImportFailure('commit', stagedArchives[0]?.fileName ?? '', err)
       );
     } finally {
+      if (pendingAction) await pendingAction.c();
       if (typeof document !== 'undefined') {
         delete document.documentElement.dataset.pedigreeImporting;
       }
@@ -188,5 +197,7 @@ export function useExternalImporterCommit(
     dismissImportReceipt,
     commitImportPreview,
     hasImportableRecords,
+    markNewPedigreePending,
+    setMarkNewPedigreePending,
   ] as const;
 }

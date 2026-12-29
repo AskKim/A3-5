@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The Calendar — one month view of everything dated: shows and their entry
+ * PART 1 — FOR HUMANS: The Calendar — one month s.view of everything dated: shows and their entry
  * deadlines, open chores, and breedings (bred and due), on the same grid the breeding calendar uses.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -15,162 +15,29 @@
  * `MonthGrid` (`src/components/calendar/MonthGrid.tsx`) the breeding panel now renders. The
  * calendar is a fourth surface that reads the others; it never becomes their owner.
  *
- * Two views over the same month model: Month (the grid) and Agenda (the month's events, in date
- * order). A show in either view opens the Shows & Events screen, which is a separate module; when
+ * Two views over the same month s.model: Month (the grid) and Agenda (the month's events, in date
+ * order). A show in either s.view opens the Shows & Events screen, which is a separate module; when
  * that module is hidden the show name is plain text, so a hidden screen is never linked to.
  */
 
-import { useMemo, useRef, useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { CalendarDays, Check, ChevronLeft, ChevronRight, List } from 'lucide-react';
 import { HubPageHeader } from './HubPageHeader';
-import { isAppRouteEnabled } from '@app/ModuleHider';
-import {
-  BreedingCalendarEvent,
-  buildBreedingCalendarMonth,
-  shiftMonthKey,
-} from '../domain/breedingCalendar';
-import {
-  formatReadableDate,
-  normalizeWeatherForecastSettings,
-  type Animal,
-  type BreedingRecord,
-  type ShowEvent,
-  type SpeciesProfile,
-  type WorkspaceSettings,
-  type WorkspaceTask,
-} from '../domain/models';
-import { MonthGrid, getEventToneClasses } from './calendar/MonthGrid';
+import { VIEWS, type CalendarScreenProps } from './calendarScreen/shared';
+import { useCalendarScreen } from './calendarScreen/useCalendarScreen';
+import { CalendarAgenda } from './calendarScreen/CalendarAgenda';
+import { CalendarDayPanel } from './calendarScreen/CalendarDayPanel';
+import { CalendarMonthGrid } from './calendarScreen/CalendarMonthGrid';
 
-interface CalendarScreenProps {
-  speciesProfile: SpeciesProfile;
-  shows: ShowEvent[];
-  tasks: WorkspaceTask[];
-  breedings: BreedingRecord[];
-  animals: Animal[];
-  settings: WorkspaceSettings;
-  today: string;
-  onBackToHub: () => void;
-  onOpenShow: () => void;
-}
-
-type CalendarView = 'month' | 'agenda';
-
-/**
- * After a day tap, bring the chosen day's panel fully into view. On a phone the panel sits below
- * the month grid, so a tap near the fold would leave its bottom off-screen. Stay still when the
- * panel is already whole on screen, so desktop does not repositionCalendarPanel.
- */
-function bringSelectedDayPanelIntoView(panel: HTMLElement | null): void {
-  if (typeof window === 'undefined' || !panel) return;
-  const repositionCalendarPanel = () => {
-    const rect = panel.getBoundingClientRect();
-    const header = document.querySelector<HTMLElement>('header.sticky');
-    const headerRect = header?.getBoundingClientRect();
-    const topLimit = headerRect && headerRect.height > 0 ? headerRect.bottom : 0;
-    const nav = document.querySelector<HTMLElement>('nav[aria-label="Mobile Bottom Navigation"]');
-    const navRect = nav?.getBoundingClientRect();
-    const bottomLimit =
-      navRect && navRect.height > 0 ? navRect.top : window.innerHeight;
-    const margin = 8;
-    let delta = 0;
-    if (rect.bottom > bottomLimit - margin) delta = rect.bottom - (bottomLimit - margin);
-    if (rect.top - delta < topLimit + margin) delta = rect.top - (topLimit + margin);
-    if (Math.abs(delta) < 0.5) return;
-    window.scrollTo({ top: Math.max(0, window.scrollY + delta), left: 0, behavior: 'auto' });
-  };
-  if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => requestAnimationFrame(repositionCalendarPanel));
-  } else {
-    repositionCalendarPanel();
-  }
-}
-
-const VIEWS: ReadonlyArray<{ id: CalendarView; label: string }> = [
-  { id: 'month', label: 'Month' },
-  { id: 'agenda', label: 'Agenda' },
-];
-
-export function CalendarScreen({
-  speciesProfile,
-  shows,
-  tasks,
-  breedings,
-  animals,
-  settings,
-  today,
-  onBackToHub,
-  onOpenShow,
-}: CalendarScreenProps) {
-  const todayMonthKey = today.slice(0, 7);
-  const [monthKey, setMonthKey] = useState(todayMonthKey);
-  const [selectedDateIso, setSelectedDateIso] = useState(today);
-  const dayPanelRef = useRef<HTMLElement | null>(null);
-  const selectDay = (dateIso: string) => {
-    setSelectedDateIso(dateIso);
-    bringSelectedDayPanelIntoView(dayPanelRef.current);
-  };
-  const moveMonth = (delta: number) => {
-    const nextMonthKey = shiftMonthKey(monthKey, delta);
-    setMonthKey(nextMonthKey);
-    setSelectedDateIso(nextMonthKey === todayMonthKey ? today : `${nextMonthKey}-01`);
-  };
-  const [view, setView] = useState<CalendarView>('month');
-  const [showMoonPhases, setShowMoonPhases] = useState(true);
-  const [showHolidays, setShowHolidays] = useState(true);
-
-  const model = useMemo(
-    () =>
-      buildBreedingCalendarMonth({
-        monthKey,
-        speciesProfile,
-        breedings,
-        tasks,
-        shows,
-        animals,
-        showMoonPhases,
-        showHolidays,
-        todayIso: today,
-      }),
-    [monthKey, speciesProfile, breedings, tasks, shows, animals, showMoonPhases, showHolidays, today]
-  );
-
-  const selectedCell = useMemo(() => {
-    const cells = model.weeks.flat();
-    return cells.find((cell) => cell.dateIso === selectedDateIso) ?? cells.find((c) => c.inCurrentMonth) ?? null;
-  }, [model.weeks, selectedDateIso]);
-
-  const agendaEvents = useMemo(
-    () =>
-      model.weeks
-        .flat()
-        .filter((cell) => cell.inCurrentMonth)
-        .flatMap((cell) => cell.events)
-        .sort((a, b) => a.dateIso.localeCompare(b.dateIso) || a.title.localeCompare(b.title)),
-    [model.weeks]
-  );
-
-  const showsOpen = isAppRouteEnabled('shows');
-
-  const renderEventName = (event: BreedingCalendarEvent) =>
-    event.showId && showsOpen ? (
-      <button
-        type="button"
-        onClick={onOpenShow}
-        className="underline-offset-2 hover:underline text-left font-semibold"
-      >
-        {event.title}
-      </button>
-    ) : (
-      <span className="font-semibold">{event.title}</span>
-    );
+export function CalendarScreen(props: CalendarScreenProps) {
+  const s = useCalendarScreen(props);
 
   return (
     <div className="space-y-5">
       <HubPageHeader
         icon={CalendarDays}
-        title={`Calendar — ${speciesProfile.name}`}
+        title={`Calendar — ${s.speciesProfile.name}`}
         description="Shows and entry deadlines, open tasks, and breedings, on one month. Reading only — each record is changed on its own screen."
-        onBack={onBackToHub}
+        onBack={s.onBackToHub}
         descriptionClassName="text-base text-[var(--workspace-muted)]"
         backTextClassName="text-base"
       />
@@ -183,18 +50,18 @@ export function CalendarScreen({
         >
           <button
             type="button"
-            onClick={() => moveMonth(-1)}
+            onClick={() => s.moveMonth(-1)}
             aria-label="Previous month"
             className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
           <span className="px-3 text-base font-semibold font-display min-w-[122px] text-center">
-            {model.monthLabel}
+            {s.model.monthLabel}
           </span>
           <button
             type="button"
-            onClick={() => moveMonth(1)}
+            onClick={() => s.moveMonth(1)}
             aria-label="Next month"
             className="min-h-[34px] min-w-[34px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
@@ -205,8 +72,8 @@ export function CalendarScreen({
         <button
           type="button"
           onClick={() => {
-            setMonthKey(today.slice(0, 7));
-            setSelectedDateIso(today);
+            s.setMonthKey(s.today.slice(0, 7));
+            s.setSelectedDateIso(s.today);
           }}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium"
         >
@@ -222,10 +89,10 @@ export function CalendarScreen({
             <button
               key={entry.id}
               type="button"
-              aria-pressed={view === entry.id}
-              onClick={() => setView(entry.id)}
+              aria-pressed={s.view === entry.id}
+              onClick={() => s.setView(entry.id)}
               className={`min-h-[32px] px-3 rounded-lg text-base font-semibold inline-flex items-center gap-1.5 ${
-                view === entry.id
+                s.view === entry.id
                   ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                   : 'text-[var(--workspace-muted)]'
               }`}
@@ -242,16 +109,16 @@ export function CalendarScreen({
 
         <button
           type="button"
-          aria-pressed={showMoonPhases}
-          onClick={() => setShowMoonPhases((value) => !value)}
+          aria-pressed={s.showMoonPhases}
+          onClick={() => s.setShowMoonPhases((value) => !value)}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium"
         >
           Moon Phases
         </button>
         <button
           type="button"
-          aria-pressed={showHolidays}
-          onClick={() => setShowHolidays((value) => !value)}
+          aria-pressed={s.showHolidays}
+          onClick={() => s.setShowHolidays((value) => !value)}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-medium"
         >
           Holidays
@@ -260,127 +127,63 @@ export function CalendarScreen({
 
       <div className="flex flex-wrap items-center gap-2 text-base font-mono tabular-nums">
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Events: <strong>{model.eventCount}</strong>
+          Events: <strong>{s.visibleCounts.eventCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Shows: <strong>{model.showCount}</strong>
+          Shows: <strong>{s.visibleCounts.showCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Tasks: <strong>{model.taskCount}</strong>
+          Tasks: <strong>{s.visibleCounts.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
-          Due: <strong>{model.dueCount}</strong>
+          Due: <strong>{s.visibleCounts.dueCount}</strong>
         </span>
       </div>
 
-      {view === 'month' ? (
+      {s.enabledCategories.length > 0 && (
+        <div
+          role="group"
+          aria-label="Filter calendar events"
+          className="flex flex-wrap items-center gap-2"
+        >
+          {s.enabledCategories.map((cat) => {
+            const isOn = s.activeCategories.has(cat.id);
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={isOn}
+                onClick={() => s.toggleCategory(cat.id)}
+                className={`min-h-11 min-w-11 px-3 py-1.5 rounded-xl border text-sm font-semibold inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                  isOn
+                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
+                    : 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] border-[var(--workspace-border)] hover:text-[var(--workspace-ink)]'
+                }`}
+              >
+                {isOn && <Check className="w-4 h-4 shrink-0" aria-hidden="true" />}
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
+          {s.disabledCategories.size > 0 && s.enabledCategories.some((c) => s.disabledCategories.has(c.id)) && (
+            <button
+              type="button"
+              onClick={s.showAllCategories}
+              className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+            >
+              Show all
+            </button>
+          )}
+        </div>
+      )}
+
+      {s.view === 'month' ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-          <div className="xl:col-span-8 overflow-x-auto">
-            <MonthGrid
-              weeks={model.weeks}
-              selectedDateIso={selectedDateIso}
-              onSelectDate={selectDay}
-              showMoonPhases={showMoonPhases}
-              temperatureUnit={
-                normalizeWeatherForecastSettings(settings.weatherForecast).temperatureUnit
-              }
-            />
-          </div>
-          <aside
-            ref={dayPanelRef}
-            aria-label="Selected day"
-            className="xl:col-span-4 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3"
-          >
-            {selectedCell ? (
-              <>
-                <div className="border-b border-[var(--workspace-border)] pb-2">
-                  <div className="text-base uppercase tracking-wide text-[var(--workspace-muted)] font-semibold">
-                    Selected date
-                  </div>
-                  <h2 className="font-display text-base font-semibold">
-                    {formatReadableDate(selectedCell.dateIso)}
-                  </h2>
-                </div>
-                {showMoonPhases && (
-                  <div className="text-base text-[var(--workspace-muted)]">
-                    {selectedCell.moonPhase.emoji} {selectedCell.moonPhase.label}
-                    {selectedCell.moonPhase.isPrimaryQuarterDay ? ' ★' : ''}
-                  </div>
-                )}
-                {selectedCell.holidays.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {selectedCell.holidays.map((holiday) => (
-                      <span
-                        key={holiday.id}
-                        className="px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base"
-                      >
-                        {holiday.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                {selectedCell.events.length === 0 ? (
-                  <p className="text-base text-[var(--workspace-muted)] italic">
-                    Nothing dated for {speciesProfile.name} on this day. Add a show, task, or
-                    breeding to put it on the calendar.
-                  </p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {selectedCell.events.map((event) => (
-                      <div
-                        key={event.id}
-                        className={`p-2.5 rounded-lg border text-base space-y-0.5 break-words ${getEventToneClasses(
-                          event.tone,
-                          event.completed
-                        )}`}
-                      >
-                        <div>{renderEventName(event)}</div>
-                        <div className="text-base opacity-85">{event.subtitle}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <p className="text-base text-[var(--workspace-muted)]">
-                No day selected. Pick a day on the calendar to see its events.
-              </p>
-            )}
-          </aside>
+          <CalendarMonthGrid state={s} />
+          <CalendarDayPanel state={s} />
         </div>
       ) : (
-        <section
-          aria-label="Month agenda"
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
-        >
-          {agendaEvents.length === 0 ? (
-            <p className="p-5 text-base text-[var(--workspace-muted)]">
-              Nothing dated in {model.monthLabel} for {speciesProfile.name}. Add a show, task, or
-              breeding to put it on the calendar.
-            </p>
-          ) : (
-            agendaEvents.map((event) => (
-              <div key={event.id} className="p-3 sm:px-4 flex flex-wrap items-start gap-2.5">
-                <span className="font-mono text-base text-[var(--workspace-muted)] tabular-nums min-w-[118px]">
-                  {formatReadableDate(event.dateIso)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div
-                    className={`inline-flex max-w-full whitespace-normal break-words px-1.5 py-0.5 rounded border text-base ${getEventToneClasses(
-                      event.tone,
-                      event.completed
-                    )}`}
-                  >
-                    {renderEventName(event)}
-                  </div>
-                  <div className="text-base text-[var(--workspace-muted)] mt-0.5 break-words">
-                    {event.subtitle}
-                  </div>
-                </div>
-              </div>
-            ))
-          )}
-        </section>
+        <CalendarAgenda state={s} />
       )}
     </div>
   );

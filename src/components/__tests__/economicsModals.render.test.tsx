@@ -81,6 +81,64 @@ describe('EconomicsModals', () => {
     expect(spies.onSaveLedgerEntry).not.toHaveBeenCalled();
   });
 
+  it('refuses exponent and hex money text and still accepts a leading dollar sign', async () => {
+    const spies = renderEconomics();
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+    const form = screen.getByLabelText('Close ledger modal').closest('form')!;
+    fireEvent.change(screen.getByLabelText(/Title \/ Description/), {
+      target: { value: 'Nest box hay' },
+    });
+
+    for (const bad of ['1e5', '0x10']) {
+      fireEvent.change(screen.getByLabelText(/Amount \(/), { target: { value: bad } });
+      fireEvent.submit(form);
+      expect(screen.getByRole('alert').textContent).toContain(
+        'Please enter an amount like 15.00.'
+      );
+      expect(spies.onSaveLedgerEntry).not.toHaveBeenCalled();
+    }
+
+    fireEvent.change(screen.getByLabelText(/Amount \(/), { target: { value: '$15.00' } });
+    fireEvent.submit(form);
+    await waitFor(() => expect(spies.onSaveLedgerEntry).toHaveBeenCalledTimes(1));
+    expect(spies.onSaveLedgerEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ amountCents: 1500 })
+    );
+  });
+
+  it('warns when dressed weight exceeds live weight, swaps in one step, and still saves', async () => {
+    const spies = renderEconomics();
+    fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Log Butcher \/ Harvest/ }));
+    fireEvent.change(screen.getByLabelText(/Batch or Animal Title/), {
+      target: { value: 'Heavy Dressed Batch' },
+    });
+    fireEvent.change(screen.getByLabelText(/Live Weight/), { target: { value: '4000' } });
+    fireEvent.change(screen.getByLabelText(/Dressed Carcass Weight/), {
+      target: { value: '4500' },
+    });
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Dressed weight is greater than live weight.'
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Swap live and dressed weights/ }));
+    expect(screen.queryByText(/Dressed weight is greater than live weight/)).toBeNull();
+    expect((screen.getByLabelText(/Live Weight/) as HTMLInputElement).value).toBe('4500');
+    expect((screen.getByLabelText(/Dressed Carcass Weight/) as HTMLInputElement).value).toBe(
+      '4000'
+    );
+
+    fireEvent.change(screen.getByLabelText(/Live Weight/), { target: { value: '4000' } });
+    fireEvent.change(screen.getByLabelText(/Dressed Carcass Weight/), {
+      target: { value: '4500' },
+    });
+    fireEvent.submit(screen.getByLabelText('Close processing modal').closest('form')!);
+    await waitFor(() => expect(spies.onSaveProcessingLog).toHaveBeenCalledTimes(1));
+    expect(spies.onSaveProcessingLog).toHaveBeenCalledWith(
+      expect.objectContaining({ liveWeightGrams: 4000, dressedWeightGrams: 4500 })
+    );
+  });
+
   it('saves a ledger entry with every edited field and closes', async () => {
     const spies = renderEconomics();
     fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));

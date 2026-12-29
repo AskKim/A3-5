@@ -30,6 +30,7 @@ import { EXTRACTION_TREES } from './lib/extraction-packages';
 import {
   buildRehearsalVitestSource,
   createRehearsalTempRoot,
+  REHEARSAL_NODE_SETUP_FILE,
   REHEARSAL_VITEST_CONFIG,
 } from './lib/extractionRehearsal';
 import { ENGINE_DIR, FEATURES_DIR, requireEngineSubmodule, UTILS_DIR } from './lib/framework-paths';
@@ -162,6 +163,10 @@ try {
       featuresDir: FEATURES_DIR,
       utilsDir: UTILS_DIR,
     })
+  );
+  fs.copyFileSync(
+    path.join(ROOT, 'scripts', 'lib', 'engineRehearsalNodeSetup.ts'),
+    path.join(tempRoot, REHEARSAL_NODE_SETUP_FILE)
   );
   const vitest = buildNodeCliCommand(ROOT, 'vitest', 'vitest', [
     'run',

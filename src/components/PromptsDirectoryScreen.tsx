@@ -40,11 +40,11 @@ import {
   PROMPTS_FILE_STRUCTURE_BREADCRUMB,
   PROMPTS_FOLDER_PATH,
   PROMPTS_MOVED_DOCUMENTATION_NOTE,
-  PromptCatalogEntry,
-  PromptsCatalogManifest,
+  type PromptCatalogEntry,
+  type PromptsCatalogManifest,
 } from '../domain/promptsCatalog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { getDiagnosticsPort } from '../app/ports/diagnostics';
+import type { AdminPromptsServices } from '../domain/adminPluginTypes';
 
 import bundledPromptsGzip from 'virtual:prompts-prose';
 
@@ -89,11 +89,14 @@ function buildBundledSnapshot(): PromptsCatalogManifest {
   return buildPromptsCatalogManifest(BUNDLED_PROMPT_FILES, new Date().toISOString(), true);
 }
 
-interface PromptsDirectoryScreenProps {
+interface PromptsDirectoryScreenProps extends AdminPromptsServices {
   onBackToAdmin: () => void;
 }
 
-export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreenProps) {
+export function PromptsDirectoryScreen({
+  onBackToAdmin,
+  logDiagnosticWarn,
+}: PromptsDirectoryScreenProps) {
   const searchId = useId();
   const refreshLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
@@ -125,11 +128,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         });
 
         if (!response.ok) {
-          getDiagnosticsPort().logDiagnosticEvent({
-            level: 'warn',
-            category: 'runtime',
-            message: `Prompts folder request failed (HTTP ${response.status}).`,
-          });
+          logDiagnosticWarn(`Prompts folder request failed (HTTP ${response.status}).`);
           throw new Error('The prompts folder could not be found. Check the folder path.');
         }
 
@@ -179,7 +178,7 @@ export function PromptsDirectoryScreen({ onBackToAdmin }: PromptsDirectoryScreen
         });
       }
     });
-  }, [manifest.entries, refreshLock]);
+  }, [logDiagnosticWarn, manifest.entries, refreshLock]);
 
   const deferredSearchQuery = useDeferredValue(searchQuery);
 

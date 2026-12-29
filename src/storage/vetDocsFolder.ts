@@ -51,12 +51,17 @@ import {
 } from './localSyncChannels';
 import { getSafeLocalStorage } from './storageProbes';
 import { scopeStorageKey } from './storageNamespace';
-import { getAdjustedNowIsoUtc } from './storageProtection';
+import {
+  clearStorageFullKnown,
+  getAdjustedNowIsoUtc,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 
 const VET_DOCS_HANDLE_KEY = 'vet_docs_folder';
 const VET_DOCS_META_LS_KEY = scopeStorageKey('pedigree.vetDocsMeta.v1');
 const RESTRICTED_WIKI_SOURCES_LS_KEY = scopeStorageKey('pedigree.restrictedWikiSources.v1');
-const PREFERRED_WIKI_SOURCES_LS_KEY = scopeStorageKey('pedigree.preferredWikiSources.v1');
+export const PREFERRED_WIKI_SOURCES_LS_KEY = scopeStorageKey('pedigree.preferredWikiSources.v1');
 const ALLOWED_WIKI_LANGUAGES_LS_KEY = scopeStorageKey('pedigree.allowedWikiLanguages.v1');
 
 type VetDocPermissionState = 'granted' | 'prompt' | 'denied' | 'unsupported';
@@ -121,7 +126,7 @@ export function readLocalVetDocsMeta(): VetDocsFolderMeta {
   }
 }
 
-function writeLocalVetDocsMeta(next: VetDocsFolderMeta | null): VetDocsFolderMeta {
+export function writeLocalVetDocsMeta(next: VetDocsFolderMeta | null): VetDocsFolderMeta {
   const normalized = next ? normalizeVetDocsFolderMeta(next) : createDefaultVetDocsFolderMeta();
   const ls = getSafeLocalStorage();
   if (ls) {
@@ -131,8 +136,10 @@ function writeLocalVetDocsMeta(next: VetDocsFolderMeta | null): VetDocsFolderMet
       } else {
         ls.setItem(VET_DOCS_META_LS_KEY, JSON.stringify(normalized));
       }
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Ignore storage quota warning
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save documentation folder settings', err);
     }
   }
   emitVetDocsMetaChange(normalized);
@@ -185,8 +192,10 @@ function writeRestrictedWikiSources(next: RestrictedWikiSource[]): RestrictedWik
       } else {
         ls.setItem(RESTRICTED_WIKI_SOURCES_LS_KEY, JSON.stringify(customOnly));
       }
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Ignore storage quota warning
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save restricted wiki sources', err);
     }
   }
   emitRestrictedWikiSourcesChange(normalized);
@@ -307,8 +316,10 @@ function writePreferredWikiSources(next: PreferredWikiSource[]): PreferredWikiSo
       } else {
         ls.setItem(PREFERRED_WIKI_SOURCES_LS_KEY, JSON.stringify(customOnly));
       }
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Ignore storage quota warning
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save preferred wiki sources', err);
     }
   }
   emitPreferredWikiSourcesChange(normalized);
@@ -427,8 +438,10 @@ export function setAllowedWikiLanguages(languages: ReadonlyArray<string>): strin
       } else {
         ls.setItem(ALLOWED_WIKI_LANGUAGES_LS_KEY, JSON.stringify(normalized));
       }
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Ignore storage quota warning
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save wiki language settings', err);
     }
   }
   allowedWikiLanguagesListeners.forEach((listener) => {

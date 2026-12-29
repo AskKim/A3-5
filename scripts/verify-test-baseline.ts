@@ -51,20 +51,20 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** One test already known red on `main`, with why it is red and when it was written down. */
-export interface KnownRedEntry {
+interface KnownRedEntry {
   test: string;
   reason: string;
   added: string;
 }
 
 /** What the committed list says, or why it cannot be used. */
-export interface KnownRedList {
+interface KnownRedList {
   entries: KnownRedEntry[];
   problems: string[];
 }
 
 /** The five-line answer the check prints and acts on. */
-export interface BaselineComparison {
+interface BaselineComparison {
   failing: string[];
   listed: string[];
   unlisted: string[];

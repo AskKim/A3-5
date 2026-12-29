@@ -1,7 +1,7 @@
 <!-- DO_NOT_REMOVE_WITHOUT_CONFIRMATION: true -->
 # Agent Instructions: The Free Pedigree Project
 
-**Last-Edited Timestamp:** 2026-12-26
+**Last-Edited Timestamp:** 2026-12-27
 
 <SYSTEM_RULES_DIRECTIVE>
 Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md` in full, plus `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md` and `npm run rules:load` when not in a lean AI Studio repo (`.ai-studio-slim-meta.json` absent). Follow every rule, token-spend limit and coding invariant in them.
@@ -29,7 +29,7 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 - **Canonical Rules: `AGENTS.md`.** This file is canonical and is the one most tools auto-load; every platform copy names it as its source, and when a copy and this file disagree, `AGENTS.md` wins and the copy is the bug. `prompts/master_system_prompt.md` remains the protected core prompt — do not delete, move, or edit it without explicit confirmation from the user — and is binding where it is read.
 - **AGENTS.md Is Protected:** Never delete, move, or edit this file without the owner's explicit permission, given in her own words for that edit. This holds for every agent on every platform; a work order, a standing rule or another file never gives that permission.
 - **Platform file (read once):** open only your own: Freebuff `FREEBUFF.md`, Gemini `GEMINI.md`, Claude Code `CLAUDE.md`, others your own primer. Never re-read it if already in context; never open another platform's file.
-- **Repeat Questions:** past repeat questions and their answer files: [`repeat-questions-2026-12-16.md`](docs/agent/state/repeat-questions-2026-12-16.md); standing answers: [`wake/README.md`](docs/agent/team/wake/README.md), [`MEASURING.md`](docs/agent/rules/MEASURING.md), [`MODULE_FIELD_HOMES.md`](docs/agent/rules/MODULE_FIELD_HOMES.md), [`MODULE_KEEP_OFF.md`](docs/agent/state/MODULE_KEEP_OFF.md).
+- **Repeat Questions:** standing answers: [`wake/README.md`](docs/agent/team/wake/README.md), [`MEASURING.md`](docs/agent/rules/MEASURING.md), [`MODULE_FIELD_HOMES.md`](docs/agent/rules/MODULE_FIELD_HOMES.md), [`MODULE_KEEP_OFF.md`](docs/agent/state/MODULE_KEEP_OFF.md).
 - **Pushback Is Expected (Required):** Disagree when the work warrants it — a wrong premise, a loosened gate, a hidden failure, an obvious hole. One or two sentences, the evidence, the cheaper alternative, then the owner's decision. Refraining from pushback is how the owner misses things. Directive: `prompts/master_system_prompt.md` §1.
 - **Release & Branch Context:** `main` is `0.1.0-alpha.4`; `v0.1.0-alpha.3` was tagged and released on 2026-12-21. The standalone engine is now the submodule `packages/engine` (`AskKim/offline-pwa-engine`), holding `@engine/*` and `@features/*`; unrelated apps live in separate repositories.
 - **Repo Home, Live Copy, Dev Copy:** `https://github.com/AskKim/Pedigree` is the permanent home and the **live** repo; its Pages site (`https://askkim.github.io/Pedigree/`) serves off `release`, is **behind on purpose**, and agents have **no write rights** there — never open a pull request, push, dispatch a workflow or change a setting on it, and never "fix" the live site. Any other repo, fork, AI Studio import, sandbox, export, foreign branch or the copy you are in (check `git remote -v`; `AskKim/A3-5` at this writing, with its own `/A3-5/` Pages preview to fall back on when a built-in preview fails) is a **development copy**: its branch name, workflow failures and missing Pages site are not facts about the home repo. The `@engine/*`, `@features/*` split does not change that: this app's home stays `AskKim/Pedigree`.
@@ -192,9 +192,3 @@ Trigger: an architecture pass or a multi-round audit — "what is broken, what i
 ## Receipts
 
 Trigger: `receipts`, "use receipts", or "receipts on" in a prompt. Report the non-blocking 5-line block (`RECEIPTS:` / `Compaction:` / `Read:` / `Gaps:` / `Impact:`) right after `STATUS:`, once per reply, with `Need from you:` still last. Full spec: [`docs/RECEIPTS_SKILL.md`](docs/RECEIPTS_SKILL.md).
-
----
-
-## Reports, not screenshots
-
-Reports, not screenshots. A walk or audit writes a report that lists only findings that can be fixed. Remove a finding from the report when it is fixed. A walk that finds fixable items also writes one work order under `AskKim/staging` `plans/reports/` and adds one row for it to `AskKim/staging` `plans/suggestions-backlog.md`. Do not take or commit screenshots, and do not run a script that saves them, unless the work order or the user asks for them.

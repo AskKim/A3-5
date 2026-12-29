@@ -67,22 +67,9 @@ export function decodeBase64GzipJson<T>(base64Gzip: string): T {
   }
 }
 
-/** Kinds of vault backup the app can write. */
-export type VaultBackupKind =
-  | 'monthly'
-  | 'pre_upgrade'
-  | 'manual'
-  | 'pre_reset'
-  | 'recovery_dump';
-
-/** Display labels for each vault backup kind. */
-export const VAULT_KIND_LABELS: Record<VaultBackupKind, string> = {
-  monthly: 'Monthly Backup Copy',
-  pre_upgrade: 'Pre-Upgrade Backup Copy',
-  manual: 'Manual Backup Copy',
-  pre_reset: 'Pre-Reset Backup Copy',
-  recovery_dump: 'Recovery Backup Copy',
-};
+import type { VaultBackupKind } from './vaultKindLabels';
+export { VAULT_KIND_LABELS } from './vaultKindLabels';
+export type { VaultBackupKind } from './vaultKindLabels';
 
 /** Metadata stamped on a vault backup envelope. */
 export interface VaultBackupMetadata {

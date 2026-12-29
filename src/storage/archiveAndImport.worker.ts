@@ -25,7 +25,6 @@ import {
   StreamingZipArchiveSummary,
 } from '../domain/backupArchive';
 import type { ImporterRunOptions, RawArchiveInput } from '../domain/importers/importerTypes';
-import { getPlatformImporterById } from '../domain/importers/registry';
 import { setCoreClockSkewMs } from '../domain/models/helpers';
 import type { WorkspaceSnapshot } from '../domain/models/ledgerAndModules';
 import type { WorkspaceSettings } from '../domain/models/settingsAndSpecies';
@@ -261,6 +260,7 @@ async function handleWorkerRequest(req: ArchiveWorkerRequest): Promise<void> {
     }
 
     if (req.kind === 'parseExternalImport') {
+      const { getPlatformImporterById } = await import('../domain/importers/registry');
       const result = getPlatformImporterById(req.platformId).parse(
         req.inputs,
         req.existingSnapshot,

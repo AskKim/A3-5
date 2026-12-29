@@ -798,6 +798,87 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     expect(saved._rev).toBe(2);
   });
 
+  it('undos a quick checkoff on the current task and reverts only the linked outcome', async () => {
+    const currentTask = task({
+      id: 't1',
+      title: 'Edited after tick',
+      completed: true,
+      linkedBreedingId: 'b1',
+    });
+    const deps = makeDeps({
+      breedings: [
+        breeding({
+          status: 'Born',
+          actualBirthDateIso: '2026-01-30',
+          liveCount: 4,
+          stillbornCount: 0,
+          fosteredCount: 0,
+        }),
+      ],
+      tasks: [currentTask],
+    });
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, currentTask, {
+      kind: 'undo_recorded',
+      previous: {
+        status: 'Bred',
+        palpationResult: '',
+        palpationDateIso: '',
+        actualBirthDateIso: '',
+        liveCount: 0,
+        stillbornCount: 0,
+        weanedCount: 0,
+        weanedDateIso: '',
+      },
+      suppressStatusMessage: true,
+    });
+
+    expect(ok).toBe(true);
+    const savedTask = (deps.adapter.saveTask as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as WorkspaceTask;
+    expect(savedTask).toMatchObject({
+      id: 't1',
+      title: 'Edited after tick',
+      completed: false,
+      _rev: 2,
+    });
+    const savedBreeding = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as BreedingRecord;
+    expect(savedBreeding).toMatchObject({
+      status: 'Bred',
+      actualBirthDateIso: '',
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+    });
+    expect(deps.notify).not.toHaveBeenCalled();
+  });
+
+  it('does nothing when undo targets a deleted task', async () => {
+    const deps = makeDeps({ tasks: [], breedings: [breeding()] });
+    const ok = await completeBreedingTaskWithOutcomeAction(
+      deps,
+      task({ id: 'deleted-task', completed: true, linkedBreedingId: 'b1' }),
+      {
+        kind: 'undo_recorded',
+        previous: {
+          status: 'Bred',
+          palpationResult: '',
+          palpationDateIso: '',
+          actualBirthDateIso: '',
+          liveCount: 0,
+          stillbornCount: 0,
+          weanedCount: 0,
+          weanedDateIso: '',
+        },
+      }
+    );
+
+    expect(ok).toBe(true);
+    expect(deps.adapter.saveTask).not.toHaveBeenCalled();
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+  });
+
   it('defaults a palpation date to the keeper local day near a UTC day boundary', async () => {
     const prevTz = process.env.TZ;
     process.env.TZ = 'America/Chicago';

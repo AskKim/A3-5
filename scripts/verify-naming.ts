@@ -20,6 +20,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ARCHIVE_DIR, findRetiredBrandHits } from '../src/domain/namingPolicy';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
 interface NamingHit {
   file: string;
@@ -30,7 +31,7 @@ interface NamingHit {
 const root = process.cwd();
 const files = execFileSync('git', ['ls-files', '-z'], {
   cwd: root,
-  maxBuffer: 64 * 1024 * 1024,
+  maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
 })
   .toString('utf8')
   .split('\0')

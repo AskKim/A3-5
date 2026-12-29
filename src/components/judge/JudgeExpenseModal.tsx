@@ -186,10 +186,9 @@ export function JudgeExpenseModal({
           </label>
           <input
             id={`${baseId}-eAmt`}
-            type="number"
+            type="text"
+            inputMode="decimal"
             required
-            min="0.01"
-            step="0.01"
             value={expenseForm.amountDollars}
             onChange={(e) =>
               setExpenseForm((p) => ({ ...p, amountDollars: e.target.value }))

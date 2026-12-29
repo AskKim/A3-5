@@ -28,6 +28,10 @@ export const likelyMatchSkippedIds = (
   choices: Record<string, LikelyMatchChoice>
 ) => new Set((matches ?? []).filter((m) => choices[m.animalId] !== 'import').map((m) => m.animalId));
 
+const BACKUP_COPY_NAME =
+  /\.vault\.zip$|^pedigree-(?:full-|pre-upgrade-|recovery-)?backup-.*\.(?:json|zip)$|^pedigree-(?:archive|photos)-.*\.zip$/i;
+const RENAMED_TAIL = ' Nothing changed. Pick CSV, JSON, ZIP.';
+
 export type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commit';
 
 /**
@@ -53,6 +57,11 @@ export function describeExternalImportFailure(
     return `${raw} Open the file in a spreadsheet app and fix that row, then try again.`;
   }
   const named = fileName ? `"${fileName}"` : 'That file';
+  const renamedExt =
+    stage === 'parse' ? /^Unsupported binary file renamed \.([a-z0-9]+)$/i.exec(raw)?.[1] : '';
+  if (renamedExt) {
+    return `${named} is not a ${renamedExt.toUpperCase()} file: it is another type.${RENAMED_TAIL}`;
+  }
   if (stage === 'parse' && raw === 'Not a table, JSON pedigree or CSV file') {
     return `${named} is not a table, JSON pedigree or CSV, so Import from a file cannot import it. Nothing in your records were changed. Pick a CSV, TSV, JSON or ZIP file instead.`;
   }
@@ -67,8 +76,11 @@ export function describeExternalImportFailure(
     case 'stage':
       return `Could not read ${named} from this device. Pick the file again, or copy it to this device first.`;
     case 'parse':
-      if (/\.vault\.zip$|^pedigree-(?:full-|pre-upgrade-|recovery-)?backup-.*\.(?:json|zip)$|^pedigree-(?:archive|photos)-.*\.zip$/i.test(fileName)) {
+      if (BACKUP_COPY_NAME.test(fileName)) {
         return `${named} is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.`;
+      }
+      if (/\.zip$/i.test(fileName) && /^Could not open ZIP archive/i.test(raw)) {
+        return `${named} is not a ZIP file: it does not open as ZIP.${RENAMED_TAIL}`;
       }
       return `Could not read ${named} as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.`;
     case 'template':
@@ -91,6 +103,7 @@ export interface ExternalImportReceipt {
   rowsLeftOutByDateWindow: number;
   sampleRemovedNote: string;
   ownHerdCsv: boolean;
+  batchId?: string;
 }
 
 function sumAnimalTableRows(preview: PlatformImportPreview, readRows: boolean): number {

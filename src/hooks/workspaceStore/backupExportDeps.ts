@@ -13,7 +13,7 @@ import type { IPlatformBridge } from '@engine/bridge/index';
 import type { clearPhotoCache } from './usePhotoCache';
 
 /** The adapter reads an export needs to hydrate a snapshot's photos. */
-export interface BackupExportStoragePort {
+interface BackupExportStoragePort {
   loadAnimalPhotoDataUrlsBatch?(photoIds: string[]): Promise<Record<string, string>>;
   loadFeedBatchTagPhotoDataUrlsBatch?(batchIds: string[]): Promise<Record<string, string>>;
   loadLedgerEntryReceiptPhotoDataUrlsBatch?(entryIds: string[]): Promise<Record<string, string>>;

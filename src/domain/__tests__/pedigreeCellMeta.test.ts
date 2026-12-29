@@ -18,6 +18,13 @@ describe('parseAncestorTextLines', () => {
     expect(meta.variety).toBe('Broken Red');
   });
 
+  it('keeps a long ancestor name whole up to the stored limit', () => {
+    const longName = 'A'.repeat(400);
+    const meta = parseAncestorTextLines([longName], 'Unknown');
+
+    expect(meta.name).toBe(longName);
+  });
+
   it('never borrows a labelled line as the variety', () => {
     const meta = parseAncestorTextLines(['Oak King', 'Name: Copper', 'Ear Tag: CP-1'], 'Unknown');
 

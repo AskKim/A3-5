@@ -957,9 +957,9 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     fireEvent.click(review);
 
     const list = screen.getByText(/Animals marked deceased, sold, retired, or only in the pedigree/i)
-      .closest('div')?.parentElement;
+      .closest('div.space-y-2\\.5');
     expect(list).toBeTruthy();
-    const checkboxes = screen.getAllByRole('checkbox');
+    const checkboxes = within(list as HTMLElement).getAllByRole('checkbox');
     expect(checkboxes).toHaveLength(2);
     expect((checkboxes[0] as HTMLInputElement).checked).toBe(true);
 
@@ -1322,7 +1322,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 });
 
 describe('ExternalImporterPanel review draft and leave guard', () => {
-  const DRAFT_KEY = 'pedigree.formDraft.external-importer:review';
+  const DRAFT_KEY = 'pedigree.formDraft.external-importer:initial|review';
   const fileBody = 'Name,Species\nBramble,Rabbit\n';
   const fileSize = new TextEncoder().encode(fileBody).length;
 
@@ -1388,6 +1388,24 @@ describe('ExternalImporterPanel review draft and leave guard', () => {
       'import-1::notes': 'incoming',
     });
     await waitFor(() => expect(localStorage.getItem(DRAFT_KEY)).toBeNull());
+  });
+
+  it('ignores a review draft saved before a workspace restore', async () => {
+    const first = renderPanel();
+    await stageAndPreview(first.container, reviewPreview());
+    expect(localStorage.getItem(DRAFT_KEY)).toBeTruthy();
+    first.unmount();
+
+    renderPanel({
+      snapshot: {
+        ...SNAPSHOT,
+        settings: {
+          ...SNAPSHOT.settings,
+          lastRestoreMeta: { restoredAtIso: '2026-12-01T10:00:00.000Z' },
+        },
+      },
+    });
+    expect(screen.queryByText(/Draft restored/i)).toBeNull();
   });
 
   it('clears the draft when the keeper cancels staged files', async () => {

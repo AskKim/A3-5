@@ -16,6 +16,9 @@ check that keeps the shells in step are § 3 of
 | File | Owns |
 | --- | --- |
 | `pedigreeBridge.ts` | The bridge surface (`window.pedigreeNative` on Android, `window.webkit.messageHandlers.pedigreeNative` on iOS): request/reply envelopes, the back-navigation stack, native print hand-off, backup-vault delegation, file-import delivery and the OAuth redirect result (`OAUTH_RESULT`) from the Android and desktop wrappers, all dispatched into the app ports. |
+| `pedigreeBridge/shared.ts` | Shared types, constants and helper functions for the bridge concerns. |
+| `pedigreeBridge/bridge.ts` | The `PedigreeBridge` class: request/reply envelopes, the back-navigation stack, native print hand-off, backup-vault delegation, file-import delivery and the OAuth redirect result. |
+| `pedigreeBridge/factory.ts` | Creates the shared bridge, exports the `pedigreeBridge` singleton and the `subscribeOAuthRedirect` listener for wrapper sign-in results. |
 
 Four bridge test files live in `__tests__/`: `pedigreeBridge.test.ts`, `pedigreeBridgeDeadArms.test.ts`,
 `pedigreeBridgeArms.test.ts` and `pedigreeBridgePlatformCalls.test.ts`. They are

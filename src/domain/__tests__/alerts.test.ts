@@ -20,7 +20,7 @@ import {
   resolveCareLogWithdrawalClearDateIso,
 } from '../alerts';
 import { WorkspaceTask, BreedingRecord, CageLocation, CareLog } from '../models';
-import { makeAnimal, makeSpeciesProfile } from './testFixtures';
+import { makeAnimal, makeSpeciesProfile, makeBreeding} from './testFixtures';
 
 function makeTask(id: string, overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
   return {
@@ -36,31 +36,6 @@ function makeTask(id: string, overrides: Partial<WorkspaceTask> = {}): Workspace
     completed: false,
     createdAt: '2026-11-01T10:00:00.000Z',
     updatedAt: '2026-11-01T10:00:00.000Z',
-    ...overrides,
-  };
-}
-
-function makeBreeding(id: string, overrides: Partial<BreedingRecord> = {}): BreedingRecord {
-  return {
-    id,
-    species: 'Rabbit',
-    sireId: 's1',
-    damId: 'd1',
-    sireName: 'Buck One',
-    damName: 'Doe One',
-    bredDateIso: '2026-10-16',
-    expectedDueDateIso: '2026-11-16',
-    actualBirthDateIso: '',
-    projectedCoiPercent: 0,
-    liveCount: 0,
-    stillbornCount: 0,
-    fosteredCount: 0,
-    weanedCount: 0,
-    offspringCreated: false,
-    status: 'Bred',
-    notes: '',
-    createdAt: '2026-10-16T10:00:00.000Z',
-    updatedAt: '2026-10-16T10:00:00.000Z',
     ...overrides,
   };
 }
@@ -283,6 +258,23 @@ describe('alerts — active medication withdrawal countdowns & safety warnings',
     expect(clearedOnDate.isActive).toBe(false);
     expect(clearedOnDate.daysRemaining).toBe(0);
     expect(clearedOnDate.activeLogs).toHaveLength(0);
+  });
+
+  it('keeps an old edge-date withdrawal hold active when its stored clear date is empty', () => {
+    const edgeLog = makeHealthLog('l-edge', 'a1', {
+      dateIso: '9999-12-31',
+      withdrawalDays: 10,
+      withdrawalClearDateIso: '',
+    });
+    expect(resolveCareLogWithdrawalClearDateIso(edgeLog)).toBe('9999-12-31');
+    const evaluation = evaluateAnimalActiveWithdrawal([edgeLog], 'a1', {
+      todayIso: '2026-12-27',
+    });
+    expect(evaluation.isActive).toBe(true);
+    expect(evaluation.clearDateIso).toBe('9999-12-31');
+    expect(buildWithdrawalByAnimalMap([edgeLog], { todayIso: '2026-12-27' }).get('a1')?.isActive).toBe(
+      true
+    );
   });
 
   it('picks the furthest clear date and deduplicates medications across overlapping logs', () => {
@@ -565,5 +557,4 @@ describe('alerts — cage / pen occupancy & capacity welfare warnings', () => {
     ).toBeNull();
   });
 });
-
 

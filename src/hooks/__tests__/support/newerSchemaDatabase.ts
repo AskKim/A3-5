@@ -11,7 +11,8 @@
 import path from 'node:path';
 import initSqlJs from 'sql.js';
 import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
-import { applySchemaMigrations, WebSqliteAdapter } from '../../../storage/webSqliteAdapter';
+import { applySchemaMigrations } from '../../../storage/webSqliteSchema';
+import { WebSqliteAdapter } from '../../../storage/webSqliteAdapter';
 import { IDB_PRIMARY_KEY } from '../../../storage/sqliteIdbPersistence';
 
 const WASM_PATH = path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm');

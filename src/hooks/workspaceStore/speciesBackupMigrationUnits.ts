@@ -11,7 +11,6 @@
  * looking at. The ZIP builder stays on its dynamic import to keep the boot chunk graph unchanged.
  */
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
-import { downloadTempOpfsExport } from '@utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { loadOffThreadWorkerClient, loadSyncAndExports, loadSpeciesMigration, runMutation, storageNotReadyError } from './slicePorts';
 import type { SpeciesBackupAndMigrationDeps, SpeciesBackupLabelStyle } from './speciesBackupMigrationTypes';
@@ -56,6 +55,7 @@ async function runExportTimestampedSpeciesBackup(
     targetSpecies: speciesName,
     includeBinders: binderEnabled,
   });
+  const { downloadTempOpfsExport } = await import('@utils/webFileActions');
   await downloadTempOpfsExport(filename, archive, 'application/zip');
   void deps.recordBackupExport('zip', filename);
   const recordsCsvLabel = labels.recordsCsvLabel ? ', records CSV' : '';

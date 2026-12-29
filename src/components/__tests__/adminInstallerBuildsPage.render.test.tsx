@@ -17,6 +17,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminInstallerBuildsPage } from '../AdminInstallerBuildsPage';
+import { buildAdminInstallerBuildsPageServices } from '../../app/adminViewHost';
 import {
   resetConnectivityStateForTests,
   setManualOfflineMode,
@@ -135,7 +136,10 @@ describe('AdminInstallerBuildsPage', () => {
     vi.setSystemTime(new Date(NOW_ISO));
     installFixture();
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Installer builds' })).toBeTruthy();
     await screen.findByRole('heading', { level: 2, name: 'Android APK' });
@@ -178,7 +182,10 @@ describe('AdminInstallerBuildsPage', () => {
       androidExpiresAt: '2026-12-16T00:00:00Z',
     });
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     const androidCard = await screen.findByRole('article', { name: 'Android APK' });
     expect(within(androidCard).getByText('Stale')).toBeTruthy();
@@ -195,7 +202,10 @@ describe('AdminInstallerBuildsPage', () => {
   it('says plainly when a newer run is in progress on main', async () => {
     installFixture({ inProgressAndroid: true });
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     const androidCard = await screen.findByRole('article', { name: 'Android APK' });
     await waitFor(() => {
@@ -211,7 +221,10 @@ describe('AdminInstallerBuildsPage', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not check the installer builds');
@@ -233,7 +246,10 @@ describe('AdminInstallerBuildsPage', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('navigator', { onLine: false });
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not check while offline.');
@@ -251,7 +267,10 @@ describe('AdminInstallerBuildsPage', () => {
     );
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain("GitHub's public rate limit is used up for now.");
@@ -264,7 +283,10 @@ describe('AdminInstallerBuildsPage', () => {
   it('AdminInstallerBuildsPage returns to Admin from the back button', async () => {
     installFixture();
     const onBackToAdmin = vi.fn();
-    render(<AdminInstallerBuildsPage onBackToAdmin={onBackToAdmin} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={onBackToAdmin}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     await screen.findByRole('article', { name: 'Android APK' });
     fireEvent.click(screen.getByRole('button', { name: 'Back to Admin' }));
@@ -276,7 +298,10 @@ describe('AdminInstallerBuildsPage', () => {
     const fetchMock = vi.fn(() => new Promise<Response>(() => {}));
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
     expect(screen.getByText('Checking the newest builds on GitHub…')).toBeTruthy();
 
     await act(async () => {
@@ -295,7 +320,10 @@ describe('AdminInstallerBuildsPage', () => {
     const fetchMock = vi.fn(async () => jsonResponse({}));
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not check while offline.');
@@ -308,8 +336,11 @@ describe('AdminInstallerBuildsPage', () => {
     vi.resetModules();
     try {
       const { AdminInstallerBuildsPage: LivePage } = await import('../AdminInstallerBuildsPage');
+      const { buildAdminInstallerBuildsPageServices: buildLiveServices } = await import(
+        '../../app/adminViewHost'
+      );
       installFixture({}, 'AskKim/Pedigree');
-      render(<LivePage onBackToAdmin={vi.fn()} />);
+      render(<LivePage onBackToAdmin={vi.fn()} services={buildLiveServices()} />);
 
       const androidCard = await screen.findByRole('article', { name: 'Android APK' });
       expect(screen.getByText('AskKim/Pedigree')).toBeTruthy();

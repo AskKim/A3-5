@@ -74,7 +74,7 @@ describe('R1 duplicate code singletons', () => {
       'countSpeciesNonTestingRecords',
       'countSpeciesRecordBreakdown',
     ]) {
-      expect(declaring(name), name).toEqual(['src/domain/models/helpers.ts']);
+      expect(declaring(name), name).toEqual(['src/domain/models/helpers/speciesRecordCounts.ts']);
     }
     const speciesRecordBreakdown = sources.find(
       (file) => file.path === 'src/domain/speciesRecordBreakdown.ts'
@@ -88,16 +88,16 @@ describe('R1 duplicate code singletons', () => {
     expect(declaring('createMissingSpeciesProfile')).toEqual([
       'src/domain/importers/herdBossNormalization.ts',
     ]);
-    expect(declaring('isValidYmdIso')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaring('isValidYmdIso')).toEqual(['src/domain/models/helpers/dates.ts']);
 
     const dayDiffAdapters = [
       { file: 'src/domain/alerts.ts', name: 'calendarDaysBetweenOrNaN' },
       { file: 'src/domain/woolFiber.ts', name: 'computeDaysBetweenDateIso' },
-      { file: 'src/domain/growthAnalytics.ts', name: 'diffCalendarDaysSigned' },
+      { file: 'src/domain/growthAnalytics/dayMath.ts', name: 'diffCalendarDaysSigned' },
       { file: 'src/domain/reportGenerators/reportHelpers.ts', name: 'diffDaysIso' },
     ];
     expect(declaring('diffYmdDays')).toEqual([]);
-    expect(declaring('diffCalendarDaysIso')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaring('diffCalendarDaysIso')).toEqual(['src/domain/models/helpers/dates.ts']);
     expect(declaring('calendarDaysBetweenOrNaN')).toEqual(['src/domain/alerts.ts']);
     for (const { file, name } of dayDiffAdapters) {
       const source = sources.find((candidate) => candidate.path === file);
@@ -110,14 +110,14 @@ describe('R1 duplicate code singletons', () => {
       expect(body, `${file}:${name}`).toContain('diffCalendarDaysIso');
     }
     const canonicalDayDiff = functionBody(
-      sources.find((file) => file.path === 'src/domain/models/helpers.ts')!.text,
+      sources.find((file) => file.path === 'src/domain/models/helpers/dates.ts')!.text,
       'diffCalendarDaysIso'
     );
     expect(canonicalDayDiff).toContain('parseIsoUtcMs(');
 
     expect(declaring('padIsoPart')).toEqual([]);
-    expect(declaring('parseIsoDateParts')).toEqual(['src/domain/models/helpers.ts']);
-    expect(declaring('shiftIsoDateByMonths')).toEqual(['src/domain/models/helpers.ts']);
+    expect(declaring('parseIsoDateParts')).toEqual(['src/domain/models/helpers/dates.ts']);
+    expect(declaring('shiftIsoDateByMonths')).toEqual(['src/domain/models/helpers/dates.ts']);
     expect(declaring('shiftCsvDateByMonths')).toEqual([]);
     const calendarImportMatching = sources.find(
       (file) => file.path === 'src/domain/calendarImportMatching.ts'
@@ -136,7 +136,7 @@ describe('R1 duplicate code singletons', () => {
     expect(calendarImportMatching.text).not.toContain('padIsoPart');
 
     expect(declaring('normalizeSexLoose')).toEqual([
-      'src/domain/importers/pedigreeImportEngine.ts',
+      'src/domain/importers/pedigreeImportEngine/textParsing.ts',
     ]);
     expect(declaring('isZipMagicBytes')).toEqual(['src/domain/inputSanitization.ts']);
 
@@ -144,7 +144,7 @@ describe('R1 duplicate code singletons', () => {
       expect(declaring(name), name).toEqual([]);
     }
     for (const { file, alias } of [
-      { file: 'src/domain/exporters/registry.ts', alias: 'slugifySegment as sanitizeFileSlug' },
+      { file: 'src/domain/exporters/registry/builtinExporters.ts', alias: 'slugifySegment as sanitizeFileSlug' },
       { file: 'src/domain/breederShowcase.ts', alias: 'slugifySegment as sanitizeShowcaseFileSlug' },
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
@@ -173,8 +173,8 @@ describe('R1 duplicate code singletons', () => {
     expect(declaring('escapeHtml')).toEqual([]);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
-      'src/domain/binderSections.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/binderSections/shared.ts',
+      'src/domain/batchPrint/documents.ts',
       'src/domain/syncAndExports/thermalCageCard.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
@@ -182,15 +182,15 @@ describe('R1 duplicate code singletons', () => {
       expect(source!.text, file).toContain('escapeSafeHtml as escapeHtml');
     }
     expect(
-      sources.find((candidate) => candidate.path === 'src/domain/binderSections.ts')?.text
+      sources.find((candidate) => candidate.path === 'src/domain/binderSections/shared.ts')?.text
     ).toContain('export { escapeHtml }');
 
     // Group 12: one shared pedigree ancestor-cell renderer.
     expect(declaring('renderPedigreeAncestorCell')).toEqual(['src/domain/pedigreeAncestorCell.ts']);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
-      'src/domain/binderSections.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/binderSections/shared.ts',
+      'src/domain/batchPrint/documents.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -205,7 +205,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/pdf/blankPedigreePdf.ts',
       'src/domain/pdf/petBirthCertificatePdf.ts',
       'src/domain/pdf/breedingCertificatePdf.ts',
-      'src/domain/pdf/pedigreePdf.ts',
+      'src/domain/pdf/pedigreePdf/pdfObjects.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -220,7 +220,7 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/pdf/blankPedigreePdf.ts',
       'src/domain/pdf/petBirthCertificatePdf.ts',
       'src/domain/pdf/breedingCertificatePdf.ts',
-      'src/domain/pdf/pedigreePdf.ts',
+      'src/domain/pdf/pedigreePdf/bytesWriter.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -229,13 +229,13 @@ describe('R1 duplicate code singletons', () => {
     }
 
     // Group 15: one shared pedigree subject-genetics block.
-    expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics.ts']);
+    expect(declaring('buildPedigreeSubjectGenetics')).toEqual(['src/domain/carrierGenetics/pedigreeSubjectGenetics.ts']);
     for (const file of [
       'src/domain/syncExportBuilders.ts',
-      'src/domain/binderSections.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/binderSections/shared.ts',
+      'src/domain/batchPrint/documents.ts',
       'src/domain/shareablePedigreeCard.ts',
-      'src/domain/pdf/pedigreePdf.ts',
+      'src/domain/pdf/pedigreePdf/bytesWriter.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();
@@ -263,9 +263,9 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/stockSheetPrint.ts',
       'src/domain/showDocuments.ts',
       'src/domain/breederShowcase.ts',
-      'src/domain/batchPrint.ts',
+      'src/domain/batchPrint/documents.ts',
       'src/domain/tasksScreenPrint.ts',
-      'src/domain/economicsLedger.ts',
+      'src/domain/economicsLedger/output.ts',
       'src/domain/taskListPrint.ts',
       'src/domain/binder.ts',
       'src/domain/syncExportBuilders.ts',
@@ -285,10 +285,10 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/showResults.ts',
       'src/domain/facilityBoard.ts',
       'src/domain/models/animalEditorGuards.ts',
-      'src/domain/models/helpers.ts',
+      'src/domain/models/helpers/dates.ts',
       'src/domain/judgeNotebook.ts',
       'src/domain/taskMaster.ts',
-      'src/domain/workspaceBackupParsing.ts',
+      'src/domain/workspaceBackupParsing/shared.ts',
     ]) {
       const source = sources.find((candidate) => candidate.path === file);
       expect(source, file).toBeDefined();

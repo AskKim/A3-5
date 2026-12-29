@@ -584,6 +584,19 @@ describe('ShowsScreen E-Leg certificate vault', () => {
     expect(attachment?.storedBytes).toBe(1024);
   });
 
+  it('filters a non-image certificate before the optimizer', async () => {
+    const optimize = installOptimizer(async () => optimizedFixture('optimized.png'));
+    renderShows({ animals: [animal] });
+    openShowEditorFor('Juniper');
+
+    attachCertificateFiles([new File(['notes'], 'notes.txt', { type: 'text/plain' })]);
+
+    expect(
+      await screen.findByText('Please choose a certificate image (JPG, PNG, or WebP).')
+    ).toBeTruthy();
+    expect(optimize).not.toHaveBeenCalled();
+  });
+
   it('stops the selection at the six-certificate cap and says why', async () => {
     const optimize = installOptimizer(async () => optimizedFixture('optimized.png'));
     renderShows({ animals: [animal] });

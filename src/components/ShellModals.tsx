@@ -39,6 +39,11 @@ const HelpDocumentationModal = lazyNamedRoute<
   ComponentProps<typeof import('./HelpDocumentationModal')['HelpDocumentationModal']>
 >(() => import('./HelpDocumentationModal'), 'HelpDocumentationModal', 'Documentation & Species Guides');
 
+// Both shell banners share one lazy entry in the existing shortcuts-dialog chunk, out of boot.
+const ShellBanner = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./ShortcutsHelpDialog')['ShellBanner']>
+>(() => import('./ShortcutsHelpDialog'), 'ShellBanner', 'Shell Banner');
+
 import { ROUTES } from './routes';
 import { normalizeCalendarSyncSettings } from '../domain/models';
 import { evaluateSetupState } from '../domain/onboarding';
@@ -49,11 +54,21 @@ import type {
   WorkspaceStore,
   WorkspaceStoreShellOverlayFacade,
 } from '../hooks/workspaceStore/storeFacades';
-import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
+import {
+  InlineChunkBoundary,
+  RouteErrorBoundary,
+  RouteLoadingFallback,
+  retryableLazyNamedRoute,
+} from '@utils/lazyRoute';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { setQuickJumpDisabled } from '@utils/quickJumpTrigger';
+import {
+  isModulePanelOn,
+  subscribeSandboxModuleOverrides,
+} from '@app/moduleHiderIds';
 import { ArrowRight, X } from 'lucide-react';
-import { Suspense, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useSyncExternalStore } from 'react';
 
 const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-(--z-modal) bg-black/60 backdrop-blur-xs flex items-center justify-center';
 
@@ -63,6 +78,25 @@ const ShortcutsHelpDialog = lazyNamedRoute<{
   onOpenHelpDocs: () => void;
   isRouteEnabled: (route: string) => boolean;
 }>(() => import('./ShortcutsHelpDialog'), 'ShortcutsHelpDialog', 'Keyboard Shortcuts');
+
+const QuickJumpHost = lazy(() =>
+  import('./QuickJumpHost').then((m) => ({ default: m.QuickJumpHost }))
+);
+
+/** The hamburger dropdown, loaded only when the menu opens so its items and icons stay out of boot. */
+/**
+ * The install offer moved to the Getting Started three-card step, so the shell no longer shows it
+ * on Home. This stays a no-op export because `src/App.tsx` is boot-locked and still mounts it.
+ */
+export function PwaInstallBanner(
+  _props: ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
+) {
+  return null;
+}
+
+export const TopMenu = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./TopMenu')['TopMenu']>
+>(() => import('./TopMenu'), 'TopMenu', 'Menu');
 
 /** The App bindings the shell modals read: their visibility state, refs and handlers. */
 export interface AppShellModalDeps {
@@ -106,12 +140,34 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
     snapshot,
     store,
   } = deps;
+
   // C15: before setup finishes, the Getting Started wizard owns the screen. Herd from the phone or
   // desktop nav sets the picker flag; close it at once so the picker never stacks over the setup card.
   const gettingStartedOpen = evaluateSetupState(snapshot).needsGettingStarted;
+  setQuickJumpDisabled(
+    gettingStartedOpen ||
+      !!store.wipedRecoveryContext?.detected ||
+      showHerdSpeciesPicker ||
+      showShortcutsHelp ||
+      showHelpDocs ||
+      healthReferenceSection !== null ||
+      !!store.pendingCalendarSync
+  );
+
+  // Hidden by default: the lazy banner mounts only while the read-only-safe-mode module is on, so
+  // a keeper build does not even request its chunk until the Developer toggle or ?safe=1 turns it on.
+  const safeModeModuleOn = useSyncExternalStore(
+    subscribeSandboxModuleOverrides,
+    () => isModulePanelOn('read-only-safe-mode'),
+    () => false
+  );
+  // A `?safe=1` link opens the banner once; its effect stores the reason and module override.
+  const safeModeRequested =
+    typeof window !== 'undefined' && /[?&]safe=1(?:&|$)/.test(window.location.search);
   useEffect(() => {
     if (gettingStartedOpen && showHerdSpeciesPicker) setShowHerdSpeciesPicker(false);
   }, [gettingStartedOpen, showHerdSpeciesPicker, setShowHerdSpeciesPicker]);
+
   return (
     <>
       <StorageWarningBanner
@@ -121,6 +177,18 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
             : undefined
         }
       />
+      {(safeModeModuleOn || safeModeRequested) && (
+        <InlineChunkBoundary label="the safe mode banner">
+          <Suspense fallback={null}>
+            <ShellBanner
+              kind="safe"
+              snapshot={snapshot}
+              hydrateSnapshotForExport={store.hydrateSnapshotForExport}
+              onOpenDeveloperTools={() => setRoute(ROUTES.development)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
+      )}
 {/* Online Google Calendar Confirmation + Automatic Offline .ICS Fallback */}
       {calendarModuleEnabled && store.pendingCalendarSync && (
         <RouteErrorBoundary
@@ -324,6 +392,15 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
           </Suspense>
         </RouteErrorBoundary>
       )}
+
+      <Suspense fallback={null}>
+        <QuickJumpHost
+          snapshot={snapshot}
+          activeSpeciesName={activeSpeciesName}
+          store={store}
+          setRoute={setRoute}
+        />
+      </Suspense>
     </>
   );
 }

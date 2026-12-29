@@ -12,6 +12,9 @@ The one hook the React tree reads barn state through. Screens never touch `src/s
 | `useSpeciesReset.ts` | Species-switch reset trigger: runs the caller's field-reset callback once per species change, read through a ref so no dependency suppression is needed. |
 | `useWorkspaceStore.ts` | The public store: loads the snapshot, keeps it in step, exposes every read and action the screens use (animals, breeding, photos, calendar, husbandry, backups, sync, species, settings) through one flat, contract-frozen surface. |
 | `useRouteChrome.ts` | Sets `document.title` per route, scrolls the window back to the top and moves focus to the route heading after a navigation, so a screen change is announced and starts at the top (WCAG 2.4.2 / 2.4.3). |
+| `useTabListKeyboard.ts` | Shared keyboard behaviour for a tab list: Left/Right move and wrap, Home/Up go to the first tab, End/Down go to the last, and selection follows focus. |
+| `useTodayDateIso.ts` | Today's local date, re-read when the connectivity snapshot records clock skew, plus `useDefaultDateIso` for an editable date that follows the latest default until the keeper types their own. |
+| `useUndoToast.ts` | Reusable 8-second Undo notification for a recent reversible change, with a clear message when Undo could not run and expiry that stays accurate in background tabs. |
 
 ## `workspaceStore/` slices
 

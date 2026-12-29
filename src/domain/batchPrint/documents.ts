@@ -1,0 +1,866 @@
+/**
+ * @license
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds the batch-print documents: cage cards, stacked pedigrees, mini pedigrees, photo cards and compact ancestor tables.
+ * PART 2 — FOR AI / DEVELOPERS: HTML document builders for the batch print layouts; called by `generate.ts`.
+ */
+
+import { buildPedigreeSubjectGenetics, formatCompactCarrierDisclosure } from '../carrierGenetics';
+import { renderPedigreeAncestorCell } from '../pedigreeAncestorCell';
+import { formatGenotypeArray } from '../geneticsEngine';
+import { formatGrandChampionNumber } from '../grandChampionLabel';
+import { formatLegCount } from '../showResults';
+import {
+  escapeSafeHtml as escapeHtml,
+  sanitizeSafeRasterImageDataUrl,
+  slugifySegment,
+} from '../inputSanitization';
+import {
+  Animal,
+  WorkspaceSettings,
+  chunkArray,
+  formatBreedVariety,
+  formatReadableDate,
+  formatSexForSpecies,
+  formatWeight,
+  getSpeciesIdentifierLabels,
+  isSameSpecies,
+  resolveSpeciesProfile,
+  resolveSpeciesWeightUnit,
+  SpeciesProfile,
+  todayDateIso,
+  WeightUnit,
+} from '../models';
+import {
+  buildPedigreeSlots,
+  buildSpeciesHerdMap,
+  createSpeciesCoiEvaluator,
+  PedigreeSlot,
+} from '../pedigreeCalculator';
+import { buildAnimalProfileDeepLink, renderQrSvg } from '../qrCode';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
+
+import { BatchPrintLayout } from './layouts';
+import { BatchPrintOptions } from './options';
+
+
+function resolveSafePhoto(
+  animalId: string,
+  includePhotos: boolean,
+  photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>
+): string {
+  if (!includePhotos || !photoDataUrlByAnimalId) return '';
+  return sanitizeSafeRasterImageDataUrl(photoDataUrlByAnimalId[animalId]);
+}
+
+function formatWeightIfEnabled(
+  weightGrams: number,
+  unit: WeightUnit,
+  showWeights: boolean
+): string {
+  if (!showWeights || !weightGrams || weightGrams <= 0) return '';
+  return formatWeight(weightGrams, unit);
+}
+
+function buildCompact3GenTableHtml(params: {
+  subject: Animal;
+  herdById: Map<string, Animal>;
+  sp: SpeciesProfile;
+  weightUnit: WeightUnit;
+  showWeights: boolean;
+  showGenotypes: boolean;
+  density: 'mini' | 'photo4x6';
+}): { tableHtml: string; hasGenotypeOrRufus: boolean } {
+  const { subject, herdById, sp, weightUnit, showWeights, showGenotypes, density } = params;
+  const slots = buildPedigreeSlots(subject, herdById, 3, sp);
+  const slotMap = new Map<string, PedigreeSlot>();
+  for (const sl of slots) {
+    slotMap.set(`${sl.generation}:${sl.slotIndex}`, sl);
+  }
+
+  let hasGenotypeOrRufus = Boolean(subject.rufusLevel);
+  const subjectGeno = showGenotypes
+    ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
+    : '';
+  if (showGenotypes && subjectGeno) {
+    hasGenotypeOrRufus = true;
+  }
+
+  const renderCell = (gen: number, idx: number, rowspan: number): string => {
+    const slot = slotMap.get(`${gen}:${idx}`);
+    const a = slot?.animal;
+    const roleTag = idx % 2 === 0 ? sp.maleLabel : sp.femaleLabel;
+    if (!a) {
+      return `<td rowspan="${rowspan}" class="ped-cell ped-empty"><span class="ped-unk">${escapeHtml(roleTag)} &mdash; Unknown</span></td>`;
+    }
+
+    const geno = showGenotypes ? a.genotypeRaw || formatGenotypeArray(a.genotype) : '';
+    if (showGenotypes && geno && gen <= 2) {
+      hasGenotypeOrRufus = true;
+    }
+
+    const detailBits: string[] = [];
+    if (a.tattoo) detailBits.push(escapeHtml(a.tattoo));
+    if (a.variety && (density === 'photo4x6' || gen <= 2)) {
+      detailBits.push(escapeHtml(a.variety));
+    }
+    const wt = formatWeightIfEnabled(a.weightGrams, weightUnit, showWeights);
+    if (wt && gen <= 2) {
+      detailBits.push(escapeHtml(wt));
+    }
+    if (a.registrationNumber && gen <= 2) {
+      detailBits.push(`Reg ${escapeHtml(a.registrationNumber)}`);
+    } else if (formatGrandChampionNumber(a.grandChampionNumber) && gen <= 2) {
+      detailBits.push(escapeHtml(formatGrandChampionNumber(a.grandChampionNumber)));
+    }
+
+    const carrierLine =
+      gen <= 2
+        ? formatCompactCarrierDisclosure(a, {
+            herdById,
+            includeCleared: false,
+            ultraCompact: true,
+            maxItemsPerGroup: 2,
+          })
+        : '';
+
+    return `<td rowspan="${rowspan}" class="ped-cell ${idx % 2 === 0 ? 'ped-sire' : 'ped-dam'}">
+      <div class="ped-name">${escapeHtml(a.name)}</div>
+      ${detailBits.length > 0 ? `<div class="ped-meta">${detailBits.join(' &middot; ')}</div>` : ''}
+      ${showGenotypes && gen <= 2 && geno ? `<div class="ped-geno">${escapeHtml(geno)}</div>` : ''}
+      ${carrierLine ? `<div class="ped-carrier">${escapeHtml(carrierLine)}</div>` : ''}
+    </td>`;
+  };
+
+  const rows: string[] = [];
+  for (let r = 0; r < 8; r++) {
+    const cells: string[] = [];
+    for (let g = 1; g <= 3; g++) {
+      const span = 1 << (3 - g);
+      if (r % span === 0) {
+        cells.push(renderCell(g, Math.floor(r / span), span));
+      }
+    }
+    rows.push(`<tr>${cells.join('')}</tr>`);
+  }
+
+  const tableHtml = `<table class="ped-table ped-${density}">
+    <thead>
+      <tr>
+        <th>Parents (G1)</th>
+        <th>Grandparents (G2)</th>
+        <th>Great-Grandparents (G3)</th>
+      </tr>
+    </thead>
+    <tbody>${rows.join('')}</tbody>
+  </table>`;
+
+  return { tableHtml, hasGenotypeOrRufus };
+}
+
+export function buildCageCardsDocument(params: {
+  subjects: Animal[];
+  herdById: Map<string, Animal>;
+  sp: SpeciesProfile;
+  settings: WorkspaceSettings;
+  weightUnit: WeightUnit;
+  options: BatchPrintOptions;
+  photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
+  appBaseUrl?: string;
+}): string {
+  const {
+    subjects,
+    herdById,
+    sp,
+    settings,
+    weightUnit,
+    options,
+    photoDataUrlByAnimalId,
+    appBaseUrl,
+  } = params;
+  const idLabels = getSpeciesIdentifierLabels(sp.name);
+  const pages = chunkArray(subjects, 8);
+  const cutClass = options.includeCutLines ? 'with-cut-lines' : 'no-cut-lines';
+
+  const pagesHtml = pages
+    .map((pageAnimals, pageIdx) => {
+      const cardsHtml = pageAnimals
+        .map((animal) => {
+          const sire = animal.sireId ? herdById.get(animal.sireId) : undefined;
+          const dam = animal.damId ? herdById.get(animal.damId) : undefined;
+          const safePhoto = resolveSafePhoto(
+            animal.id,
+            options.includePhotos,
+            photoDataUrlByAnimalId
+          );
+          const profileUrl =
+            (options.includeQrCodes || options.layout === 'qr_cards') && appBaseUrl
+              ? buildAnimalProfileDeepLink(appBaseUrl, animal)
+              : '';
+          const qrSvg = profileUrl
+            ? renderQrSvg(profileUrl, {
+                sizePx: 66,
+                quietZone: 2,
+                ariaLabel: `QR code to open ${animal.name || animal.tattoo || 'animal'} profile`,
+                className: 'cage-qr-svg',
+              })
+            : '';
+          const geno = options.showGenotypes
+            ? animal.genotypeRaw || formatGenotypeArray(animal.genotype)
+            : '';
+          const carrierText = formatCompactCarrierDisclosure(animal, {
+            herdById,
+            includeCleared: false,
+            ultraCompact: true,
+            maxItemsPerGroup: 2,
+          });
+          const weightText = formatWeightIfEnabled(
+            animal.weightGrams,
+            weightUnit,
+            options.showWeights
+          );
+
+          const regBits = [
+            animal.registrationNumber ? `Reg: ${escapeHtml(animal.registrationNumber)}` : '',
+            formatGrandChampionNumber(animal.grandChampionNumber)
+              ? escapeHtml(formatGrandChampionNumber(animal.grandChampionNumber))
+              : '',
+            animal.legsCount > 0 ? escapeHtml(formatLegCount(animal.legsCount)) : '',
+          ].filter(Boolean);
+
+          const bottomMonoBits = [
+            weightText ? `Wt: ${escapeHtml(weightText)}` : '',
+            ...regBits,
+            geno ? `${escapeHtml(geno)} (genetics in dev)` : '',
+          ].filter(Boolean);
+
+          return `<article class="cage-card ${cutClass}">
+            <div class="cage-top">
+              <span class="cage-tattoo">${escapeHtml(animal.tattoo || 'NO-ID')}</span>
+              <span class="cage-loc">${escapeHtml(animal.cageLocation || settings.workspaceName || sp.name)}</span>
+            </div>
+            <div class="cage-body">
+              ${
+                safePhoto
+                  ? `<img class="cage-photo" src="${safePhoto}" alt="${escapeHtml(animal.name)}" />`
+                  : ''
+              }
+              <div class="cage-info">
+                <div class="cage-name">${escapeHtml(animal.name)}</div>
+                <div class="cage-row">
+                  <span>${escapeHtml(formatBreedVariety(animal.breed, animal.variety) || sp.name)}</span>
+                  <span><strong>${escapeHtml(formatSexForSpecies(animal.sex, sp))}</strong></span>
+                </div>
+                <div class="cage-row cage-sub">
+                  <span>DOB: ${escapeHtml(formatReadableDate(animal.birthDateIso))}</span>
+                  <span>${escapeHtml(idLabels.shortLabel)}: ${escapeHtml(animal.tattoo || 'Unmarked')}</span>
+                </div>
+                <div class="cage-parent"><strong>Sire:</strong> ${escapeHtml(sire ? `${sire.name}${sire.tattoo ? ` (${sire.tattoo})` : ''}` : 'Unknown')}</div>
+                <div class="cage-parent"><strong>Dam:</strong> ${escapeHtml(dam ? `${dam.name}${dam.tattoo ? ` (${dam.tattoo})` : ''}` : 'Unknown')}</div>
+              </div>
+              ${
+                qrSvg
+                  ? `<div class="cage-qr" data-qr-url="${escapeHtml(profileUrl)}">
+                      ${qrSvg}
+                      <span class="cage-qr-cap">Scan</span>
+                    </div>`
+                  : ''
+              }
+            </div>
+            ${
+              bottomMonoBits.length > 0
+                ? `<div class="cage-mono">${bottomMonoBits.join(' &middot; ')}</div>`
+                : ''
+            }
+            ${
+              carrierText
+                ? `<div class="cage-carrier">${escapeHtml(carrierText)}</div>`
+                : ''
+            }
+          </article>`;
+        })
+        .join('\n');
+
+      return `<section class="batch-page cage-page" data-page="${pageIdx + 1}">
+        <div class="cage-grid">
+          ${cardsHtml}
+        </div>
+      </section>`;
+    })
+    .join('\n');
+
+  const docTitle = `${options.layout === 'qr_cards' ? 'Batch QR Cage Cards' : 'Batch Cage Cards'} (${subjects.length} ${sp.name}) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
+
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
+  @page { size: letter portrait; margin: 0.35in; }
+  :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 10px; }
+  .batch-page { width: 7.8in; margin: 0 auto 14px auto; box-sizing: border-box; background: #ffffff; }
+  .batch-page:not(:last-child) { break-after: page; page-break-after: always; }
+  .cage-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(4, 2.4in); gap: 0.14in; width: 100%; }
+  .cage-card { box-sizing: border-box; border: 2px solid #000000; padding: 7px 9px; background: #ffffff; color: #000000; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+  .cage-card.with-cut-lines { outline: 1px dashed #777777; outline-offset: 4px; }
+  .cage-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-bottom: 1.5px solid #000000; padding-bottom: 3px; margin-bottom: 4px; }
+  .cage-tattoo { font-family: "Courier New", monospace; font-size: 16px; font-weight: bold; line-height: 1.1; }
+  .cage-loc { font-family: "Courier New", monospace; font-size: 10.5px; font-weight: bold; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cage-body { display: flex; align-items: flex-start; gap: 7px; flex: 1; min-height: 0; }
+  .cage-photo { width: 54px; height: 54px; object-fit: cover; border: 1px solid #444444; border-radius: 4px; flex-shrink: 0; }
+  .cage-info { flex: 1; min-width: 0; }
+  .cage-name { font-size: 13px; font-weight: bold; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cage-row { font-size: 9.8px; margin-top: 2px; display: flex; justify-content: space-between; gap: 6px; }
+  .cage-sub { color: #333333; font-family: "Courier New", monospace; font-size: 9px; }
+  .cage-parent { font-size: 9.2px; margin-top: 2px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cage-qr { flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; border: 1px solid #cccccc; padding: 2px; background: #ffffff; }
+  .cage-qr-svg { display: block; width: 64px; height: 64px; }
+  .cage-qr-cap { font-family: "Courier New", monospace; font-size: 6.5px; font-weight: bold; letter-spacing: 0.05em; text-transform: uppercase; color: #111111; }
+  .cage-mono { font-family: "Courier New", monospace; font-size: 9.2px; margin-top: 4px; border-top: 1px solid #cccccc; padding-top: 3px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cage-carrier { font-size: 8.5px; font-weight: bold; color: #5c2d13; margin-top: 2px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media print {
+    body { padding: 0 !important; }
+    .batch-page { margin: 0 !important; }
+    :root, html, body, .batch-page, .cage-card, .cage-qr {
+      color-scheme: light only !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
+  }
+`,
+    body: `
+${pagesHtml}
+`,
+    metaTags: defaultHtmlMetaTags(),
+  });
+}
+
+export function buildStackedPedigreesDocument(params: {
+  subjects: Animal[];
+  herdById: Map<string, Animal>;
+  sp: SpeciesProfile;
+  settings: WorkspaceSettings;
+  weightUnit: WeightUnit;
+  options: BatchPrintOptions;
+  photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
+}): string {
+  const { subjects, herdById, sp, settings, weightUnit, options, photoDataUrlByAnimalId } = params;
+  const generations = options.generations;
+  const compactMode = generations >= 5;
+  const coiEval = createSpeciesCoiEvaluator(herdById);
+  const generatedLabel = formatReadableDate(todayDateIso());
+  const contactLine = (options.breederContactLine || '').trim();
+
+  const genHeaders: string[] = [
+    '<th>Parents (Gen 1)</th>',
+    '<th>Grandparents (Gen 2)</th>',
+    '<th>Great-Grandparents (Gen 3)</th>',
+  ];
+  if (generations >= 4) genHeaders.push('<th>4th Generation (Gen 4)</th>');
+  if (generations >= 5) genHeaders.push('<th>5th Generation (Gen 5)</th>');
+  if (generations >= 6) genHeaders.push('<th>6th Generation (Gen 6)</th>');
+
+  const totalRows = 1 << generations;
+
+  const pagesHtml = subjects
+    .map((subject, idx) => {
+      const slots = buildPedigreeSlots(subject, herdById, generations, sp);
+      const coi = coiEval.calculateAnimalCoi(subject);
+      const slotMap = new Map<string, PedigreeSlot>();
+      for (const sl of slots) {
+        slotMap.set(`${sl.generation}:${sl.slotIndex}`, sl);
+      }
+
+      let anyAncestorGeno = false;
+
+      const rowsHtml: string[] = [];
+      for (let r = 0; r < totalRows; r++) {
+        const cells: string[] = [];
+        for (let g = 1; g <= generations; g++) {
+          const span = 1 << (generations - g);
+          if (r % span === 0) {
+            const cell = renderPedigreeAncestorCell({
+              style: 'batch',
+              gen: g,
+              idx: Math.floor(r / span),
+              rowspan: span,
+              slotMap,
+              sp,
+              compactMode,
+              showGenotypes: options.showGenotypes,
+              showWeights: Boolean(options.showWeights),
+              effectiveWeightUnit: weightUnit,
+              herdById,
+            });
+            if (cell.showsGenotype) anyAncestorGeno = true;
+            cells.push(cell.html);
+          }
+        }
+        rowsHtml.push(`<tr>${cells.join('')}</tr>`);
+      }
+
+      const { genotype: subjectGeno, carriers: subjectCarriers } = buildPedigreeSubjectGenetics(
+        subject,
+        herdById,
+        options.showGenotypes
+      );
+      const safePhoto = resolveSafePhoto(
+        subject.id,
+        options.includePhotos,
+        photoDataUrlByAnimalId
+      );
+      const showGeneticsNotice =
+        (options.showGenotypes && (Boolean(subjectGeno) || anyAncestorGeno)) ||
+        Boolean(subject.rufusLevel);
+
+      return `<section class="batch-page ped-page" data-page="${idx + 1}">
+        <div class="header">
+          <div>
+            <div class="workspace-title">${escapeHtml(settings.workspaceName || 'The Free Pedigree Project')}</div>
+            <div class="sub-title">Official ${generations}-Generation ${escapeHtml(subject.species)} Pedigree Certificate${settings.breederName ? ` &middot; Breeder: ${escapeHtml(settings.breederName)}` : ''}</div>
+          </div>
+          <div class="sub-title">Page ${idx + 1} of ${subjects.length} &middot; Generated ${escapeHtml(generatedLabel)} &middot; Wright COI: ${coi.coiPercent.toFixed(2)}% (${escapeHtml(coi.risk.label)})</div>
+        </div>
+
+        <div class="subject-wrap">
+          ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
+          <div class="subject-box">
+            <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
+            <div><strong>ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
+            <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(formatBreedVariety(subject.breed, subject.variety))}</div>
+            <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
+            <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
+            ${options.showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatWeight(subject.weightGrams, weightUnit))}</div>` : ''}
+            ${subject.registrationNumber ? `<div><strong>Reg #:</strong> ${escapeHtml(subject.registrationNumber)}</div>` : ''}
+            ${formatGrandChampionNumber(subject.grandChampionNumber) ? `<div><strong>Grand Champion:</strong> ${escapeHtml(formatGrandChampionNumber(subject.grandChampionNumber))}</div>` : ''}
+            ${subject.legsCount > 0 ? `<div><strong>Legs:</strong> ${escapeHtml(formatLegCount(subject.legsCount))}</div>` : ''}
+            ${subject.rufusLevel ? `<div><strong>Rufus Intensity:</strong> ${escapeHtml(subject.rufusLevel)}</div>` : ''}
+            ${options.showGenotypes && subjectGeno ? `<div><strong>Genotype:</strong> <code>${escapeHtml(subjectGeno)}</code></div>` : ''}
+            ${subjectCarriers ? `<div><strong>Carrier Disclosures:</strong> ${escapeHtml(subjectCarriers)}</div>` : ''}
+          </div>
+        </div>
+
+        <table class="pedigree">
+          <thead><tr>${genHeaders.join('')}</tr></thead>
+          <tbody>${rowsHtml.join('')}</tbody>
+        </table>
+
+        ${
+          showGeneticsNotice
+            ? `<div class="genetics-notice"><strong>Notice:</strong> Color genetics, Rufus intensity &amp; genotype calculation is under development and incomplete (unverified).</div>`
+            : ''
+        }
+
+        ${
+          options.showBreederFooter
+            ? `<div class="footer">
+                ${contactLine ? `<div class="footer-contact">${escapeHtml(contactLine)}</div>` : ''}
+                <div>I hereby certify that this pedigree is correct to the best of my knowledge and belief.</div>
+                <div>Breeder Signature: ___________________________ &nbsp;&nbsp; Date: _______________</div>
+              </div>`
+            : ''
+        }
+      </section>`;
+    })
+    .filter((html) => html.trim().length > 0)
+    .map((html, idx, sections) =>
+      idx < sections.length - 1
+        ? html.replace(
+            '<section class="batch-page ped-page"',
+            '<section class="batch-page ped-page" data-has-next-sheet="true"'
+          )
+        : html
+    )
+    .join('\n');
+
+  const docTitle = `Stacked Pedigrees (${subjects.length} ${sp.name}, ${generations}G) - ${settings.workspaceName || 'The Free Pedigree Project'}`;
+
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
+  @page { size: letter landscape; margin: ${compactMode ? '8mm' : '10mm'}; }
+  :root, html, body { color-scheme: light only; background: #ffffff; color: #1e241e; }
+  body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: ${compactMode ? '8px' : '14px'}; }
+  .batch-page { background: #ffffff; margin: 0 auto 20px auto; max-width: 10.2in; box-sizing: border-box; }
+  .batch-page[data-has-next-sheet="true"] { break-after: page; page-break-after: always; }
+  .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #2d5a3d; padding-bottom: 6px; margin-bottom: 8px; }
+  .workspace-title { font-size: 19px; font-weight: bold; color: #1e3f2a; }
+  .sub-title { font-size: 11px; color: #434d42; }
+  .subject-wrap { border: 1px solid #999999; padding: 8px 12px; margin-bottom: 8px; background: #ffffff; display: flex; align-items: center; gap: 14px; }
+  .subject-photo { width: 76px; height: 76px; object-fit: cover; border-radius: 6px; border: 1px solid #8c8678; flex-shrink: 0; }
+  .subject-box { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; flex: 1; }
+  table.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
+  table.pedigree thead { display: table-header-group; }
+  table.pedigree tr { break-inside: avoid; page-break-inside: avoid; }
+  table.pedigree th { background: #ffffff; color: #1e3f2a; font-size: ${compactMode ? '9.5px' : '11.5px'}; padding: ${compactMode ? '3px 4px' : '5px 6px'}; text-align: left; border: 1px solid #2d5a3d; border-bottom: 2px solid #2d5a3d; }
+  td.cell { border: 1px solid #b8b3a8; padding: ${compactMode ? '2px 4px' : '5px 7px'}; vertical-align: middle; font-size: ${compactMode ? '8.5px' : '11px'}; line-height: ${compactMode ? '1.15' : '1.3'}; word-break: break-word; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
+  td.sire { border-left: 3px solid #366685; }
+  td.dam { border-left: 3px solid #8c3f20; }
+  td.empty { color: #555555; font-style: italic; break-inside: avoid; page-break-inside: avoid; }
+  .name { font-weight: bold; font-size: ${compactMode ? '9px' : '12px'}; color: #111111; }
+  .meta { color: #333333; font-family: "Courier New", monospace; font-size: ${compactMode ? '8px' : '10px'}; }
+  .geno { color: #1e3f2a; font-family: "Courier New", monospace; font-size: 9.5px; margin-top: 2px; }
+  .carrier { color: #6e3b1b; font-family: Arial, Helvetica, sans-serif; font-size: ${compactMode ? '7.5px' : '9px'}; font-weight: 600; margin-top: 2px; line-height: 1.15; }
+  .genetics-notice { margin-top: 6px; font-size: 9.5px; color: #434d42; font-family: Arial, Helvetica, sans-serif; }
+  .footer { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 14px; font-size: 10.5px; color: #333333; border-top: 1px solid #cccccc; padding-top: 6px; }
+  .footer-contact { width: 100%; font-size: 10px; color: #1e3f2a; font-weight: bold; }
+  @media print {
+    body { padding: 0 !important; }
+    .batch-page { margin: 0 !important; max-width: none !important; }
+    :root, html, body, .batch-page, .header, .subject-wrap, table.pedigree, table.pedigree th, td.cell, .genetics-notice, .footer {
+      color-scheme: light only !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
+  }
+`,
+    body: `
+${pagesHtml}
+`,
+    metaTags: defaultHtmlMetaTags(),
+  });
+}
+
+export function buildMiniPedigree4UpDocument(params: {
+  subjects: Animal[];
+  herdById: Map<string, Animal>;
+  sp: SpeciesProfile;
+  settings: WorkspaceSettings;
+  weightUnit: WeightUnit;
+  options: BatchPrintOptions;
+  photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
+}): string {
+  const { subjects, herdById, sp, settings, weightUnit, options, photoDataUrlByAnimalId } = params;
+  const coiEval = createSpeciesCoiEvaluator(herdById);
+  const pages = chunkArray(subjects, 4);
+  const cutClass = options.includeCutLines ? 'with-cut-lines' : 'no-cut-lines';
+  const contactLine = (options.breederContactLine || '').trim();
+  const workspaceTitle = settings.workspaceName || 'The Free Pedigree Project';
+
+  const pagesHtml = pages
+    .map((pageAnimals, pageIdx) => {
+      const cardsHtml = pageAnimals
+        .map((subject) => {
+          const coi = coiEval.calculateAnimalCoi(subject);
+          const safePhoto = resolveSafePhoto(
+            subject.id,
+            options.includePhotos,
+            photoDataUrlByAnimalId
+          );
+          const { tableHtml, hasGenotypeOrRufus } = buildCompact3GenTableHtml({
+            subject,
+            herdById,
+            sp,
+            weightUnit,
+            showWeights: options.showWeights,
+            showGenotypes: options.showGenotypes,
+            density: 'mini',
+          });
+          const weightText = formatWeightIfEnabled(
+            subject.weightGrams,
+            weightUnit,
+            options.showWeights
+          );
+          const facts = [
+            subject.tattoo ? `ID: ${escapeHtml(subject.tattoo)}` : 'Unmarked',
+            escapeHtml(formatSexForSpecies(subject.sex, sp)),
+            escapeHtml(formatBreedVariety(subject.breed, subject.variety) || sp.name),
+            subject.birthDateIso ? `DOB ${escapeHtml(formatReadableDate(subject.birthDateIso))}` : '',
+            weightText ? escapeHtml(weightText) : '',
+            subject.registrationNumber ? `Reg ${escapeHtml(subject.registrationNumber)}` : '',
+            formatGrandChampionNumber(subject.grandChampionNumber)
+              ? escapeHtml(formatGrandChampionNumber(subject.grandChampionNumber))
+              : '',
+            subject.legsCount > 0 ? escapeHtml(formatLegCount(subject.legsCount)) : '',
+          ].filter(Boolean);
+
+          const subjectGeno = options.showGenotypes
+            ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
+            : '';
+
+          return `<article class="mini-card ${cutClass}">
+            <div class="mini-head">
+              <div class="mini-head-left">
+                <span class="mini-workspace">${escapeHtml(workspaceTitle)}</span>
+                <span class="mini-kicker">&middot; 3G Mini Pedigree</span>
+              </div>
+              <span class="mini-coi">COI ${coi.coiPercent.toFixed(1)}%</span>
+            </div>
+
+            <div class="mini-subject">
+              ${safePhoto ? `<img class="mini-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
+              <div class="mini-subject-text">
+                <div class="mini-name">${escapeHtml(subject.name)}</div>
+                <div class="mini-facts">${facts.join(' &middot; ')}</div>
+                ${options.showGenotypes && subjectGeno ? `<div class="mini-geno">Geno: ${escapeHtml(subjectGeno)}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="mini-table-wrap">
+              ${tableHtml}
+            </div>
+
+            <div class="mini-foot">
+              <span>${
+                options.showBreederFooter
+                  ? escapeHtml(contactLine || settings.breederName || workspaceTitle)
+                  : ''
+              }</span>
+              <span>${
+                hasGenotypeOrRufus
+                  ? 'Genetics in dev (unverified)'
+                  : escapeHtml(formatReadableDate(todayDateIso()))
+              }</span>
+            </div>
+          </article>`;
+        })
+        .join('\n');
+
+      return `<section class="batch-page mini-page" data-page="${pageIdx + 1}">
+        <div class="mini-grid">
+          ${cardsHtml}
+        </div>
+      </section>`;
+    })
+    .join('\n');
+
+  const docTitle = `4-Up Mini Pedigrees (${subjects.length} ${sp.name}) - ${workspaceTitle}`;
+
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
+  @page { size: letter landscape; margin: 0.25in; }
+  :root, html, body { color-scheme: light only; background: #ffffff; color: #111111; }
+  body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: 8px; }
+  .batch-page { width: 10.5in; margin: 0 auto 14px auto; box-sizing: border-box; background: #ffffff; }
+  .batch-page:not(:last-child) { break-after: page; page-break-after: always; }
+  .mini-grid { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 3.84in); gap: 0.16in; width: 100%; }
+  .mini-card { box-sizing: border-box; border: 1.5px solid #2d5a3d; padding: 6px 7px; background: #ffffff; display: flex; flex-direction: column; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+  .mini-card.with-cut-lines { outline: 1px dashed #888888; outline-offset: 4px; }
+  .mini-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; border-bottom: 1.5px solid #2d5a3d; padding-bottom: 2px; margin-bottom: 4px; }
+  .mini-head-left { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini-workspace { font-size: 10px; font-weight: bold; color: #1e3f2a; }
+  .mini-kicker { font-size: 8px; color: #434d42; font-family: Arial, Helvetica, sans-serif; }
+  .mini-coi { font-family: "Courier New", monospace; font-size: 8.5px; font-weight: bold; flex-shrink: 0; }
+  .mini-subject { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; padding: 3px 5px; border: 1px solid #bbbbbb; background: #ffffff; }
+  .mini-photo { width: 38px; height: 38px; object-fit: cover; border-radius: 3px; border: 1px solid #777777; flex-shrink: 0; }
+  .mini-subject-text { min-width: 0; flex: 1; }
+  .mini-name { font-size: 11px; font-weight: bold; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini-facts { font-family: Arial, Helvetica, sans-serif; font-size: 8px; color: #333333; line-height: 1.2; margin-top: 1px; }
+  .mini-geno { font-family: "Courier New", monospace; font-size: 7.5px; color: #1e3f2a; margin-top: 1px; }
+  .mini-table-wrap { flex: 1; min-height: 0; overflow: hidden; }
+  table.ped-table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
+  table.ped-table th { font-size: 7.5px; padding: 2px 4px; text-align: left; border: 1px solid #2d5a3d; color: #1e3f2a; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
+  td.ped-cell { border: 1px solid #c2bdb2; padding: 1.5px 3.5px; vertical-align: middle; line-height: 1.12; word-break: break-word; overflow: hidden; background: #ffffff; }
+  td.ped-sire { border-left: 2.5px solid #366685; }
+  td.ped-dam { border-left: 2.5px solid #8c3f20; }
+  td.ped-empty { color: #666666; font-style: italic; }
+  .ped-unk { font-size: 7px; }
+  .ped-name { font-weight: bold; font-size: 8px; color: #111111; }
+  .ped-meta { font-family: "Courier New", monospace; font-size: 7px; color: #333333; }
+  .ped-geno { font-family: "Courier New", monospace; font-size: 6.8px; color: #1e3f2a; }
+  .ped-carrier { font-family: Arial, Helvetica, sans-serif; font-size: 6.5px; color: #6e3b1b; font-weight: bold; }
+  .mini-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 3px; padding-top: 2px; border-top: 1px solid #cccccc; font-family: Arial, Helvetica, sans-serif; font-size: 7.5px; color: #444444; }
+  @media print {
+    body { padding: 0 !important; }
+    .batch-page { margin: 0 !important; }
+    :root, html, body, .batch-page, .mini-card, .mini-subject, table.ped-table, table.ped-table th, td.ped-cell {
+      color-scheme: light only !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
+  }
+`,
+    body: `
+${pagesHtml}
+`,
+    metaTags: defaultHtmlMetaTags(),
+  });
+}
+
+export function buildPhotoCards4x6Document(params: {
+  subjects: Animal[];
+  herdById: Map<string, Animal>;
+  sp: SpeciesProfile;
+  settings: WorkspaceSettings;
+  weightUnit: WeightUnit;
+  options: BatchPrintOptions;
+  photoDataUrlByAnimalId?: Readonly<Record<string, string | undefined>>;
+}): string {
+  const { subjects, herdById, sp, settings, weightUnit, options, photoDataUrlByAnimalId } = params;
+  const coiEval = createSpeciesCoiEvaluator(herdById);
+  const isDirect4x6 = options.photoCardPaperMode === 'photo_4x6';
+  const pages = chunkArray(subjects, isDirect4x6 ? 1 : 2);
+  const cutClass = !isDirect4x6 && options.includeCutLines ? 'with-cut-lines' : 'no-cut-lines';
+  const contactLine = (options.breederContactLine || '').trim();
+  const workspaceTitle = settings.workspaceName || 'The Free Pedigree Project';
+
+  const pagesHtml = pages
+    .map((pageAnimals, pageIdx) => {
+      const cardsHtml = pageAnimals
+        .map((subject) => {
+          const coi = coiEval.calculateAnimalCoi(subject);
+          const safePhoto = resolveSafePhoto(
+            subject.id,
+            options.includePhotos,
+            photoDataUrlByAnimalId
+          );
+          const { tableHtml, hasGenotypeOrRufus } = buildCompact3GenTableHtml({
+            subject,
+            herdById,
+            sp,
+            weightUnit,
+            showWeights: options.showWeights,
+            showGenotypes: options.showGenotypes,
+            density: 'photo4x6',
+          });
+
+          const weightText = formatWeightIfEnabled(
+            subject.weightGrams,
+            weightUnit,
+            options.showWeights
+          );
+          const subjectGeno = options.showGenotypes
+            ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
+            : '';
+          const carrierText = formatCompactCarrierDisclosure(subject, {
+            herdById,
+            includeLineage: false,
+            includeCleared: true,
+            ultraCompact: true,
+            maxItemsPerGroup: 3,
+          });
+          const initialChar = (subject.name || sp.name || '?').trim().charAt(0).toUpperCase() || '?';
+
+          const photoSlotHtml = options.includePhotos
+            ? safePhoto
+              ? `<img class="photo4x6-img" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />`
+              : `<div class="photo4x6-placeholder" aria-label="No primary photo">
+                  <span class="photo4x6-monogram">${escapeHtml(initialChar)}</span>
+                  <span class="photo4x6-ph-label">No Photo</span>
+                </div>`
+            : '';
+
+          return `<article class="photo4x6-card ${cutClass}">
+            <div class="photo4x6-top">
+              ${photoSlotHtml}
+              <div class="photo4x6-summary">
+                <div class="photo4x6-kicker-row">
+                  <span class="photo4x6-workspace">${escapeHtml(workspaceTitle)} &middot; ${escapeHtml(sp.name)} 3-Gen Card</span>
+                  <span class="photo4x6-coi">COI ${coi.coiPercent.toFixed(2)}%</span>
+                </div>
+                <div class="photo4x6-title-row">
+                  <span class="photo4x6-name">${escapeHtml(subject.name)}</span>
+                  <span class="photo4x6-tattoo">${escapeHtml(subject.tattoo || 'UNMARKED')}</span>
+                </div>
+                <div class="photo4x6-grid">
+                  <div><strong>Breed/Var:</strong> ${escapeHtml(formatBreedVariety(subject.breed, subject.variety) || '—')}</div>
+                  <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
+                  <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
+                  ${weightText ? `<div><strong>Weight:</strong> ${escapeHtml(weightText)}</div>` : ''}
+                  ${subject.cageLocation ? `<div><strong>Cage/Pen:</strong> ${escapeHtml(subject.cageLocation)}</div>` : ''}
+                  ${subject.registrationNumber ? `<div><strong>Reg #:</strong> ${escapeHtml(subject.registrationNumber)}</div>` : ''}
+                  ${formatGrandChampionNumber(subject.grandChampionNumber) ? `<div><strong>Grand Champion:</strong> ${escapeHtml(formatGrandChampionNumber(subject.grandChampionNumber))}</div>` : ''}
+                  ${subject.legsCount > 0 ? `<div><strong>Show Legs:</strong> ${escapeHtml(formatLegCount(subject.legsCount))}</div>` : ''}
+                </div>
+                ${options.showGenotypes && subjectGeno ? `<div class="photo4x6-geno"><strong>Genotype:</strong> ${escapeHtml(subjectGeno)}</div>` : ''}
+                ${carrierText ? `<div class="photo4x6-carrier">${escapeHtml(carrierText)}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="photo4x6-ped">
+              ${tableHtml}
+            </div>
+
+            <div class="photo4x6-foot">
+              <span>${
+                options.showBreederFooter
+                  ? escapeHtml(
+                      contactLine ||
+                        (settings.breederName ? `Breeder: ${settings.breederName}` : workspaceTitle)
+                    )
+                  : ''
+              }</span>
+              <span>${
+                hasGenotypeOrRufus
+                  ? 'Color genetics under dev (unverified)'
+                  : `4×6 Pedigree Card · ${escapeHtml(formatReadableDate(todayDateIso()))}`
+              }</span>
+            </div>
+          </article>`;
+        })
+        .join('\n');
+
+      return `<section class="batch-page photo4x6-page" data-page="${pageIdx + 1}">
+        <div class="photo4x6-stack">
+          ${cardsHtml}
+        </div>
+      </section>`;
+    })
+    .join('\n');
+
+  const docTitle = `4x6 Photo Pedigree Cards (${subjects.length} ${sp.name}) - ${workspaceTitle}`;
+
+  return renderHtmlDocument({
+    title: `${escapeHtml(docTitle)}`,
+    styles: `
+  @page { size: ${isDirect4x6 ? '6in 4in' : 'letter portrait'}; margin: ${isDirect4x6 ? '0.12in' : '0.35in'}; }
+  :root, html, body { color-scheme: light only; background: #ffffff; color: #111111; }
+  body { font-family: Georgia, "Times New Roman", serif; margin: 0; padding: ${isDirect4x6 ? '4px' : '10px'}; }
+  .batch-page { width: ${isDirect4x6 ? '5.76in' : '7.8in'}; margin: 0 auto 14px auto; box-sizing: border-box; background: #ffffff; }
+  .batch-page:not(:last-child) { break-after: page; page-break-after: always; }
+  .photo4x6-stack { display: flex; flex-direction: column; align-items: center; gap: ${isDirect4x6 ? '0' : '0.36in'}; }
+  .photo4x6-card { box-sizing: border-box; width: ${isDirect4x6 ? '5.76in' : '6in'}; height: ${isDirect4x6 ? '3.76in' : '4in'}; border: 1.5px solid #2d5a3d; padding: 8px 10px; background: #ffffff; display: flex; flex-direction: column; overflow: hidden; break-inside: avoid; page-break-inside: avoid; }
+  .photo4x6-card.with-cut-lines { outline: 1px dashed #888888; outline-offset: 6px; }
+  .photo4x6-top { display: flex; align-items: stretch; gap: 10px; border-bottom: 1.5px solid #2d5a3d; padding-bottom: 6px; margin-bottom: 6px; }
+  .photo4x6-img { width: 1.22in; height: 1.22in; object-fit: cover; border-radius: 5px; border: 1px solid #777777; flex-shrink: 0; }
+  .photo4x6-placeholder { width: 1.22in; height: 1.22in; border-radius: 5px; border: 1px dashed #888888; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #ffffff; color: #555555; }
+  .photo4x6-monogram { font-size: 28px; font-weight: bold; line-height: 1; }
+  .photo4x6-ph-label { font-family: Arial, Helvetica, sans-serif; font-size: 8px; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .photo4x6-summary { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+  .photo4x6-kicker-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-family: Arial, Helvetica, sans-serif; font-size: 8.5px; color: #434d42; }
+  .photo4x6-workspace { font-weight: bold; color: #1e3f2a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo4x6-coi { font-family: "Courier New", monospace; font-weight: bold; flex-shrink: 0; }
+  .photo4x6-title-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 2px; }
+  .photo4x6-name { font-size: 14.5px; font-weight: bold; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo4x6-tattoo { font-family: "Courier New", monospace; font-size: 12px; font-weight: bold; flex-shrink: 0; }
+  .photo4x6-grid { display: flex; flex-wrap: wrap; gap: 2px 10px; font-family: Arial, Helvetica, sans-serif; font-size: 8.8px; color: #222222; margin-top: 3px; line-height: 1.25; }
+  .photo4x6-geno { font-family: "Courier New", monospace; font-size: 8.2px; color: #1e3f2a; margin-top: 2px; }
+  .photo4x6-carrier { font-family: Arial, Helvetica, sans-serif; font-size: 8px; font-weight: bold; color: #6e3b1b; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo4x6-ped { flex: 1; min-height: 0; overflow: hidden; }
+  table.ped-table { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
+  table.ped-table th { font-size: 8px; padding: 2px 4px; text-align: left; border: 1px solid #2d5a3d; color: #1e3f2a; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
+  td.ped-cell { border: 1px solid #c2bdb2; padding: 1.5px 4px; vertical-align: middle; line-height: 1.12; word-break: break-word; overflow: hidden; background: #ffffff; }
+  td.ped-sire { border-left: 2.5px solid #366685; }
+  td.ped-dam { border-left: 2.5px solid #8c3f20; }
+  td.ped-empty { color: #666666; font-style: italic; }
+  .ped-unk { font-size: 7.5px; }
+  .ped-name { font-weight: bold; font-size: 8.5px; color: #111111; }
+  .ped-meta { font-family: "Courier New", monospace; font-size: 7.2px; color: #333333; }
+  .ped-geno { font-family: "Courier New", monospace; font-size: 7px; color: #1e3f2a; }
+  .ped-carrier { font-family: Arial, Helvetica, sans-serif; font-size: 6.8px; color: #6e3b1b; font-weight: bold; }
+  .photo4x6-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; padding-top: 3px; border-top: 1px solid #cccccc; font-family: Arial, Helvetica, sans-serif; font-size: 8px; color: #444444; }
+  @media print {
+    body { padding: 0 !important; }
+    .batch-page { margin: 0 auto !important; }
+    :root, html, body, .batch-page, .photo4x6-card, .photo4x6-placeholder, table.ped-table, table.ped-table th, td.ped-cell {
+      color-scheme: light only !important;
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    * { -webkit-print-color-adjust: economy !important; print-color-adjust: economy !important; }
+  }
+`,
+    body: `
+${pagesHtml}
+`,
+    metaTags: defaultHtmlMetaTags(),
+  });
+}

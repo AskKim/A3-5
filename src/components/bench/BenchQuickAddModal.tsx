@@ -10,7 +10,7 @@
  * matching the entered birth date, and lets a single tap auto-fill Sire and Birth Date.
  */
 
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Sparkles, X } from 'lucide-react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import {
@@ -28,6 +28,7 @@ import {
   type SpeciesProfile,
   type WeightUnit,
 } from '../../domain/models';
+import { buildLittermateDraft } from '../../domain/cloneLittermateDraft';
 import {
   getWeightInputError,
   getWeightInputMeta,
@@ -38,6 +39,9 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
+import { NextTattooChip } from '../common/NextTattooChip';
+import { DuplicateAnimalHint } from '../common/DuplicateAnimalHint';
+import { findSimilarExistingAnimals } from '../../domain/duplicateAnimalHint';
 import { SampleParentWarning, isSampleParentId } from '../SampleParentWarning';
 
 const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
@@ -82,6 +86,7 @@ interface BenchQuickAddModalProps {
   weightUnit: WeightUnit;
   onSaveAnimal: (draft: AnimalSaveDraft) => Promise<string | null>;
   onCreated: (animalId: string) => void;
+  onOpenExistingAnimal?: (animalId: string) => void;
 }
 
 export function BenchQuickAddModal({
@@ -94,6 +99,7 @@ export function BenchQuickAddModal({
   weightUnit,
   onSaveAnimal,
   onCreated,
+  onOpenExistingAnimal,
 }: BenchQuickAddModalProps) {
   const baseId = useId();
   const submitLock = useAsyncSubmitLock();
@@ -119,6 +125,9 @@ export function BenchQuickAddModal({
   );
   const [cageLocation, setCageLocation] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [cloneStatusMessage, setCloneStatusMessage] = useState('');
+  const cloneAfterSaveRef = useRef(false);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -134,6 +143,8 @@ export function BenchQuickAddModal({
     setWeightInput('');
     setCageLocation('');
     setErrorMessage('');
+    setCloneStatusMessage('');
+    cloneAfterSaveRef.current = false;
   }, [open, weightUnit]);
 
   const idLabels = useMemo(
@@ -165,6 +176,17 @@ export function BenchQuickAddModal({
   const sampleManagedIds = useMemo(
     () => collectSampleManagedAnimalIds(animals),
     [animals]
+  );
+  const deferredName = useDeferredValue(name);
+  const deferredTattoo = useDeferredValue(tattoo);
+  const duplicateSuggestions = useMemo(
+    () =>
+      findSimilarExistingAnimals(
+        { name: deferredName, tattoo: deferredTattoo, species: speciesProfile.name },
+        animals,
+        { sampleManagedIds }
+      ),
+    [deferredName, deferredTattoo, speciesProfile.name, animals, sampleManagedIds]
   );
   const sampleParentSelected =
     isSampleParentId(damId, sampleManagedIds) || isSampleParentId(sireId, sampleManagedIds);
@@ -201,6 +223,8 @@ export function BenchQuickAddModal({
 
   const submitBenchQuickAdd = async (e: React.FormEvent) => {
     e.preventDefault();
+    const shouldClone = cloneAfterSaveRef.current;
+    cloneAfterSaveRef.current = false;
     const cleanName = name.trim();
     const cleanTattoo = tattoo.trim();
     if (!cleanName && !cleanTattoo) {
@@ -247,6 +271,31 @@ export function BenchQuickAddModal({
       setErrorMessage('Could not save animal. Please try again.');
       return;
     }
+    if (shouldClone) {
+      const cloned = buildLittermateDraft({
+        species: speciesProfile.name,
+        breed: draft.breed,
+        variety: draft.variety,
+        birthDateIso: draft.birthDateIso,
+        sireId: draft.sireId,
+        damId: draft.damId,
+        cageLocation: draft.cageLocation,
+        breederName: draft.breederName,
+      });
+      setName(cloned.name);
+      setTattoo(cloned.tattoo);
+      setBreed(cloned.breed);
+      setSex('Unknown');
+      setBirthDateIso(cloned.birthDateIso);
+      setSireId(cloned.sireId);
+      setDamId(cloned.damId);
+      setCageLocation(cloned.cageLocation);
+      setWeightInput('');
+      setErrorMessage('');
+      setCloneStatusMessage(`Saved ${draft.name}. Ready to add littermate.`);
+      requestAnimationFrame(() => nameInputRef.current?.focus());
+      return;
+    }
     onCreated(result.value);
     onClose();
   };
@@ -276,7 +325,7 @@ export function BenchQuickAddModal({
           </button>
         </div>
 
-        <form onSubmit={(e) => void submitBenchQuickAdd(e)} className="p-4 space-y-3.5 overflow-y-auto scrollbar-themed">
+        <form ref={formRef} onSubmit={(e) => void submitBenchQuickAdd(e)} className="p-4 space-y-3.5 overflow-y-auto scrollbar-themed">
           {errorMessage && (
             <div
               role="alert"
@@ -314,8 +363,22 @@ export function BenchQuickAddModal({
                 placeholder={idLabels.placeholder}
                 className={FIELD_INPUT_MONO_CLASS}
               />
+              <NextTattooChip
+                species={speciesProfile.name}
+                animals={animals}
+                isNewAnimal
+                tattoo={tattoo}
+                onFillTattoo={(nextValue) => setTattoo(nextValue)}
+              />
             </div>
           </div>
+
+          {duplicateSuggestions.length > 0 && (
+            <DuplicateAnimalHint
+              suggestions={duplicateSuggestions}
+              onOpenExistingAnimal={onOpenExistingAnimal}
+            />
+          )}
 
           <div className={FIELD_GRID_CLASS}>
             <div className="sm:col-span-2">
@@ -487,21 +550,47 @@ export function BenchQuickAddModal({
             )}
           </div>
 
+          {cloneStatusMessage && (
+            <p
+              role="status"
+              aria-live="polite"
+              className="px-3 py-2 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs font-medium text-[var(--workspace-ink)]"
+            >
+              {cloneStatusMessage}
+            </p>
+          )}
+
           <div
             data-dialog-footer=""
-            className="flex items-center justify-end gap-2.5 pt-2 border-t border-[var(--workspace-border)]"
+            className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-[var(--workspace-border)]"
           >
             <button
               type="button"
+              disabled={submitLock.isSubmitting}
               onClick={onClose}
-              className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+              className="min-h-11 px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-45"
             >
               Cancel
             </button>
             <button
+              type="button"
+              disabled={submitLock.isSubmitting}
+              onClick={() => {
+                if (submitLock.isSubmitting) return;
+                cloneAfterSaveRef.current = true;
+                formRef.current?.requestSubmit();
+              }}
+              className="min-h-11 px-4 py-2.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-45"
+            >
+              Save &amp; Add Littermate
+            </button>
+            <button
               type="submit"
               disabled={submitLock.isSubmitting}
-              className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-45"
+              onClick={() => {
+                cloneAfterSaveRef.current = false;
+              }}
+              className="min-h-11 px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-45"
             >
               <Check className="w-4 h-4" aria-hidden="true" />
               <span>{submitLock.isSubmitting ? 'Adding...' : 'Add & Open in Bench'}</span>

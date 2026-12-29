@@ -118,7 +118,11 @@ export function SampleDataNudges({
         <div className="flex flex-wrap items-center gap-2">
           {confirmingRemove && (
             <ConfirmDeletePrompt
-              message={`Remove ${removalSummary}? This cannot be undone.`}
+              message={
+                isExport
+                  ? `Remove ${removalSummary}? Only sample animals leave this backup; your own animals stay. This cannot be undone.`
+                  : `Remove ${removalSummary}? Only sample animals leave; your own animals stay. This cannot be undone.`
+              }
               onConfirm={() => void runRemove()}
               onCancel={() => setConfirmingRemove(false)}
               busy={busy}
@@ -144,9 +148,6 @@ export function SampleDataNudges({
           {!confirmingRemove && (
             <button
               type="button"
-              aria-label={
-                isExport ? 'Keep sample animals in this backup' : 'Hide this sample-data reminder'
-              }
               onClick={() => setDismissedKey(nudges.dismissKey)}
               className="min-h-11 px-2 py-1.5 text-[11px] text-[var(--workspace-muted)] underline inline-flex items-center"
             >

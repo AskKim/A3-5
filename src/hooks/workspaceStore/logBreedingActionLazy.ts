@@ -20,6 +20,7 @@ import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
+import { downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
 import {
   loadCalendarExport,
   loadSyncAndExports,
@@ -27,6 +28,7 @@ import {
   runMutation,
 } from './slicePorts';
 import type { BreedingDeps, LogBreedingParams } from './breedingTypes';
+import type { BreedingAndTasksDeps } from './useBreedingAndTasks';
 import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 export async function lazyBreeding(
@@ -37,7 +39,6 @@ export async function lazyBreeding(
     addDaysIso,
     buildSpeciesHerdMap,
     calculatePairingCoi,
-    downloadTextFile,
     findCoveringTask,
     generateCascadedTasksForBreeding,
     generateUuid,
@@ -241,7 +242,7 @@ export async function lazyBreeding(
                 appBaseUrl,
               }
             );
-            if (ics) {
+            if (ics && ics.eventCount > 0) {
               await downloadTextFile(ics.filename, ics.icsContent, 'text/calendar');
               calendarResultMsg =
                 calConfig.deliveryMode === 'google_calendar' && !isOnline
@@ -276,4 +277,96 @@ export async function lazyBreeding(
       await pending.c();
     }
   });
+}
+
+/** Export chores to `.ICS` from the task screens, loaded only when a calendar export runs. */
+export async function lazyDownloadOfflineIcsForTasks(
+  deps: Pick<BreedingAndTasksDeps, 'snapshot' | 'notify' | 'reportPersistenceFailure'>,
+  tasksToExport: WorkspaceTask[],
+  filenameHint?: string,
+  options?: { useExternalShare?: boolean; fallbackPrefix?: string }
+): Promise<number> {
+  const { normalizeCalendarSyncSettings } = logBreedingExternalRuntime;
+  const { snapshot, notify, reportPersistenceFailure } = deps;
+  if (!snapshot) return 0;
+  const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
+  const appBaseUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
+  const { buildIcsCalendarForTasks } = await loadCalendarExport();
+  const ics = buildIcsCalendarForTasks(
+    tasksToExport,
+    calConfig,
+    snapshot.settings.workspaceName,
+    filenameHint,
+    {
+      animals: snapshot.animals,
+      breedings: snapshot.breedings,
+      speciesProfiles: snapshot.speciesProfiles,
+      appBaseUrl,
+    }
+  );
+  if (!ics || ics.eventCount === 0) {
+    notify(ics?.warnings.join(' ') || 'Selected task(s) have no due date. Add a due date first.');
+    return 0;
+  }
+  if (options?.useExternalShare) {
+    void shareTextFileOrDownload({
+      filename: ics.filename,
+      content: ics.icsContent,
+      mimeType: 'text/calendar',
+      title: filenameHint || `${snapshot.settings.workspaceName} Tasks`,
+      text: 'Import task into your calendar app',
+    })
+      .then((outcome) => {
+        if (outcome === 'cancelled') {
+          notify('Calendar share canceled.');
+          return;
+        }
+        notify(
+          outcome === 'shared'
+            ? `Opened external calendar handoff for ${ics.eventCount} event${
+                ics.eventCount === 1 ? '' : 's'
+              }.`
+            : `Saved ${ics.eventCount} event${
+                ics.eventCount === 1 ? '' : 's'
+              } (.ICS) — open file to add to Outlook, Apple, or system calendar.`
+        );
+      })
+      .catch((err) => {
+        reportPersistenceFailure('share .ICS calendar file', err);
+      });
+    return ics.eventCount;
+  }
+  void downloadTextFile(ics.filename, ics.icsContent, 'text/calendar').catch((err) => {
+    reportPersistenceFailure('download .ICS calendar file', err);
+  });
+  const prefix = options?.fallbackPrefix ? `${options.fallbackPrefix} ` : '';
+  notify(
+    `${prefix}Downloaded ${ics.eventCount} calendar event${
+      ics.eventCount === 1 ? '' : 's'
+    } (.ICS)${
+      calConfig.alarmEnabled ? ` with an alarm. ${'The alarm rings only once you import the file or connect Google Calendar.'}` : '.'
+    }`
+  );
+  return ics.eventCount;
+}
+
+/** Save imported tasks in one batch so a failed import leaves no partial rows. */
+export async function lazySaveImportedTasks(
+  deps: BreedingAndTasksDeps,
+  tasks: WorkspaceTask[]
+): Promise<boolean> {
+  if (!tasks.length) return true;
+  try {
+    await deps.entityCrudPorts.enqueueStoreMutation(async () => {
+      const adapter = deps.adapterRef.current;
+      if (!adapter) throw new Error('Storage adapter is not ready');
+      await adapter.saveTasksBatch(tasks);
+      await deps.reloadFromAdapter();
+    });
+    return true;
+  } catch (err) {
+    deps.reportPersistenceFailure('import tasks', err);
+    return false;
+  }
 }

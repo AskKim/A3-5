@@ -71,7 +71,7 @@ function optimized(name: string) {
 }
 
 function imageFile(name: string, size = 1024): File {
-  const file = new File(['x'], name, { type: 'image/jpeg' });
+  const file = new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], name, { type: 'image/jpeg' });
   Object.defineProperty(file, 'size', { value: size });
   return file;
 }
@@ -176,6 +176,17 @@ describe('AnimalPhotoGallery — upload guards', () => {
     expect(optimizeImageFile).not.toHaveBeenCalled();
   });
 
+  it('refuses spoofed image bytes before decoding and keeps the name safe', async () => {
+    const { input } = renderGallery();
+
+    chooseFiles(input, [new File(['not an image'], 'C:\\secret\\bad.jpg', { type: 'image/jpeg' })]);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('C:secretbad.jpg');
+    expect(alert.textContent).not.toContain('C:\\secret');
+    expect(optimizeImageFile).not.toHaveBeenCalled();
+  });
+
   it('refuses a batch larger than the mobile-memory cap before optimising anything', () => {
     const { input } = renderGallery();
     const files = Array.from({ length: 51 }, (_, index) => imageFile(`photo-${index}.jpg`));
@@ -237,7 +248,7 @@ describe('AnimalPhotoGallery — upload guards', () => {
 
     expect(
       await screen.findByText(
-        'Could not decode 1 file(s): broken.heic. This file is not an image the app can read.'
+        'Could not decode 1 file(s): broken.heic. This file is not a readable image.'
       )
     ).toBeTruthy();
   });

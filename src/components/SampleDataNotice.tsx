@@ -33,6 +33,11 @@ import { evaluateSetupState } from '../domain/onboarding';
 import { countEditedSampleAnimals, editedSampleAnimalsSentence } from '../domain/models';
 
 /** Arrow, Home and End step over the enabled menu items, wrapping like the BreedPicker pattern. */
+const TITLE = 'text-xs font-semibold text-[var(--workspace-ink)]';
+const MUTED_XS = 'text-[11px] text-[var(--workspace-muted)]';
+const ROW = 'flex items-start gap-2 min-w-0';
+const SAGE_BTN = 'min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50';
+
 function stepMenuIndex(
   current: number,
   total: number,
@@ -379,20 +384,22 @@ export function SampleDataNotice({
     );
     if (slim) {
       return (
-        <section aria-label="Sample data" className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-1.5 space-y-2">
+        <section aria-label="Sample data" className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-1 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-[var(--workspace-ink)]">Sample herd added.</p>
+            <p className={TITLE}>Sample herd added.</p>
             {canRemove && (
               <button ref={menuButtonRef} type="button" disabled={busy} aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="sample-data-removal-menu"
                 onClick={() => { menuOpenFocusRef.current = 'first'; setMenuOpen((open) => !open); }}
                 onKeyDown={(event) => { if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); menuOpenFocusRef.current = event.key === 'ArrowUp' ? 'last' : 'first'; setMenuOpen(true); } }}
-                className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5">
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />Delete
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                className="h-11 -my-3 rounded-lg text-white text-[11px] font-semibold disabled:opacity-50 inline-flex items-center group">
+                <span className="h-7 px-3 rounded-lg bg-[var(--workspace-terracotta-button)] inline-flex items-center gap-1.5 group-hover:opacity-95">
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />Delete
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+                </span>
               </button>
             )}
           </div>
-          {busyNote && <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">{busyNote}</p>}
+          {busyNote && <p role="status" aria-live="polite" className={MUTED_XS}>{busyNote}</p>}
           {removalMenuAndConfirm}
         </section>
       );
@@ -407,15 +414,15 @@ export function SampleDataNotice({
         }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-start gap-2 min-w-0">
+          <div className={ROW}>
             <Sparkles className="w-4 h-4 text-[var(--workspace-sage)] mt-0.5 shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-[var(--workspace-ink)]">
+              <p className={TITLE}>
                 Sample data: {setup.sampleRecordCount.toLocaleString()} records across{' '}
                 {speciesCount} {speciesCount === 1 ? 'species' : 'species'}
               </p>
               {!compact && (
-                <p className="text-[11px] text-[var(--workspace-muted)]">
+                <p className={MUTED_XS}>
                   {setup.sampleAnimalCount.toLocaleString()} sample animals, not your own — remove
                   them whenever you like.
                 </p>
@@ -428,7 +435,7 @@ export function SampleDataNotice({
                 type="button"
                 disabled={busy}
                 onClick={() => onOpenSpecies(setup.sampleSpeciesNames[0])}
-                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                className={SAGE_BTN}
               >
                 Open {setup.sampleSpeciesNames[0]} herd
               </button>
@@ -441,7 +448,7 @@ export function SampleDataNotice({
                 aria-expanded={loadChooserOpen}
                 aria-controls={loadChooserOpen ? 'sample-data-load-chooser' : undefined}
                 onClick={() => setLoadChooserOpen((open) => !open)}
-                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                className={SAGE_BTN}
               >
                 {busy && busyNote ? 'Loading…' : 'Explore more'}
               </button>
@@ -481,7 +488,7 @@ export function SampleDataNotice({
         {loadChooserOpen && !busy && loadSpeciesChooser(missingSampleSpecies)}
 
         {busyNote && (
-          <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+          <p role="status" aria-live="polite" className={MUTED_XS}>
             {busyNote}
           </p>
         )}
@@ -500,7 +507,7 @@ export function SampleDataNotice({
       aria-label="Sample data"
       className="bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2"
     >
-      <div className="flex items-start gap-2 min-w-0">
+      <div className={ROW}>
         <Database className="w-4 h-4 text-[var(--workspace-muted)] mt-0.5 shrink-0" aria-hidden="true" />
         <p className="text-xs text-[var(--workspace-muted)]">
           Trying things out? Load a sample herd to explore the screens — it is labeled and removable

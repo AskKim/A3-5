@@ -11,7 +11,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AnimalProfileView, type AnimalProfileViewProps } from '../herd/AnimalProfileView';
+import { AnimalProfileView } from '../herd/AnimalProfileView';
+import type { AnimalProfileViewProps } from '../herd/animalProfile/types';
 import { SpeciesShowsList } from '../speciesDashboard/SpeciesShowsList';
 import { ELegsScreen, type ELegsScreenProps } from '../ELegsScreen';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';

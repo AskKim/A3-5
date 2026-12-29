@@ -271,6 +271,11 @@ export function resetFailedRouteChunksForTests(): void {
   failedRouteChunks.clear();
 }
 
+/** Lets an explicit Try again press request a failed panel chunk once more. */
+function allowRouteChunkRetry(routeLabel: string, exportName: string): void {
+  failedRouteChunks.delete(`${routeLabel}::${exportName}`);
+}
+
 export function attemptOneTimeChunkReload(
   routeLabel: string,
   options?: ChunkReloadOptions
@@ -440,6 +445,118 @@ export function lazyNamedRoute<TProps>(
   return React.lazy(() => loadWithSingleRetry<NamedModule, TProps>(loader, exportName, routeLabel));
 }
 
+const InlineChunkRetryContext = React.createContext(0);
+const retryableLazyCache = new WeakMap<object, Map<number, unknown>>();
+
+function cachedLazy<TProps>(
+  token: object,
+  retryNonce: number,
+  create: () => React.LazyExoticComponent<React.ComponentType<TProps>>
+): React.LazyExoticComponent<React.ComponentType<TProps>> {
+  let byNonce = retryableLazyCache.get(token);
+  if (!byNonce) {
+    byNonce = new Map();
+    retryableLazyCache.set(token, byNonce);
+  }
+  const existing = byNonce.get(retryNonce) as
+    | React.LazyExoticComponent<React.ComponentType<TProps>>
+    | undefined;
+  if (existing) return existing;
+  const created = create();
+  byNonce.set(retryNonce, created);
+  return created;
+}
+
+interface InlineChunkBoundaryProps {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+  fallback?: (retry: () => void) => React.ReactNode;
+}
+
+interface InlineChunkBoundaryState {
+  hasError: boolean;
+  retryNonce: number;
+}
+
+/**
+ * A small boundary for a lazy shell panel or dialog. A failed chunk stays inside this slot, keeps
+ * the rest of the screen usable, and offers one Try again button that remounts the panel.
+ */
+export class InlineChunkBoundary extends React.Component<
+  InlineChunkBoundaryProps,
+  InlineChunkBoundaryState
+> {
+  constructor(props: InlineChunkBoundaryProps) {
+    super(props);
+    this.state = { hasError: false, retryNonce: 0 };
+  }
+
+  static getDerivedStateFromError(): Partial<InlineChunkBoundaryState> {
+    return { hasError: true };
+  }
+
+  private retry = (): void => {
+    this.setState((prev) => ({ hasError: false, retryNonce: prev.retryNonce + 1 }));
+  };
+
+  render(): React.ReactNode {
+    if (!this.state.hasError) {
+      return (
+        <InlineChunkRetryContext.Provider value={this.state.retryNonce}>
+          <React.Fragment key={this.state.retryNonce}>{this.props.children}</React.Fragment>
+        </InlineChunkRetryContext.Provider>
+      );
+    }
+    if (this.props.fallback) return <>{this.props.fallback(this.retry)}</>;
+    return (
+      <div
+        role="alert"
+        className={`flex flex-wrap items-center gap-2 rounded-xl border ${CL0} bg-(--ui-subtle) px-3 py-2 text-xs ${this.props.className ?? ''}`}
+      >
+        <span>Could not load {this.props.label}. The rest of the screen is still usable.</span>
+        <button
+          type="button"
+          onClick={this.retry}
+          className={`${CN4} px-2.5 py-1 rounded-lg border ${CL0} bg-(--ui-surface) text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
+        >
+          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+          Try again
+        </button>
+      </div>
+    );
+  }
+}
+
+/** A plain lazy component that gets a fresh import on each remount, so Try again can refetch it. */
+export function retryableLazy<TProps>(
+  loader: () => Promise<{ default: React.ComponentType<TProps> }>
+): React.ComponentType<TProps> {
+  const token = {};
+  return function RetryableLazyComponent(props: TProps) {
+    const retryNonce = React.useContext(InlineChunkRetryContext);
+    const LazyComponent = cachedLazy(token, retryNonce, () => React.lazy(loader));
+    return <LazyComponent {...(props as React.Attributes & TProps)} />;
+  };
+}
+
+/** Named lazy component with the route retry/stale-shell loader and a fresh import on Try again. */
+export function retryableLazyNamedRoute<TProps>(
+  loader: () => Promise<NamedModule>,
+  exportName: string,
+  routeLabel: string
+): React.ComponentType<TProps> {
+  const token = {};
+  return function RetryableLazyRoute(props: TProps) {
+    const retryNonce = React.useContext(InlineChunkRetryContext);
+    const LazyComponent = cachedLazy(token, retryNonce, () => {
+      allowRouteChunkRetry(routeLabel, exportName);
+      return React.lazy(() => loadWithSingleRetry<NamedModule, TProps>(loader, exportName, routeLabel));
+    });
+    return <LazyComponent {...(props as React.Attributes & TProps)} />;
+  };
+}
+
 export function RouteLoadingFallback({ label }: { label: string }) {
   return (
     <section
@@ -516,6 +633,7 @@ interface RouteErrorBoundaryState {
   /** The route this boundary last rendered; a change clears a caught error on the next render. */
   routeKey: string;
   updateReloading: boolean;
+  reportError: string | null;
 }
 
 declare global {
@@ -536,6 +654,7 @@ export class RouteErrorBoundary extends React.Component<
       retryNonce: 0,
       routeKey: props.routeKey,
       updateReloading: false,
+      reportError: null,
     };
   }
 
@@ -551,20 +670,47 @@ export class RouteErrorBoundary extends React.Component<
     state: RouteErrorBoundaryState,
   ): Partial<RouteErrorBoundaryState> | null {
     if (state.routeKey === props.routeKey) return null;
-    return { routeKey: props.routeKey, hasError: false, error: null };
+    return {
+      routeKey: props.routeKey,
+      hasError: false,
+      error: null,
+      reportError: null,
+    };
   }
 
+  private handleDownloadReportClick = async () => {
+    if (this.state.updateReloading) return;
+    this.setState({ updateReloading: true, reportError: null });
+    try {
+      if (!window.__RECOVERY_REPORT__) throw 0;
+      await window.__RECOVERY_REPORT__();
+    } catch {
+      // The alert below reports the failed download.
+      this.setState({ reportError: 'Could not download error logs. Try again.' });
+    } finally {
+      this.setState({ updateReloading: false });
+    }
+  };
+
   private renderReportActions(): React.ReactNode {
+    const { updateReloading, reportError } = this.state;
     return (
-      <div className={`border-t ${CL0} pt-3`}>
+      <div className={`border-t ${CL0} pt-3 space-y-2`}>
         <KeeperActionField />
         <button
           type="button"
-          onClick={() => void window.__RECOVERY_REPORT__?.()}
+          disabled={updateReloading}
+          aria-busy={updateReloading}
+          onClick={() => void this.handleDownloadReportClick()}
           className={`${CN4} text-xs underline`}
         >
-          Download Error Logs (.TXT)
+          {updateReloading ? 'Preparing…' : 'Download Error Logs (.TXT)'}
         </button>
+        {reportError && (
+          <p role="alert" className="text-xs font-medium text-(--workspace-danger)">
+            {reportError}
+          </p>
+        )}
       </div>
     );
   }

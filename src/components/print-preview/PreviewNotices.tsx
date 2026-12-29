@@ -11,6 +11,10 @@ import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ModuleOwned } from '../ModuleOwned';
 import type { PrintPreviewBindings } from './printPreviewTypes';
 
+const NOTICE_BAR = 'px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex items-start gap-2 text-xs text-[var(--workspace-muted)]';
+const NOTICE_ICON = 'w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-primary)]';
+const ROW = 'flex items-start gap-2 min-w-0';
+
 type PreviewNoticesProps = Pick<
   PrintPreviewBindings,
   | 'batchPrintOptions'
@@ -78,10 +82,10 @@ export function PreviewNotices(props: PreviewNoticesProps) {
           <div
             role="status"
             aria-live="polite"
-            className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex items-start gap-2 text-xs text-[var(--workspace-muted)]"
+            className={NOTICE_BAR}
           >
             <AlertCircle
-              className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-primary)]"
+              className={NOTICE_ICON}
               aria-hidden="true"
             />
             <span>{printFitNotice}</span>
@@ -92,10 +96,10 @@ export function PreviewNotices(props: PreviewNoticesProps) {
           <div
             role="status"
             aria-live="polite"
-            className="px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 flex items-start gap-2 text-xs text-[var(--workspace-muted)]"
+            className={NOTICE_BAR}
           >
             <AlertCircle
-              className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-primary)]"
+              className={NOTICE_ICON}
               aria-hidden="true"
             />
             <span>{shareFallbackNotice}</span>
@@ -108,7 +112,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
             aria-live="assertive"
             className="px-3 sm:px-5 py-2.5 bg-[var(--workspace-danger)]/10 border-b border-[var(--workspace-danger)]/40 flex items-start justify-between gap-2 text-xs text-[var(--workspace-ink)]"
           >
-            <div className="flex items-start gap-2 min-w-0">
+            <div className={ROW}>
               <ShieldAlert
                 className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-danger)]"
                 aria-hidden="true"
@@ -137,7 +141,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
             className="px-3 sm:px-5 py-2.5 bg-[var(--workspace-terracotta-tint)] border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[var(--workspace-ink)]"
           >
             <div className="flex items-start justify-between gap-2 min-w-0 flex-1">
-              <div className="flex items-start gap-2 min-w-0">
+              <div className={ROW}>
                 <AlertCircle
                   className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-terracotta)]"
                   aria-hidden="true"

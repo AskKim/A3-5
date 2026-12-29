@@ -11,7 +11,8 @@
 import { useCallback } from 'react';
 import { requireAdapter } from '../../domain/models/helpers';
 import type { CageLocation } from '../../domain/models';
-import { STALE_RECORD_SAVE_NOTICE } from '../../domain/syncOutbox';
+import { normalizeCageLabelKey } from '../../domain/alerts';
+import { diffEntityFieldsToOperations, STALE_RECORD_SAVE_NOTICE } from '../../domain/syncOutbox';
 import {
   deleteEntityRecord,
   saveEntityRecord,
@@ -47,6 +48,37 @@ export function useCageLocationActions(
             return { ...draft, ...base, label: draft.label.trim() };
           },
           persist: (cage) => requireAdapter(adapterRef).saveCage(cage),
+          cascade: async (context) => {
+            const oldLabel = context.prev?.label;
+            if (!oldLabel) return;
+            const oldKey = normalizeCageLabelKey(oldLabel);
+            if (!oldKey || oldKey === normalizeCageLabelKey(context.row.label)) return;
+            const adapter = requireAdapter(adapterRef);
+            const renamed = (context.snapshot?.animals ?? []).filter(
+              (animal) => normalizeCageLabelKey(animal.cageLocation) === oldKey
+            );
+            for (const animal of renamed) {
+              const rev = entityCrudPorts.nextEntityRev(animal.id, animal._rev);
+              const updated = {
+                ...animal,
+                cageLocation: context.row.label,
+                _rev: rev,
+                updatedAt: context.timestamp,
+              };
+              await adapter.saveAnimal(updated);
+              context.ops.push(
+                ...diffEntityFieldsToOperations({
+                  entityType: 'animal',
+                  previous: animal,
+                  next: updated,
+                  deviceId: entityCrudPorts.deviceId,
+                  nextCounter: entityCrudPorts.allocateNextLogicalCounter,
+                  timestamp: context.timestamp,
+                  recordRev: rev,
+                })
+              );
+            }
+          },
           describe: (cage) => `Location ${cage.label} saved.`,
           failureLabel: (cage) => `save location ${cage.label}`,
         },

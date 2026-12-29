@@ -262,7 +262,7 @@ const HERD_CONFIGS: HerdConfig[] = [
   },
 ];
 
-export interface MockHerdCounts {
+interface MockHerdCounts {
   animals: number;
   breedings: number;
   tasks: number;
@@ -655,7 +655,6 @@ function buildHerd(config: HerdConfig): MockHerdFile {
     return animal;
   };
 
-  // Generation 0: foundation rabbits born 2021-2022, with no parents.
   const gen0Count = config.generationCounts[0];
   const sexOccurrenceByBreed = new Map<number, number>();
   const gen0: Animal[] = [];
@@ -871,7 +870,6 @@ function buildHerd(config: HerdConfig): MockHerdFile {
     previousGeneration = newGeneration;
   }
 
-  // Open and closed pairings that are not part of the generation litters.
   const activeByBreedSex = new Map<string, Animal[]>();
   for (const animal of animals) {
     if (animal.status !== 'Active') continue;
@@ -981,7 +979,6 @@ function buildHerd(config: HerdConfig): MockHerdFile {
     breedings.push(breeding);
   }
 
-  // Shows: three judged shows with results and legs, plus one upcoming show with entries.
   const pastShowSpecs = [
     {
       name: 'Heartland Rabbit Fanciers Summer Show',
@@ -1114,7 +1111,6 @@ function buildHerd(config: HerdConfig): MockHerdFile {
     }
   }
 
-  // Care logs: weight checks, body condition, grooming, journal notes, and show legs.
   const addCareLog = (params: {
     animal: Animal;
     dateIso: string;
@@ -1273,7 +1269,6 @@ function buildHerd(config: HerdConfig): MockHerdFile {
     }
   }
 
-  // Tasks: cascaded chores from every breeding plus a handful of barn chores.
   const addTask = (params: {
     title: string;
     category: WorkspaceTask['category'];
@@ -1406,7 +1401,6 @@ function buildHerd(config: HerdConfig): MockHerdFile {
     });
   }
 
-  // Cages: one grow-out pen per litter for young rabbits, one hutch per adult.
   const cagePrefixCounts = new Map<string, number>();
   const growOutCageByLitter = new Map<string, CageLocation>();
   for (const animal of animals) {
@@ -1467,7 +1461,6 @@ function buildHerd(config: HerdConfig): MockHerdFile {
     animal.cageLocation = label;
   }
 
-  // Tiny generated PNG photos on active or junior rabbits.
   const photoCandidates = animals.filter(
     (animal) =>
       (animal.status === 'Active' || animal.status === 'Junior') &&

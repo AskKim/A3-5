@@ -27,6 +27,7 @@ import {
   AnimalReservation,
   ClientContact,
   ClientKind,
+  moneyInputError,
   normalizeCurrencyCode,
   todayDateIso,
   WaitlistEntry,
@@ -111,11 +112,12 @@ export function ClientCrmScreen({
   const [reservationDraft, setReservationDraft] = useState<ReservationFormDraft | null>(null);
   const [paymentModalRes, setPaymentModalRes] = useState<AnimalReservation | null>(null);
   const [paymentAmountInput, setPaymentAmountInput] = useState('');
-  const [paymentDateInput, setPaymentDateInput] = useState(todayIso);
+  const [paymentDateInput, setPaymentDateInput] = useState<string | null>(null);
   const [paymentMethodInput, setPaymentMethodInput] = useState('');
+  const [crmFormError, setCrmFormError] = useState<string | null>(null);
 
   const [completeSaleRes, setCompleteSaleRes] = useState<AnimalReservation | null>(null);
-  const [completeSaleDate, setCompleteSaleDate] = useState(todayIso);
+  const [completeSaleDate, setCompleteSaleDate] = useState<string | null>(null);
   const [completeMarkAnimalSold, setCompleteMarkAnimalSold] = useState(true);
   const [completeRecordLedger, setCompleteRecordLedger] = useState(true);
 
@@ -197,6 +199,7 @@ export function ClientCrmScreen({
   const openEditClientModal = (c: ClientContact) => {
     setClientDraft({
       id: c.id,
+      ...(c._rev !== undefined ? { _rev: c._rev } : {}),
       fullName: c.fullName,
       ranchOrHerdName: c.ranchOrHerdName,
       email: c.email,
@@ -211,6 +214,7 @@ export function ClientCrmScreen({
   };
 
   const openNewWaitlistModal = (prefillClient?: ClientContact) => {
+    setCrmFormError(null);
     setWaitlistDraft({
       clientId: prefillClient?.id || '',
       clientName: prefillClient?.fullName || '',
@@ -237,8 +241,10 @@ export function ClientCrmScreen({
   };
 
   const openEditWaitlistModal = (w: WaitlistEntry) => {
+    setCrmFormError(null);
     setWaitlistDraft({
       id: w.id,
+      ...(w._rev !== undefined ? { _rev: w._rev } : {}),
       clientId: w.clientId,
       clientName: w.clientName,
       priorityRank: String(w.priorityRank || 1),
@@ -262,6 +268,7 @@ export function ClientCrmScreen({
     waitlistEntry?: WaitlistEntry;
     matchCandidate?: WaitlistMatchCandidate;
   }) => {
+    setCrmFormError(null);
     const clientId = opts?.client?.id || opts?.waitlistEntry?.clientId || '';
     const clientName =
       opts?.client?.fullName ||
@@ -317,8 +324,10 @@ export function ClientCrmScreen({
   };
 
   const openEditReservationModal = (r: AnimalReservation) => {
+    setCrmFormError(null);
     setReservationDraft({
       id: r.id,
+      ...(r._rev !== undefined ? { _rev: r._rev } : {}),
       agreementNumber: r.agreementNumber,
       clientId: r.clientId,
       clientName: r.clientName,
@@ -354,6 +363,7 @@ export function ClientCrmScreen({
         .filter(Boolean);
       const savedId = await onSaveClient({
         id: clientDraft.id,
+        ...(clientDraft._rev !== undefined ? { _rev: clientDraft._rev } : {}),
         species: speciesName,
         fullName: clientDraft.fullName,
         ranchOrHerdName: clientDraft.ranchOrHerdName,
@@ -375,10 +385,17 @@ export function ClientCrmScreen({
   const handleSaveWaitlistForm = async (e: FormEvent) => {
     e.preventDefault();
     if (!waitlistDraft) return;
+    const budgetError = moneyInputError(waitlistDraft.maxBudget);
+    if (budgetError) {
+      setCrmFormError(budgetError);
+      return;
+    }
     await waitlistSubmitLock.runLocked(async () => {
+      setCrmFormError(null);
       const maxBudgetCents = parseInputToCents(waitlistDraft.maxBudget);
       const savedId = await onSaveWaitlistEntry({
         id: waitlistDraft.id,
+        ...(waitlistDraft._rev !== undefined ? { _rev: waitlistDraft._rev } : {}),
         species: speciesName,
         clientId: waitlistDraft.clientId,
         clientName: waitlistDraft.clientName,
@@ -405,9 +422,19 @@ export function ClientCrmScreen({
   const handleSaveReservationForm = async (e: FormEvent) => {
     e.preventDefault();
     if (!reservationDraft) return;
+    const reservationMoneyError =
+      moneyInputError(reservationDraft.totalPrice) ||
+      moneyInputError(reservationDraft.depositRequired) ||
+      moneyInputError(reservationDraft.depositPaid);
+    if (reservationMoneyError) {
+      setCrmFormError(reservationMoneyError);
+      return;
+    }
     await reservationSubmitLock.runLocked(async () => {
+      setCrmFormError(null);
       const savedId = await onSaveReservation({
         id: reservationDraft.id,
+        ...(reservationDraft._rev !== undefined ? { _rev: reservationDraft._rev } : {}),
         species: speciesName,
         agreementNumber: reservationDraft.agreementNumber,
         clientId: reservationDraft.clientId,
@@ -443,6 +470,7 @@ export function ClientCrmScreen({
   };
 
   const openRecordPaymentModal = (res: AnimalReservation) => {
+    setCrmFormError(null);
     const fin = evaluateReservationFinancials(res);
     const defaultPaymentCents =
       fin.depositRemainingCents > 0
@@ -452,17 +480,23 @@ export function ClientCrmScreen({
           : 0;
     setPaymentModalRes(res);
     setPaymentAmountInput(centsToInputString(defaultPaymentCents));
-    setPaymentDateInput(todayIso);
+    setPaymentDateInput(null);
     setPaymentMethodInput(res.paymentMethod || '');
   };
 
   const handleRecordPaymentSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!paymentModalRes) return;
+    const paymentMoneyError = moneyInputError(paymentAmountInput);
+    if (paymentMoneyError) {
+      setCrmFormError(paymentMoneyError);
+      return;
+    }
     const addCents = parseInputToCents(paymentAmountInput);
     if (addCents <= 0) return;
 
     await paymentSubmitLock.runLocked(async () => {
+      setCrmFormError(null);
       const nextPaidCents = paymentModalRes.depositPaidCents + addCents;
       const fin = evaluateReservationFinancials({
         status: paymentModalRes.status,
@@ -485,7 +519,7 @@ export function ClientCrmScreen({
 
   const openCompleteSaleModal = (res: AnimalReservation) => {
     setCompleteSaleRes(res);
-    setCompleteSaleDate(todayIso);
+    setCompleteSaleDate(null);
     setCompleteMarkAnimalSold(Boolean(res.animalId));
     setCompleteRecordLedger(true);
   };
@@ -638,15 +672,17 @@ export function ClientCrmScreen({
     setReservationDraft,
     paymentModalRes,
     setPaymentModalRes,
+    crmFormError,
+    setCrmFormError,
     paymentAmountInput,
     setPaymentAmountInput,
-    paymentDateInput,
+    paymentDateInput: paymentDateInput ?? todayIso,
     setPaymentDateInput,
     paymentMethodInput,
     setPaymentMethodInput,
     completeSaleRes,
     setCompleteSaleRes,
-    completeSaleDate,
+    completeSaleDate: completeSaleDate ?? todayIso,
     setCompleteSaleDate,
     completeMarkAnimalSold,
     setCompleteMarkAnimalSold,

@@ -107,9 +107,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
             </h1>
 
             <p className={`text-xs sm:text-sm ${CLASSES.r}`}>
-              Manage your farm identity, species &amp; unit defaults, appearance
-              {isAppRouteEnabled('ics-calendar') ? ', calendar alerts' : ''}, storage, and quick links
-              to the tools.
+              Settings overview.
             </p>
           </div>
 
@@ -342,7 +340,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
             type="button"
             onClick={handleOpenAboutTrigger}
             className={LAUNCHER_BUTTON_CLASS}
-            title="About The Free Pedigree Project (version, licence and where your records stay)"
+            title="About this app"
           >
             <Info className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
             <span>About</span>

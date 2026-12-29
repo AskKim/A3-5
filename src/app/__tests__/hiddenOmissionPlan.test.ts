@@ -161,19 +161,14 @@ describe('hidden module stubs', () => {
     ]);
   });
 
-  it('follows an owner: hiding admin stubs its header button and no child panel of its own', () => {
+  it('follows an owner: hiding admin stubs its mounted panel and no child panel of its own', () => {
     expect(hiddenBuildStubs(['admin'])).toEqual([
-      {
-        moduleId: 'admin',
-        modulePath: 'src/components/AdminHeaderButton',
-        exportName: 'AdminHeaderButton',
-      },
       // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns
-      // it, so hiding admin stubs its panel too.
+      // it, so hiding admin stubs its host wrapper too.
       {
         moduleId: 'admin',
-        modulePath: 'src/components/AdminQuickAddPanel',
-        exportName: 'AdminQuickAddPanel',
+        modulePath: 'src/components/AdminQuickAddPanelHost',
+        exportName: 'AdminQuickAddPanelHost',
       },
     ]);
   });
@@ -204,10 +199,7 @@ describe('hidden module stubs', () => {
       'BinderOptionsPanel',
       'HelpDocumentationModal',
       'HubSyncPanel',
-      // The header Admin button is a door on the shell, so the keeper build stubs it out of the
-      // entry chunk with the hidden `admin` module while the lazy Admin screen is omitted too.
-      'AdminHeaderButton',
-      'AdminQuickAddPanel',
+      'AdminQuickAddPanelHost',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',
       'GeneticsBreakdownSection',
@@ -223,6 +215,15 @@ describe('hidden module stubs', () => {
       // Kim, 2026-12-15 (WOOL-HIDE-1): wool ships hidden behind its own module, so its panel stub
       // replaces `WoolHarvestPanel` in the keeper build; stored wool harvests stay untouched.
       'WoolHarvestPanel',
+      // Kim, 2026-12-27: Storage Forecast is its own hidden-by-default module inside the Settings
+      // Storage section, so its card is stubbed out of the keeper build.
+      'StorageForecastCard',
+      // Kim, 2026-12-27: Rescue Bundle is its own hidden-by-default module on the Developer page
+      // and inside Backup Copies, so its panel is stubbed out of the keeper build.
+      'RescueBundlePanel',
+      // Kim, 2026-12-27: Withdrawal Hold Poster is its own hidden-by-default module on the species
+      // dashboard, so its strip and poster builder are stubbed out of the keeper build.
+      'WithdrawalPoster',
       // Kim, 2026-12-15 (HIDE-CAGES-1): the Cages module owns the hub cage-block panels, the
       // facility board and the editor cage field, so their stubs leave the keeper build.
       'SpeciesCagesHeader',
@@ -231,6 +232,21 @@ describe('hidden module stubs', () => {
       'CagesNewCageForm',
       'FacilityPenBoard',
       'AnimalEditorCageField',
+      // Kim, 2026-12-27: Scoped Cache Reset is its own hidden-by-default module inside the
+      // Developer page cache recovery card, so its panel is stubbed out of the keeper build.
+      'ScopedCacheResetPanel',
+      // WO-66: the Veterinary Visit Packet button is stubbed out of the keeper build.
+      'VetPacketButton',
+      // WO-67: the Linebreeding Map layer is stubbed out of the keeper build.
+      'LinebreedingMap',
+      // WO-68: the Descendant Poster button is stubbed out of the keeper build.
+      'Descendants',
+      // WO-69: the Co-Ownership / Lease fields and attribution helper are stubbed out of the keeper build.
+      'Ownership',
+      'ownershipLine',
+      // WO-64: Photo Watermark controls and their overlay helper follow the hidden `pedigree-cards`
+      // module that already owns the shareable card and breeder showcase.
+      'Watermark',
     ]);
   });
 });
@@ -340,12 +356,13 @@ describe('conditional and lazy module stubs', () => {
     );
   });
 
-  it('stubs the binder option bar with its one hidden id', () => {
+  it('stubs the binder option bar and WO-62 extras with the hidden binder id', () => {
     expect(hiddenBuildStubs(['binder'])).toEqual([
       {
         moduleId: 'binder',
         modulePath: 'src/components/print-preview/BinderOptionsPanel',
         exportName: 'BinderOptionsPanel',
+        extraExports: ['Tabs', 'Ink', 'ink'],
       },
     ]);
   });

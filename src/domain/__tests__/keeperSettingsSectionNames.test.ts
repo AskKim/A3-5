@@ -159,12 +159,13 @@ describe('keeper-facing Settings section names', () => {
   it('pins all six restore hints to the exact words Settings -> Backup, Install & Shortcuts', () => {
     const files = [
       'src/app/pedigreeAppWiring.ts',
-      'src/domain/backupArchive.ts',
+      'src/domain/backupArchive/archiveBuilders.ts',
+      'src/domain/backupArchive/streamingZip.ts',
       'src/domain/encryptedExport.ts',
     ];
     const exact = 'Settings -> Backup, Install & Shortcuts';
     const counts = files.map((file) => read(file).split(exact).length - 1);
-    expect(counts).toEqual([1, 4, 1]);
+    expect(counts).toEqual([1, 2, 2, 1]);
     for (const file of files) {
       expect(read(file)).not.toContain('Backup, Sync, Install & Shortcuts');
     }

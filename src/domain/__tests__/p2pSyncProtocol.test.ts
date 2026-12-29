@@ -11,10 +11,8 @@ import {
   WorkspaceSnapshot,
   WorkspaceTask,
 } from '../models';
-import {
-  diffEntityFieldsToOperations,
-  mergeDeltaOperations,
-} from '../syncOutbox';
+import { diffEntityFieldsToOperations } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import { makeEmptySnapshot } from './testFixtures';
 
 const TS1 = '2026-04-10T10:00:00.000Z';

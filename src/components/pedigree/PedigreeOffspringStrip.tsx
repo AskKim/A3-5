@@ -16,6 +16,7 @@
 
 
 
+import { Descendants } from '../Descendants';
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
 /**
@@ -24,9 +25,12 @@ import type { PedigreeScreenModel } from './pedigreeTypes';
  */
 type PedigreeOffspringStripProps = Pick<
   PedigreeScreenModel,
+  | 'allAnimals'
   | 'handleDrillToAnimal'
   | 'offspring'
+  | 'settings'
   | 'speciesProfile'
+  | 'subject'
 >;
 
 export function PedigreeOffspringStrip(props: PedigreeOffspringStripProps) {
@@ -50,6 +54,7 @@ export function PedigreeOffspringStrip(props: PedigreeOffspringStripProps) {
               {kid.name} ({kid.tattoo})
             </button>
           ))}
+          <Descendants {...props} />
         </div>
       )}
 

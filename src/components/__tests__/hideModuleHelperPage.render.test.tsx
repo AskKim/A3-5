@@ -10,13 +10,14 @@
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { buildAdminHiderHelperProps } from '../../app/adminViewHost';
 import { HideModuleHelperPage } from '../HideModuleHelperPage';
 import { CONTENT_MODULE_IDS, FRAMEWORK_MODULE_IDS, MODULE_STATUS } from '../../app/ModuleHider';
 
 afterEach(cleanup);
 
 function renderPage() {
-  render(<HideModuleHelperPage />);
+  render(<HideModuleHelperPage hiderHelper={buildAdminHiderHelperProps()} />);
 }
 
 /**

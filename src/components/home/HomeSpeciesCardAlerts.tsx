@@ -137,7 +137,11 @@ export function HomeSpeciesCardAlerts(
                             </div>
                             <ul className="mt-1 space-y-0.5 border-l-2 border-[var(--workspace-sage)]/60 pl-2 text-[11px] text-[var(--workspace-muted)]">
                               {arrivingAlert.items.slice(0, 2).map((item) => (
-                                <li key={item.breeding.id} className="truncate">
+                                <li
+                                  key={item.breeding.id}
+                                  className="truncate"
+                                  title={`${item.breeding.damName} — ${item.timingLabel}`}
+                                >
                                   <span className="font-semibold text-[var(--workspace-ink)]">{item.breeding.damName}</span>
                                   {' — '}{item.timingLabel}
                                 </li>
@@ -312,15 +316,15 @@ export function HomeSpeciesCardAlerts(
                                 <div
                                   key={t.id}
                                   title={full}
-                                  className="flex items-baseline gap-1.5 whitespace-nowrap overflow-hidden"
+                                  className="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap overflow-hidden"
                                 >
                                   {animalToken && (
-                                    <span className="font-semibold text-[var(--workspace-ink)] shrink-0 max-w-[60%] truncate">
+                                    <span className="font-semibold text-[var(--workspace-ink)] shrink-0 max-w-[60%] min-w-0 truncate">
                                       {animalToken}
                                       {status ? ` (${status})` : ''}
                                     </span>
                                   )}
-                                  <span className="min-w-0 truncate">
+                                  <span className="min-w-0 flex-1 truncate">
                                     {animalToken && shortTitle ? '— ' : ''}
                                     {shortTitle || (!animalToken ? label : '')}
                                   </span>

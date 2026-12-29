@@ -25,7 +25,12 @@ import {
   normalizeTargetWeightCurve,
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
-import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import { renameSpeciesInCalendarImportSettings } from '../../domain/calendarImportSettings';
+import {
+  diffEntityFieldsToOperations,
+  isStaleRecord,
+  STALE_RECORD_SAVE_NOTICE,
+} from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation, type SliceCorePorts } from './slicePorts';
 
@@ -50,6 +55,10 @@ export async function saveSpeciesProfileAction(
     const currentSnapshot = deps.snapshotRef.current;
     const ts = deps.nowIsoUtc();
     const existing = currentSnapshot?.speciesProfiles.find((sp) => sp.id === profile.id);
+    if (profile.id && isStaleRecord(existing, profile._rev)) {
+      deps.notify(STALE_RECORD_SAVE_NOTICE);
+      return false;
+    }
     try {
       if (existing) {
         const rev = deps.nextEntityRev(existing.id, existing._rev);
@@ -107,6 +116,15 @@ export async function saveSpeciesProfileAction(
                 : currentSnapshot.settings.pinnedLandingSpecies,
               dismissedTaskGroupKeys: nextDismissedTaskGroups,
               dismissedMemoAlertSignatures: nextDismissedMemos,
+              ...(currentSnapshot.settings.calendarImport
+                ? {
+                    calendarImport: renameSpeciesInCalendarImportSettings(
+                      currentSnapshot.settings.calendarImport,
+                      oldName,
+                      newName
+                    ),
+                  }
+                : {}),
               updatedAt: ts,
             },
             speciesProfiles: currentSnapshot.speciesProfiles.map((sp) =>

@@ -11,27 +11,9 @@
  * Mounted by `AnimalEditorSpeciesFields`, which gates it on `isAppRouteEnabled('cages')`.
  * `MODULE_MOUNTED_PANELS.cages` stubs this file out of the keeper build while hidden.
  */
-import React from 'react';
 import { AlertTriangle } from 'lucide-react';
-import type {
-  CageAssignmentCapacityWarning,
-  CageOccupancyEvaluation,
-} from '../../domain/alerts';
-import type { CageLocation } from '../../domain/models';
 import { FIELD_INPUT_MONO_CLASS, FIELD_LABEL_CLASS } from './animalEditorClasses';
-
-interface AnimalEditorCageFieldProps {
-  baseId: string;
-  speciesCages: CageLocation[];
-  cagesOccupancySummary: ReturnType<typeof import('../../domain/alerts').evaluateSpeciesCagesOccupancy>;
-  matchedCageEval: CageOccupancyEvaluation | null;
-  liveCageCapacityWarning: CageAssignmentCapacityWarning | null;
-  cageLocation: string;
-  setCageLocation: React.Dispatch<React.SetStateAction<string>>;
-  setPendingCapacityWarning: React.Dispatch<
-    React.SetStateAction<CageAssignmentCapacityWarning | null>
-  >;
-}
+import type { AnimalEditorCageFieldProps } from './AnimalEditorCageFieldPluginProps';
 
 export function AnimalEditorCageField({
   baseId,

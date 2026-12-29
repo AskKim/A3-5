@@ -31,6 +31,15 @@ import {
 } from '../../domain/models';
 import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
 import { listEarNumberClashGroups } from '../../domain/animalConflicts';
+import {
+  MAX_CUSTOM_FIELDS_PER_SPECIES,
+  createCustomFieldId,
+  normalizeChoiceList,
+  sanitizeCustomFieldDefinitions,
+  validateCustomFieldDef,
+  type CustomFieldDefinition,
+  type CustomFieldType,
+} from '../../domain/customSpeciesFields';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
 const DEFAULT_CUSTOM_MILESTONES: SpeciesMilestoneTemplate[] = [
@@ -136,6 +145,96 @@ export function useSpeciesEditorForm({
   const [recordStillbornOffspring, setRecordStillbornOffspring] = useState(
     normalizeRecordStillbornOffspring(initialProfile?.recordStillbornOffspring)
   );
+  const [customFields, setCustomFields] = useState<CustomFieldDefinition[]>(() =>
+    sanitizeCustomFieldDefinitions(initialProfile?.customFields)
+  );
+  const [customFieldChoicesDraft, setCustomFieldChoicesDraft] = useState<Record<string, string>>(
+    () => {
+      const initial: Record<string, string> = {};
+      for (const def of sanitizeCustomFieldDefinitions(initialProfile?.customFields)) {
+        if (def.choices?.length) initial[def.id] = def.choices.join(', ');
+      }
+      return initial;
+    }
+  );
+  const [customFieldErrors, setCustomFieldErrors] = useState<Record<string, string>>({});
+  const persistedFieldIdsRef = useRef<Set<string>>(
+    new Set(sanitizeCustomFieldDefinitions(initialProfile?.customFields).map((d) => d.id))
+  );
+  const usedCustomFieldIdsRef = useRef<Set<string>>(
+    new Set([
+      ...sanitizeCustomFieldDefinitions(initialProfile?.customFields).map((d) => d.id),
+      ...(speciesAnimals ?? []).flatMap((a) => Object.keys(a.customFields ?? {})),
+    ])
+  );
+
+  const addCustomField = () => {
+    setCustomFields((prev) => {
+      if (prev.length >= MAX_CUSTOM_FIELDS_PER_SPECIES) return prev;
+      const newId = createCustomFieldId(`Field ${prev.length + 1}`, usedCustomFieldIdsRef.current);
+      usedCustomFieldIdsRef.current.add(newId);
+      return [...prev, { id: newId, label: '', type: 'text' }];
+    });
+  };
+
+  const updateCustomFieldLabel = (id: string, label: string) => {
+    setCustomFields((prev) => prev.map((item) => (item.id === id ? { ...item, label } : item)));
+    setCustomFieldErrors((prev) => {
+      if (!prev[id]) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
+
+  const updateCustomFieldType = (id: string, type: CustomFieldType) => {
+    setCustomFields((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? type === 'choice'
+            ? { ...item, type, choices: item.choices ?? [] }
+            : { id: item.id, label: item.label, type }
+          : item
+      )
+    );
+    setCustomFieldErrors((prev) => {
+      if (!prev[id]) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
+
+  const updateCustomFieldChoicesText = (id: string, text: string) => {
+    setCustomFieldChoicesDraft((prev) => ({ ...prev, [id]: text }));
+    const parsed = normalizeChoiceList(text.split(','));
+    setCustomFields((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, choices: parsed } : item))
+    );
+    setCustomFieldErrors((prev) => {
+      if (!prev[id]) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
+
+  const removeCustomField = (id: string) => {
+    usedCustomFieldIdsRef.current.add(id);
+    setCustomFields((prev) => prev.filter((item) => item.id !== id));
+    setCustomFieldChoicesDraft((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+    setCustomFieldErrors((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
   const earNumberClashes = useMemo(() => {
     const scope = (name || initialProfile?.name || '').trim();
     const scoped = scope
@@ -193,6 +292,11 @@ export function useSpeciesEditorForm({
     setBreedsCsv('');
     setMilestones(DEFAULT_CUSTOM_MILESTONES.map((m) => ({ ...m })));
     setBreedOverrides([]);
+    setCustomFields([]);
+    setCustomFieldChoicesDraft({});
+    setCustomFieldErrors({});
+    persistedFieldIdsRef.current = new Set();
+    usedCustomFieldIdsRef.current = new Set();
     clearBreedOverrideDraft();
   };
 
@@ -219,6 +323,16 @@ export function useSpeciesEditorForm({
     setBreedsCsv(preset.exampleBreeds.join(', '));
     setMilestones(preset.milestones.map((m) => ({ ...m })));
     setBreedOverrides(normalizeBreedScheduleOverrides(preset.breedOverrides));
+    const presetCustomFields = sanitizeCustomFieldDefinitions(preset.customFields);
+    const presetChoicesDraft: Record<string, string> = {};
+    for (const def of presetCustomFields) {
+      if (def.choices?.length) presetChoicesDraft[def.id] = def.choices.join(', ');
+    }
+    setCustomFields(presetCustomFields);
+    setCustomFieldChoicesDraft(presetChoicesDraft);
+    setCustomFieldErrors({});
+    persistedFieldIdsRef.current = new Set(presetCustomFields.map((d) => d.id));
+    usedCustomFieldIdsRef.current = new Set(presetCustomFields.map((d) => d.id));
     clearBreedOverrideDraft();
   };
 
@@ -337,6 +451,41 @@ export function useSpeciesEditorForm({
       return;
     }
 
+    if (customFields.length > 0) {
+      const nextErrors: Record<string, string> = {};
+      for (const field of customFields) {
+        const err = validateCustomFieldDef(field);
+        if (err) nextErrors[field.id] = err;
+      }
+      if (Object.keys(nextErrors).length > 0) {
+        setCustomFieldErrors(nextErrors);
+        setErrorMsg('Fix the highlighted custom field settings before saving.');
+        return;
+      }
+    }
+
+    const reservedIds = new Set<string>(usedCustomFieldIdsRef.current);
+    for (const field of customFields) {
+      if (!persistedFieldIdsRef.current.has(field.id)) {
+        reservedIds.delete(field.id);
+      }
+    }
+    const cleanedCustomFields = sanitizeCustomFieldDefinitions(
+      customFields.map((field) => {
+        const trimmedLabel = field.label.trim();
+        const finalId = persistedFieldIdsRef.current.has(field.id)
+          ? field.id
+          : createCustomFieldId(trimmedLabel, reservedIds);
+        reservedIds.add(finalId);
+        return {
+          ...field,
+          id: finalId,
+          label: trimmedLabel,
+          ...(field.type === 'choice' ? { choices: normalizeChoiceList(field.choices) } : {}),
+        };
+      })
+    );
+
     await submitLock.runLocked(async () => {
       const parsedBreeds = breedsCsv
         .split(',')
@@ -348,6 +497,7 @@ export function useSpeciesEditorForm({
 
       const saved = await onSave({
         id: initialProfile?.id || `species-${slug || generateUuid()}`,
+        _rev: initialProfile?._rev,
         sortOrder: initialProfile?.sortOrder,
         name: cleanName,
         defaultAnimalPrefix: defaultAnimalPrefix.trim(),
@@ -375,26 +525,29 @@ export function useSpeciesEditorForm({
         breedOverrides: normalizeBreedScheduleOverrides(breedOverrides),
         earNumberUniqueness,
         recordStillbornOffspring,
+        ...(cleanedCustomFields.length > 0 ? { customFields: cleanedCustomFields } : {}),
         createdAt: initialProfile?.createdAt || ts,
         updatedAt: ts,
       });
-      if (saved !== false) {
-        // The code is written with the species, not before it: a refused save leaves the map alone,
-        // and a code another species already holds is dropped rather than stolen (the hint says so).
-        const nextCode = calendarCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
-        const ownedBy =
-          nextCode.length >= 2
-            ? calendarCodeOwner?.(nextCode, initialProfile?.name ?? cleanName) ?? null
-            : null;
-        if (
-          onSaveCalendarCode &&
-          !ownedBy &&
-          nextCode !== (initialCalendarCode ?? '')
-        ) {
-          onSaveCalendarCode(cleanName, nextCode);
-        }
-        onClose();
+      if (saved === false) {
+        setErrorMsg('Could not save the species. Try again.');
+        return;
       }
+      // The code is written with the species, not before it: a failed save leaves the map alone,
+      // and a code another species already holds is dropped rather than stolen (the hint says so).
+      const nextCode = calendarCode.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3);
+      const ownedBy =
+        nextCode.length >= 2
+          ? calendarCodeOwner?.(nextCode, initialProfile?.name ?? cleanName) ?? null
+          : null;
+      if (
+        onSaveCalendarCode &&
+        !ownedBy &&
+        nextCode !== (initialCalendarCode ?? '')
+      ) {
+        onSaveCalendarCode(cleanName, nextCode);
+      }
+      onClose();
     });
   };
 
@@ -411,6 +564,9 @@ export function useSpeciesEditorForm({
     milestones, setMilestones, breedOverrides, setBreedOverrides,
     calendarCode, setCalendarCode, earNumberUniqueness, setEarNumberUniqueness,
     recordStillbornOffspring, setRecordStillbornOffspring, earNumberClashes,
+    customFields, customFieldChoicesDraft, customFieldErrors,
+    addCustomField, updateCustomFieldLabel, updateCustomFieldType,
+    updateCustomFieldChoicesText, removeCustomField,
     showCalendarCode, heldCodeOwner, errorMsg, setErrorMsg, speciesNameError,
     overrideBreed, setOverrideBreed,
     overrideGestation, setOverrideGestation, overrideWean, setOverrideWean,

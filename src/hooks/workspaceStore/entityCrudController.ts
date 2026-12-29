@@ -19,7 +19,12 @@
  */
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncEntityType, SyncOperation } from '../../domain/syncOutbox';
-import { createOutboxOperation, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import {
+  createOutboxOperation,
+  diffEntityFieldsToOperations,
+  isStaleRecord,
+  STALE_RECORD_SAVE_NOTICE,
+} from '../../domain/syncOutbox';
 import { localSaveNotice } from '../../app/localSaveNotice';
 
 /** Minimum shape every synced collection row shares. */
@@ -134,10 +139,15 @@ export async function saveEntityRecord<TRow extends SyncableRow, TDraft>(
     const prev = draft.id
       ? spec.readRows(latestSnapshot)?.find((row) => row.id === draft.id)
       : undefined;
+    if (draft.id && isStaleRecord(prev, (draft as { _rev?: number })._rev)) {
+      ports.notify(STALE_RECORD_SAVE_NOTICE);
+      spec.onAborted?.(latestSnapshot);
+      return null;
+    }
     const id = draft.id || ports.generateId();
     const rev = ports.nextEntityRev(id, prev?._rev);
     const row = await spec.build(
-      draft,
+      draft as TDraft,
       { id, _rev: rev, createdAt: prev?.createdAt || ts, updatedAt: ts },
       latestSnapshot,
       prev

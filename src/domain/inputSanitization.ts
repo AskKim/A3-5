@@ -54,7 +54,10 @@ export interface SyncOperation {
 
 import type { CustomThemeColors } from './themePalette';
 import {
+  MAX_CSV_ROWS,
+  MAX_CSV_TEXT_BYTES,
   safeUnzipArchive as engineSafeUnzipArchive,
+  sanitizeSingleLineText,
   type SafeUnzipOptions,
 } from '@engine/primitives/sanitization';
 import {
@@ -92,6 +95,25 @@ export {
   sanitizePlainDictionary,
   slugifySegment,
 } from '@engine/primitives/sanitization';
+
+/** Safe display and storage name: strips control characters and path separators, capped at 180. */
+export function sanitizeFileName(value: unknown): string {
+  return sanitizeSingleLineText(value, 180).replace(/[\\/]+/g, '') || 'selected file';
+}
+
+/** True when a picked file claims an image by MIME type or extension. */
+export function isImageFileLike(file: { name: string; type: string }): boolean {
+  return file.type.startsWith('image/') || /\.(jpe?g|png|webp|avif|gif|bmp|heic|heif)$/i.test(file.name);
+}
+
+export function hasZipMagic(bytes: Uint8Array): boolean {
+  return bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+}
+
+export function hasJsonMagic(bytes: Uint8Array): boolean {
+  const head = new TextDecoder().decode(bytes).replace(/^\uFEFF/, '').trimStart();
+  return /^[{[]/.test(head);
+}
 
 /** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */
 export const SLUG_NON_ALNUM_PATTERN = /[^a-z0-9]+/g;
@@ -299,6 +321,7 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'linkedAnimalId',
     'linkedAnimalName',
     'linkedBreedingId',
+    'assigneeZone',
     'completed',
     '_rev',
   ]),
@@ -708,4 +731,63 @@ export function canonicalJsonValue(value: unknown): string {
 /** Whether a peer delta may carry this field for this entity (create-payload filter). */
 export function isAllowedSyncField(entityType: SyncEntityType, fieldName: string): boolean {
   return ALLOWED_SYNC_FIELDS_BY_ENTITY[entityType]?.has(fieldName) === true;
+}
+
+/** Refusal sentences and the optional unclosed-quote check for one CSV importer. */
+export interface CsvRowLimits {
+  /** Thrown when the raw text is larger than `MAX_CSV_TEXT_BYTES`. */
+  readonly tooLargeMessage: string;
+  /** Thrown when the file has more than `MAX_CSV_ROWS` data rows. */
+  readonly tooManyRowsMessage: string;
+  /** When set, an unclosed quote throws this sentence after the final row is read. */
+  readonly unclosedQuoteMessage?: string;
+}
+
+/**
+ * Reads a whole CSV file into rows the way Excel writes them: a quoted cell may hold a line break, a
+ * leading byte-order mark is dropped, and the size cap and row cap are the shared CSV constants.
+ * The kindling and task importers both call this (consolidated from two private copies, 2026-12-29
+ * duplicate-helper triage); the refusal sentences come from the caller so each keeps its wording.
+ * It lives here, not in a new module, because both importers already import this file and the
+ * audit-build chunk ceiling (143) stays flat when no new shared module is introduced.
+ */
+export function readCsvFileRows(raw: string, limits: CsvRowLimits): string[] {
+  if (new TextEncoder().encode(raw).byteLength > MAX_CSV_TEXT_BYTES) {
+    throw new Error(limits.tooLargeMessage);
+  }
+  const rows: string[] = [];
+  const pushRow = (value: string) => {
+    if (!value.trim()) return;
+    rows.push(value.replace(/\r$/, ''));
+    if (rows.length > MAX_CSV_ROWS + 1) throw new Error(limits.tooManyRowsMessage);
+  };
+  let row = '';
+  let quoted = false;
+  let cellStart = true;
+  const text = raw.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        row += '""';
+        i++;
+        continue;
+      }
+      if (ch === '"') quoted = false;
+      row += ch;
+      continue;
+    }
+    if (ch === '"' && cellStart) quoted = true;
+    if (ch === '\n') {
+      pushRow(row);
+      row = '';
+      cellStart = true;
+      continue;
+    }
+    cellStart = ch === ',';
+    row += ch;
+  }
+  if (quoted && limits.unclosedQuoteMessage) throw new Error(limits.unclosedQuoteMessage);
+  pushRow(row);
+  return rows;
 }

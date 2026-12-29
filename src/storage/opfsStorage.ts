@@ -79,6 +79,7 @@ import {
 } from './opfsTempStream';
 import { getSafeLocalStorage } from './storageProbes';
 import {
+  clearStorageFullKnown,
   listRollingSnapshotBackups,
   loadRollingSnapshotBackup,
   type RollingBackupMeta,
@@ -483,6 +484,7 @@ export async function saveOpfsColdBundle(
     await writeFileToOpfsDir(coldDir, entry.fileName, zipBytes);
     const next = [entry, ...preserved, ...existing.filter((e) => e.coldKey !== coldKey)];
     await writeColdIndex(coldDir, next);
+    clearStorageFullKnown();
     return entry;
   });
 }

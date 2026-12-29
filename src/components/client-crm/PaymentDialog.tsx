@@ -19,6 +19,7 @@ import { X } from 'lucide-react';
 
 export function PaymentDialog({ bindings }: { bindings: Pick<
     CrmBindings,
+    | 'crmFormError'
     | 'currencyCode'
     | 'handleRecordPaymentSubmit'
     | 'paymentAmountInput'
@@ -32,7 +33,7 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
     | 'setPaymentMethodInput'
     | 'setPaymentModalRes'
   > }) {
-  const { currencyCode, handleRecordPaymentSubmit, paymentAmountInput, paymentDateInput, paymentDialogRef, paymentMethodInput, paymentModalRes, paymentSubmitLock, setPaymentAmountInput, setPaymentDateInput, setPaymentMethodInput, setPaymentModalRes } = bindings;
+  const { crmFormError, currencyCode, handleRecordPaymentSubmit, paymentAmountInput, paymentDateInput, paymentDialogRef, paymentMethodInput, paymentModalRes, paymentSubmitLock, setPaymentAmountInput, setPaymentDateInput, setPaymentMethodInput, setPaymentModalRes } = bindings;
   return (
     <>
         {/* RECORD PAYMENT MODAL */}
@@ -55,7 +56,7 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
                     Record Payment — {paymentModalRes.agreementNumber}
                   </h2>
                   <p className="text-xs text-[var(--workspace-muted)]">
-                    {paymentModalRes.clientName} · {paymentModalRes.itemLabel}
+                    <span className="privacy-sensitive">{paymentModalRes.clientName}</span> · {paymentModalRes.itemLabel}
                   </p>
                 </div>
                 <button
@@ -68,17 +69,22 @@ export function PaymentDialog({ bindings }: { bindings: Pick<
                 </button>
               </div>
 
+              {crmFormError && (
+                <div role="alert" className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium">
+                  {crmFormError}
+                </div>
+              )}
+
               <div className="space-y-3 text-xs">
                 <label className="block space-y-1">
                   <span className="font-semibold">Payment Received ({currencyCode}) *</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0.01}
+                    type="text"
+                    inputMode="decimal"
                     required
                     value={paymentAmountInput}
                     onChange={(e) => setPaymentAmountInput(e.target.value)}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
                   />
                 </label>
 

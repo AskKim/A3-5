@@ -100,6 +100,20 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(importedChild!.updatedAt).toBe('2026-11-04T12:34:56.789Z');
   });
 
+  it('keeps a formula-looking name whole through the roster round trip', () => {
+    const names = ['=Champion', '+Champion', '-Champion', '@Champion'];
+    const animals = names.map((name, i) =>
+      makeAnimal(`formula-${i}`, { name, tattoo: `F-${i}` })
+    );
+    const preview = importExportedCsv(
+      exportAnimalsCsv(animals, [], makeSettings(), undefined, [])
+    );
+    for (let i = 0; i < names.length; i += 1) {
+      const back = preview.animals.find((a) => a.tattoo === `F-${i}`);
+      expect(back?.name).toBe(names[i]);
+    }
+  });
+
   it('row 1: keeps the cull kind through the roster round trip', () => {
     const animal = makeAnimal('a-1', {
       name: 'Rowan',

@@ -33,8 +33,30 @@ interface BuildManifest {
   readonly dev?: boolean;
 }
 
-const built = existsSync(WORKER_PATH) && existsSync(MANIFEST_PATH);
+const missingBuildInputs = [
+  !existsSync(WORKER_PATH) ? 'dist/sw.js' : null,
+  !existsSync(MANIFEST_PATH) ? 'dist/build.json' : null,
+].filter((value): value is string => value !== null);
+const built = missingBuildInputs.length === 0;
 const suite = built ? describe : describe.skip;
+
+if (!built) {
+  // Coverage runs before `npm run build`, so this suite cannot run then. Report the skip loudly
+  // instead of passing silently with zero assertions.
+  describe('built service worker (dist/sw.js) did not run', () => {
+    it('reports the missing build output that skipped the built-worker suite', () => {
+      const verb = missingBuildInputs.length === 1 ? 'is' : 'are';
+      console.warn(
+        `[builtServiceWorker] SKIPPED — the built-worker suite did not run because ` +
+          `${missingBuildInputs.join(' and ')} ${verb} missing. Run \`npm run build\` first.`
+      );
+      expect(missingBuildInputs.length).toBeGreaterThan(0);
+      for (const rel of missingBuildInputs) {
+        expect(existsSync(path.resolve(process.cwd(), rel))).toBe(false);
+      }
+    });
+  });
+}
 
 suite('built service worker (dist/sw.js)', () => {
   const worker = built ? readFileSync(WORKER_PATH, 'utf8') : '';

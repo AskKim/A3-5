@@ -671,6 +671,27 @@ describe('GettingStartedScreen', () => {
     expect(document.querySelector('h1[data-getting-started-heading]#page-title')).toBeTruthy();
   });
 
+  it('shows the dismissible install notice on the three-card step and not on steps 1 and 2', async () => {
+    const ua = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(
+      'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36'
+    );
+    localStorage.removeItem('pedigree.installOffer.dismissed.v1');
+    try {
+      renderScreen({ bridge: createPlatformBridge() });
+      expect(screen.queryByText(/Install the app for your records/i)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+      expect(screen.queryByText(/Install the app for your records/i)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+      expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+      expect(await screen.findByText(/Install the app for your records/i)).toBeTruthy();
+      fireEvent.click(screen.getAllByRole('button', { name: 'Dismiss install offer' })[0]);
+      expect(screen.queryByText(/Install the app for your records/i)).toBeNull();
+    } finally {
+      ua.mockRestore();
+      localStorage.removeItem('pedigree.installOffer.dismissed.v1');
+    }
+  });
+
   it('hides Been here before? beside the open welcome-back panel and shows no clear notice', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: 'Been here before?' }));

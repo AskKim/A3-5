@@ -18,7 +18,6 @@ import {
   readOpfsColdBundleBlob,
 } from '../../storage/opfsStorage';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
-import { downloadBlobDirect } from '@utils/webFileActions';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
 import { loadBackupVault } from './slicePorts';
@@ -97,9 +96,11 @@ export function useSyncColdStoreActions(deps: SyncActionsDeps) {
     async (coldKey: string) => {
       const res = await readOpfsColdBundleBlob(coldKey);
       if (!res) {
-        notify('Could not find the saved offload file. Reload and try again.');
-        return;
+        const message = 'Could not find the saved offload file. Reload and try again.';
+        notify(message);
+        throw new Error(message);
       }
+      const { downloadBlobDirect } = await import('@utils/webFileActions');
       await downloadBlobDirect(res.fileName, res.blob);
       notify(`Downloaded ${res.fileName}.`);
     },
@@ -108,8 +109,10 @@ export function useSyncColdStoreActions(deps: SyncActionsDeps) {
   const deleteColdStoreBundle = useCallback(
     async (coldKey: string) => {
       return enqueueStoreMutation(async () => {
+        let archiveDeleted = false;
         try {
           await deleteOpfsColdBundle(coldKey);
+          archiveDeleted = true;
           const currentSnap = snapshotRef.current;
           if (currentSnap) {
             const ts = getAdjustedNowIsoUtc();
@@ -129,7 +132,13 @@ export function useSyncColdStoreActions(deps: SyncActionsDeps) {
           await reloadFromAdapter();
           notify('Deleted the offloaded animals from this browser.');
         } catch (err) {
-          reportPersistenceFailure('delete offloaded animals', err);
+          if (archiveDeleted) {
+            await reloadFromAdapter().catch(() => undefined);
+            reportPersistenceFailure('delete offloaded animals', err, { partial: true });
+          } else {
+            reportPersistenceFailure('delete offloaded animals', err);
+          }
+          throw err;
         }
       });
     },
@@ -180,6 +189,8 @@ export function useSyncColdStoreActions(deps: SyncActionsDeps) {
             initialSeed === 'sample' ? 'reload sample starter herds' : 'start over empty',
             err
           );
+          setWipedRecoveryContext(null);
+          throw err;
         }
       });
     },
@@ -189,6 +200,7 @@ export function useSyncColdStoreActions(deps: SyncActionsDeps) {
       refreshVaultAndColdStore,
       notify,
       reportPersistenceFailure,
+      setWipedRecoveryContext,
     ]
   );
   const startFreshAfterWipedRecovery = useCallback(

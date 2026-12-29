@@ -74,7 +74,9 @@ export function useSnapshotReloadWatchers(
       }
       if (isLoadingRef.current) return;
       notify('Another tab changed the data.');
-      void enqueueStoreMutation(() => reloadFromAdapterSilently());
+      void enqueueStoreMutation(() => reloadFromAdapterSilently()).catch(() => {
+        notify('Could not reload data. Try again.');
+      });
     });
   }, [enqueueStoreMutation, notify, reloadFromAdapterSilently]);
 
@@ -90,9 +92,11 @@ export function useSnapshotReloadWatchers(
       void enqueueStoreMutation(async () => {
         if (event.epoch <= lastAppliedDatabaseEpochRef.current) return;
         await reloadFromAdapterSilently();
+      }).catch(() => {
+                    notify('Could not reload data. Try again.');
       });
     });
-  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently]);
+  }, [isLoading, enqueueStoreMutation, reloadFromAdapterSilently, notify]);
 
   // Keep prior-use sentinel synced with active non-wiped workspace data
   useEffect(() => {
@@ -113,7 +117,11 @@ export function useSnapshotReloadWatchers(
         if (isLoading) return;
         const adapter = adapterRef.current;
         if (!adapter?.syncFromPersistedStorageIfStale) return;
-        void enqueueStoreMutation(() => syncStaleAndReload(adapter, reloadFromAdapterSilently));
+        void enqueueStoreMutation(() => syncStaleAndReload(adapter, reloadFromAdapterSilently)).catch(
+          () => {
+            notify('Could not reload data. Try again.');
+          }
+        );
       },
     });
   }, [
@@ -123,6 +131,7 @@ export function useSnapshotReloadWatchers(
     loadedPedigreeArchiveKeysRef,
     pedigreeAncestorCacheRef,
     photoCacheRef,
+    notify,
     reloadFromAdapterSilently,
   ]);
 }

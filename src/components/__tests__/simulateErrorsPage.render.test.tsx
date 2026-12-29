@@ -12,6 +12,7 @@ import React from 'react';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { buildAdminSubViewPluginProps } from '../../app/adminViewHost';
 import { CrashErrorBoundary } from '../CrashErrorBoundary';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { SimulateErrorsPage } from '../SimulateErrorsPage';
@@ -87,6 +88,17 @@ describe('Simulate errors page', () => {
         getDiagnosticsPort={getDiagnosticsPort}
         crashErrorBoundary={CrashErrorBoundary}
         simulateErrorsPage={SimulateErrorsPage}
+        projectRulesMarkdown=""
+        agentExpectationsMarkdown=""
+        preReleaseVerificationMarkdown=""
+        humanRegisterOpenItems={[]}
+        saveBackupNow={async () => ({
+          filename: 'pedigree-full-backup-test.json',
+          animals: 0,
+          photos: 0,
+          unreadableColdCount: 0,
+        })}
+        {...buildAdminSubViewPluginProps()}
       />
     );
 
@@ -244,8 +256,9 @@ describe('Simulate errors page', () => {
       </DevelopmentErrorBoundary>
     );
 
+    const faultButton = await screen.findByRole('button', { name: /Unhandled render error/i });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Unhandled render error/i }));
+      fireEvent.click(faultButton);
     });
 
     expect(await screen.findByRole('heading', { name: /Diagnostic Panel Hit an Isolated Error/i })).toBeTruthy();

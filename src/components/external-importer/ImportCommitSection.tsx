@@ -5,6 +5,7 @@
  * PART 1 — FOR HUMANS: inspect the ZIP manifest and merge the reviewed import into the workspace.
  * PART 2 — FOR AI / DEVELOPERS: the diagnostics inspector and the merge button with its running progress.
  */
+import { useId } from 'react';
 import { CLASSES } from '../hub/hubClasses';
 import {
   Check,
@@ -29,9 +30,12 @@ type ImportCommitSectionProps = Pick<
   | 'handleCopyDiagnostic'
   | 'commitImportPreview'
   | 'hasImportableRecords'
+  | 'markNewPedigreePending'
+  | 'setMarkNewPedigreePending'
 >;
 export function ImportCommitSection(props: ImportCommitSectionProps) {
-  const { showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, photoProgress, preview, handleCopyDiagnostic, commitImportPreview, hasImportableRecords } = props;
+  const { showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, photoProgress, preview, handleCopyDiagnostic, commitImportPreview, hasImportableRecords, markNewPedigreePending, setMarkNewPedigreePending } = props;
+  const pendingPedigreeId = useId();
 
   if (!preview) return null;
 
@@ -115,6 +119,29 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
               </div>
             )}
           </div>
+
+          {preview.animals.length > 0 && (
+            <div className={`${CLASSES.a} ${CLASSES.m} px-3.5 py-2.5 flex items-start gap-2.5`}>
+              <input
+                id={pendingPedigreeId}
+                type="checkbox"
+                checked={markNewPedigreePending}
+                onChange={(e) => setMarkNewPedigreePending(e.target.checked)}
+                className="mt-1 h-5 w-5 accent-[var(--workspace-sage)]"
+              />
+              <label
+                htmlFor={pendingPedigreeId}
+                className="min-h-11 flex flex-col justify-center cursor-pointer text-xs text-[var(--workspace-ink)]"
+              >
+                <span className="font-medium">
+                  Mark newly imported animals as waiting on paper pedigree
+                </span>
+                <span className="text-[var(--workspace-muted)]">
+                  Applies only to newly created animals; existing matched animals are left unchanged.
+                </span>
+              </label>
+            </div>
+          )}
 
           <button
             type="button"

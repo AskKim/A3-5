@@ -88,57 +88,9 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
   const { isOpfsSupported, getOffloadAnimals } = deps;
 
   // One bundle identity for every returned action, so each callback depends on `ports` rather than
-  // repeating the whole port list four times.
-  const ports = useMemo<EntityAdaptersDeps>(
-    () => ({
-      enqueueStoreMutation: enqueueStoreMutation,
-      snapshotRef: snapshotRef,
-      deviceId: deviceId,
-      nextEntityRev: nextEntityRev,
-      allocateNextLogicalCounter: allocateNextLogicalCounter,
-      nowIsoUtc: nowIsoUtc,
-      recordOutboxOps: recordOutboxOps,
-      reloadFromAdapter: reloadFromAdapter,
-      notify: notify,
-      reportPersistenceFailure: reportPersistenceFailure,
-      adapterRef,
-      snapshot,
-      reloadFromAdapterSilently,
-      rememberPhoto,
-      forgetPhoto,
-      saveSafetyRollingBackup,
-      selectedAnimalId,
-      pedigreeAnimalId,
-      setSelectedAnimalId,
-      setPedigreeAnimalId,
-      isOpfsSupported,
-      getOffloadAnimals,
-    }),
-    [
-      enqueueStoreMutation,
-      snapshotRef,
-      deviceId,
-      nextEntityRev,
-      allocateNextLogicalCounter,
-      nowIsoUtc,
-      recordOutboxOps,
-      reloadFromAdapter,
-      notify,
-      reportPersistenceFailure,
-      adapterRef,
-      snapshot,
-      reloadFromAdapterSilently,
-      rememberPhoto,
-      forgetPhoto,
-      saveSafetyRollingBackup,
-      selectedAnimalId,
-      pedigreeAnimalId,
-      setSelectedAnimalId,
-      setPedigreeAnimalId,
-      isOpfsSupported,
-      getOffloadAnimals,
-    ]
-  );
+  // repeating the whole port list four times. Same one-dependency-per-capability memo as
+  // `useTaskCalendarActions`.
+  const ports = useMemo<EntityAdaptersDeps>(() => deps, Object.values(deps));
 
   // Stable adapter façades so the CRUD callbacks keep their identity across renders.
   const animalsCrudAdapter = useMemo<AnimalsCrudAdapter>(
@@ -167,7 +119,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     [adapterRef]
   );
 
-  const { saveAnimal, archiveAnimals, deleteAnimalsBatch, deleteAnimal } = useAnimalsCrud({
+  const { saveAnimal, archiveAnimals, restoreAnimalsForUndo, deleteAnimalsBatch, deleteAnimal } = useAnimalsCrud({
     ...ports,
     fallbackSnapshot: snapshot,
     adapter: animalsCrudAdapter,
@@ -230,6 +182,7 @@ export function useEntityAdapters(deps: EntityAdaptersDeps): EntityAdapters {
     entityCrudPorts,
     saveAnimal,
     archiveAnimals,
+    restoreAnimalsForUndo,
     deleteAnimalsBatch,
     deleteAnimal,
     addOptimizedAnimalPhotos,

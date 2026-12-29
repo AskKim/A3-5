@@ -17,6 +17,7 @@
  * own format (plus the photos-only archive special case), their success toasts and error reporting.
  */
 import type { ImportConflictFlagResult } from '../../domain/animalConflicts';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   applyImportConflictAttentionFlags,
@@ -31,6 +32,7 @@ import {
 } from '../../domain/backupStatus';
 import { resolveSpeciesProfile } from '../../domain/models/helpers';
 import { loadSyncAndExports } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 type BackupImportMode = 'merge' | 'replace';
 
@@ -64,7 +66,7 @@ interface ImportedSnapshotResult {
   /** The sentences a merge toast adds about folded rows, already worded. */
   mergeSuffix?: string;
   /** The summary lines for the persistent on-screen card; `merge` only. */
-  summaryLines?: string[];
+  summaryLines?: ImportSummaryLine[];
   /** Row counts folded in; only present for `mode: 'merge'`. */
   merged?: {
     animalsAdded: number;
@@ -98,6 +100,9 @@ export async function installImportedSnapshot(
 ): Promise<ImportedSnapshotResult | null> {
   const currentSnapshot = ports.snapshotRef.current;
   if (!currentSnapshot) return null;
+  const pending = await loadPendingKeeperAction();
+  await pending.b(params.mode === 'replace' ? 'restore' : 'import', currentSnapshot);
+  try {
   // The offloaded fields travel with the animal; callers rebuild its cold-store bundle before
   // this install so the animal returns under Offloaded animals, not as an ordinary Archived one.
   const restoredIncoming = params.incoming;
@@ -232,4 +237,7 @@ export async function installImportedSnapshot(
       photosMerged: merged.photosMerged,
     },
   };
+  } finally {
+    await pending.c();
+  }
 }

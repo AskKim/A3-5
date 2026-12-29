@@ -28,7 +28,9 @@ describe('routeHeadMetadata', () => {
 
   it('gives the landing page its own sentence and every page-less screen the landing one', () => {
     expect(routeHeadMetadata('home', 'title').description).toBe(LANDING_PAGE_COPY.description);
-    for (const route of ['genetics', 'development']) {
+    // RESCUE-OFFLINE-73-2: Development now has its own prerendered page, so only a screen the
+    // build still emits no page for (Genetics) uses the landing sentence.
+    for (const route of ['genetics']) {
       expect(routeHeadMetadata(route, 'title').description).toBe(LANDING_PAGE_COPY.description);
     }
   });
@@ -48,6 +50,7 @@ describe('routeHeadMetadata', () => {
     expect(canonicalRouteFor('e-legs')).toBe('e-legs');
     expect(canonicalRouteFor('calendar')).toBe('calendar');
     expect(canonicalRouteFor('genetics')).toBe('home');
-    expect(canonicalRouteFor('development')).toBe('home');
+    // RESCUE-OFFLINE-73-2: Development is deep-linkable, so `/development/` is its own address.
+    expect(canonicalRouteFor('development')).toBe('development');
   });
 });

@@ -118,14 +118,14 @@ export async function saveSpeciesMemoAction(
   speciesId: string,
   rawMemoText: unknown,
   options?: { silent?: boolean }
-): Promise<void> {
+): Promise<boolean> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current;
-    if (!currentSnapshot) return;
+    if (!currentSnapshot) return false;
     const existing = currentSnapshot.speciesProfiles.find((sp) => sp.id === speciesId);
-    if (!existing) return;
+    if (!existing) return false;
     const cleanMemo = sanitizeSpeciesMemo(rawMemoText);
-    if ((existing.memoText ?? '') === cleanMemo) return;
+    if ((existing.memoText ?? '') === cleanMemo) return true;
     const ts = getAdjustedNowIsoUtc();
     const rev = deps.nextEntityRev(existing.id, existing._rev);
     const updated: SpeciesProfile = {
@@ -148,8 +148,10 @@ export async function saveSpeciesMemoAction(
       if (!options?.silent) {
         deps.notify(localSaveNotice(`${existing.name} memo pad saved.`));
       }
+      return true;
     } catch (err) {
       deps.reportPersistenceFailure(`save ${existing.name} memo pad`, err);
+      return false;
     }
   });
 }
@@ -221,7 +223,7 @@ interface SpeciesProfileWriteActions {
     speciesId: string,
     rawMemoText: unknown,
     options?: { silent?: boolean }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   deleteSpeciesProfile: (profile: SpeciesProfile) => Promise<void>;
 }
 

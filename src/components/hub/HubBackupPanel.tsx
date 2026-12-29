@@ -29,6 +29,8 @@ import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '@engine/primitives/deviceCapabilityProfile';
 
+const M = 'text-[var(--workspace-muted)]';
+const S = 'text-[var(--workspace-sage)]';
 const HUB_CLASS_1 =
   `${CLASSES.H} border ${CLASSES.g} ${CLASSES.v} ${CLASSES.Q} ${CLASSES.p} gap-1.5`;
 const HUB_CLASS_4 =
@@ -197,7 +199,7 @@ export function HubBackupPanel({
   >
     <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
       <div className="space-y-1">
-        <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
+        <div className={`text-[11px] font-mono font-semibold uppercase tracking-wider ${S}`}>
           Section 01 · Redundant Disaster Protection
         </div>
         <h2 id={`${baseId}-backup-heading`} className="font-display text-xl sm:text-2xl font-semibold">
@@ -224,9 +226,9 @@ export function HubBackupPanel({
     {showDevPreviewDownloadNote && (
       <div
         role="note"
-        className={`flex items-start gap-2 p-3 ${CLASSES.m} border ${CLASSES.f} text-[var(--workspace-muted)]`}
+        className={`flex items-start gap-2 p-3 ${CLASSES.m} border ${CLASSES.f} ${M}`}
       >
-        <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <Info className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${S}`} aria-hidden="true" />
         <span>
           Downloads can fail inside the dev preview frame. If no file arrives, open the app in a
           real browser tab.
@@ -285,7 +287,7 @@ export function HubBackupPanel({
               onChange={(e) => setEncryptBackupExport(e.target.checked)}
               className={`shrink-0 ${CLASSES.t}`}
             />
-            <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <Lock className={`w-3.5 h-3.5 ${S}`} aria-hidden="true" />
             <span>Protect exported backups with a passphrase</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
               Not needed for most keepers
@@ -341,7 +343,7 @@ export function HubBackupPanel({
     {/* Downloadable Redundant Full-System Backups */}
     <div className="space-y-3">
       <div className="space-y-2">
-        <div className={`${CLASSES.o} text-[var(--workspace-muted)]`}>
+        <div className={`${CLASSES.o} ${M}`}>
           Downloadable Backups
         </div>
         <p
@@ -364,7 +366,7 @@ export function HubBackupPanel({
           />
           <span>
             Leave sample animals and sample data out of backups
-            <span className="block text-base font-normal text-[var(--workspace-muted)]">
+            <span className={`block text-base font-normal ${M}`}>
               Applies to .JSON, .ZIP and .CSV downloads. Sample animals and any animal with a
               sample parent are left out. Raw .SQLITE keeps the full database.
             </span>
@@ -383,7 +385,7 @@ export function HubBackupPanel({
           />
           <span>
             Include printable Binder pages in the complete backup
-            <span className="block text-base font-normal text-[var(--workspace-muted)]">
+            <span className={`block text-base font-normal ${M}`}>
               A readable page per animal in the .ZIP. On a big herd this is the slow,
               heavy part — uncheck for a faster backup; records and photos stay.
             </span>
@@ -498,7 +500,7 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadSqlite()}
           className={`${CLASSES.H} border ${CLASSES.f} font-medium ${CLASSES.p} gap-1.5 ${
             isSqliteUnavailable
-              ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+              ? `bg-[var(--workspace-canvas)] ${M} opacity-55 cursor-not-allowed`
               : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60'
           }`}
         >
@@ -578,7 +580,7 @@ export function HubBackupPanel({
       {preUpgradeFeedback && (
         <p
           role="status"
-          className={`text-base text-[var(--workspace-sage)] ${CLASSES.k} rounded-xl px-3 py-2 font-medium`}
+          className={`text-base ${S} ${CLASSES.k} rounded-xl px-3 py-2 font-medium`}
         >
           {preUpgradeFeedback}
         </p>
@@ -690,6 +692,8 @@ export function HubBackupPanel({
       onDisconnectBackupSync={onDisconnectBackupSync}
       onSyncVaultToSyncNow={onSyncVaultToSyncNow}
       onDismissPruneWarning={onDismissPruneWarning}
+      snapshot={snapshot}
+      liveSnapshot={snapshot}
     />
     )}
   </section>

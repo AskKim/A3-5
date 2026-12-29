@@ -23,7 +23,7 @@
  * every row carries the command that proves it.
  */
 
-export interface MeasureRow {
+interface MeasureRow {
   /** The name you pass: `npm run measure -- <name>`. */
   name: string;
   /** What the number is called in a report. */

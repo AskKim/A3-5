@@ -21,7 +21,7 @@ import {
 import type { DiagnosticsAndSupportPanelProps } from './diagnosticsTypes';
 import { useDiagnosticsLogTransfer } from './useDiagnosticsLogTransfer';
 
-export interface DiagnosticsSupportLogParams {
+interface DiagnosticsSupportLogParams {
   snapshot: DiagnosticsAndSupportPanelProps['snapshot'];
   setConfig: Dispatch<ReturnType<ReturnType<typeof getDiagnosticsPort>['getDiagnosticConfig']>>;
   setFeedback: Dispatch<SetStateAction<string | null>>;

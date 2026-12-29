@@ -6,11 +6,16 @@
  * PART 2 — FOR AI / DEVELOPERS: the preview card and its summary grid; it mounts the mapping, review and commit sections.
  */
 import { CLASSES } from '../hub/hubClasses';
-import { useEffect, useRef } from 'react';
-import { ImportMappingSection } from './ImportMappingSection';
+import { Suspense, useEffect, useRef, type ComponentProps } from 'react';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 import { STARTER_CSV_REAL_ANIMALS_SENTENCE } from '../../domain/importers/csvStarterTemplate';
-import { ImportReviewSection } from './ImportReviewSection';
 import { ImportCommitSection } from './ImportCommitSection';
+
+// Both sections render only after a file is staged into a preview, so they load together on that
+// first preview instead of with the Import/Export Hub's first paint.
+const ImportPreviewSections = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./ImportReviewSection')['ImportPreviewSections']>
+>(() => import('./ImportReviewSection'), 'ImportPreviewSections', 'import preview sections');
 import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';
@@ -67,6 +72,8 @@ type ImportPreviewSectionProps = Pick<
   | 'handleCsvColumnSelectionChange'
   | 'commitImportPreview'
   | 'hasImportableRecords'
+  | 'markNewPedigreePending'
+  | 'setMarkNewPedigreePending'
 >;
 export function ImportPreviewSection(props: ImportPreviewSectionProps) {
   const { snapshot, deviceCapabilityAssessment, baseId, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, showDiagnostics, setShowDiagnostics, copiedReport, manualCopyDiagnostic, isImporting, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, sampleParentChoice, setSampleParentChoice, rawStagedPhotoBytes, totalContradictingFieldsCount, previewDataIntegritySummary, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, handleCopyDiagnostic, handleCsvColumnSelectionChange, commitImportPreview, hasImportableRecords } = props;
@@ -162,7 +169,13 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               >
                 <div className="text-[var(--workspace-muted)]">{label}</div>
                 <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">{value}</div>
-                <div className={CLASSES.b}>{detail}</div>
+                <div className={CLASSES.b}>
+                  {label === 'Breedings / Litters' ? (
+                    <>
+                      {detail.split('/')[0]}/<wbr />{detail.split('/')[1]}
+                    </>
+                  ) : detail}
+                </div>
               </div>
             ))}
           </div>
@@ -259,11 +272,16 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               </div>
             )}
 
-          <ImportMappingSection snapshot={snapshot} deviceCapabilityAssessment={deviceCapabilityAssessment} baseId={baseId} csvColumnMapping={csvColumnMapping} setCsvColumnMapping={setCsvColumnMapping} createPlaceholdersForUnlinked={createPlaceholdersForUnlinked} setCreatePlaceholdersForUnlinked={setCreatePlaceholdersForUnlinked} importAndOptimizePhotos={importAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} preview={preview} previewDataIntegritySummary={previewDataIntegritySummary} handleCsvColumnSelectionChange={handleCsvColumnSelectionChange} />
+          <InlineChunkBoundary label="the import preview sections">
+            <Suspense fallback={null}>
+              <ImportPreviewSections
+                mapping={{ snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange }}
+                review={{ baseId, conflictSelections, likelyMatchChoices, setLikelyMatchChoice, expandedConflictIds, setExpandedConflictIds, archiveOverrides, setArchiveOverrides, showImportLifecycleList, setShowImportLifecycleList, importAndOptimizePhotos, setImportAndOptimizePhotos, importPreset, setImportPreset, photoProgress, notePhotoFilenames, setNotePhotoFilenames, preview, rawStagedPhotoBytes, totalContradictingFieldsCount, updateCustomSpeciesField, setFieldChoice, setAllChoicesForAnimal, setAllChoicesBulk, replacingSampleData }}
+              />
+            </Suspense>
+          </InlineChunkBoundary>
 
-          <ImportReviewSection baseId={baseId} conflictSelections={conflictSelections} likelyMatchChoices={likelyMatchChoices} setLikelyMatchChoice={setLikelyMatchChoice} expandedConflictIds={expandedConflictIds} setExpandedConflictIds={setExpandedConflictIds} archiveOverrides={archiveOverrides} setArchiveOverrides={setArchiveOverrides} showImportLifecycleList={showImportLifecycleList} setShowImportLifecycleList={setShowImportLifecycleList} importAndOptimizePhotos={importAndOptimizePhotos} setImportAndOptimizePhotos={setImportAndOptimizePhotos} importPreset={importPreset} setImportPreset={setImportPreset} photoProgress={photoProgress} notePhotoFilenames={notePhotoFilenames} setNotePhotoFilenames={setNotePhotoFilenames} preview={preview} rawStagedPhotoBytes={rawStagedPhotoBytes} totalContradictingFieldsCount={totalContradictingFieldsCount} updateCustomSpeciesField={updateCustomSpeciesField} setFieldChoice={setFieldChoice} setAllChoicesForAnimal={setAllChoicesForAnimal} setAllChoicesBulk={setAllChoicesBulk} replacingSampleData={replacingSampleData} />
-
-          <ImportCommitSection showDiagnostics={showDiagnostics} setShowDiagnostics={setShowDiagnostics} copiedReport={copiedReport} manualCopyDiagnostic={manualCopyDiagnostic} isImporting={isImporting} importAndOptimizePhotos={importAndOptimizePhotos} photoProgress={photoProgress} preview={preview} handleCopyDiagnostic={handleCopyDiagnostic} commitImportPreview={commitImportPreview} hasImportableRecords={hasImportableRecords} />
+          <ImportCommitSection showDiagnostics={showDiagnostics} setShowDiagnostics={setShowDiagnostics} copiedReport={copiedReport} manualCopyDiagnostic={manualCopyDiagnostic} isImporting={isImporting} importAndOptimizePhotos={importAndOptimizePhotos} photoProgress={photoProgress} preview={preview} handleCopyDiagnostic={handleCopyDiagnostic} commitImportPreview={commitImportPreview} hasImportableRecords={hasImportableRecords} markNewPedigreePending={props.markNewPedigreePending} setMarkNewPedigreePending={props.setMarkNewPedigreePending} />
         </div>
       )}
     </>

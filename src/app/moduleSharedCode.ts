@@ -64,7 +64,7 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     'p2p-sync': {
       reason:
         'The hub panel is stubbed out of the release, but the delta outbox and the All Species Gantt keep driving the protocol facades, so that code stays for the store and the scheduler.',
-      keptBy: ['src/components/SchedulerGantt.tsx', 'src/domain/syncOutbox.ts'],
+      keptBy: ['src/components/schedulerGantt/SchedulerGanttImplementation.tsx', 'src/domain/syncOutbox.ts'],
     },
     healthReference: {
       reason:
@@ -109,13 +109,13 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
     'qr-codes': {
       reason:
         'The QR matrix and the animal deep-link payload are rendered inside the cage-card, pedigree and binder documents, so the QR launchers leave while the shared codec and payload stay.',
-      keptBy: ['src/domain/batchPrint.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
+      keptBy: ['src/domain/batchPrint/index.ts', 'src/domain/syncAndExports/thermalCageCard.ts'],
     },
     'cage-cards': {
       reason:
         'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use — and the QR card buttons keep printing through them on `qr-codes` — so the plain launchers leave while the builders stay.',
       keptBy: [
-        'src/domain/batchPrint.ts',
+        'src/domain/batchPrint/index.ts',
         'src/domain/syncAndExports/thermalCageCard.ts',
         'src/components/print-preview/BatchPrintPanel.tsx',
       ],
@@ -134,5 +134,14 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
       reason:
         'The Module Hider itself (MODULE_STATUS, runtime route filter, Vite omission plugins, and changelog sync) is permanent boot and build infrastructure; it stays active so it can keep admin and other hidden modules turned off.',
       keptBy: ['src/App.tsx', 'src/components/routes/index.tsx', 'vite.config.ts'],
+    },
+    'read-only-safe-mode': {
+      reason:
+        'The safe-mode guard lives in the app write path and shell banner. Use the Developer page toggle or the ?safe=1 recovery link to turn it on at runtime without a rebuild; the module status hides the banner by default and has no route, payload or build stub.',
+      keptBy: [
+        'src/components/ShellModals.tsx',
+        'src/components/development/ReadOnlySafeModePanel.tsx',
+        'src/app/pedigreeAppWiring.ts',
+      ],
     },
   });

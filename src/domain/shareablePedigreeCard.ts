@@ -42,6 +42,7 @@ import { resolvePedigreePrintTheme } from './pedigreePrintStyles';
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import { formatGrandChampionNumber } from './grandChampionLabel';
+import { ownershipLine as animalOwnershipLine } from './ownershipAttribution';
 import type { PedigreePrintOptions } from './syncAndExports';
 import {
   AnimalWoolSummary,
@@ -56,6 +57,8 @@ export interface ShareablePedigreeCardOptions extends PedigreePrintOptions {
   appBaseUrl?: string;
   /** Embed a QR link into the app on this device when `appBaseUrl` is provided (default: false). */
   includeQrCode?: boolean;
+  /** Prebuilt overlay-only watermark for the portrait; omitted leaves the HTML unchanged. */
+  watermark?: string;
 }
 
 export function buildShareablePedigreeCardFileName(subject: Animal): string {
@@ -104,6 +107,7 @@ export function generateShareablePedigreeCardHtml(
   const safeLogo = showBreederLogo ? sanitizeSafeRasterImageDataUrl(rawLogoUrl) : '';
   const safePhoto = sanitizeSafeRasterImageDataUrl(primaryPhotoDataUrl);
   const effectiveWeightUnit = resolveSpeciesWeightUnit(sp, settings);
+  const ownershipLine = animalOwnershipLine(subject);
 
   const slotMap = new Map<string, PedigreeSlot>();
   for (const sl of slots) {
@@ -326,7 +330,7 @@ export function generateShareablePedigreeCardHtml(
     <p class="depth-note">${escapeSafeHtml(describeDocumentDepth(resolvedDepth))}</p>
 
     <section class="hero">
-      ${safePhoto ? `<img class="portrait" src="${safePhoto}" alt="${escapeSafeHtml(subject.name)}" />` : ''}
+      ${safePhoto ? `<div style="position:relative"><img class="portrait" src="${safePhoto}" alt="${escapeSafeHtml(subject.name)}" />${options?.watermark || ''}</div>` : ''}
       <div class="hero-main">
         <h1 class="subj-name">${escapeSafeHtml(subject.name)}</h1>
         <div class="subj-id">${escapeSafeHtml(subject.tattoo || 'Unmarked ID')} &middot; ${escapeSafeHtml([subject.breed, subject.variety].filter(Boolean).join(' — ') || 'Unspecified Breed/Variety')}</div>
@@ -337,6 +341,7 @@ export function generateShareablePedigreeCardHtml(
           ${subjectWoolLine ? `<div><strong>Wool / Fiber:</strong> ${escapeSafeHtml(subjectWoolLine)}</div>` : ''}
           ${showGenotypes && subjectGeno ? `<div><strong>Genotype:</strong> <code>${escapeSafeHtml(subjectGeno)}</code></div>` : ''}
         </div>
+        ${ownershipLine ? `<p class="notice">${escapeSafeHtml(ownershipLine)}</p>` : ''}
       </div>
       ${
         qrSvg

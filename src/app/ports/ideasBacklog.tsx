@@ -34,22 +34,23 @@ export interface IdeasBacklogPort {
   clear: () => Promise<CapturedIdeaEntry[]>;
 }
 
-const browserIdeasBacklog: IdeasBacklogPort = {
+/** The browser-backed port the host app passes into the Suggestions Backlog screen. */
+export const browserIdeasBacklogPort: IdeasBacklogPort = {
   load: loadCapturedIdeas,
   save: saveCapturedIdea,
   remove: deleteCapturedIdea,
   clear: clearCapturedIdeas,
 };
 
-const IdeasBacklogContext = createContext<IdeasBacklogPort>(browserIdeasBacklog);
+const IdeasBacklogContext = createContext<IdeasBacklogPort>(browserIdeasBacklogPort);
 
 /** Reads the port; the injected provider wins, otherwise the offline browser store is used. */
-export function useIdeasBacklogPort(): IdeasBacklogPort {
+function useIdeasBacklogPort(): IdeasBacklogPort {
   return useContext(IdeasBacklogContext);
 }
 
 /** Injects a different captured-ideas backlog (tests, alternate host shells). */
-export function IdeasBacklogPortProvider({
+function IdeasBacklogPortProvider({
   value,
   children,
 }: {

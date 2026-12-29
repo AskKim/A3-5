@@ -24,10 +24,13 @@ import {
 import { cspMetaPlugin } from './scripts/vite-plugin-csp.ts';
 import { llmsAlternateLinkPlugin } from './scripts/vite-plugin-llms-alternate.ts';
 import { omitHiddenScreensPlugin } from './scripts/vite-plugin-omit-hidden-screens.ts';
+import { keeperCssSourcesPlugin } from './scripts/vite-plugin-keeper-css-sources.ts';
 import { omitHiddenPayloadsPlugin } from './scripts/vite-plugin-omit-hidden-payloads.ts';
 import { minifyBootAssetsPlugin } from './scripts/vite-plugin-minify-boot-assets.ts';
 import { bootMapPlugin } from './scripts/vite-plugin-boot-map.ts';
 import { promptsProsePlugin } from './scripts/vite-plugin-prompts-prose.ts';
+import { sharedArchiveWorkerPlugin } from './scripts/vite-plugin-shared-archive-worker.ts';
+import { runtimeCacheManifestPlugin } from './scripts/vite-plugin-runtime-cache-manifest.ts';
 import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
@@ -528,8 +531,10 @@ function buildManifestPlugin(): Plugin {
     name: 'emit-build-manifest',
     apply: 'build',
     async generateBundle(_options, bundle) {
+      // PRECACHE-DEDUP-1 adds the archive worker as a second entry chunk; the build manifest still
+      // names the app shell entry, never whichever entry chunk the bundle lists first.
       const entry = Object.values(bundle).find(
-        (output) => output.type === 'chunk' && output.isEntry
+        (output) => output.type === 'chunk' && output.isEntry && output.name === 'index'
       );
       if (!entry || entry.type !== 'chunk') return;
 
@@ -719,12 +724,14 @@ export default defineConfig(() => {
       stripViteHmrClientPlugin(),
       stubViteHmrClientPlugin(),
       react(),
+      keeperCssSourcesPlugin({ devPreview }),
       tailwindcss(),
       importFolderGuardPlugin(),
       oldFolderGuardPlugin(),
       omitHiddenScreensPlugin({ devPreview }),
       omitHiddenPayloadsPlugin(),
       buildManifestPlugin(),
+      runtimeCacheManifestPlugin(),
       dropUnreferencedSqliteProxyAssetPlugin(),
       // Records which source files each chunk holds, outside `dist/`, for `verify:hidden-boot`.
       bootMapPlugin(),
@@ -739,9 +746,15 @@ export default defineConfig(() => {
       // The prompt corpus ships as one gzip payload instead of 712 KiB of inlined markdown: the
       // Prompts Directory inflates it when it opens. Data, not code — see `dataChunks` below.
       promptsProsePlugin(),
+      sharedArchiveWorkerPlugin(),
       teamworkDocsPlugin({ devPreview }),
       VitePWA({
         registerType: 'prompt',
+        // `src/main.tsx` imports `virtual:pwa-register`, so the plugin builds the registration
+        // module itself and the page controls when an update takes over. Pin the script injection
+        // off: `auto` can decide to inject `registerSW.js` when its module-load check races the
+        // build's HTML pass, and the built-worker test forbids that injected registration script.
+        injectRegister: false,
         // A `share_target` with `method: POST` cannot be answered by a generated Workbox worker, so
         // the offline worker is hand-written in `src/sw.ts` and Workbox only injects the precache
         // manifest into it. `rollupFormat: 'iife'` keeps it a classic script, so registration stays
@@ -751,7 +764,9 @@ export default defineConfig(() => {
         filename: 'sw.ts',
         injectManifest: {
           rollupFormat: 'iife',
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}'],
+          // The worker reads `runtime-cache-names.json` from the precache at activate so the prune
+          // works offline; one tiny entry buys per-entry retention of the visit caches.
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
           globIgnores: [
             'screenshots/**',
@@ -776,6 +791,16 @@ export default defineConfig(() => {
             'mask-icon.svg',
             'favicon-16x16.png',
             'favicon-32x32.png',
+            // Install art the app never fetches at runtime: the home-screen and maskable icons are
+            // read by the browser from the manifest when the user installs (online), and the iOS
+            // touch icon only when a home-screen shortcut is added. The installed copy keeps the
+            // OS icon after that, so they are not needed for an offline open. `pedigree-192x192.png`
+            // stays: reminder notifications use it as their icon, and `notification-badge-72x72.png`
+            // is their badge.
+            'pedigree-512x512.png',
+            'pedigree-maskable-192x192.png',
+            'pedigree-maskable-512x512.png',
+            'apple-touch-icon.png',
             // ADMIN-DEV-BULLETPROOF-1: Kim ruled on 2026-12-17 that Admin and Developer have to be
             // reachable even offline and after an update, because a rescue is impossible without
             // them. Her ruling overrides the earlier online-only rule for the Admin cluster
@@ -803,11 +828,47 @@ export default defineConfig(() => {
             // `assets/sqlite3-*` names, so they stay out of the precache too.
             'assets/sqlite3-*.wasm',
             'assets/sqlite3-opfs-async-proxy-*.js',
-            // KEEPER-PRECACHE-TRIM-1 (owner budget call, 2026-12-22): the backup archive chunk is
-            // reached only through the archive worker or a dynamic `import()` on the backup and
-            // .ZIP export path, so it stays out of the precache and is fetched on first use. The
-            // ceiling stays 4,639 KiB; the boot closure is unchanged.
-            'assets/backupArchive-*.js',
+            // PRECACHE-DEDUP-1: the shared archive worker imports the backup archive chunk, so it
+            // must be precached once for offline backup build, parse and import to work. It stays
+            // a lazy chunk for the page but joins the worker's static offline dependency graph.
+            // AI Studio sync lazy-only dialogs: reached only through dynamic import on demand,
+            // so their code stays out of the install precache and is fetched on first use.
+            'assets/HerdTidyWizardModal-*.js',
+            'assets/QrCardScannerModal-*.js',
+            'assets/QuickJumpDialog-*.js',
+            // The cloud folder sync code (`cloudAppFolderSync-*.js`) and the breeding save
+            // (`logBreedingActionLazy-*.js`) stay IN the precache so a cold start does not fetch
+            // app code and `Log Rabbit Breeding` saves offline; they remain lazy-loaded. Other
+            // on-demand lazy-only helpers/tools never needed for an offline boot stay out:
+            // fetched when used.
+            'assets/WipedStorageRecoveryModal-*.js',
+            'assets/ShortcutsHelpDialog-*.js',
+            'assets/CalendarIntegrationModals-*.js',
+            'assets/photoMaintenance-*.js',
+            'assets/vetDocsFolder-*.js',
+            'assets/sampleSeedSnapshot-*.js',
+            // The sample herd builder itself (`sample-tools`): only the sample-seed and sample-purge
+            // actions load it through `await import()`, never an offline boot. Its sibling
+            // `sampleSeedSnapshot` above is already out, so the whole sample path loads on first
+            // use together.
+            'assets/sample-tools-*.js',
+            'assets/economicsLedger-*.js',
+            'assets/closeKindlingCheckChoresLazy-*.js',
+            // The Tasks Gantt chart (`SchedulerGantt-*.js`, two entries, about 44 KiB) stays IN the
+            // precache: Tasks is a main-nav screen, and the Gantt toggle must open offline on a
+            // fresh install without a prior online visit. It stays lazy-loaded; only its precache
+            // came back.
+            // WO-72 Before & After photo compare: the dialog is reached only through a dynamic
+            // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
+            // fetched on first use; the gallery shows a plain message if that first load is offline.
+            'assets/PhotoCompareDialog-*.js',
+            // WO-83 recurring chore templates: the repeat selector and repeat badge are lazy-loaded
+            // from `RecurringChoreControls` on first use, so this new UI stays out of the precache.
+            'assets/RecurringChoreControls-*.js',
+            // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
+            'assets/HerdDeferredDialogs-*.js',
+            // The PDF action loader is reached only through dynamic `import()` when a PDF export or Print Keepsake is pressed, so it stays out of the precache and is fetched on first use.
+            'assets/pedigreePdfActions-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It is precached so the screen opens
             // cold offline in the dev preview; a keeper build omits the chunk whole.
@@ -1006,6 +1067,16 @@ export default defineConfig(() => {
       ],
     },
     build: {
+      // The shared archive worker is emitted as a main-build chunk. Its dynamic imports must not
+      // inject the page's module-preload <link> helper, because a worker has no document or window.
+      modulePreload: {
+        resolveDependencies(_filename, deps, context) {
+          if (context.hostType === 'js' && /(?:^|[\\/])archiveAndImport\.worker-[^/]+\.js$/.test(context.hostId)) {
+            return [];
+          }
+          return deps;
+        },
+      },
       reportCompressedSize: false,
       target: [...BUILD_SYNTAX_TARGETS],
       cssTarget: [...BUILD_CSS_TARGETS],
@@ -1013,6 +1084,126 @@ export default defineConfig(() => {
         output: {
           codeSplitting: {
             groups: [
+              {
+                name: 'ImportExportHubScreen',
+                test: /[\\/]src[\\/](?:components[\\/]ColdStoreModal\.tsx|domain[\\/]coldStorePeek\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                // The paper-pedigree OCR scanner and its PDF parser were the largest subtree inside
+                // the lazy Import/Export hub chunk. They are reached only from that screen (never
+                // the boot closure), so they load with it in their own chunk instead of inflating it.
+                name: 'PedigreeOcrScannerPanel',
+                test: /[\\/]src[\\/]components[\\/]PedigreeOcrScannerPanel\.tsx$|[\\/]src[\\/]domain[\\/]importers[\\/](?:pedigreeOcrLayoutAndPreview|pedigreeOcrParser|pdfScanExtractor)\.ts$|[\\/]src[\\/]storage[\\/]pedigreeOcrScanner\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]pedigreeOcrScanner\.ts$|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]pdfDocumentExtractor\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                name: 'SettingsRouteView',
+                test: /[\\/]src[\\/]app[\\/]pedigreeCalendarClient\.ts$|[\\/]src[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]features[\\/]google-calendar[\\/]googleCalendarTransport\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                name: 'BreedingScreen',
+                test: /[\\/]src[\\/](?:domain[\\/](?:breedingCalendar|litterKitCount)\.ts|storage[\\/]weatherForecast\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                name: 'SchedulerGantt',
+                test: /[\\/]src[\\/]domain[\\/](?:scheduler|p2pSyncProtocol)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                name: 'BenchScreen',
+                test: /[\\/]src[\\/]domain[\\/]bench\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                name: 'archiveInspector',
+                test: /[\\/]src[\\/]domain[\\/]importedAnimalCompleteness\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                name: 'shareablePedigreeCard',
+                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket)\.ts|hidden-screen:ownershipLine)$/,
+                includeDependenciesRecursively: false,
+                priority: 43,
+              },
+              {
+                name: 'carrierGenetics',
+                test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics(?:\.ts|[\\/].*)|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 43,
+              },
+              {
+                name: 'SpeciesDashboardScreen',
+                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|components[\\/](?:speciesMigration)[\\/][A-Za-z0-9]+(?:\.ts|\.tsx)|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                // Merge the small AI Studio sync helper chunks into one shared lazy chunk so the
+                // bundle keeps the same chunk and static-edge ceilings as main. `useSpeciesReset`
+                // and the `pwaUpdateManager` port ride here too: every importer already loads this
+                // chunk, so folding both in drops two chunks and nine static edges. `webFileActions`
+                // rides here for the same reason: its lazy importers already load this chunk, so it
+                // leaves boot with no new edge and no new chunk. `ModuleOwned` rides here too: it
+                // has no boot caller, only lazy screens (audit 310); every importer but
+                // `ImportReviewSection` already loads this chunk, so it leaves boot for one dev
+                // preview edge. The incoming-file port and its two share-target helpers ride here
+                // too: they have no boot caller, only the lazy ImportExportHubScreen, so they trim
+                // that chunk with no new chunk and no new static edge. The exporters section, its
+                // label table and the shared hub class helper ride here too: they trim
+                // ImportExportHubScreen again with no new chunk and no new static edge. The
+                // tidy panel and its workspace tidy helper ride here too: their only static
+                // dependencies are this chunk and `offThreadWorkerClient`, so they trim
+                // ImportExportHubScreen with no new chunk, static edge or precache KiB.
+                name: 'aiStudioShared',
+                test: /[\\/]src[\\/](?:utils[\\/]webFileActions\.ts|app[\\/]ports[\\/]incomingFile\.tsx|components[\\/](?:importExport[\\/]ExportersSection\.tsx|hub[\\/](?:hubClasses\.ts|TidyPanel\.tsx))|domain[\\/]exporters[\\/]exporterLabels\.ts|app[\\/](?:adminQuickAddPack|ports[\\/](?:storageStress|pwaUpdateManager))\.ts|components[\\/](?:ModuleOwned|DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:workspaceTidy|arbaBreeds|mobileNavPrefs|displayPrefs|shareTargetInbox|shareTargetIntake|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/](?:useSpeciesReset\.ts|workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts)|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx)|(?:node_modules[\\/](?:@askkim[\\/]offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
+                includeDependenciesRecursively: false,
+                priority: 40,
+              },
+              // PRECACHE-DEDUP-1: the archive worker is now a second entry of this same build, so
+              // its shared modules would otherwise regroup into new chunks and push `index` over
+              // its ceiling. Keep the page's existing shared boot chunks by name, unchanged.
+              {
+                name: 'crypto',
+                test: /[\\/](?:src[\\/]engine|node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine)[\\/]primitives[\\/]crypto\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 18,
+              },
+              {
+                name: 'es2018Shims',
+                test: /[\\/]src[\\/]utils[\\/]es2018Shims\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 18,
+              },
+              {
+                name: 'speciesMemo',
+                test: /[\\/]src[\\/]domain[\\/]speciesMemo\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 18,
+              },
+              {
+                name: 'showResults',
+                // `syncOutbox/merge.ts` is not here: only an action applies a peer delta, so it
+                // loads on demand with the lazy `domain-backups` chunk instead of riding boot.
+                test: /[\\/]src[\\/]domain[\\/]showResults\.ts$|[\\/]src[\\/]domain[\\/]syncOutbox(?:\.ts|[\\/](?!merge\.ts$)[A-Za-z0-9]+\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 18,
+              },
+              {
+                name: 'pedigreeAppWiring',
+                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActionsConfig\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
+                includeDependenciesRecursively: false,
+                priority: 18,
+              },
               {
                 name: 'vendor-react',
                 test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
@@ -1027,7 +1218,7 @@ export default defineConfig(() => {
                 // shipped build stayed under it. A hidden build must not be the one that decides
                 // where shared code lives, and textFormats rides along so the split costs no chunk.
                 name: 'calendarExport',
-                test: /[\\/]src[\\/]domain[\\/]calendarExport\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/]calendarExport(?:[\\/][A-Za-z]+)?\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$|[\\/]src[\\/]components[\\/]ImageCompressionNotice\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 28,
               },
@@ -1041,7 +1232,7 @@ export default defineConfig(() => {
                 // rides in `offThreadWorkerClient`, which it already imports for the support
                 // bundle, so the split costs no chunk and boot gains nothing.
                 name: 'offThreadWorkerClient',
-                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$|[\\/]src[\\/]domain[\\/]customSpeciesFields\.ts$/,
                 includeDependenciesRecursively: true,
                 priority: 26,
               },
@@ -1083,7 +1274,12 @@ export default defineConfig(() => {
                 // here too, so the notice adds no chunk, precache entry or edge. The three sentences
                 // live in `domain-foundations` because the shell's Dismiss-only guard checks them.
                 name: 'speciesMigration',
-                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]pendingKeeperAction\.ts$/,
+                // PRECACHE-DEDUP-1: the page-only SQLite backup transfer unit imports the workspace
+                // store entry chunk, so it cannot ride in `domain-backups` once the shared archive
+                // worker imports that chunk. It parks in this lazy chunk, which is loaded at startup
+                // anyway and already imports every chunk it needs, so chunk count, precache entries,
+                // static edges and boot bytes all stay unchanged and the worker never reaches index.
+                test: /[\\/]src[\\/]domain[\\/]speciesMigration\.ts$|[\\/]src[\\/]storage[\\/]coldStoreMigration\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:pendingKeeperAction|backupFileTransferUnits)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1107,7 +1303,7 @@ export default defineConfig(() => {
                 // lives in and keeps the boot chunk count unchanged.
                 // The engine part matches both its physical path and `@engine/*` outside `src/engine/`,
                 // so an extracted framework package stays in this chunk (V4 B7).
-                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers|sqliteRowWriters|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](databaseStore|databaseChange|writeAccounting|webSqliteAdapter(?:\/[A-Za-z0-9]+)?|webSqliteEntityWrites|webSqlitePhotoReads|webSqliteRuntime|webSqliteSchema|opfsStorage|opfsNamespaceAndCanary(?:\/[A-Za-z0-9]+)?|opfs(?:\/(?!rawDump\.ts$|inspection\.ts$)[A-Za-z0-9]+)?|opfsTempStream|sqliteIdbPersistence|sqliteMutationHelpers|sqliteRowMappers(?:\/[A-Za-z0-9]+)?|sqliteRowWriters(?:\/[A-Za-z0-9]+)?|sqliteSchema|sqliteSnapshotReaders)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageAdapter\.interface\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 14,
               },
@@ -1119,15 +1315,72 @@ export default defineConfig(() => {
                 name: 'storage-sync',
                 // The engine cross-tab lock matches its physical path and `@engine/*` outside `src/engine/`
                 // (V4 B7), so extraction cannot rebuild the storage chunk cycle.
-                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles|cloudAppFolderSync|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](?:localSyncChannels|localSyncFolderHandles(?:[\\/][A-Za-z0-9]+)?|cloudAppFolderSyncClientState|browserCachePurge|passphraseCrypto)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]crossTabSync\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
               {
+                name: 'woolFiber',
+                // Keep these three modules in their existing boot chunk when the lazy restore
+                // checksum reads calendar import settings.
+                test: /[\\/]src[\\/]domain[\\/](?:calendarImportSettings|taskZoneFilter|woolFiber)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 17,
+              },
+              {
+                // Peer-delta merge and destructive-restore checksum are action-only: keep them
+                // together with the lazy archive chunk instead of every screen's backup/export
+                // chunk, so their imports reuse the archive chunk's existing edges.
+                name: 'backupArchive',
+                test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // The import review sections already form one lazy chunk reached on the first
+                // staged import preview. The backup compare dialog and its snapshot diff ride
+                // there too: a keeper opens them only after pressing Compare or Test, so they
+                // leave the Import/Export hub chunk while reusing this chunk's existing edges to
+                // the icons and shared foundations chunks.
+                name: 'ImportReviewSection',
+                test: /[\\/]src[\\/](?:components[\\/](?:external-importer[\\/](?:ImportReviewSection|ImportMappingSection)\.tsx|backup[\\/]BackupCompareModal\.tsx)|domain[\\/](?:importers[\\/]csvMappingRecipes\.ts|snapshotCompare\.ts))$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
                 name: 'domain-backups',
-                // The backup file transfer unit loads lazily from the store; it rides with the backup
-                // domain chunk so it adds no chunk, no precache entry and no boot byte.
-                test: /[\\/]src[\\/]hooks[\\/]workspaceStore[\\/]backupFileTransferUnits\.ts$|[\\/]src[\\/]domain[\\/](syncAndExports|syncExportBuilders|backupVault|backupVaultMerge)\.ts$/,
+                // The backup parser joins this chunk: the Shows transfer planner reads shows through
+                // the same parser, and left alone that second importer split the parser into an
+                // extra chunk.
+                // `syncOutbox/merge` and `snapshotChecksum` are not here: the store already
+                // dynamic-imports them only when a peer delta is applied or a destructive restore
+                // verifies its checksum, so they stay on that later load instead of riding every
+                // screen that imports the backup/export barrel.
+                // `workspaceBackupHeader` is only called by the lazy backup parser and the wiped
+                // storage recovery modal; keeping it here drops it from the boot closure.
+                // `formatTags` and `vaultKindLabels` have the same callers (this chunk and the
+                // recovery modal, which already imports this chunk); grouping them here removes
+                // them from boot with no new chunk or static edge (audit 310).
+                // `backupSafetyCheck` and its card ride here too: they trim the largest keeper
+                // chunk (ImportExportHubScreen) into the existing backup chunk with no new chunk
+                // and no new static edge.
+                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels|backupSafetyCheck)\.ts|components[\\/](?:herd[\\/]ThermalLabelPresetChips|backup[\\/]BackupSafetyCheckCard)\.tsx)|[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // Restore inspection calls only `analyzeWorkspaceDataHealth`; it rides with the lazy
+                // `archiveInspector` chunk instead of the sample herd and purge modules.
+                name: 'archiveInspector',
+                test: /[\\/]src[\\/]domain[\\/](?:archiveInspector|dataHealthCheck)(?:\.ts|[\\/].*)$/,
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // The support bundle builder, its text half and the tiny timestamp slug ride in one
+                // lazy chunk, so a bundle with no data loads neither backup chunk.
+                name: 'supportBundle',
+                test: /[\\/]src[\\/]domain[\\/](?:supportBundle|supportBundleText|backupTimestampSlug)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1190,19 +1443,31 @@ export default defineConfig(() => {
                 // three importers already load `DialogShell`, so grouping it here adds no chunk,
                 // no precache entry and no static edge.
                 name: 'DialogShell',
-                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning)\.tsx$|[\\/]src[\\/]components[\\/]settings-sync[\\/]settingsClasses\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DialogShell|SampleParentWarning|TopMenu|PwaInstallBanner|InstallTapNotice)\.tsx$|[\\/]src[\\/]components[\\/]settings-sync[\\/]settingsClasses\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
               {
-                // The sample herd, its purge tool and the database health analyzer: lazy-only code.
-                // Every door to them is an `await import()` (Getting Started, Reload Sample Data,
-                // Diagnostics, the pre-restore inspector), so this chunk loads only when a keeper
-                // opens one of those screens. Before this split the three modules rode in the booted
-                // `domain-foundations` chunk, which left the boot ceiling with no room for new sample
-                // content; after it boot pays nothing for them.
+                // The sample herd and its purge tool: lazy-only code. Every door to them is an
+                // `await import()` (Getting Started, Reload Sample Data), so this chunk loads only
+                // when a keeper opens one of those screens. The sample herd lives in sampleData.ts
+                // and its concern files under sampleData/; all of them join this chunk so the
+                // split adds no second chunk, no cycle and no precache entry. The database health
+                // analyzer is NOT here: restore inspection calls only `analyzeWorkspaceDataHealth`,
+                // so it rides with the lazy `archiveInspector` chunk instead of the sample herd.
                 name: 'sample-tools',
-                test: /[\\/]src[\\/]domain[\\/](sampleData|sampleDataPurge|dataHealthCheck)\.ts$/,
+                test: /[\\/]src[\\/](?:domain[\\/](?:sampleData(?:[\\/].*)?|sampleDataPurge)\.ts|hooks[\\/]workspaceStore[\\/]speciesSampleActionUnits\.ts)$/, 
+                includeDependenciesRecursively: false,
+                priority: 12,
+              },
+              {
+                // `domain/styleTokens` has no boot caller. Its three caller chunks (shareable
+                // pedigree card, breeder showcase and print preview) all already load the lazy
+                // `qrCode` chunk, so grouping it here removes it from boot with no new chunk or
+                // static edge (audit 310). The other modules are the print/share primitives the
+                // automatic chunker already put in `qrCode`; listing them keeps that one chunk.
+                name: 'qrCode',
+                test: /[\\/]src[\\/]domain[\\/](?:styleTokens|qrCode|pairingLabel|pedigreeAncestorCell|pedigreePrintStyles|printPageBox|themePalettePrint)\.ts$|(?:[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/]primitives[\\/]qrCodec\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1276,7 +1541,13 @@ export default defineConfig(() => {
                 // `domain/backupIntegrity` joins because the lazy backup-file-transfer unit and the
                 // statically loaded syncAndExports both read its seal check; left alone it hoisted
                 // into a 19th boot chunk for bytes boot already loads.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator|animalConflicts|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$/, 
+                // `domain/vaultKindLabels` and `domain/formatTags` are NOT here: both are called
+                // only by lazy chunks, so they ride in `domain-backups` and leave boot (audit
+                // 310). `domain/workspaceBackupHeader` is not here either: nothing in boot calls
+                // it, so it stays with the lazy backup parser in `domain-backups`.
+                // `domain/styleTokens` is NOT here: its three caller chunks all already load the
+                // lazy `qrCode` chunk, so it rides there and leaves boot at zero new edges.
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },

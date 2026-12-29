@@ -11,7 +11,8 @@
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
 import { ReportRow } from '../reportTypes';
-import { formatBreedingStatusForSpecies, formatReadableDate } from '../../models';
+import { formatReadableDate } from '../../models';
+import { formatKeeperBreedingStatus } from '../../pairingLabel';
 import { diffDaysIso, isIsoWithinRange, formatAnimalRef } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
@@ -56,7 +57,7 @@ export function birthCalendarMarksReport(ctx: ReportContext, helpers: ReportBody
         sireName: formatAnimalRef(sire, b.sireName),
         bredDate: formatReadableDate(b.bredDateIso),
         dueDate: formatReadableDate(projected),
-        status: formatBreedingStatusForSpecies(b.status, speciesProfile),
+        status: formatKeeperBreedingStatus(b.status, speciesProfile),
         ultrasound: usSummary,
         housing: dam?.cageLocation || 'Unassigned',
       },

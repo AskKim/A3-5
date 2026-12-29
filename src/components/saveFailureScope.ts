@@ -29,6 +29,12 @@ export type SaveFailureScope =
   | 'screen';
 
 const SAVE_FAILURE_SCOPE_RULES: ReadonlyArray<readonly [RegExp, SaveFailureScope]> = [
+  // The care-log form reports `save <type> entry` (for example `save Journal Note entry`); some
+  // care types contain words the screen rule below also catches, so keep this form in `care`.
+  [
+    /^save (?:Weight Check|Show \/ Leg|Palpation|Ultrasound|Health \/ Vet|Health Score \/ BCS|Grooming & Hoof|Journal Note) entry$/i,
+    'care',
+  ],
   // Parts of the app outside the named save areas: the banner carries their message alone.
   [
     /shows?|feed|reservation|client|waitlist|ledger|processing log|project book|journal|mileage|judging|club|\bCRM\b|complete sale/i,

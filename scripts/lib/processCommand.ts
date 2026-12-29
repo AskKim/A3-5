@@ -15,6 +15,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+/** Shared stdout/stderr buffer cap for child processes run by gate scripts. */
+export const CHILD_PROCESS_MAX_BUFFER_BYTES = 64 * 1024 * 1024;
+
 export interface ProcessCommand {
   command: string;
   args: string[];

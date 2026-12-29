@@ -74,7 +74,7 @@ absent-value returns (`return null` / `false` / `[]`) whose absence *is* the ans
 | `src/storage/pwaUpdateManager.ts` | 13 | Update-check/registration probes; a failed check is retried on the next tick. |
 | `src/utils/webFileActions.ts` | 6 | Feature-detected download paths that fall through to a plain anchor. |
 | `src/hooks/workspaceStore/backupReminder.ts` | 7 | Reminder-meta reads where "absent" and "unreadable" both mean "no reminder due"; the read side is re-armed on the next boot. |
-| `src/components/SchedulerGantt.tsx` | 8 | Layout measurement fallbacks. |
+| `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | 8 | Layout measurement fallbacks. |
 | `src/storage/reminderScheduler.ts` | 8 | The losing arms now report ([§2](#2-what-this-handoff-made-observable), row 8); the rest are presence checks whose false answer means "nothing to do". |
 | `src/hooks/useWorkspaceStore.ts` | 6 | Comment-only arms around best-effort side effects (route memory, timers); the persistence reporter is now fully tested. |
 | `src/components/DevelopmentScreen.tsx` | 5 | Debug-screen copy/export helpers with a visible failure state. |

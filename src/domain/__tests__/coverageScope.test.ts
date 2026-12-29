@@ -8,11 +8,16 @@
  * `scripts/coverage-scope.ts`: changed-source selection, test and declaration exclusion, shared
  * layers and measurement inputs staying whole-repo, the file limit, dedupe and path normalisation.
  */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   isCoveredSourceFile,
   MAX_SCOPED_FILES,
   resolveCoverageScope,
+  scopeFromGit,
 } from '../../../scripts/coverage-scope';
 
 describe('resolveCoverageScope', () => {
@@ -67,6 +72,80 @@ describe('resolveCoverageScope', () => {
 
   it('honours an explicit forceFull request', () => {
     expect(resolveCoverageScope(['src/domain/herd.ts'], { forceFull: true }).mode).toBe('full');
+  });
+});
+
+function runGit(cwd: string, args: string[]): string {
+  return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+}
+
+function initRepo(dir: string): void {
+  runGit(dir, ['init', '-q']);
+  runGit(dir, ['config', 'user.email', 'test@example.com']);
+  runGit(dir, ['config', 'user.name', 'Test']);
+}
+
+function commitFile(dir: string, file: string, content: string, message: string): string {
+  fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+  fs.writeFileSync(path.join(dir, file), content);
+  runGit(dir, ['add', file]);
+  runGit(dir, ['commit', '-qm', message]);
+  return runGit(dir, ['rev-parse', 'HEAD']);
+}
+
+describe('scopeFromGit', () => {
+  it('scopes to changed src files in a normal clone', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-scope-'));
+    try {
+      initRepo(dir);
+      const base = commitFile(dir, 'src/domain/herd.ts', 'export const a = 1;\n', 'base');
+      commitFile(dir, 'src/domain/herd.ts', 'export const a = 2;\n', 'change');
+      const scope = scopeFromGit(dir, base);
+      expect(scope.mode).toBe('scoped');
+      expect(scope.include).toEqual(['src/domain/herd.ts']);
+      expect(scope.fallback).toBeUndefined();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('falls back honestly when the base commit is missing', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-scope-'));
+    try {
+      initRepo(dir);
+      commitFile(dir, 'src/domain/herd.ts', 'export const a = 1;\n', 'base');
+      const scope = scopeFromGit(dir, 'ffffffffffffffffffffffffffffffffffffffff');
+      expect(scope.mode).toBe('full');
+      expect(scope.fallback).toBe(true);
+      expect(scope.reason).toContain('not available');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('falls back honestly when a shallow clone has no merge base, and scopes after deepening', () => {
+    const source = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-scope-src-'));
+    const clone = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-scope-shallow-'));
+    try {
+      initRepo(source);
+      const base = commitFile(source, 'src/domain/herd.ts', 'export const a = 1;\n', 'base');
+      const head = commitFile(source, 'src/domain/herd.ts', 'export const a = 2;\n', 'change');
+      fs.rmSync(clone, { recursive: true, force: true });
+      execFileSync('git', ['clone', '-q', '--depth=1', `file://${source}`, clone]);
+      runGit(clone, ['fetch', '-q', '--no-tags', '--depth=1', 'origin', base]);
+      const fallback = scopeFromGit(clone, base);
+      expect(fallback.mode).toBe('full');
+      expect(fallback.fallback).toBe(true);
+      expect(fallback.reason).toContain('no merge base');
+
+      runGit(clone, ['fetch', '-q', '--no-tags', '--depth=50', 'origin', head, base]);
+      const scoped = scopeFromGit(clone, base);
+      expect(scoped.mode).toBe('scoped');
+      expect(scoped.include).toEqual(['src/domain/herd.ts']);
+    } finally {
+      fs.rmSync(source, { recursive: true, force: true });
+      fs.rmSync(clone, { recursive: true, force: true });
+    }
   });
 });
 

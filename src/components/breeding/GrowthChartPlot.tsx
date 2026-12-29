@@ -71,6 +71,8 @@ interface GrowthChartPlotProps {
   }>;
   showTargetCurve: boolean;
   cohortBenchmarkOn: boolean;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
@@ -88,6 +90,7 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
     showTargetCurve,
     cohortBenchmarkOn,
   } = props;
+  const openHerd = props.onGoToHerd ?? props.onOpenHerd;
   return (
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
               {/* Interactive SVG Plot */}
@@ -107,6 +110,17 @@ export function GrowthChartPlot(props: GrowthChartPlotProps): ReactElement {
                     Checks in Herd (or define a Target Goal Curve with Edit Goal Curve) to chart
                     growth rate trajectories.
                   </p>
+                  {openHerd && (
+                    <div className="flex justify-center pt-1">
+                      <button
+                        type="button"
+                        onClick={openHerd}
+                        className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+                      >
+                        Open Herd
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div ref={growthChartRef} className="relative">

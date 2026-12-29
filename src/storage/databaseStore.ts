@@ -52,6 +52,7 @@ import {
 } from './sqliteIdbPersistence';
 import { validateSqliteFileHeader } from '../domain/inputSanitization';
 import { beginDatabaseWrite, publishDatabaseChange, type DatabaseLane } from './databaseChange';
+import { clearStorageFullKnown } from './storageProtection';
 
 // A reader imports the event from `./databaseChange` directly, so this module stays out of the
 // boot chunk; this re-export keeps one name for every caller.
@@ -149,6 +150,11 @@ export function getDatabaseLane(): DatabaseLane | null {
   return lane;
 }
 
+/** The write epoch this session has reached, or 0 before the first committed write. */
+export function getDatabaseWriteEpoch(): number {
+  return epoch;
+}
+
 /** The device card's line, so an old device is never a surprise. */
 export function describeDatabaseLane(forLane: DatabaseLane | null = lane): string {
   return forLane === 'opfs'
@@ -166,6 +172,16 @@ function emit(kind: 'write' | 'clear', bytes: number, reason: string): void {
 }
 
 /**
+ * The write epoch stamped in the SQLite image header (`application_id`), or 0 when absent.
+ * On load this heals an epoch marker left behind by a crash between the image and its marker.
+ */
+export function readDatabaseImageEpoch(bytes: Uint8Array | null | undefined): number {
+  if (!bytes || bytes.byteLength < 72 || bytes[0] !== 0x53) return 0;
+  const id = ((bytes[68] << 24) | (bytes[69] << 16) | (bytes[70] << 8) | bytes[71]) >>> 0;
+  return id > 0 ? id : 0;
+}
+
+/**
  * Byte-for-byte comparison; the whole test of a save and of the migration.
  *
  * Exact, but word-wise: a per-byte callback over a photo-bearing image cost
@@ -173,6 +189,7 @@ function emit(kind: 'write' | 'clear', bytes: number, reason: string): void {
  * an edit. Length first, then 32-bit words over the aligned body, then the
  * tail bytes. No hash, so no collision can ever call a short write saved.
  */
+
 export function areDatabaseBytesEqual(
   left: Uint8Array | null | undefined,
   right: Uint8Array | null | undefined
@@ -544,6 +561,7 @@ async function writeDatabaseBytesNow(
     );
   }
   await stampLaneWrite(onLane, dir ?? (await openDatabaseDir()));
+  clearStorageFullKnown();
   emit('write', bytes.byteLength, reason);
   return { lane: onLane, bytes: bytes.byteLength, reason, epoch };
 }

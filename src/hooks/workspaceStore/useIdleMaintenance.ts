@@ -31,7 +31,11 @@ import {
   shouldCreateMonthlyOpfsBackup,
   shouldRunExportCanary,
 } from '../../storage/opfsStorage';
-import { STORAGE_FULL_BANNER_MESSAGE } from '../../storage/storageProtection';
+import {
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+  STORAGE_FULL_BANNER_MESSAGE,
+} from '../../storage/storageProtection';
 
 export interface IdleMaintenanceDeps {
   isLoading: boolean;
@@ -125,6 +129,9 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
             return;
           }
           // Non-fatal for the app, but not silent for the keeper: surface it like the canary.
+          if (isQuotaExceededError(bgErr)) {
+            reportStorageWriteFailure('save monthly backup', bgErr);
+          }
           if (!cancelled) {
             setExportCanaryWarning(
               STORAGE_FULL_BANNER_MESSAGE

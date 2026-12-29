@@ -14,11 +14,9 @@
 
 import {
   AlertTriangle,
-  ArrowLeftRight,
   Check,
   Plus,
   ShieldAlert,
-  StickyNote,
 } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
 import {
@@ -33,8 +31,9 @@ import {
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import { getSafeSessionStorage } from '../app/ports/storageProbes';
-import { countSpeciesTestingRecords, todayDateIso } from '../domain/models';
+import { todayDateIso } from '../domain/models';
 import { HomeWeekAheadAgenda } from './home/HomeWeekAheadAgenda';
+import { HomeSummaryStrip } from './home/HomeSummaryStrip';
 import { HomeSpeciesCard } from './home/HomeSpeciesCard';
 import { ALERT_ICON, ALERT_ROW, HEADING, MUTED_XS, ROW_GAP, SAGE_ICON } from './home/homeClasses';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
@@ -78,6 +77,7 @@ export function HomeSpeciesScreen({
   const [draggedSpeciesId, setDraggedSpeciesId] = useState<string | null>(null);
   const [dragOverSpeciesId, setDragOverSpeciesId] = useState<string | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
+  const [summaryPicker, setSummaryPicker] = useState<'gestations' | 'tasks' | null>(null);
   const [agendaHorizonDays, setAgendaHorizonDays] = useState<7 | 14 | 31>(7);
   const [agendaSpeciesFilter, setAgendaSpeciesFilter] = useState<string>('');
   // The first-run prompt starts empty: a pre-filled "Copper Creek" read like the app had already
@@ -129,14 +129,6 @@ export function HomeSpeciesScreen({
   const onboardingInputId = useId();
   const today = todayDateIso();
   const showOnboarding = !snapshot.settings.workspaceNameOnboarded;
-  const sampleCountBySpecies = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const sp of snapshot.speciesProfiles) {
-      const count = countSpeciesTestingRecords(snapshot, sp.name);
-      if (count > 0) counts[sp.name.trim().toLowerCase()] = count;
-    }
-    return counts;
-  }, [snapshot]);
 
   const ignoredTaskIdSet = useMemo(
     () => new Set(snapshot.settings.ignoredTaskIds || []),
@@ -289,19 +281,25 @@ export function HomeSpeciesScreen({
               to first run. Plain keeper language, strongly worded. */}
           <div
             role="note"
-            className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-[13px] leading-snug text-[var(--workspace-ink)]"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-[13px] leading-snug text-[var(--workspace-ink)]"
           >
             <AlertTriangle
               className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
               aria-hidden="true"
             />
             <span>
-              <strong>Early testing, not finished.</strong> Your own animals? Bad idea.
-              Keep backups; never your only copy.
+              <strong>Early testing version</strong> — use with extreme caution. Testing changes
+              can still change or lose records, so download a Complete Backup (.ZIP) of anything
+              you cannot lose.
             </span>
           </div>
         </div>
       </section>
+
+      {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}
+      {snapshot.speciesProfiles.length > 0 && (
+        <HomeSummaryStrip v={[snapshot, breedingEnabled, tasksEnabled, summaryPicker, setSummaryPicker, onOpenSpecies, onOpenSettings, () => speciesHeadingRef.current?.focus()]} />
+      )}
 
       {/* Multi-Species Week-Ahead Workspace Agenda (All Added Species) */}
       {tasksEnabled && snapshot.speciesProfiles.length > 0 && (
@@ -415,11 +413,7 @@ export function HomeSpeciesScreen({
           >
             Species ({snapshot.speciesProfiles.length})
           </h2>
-          <span className="text-xs text-[var(--workspace-muted)]">
-            Jump in below · scroll for more · arrows sort
-          </span>
         </div>
-
         {!speciesAlertRows.length && (
           <p className={MUTED_XS}>No species yet; add one.</p>
         )}
@@ -429,7 +423,6 @@ export function HomeSpeciesScreen({
               row,
               index,
               snapshot.speciesProfiles.length,
-              sampleCountBySpecies[row.sp.name.trim().toLowerCase()] ?? 0,
               draggedSpeciesId,
               dragOverSpeciesId,
               () => setDraggedSpeciesId(row.sp.id),
@@ -454,7 +447,7 @@ export function HomeSpeciesScreen({
           )}
         </div>
 
-        {/* Add Species & Import/Export Hub CTAs below all species cards */}
+        {/* Add Species CTA below all species cards (Import/Export lives in the menu) */}
         <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button
             type="button"
@@ -465,16 +458,6 @@ export function HomeSpeciesScreen({
             Add Species (Configure Livestock &amp; Prefix in Settings)
           </button>
 
-          {onOpenImportExportHub && (
-            <button
-              type="button"
-              onClick={() => onOpenImportExportHub('all')}
-              className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
-            >
-              <ArrowLeftRight className={SAGE_ICON} aria-hidden="true" />
-              Open Import / Export
-            </button>
-          )}
         </div>
       </section>
       {/* Secondary workspace intro and summary. It sits directly after the title header and
@@ -495,16 +478,6 @@ export function HomeSpeciesScreen({
             Choose a livestock species to open its isolated workspace hub, manage records, or
             reorder cards to match your daily task route.
           </p></>)}
-          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
-            <button
-              type="button"
-              onClick={onOpenAllSpeciesMemo}
-              className="hs-allmemo min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
-            >
-              <StickyNote className="w-4 h-4" aria-hidden="true" />
-              Open All Species Memo Pad
-            </button>
-          )}
         </div>
       </section>
 

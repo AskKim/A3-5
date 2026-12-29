@@ -23,6 +23,7 @@ import {
   writeStoredSnoozedUntilMs,
 } from './backupReminder';
 import { runMutation } from './slicePorts';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
 
 export type BackupExportFormat = 'zip' | 'sqlite' | 'json';
 
@@ -44,6 +45,8 @@ export async function recordBackupExportAction(
   format: BackupExportFormat,
   fileName?: string
 ): Promise<void> {
+  // Exporting is allowed in Read-Only Safe Mode; do not turn its success into a failed settings write.
+  if (isModulePanelOn('read-only-safe-mode')) return;
   const snapshot = deps.snapshotRef.current;
   const meta: LastBackupMeta = {
     exportedAtIso: getAdjustedNowIsoUtc(),

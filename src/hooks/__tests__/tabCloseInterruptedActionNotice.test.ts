@@ -128,7 +128,7 @@ describe('TAB-CLOSE-NOTICE-HIDDEN-1 tab close during a save', () => {
     void pending;
 
     expect(notice).toBe(INTERRUPTED_ACTION_NOTICES.save);
-    expect(env.local.has(KEY)).toBe(false);
+    expect(env.local.has(KEY)).toBe(true);
   });
 
   it('stays quiet and leaves the mark while the writing tab is still alive', async () => {

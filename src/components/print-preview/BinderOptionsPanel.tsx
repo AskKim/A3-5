@@ -3,25 +3,53 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The binder bar: cover/signature, species overview, health and litters, shows and kinship, photos, colour mode and the archived switch.
- * PART 2 — FOR AI / DEVELOPERS: A `Pick` of `PrintPreviewBindings` over the modal's untouched binder options markup; the option object and handler stay the modal's.
+ * PART 2 — FOR AI / DEVELOPERS: The binder options markup behind `BinderOptionsPanelProps`; the option object and handler stay the host modal's.
  */
-import type { PrintPreviewBindings } from './printPreviewTypes';
+import { useEffect, useId, useMemo, useState, type RefObject } from 'react';
+import type { BinderOptions } from '../../domain/binder';
+import type { Animal } from '../../domain/models';
+import {
+  buildBinderDividerTabsFragment,
+  groupBinderDividerAnimals,
+  insertBinderDividerTabs,
+  type BinderDividerGroupBy,
+} from '../../domain/binderDividerTabs';
+import { ModuleOwned } from '../ModuleOwned';
 
-type BinderOptionsPanelProps = Pick<
-  PrintPreviewBindings,
-  | 'binderArchivedCount'
-  | 'binderPrintOptions'
-  | 'onChangeBinderPrintOptions'
->;
+export interface BinderOptionsPanelProps {
+  binderArchivedCount?: number;
+  binderPrintOptions?: BinderOptions;
+  onChangeBinderPrintOptions?: (next: BinderOptions) => void;
+  /** Host switch for the `cages` module; keeps `BinderOptionsPanel` free of `@app/` imports. */
+  cagesEnabled?: boolean;
+}
+
+interface BinderDividerTabsProps {
+  animals: readonly Animal[];
+  base: string;
+  onHtml: (html: string) => void;
+  /** Host switch for the `cages` module; keeps `Tabs` free of `@app/` imports. */
+  cagesEnabled?: boolean;
+}
+
+export interface BinderInkToggleProps {
+  frame: RefObject<HTMLIFrameElement | null>;
+}
 
 export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
-  const { binderArchivedCount = 0, binderPrintOptions, onChangeBinderPrintOptions } = props;
+  const {
+    binderArchivedCount = 0,
+    binderPrintOptions,
+    onChangeBinderPrintOptions,
+    cagesEnabled = false,
+  } = props;
 
   if (!binderPrintOptions || !onChangeBinderPrintOptions) {
     return null;
   }
 
   return (
+    <ModuleOwned moduleId="binder" label="Printable Binder Options">
           <div className="px-3 sm:px-5 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/80 space-y-2 text-xs">
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Color vs Ink Saver Mode (Paper is always locked #FFFFFF) */}
@@ -134,7 +162,9 @@ export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
                   }
                   className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
-                <span>Index, Schedule, Cages &amp; Memo</span>
+                <span>
+                  {cagesEnabled ? 'Index, Schedule, Cages & Memo' : 'Index, Schedule & Memo'}
+                </span>
               </label>
 
               <label className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap">
@@ -199,6 +229,168 @@ export function BinderOptionsPanel(props: BinderOptionsPanelProps) {
               )}
             </div>
           </div>
-
+    </ModuleOwned>
   );
+}
+
+/** Printable divider-tab controls (WO-62), owned by the hidden `binder` module. */
+export function Tabs({
+  animals,
+  base,
+  onHtml,
+  cagesEnabled = false,
+}: BinderDividerTabsProps) {
+  return (
+    <ModuleOwned moduleId="binder" label="Binder Divider Tabs">
+      <DividerTabsInner animals={animals} base={base} onHtml={onHtml} cagesEnabled={cagesEnabled} />
+    </ModuleOwned>
+  );
+}
+
+function DividerTabsInner({
+  animals,
+  base,
+  onHtml,
+  cagesEnabled = false,
+}: BinderDividerTabsProps) {
+  const [groupBy, setGroupBy] = useState<BinderDividerGroupBy>('breed');
+  const [showTabs, setShowTabs] = useState(false);
+  const selectId = useId();
+  const toggleId = useId();
+  const groups = useMemo(() => groupBinderDividerAnimals(animals, groupBy), [animals, groupBy]);
+  const fragment = useMemo(
+    () => (showTabs ? buildBinderDividerTabsFragment(animals, groupBy) : ''),
+    [showTabs, animals, groupBy]
+  );
+
+  useEffect(() => {
+    onHtml(showTabs ? insertBinderDividerTabs(base, fragment) : '');
+  }, [showTabs, base, fragment, onHtml]);
+
+  useEffect(() => () => onHtml(''), [onHtml]);
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor={selectId} className="font-medium text-[var(--workspace-ink)]">
+          Group divider tabs by
+        </label>
+        <select
+          id={selectId}
+          value={groupBy}
+          onChange={(event) => setGroupBy(event.target.value as BinderDividerGroupBy)}
+          className="min-h-11 min-w-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 text-sm text-[var(--workspace-ink)]"
+        >
+          <option value="breed">Breed</option>
+          <option value="sex">Sex</option>
+          {cagesEnabled && <option value="cageSection">Cage section</option>}
+        </select>
+      </div>
+      <label
+        htmlFor={toggleId}
+        className="min-h-11 min-w-11 inline-flex items-center gap-2 cursor-pointer select-none font-medium text-[var(--workspace-ink)]"
+      >
+        <input
+          id={toggleId}
+          type="checkbox"
+          checked={showTabs}
+          onChange={(event) => setShowTabs(event.target.checked)}
+          className="h-5 w-5 rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+        />
+        <span>Print Divider Tabs</span>
+      </label>
+      <span role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+        {groups.length} tab{groups.length === 1 ? '' : 's'} &middot; {animals.length} animal
+        {animals.length === 1 ? '' : 's'}
+        {showTabs ? ` (${groups.map((group) => `${group.label}: ${group.count}`).join(', ')})` : ''}
+      </span>
+    </div>
+  );
+}
+
+const INK_KEY = 'pedigree.print.ink.v1';
+const INK_CSS =
+  'body,body *{background:#fff!important;color:#000!important;border-color:#000!important;print-color-adjust:economy!important}img,svg{filter:grayscale(1)}';
+
+function applyInkSaver(doc: Document | null | undefined, on: boolean): void {
+  if (!doc) return;
+  let style = doc.getElementById('workspace-ink-saver');
+  if (on) {
+    if (!style) {
+      style = doc.createElement('style');
+      style.id = 'workspace-ink-saver';
+      style.textContent = INK_CSS;
+      doc.head?.appendChild(style);
+    }
+  } else {
+    style?.remove();
+  }
+}
+
+/** Ink-Saver (Black & White) toggle (WO-62), owned by the hidden `binder` module. */
+export function Ink({ frame }: BinderInkToggleProps) {
+  return (
+    <ModuleOwned moduleId="binder" label="Ink-Saver">
+      <InkSaverInner frame={frame} />
+    </ModuleOwned>
+  );
+}
+
+function InkSaverInner({ frame }: { frame: RefObject<HTMLIFrameElement | null> }) {
+  const [on, setOn] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(INK_KEY) === '1';
+    } catch {
+      // Blocked storage: use the safe default of off.
+      return false;
+    }
+  });
+  const id = useId();
+
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const sync = () => applyInkSaver(el.contentDocument, on);
+    sync();
+    el.addEventListener('load', sync);
+    return () => {
+      el.removeEventListener('load', sync);
+      applyInkSaver(el.contentDocument, false);
+    };
+  }, [frame, on]);
+
+  return (
+    <div className="px-3 sm:px-5 py-1.5 border-b border-[var(--workspace-border)]">
+      <label
+        htmlFor={id}
+        className="min-h-11 min-w-11 inline-flex items-center gap-2 cursor-pointer text-sm font-medium"
+      >
+        <input
+          id={id}
+          type="checkbox"
+          checked={on}
+          onChange={(event) => {
+            const next = event.target.checked;
+            setOn(next);
+            try {
+              localStorage.setItem(INK_KEY, next ? '1' : '0');
+            } catch {
+              // Blocked storage: the preference stays for this session only.
+            }
+            applyInkSaver(frame.current?.contentDocument, next);
+          }}
+          className="h-5 w-5 accent-[var(--workspace-sage)]"
+        />
+        <span>Ink-Saver (Black &amp; White)</span>
+      </label>
+    </div>
+  );
+}
+
+/** Adds the active ink-saver style to a native print copy of the HTML, when present. */
+export function ink(html: string, doc: Document): string {
+  const style = doc.getElementById('workspace-ink-saver');
+  if (!style?.textContent) return html;
+  const tag = `<style id="workspace-ink-saver">${style.textContent}</style>`;
+  return /<\/head>/i.test(html) ? html.replace(/<\/head>/i, `${tag}</head>`) : `${tag}${html}`;
 }

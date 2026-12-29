@@ -30,7 +30,7 @@ import type {
   YouthProjectBook,
 } from '../../../domain/models';
 
-const TS = '2026-06-01T12:00:00.000Z';
+export const TS = '2026-06-01T12:00:00.000Z';
 export const THUMB =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 export const FULL =

@@ -101,6 +101,7 @@ function renderEditor(options: {
   onRememberWeightUnit?: (unit: string) => void | Promise<void>;
   onOpenRecoveryBackups?: () => void;
   preferredUnit?: 'lbs_oz' | 'lbs_oz_hash' | 'lbs' | 'grams' | 'kg';
+  workspaceRestoreAtIso?: string;
 } = {}) {
   const onSave = vi.fn(async (_draft: AnimalSaveDraft, _pendingPhotos?: OptimizedImagePayload[]) => {
     const behaviour = options.save ?? { kind: 'ok' };
@@ -112,6 +113,7 @@ function renderEditor(options: {
   const view = render(
     <AnimalEditorModal
       initialAnimal={options.animal ?? null}
+      workspaceRestoreAtIso={options.workspaceRestoreAtIso}
       speciesProfile={speciesProfile}
       speciesAnimals={[doe]}
       speciesCages={[]}
@@ -441,7 +443,7 @@ describe('AnimalEditorModal breed picker', () => {
 });
 
 describe('AnimalEditorModal draft recovery', () => {
-  const DRAFT_KEY = 'pedigree.formDraft.animal-editor:Rabbit:a-doe';
+  const DRAFT_KEY = 'pedigree.formDraft.animal-editor:initial|Rabbit|a-doe';
 
   it('drafts every saved field, guards a new-field change, and restores it later', async () => {
     const { view, onClose } = renderEditor({ animal: doe });
@@ -453,7 +455,7 @@ describe('AnimalEditorModal draft recovery', () => {
         data?: { version?: number; fields?: unknown[] };
       };
       expect(stored.data?.version).toBe(2);
-      expect(stored.data?.fields).toHaveLength(38);
+      expect(stored.data?.fields).toHaveLength(40);
       expect(stored.data?.fields?.[37]).toBe('Reference');
     });
 
@@ -467,6 +469,20 @@ describe('AnimalEditorModal draft recovery', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     await waitFor(() => expect(second.onSave).toHaveBeenCalledTimes(1));
     expect(second.onSave.mock.calls[0][0].ownershipType).toBe('Reference');
+  });
+
+  it('does not apply a draft from before a workspace restore to a restored record', async () => {
+    const oldKey =
+      'pedigree.formDraft.animal-editor:2026-01-01T00:00:00.000Z|Rabbit|a-doe';
+    window.localStorage.setItem(
+      oldKey,
+      JSON.stringify({ v: 1, at: Date.now(), data: { fields: Array(31).fill('') } })
+    );
+
+    renderEditor({ animal: doe, workspaceRestoreAtIso: '2026-02-02T00:00:00.000Z' });
+
+    expect((screen.getByLabelText(/Animal Name/) as HTMLInputElement).value).toBe(doe.name);
+    expect(screen.queryByText(/Draft restored/)).toBeNull();
   });
 
   it('fills new draft fields from the record when restoring a legacy 31-field draft', async () => {
@@ -616,16 +632,30 @@ describe('AnimalEditorModal photos', () => {
 
     const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
     expect(alert.textContent).toBe(
-      'Could not prepare "broken.jpg" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+      'Could not prepare "broken.jpg" as a photo. Choose a JPG or PNG image.'
     );
     expect(screen.queryByText(/Staged/)).toBeNull();
+  });
+
+  it('filters a non-image before the optimizer and sanitizes its name in the failure', async () => {
+    optimizer.optimizeImageFile.mockImplementation(async (file: File) => optimizedPhoto(file.name));
+    const { view } = renderEditor();
+    const file = new File(['notes'], 'C:\\secret\\notes.txt', { type: 'text/plain' });
+
+    fireEvent.change(photoInput(view), { target: { files: [file] } });
+
+    const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
+    expect(alert.textContent).toBe(
+      'Could not prepare "C:secretnotes.txt" as a photo. Choose a JPG or PNG image.'
+    );
+    expect(optimizer.optimizeImageFile).not.toHaveBeenCalled();
   });
 
   it('shows the too-large refusal and keeps the type sentence for a text file', async () => {
     optimizer.optimizeImageFile.mockImplementation(async (file: File) => {
       if (file.name === 'huge-dims-16385.png') {
         throw new Error(
-          'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+          'This photo is too large to add. Resize it and try again.'
         );
       }
       throw new Error(`Unsupported or unreadable image format (${file.name}). Try JPG, PNG, or WebP.`);
@@ -636,13 +666,13 @@ describe('AnimalEditorModal photos', () => {
       target: { files: [fileOf('huge-dims-16385.png', 55_392)] },
     });
     expect((await screen.findByRole('alert', {}, { timeout: 5_000 })).textContent).toBe(
-      'This photo is too large to add. Choose a smaller photo, or resize it and try again.'
+      'This photo is too large to add. Resize it and try again.'
     );
 
     fireEvent.change(photoInput(view), { target: { files: [fileOf('notes.txt', 64)] } });
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Could not prepare "notes.txt" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+        'Could not prepare "notes.txt" as a photo. Choose a JPG or PNG image.'
       )
     );
   });
@@ -728,7 +758,11 @@ describe('AnimalEditorModal save failures', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
       expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
     } finally {
-      HTMLElement.prototype.scrollIntoView = original;
+      if (original) {
+        HTMLElement.prototype.scrollIntoView = original;
+      } else {
+        Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
+      }
     }
   });
 });

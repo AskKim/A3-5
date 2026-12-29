@@ -14,7 +14,7 @@ import {
 import {
   resetPreviewHiddenPanelsCache,
   setPreviewHiddenPanelsEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 import { HEAVY_SECTION_NODE_THRESHOLD, summarizeHeavySections } from '../ModuleOwnershipInventory';
 import { ModuleOwned } from '../ModuleOwned';
 

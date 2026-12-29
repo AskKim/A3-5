@@ -49,6 +49,7 @@ someone's records.
    `docs/THREAT_MODEL.md` under *Owner settings*, because a commit cannot set it.
 4. If a credential leaked, it is treated as live until the owner confirms it was rotated.
 5. Rotation: the maintainer rotates the leaked credential at its provider, then updates the matching secret under Settings → Secrets and variables → Actions; never commit the new value.
+6. Signing keys and store credentials must be rotated if they are ever committed by mistake.
 
 ## Safe harbour
 

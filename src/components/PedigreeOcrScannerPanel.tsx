@@ -46,7 +46,7 @@ import {
   scanPedigreeDocumentFile,
 } from '../app/ports/pedigreeOcrScanner';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { ModuleBadge } from './ModuleBadgeInspectorHost';
 
 interface PedigreeOcrScannerPanelProps {
   snapshot: WorkspaceSnapshot;

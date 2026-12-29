@@ -10,4 +10,4 @@
  * callers stay unchanged.
  */
 
-export { assemblePdfDocument, type PdfObject } from '@engine/render/pdfWriter';
+export { assemblePdfDocument } from '@engine/render/pdfWriter';

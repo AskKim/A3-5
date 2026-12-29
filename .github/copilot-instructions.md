@@ -11,6 +11,7 @@ Before reading code, answering questions, or proposing edits, read and strictly 
 - Canonical: AGENTS.md; npm run rules:load first.
 - Queue: docs/agent/state/REMAINING_WORK.md; Admin → Agent expectations.
 - Reply: ALIGNED; PLANS: mine=… claimed=<n> open=<n>; EXISTING INCOMPLETE: …; STATUS: <≤45>; Verified:/Landed:; NOW:; Need from you: …
+- Plan claims: plans and claims live in `AskKim/staging` (`plans/` and `claims/`); claim the whole plan on the wire before starting, keep the claim heartbeated, and release it when the work lands.
 - Stack: React+Vite+TypeScript stays; android-wrapper/ thin shell.
 - Layers: @engine/* no domain terms→@features/* no siblings→@domain/* zero DOM→@app/*.
 - Safety: no `as any`/`@ts-ignore`/`@ts-expect-error`; never alter `src/main.tsx`/`src/App.tsx`/`index.html` under `BOOT_ENTRY_LOCK_CHECKSUMS` unless explicitly requested and safe.

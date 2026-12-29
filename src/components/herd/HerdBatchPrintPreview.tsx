@@ -11,17 +11,19 @@
  * screen still owns the selection and the photo cache and passes them under the same names the code
  * already used. `onClose` is the screen's reset callback.
  */
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { Animal, SpeciesProfile, WorkspaceSettings } from '../../domain/models';
 import {
-  BatchPrintOptions,
+  type BatchPrintOptions,
   buildBatchPrintFileName,
   computeBatchPrintPageCount,
   generateBatchPrintHtml,
   getBatchPrintLayoutSpec,
 } from '../../domain/batchPrint';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
+import { Tabs } from '../print-preview/BinderOptionsPanel';
 
 interface HerdBatchPrintPreviewProps {
   batchPrintSubjects: Animal[] | null;
@@ -52,6 +54,7 @@ export function HerdBatchPrintPreview({
   appBaseUrl,
   onClose,
 }: HerdBatchPrintPreviewProps) {
+  const [dividerHtml, setDividerHtml] = useState('');
   const batchPhotoDataUrlByAnimalId = useMemo<Record<string, string> | undefined>(() => {
     if (!batchPrintSubjects || !batchPrintOptions.includePhotos) return undefined;
     const map: Record<string, string> = {};
@@ -119,12 +122,20 @@ export function HerdBatchPrintPreview({
           batchPrintOptions.layout,
           batchPrintSubjects.length
         )}
-        htmlContent={batchPrintHtml}
+        htmlContent={dividerHtml || batchPrintHtml}
         batchPrintOptions={batchPrintOptions}
         onChangeBatchPrintOptions={setBatchPrintOptions}
         batchAnimalCount={batchPrintSubjects.length}
         batchPageCount={batchPrintPageCount}
         batchPhotoHydrating={batchPhotoHydrating}
+        extraToolbarContent={
+          <Tabs
+            animals={batchPrintSubjects}
+            base={batchPrintHtml}
+            onHtml={setDividerHtml}
+            cagesEnabled={isAppRouteEnabled('cages')}
+          />
+        }
         onClose={onClose}
       />
     </HerdModalSuspenseBoundary>

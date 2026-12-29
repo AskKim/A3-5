@@ -75,7 +75,7 @@ schema already exist; the page points at them.
 - What past sweeps already ruled out: [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md). Read it before reporting, so a round does not re-solve a settled one.
 - Settled choices: [`../../decisions/decisions.json`](../../decisions/decisions.json). A finding that contradicts a live row is a finding against the row, and the row wins until the owner changes it.
 - What each screen reads and writes: [`SITE_FIELD_GUIDE.md`](../state/SITE_FIELD_GUIDE.md), a dated snapshot — re-check it.
-- Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
+- Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md).
 
 This page adds the layer order, the finding bar, the record shape, the proof and the round close.
 
@@ -143,7 +143,7 @@ A green gate alone is not the proof, and a screenshot with no console check is h
 ##### 5. How to close a round
 
 1. Land the round's fixes in one landing (`AGENTS.md` §8, [`LANDING.md`](../../user-terms/LANDING.md)). Unlanded findings are invisible to the next chat.
-2. Delete every plan file the round finished and release its claim ([`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md)).
+2. Delete every plan file the round finished and release its claim ([`WORK_ORDER_PROTOCOL.md`](../../user-terms/WORK_ORDER_PROTOCOL.md)).
 3. Write the next round's start as at most five lines: `layer — symptom — file — next check`. Anything not taken moves to [`../../plans/suggestions-backlog.md`](../../plans/suggestions-backlog.md) or is dropped.
 4. Close with: the layer covered, findings in and out (counts only), what was fixed and proved, and those five lines.
 
@@ -357,7 +357,7 @@ a show entry form, so a judge and the keeper's spreadsheet do not match names.
 
 `src/domain/models/helpers.ts:195` is the canonical one (it answers `''` for a non-finite offset, per
 the ruled-out entry IMP-588). `src/domain/calendarImportSample.ts:85` carries a private copy. Tests
-import the canonical helper (for example `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts:11`).
+import the canonical helper (for example `src/domain/__tests__/dateAndAgeHelpers.test.ts`).
 
 **Cost:** small today, medium the day one copy learns a new guard.
 
@@ -398,7 +398,7 @@ already right) plus `countSpeciesTestingRecords` (`:1191`), used by `src/domain/
 | Storage | `src/storage/` (49 files) with `src/native/` and `@engine/bridge/*` | **Yes**, widely: 39 files under `src/hooks/` import it, and 2 components import it type-only (`src/components/routes/types.ts:22`, `src/components/developmentScreenStoreProps.ts:28`). `src/domain` touches it only in tests. |
 | Domain rules | `src/domain/` (177 files) | **No** — nothing in `src/domain` imports a component or a hook except seven tests (`breedSpelling`, `cullCounts`, `gateScriptsFailClosed`, `importMessyFiles`, `keeperSettingsSectionNames`, `legacyV4FixtureRestore`, `syncConflictExpiry`, all in `src/domain/__tests__/`), and DOM use is confined to generated HTML strings (see the note at the end of the extraction list). |
 | Importers and exporters | `src/domain/importers/registry.ts:22` (`PLATFORM_IMPORTERS`), `src/domain/exporters/registry.ts`, `packages/engine/src/features/{csv-importer,csv-exporter,ics-calendar,ocr-parser,backup-vault,document-export,reminders,viewport}` | Screens mount them through `src/components/ImportExportHubScreen.tsx` and the feature panels; the registries are hand-kept arrays. |
-| PDF output | `src/domain/pdfExporter.ts` (56 lines) with `src/domain/pdf/*` (8 files), no outside library; app-side wiring in `src/app/pedigreePdfActions.ts`; print HTML in `packages/engine/src/features/document-export/htmlPrintPackage.ts` | Components call it through the store slice; two component tests import `domain/pdf/pedigreePdf` directly (`crossbreedHidden.render.test.tsx:33`, `woolHiddenModule.render.test.tsx:42`). |
+| PDF output | `src/domain/pdfExporter.ts` (56 lines) with `src/domain/pdf/*` (14 files), no outside library; app-side wiring in `src/app/pedigreePdfActions.ts`; print HTML in `packages/engine/src/features/document-export/htmlPrintPackage.ts` | Components call it through the store slice; two component tests import `domain/pdf/pedigreePdf` directly (`crossbreedHidden.render.test.tsx:33`, `woolHiddenModule.render.test.tsx:42`). |
 | Scheduling and chores | `src/domain/scheduler.ts`, `src/domain/taskMaster.ts`, `src/domain/calendarExport.ts`, `src/domain/facilityBoard.ts` | **No** — every site calls the shared open-task rule in `src/domain/models/helpers.ts:1571`–`:1597`, proved by `openTaskRule.test.ts`. |
 | React components | `src/components/` (308 files) with the store in `src/hooks/` (71 files, 66 under `workspaceStore/`) | No hook imports a component (`rg` answers 0). |
 

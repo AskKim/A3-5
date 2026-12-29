@@ -10,10 +10,11 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PrintPreviewModal } from '../PrintPreviewModal';
+import { resetSandboxModuleOverridesCache } from '../../app/moduleHiderIds';
 import {
   resetModuleBadgeCache,
   setModuleBadgeEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 
 /** Module ids this file switches off; the real predicate decides every other id. */
 const { HIDDEN_MODULES, FORCED_MODULES } = vi.hoisted(() => ({
@@ -96,6 +97,62 @@ describe('PrintPreviewModal', () => {
 
     fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps ink-saver hidden with binder, then toggles and persists it when binder is on', () => {
+    window.localStorage.clear();
+    resetSandboxModuleOverridesCache();
+    const hidden = render(
+      <PrintPreviewModal
+        title="Pedigree Preview"
+        filename="pedigree.htm"
+        htmlContent="<h1>Willow</h1>"
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.queryByLabelText('Ink-Saver (Black & White)')).toBeNull();
+    hidden.unmount();
+
+    window.localStorage.setItem(
+      'pedigree.dev.moduleStatusOverrides.v1',
+      JSON.stringify({ binder: 'active' })
+    );
+    resetSandboxModuleOverridesCache();
+    const first = render(
+      <PrintPreviewModal
+        title="Pedigree Preview"
+        filename="pedigree.htm"
+        htmlContent="<html><head><style>body { background: #f4e6c8; }</style></head><body><h1>Willow</h1></body></html>"
+        onClose={vi.fn()}
+      />
+    );
+    const toggle = screen.getByLabelText('Ink-Saver (Black & White)') as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
+    const doc = document.querySelector('iframe')?.contentDocument;
+    const injected = doc?.getElementById('workspace-ink-saver');
+    if (injected) {
+      expect(injected.textContent).toContain('background:#fff!important');
+      expect(injected.textContent).toContain('color:#000!important');
+    }
+    expect(window.localStorage.getItem('pedigree.print.ink.v1')).toBe('1');
+    first.unmount();
+
+    render(
+      <PrintPreviewModal
+        title="Pedigree Preview"
+        filename="pedigree.htm"
+        htmlContent="<h1>Willow</h1>"
+        onClose={vi.fn()}
+      />
+    );
+    expect((screen.getByLabelText('Ink-Saver (Black & White)') as HTMLInputElement).checked).toBe(
+      true
+    );
+    window.localStorage.clear();
+    resetSandboxModuleOverridesCache();
   });
 
   it('zooms the preview and toggles the primary photo', () => {

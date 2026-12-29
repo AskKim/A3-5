@@ -23,6 +23,7 @@ import {
   type IncomingFilePort,
 } from '../incomingFile';
 import { pedigreeBridge } from '../../../native/pedigreeBridge';
+import { MAX_JSON_BACKUP_BYTES } from '../../../domain/inputSanitization';
 
 // The notice handler is judged by what it records: the real logger writes to localStorage, and the
 // assertion here is the entry it asks for, not where it lands.
@@ -128,11 +129,11 @@ describe('incoming file port', () => {
       filename: 'herd.json',
       mimeType: 'application/json',
       source: 'view',
-      base64Data: 'aGk=',
+      base64Data: 'e30=',
     });
     expect(file?.name).toBe('herd.json');
     expect(file?.type).toBe('application/json');
-    expect(await file?.text()).toBe('hi');
+    expect(await file?.text()).toBe('{}');
     expect(
       await nativeIncomingFilePort.toFile({ filename: 'x.json', mimeType: 'text/plain', source: 'view' })
     ).toBeNull();
@@ -352,11 +353,47 @@ describe('web file launch port', () => {
     const files = await collectSharedTargetFiles();
 
     expect(files.map((file) => file.name)).toEqual(['a.json']);
-    expect(deleted).toEqual([firstKey]);
+    expect(deleted).toEqual([firstKey, secondKey]);
+  });
+
+  it('refuses an unsupported, wrong-type, oversized or unsafe-name launched file in the port', async () => {
+    logDiagnosticEventMock.mockClear();
+    const listener = vi.fn();
+    const stop = webIncomingFilePort.subscribe(listener);
+    const weird = deliverLaunchedWebFile(
+      new File(['{}'], 'C:\\temp/bad\u0007.json', { type: 'application/json' })
+    );
+    expect(weird.filename).toBe('C:tempbad.json');
+    const weirdFile = await webIncomingFilePort.toFile(weird);
+    expect(weirdFile?.name).toBe('C:tempbad.json');
+    const wrongType = deliverLaunchedWebFile(
+      new File(['<html>'], 'not-a-backup.txt', { type: 'text/plain' })
+    );
+    expect(await webIncomingFilePort.toFile(wrongType)).toBeNull();
+    const wrongMagic = deliverLaunchedWebFile(
+      new File(['<html>'], 'fake.json', { type: 'application/json' })
+    );
+    expect(await webIncomingFilePort.toFile(wrongMagic)).toBeNull();
+    const huge = new File(['{}'], 'huge.json', { type: 'application/json' });
+    Object.defineProperty(huge, 'size', { value: MAX_JSON_BACKUP_BYTES + 1 });
+    const hugeHandoff = deliverLaunchedWebFile(huge);
+    expect(await webIncomingFilePort.toFile(hugeHandoff)).toBeNull();
+    expect(
+      await nativeIncomingFilePort.toFile({
+        filename: 'fake.json',
+        mimeType: 'application/json',
+        source: 'view',
+        base64Data: 'aGVsbG8=',
+      })
+    ).toBeNull();
+    expect(logDiagnosticEventMock).toHaveBeenCalledWith(expect.objectContaining({ level: 'warn' }));
+    stop();
   });
 
   it('reads a launchQueue handle into the hub channel', async () => {
-    const getFile = vi.fn(async () => new File(['{"a":1}'], 'bundle.zip', { type: 'application/zip' }));
+    const getFile = vi.fn(
+      async () => new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], 'bundle.zip', { type: 'application/zip' })
+    );
     const setConsumer = vi.fn((consumer: (params: { files?: FileSystemFileHandle[] }) => void) => {
       consumer({ files: [{ getFile } as unknown as FileSystemFileHandle] });
     });
@@ -484,19 +521,21 @@ describe('native incoming file size ceiling', () => {
     vi.resetModules();
     const fresh = await import('../incomingFile');
     const first = fresh.deliverLaunchedWebFile(
-      new File(['one'], 'drop-first.json', { type: 'application/json' })
+      new File(['{}'], 'drop-first.json', { type: 'application/json' })
     );
-    const second = fresh.deliverLaunchedWebFile(new File(['two'], 'keep-second.json', { type: '' }));
-    const third = fresh.deliverLaunchedWebFile(new File(['three'], 'keep-third.unknown', { type: '' }));
+    const second = fresh.deliverLaunchedWebFile(new File(['{}'], 'keep-second.json', { type: '' }));
+    const third = fresh.deliverLaunchedWebFile(
+      new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], 'keep-third.zip', { type: '' })
+    );
 
     const seen: string[] = [];
     const stop = fresh.webIncomingFilePort.subscribe((handoff) => seen.push(handoff.filename));
 
     // The limit is two, so the oldest handoff is dropped rather than replayed on a cold start.
-    expect(seen).toEqual(['keep-second.json', 'keep-third.unknown']);
+    expect(seen).toEqual(['keep-second.json', 'keep-third.zip']);
     expect(await fresh.webIncomingFilePort.toFile(first)).toBeNull();
     expect((await fresh.webIncomingFilePort.toFile(second))?.name).toBe('keep-second.json');
-    expect((await fresh.webIncomingFilePort.toFile(third))?.name).toBe('keep-third.unknown');
+    expect((await fresh.webIncomingFilePort.toFile(third))?.name).toBe('keep-third.zip');
     stop();
   });
 
@@ -621,14 +660,14 @@ describe('native incoming file size ceiling', () => {
       filename: 'herd.json',
       mimeType: 'application/json',
       source: 'view' as const,
-      base64Data: 'aGk=',
+      base64Data: 'e30=',
     };
     expect(defaultIncomingFilePort.isSupported()).toBe(true);
-    expect(Array.from(defaultIncomingFilePort.readBytes(envelope) ?? [])).toEqual([104, 105]);
+    expect(Array.from(defaultIncomingFilePort.readBytes(envelope) ?? [])).toEqual([123, 125]);
 
     const nativeFile = await defaultIncomingFilePort.toFile(envelope);
     expect(nativeFile?.name).toBe('herd.json');
-    expect(await nativeFile?.text()).toBe('hi');
+    expect(await nativeFile?.text()).toBe('{}');
 
     const handoff = deliverLaunchedWebFile(new File(['{}'], 'launched.json', { type: 'application/json' }));
     const launchedFile = await defaultIncomingFilePort.toFile(handoff);

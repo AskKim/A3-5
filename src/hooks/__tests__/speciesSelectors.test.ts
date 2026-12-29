@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Animal, AnimalPhoto, WorkspaceTask } from '../../domain/models';
 import {
   collectionRevKey,
+  herdListScrollMemory,
   invalidateSpeciesSelectorCache,
   memoizeByCollectionRev,
   resetSpeciesSelectorCache,
@@ -69,6 +70,12 @@ describe('dataset replacement', () => {
     const after = selectSpeciesAnimals([animal('a', 'Zed', 1)], 'Sheep');
     expect(after).not.toBe(before);
     expect(after[0].name).toBe('Zed');
+  });
+
+  it('clears the saved herd list scroll position with the replaced dataset', () => {
+    herdListScrollMemory.top = 240;
+    invalidateSpeciesSelectorCache();
+    expect(herdListScrollMemory.top).toBe(0);
   });
 
   it('shows a rename that only moved updatedAt, not _rev', () => {

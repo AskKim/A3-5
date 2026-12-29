@@ -19,8 +19,10 @@ import {
   resolveImageOptimizationPreset,
 } from '../../domain/imageOptimizationSpec';
 import {
+  isImageFileLike,
   MAX_PHOTO_BATCH_COUNT,
   MAX_PHOTO_UPLOAD_BYTES,
+  sanitizeFileName,
   validateUploadFileSize,
 } from '../../domain/inputSanitization';
 import {
@@ -28,13 +30,6 @@ import {
   getImageOptimizerPort,
   photoOffNoticeForAssessment,
 } from '../../app/ports/imageOptimizer';
-
-export interface AnimalEditorCloseGuardParams {
-  form: ReturnType<typeof useAnimalEditorForm>;
-  onClose: () => void;
-  nameInputRef: RefObject<HTMLInputElement | null>;
-  stagedPhotoCount: number;
-}
 
 export function useAnimalEditorCloseGuard(
   form: ReturnType<typeof useAnimalEditorForm>,
@@ -101,10 +96,6 @@ export function useAnimalEditorCloseGuard(
   ] as const;
 }
 
-export interface AnimalEditorPhotoPickerParams {
-  optimizationPresetId?: ImageOptimizationPresetId;
-}
-
 export function useAnimalEditorPhotoPicker(optimizationPresetId?: ImageOptimizationPresetId) {
   const [stagedPhotos, setStagedPhotos] = useState<OptimizedImagePayload[]>([]);
   const photosOffNotice = photoOffNoticeForAssessment({ tier: detectCurrentDeviceTierForPhotos() });
@@ -133,8 +124,14 @@ export function useAnimalEditorPhotoPicker(optimizationPresetId?: ImageOptimizat
       for (let i = 0; i < countToProcess; i++) {
         const file = selectedFiles[i];
         if (!file) continue;
+        const safeName = sanitizeFileName(file.name);
+        const failure = `Could not prepare "${safeName}" as a photo. Choose a JPG or PNG image.`;
+        if (!isImageFileLike(file)) {
+          failures.push(failure);
+          continue;
+        }
         const sizeCheck = validateUploadFileSize(
-          file.name,
+          safeName,
           file.size,
           MAX_PHOTO_UPLOAD_BYTES,
           'an animal photo'
@@ -150,11 +147,7 @@ export function useAnimalEditorPhotoPicker(optimizationPresetId?: ImageOptimizat
           // Recorded in failures list surfaced to user after batch completes.
           // A pixel-limit refusal already names the real problem; keep its words.
           const reason = err instanceof Error ? err.message : '';
-          failures.push(
-            reason.includes('too large to add')
-              ? reason
-              : `Could not prepare "${file.name}" as a photo. Choose a JPG, PNG, or WebP image and try again.`
-          );
+          failures.push(reason.includes('too large to add') ? reason : failure);
         }
       }
       if (next.length > 0) {
@@ -166,7 +159,7 @@ export function useAnimalEditorPhotoPicker(optimizationPresetId?: ImageOptimizat
     } catch {
       // Shown beside the photo controls; the animal stays open for another try.
       setPhotoError(
-        'Could not prepare the selected photos. Choose a JPG, PNG, or WebP image and try again.'
+        'Could not prepare the selected photos. Choose a JPG or PNG image.'
       );
     } finally {
       setIsOptimizingPhotos(false);

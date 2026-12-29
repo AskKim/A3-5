@@ -18,7 +18,8 @@
  * Ownership split: the store keeps the snapshot state, the adapter instance and the write queue; this
  * slice receives them as ports. Reset paths re-render through `setSnapshot`, and a clean rebuild also
  * clears the selected animal via `resetSelections`. The action bodies live in
- * `diagnosticsPhotoMaintenance.ts` and `diagnosticsDatabaseRecovery.ts`.
+ * `diagnosticsMaintenanceUnits.ts` and load on demand through the existing lazy `aiStudioShared`
+ * chunk, so the first screen carries only these wrappers and pays no request.
  */
 
 import { useCallback, useMemo } from 'react';
@@ -27,18 +28,6 @@ import type {
   DiagnosticsMaintenance,
   DiagnosticsMaintenanceDeps,
 } from './diagnosticsMaintenanceDeps';
-import {
-  analyzePhotoStorageFootprintAction,
-  pruneOrphanAnimalPhotosAction,
-  pruneFullResPhotoPayloadsKeepingThumbnailsAction,
-  reoptimizeOversizedAnimalPhotosAction,
-} from './diagnosticsMaintenanceUnits';
-import {
-  purgeCorruptedCachesAndRecoverAction,
-  resetDatabaseConnectionAction,
-  runHealthCheckAndRepairAction,
-  scanDatabaseHealthAction,
-} from './diagnosticsMaintenanceUnits';
 
 export type {
   DiagnosticsMaintenance,
@@ -46,18 +35,44 @@ export type {
   DiagnosticsMaintenanceStoragePort,
 } from './diagnosticsMaintenanceDeps';
 
-export {
-  analyzePhotoStorageFootprintAction,
-  pruneOrphanAnimalPhotosAction,
-  pruneFullResPhotoPayloadsKeepingThumbnailsAction,
-  reoptimizeOversizedAnimalPhotosAction,
-} from './diagnosticsMaintenanceUnits';
-export {
-  purgeCorruptedCachesAndRecoverAction,
-  resetDatabaseConnectionAction,
-  runHealthCheckAndRepairAction,
-  scanDatabaseHealthAction,
-} from './diagnosticsMaintenanceUnits';
+type DiagnosticsMaintenanceActionExports = typeof import('./diagnosticsMaintenanceUnits');
+
+/** Loads the action bodies once, on the first diagnostics-maintenance action that needs them. */
+const loadDiagnosticsMaintenanceActions = () => import('./diagnosticsMaintenanceUnits');
+
+const lazyDiagnosticsMaintenanceAction = <T extends (...args: never[]) => unknown>(
+  name: keyof DiagnosticsMaintenanceActionExports
+): T =>
+  ((...args: unknown[]) =>
+    loadDiagnosticsMaintenanceActions().then((actions) =>
+      (actions[name] as unknown as (...input: unknown[]) => unknown)(...args)
+    )) as unknown as T;
+
+export const analyzePhotoStorageFootprintAction = lazyDiagnosticsMaintenanceAction<
+  DiagnosticsMaintenanceActionExports['analyzePhotoStorageFootprintAction']
+>('analyzePhotoStorageFootprintAction');
+export const pruneOrphanAnimalPhotosAction = lazyDiagnosticsMaintenanceAction<
+  DiagnosticsMaintenanceActionExports['pruneOrphanAnimalPhotosAction']
+>('pruneOrphanAnimalPhotosAction');
+export const reoptimizeOversizedAnimalPhotosAction = lazyDiagnosticsMaintenanceAction<
+  DiagnosticsMaintenanceActionExports['reoptimizeOversizedAnimalPhotosAction']
+>('reoptimizeOversizedAnimalPhotosAction');
+export const pruneFullResPhotoPayloadsKeepingThumbnailsAction =
+  lazyDiagnosticsMaintenanceAction<
+    DiagnosticsMaintenanceActionExports['pruneFullResPhotoPayloadsKeepingThumbnailsAction']
+  >('pruneFullResPhotoPayloadsKeepingThumbnailsAction');
+export const scanDatabaseHealthAction = lazyDiagnosticsMaintenanceAction<
+  DiagnosticsMaintenanceActionExports['scanDatabaseHealthAction']
+>('scanDatabaseHealthAction');
+export const runHealthCheckAndRepairAction = lazyDiagnosticsMaintenanceAction<
+  DiagnosticsMaintenanceActionExports['runHealthCheckAndRepairAction']
+>('runHealthCheckAndRepairAction');
+export const resetDatabaseConnectionAction = lazyDiagnosticsMaintenanceAction<
+  DiagnosticsMaintenanceActionExports['resetDatabaseConnectionAction']
+>('resetDatabaseConnectionAction');
+export const purgeCorruptedCachesAndRecoverAction = lazyDiagnosticsMaintenanceAction<
+  DiagnosticsMaintenanceActionExports['purgeCorruptedCachesAndRecoverAction']
+>('purgeCorruptedCachesAndRecoverAction');
 
 export function useDiagnosticsMaintenance(
   deps: DiagnosticsMaintenanceDeps
@@ -107,7 +122,8 @@ export function useDiagnosticsMaintenance(
   );
 
   const analyzePhotoStorageFootprint = useCallback(
-    (presetId?: ImageOptimizationPresetId) => analyzePhotoStorageFootprintAction(ports, presetId),
+    (presetId?: ImageOptimizationPresetId) =>
+      analyzePhotoStorageFootprintAction(ports, presetId),
     [ports]
   );
   const pruneOrphanAnimalPhotos = useCallback(
@@ -123,9 +139,18 @@ export function useDiagnosticsMaintenance(
     () => pruneFullResPhotoPayloadsKeepingThumbnailsAction(ports),
     [ports]
   );
-  const scanDatabaseHealth = useCallback(() => scanDatabaseHealthAction(ports), [ports]);
-  const runHealthCheckAndRepair = useCallback(() => runHealthCheckAndRepairAction(ports), [ports]);
-  const resetDatabaseConnection = useCallback(() => resetDatabaseConnectionAction(ports), [ports]);
+  const scanDatabaseHealth = useCallback(
+    () => scanDatabaseHealthAction(ports),
+    [ports]
+  );
+  const runHealthCheckAndRepair = useCallback(
+    () => runHealthCheckAndRepairAction(ports),
+    [ports]
+  );
+  const resetDatabaseConnection = useCallback(
+    () => resetDatabaseConnectionAction(ports),
+    [ports]
+  );
   const purgeCorruptedCachesAndRecover = useCallback(
     (options: { downloadBackupFirst: boolean; rebuildLocalDb: boolean }) =>
       purgeCorruptedCachesAndRecoverAction(ports, options),

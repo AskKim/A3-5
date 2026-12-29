@@ -18,6 +18,220 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 11:13 CST — bo
+
+- Did: Daily retired-docs sweep on A3-5 main: deleted 16 retired findings pages under docs/agent/findings/, dropped their rows from docs/README.md and docs/agent/LIVE_DOCS.txt, and removed the empty findings index section.
+- Ref: Docs only; no report or findings file added, and no other file changed.
+- Do not repeat: Nothing; refresh live docs list or archive pages later if Kim asks.
+
+### 2026-12-28 22:59 CST — bo
+
+- Did: Fifteenth dead-export pass on A3-5 main: reviewed the 13 remaining candidates and removed none. Skipped 9 exports imported by vite.config.ts (BuildIdentity, bootMapPlugin, cspMetaPlugin, llmsAlternateLinkPlugin, minifyBootAssetsPlugin, promptsProsePlugin, runtimeCacheManifestPlugin, sharedArchiveWorkerPlugin, teamworkDocsPlugin), RouteExpectation because it is used nowhere inside its own file and is not a constant, and 3 storage port or probe types (RescueDatabaseLaneSummary, StorageStressAdapterPort, StressRows).
+- Ref: Checks confirmed on unchanged main: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, no touched area needed focused tests. No report or findings file added.
+- Do not repeat: Nothing; 13 candidates remain and all are skipped by purpose.
+
+### 2026-12-28 22:48 CST — bo
+
+- Did: Fourteenth dead-export pass on A3-5 main: un-exported 17 internal names across 11 files in three area commits (land, doc-claim and plugin option types; species due, forecast and preset helpers; transfer, vet visit and poster types). Removed only the export keyword from types, one function and one constant still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes, the exporter registry and BuildIdentity (imported by vite.config.ts).
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (16 test files, 172 tests). No report or findings file added.
+- Do not repeat: Nothing; 13 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 22:29 CST — bo
+
+- Did: Thirteenth dead-export pass on A3-5 main: un-exported 20 internal types across 17 files in three area commits (620fa8ec6 script library option and helper types, 537edd551 verification result and source types, 57347ff03 report, prerender and site identity types). Removed only the export keyword from types still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (14 test files, 118 tests). No report or findings file added.
+- Do not repeat: Nothing; 30 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 22:05 CST — bo
+
+- Did: Twelfth dead-export pass on A3-5 main: un-exported 20 internal types across 10 files in four area commits (a88b26b2b hidden build and human queue types, 60864b98e merge integrity option and outcome types, 38387aa92 verification report types, 4b1811d09 source breeder directory types). Removed only the export keyword from types still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (10 test files, 90 tests). No report or findings file added.
+- Do not repeat: Nothing; 50 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:44 CST — bo
+
+- Did: Eleventh dead-export pass on A3-5 main: un-exported 21 internal names across 7 files in three area commits (74d039009 script verification and claims types, cca25c407 reflow route plan types, 4ed5b132b cold-store and snapshot helpers). Removed only the export keyword from types, message constants and helpers still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (8 test files, 48 tests). No report or findings file added.
+- Do not repeat: Nothing; 70 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:24 CST — bo
+
+- Did: Tenth dead-export pass on A3-5 main: un-exported 20 internal names across 16 files in three area commits (e145fcef3 importer and conflict types, 297557ff6 domain display and planning types, da6c29c68 snapshot, transfer and variety helpers). Deleted the unused ALLOWED_TRANSFER_PHOTO_MIMES constant; removed only the export keyword from the other 19 names still used inside their own files. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (15 test files, 117 tests). No report or findings file added.
+- Do not repeat: Nothing; about 110 candidates remain in the src, scripts and checks census for a later bounded pass.
+
+### 2026-12-28 21:08 CST — bo
+
+- Did: Ninth dead-export pass on A3-5 main: un-exported 20 internal names across 9 files in four area commits (2b56c1658 decision and baseline check types, 3538fb123 feed recall and litter theme types, 042393715 gap finder, saved view and task pack types, 0453abfc3 sale sheet and shows transfer types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (9 test files, 57 tests). No report or findings file added.
+- Do not repeat: Nothing; about 111 candidates remain for a later bounded pass.
+
+### 2026-12-28 20:20 CST — bo
+
+- Did: Seventh dead-export pass on A3-5 main: un-exported 20 internal names across 19 files in four area commits (5c5d6c912 script report, queue and mock herd types, f1269c105 component props types, c1e60c91f conflict, feed, import, litter and nestbox types, dc57168a1 qr, rebreed, saved view, thermal and variety types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 138 tests). No report or findings file added.
+- Do not repeat: Nothing; 134 candidates remain for a later bounded pass.
+
+### 2026-12-28 20:02 CST — bo
+
+- Did: Sixth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (bd2080bf7 script report and cycle types, c34a3a374 component props types, a91cec420 e-leg and growout types, 5e1f4ab33 workspace, reminders port and quick action types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (128 test files). No report or findings file added.
+- Do not repeat: Nothing; about 155 candidates remain for a later bounded pass.
+
+### 2026-12-28 19:32 CST — bo
+
+- Did: Fifth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (8d6ad8737 script guard and build types, d925523da animal age, nav and health types, 15d4f35d1 data health and goal finder types, 4639afe8e herd, sample tour and toast types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 174 tests). No report or findings file added.
+- Do not repeat: Nothing; about 179 candidates remain for a later bounded pass.
+
+### 2026-12-28 19:21 CST — bo
+
+- Did: Checked the lazy-load browser file actions split from failed-1798503477695-b800f9a: it is already on origin/main through merge 65edfd00b (queue-1798503945826-2b96bc6), with src/utils/webFileActionsConfig.ts plus the lighter src/utils/webFileActions.ts, folderSync.ts and vite.config.ts changes intact; no code change was needed. Verified keeper and dev preview budgets on fresh origin/main a3da9d441 and added this wire entry only.
+- Ref: Checks on fresh origin/main a3da9d441: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, npm run verify:chunks PASS (103 chunks, 575 edges, keeper precache 102 entries / 4625 KiB, boot 17 chunks / 1193 KiB, largest 331 KiB), npm run verify:bundle-budget PASS in both directions (dev preview 113 chunks, 654 edges, 112 entries / 4976 KiB, boot 18 chunks / 1196 KiB), focused tests webFileActions (92) and pedigreeAppWiring (28) 5 files / 120 tests PASS. No ceiling raised and no report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
+### 2026-12-28 18:52 CST — bo
+
+- Did: Fourth dead-export pass on A3-5 main: un-exported 20 internal names across 13 files in three area commits (e140a6831 script helpers, ad2cfdcde species dashboard helpers, 985823bb5 domain constants and helpers). Removed only the export keyword from names still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (16 test files, 132 tests). No report or findings file added.
+- Do not repeat: Nothing; about 206 candidates remain for a later bounded pass.
+### 2026-12-28 20:38 CST — bo
+
+- Did: Eighth dead-export pass on A3-5 main: un-exported 20 internal names across 13 files in four area commits (79bc139c1 script scan and report types, 0d2ffa371 skip table, wake card and update row types, 48aeb7f51 form, herd view and quick action props types, fbbb1cd1b clone, memo, nav prefs and print card types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (18 test files, 165 tests). No report or findings file added.
+- Do not repeat: Nothing; about 114 candidates remain for a later bounded pass.
+
+### 2026-12-28 17:54 CST — bo
+
+- Did: Completed the Tasks screen split: split src/components/tasksScreen/TasksScreen.tsx (1302 lines) by job into TasksHeaderSection.tsx (66 lines), TasksToolbar.tsx (150), TaskZoneFilter.tsx (84), SeasonalChecklistPanel.tsx (158), OverdueTasksPanel.tsx (160), TaskFormSection.tsx (94) and TaskListPanel.tsx (314), with a new index.ts barrel (11 lines) exporting TasksScreen and TasksScreenProps; TasksScreen.tsx is now 800 lines and src/components/TasksScreen.tsx stays the 11-line public barrel at the same path with the same exports. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and the three moved evidence anchors were updated to TaskListPanel.tsx. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused Tasks screen tests (5 files, 59 tests) PASS. No report or findings file added.
+### 2026-12-28 18:14 CST — bo
+
+- Did: Split src/components/PairingComparisonMatrix.tsx (1237 lines) by job into src/components/pairingComparisonMatrix/ part files: PairingComparisonMatrix.tsx (365 lines), ComparisonTableSection.tsx (445), GoalFinderPanel.tsx (221), CandidatePickerPanel.tsx (188), ComparisonControlsRow.tsx (143), PairingComparisonMatrixHeader.tsx (126), ComparisonSummaryStrip.tsx (63), shared.ts (53) and index.ts (12); the public barrel src/components/PairingComparisonMatrix.tsx is now 11 lines and exports only PairingComparisonMatrix. Code moved as it is, no renamed import, behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and no other component touched. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for this component (5 files, 179 tests) PASS. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
+### 2026-12-28 17:29 CST — bo
+
+- Did: Split the remaining src/components/breeding/litterOutcome/LitterOutcomeModal.tsx (1146 lines) by job into six part files in the same litterOutcome/ folder: LitterOutcomeDateFields.tsx, LitterOutcomeCountsPanel.tsx, LitterOutcomeHerdToggle.tsx, LitterOutcomeOffspringPanel.tsx, LitterOutcomeGrowoutPanel.tsx and LitterOutcomeFooter.tsx, plus index.ts re-exporting only LitterOutcomeModal. The dialog file is now 454 lines and the public barrel src/components/breeding/LitterOutcomeModal.tsx keeps its path and export name. Code moved as it is, no renamed imported name, no behaviour, wording or storage key change, no test changed, no lazy-chunk boundary moved, and no other component touched. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, LitterOutcomeModal.paths.test.tsx (6) and componentsBindingBacklogResiduals.test.tsx (85) PASS. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
+### 2026-12-28 17:06 CST — bo
+
+- Did: Reduced import fan-out in the three highest-fan-out screens on A3-5 main: HerdScreenView.tsx 39 to 32 direct modules, AnimalEditorModal.tsx 38 to 29, DevelopmentScreen.tsx 35 to 27. Added three small local re-export modules beside them (herd/herdScreenViewPrintImports.ts, animalEditorModalDomainRules.ts, developmentScreenPorts.ts) and pointed the existing imports at them; every export and imported name is kept, no rename, no behaviour change, no lazy-chunk boundary moved, and no other screen or component changed. MODULES.md regenerated.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, npm run verify:bundle-budget PASS in both directions, focused tests for the touched screens PASS (10 files, 129 tests). No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+
+### 2026-12-28 16:45 CST — bo
+
+- Did: Third dead-export pass on A3-5 main: un-exported 20 internal names across 17 files in four area commits (19f7517dd app report and installer types, 94121194a component props types, 664c9f00d domain helper types, 4d589b814 workspace store types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 145 tests). No report or findings file added.
+- Do not repeat: Nothing; about 121 candidates remain for a later bounded pass.
+
+### 2026-12-28 16:16 CST — bo
+
+- Did: Split src/hooks/useWorkspaceStore.ts (1327 lines) by job into five part files under src/hooks/workspaceStore/ (useWorkspaceStoreState.ts 301 lines, useWorkspaceStorePersistence.ts 178 lines, useWorkspaceStoreStartup.ts 90 lines, useWorkspaceStoreSpeciesView.ts 134 lines, useWorkspaceStoreDataAccess.ts 228 lines) plus index.ts (16 lines) re-exporting exactly the six old exports; src/hooks/useWorkspaceStore.ts is now 961 lines and keeps the adapter writer import, sliceCorePorts, the 17 slice wiring calls, idle maintenance, notices and the contract return literal; code moved as it is, no renamed import, behaviour, error text or storage key changed, and no test import path changed.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, 42 hook test files / 406 tests PASS including storeSliceBoundary and storeContract. MODULES.md and wire/INDEX.md left for the Merge Train hook to rebuild. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+### 2026-12-28 18:38 CST — bo
+
+- Did: Retired PLAN_LIFECYCLE.md: deleted the page, repointed its references (docs/agent/README.md, docs/agent/rules/AGENT_READING_MAP.md, ARCHITECTURE_PASS.md, READING_CYCLE.md, docs/README.md, docs/user-terms/HOUSEKEEPING.md, docs/agent/LIVE_DOCS.txt, src/app/adminDocs/team/LANDED.md) at docs/user-terms/WORK_ORDER_PROTOCOL.md, and set the three superseded decision rows' where to that page. Updated WORK_ORDER_PROTOCOL.md so a finished plan is never kept and never moved to plans/completed/ (folder retired); AGENTS.md line 39 and prompts/master_system_prompt.md line 31 still carry the old keep-one rule and were left untouched.
+- Ref: Docs-only change; verify:decisions, verify:agent-doc-links, verify:gates, audit:docs -- --check to run.
+- Do not repeat: Nothing waits; land through the Merge Train.
+
+### 2026-12-28 15:19 CST — bo
+
+- Did: Moved the existing OPFS namespace and canary concern modules from src/storage/opfsNamespaceAndCanary/ into src/storage/opfs/ (canary.ts 170 lines, inspection.ts 171, namespaceLock.ts 92, pruneWarning.ts 157, rawDump.ts 483, shared.ts 88, vault.ts 486) and added src/storage/opfs/index.ts (65 lines) re-exporting the same 27 public names; src/storage/opfsNamespaceAndCanary.ts is now a 12-line re-export of that barrel so no caller changed. No rename of an imported name, no behaviour, error text or storage key change; no test import paths needed changing. MODULES.md regenerated and the storage-sqlite chunk regex in vite.config.ts now groups src/storage/opfs/.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, 16 opfs and storage test files / 297 tests PASS. Branch commit c74e805b5. No report or findings file added.
+- Do not repeat: Nothing; merge through the Merge Train on green.
+### 2026-12-28 15:47 CST — bo
+
+- Did: Second dead-export pass on A3-5 main: un-exported 20 internal names across 10 files in three area commits (5bcb3e9f7 bench, backup and layout helpers; 1d8328584 domain type helpers; 2caa9cb98 first-run backup card helpers). Removed only the export keyword from types, count parameter and helpers still used inside their own files, including extensionForMime in the backupArchive photo entry export list. Skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (11 domain test files 95 tests, dashboardGuidanceCards 5 tests). No report or findings file added.
+- Do not repeat: Nothing; 146 candidates remain for a later bounded pass.
+
+### 2026-12-28 14:57 CST — bo
+
+- Did: Dead-export cleanup on current A3-5 main: removed 20 exported names across 15 files in four area commits (64d226802 batch print and thermal labels, c751c34c6 animal and task helpers, 7bf42a92d pref and pack helpers, ed7043f3a route and import helpers). Deleted the dead PhotoCardPaperMode type and getThermalLabelPreset function, and removed only the export keyword from 18 declarations still used inside their own files. Skipped the exporter registry split, precache, Gantt/sample builder and Tasks screen files. Kept every name read by imports, re-exports, registry tables, dynamic import, require or tests, including storage and engine surface re-exports.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS. No report or findings file added.
+- Do not repeat: Nothing; 166 candidates remain for a later bounded pass.
+### 2026-12-28 14:22 CST — bo
+
+- Did: Fixed the docs audit failure on A3-5 main: audit:docs -- --check reported 44 findings, 32 code files without the PART 1 / PART 2 header and 12 src modules no README names. Added the PART 1 / PART 2 header comment to the 32 files (components barrels and gantt, tasks and litter-outcome concerns, batchPrint, economicsLedger feed and summaries, native pedigreeBridge barrel, bridge and factory, storage cloudAppFolderSync barrel, runner and shared, and 10 crashLogStore concerns) and added the missing catalog rows to src/native/README.md and src/storage/README.md. No logic, check, allowlist, gate or prompt changed, and this wire entry is the only docs file change after it.
+- Ref: Checks confirmed: npm run audit:docs -- --check 0 findings PASS, npm run verify:docs PASS, npm run verify:gates PASS. Branch commit ce1d2f0af. Headers and README rows only, no source logic changed.
+- Do not repeat: Nothing; no follow-up needed.
+
+### 2026-12-28 13:41 CST — bo
+
+- Did: Checked A3-5 main for the three long switch dispatchers named in the order: src/components/animalEditor/useAnimalEditorForm.ts, src/domain/reportGenerators.ts and src/domain/syncOutbox/merge.ts. All three already use typed handler tables with all branches and defaults kept: the form reducer table (ANIMAL_EDITOR_FORM_HANDLERS) from commit 600104427, the report body table (REPORT_BODY_HANDLERS) from commit e71d2a9dc and the sync entity table (applyEntityHandlers) from commit 23f127257. No long switch remains in any of the three files, so no code change was made and this wire entry is the only change in this branch.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run verify:gates PASS, focused tests animalEditorFormDispatchTable.test.tsx, reportGeneratorDispatchTable.test.ts and syncOutboxMergeDispatchTable.test.ts PASS; verified none of the three files contains a switch statement (only one comment in src/domain/syncOutbox/merge.ts still describes the old apply switch). No prompt, AGENTS.md, deploy file, report or findings file changed.
+- Do not repeat: Nothing; no follow-up needed.
+
+### 2026-12-28 13:25 CST — bo
+
+- Did: Recorded the red-gate fix in commit 8f508b07728: it put healthReference back into the boot closure so the hidden-boot gate stops failing. The commit changed 12 files: src/App.tsx, src/domain/healthReference.ts, src/domain/bootEntryLocks.ts, src/domain/README.md, EXTRACTION_INVENTORY.md, MODULES.md, docs/agent/rules/AGENT_READING_MAP.md, and the five moved files src/domain/healthReferenceConcerns/shared.ts, vetDocsFolder.ts, vetDocsReminder.ts, wikiReferences.ts and wikiSources.ts (renamed from src/domain/healthReference/). This wire entry is the only change in this branch.
+- Ref: Checks confirmed: npm run verify:docs PASS, npm run verify:gates PASS. No code change, no other wire file, no state page, no report or findings file changed.
+### 2026-12-28 13:27 CST — bo
+
+- Did: Expanded npm run check:worker-update to cover seven update-set items and fail when any is missing, while keeping its passing output unchanged: the landing route / (this repo builds at / and has no /app/), /index.html, /sw.js, /manifest.webmanifest, /404.html (this repo's offline fallback in place of offline.html), the app shell entry chunk read from the second build's build.json, and the workbox precache cache name workbox-precache-v2-<origin>/. Changed only scripts/check-worker-update.ts, scripts/lib/worker-update.ts and src/app/__tests__/workerUpdate.test.ts; no app code, prompt, AGENTS.md, deploy file, report file or findings file changed.
+- Ref: Checks confirmed: npx vitest run src/app/__tests__/workerUpdate.test.ts 14 passed, npx tsc --noEmit PASS, npm run check:worker-update PASS (workbox-precache-v2-http://127.0.0.1:47831/, 105 entries, 1 shell revision, 10 of 10 offline routes on the second build), npm run verify:gates PASS.
+- Do not repeat: Nothing; no follow-up needed.
+
+### 2026-12-28 13:12 CST — bo
+
+- Did: Checked public/404.html and public/sitemap.xml on A3-5 main and confirmed the requested state already holds: the 404 onward link carries location.search and location.hash from the inline script while keeping the no-redirect design and the visible text unchanged, and the sitemap comment states Eighteen indexable URLs for 18 <url> entries with no URL changed. No further edit to either public file was needed; the fix came from commit 2b234f2cf, and this wire entry is the only change in this branch.
+- Ref: Checks confirmed: npm run verify:gates PASS. URL count: 18. No app code, prompt, AGENTS.md, deploy file, report file or findings file changed.
+- Do not repeat: Nothing; no follow-up needed.
+
+### 2026-12-28 12:52 CST — bo
+
+- Did: Confirmed the Settings privacy link in src/components/SettingsAndSyncScreen.tsx stays a plain div inside main with no footer role, so the App shell keeps the one contentinfo footer outside main; added regression assertions to src/components/__tests__/privacyLinks.render.test.tsx that the Settings privacy link has no footer ancestor and the screen adds no contentinfo landmark. No other screen, styling, palette colour or aria-sort changed; no report page or findings file added.
+- Ref: Checks confirmed: npx vitest run src/components/__tests__/privacyLinks.render.test.tsx 1 passed, tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, REFLOW_AUDIT=1 reflow audit 33 measurements PASS, Settings at 320 px and 200% zoom clean, npm run verify:print-pages PASS, invalid form submit PASS, seeded pedigree canvas PASS.
+- Do not repeat: Nothing; no follow-up needed.
+
+### 2026-12-28 12:29 CST — bo
+
+- Did: Checked for reports/scripts-lint.md and reports/ai-baseline.md on A3-5 main; neither file exists because preflight run outputs were removed and prompts/preflight/uni/reports/ is gitignored, so no stale lint line was edited and no report was added. No source, prompt, deploy file or other page changed.
+- Ref: Checks confirmed: npm run -s preflight:lint printed PREFLIGHT_LINT_OK on the current tree; verify:docs PASS.
+- Do not repeat: Owner needs to decide whether preflight reports should be tracked again; a full rearm treats them as run outputs and removes them.
+
+### 2026-12-28 12:22 CST — bo
+
+- Did: Added one rotation line to SECURITY.md (signing keys and store credentials must be rotated if committed by mistake). Checked .gitignore: all six secret patterns (*.pem, *.p12, *.pfx, *.key, keystore.properties, google-services.json) were already present, so no .gitignore line changed. git check-ignore -v desktop-wrapper/updater-signing.key reports .gitignore:66:*.key; the file does not exist and is not tracked on origin/main, so no negation was added.
+- Ref: Checks confirmed: verify:docs PASS, tsc --noEmit PASS, build PASS, verify:gates PASS.
+- Do not repeat: A human must decide whether desktop-wrapper/updater-signing.key should stay ignored or be tracked; the existing .gitignore line /desktop-wrapper/updater-signing.key says never commit it and no such file is tracked.
+
+### 2026-12-28 12:13 CST — bo
+
+- Did: Split src/storage/storageProtection.ts (1227 lines) into a re-export barrel (86 lines) plus seven concern modules under src/storage/storageProtection/: shared.ts (35 lines), fullState.ts (121), platformBridge.ts (58), connectivity.ts (407), storageStatus.ts (88), rollingBackups.ts (437) and pwaInstall.ts (162, the new largest file); all existing names and types stay at src/storage/storageProtection.ts, no call sites changed, no new dynamic imports or top-level await, and no vite.config entry or bundle entry edited. Added the seven files to EXTRACTION_INVENTORY.md and src/storage/README.md. Landed on A3-5 main in merge commit 286b5c48ca385ffb30d017854fc6319f212eeb31 (branch commits 922bb393e and 97285e445, queue branch queue-1798480412700-375e977d9).
+- Ref: checks confirmed: verify:hidden-boot PASS, verify:chunks PASS (103 chunks, 575 static edges, 0 cycles, boot 18 chunks / 1211 KiB), verify:bundle-budget PASS in both directions, typecheck PASS, build PASS, focused storageProtection tests 72 passed and modularLayerArchitecture 15 passed.
+- Do not repeat: Nothing; no follow-up needed.
+
+### 2026-12-28 11:09 CST — bo
+
+- Did: Removed retired docs on A3-5 main per decision 2026-12-25-retired-docs-stay-retired: deleted 7 pages (findings KEPT_HEADS_REVIEW_2026-12-28.md, OFFLINE_COLD_BOOT_KEEPER_2026-12-28.md, PHONE_WIDTH_TAP_TARGETS_AND_CONTRAST_2026-12-27.md, SHOWS_TRANSFER_REVIEW_306.md, STARTUP_PATH_ALIAS_REWRITE_REGRESSION_2026-12-28.md, TEAM_DOCS_BUNDLE_AUDIT_307.md; state repeat-questions-2026-12-16.md); kept OWNER-CALLS-2026-12-23.md and windows-shell-phase2-2026-12-21.md because gates verify:human-register and verify:decisions read them, and kept MODULE_KEEP_OFF.md, REMAINING_WORK.md and SITE_FIELD_GUIDE.md; removed the matching rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt (SHOWS_TRANSFER_REVIEW_306.md and TEAM_DOCS_BUNDLE_AUDIT_307.md had no LIVE_DOCS row).
+- Ref: checks confirmed: verify:docs PASS, build PASS and npm run verify:gates PASS on this branch.
+- Do not repeat: Nothing; reports come back as chat text, not files.
+
+### 2026-12-28 03:39 CST — bo
+
+- Did: Landed PRECACHE-DEDUP-1 on A3-5 main: code commit 7b4be6b10, branch head 75c2527f5 (merge of origin/main e24141f16, vite.config.ts conflict resolved by keeping the PRECACHE-DEDUP-1 globIgnores change plus main WO-72 PhotoCompareDialog ignore), landing merge db22dde5a, main tip 0af0b4fb1. New scripts/vite-plugin-shared-archive-worker.ts emits src/storage/archiveAndImport.worker.ts as a second Vite entry chunk archiveAndImport.worker that imports shared page chunks instead of duplicating them, rewrites the worker URL in offThreadWorkerClient, keeps existing boot chunk names via crypto/es2018Shims/speciesMemo/showResults/pedigreeAppWiring groups, removes assets/backupArchive-*.js from globIgnores so the worker can load it offline, and moves backupFileTransferUnits.ts from domain-backups to speciesMigration so the worker closure (30 chunks) never imports the page index entry chunk. No state page added per the plan report rule; no ceiling, dependency, workflow, prompt, AGENTS, deploy or src/App.tsx change.
+- Ref: Final keeper build on the merged tree: 121 precache entries, 4,481,011 B = 4376 KiB, 320,525 B = 313.01 KiB free under the unchanged 4689 KiB ceiling; verify:chunks PASS (105 chunks, 584 static edges, 0 cycles, largest 337 KiB, boot 18 chunks / 1211 KiB); dev preview verify:bundle-budget PASS (115 chunks, 658 edges, 130 entries / 4707 KiB); verify:hidden-omission, verify:layers, verify:gates, verify:landing-tree PASS; focused vitest 6 files / 69 tests pass including rescuePrecache (red-first assertion failed before the config fix), archiveAndImportWorker, backupArchive and photo hydration; offline Playwright proof on the built keeper after cold SW install and after offline reload: Complete Backup ZIP 30,442 B downloaded, Restore parsed 293 animals / 1 photo / 3 breedings / 7 tasks / 2 shows, CSV import parsed 4 animals / 4 parent links / 9 of 11 columns, Evans XPEDX gave the expected skip warning, /development/ rescue page loaded, second offline reload backup 29.7 KB downloaded; held orders WO-71 13,510 B, WO-74 2,389 B and WO-73 14,776 B all fit (30,675 B total). Plan: AskKim/staging plans/workorder-precache-dedup-2026-12-28.yaml.
+- Do not repeat: AskKim/staging is read-only from this runner: staging owner please set plans/workorder-precache-dedup-2026-12-28.yaml status DONE with this evidence (landed db22dde5a / branch head 75c2527f5 / main tip 0af0b4fb1) and set next_action to the next open ungated row, PREFLIGHT-WARTS-R10-A-FULL-GATE-FLAKY in plans/workorder-preflight-warts-2026-12-25-r10-a.yaml; no code need remains.
+
+### 2026-12-28 02:07 CST — bo
+
+- Did: Cleanup pass on remote failed-* heads against origin/main aaae23117 with the GitHub compare API: checked 13 heads, deleted 9 whose work was already on main or superseded (wire sampleData entry, iOS missing-bridge warning, Co-Ownership, audit-303-304, rescue merge, older SchedulerGantt split), kept 4 with unique work (WO-71 bulk herd actions, WO-72 photo compare, WO-73 sale-ready showcase sheet, SchedulerGantt split e9a85bd), and added docs/agent/findings/KEPT_HEADS_REVIEW_2026-12-28.md with README and LIVE_DOCS rows.
+- Ref: Kept heads review docs/agent/findings/KEPT_HEADS_REVIEW_2026-12-28.md; branch deletions on AskKim/A3-5
+- Do not repeat: Nothing; docs-only landing, no code, prompts, scorecard, deploy or budget changed.
+
+### 2026-12-27 18:16 CST — bo
+
+- Did: Resolved quarantined failed-1798411915244-b33bfd4: reproduced the Merge Train rejection as an add/add conflict on src/domain/__tests__/suggestionsBacklog.test.ts against main 1b9058a62 (not a ceiling; scripts/chunk-budget.json unchanged); found origin/main already contains b33bfd4bf as an ancestor via 057be26c0 (bf7ce3774 merge plus c594952dd precache fix) and all 97 added paths present, so discarded the duplicate local reconstruction and added state page docs/agent/state/failed-1798411915244-b33bfd4-2026-12-27.md. Checks on main 057be26c0: tsc exit 0, bun run test 858 files / 9740 tests passed, verify:gates 31 gates PASS, verify:chunks PASS (104 chunks, 120 precache entries / 4688 KiB), main CI 52190079424 success.
+- Ref: The quarantined branch is fully superseded by main; no branch code was landed from this chat; this state page and wire entry are docs-only.
+- Do not repeat: Bo deletes failed-1798411915244-b33bfd4; nothing else waits.
+
 ### 2026-12-26 14:00 CST — bo
 
 - Did: Rescued branch freebuff/793a84fc0c75bce7c84e20f9 (6982700ac) onto fresh origin/main after packages/engine submodule init: rebased the 28-cluster hook split, kept main's newer behavior for conflicts (deferred feed-ledger and pedigree link searches, narrow 320px pedigree card columns, orphan-photo notes, SQLite seal warning, quiet sample toast, interrupted-notice guard), dropped the four clusters main already split in 2fcb83b67 (breeding bindings, external-importer bindings, hub backup actions, startup hydration), and moved the OpfsVaultStoragePort type to opfsVaultDeps to break a cycle.
@@ -1648,7 +1862,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-14 19:57 CST — bo
 
-- Did: Fixed keeper-walk finding 6 (exporters): the Formal Pedigree card heading was 'Formal Pedigree (.HTM / PDF)' with a .HTM badge, so the button read 'Export Formal Pedigree (.HTM / PDF) (.HTM)' — the extension twice, and PDF is not a file that exporter makes. The heading is now 'Formal Pedigree', the badge stays .HTM, and the button reads 'Export Formal Pedigree (.HTM)'. Every exporter was run on the sample herd and the file it made was read: 11 exporters, 11 files, one mismatch (formal-pedigree-htm wrote pedigree-nzr-101-5gen-2026-12-15.htm); the other ten already matched. New src/domain/exporters/exporterLabels.ts holds the rule and the button text the screen renders; new src/domain/__tests__/exporterLabelsMatchFiles.test.ts runs every exporter and fails a heading that names a format, a badge that disagrees with the file, or a button with two extensions. Red first: the test named the old heading and the two-extension button; green after. Seen: the new test 4/4, exportersRegistry and backupExportSurfaces 26 tests across three files, tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs 0 findings.
+- Did: Fixed keeper-walk finding 6 (exporters): the Formal Pedigree card heading was 'Formal Pedigree (.HTM / PDF)' with a .HTM badge, so the button read 'Export Formal Pedigree (.HTM / PDF) (.HTM)' — the extension twice, and PDF is not a file that exporter makes. The heading is now 'Formal Pedigree', the badge stays .HTM, and the button reads 'Export Formal Pedigree (.HTM)'. Every exporter was run on the sample herd and the file it made was read: 11 exporters, 11 files, one mismatch (formal-pedigree-htm wrote pedigree-nzr-101-5gen-2026-12-15.htm); the other ten already matched. New src/domain/exporters/exporterLabels.ts holds the rule and the button text the screen renders; new src/domain/__tests__/exportHelpers.test.ts runs every exporter and fails a heading that names a format, a badge that disagrees with the file, or a button with two extensions. Red first: the test named the old heading and the two-extension button; green after. Seen: the new test 4/4, exportersRegistry and backupExportSurfaces 26 tests across three files, tsc 0, build 0, verify:chunks PASS, verify:gates PASS, audit:docs 0 findings.
 - Ref: Finding 6 of docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md is closed for the exporter cards; commit 1b8780287, state page docs/agent/state/exporter-labels-match-files.md
 - Do not repeat: Kim: the walk's own suggestion 'Formal Pedigree (.HTM — print to PDF)' is a hint about the browser print dialog, not a format claim, so it was not added — that wording is yours. The animal page's own .HTM / PDF button and the print-photo toggles are a different surface and are untouched. Do not put a format in a card heading: the badge shows it, and the test now fails a heading that names one.
 
@@ -1793,7 +2007,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 ### 2026-12-14 15:31 CST — bo
 
 - Did: fixed the three importer calls Bea made. (1) A weight column whose header names kilograms is read as kilograms and converted to grams ('4.2' with 'Weight (kg)' is 4200 g); a mapped Weight Unit column still wins, and the staging screen says which unit it is reading and that re-mapping overrides it. (2) A duplicate-only import now says 'all N rows were already here; nothing new was added' instead of finishing in silence; the sentence is built in the importer's preview beside the counts it quotes, so the boot chunk stays inside its budget. (3) Confirmed_Carrier_Of, Suspected_Carrier_Of and Cleared_Carrier_Of are mapped on import, so the app's own export round-trips its carrier flags; Cleared_Carrier_Of is parsed back into trait plus proof (DNA Clear, Test Bred 4x, Homozygous Locus, Verified Clear) and a bare locus pair is left to the Genotype column. Lineage_Potential_Carriers stays unmapped on purpose: it is computed from the pedigree, not stored, and the pedigree travels in the same file. Photo_Count and Primary_Photo_File stay in the export and stay unmapped (the count and the file come from the photos, which travel in the ZIP); Updated_At_UTC stays in the export and stays unmapped (the import writes its own stamp). The staging screen now also names the columns that were not mapped, so Photo Path and Phone are told, not left to notice. -- Buffy
-- Ref: npx vitest run src/domain/__tests__/csvSelfExportRoundTrip.test.ts src/domain/__tests__/csvWeightUnitHint.test.ts src/hooks/__tests__/platformImportApply.test.tsx src/domain/__tests__/importMessyFiles.test.ts src/domain/__tests__/universalPedigreeImporterFlows.test.ts src/components/__tests__/externalImporterPanel.deep.render.test.tsx -> 75 passed (16 in the two rewritten suites); npx tsc --noEmit clean; npm run build exit 0 with index 380,896 B under the 372 KiB largest-chunk budget; npm…
+- Ref: npx vitest run src/domain/__tests__/csvSelfExportRoundTrip.test.ts src/domain/__tests__/csvImportHelpers.test.ts src/hooks/__tests__/platformImportApply.test.tsx src/domain/__tests__/importMessyFiles.test.ts src/domain/__tests__/universalPedigreeImporterFlows.test.ts src/components/__tests__/externalImporterPanel.deep.render.test.tsx -> 75 passed (16 in the two rewritten suites); npx tsc --noEmit clean; npm run build exit 0 with index 380,896 B under the 372 KiB largest-chunk budget; npm…
 - Do not repeat: do not read a weight column as pounds when its header names kg, and do not silence a duplicate-only import. Lineage_Potential_Carriers is not a stored field - do not add one; the lineage is recomputed from the parents. -- Buffy
 
 ### 2026-12-14 15:18 CST — bo
@@ -2032,7 +2246,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
   a landed change whose tests were not updated: Shows hidden in `05e4a3b15` (16:15 UTC) breaks
   `breedingCalendarPanelFlows` x3, `speciesDashboardHub` x1 and `speciesDashboardScreenFlows` x2;
   `cc1c9ad12` switching E-Legs off breaks `componentsScreenResiduals` x2, and adding the `tasks` route
-  to `deepLinkRoutes.ts` without updating `deepLinkRoutes.test.ts` breaks that one and
+  to `deepLinkRoutes.ts` without updating `routingAndReleaseHelpers.test.ts` breaks that one and
   `deepLinkRouteNotice` x1. Two more are wording: `importExportHubModes` still expects the raw thrown
   text that the plain-sentence commits (`c5e607e50`, `be32e2690`) replaced; `backupVaultMergeRefusals`
   still expects a `.txt` manifest row to come back as a photo, which the rewrite in `428375c1b` refuses.

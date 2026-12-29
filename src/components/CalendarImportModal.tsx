@@ -30,124 +30,26 @@
  * vet visit) is left unread and never becomes a task. When no row can become a pairing, the summary
  * says what was read and why each kind of title stayed skipped, in plain words. `notice` is the
  * one-off sentence a caller shows when there is nothing to review.
+ *
+ * The dialog pieces live under `src/components/calendarImport/`: shared constants and types, the
+ * parsers and file read, the plan and summary builders, the shell, date window, file picker,
+ * status messages, review list and apply panel. This file keeps the exported component and its props.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type {
-  Animal,
-  BreedingRecord,
-  BreedingStatus,
-  SpeciesProfile,
-  WorkspaceTask,
-} from '../domain/models';
-import {
-  addDaysIso,
-  collectSampleManagedAnimalIds,
-  resolveSpeciesProfile,
-  todayDateIso,
-} from '../domain/models';
-import {
-  calendarImportDateWindowPreset,
-  countCalendarImportEventsLeftOut,
-  isCalendarImportDateInWindow,
-  isCalendarImportDateUnreadable,
-  matchCalendarEvents,
-  type CalendarImportDateWindow,
-  type CalendarImportEventInput,
-  type CalendarImportRow,
-} from '../domain/calendarImportMatching';
-import {
-  CALENDAR_IMPORT_DUPLICATE_REASON,
-  defaultCalendarImportChoice,
-  findExistingBreeding,
-  resolveCalendarImportPlan,
-  type CalendarImportRowAnswer,
-  type CalendarImportRowChoice,
-} from '../domain/calendarImportApply';
-import {
-  planCalendarImportTasks,
-  selectOutdatedTasks,
-  type CalendarImportTaskPlan,
-} from '../domain/calendarImportTasks';
+import { todayDateIso, type Animal, type BreedingRecord, type SpeciesProfile, type WorkspaceTask } from '../domain/models';
+import { calendarImportDateWindowPreset, countCalendarImportEventsLeftOut, isCalendarImportDateInWindow, isCalendarImportDateUnreadable, matchCalendarEvents, type CalendarImportDateWindow, type CalendarImportEventInput, type CalendarImportRow } from '../domain/calendarImportMatching';
+import { CALENDAR_IMPORT_DUPLICATE_REASON, findExistingBreeding, resolveCalendarImportPlan, type CalendarImportRowAnswer, type CalendarImportRowChoice } from '../domain/calendarImportApply';
+import { selectOutdatedTasks } from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
-import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import { DialogShell } from './DialogShell';
-import { ModuleBadge } from './ModuleBadgeInspector';
+import { parseIcsEntries } from '@features/ics-calendar/icsReader';
+import { sanitizeFileName } from '../domain/inputSanitization';
+import renderCalendarImportDialog, { emptyCalendarKindFor, icsRefusal, icsTextCapRefusal } from './calendarImport/CalendarImportSections';
+import { buildCalendarImportTaskPlans } from './calendarImport/tasks';
+import { ICS_READ_TIMEOUT_MS, MAX_ICS_EVENTS, MAX_ICS_FILE_BYTES, type CalendarImportApplyRow, type CalendarImportSourceEvent, type EmptyCalendarKind, type ManualPick } from './calendarImport/shared';
 
-const MUTED_11 = 'text-[11px] text-[var(--workspace-muted)]';
-const SEMIBOLD_11 = 'text-[11px] font-semibold text-[var(--workspace-ink)]';
-const WB = 'border-[var(--workspace-border)]';
-const WI = 'text-[var(--workspace-ink)]';
-const WM = 'text-[var(--workspace-muted)]';
-const WS = 'bg-[var(--workspace-surface)]';
-const WC = 'bg-[var(--workspace-canvas)]';
-const T11 = 'text-[11px]';
-const FS = 'font-semibold';
-const IC = 'items-center';
-
-/** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
-export interface CalendarImportSourceEvent {
-  id: string;
-  summary: string;
-  dateIso: string;
-  allDay?: boolean;
-}
-
-/**
- * One confirmed row, ready to become a breeding record. A side is either a herd animal or the name
- * the title carried, which the host saves before it writes the pairing.
- */
-export interface CalendarImportApplyRow {
-  eventId: string;
-  speciesName: string;
-  sire: Animal | null;
-  sireName: string;
-  dam: Animal | null;
-  damName: string;
-  /** The calendar entry's own date, which becomes the bred date. */
-  bredDateIso: string;
-  /** `Bred` when the title says bred; `Planned` when it names a pairing without saying it happened. */
-  status: BreedingStatus;
-}
-
-const ICS_READ_TIMEOUT_MS = 30_000;
-const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
-const MAX_ICS_LINES = 10_000;
-const MAX_ICS_EVENTS = 1_000;
-
-function icsFileSizeRefusal(fileName: string): string {
-  return `“${fileName}” is over the 2 MB calendar file limit. Pick a smaller .ics calendar file.`;
-}
-
-function icsLineRefusal(fileName: string): string {
-  return `“${fileName}” has over 10,000 lines, so it was not opened. Pick a smaller .ics calendar file.`;
-}
-
-function icsEventRefusal(fileName: string): string {
-  return `“${fileName}” has over 1,000 events, so it was not opened. Pick a smaller .ics calendar file.`;
-}
-
-function icsTextCapRefusal(text: string, fileName: string): string | null {
-  if (!text) return null;
-  let lines = 1;
-  let events = 0;
-  let lineStart = 0;
-  for (let i = 0; i <= text.length; i += 1) {
-    const atEnd = i === text.length;
-    const code = atEnd ? -1 : text.charCodeAt(i);
-    if (!atEnd && code !== 10 && code !== 13) continue;
-    if (text.slice(lineStart, i).trim().toUpperCase() === 'BEGIN:VEVENT') {
-      events += 1;
-      if (events > MAX_ICS_EVENTS) return icsEventRefusal(fileName);
-    }
-    if (atEnd) break;
-    if (code === 13 && text.charCodeAt(i + 1) === 10) i += 1;
-    lines += 1;
-    if (lines > MAX_ICS_LINES) return icsLineRefusal(fileName);
-    lineStart = i + 1;
-  }
-  return null;
-}
+export { MAX_ICS_EVENTS, MAX_ICS_FILE_BYTES } from './calendarImport/shared';
+export type { CalendarImportApplyRow, CalendarImportSourceEvent } from './calendarImport/shared';
 
 interface CalendarImportModalProps {
   open: boolean;
@@ -185,23 +87,6 @@ interface CalendarImportModalProps {
    * workspace that cannot match anything names the missing species code and where to set it.
    */
   notice?: string;
-}
-
-interface ManualPick {
-  sireId: string;
-  damId: string;
-}
-
-type EmptyCalendarKind = 'calendar-no-events' | 'not-calendar';
-
-function emptyCalendarKindFor(text: string): EmptyCalendarKind {
-  return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
-}
-
-function formatCalendarAnimalLabel(animal: Animal | undefined): string {
-  if (!animal) return '';
-  const tattoo = animal.tattoo ? ` · ${animal.tattoo}` : '';
-  return `${animal.name || '(unnamed)'}${tattoo}`;
 }
 
 export function CalendarImportModal({
@@ -259,10 +144,10 @@ export function CalendarImportModal({
   const seedRefusal = (() => {
     if (!seedLabel) return null;
     if (initialIcsText) {
-      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsFileSizeRefusal(seedLabel);
+      if (initialIcsText.length > MAX_ICS_FILE_BYTES) return icsRefusal(seedLabel, 'is over the 2 MB calendar file limit.');
       return icsTextCapRefusal(initialIcsText, seedLabel);
     }
-    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsEventRefusal(seedLabel);
+    if (initialEvents && initialEvents.length > MAX_ICS_EVENTS) return icsRefusal(seedLabel, 'has over 1,000 events, so it was not opened.');
     return null;
   })();
 
@@ -311,7 +196,7 @@ export function CalendarImportModal({
   // open never shows the previous file's rows beside an empty file box.
   useEffect(() => {
     if (!open) return;
-    const seeded = Boolean(initialIcsText || initialEvents);
+    const seeded = !!(initialIcsText || initialEvents);
     const seededEvents = seedRefusal
       ? []
       : initialIcsText
@@ -347,42 +232,6 @@ export function CalendarImportModal({
     return map;
   }, [animals]);
 
-  // What the picker shows: the confirmed animal, else the suggestion, so a near miss is one click
-  // from right. What counts as matched: only a real match or the keeper's own pick — a suggestion
-  // that nobody confirmed must not be reported as a match.
-  const rowSire = (row: CalendarImportRow): string =>
-    picks[row.eventId]?.sireId || row.sireId || row.sireSuggestionId;
-  const rowDam = (row: CalendarImportRow): string =>
-    picks[row.eventId]?.damId || row.damId || row.damSuggestionId;
-  const rowConfirmedSire = (row: CalendarImportRow): string =>
-    picks[row.eventId]?.sireId || row.sireId;
-  const rowConfirmedDam = (row: CalendarImportRow): string =>
-    picks[row.eventId]?.damId || row.damId;
-  const rowMatched = (row: CalendarImportRow): boolean =>
-    Boolean(rowConfirmedSire(row) && rowConfirmedDam(row));
-  // Sample-parent guard: a pairing matched to a sample animal is flagged in the review, so the
-  // keeper picks a different animal or Skip instead of landing offspring that are sample data
-  // without ever being told (audit #4 finding 1, calendar variant).
-  const sampleManagedIds = collectSampleManagedAnimalIds(animals);
-  const rowSampleParentNames = (row: CalendarImportRow): string[] =>
-    [rowConfirmedSire(row), rowConfirmedDam(row)]
-      .filter((id) => id && (sampleManagedIds.has(id) || id.startsWith('seed-')))
-      .map((id) => animalsById.get(id)?.name || id);
-
-  const rowLabel = (row: CalendarImportRow): string => row.summary || 'Entry with no title';
-  const rowChoice = (row: CalendarImportRow): CalendarImportRowChoice =>
-    choices[row.eventId] ?? defaultCalendarImportChoice(row);
-  const setChoice = (row: CalendarImportRow, choice: CalendarImportRowChoice) =>
-    setChoices((current) => ({ ...current, [row.eventId]: choice }));
-
-  const matchedCount = rows.filter(rowMatched).length;
-  // Show every pairing row by default (matched, animal-unmatched, species-unknown) and a row
-  // answered `create`. A species-unknown row stays skipped and its Create/Herd controls stay
-  // disabled, so no parent or mate is guessed for it. Rows that are not a pairing or carry no
-  // readable date (`unparsed`) stay behind the tick.
-  const visibleRows = showAll
-    ? rows
-    : rows.filter((row) => row.status !== 'unparsed' || rowChoice(row) === 'create');
   const recentWindow = useMemo(
     () => calendarImportDateWindowPreset('recent', today),
     [today]
@@ -426,35 +275,13 @@ export function CalendarImportModal({
     return [...names.values()].sort((a, b) => a.localeCompare(b));
   }, [rows]);
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
-  const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
 
-  const clearCalendarOutdatedTasks = async () => {
-    if ((!onDeleteTask && !onDeleteTasks) || outdatedTasks.length === 0 || clearBusy) return;
-    setClearBusy(true);
-    setClearMessage('');
-    try {
-      if (onDeleteTasks) {
-        await onDeleteTasks(outdatedTasks.map((task) => task.id));
-      } else if (onDeleteTask) {
-        for (const task of outdatedTasks) {
-          await onDeleteTask(task.id);
-        }
-      }
-      setClearMessage(`Cleared ${outdatedLabel}.`);
-    } catch {
-      // The clear button reports the failure in its own line; no store notice is duplicated here.
-      setClearMessage('Could not clear all outdated tasks. Try again.');
-    } finally {
-      setClearBusy(false);
-      setClearConfirmOpen(false);
-    }
-  };
 
-  // The keeper's three answers become pairings and a named skip list. A row with no species, no date,
-  // or an answer whose animals do not resolve is reported rather than silently left out. A row
-  // whose pairing and bred date match a saved breeding starts on Skip unless the keeper chooses to
-  // import it again (K3, repeat import keeps the keeper in the decision).
   const { plan, savedMatchByEvent } = useMemo(() => {
+    // The keeper's three answers become pairings and a named skip list. A row with no species, no date,
+    // or an answer whose animals do not resolve is reported rather than silently left out. A row
+    // whose pairing and bred date match a saved breeding starts on Skip unless the keeper chooses to
+    // import it again (K3, repeat import keeps the keeper in the decision).
     const answers: Record<string, CalendarImportRowAnswer> = {};
     for (const [eventId, choice] of Object.entries(choices)) {
       const pick = picks[eventId];
@@ -482,7 +309,7 @@ export function CalendarImportModal({
 
   // What a write would create: each pairing, with a herd animal where the keeper chose one and the
   // title's own name where the animal has to be created first.
-  const pendingRows: CalendarImportApplyRow[] = plan.pairings.map((pairing) => ({
+  const pendingRows = plan.pairings.map((pairing) => ({
     eventId: pairing.eventId,
     speciesName: pairing.speciesName,
     bredDateIso: pairing.bredDateIso,
@@ -494,127 +321,10 @@ export function CalendarImportModal({
   }));
   const skippedRows = plan.skipped;
 
-  // With no pairing rows the old "0 matched · 0 ready · N skipped" line read like the app had
-  // failed. Say what was read and why each kind of title stayed behind instead (CAL-UNPREFIXED-1).
-  const noPairingSummaryLines: string[] = [];
-  if (pendingRows.length === 0 && rows.length > 0) {
-    const counts = {
-      missingTitle: 0,
-      unreadableDate: 0,
-      notPairing: 0,
-      speciesNotSettled: 0,
-      twoSpecies: 0,
-      codeUnassigned: 0,
-      animalUnmatched: 0,
-      skippedByYou: 0,
-      savedMatch: 0,
-      other: 0,
-    };
-    for (const row of rows) {
-      if (row.status === 'unparsed') {
-        if (row.skipKind === 'missing-title') counts.missingTitle += 1;
-        else if (row.skipKind === 'unreadable-date') counts.unreadableDate += 1;
-        else counts.notPairing += 1;
-      } else if (row.status === 'species-unknown') {
-        if (row.skipKind === 'two-species') counts.twoSpecies += 1;
-        else if (row.skipKind === 'code-unassigned' || row.speciesCode) counts.codeUnassigned += 1;
-        else counts.speciesNotSettled += 1;
-      } else if (row.status === 'animal-unmatched') counts.animalUnmatched += 1;
-      else if (row.status === 'matched') {
-        const effectiveChoice =
-          savedMatchByEvent.has(row.eventId) && !choices[row.eventId] ? 'skip' : rowChoice(row);
-        if (savedMatchByEvent.has(row.eventId) && !choices[row.eventId]) counts.savedMatch += 1;
-        else if (effectiveChoice === 'skip') counts.skippedByYou += 1;
-        else counts.other += 1;
-      }
-    }
-    if (counts.missingTitle > 0) {
-      noPairingSummaryLines.push(
-        `${counts.missingTitle} calendar ${counts.missingTitle === 1 ? 'entry has' : 'entries have'} no title and ${counts.missingTitle === 1 ? 'stays' : 'stay'} skipped.`
-      );
-    }
-    if (counts.unreadableDate > 0) {
-      noPairingSummaryLines.push(
-        `${counts.unreadableDate} calendar ${counts.unreadableDate === 1 ? 'entry has' : 'entries have'} a date that could not be read and ${counts.unreadableDate === 1 ? 'stays' : 'stay'} skipped.`
-      );
-    }
-    if (counts.notPairing > 0) {
-      noPairingSummaryLines.push(
-        `${counts.notPairing} ${counts.notPairing === 1 ? 'title is' : 'titles are'} not a pairing (tasks, shows and notes) and stay skipped.`
-      );
-    }
-    if (counts.speciesNotSettled > 0) {
-      noPairingSummaryLines.push(
-        `${counts.speciesNotSettled} pairing ${counts.speciesNotSettled === 1 ? 'title names' : 'titles name'} an animal that is not in your herd, so the species could not be read from the title; ${counts.speciesNotSettled === 1 ? 'it stays' : 'they stay'} skipped. Tick “My calendar titles have no species code” in Settings to import these under one species.`
-      );
-    }
-    if (counts.twoSpecies > 0) {
-      noPairingSummaryLines.push(
-        `${counts.twoSpecies} pairing ${counts.twoSpecies === 1 ? 'title names' : 'titles name'} animals from two species, so ${counts.twoSpecies === 1 ? 'it stays' : 'they stay'} skipped — add a species code to the title.`
-      );
-    }
-    if (counts.codeUnassigned > 0) {
-      noPairingSummaryLines.push(
-        `${counts.codeUnassigned} ${counts.codeUnassigned === 1 ? 'title uses' : 'titles use'} a species code that is not assigned yet; ${counts.codeUnassigned === 1 ? 'it stays' : 'they stay'} skipped.`
-      );
-    }
-    if (counts.animalUnmatched > 0) {
-      noPairingSummaryLines.push(
-        `${counts.animalUnmatched} ${counts.animalUnmatched === 1 ? 'title names' : 'titles name'} a species, but the herd does not match both animals; ${counts.animalUnmatched === 1 ? 'it stays' : 'they stay'} skipped.`
-      );
-    }
-    if (counts.savedMatch > 0) {
-      noPairingSummaryLines.push(
-        `${counts.savedMatch} ${counts.savedMatch === 1 ? 'entry matches' : 'entries match'} a saved breeding and ${counts.savedMatch === 1 ? 'starts' : 'start'} on Skip.`
-      );
-    }
-    if (counts.skippedByYou > 0) {
-      noPairingSummaryLines.push(
-        `${counts.skippedByYou} ${counts.skippedByYou === 1 ? 'entry you marked' : 'entries you marked'} Skip.`
-      );
-    }
-    if (counts.other > 0) {
-      noPairingSummaryLines.push(
-        `${counts.other} ${counts.other === 1 ? 'entry could' : 'entries could'} not be saved as a pairing and ${counts.other === 1 ? 'stays' : 'stay'} skipped.`
-      );
-    }
-  }
-
-  // The chores each pairing implies, split into the ones it adds and the ones the keeper already has.
-  // The dates come from the same generator the Breeding page uses, so the review cannot promise a
-  // chore the write would not make.
-  const taskPlans = useMemo(() => {
-    const map = new Map<string, CalendarImportTaskPlan>();
-    for (const pairing of plan.pairings) {
-      const profile = resolveSpeciesProfile(pairing.speciesName, speciesProfiles);
-      const breeding: BreedingRecord = {
-        id: '',
-        species: pairing.speciesName,
-        sireId: pairing.sire.animalId,
-        damId: pairing.dam.animalId,
-        sireName: pairing.sire.name,
-        damName: pairing.dam.name,
-        bredDateIso: pairing.bredDateIso,
-        expectedDueDateIso: addDaysIso(pairing.bredDateIso, profile.gestationDays),
-        actualBirthDateIso: '',
-        projectedCoiPercent: 0,
-        liveCount: 0,
-        stillbornCount: 0,
-        fosteredCount: 0,
-        weanedCount: 0,
-        offspringCreated: false,
-        status: pairing.status,
-        notes: '',
-        createdAt: '',
-        updatedAt: '',
-      };
-      map.set(
-        pairing.eventId,
-        planCalendarImportTasks({ breeding, speciesProfile: profile, existingTasks: tasks })
-      );
-    }
-    return map;
-  }, [plan, speciesProfiles, tasks]);
+  const taskPlans = useMemo(
+    () => buildCalendarImportTaskPlans(plan, speciesProfiles, tasks),
+    [plan, speciesProfiles, tasks]
+  );
 
   const applyConfirmed = async () => {
     if (!onCreateBreedings || applyBusy || pendingRows.length === 0) return;
@@ -670,18 +380,24 @@ export function CalendarImportModal({
   const readFile = async (file: File | undefined) => {
     if (!file) return;
     const requestId = ++readRequestId.current;
-    setFileName(file.name);
+    const safeName = sanitizeFileName(file.name);
+    setFileName(safeName);
     setPicks({});
     setChoices({});
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
-    if (file.size > MAX_ICS_FILE_BYTES) {
+    if (!/\.ics$/i.test(file.name) && !/^text\/calendar$/i.test(file.type.trim())) {
       setReadBusy(null);
-      setReadError(icsFileSizeRefusal(file.name));
+      setReadError(`“${safeName}” is not a calendar .ics file.`);
       return;
     }
-    setReadBusy(file.name);
+    if (file.size > MAX_ICS_FILE_BYTES) {
+      setReadBusy(null);
+      setReadError(icsRefusal(safeName, 'is over the 2 MB calendar file limit.'));
+      return;
+    }
+    setReadBusy(safeName);
     setReadError(null);
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -698,8 +414,8 @@ export function CalendarImportModal({
       if (requestId !== readRequestId.current) return;
       const refusal =
         text.length > MAX_ICS_FILE_BYTES
-          ? icsFileSizeRefusal(file.name)
-          : icsTextCapRefusal(text, file.name);
+          ? icsRefusal(safeName, 'is over the 2 MB calendar file limit.')
+          : icsTextCapRefusal(text, safeName);
       if (refusal) {
         setReadError(refusal);
         setSourceEvents([]);
@@ -714,8 +430,8 @@ export function CalendarImportModal({
       if (requestId !== readRequestId.current) return;
       setReadError(
         timedOut
-          ? `“${file.name}” took too long to read. Choose the calendar file again.`
-          : `Could not read “${file.name}”. Choose another calendar file, or check that this one is a .ics export.`
+          ? `“${safeName}” took too long to read. Choose the calendar file again.`
+          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is a .ics export.`
       );
     } finally {
       if (timer !== undefined) clearTimeout(timer);
@@ -723,484 +439,9 @@ export function CalendarImportModal({
     }
   };
 
-  const setPick = (row: CalendarImportRow, side: 'sireId' | 'damId', value: string) => {
-    setPicks((current) => ({
-      ...current,
-      [row.eventId]: {
-        sireId: current[row.eventId]?.sireId || row.sireId || row.sireSuggestionId,
-        damId: current[row.eventId]?.damId || row.damId || row.damSuggestionId,
-        ...{ [side]: value },
-      },
-    }));
-  };
-
   if (!open) return null;
 
-  return (
-    <DialogShell
-      dialogRef={dialogRef}
-      className={`fixed inset-0 z-(--z-modal) flex ${IC} justify-center p-4 bg-black/50`}
-      ariaLabelledBy="calendar-import-title"
-    >
-      <div className={`relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-2xl ${WS} border ${WB} p-5 space-y-4 scrollbar-themed`}>
-        <ModuleBadge moduleId="ics-calendar" />
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2
-              id="calendar-import-title"
-              className={`text-base font-bold ${WI}`}
-            >
-              Import from a calendar file
-            </h2>
-            <p className={`${T11} ${WM} mt-1 leading-relaxed`}>
-              Only pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
-              <code>Bred - Dam x Sire</code>, <code>Due - Dam x Sire</code> or{' '}
-              <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
-              tasks such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —
-              stay unread for now and are not imported as tasks. Missing animals can be added when
-              you choose Create. Nothing is written to your records here until you press Create
-              or Clear.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className={`shrink-0 min-h-11 px-3 rounded-lg border ${WB} text-xs ${FS}`}
-          >
-            Close
-          </button>
-        </div>
-
-        {notice && (
-          <p
-            role="status"
-            className={`rounded-xl border border-[var(--workspace-terracotta)]/40 ${WC} p-3 ${T11} leading-relaxed ${WI}`}
-          >
-            {notice}
-          </p>
-        )}
-
-        <div className={`rounded-xl border ${WB} ${WC} p-3 space-y-2.5`}>
-          <div>
-            <h3 className={`text-xs ${FS} ${WI}`}>Date window</h3>
-            <p className={`${T11} leading-relaxed ${WM}`}>
-              Only entries dated from {dateWindow.fromIso || 'the first date'} to{' '}
-              {dateWindow.toIso || 'the last date'} come into the review. Entries outside the window,
-              and entries with no date, are left out.
-            </p>
-          </div>
-          <div role="group" aria-label="Date window presets" className="flex flex-wrap gap-2">
-            {[
-              { preset: recentWindow, label: 'Recent: 4 months back, 3 months ahead' },
-              { preset: widerWindow, label: 'Wider: 12 months back, 3 months ahead' },
-            ].map(({ preset, label }) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={
-                  dateWindow.fromIso === preset.fromIso && dateWindow.toIso === preset.toIso
-                }
-                onClick={() => setDateWindow(preset)}
-                className={`min-h-11 px-3 rounded-lg border ${WB} ${WS} text-xs ${FS} ${WI}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {(['fromIso', 'toIso'] as const).map((key) => (
-              <label key={key} className={`${T11} ${FS} ${WM}`}>
-                {key === 'fromIso' ? 'From date' : 'To date'}
-                <input
-                  type="date"
-                  value={dateWindow[key]}
-                  onChange={(event) =>
-                    setDateWindow((current) => ({ ...current, [key]: event.target.value }))
-                  }
-                  className={`mt-1 w-full min-h-11 px-2 rounded-lg border ${WB} ${WS} text-xs ${WI}`}
-                />
-              </label>
-            ))}
-          </div>
-          {sourceEvents.length > 0 && (
-            <p className={SEMIBOLD_11}>{leftOutMessage}</p>
-          )}
-          {leftOutEvents.length > 0 && (
-            <details className={MUTED_11}>
-              <summary className={`cursor-pointer ${FS} ${WI}`}>
-                Entries left out by the date window ({leftOutEvents.length})
-              </summary>
-              <ul className="mt-1 space-y-0.5">
-                {leftOutEvents.map((event) => (
-                  <li key={event.eventId}>
-                    {event.dateIso || 'no date'} — {event.summary || 'Entry with no title'}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          <div className={`rounded-lg border ${WB} ${WS} p-2.5 space-y-2`}>
-            <div className={`flex flex-wrap ${IC} justify-between gap-2`}>
-              <p className={MUTED_11}>
-                {outdatedTasks.length === 0
-                  ? 'No outdated open tasks (due before today).'
-                  : `${outdatedLabel} due before today.`}
-              </p>
-              <button
-                type="button"
-                onClick={() => setClearConfirmOpen(true)}
-                disabled={outdatedTasks.length === 0 || (!onDeleteTask && !onDeleteTasks) || clearBusy}
-                className={`min-h-11 px-3 py-1.5 rounded-lg border ${WB} text-xs ${FS} ${WI} disabled:opacity-50`}
-              >
-                Clear outdated and overdue tasks
-              </button>
-            </div>
-            {clearConfirmOpen && (
-              <div
-                role="group"
-                aria-label="Confirm clear outdated and overdue tasks"
-                className={`rounded-lg border border-[var(--workspace-terracotta)]/40 ${WC} p-2 space-y-2`}
-              >
-                <p className={`${T11} ${WI}`}>
-                  {`Clear ${outdatedTasks.length} outdated (overdue) ${outdatedTasks.length === 1 ? 'task' : 'tasks'}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => void clearCalendarOutdatedTasks()}
-                    disabled={clearBusy}
-                    className={`min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs ${FS} disabled:opacity-60`}
-                  >
-                    {clearBusy ? 'Clearing…' : `Clear ${outdatedTasks.length} ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setClearConfirmOpen(false)}
-                    className={`min-h-11 px-3 py-1.5 rounded-lg border ${WB} text-xs ${FS}`}
-                  >
-                    Keep tasks
-                  </button>
-                </div>
-              </div>
-            )}
-            {clearMessage && (
-              <p className={SEMIBOLD_11}>{clearMessage}</p>
-            )}
-          </div>
-        </div>
-
-        <div className={`flex flex-wrap ${IC} gap-2`}>
-          <label htmlFor="calendar-import-file" className="sr-only">
-            Calendar file (.ics)
-          </label>
-          <input
-            ref={fileInputRef}
-            id="calendar-import-file"
-            type="file"
-            accept=".ics,text/calendar"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              event.target.value = '';
-              void readFile(file);
-            }}
-            className="sr-only"
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={Boolean(readBusy)}
-            className={`inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`}
-          >
-            Choose calendar file
-          </button>
-          <span className={MUTED_11}>
-            Pick a .ics export from your calendar app.
-          </span>
-        </div>
-
-        {readBusy && (
-          <p role="status" className={SEMIBOLD_11}>
-            {`Reading ${readBusy}… This can take a moment for a large calendar.`}
-          </p>
-        )}
-
-        {readError && (
-          <p role="alert" className={SEMIBOLD_11}>
-            {readError}
-          </p>
-        )}
-
-        {/* A chosen file that holds no readable entry says so: the count line below only exists
-            when there is something to count, and a blank panel reads as a file that was ignored. */}
-        {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length === 0 && rows.length === 0 && (
-          <p role="status" className={SEMIBOLD_11}>
-            {emptyCalendarKind === 'not-calendar'
-              ? `“${fileName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`
-              : `“${fileName}” is a calendar file with no events, so pick a calendar file that has events.`}
-          </p>
-        )}
-
-        {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length > 0 && rows.length === 0 && (
-          <p role="status" className={SEMIBOLD_11}>
-            {`No entries in “${fileName}” are inside the date window. Widen the dates to review them.`}
-          </p>
-        )}
-
-        {rows.length > 0 && (
-          <div className="space-y-2">
-            <div className={`space-y-1 ${T11} ${WM}`}>
-              <div className={`flex flex-wrap ${IC} justify-between gap-2`}>
-                <span>
-                  {pendingRows.length === 0
-                    ? `Read ${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} — no breeding pairings ready.`
-                    : `${rows.length} entr${rows.length === 1 ? 'y' : 'ies'}${fileName ? ` in ${fileName}` : ''} · ${matchedCount} matched · ${pendingRows.length} ready · ${skippedRows.length} skipped`}
-                </span>
-                <label className={`inline-flex ${IC} gap-1.5`}>
-                  <input
-                    type="checkbox"
-                    checked={showAll}
-                    onChange={(event) => setShowAll(event.target.checked)}
-                    className="w-4 h-4 accent-[var(--workspace-sage)]"
-                  />
-                  Show every calendar entry
-                </label>
-              </div>
-              {noPairingSummaryLines.length > 0 && (
-                <div className="space-y-0.5">
-                  {noPairingSummaryLines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </div>
-              )}
-              {unknownAnimalNames.length > 0 && (
-                <details className={MUTED_11}>
-                  <summary className={`cursor-pointer ${FS} ${WI}`}>
-                    Names not in your herd ({unknownAnimalNames.length})
-                  </summary>
-                  <p className="mt-1">
-                    These names appear in pairing titles but are not in your herd yet. Add them to
-                    the herd, or choose “Create the animals the title names” on a row.
-                  </p>
-                  <ul className="mt-1 flex flex-wrap gap-1.5">
-                    {unknownAnimalNames.map((name) => (
-                      <li
-                        key={name}
-                        className="px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] font-mono"
-                      >
-                        {name}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </div>
-
-            <ul className="space-y-2">
-              {visibleRows.map((row) => {
-                const speciesAnimals = animals.filter(
-                  (animal) => animal.species === row.speciesName && !animal.archived
-                );
-                const matched = rowMatched(row);
-                const savedDate = savedMatchByEvent.get(row.eventId);
-                const choice = savedDate && !choices[row.eventId] ? 'skip' : rowChoice(row);
-                const taskPlan = taskPlans.get(row.eventId);
-                return (
-                  <li
-                    key={row.eventId}
-                    className={`rounded-xl border p-3 space-y-1.5 ${
-                      matched
-                        ? 'border-[var(--workspace-border)] bg-[var(--workspace-surface)]'
-                        : 'border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)]'
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span className={`text-xs ${FS} ${WI}`}>
-                        {rowLabel(row)}
-                      </span>
-                      <span className={MUTED_11}>
-                        {row.dateIso || 'no date'}
-                      </span>
-                    </div>
-                    <p className={MUTED_11}>
-                      {row.speciesName || 'No species assigned'}
-                      {row.note ? ` · ${row.note}` : ''}
-                    </p>
-                    {row.dateKind === 'due' && (
-                      <p className={MUTED_11}>
-                        Due date entry — the bred date is worked back from the species&rsquo;
-                        gestation.
-                      </p>
-                    )}
-                    {choice !== 'skip' && rowSampleParentNames(row).length > 0 && (
-                      <p className={`${T11} text-[var(--workspace-terracotta)]`}>
-                        Sample parent warning: {rowSampleParentNames(row).join(', ')}{' '}
-                        {rowSampleParentNames(row).length === 1 ? 'is a sample animal' : 'are sample animals'}
-                        , so offspring will be sample data too. Pick another animal, Skip, or import knowingly.
-                      </p>
-                    )}
-                    {savedDate && (
-                      <p className={`${T11} text-[var(--workspace-terracotta)]`}>
-                        Already saved as a breeding for {savedDate}. Starts on Skip; choose Use an
-                        animal in the herd or Create the animals the title names to import it again.
-                      </p>
-                    )}
-                    <div
-                      className="flex flex-wrap gap-x-3 gap-y-1.5"
-                      role="group"
-                      aria-label={`Decision for ${rowLabel(row)}`}
-                    >
-                      {(['herd', 'create', 'skip'] as const).map((option) => (
-                        <label
-                          key={option}
-                          className={`min-h-11 inline-flex ${IC} gap-1.5 px-2 ${T11} ${WI}`}
-                        >
-                          <input
-                            type="radio"
-                            name={`calendar-import-choice-${row.eventId}`}
-                            checked={choice === option}
-                            disabled={
-                              (!row.speciesName && option !== 'skip') ||
-                              (option === 'create' && row.skipKind === 'unknown-parent')
-                            }
-                            onChange={() => setChoice(row, option)}
-                            className="w-4 h-4 accent-[var(--workspace-sage)]"
-                          />
-                          {option === 'herd'
-                            ? 'Use an animal in the herd'
-                            : option === 'create'
-                              ? 'Create the animals the title names'
-                              : 'Skip'}
-                        </label>
-                      ))}
-                    </div>
-                    {choice === 'skip' && (
-                      <p className={MUTED_11}>
-                        Skipped — counted at the end, never dropped.
-                      </p>
-                    )}
-                    {choice === 'create' && (
-                      <p className={MUTED_11}>
-                        {row.sireId
-                          ? `${row.sireQuery} is already in the herd.`
-                          : `Adds ${row.sireQuery} as a sire.`}{' '}
-                        {row.damId
-                          ? `${row.damQuery} is already in the herd.`
-                          : `Adds ${row.damQuery} as a dam.`}
-                      </p>
-                    )}
-                    {choice !== 'skip' && taskPlan && (
-                      <div className="space-y-0.5">
-                        {taskPlan.create.length > 0 && (
-                          <p className={MUTED_11}>
-                            Adds {taskPlan.create.length} task
-                            {taskPlan.create.length === 1 ? '' : 's'}:{' '}
-                            {taskPlan.create
-                              .map((task) => `${task.title} (${task.dueDateIso})`)
-                              .join(', ')}
-                          </p>
-                        )}
-                        {taskPlan.linked.map((linked) => (
-                          <p
-                            key={`${linked.existingId}-${linked.dueDateIso}`}
-                            className={MUTED_11}
-                          >
-                            {linked.title} is already on {linked.dueDateIso} — linked, not added.
-                          </p>
-                        ))}
-                      </div>
-                    )}
-                    {choice === 'herd' &&
-                      (matched ? (
-                        <p className={MUTED_11}>
-                          {row.speciesName}: {formatCalendarAnimalLabel(animalsById.get(rowConfirmedSire(row)))} ×{' '}
-                          {formatCalendarAnimalLabel(animalsById.get(rowConfirmedDam(row)))}
-                        </p>
-                      ) : row.speciesName ? (
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            {(['sireId', 'damId'] as const).map((side) => (
-                              <label
-                                key={side}
-                                className={MUTED_11}
-                              >
-                                {side === 'sireId' ? 'Sire' : 'Dam'}
-                                <select
-                                  value={side === 'sireId' ? rowSire(row) : rowDam(row)}
-                                  onChange={(event) => setPick(row, side, event.target.value)}
-                                  className={`mt-1 w-full min-h-11 px-2 rounded-lg border ${WB} ${WC} text-xs`}
-                                >
-                                  <option value="">Choose an animal…</option>
-                                  {speciesAnimals.map((animal) => (
-                                    <option key={animal.id} value={animal.id}>
-                                      {formatCalendarAnimalLabel(animal)}
-                                    </option>
-                                  ))}
-                                </select>
-                              </label>
-                            ))}
-                          </div>
-                        ) : null)}
-                  </li>
-                );
-              })}
-            </ul>
-
-            {!showAll && visibleRows.length === 0 && (
-              <p className={MUTED_11}>
-                Tick “Show every calendar entry” to see each title and its reason.
-              </p>
-            )}
-
-            {onCreateBreedings ? (
-              <div className={`space-y-2 border-t ${WB} pt-2`}>
-                <button
-                  type="button"
-                  onClick={() => void applyConfirmed()}
-                  disabled={applyBusy || pendingRows.length === 0}
-                  className={`inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`}
-                >
-                  {applyBusy
-                    ? 'Creating…'
-                    : `Create ${pendingRows.length} pairing${pendingRows.length === 1 ? '' : 's'}`}
-                </button>
-                <p className={MUTED_11}>
-                  Only the rows you confirmed become breeding records: the calendar entry&rsquo;s date
-                  is the bred date, the title&rsquo;s verb sets the status, and the species
-                  profile&rsquo;s gestation sets the due date.
-                </p>
-                {skippedRows.length > 0 && (
-                  <ul aria-label="Skipped calendar entries" className="space-y-1">
-                    {skippedRows.map((skipped) => (
-                      <li
-                        key={skipped.eventId}
-                        className={MUTED_11}
-                      >
-                        Skipped <span className={`${FS}`}>{skipped.summary || 'Entry with no title'}</span> —{' '}
-                        {skipped.reason}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {applyMessage && (
-                  <p role="status" className={SEMIBOLD_11}>
-                    {applyMessage}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <p className={`${T11} ${WM} border-t ${WB} pt-2`}>
-                Creating pairings from these rows is the next step; nothing is written here
-                until you press Clear.
-              </p>
-            )}
-          </div>
-        )}
-
-        {applyMessage && rows.length === 0 && (
-          <p role="status" className={SEMIBOLD_11}>
-            {applyMessage}
-          </p>
-        )}
-      </div>
-    </DialogShell>
+  return renderCalendarImportDialog(
+    dialogRef, onClose, notice, dateWindow, setDateWindow, recentWindow, widerWindow, sourceEvents, leftOutMessage, leftOutEvents, outdatedTasks, onDeleteTask, onDeleteTasks, clearBusy, clearConfirmOpen, setClearConfirmOpen, setClearBusy, setClearMessage, clearMessage, fileInputRef, readBusy, readFile, readError, fileName, applyMessage, emptyCalendarKind, rows, pendingRows, skippedRows, showAll, setShowAll, unknownAnimalNames, animals, animalsById, picks, savedMatchByEvent, choices, setChoices, setPicks, taskPlans, onCreateBreedings, applyBusy, applyConfirmed
   );
 }

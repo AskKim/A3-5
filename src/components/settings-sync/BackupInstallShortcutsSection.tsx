@@ -151,7 +151,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         </span>
                       </div>
                       <p className={`text-[11px] ${CLASSES.r}`}>
-                        Direct peer delta syncing and cloud folder previews are experimental. For reliable cross-device transfers today, export a full <strong>.ZIP</strong> or <strong>.JSON</strong> backup in the Hub.
+                        Peer sync and cloud previews are experimental; export a backup.
                       </p>
                     </div>
                     )}
@@ -230,7 +230,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                             ) : (
                               <ol className="list-decimal list-inside space-y-1 leading-relaxed">
                                 <li>Choose <strong className="text-[var(--workspace-ink)]">File &rarr; Add to Dock</strong>.</li>
-                                <li>Launch from your Dock for a standalone offline app window.</li>
+                                <li>Launch from your Dock as an offline app.</li>
                               </ol>
                             )}
                           </div>
@@ -250,8 +250,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         {smartInstallEnv.isAndroid && (
                           <div className={`pt-2 ${CLASSES.f} flex flex-wrap ${CLASSES.m} gap-2`}>
                             <span className={CLASSES.b}>
-                              Prefer native Android? No APK ships with this build — install the web
-                              app above, or build one from the workflow.
+                              No APK ships with this build — install the web app above.
                             </span>
                             <div className={`flex ${CLASSES.C}`}>
                               <button

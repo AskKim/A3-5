@@ -14,76 +14,16 @@
  */
 
 import { readBlobAsArrayBuffer } from './es2018Shims';
+import { getWebFileBridge, getWebFileRuntime } from './webFileActionsConfig';
 
-/** Native container hooks used instead of a browser download. */
-interface NativeExportBridge {
-  isNativeWrapper(): boolean;
-  exportOrShareBinary(req: {
-    filename: string;
-    mimeType: string;
-    mode: 'save' | 'share';
-    bytes: Uint8Array;
-  }): Promise<{ ok: boolean; error?: string }>;
-}
-
-/** OPFS scratchpad hooks for staging large exports. */
-interface WebFileOpfsTempHooks {
-  isSupported(): boolean;
-  markActive(fileName: string): void;
-  unmarkActive(fileName: string): void;
-  readAsBlob(fileName: string): Promise<Blob | null>;
-  remove(fileName: string): Promise<void>;
-  write(
-    prefix: string,
-    payload: string | Uint8Array,
-    ext: string,
-    options?: { keepActiveAfterWrite?: boolean }
-  ): Promise<{ fileName: string } | null>;
-  writeStreamed(
-    prefix: string,
-    ext: string,
-    writer: (writeChunk: (chunk: string | Uint8Array) => Promise<void>) => Promise<void>,
-    options?: { keepActiveAfterWrite?: boolean }
-  ): Promise<{ fileName: string; blob: Blob } | null>;
-}
-
-/** Overridable runtime hooks for OPFS staging and iOS detection. */
-interface WebFileRuntimeHooks {
-  onDiagnosticEvent?: (entry: {
-    level: 'info' | 'warn' | 'error';
-    category: 'runtime' | 'storage' | 'memory';
-    message: string;
-    error?: unknown;
-  }) => void;
-  acquireForegroundTransferLease?: () => () => void;
-  isIosBrowser?: () => boolean;
-  isStandalonePwa?: () => boolean;
-  opfsTemp?: WebFileOpfsTempHooks;
-}
-
-const NOOP_WEB_EXPORT_BRIDGE: NativeExportBridge = {
-  isNativeWrapper: () => false,
-  exportOrShareBinary: async () => ({ ok: false, error: 'Native export bridge not configured.' }),
-};
-
-let activeWebFileBridge: NativeExportBridge = NOOP_WEB_EXPORT_BRIDGE;
-let activeWebFileRuntime: WebFileRuntimeHooks = {};
-
-/** Installs the native export bridge. */
-export function configureWebFileBridge(bridge: NativeExportBridge): void {
-  activeWebFileBridge = bridge;
-}
-
-/** Installs runtime hooks; tests reset them afterwards. */
-export function configureWebFileRuntime(hooks: WebFileRuntimeHooks): void {
-  activeWebFileRuntime = { ...activeWebFileRuntime, ...hooks };
-}
-
-/** Restores default browser-only behavior. */
-export function resetWebFileConfiguration(): void {
-  activeWebFileBridge = NOOP_WEB_EXPORT_BRIDGE;
-  activeWebFileRuntime = {};
-}
+export {
+  configureWebFileBridge,
+  configureWebFileRuntime,
+  resetWebFileConfiguration,
+  type NativeExportBridge,
+  type WebFileOpfsTempHooks,
+  type WebFileRuntimeHooks,
+} from './webFileActionsConfig';
 
 function defaultIsIosBrowser(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -104,7 +44,7 @@ function defaultIsStandalonePwa(): boolean {
 }
 
 function acquireLease(): () => void {
-  return activeWebFileRuntime.acquireForegroundTransferLease?.() ?? (() => {});
+  return getWebFileRuntime().acquireForegroundTransferLease?.() ?? (() => {});
 }
 
 function emitDiagnostic(entry: {
@@ -113,7 +53,7 @@ function emitDiagnostic(entry: {
   message: string;
   error?: unknown;
 }): void {
-  activeWebFileRuntime.onDiagnosticEvent?.(entry);
+  getWebFileRuntime().onDiagnosticEvent?.(entry);
 }
 
 function reportNativeExportFailure(filename: string, providerError?: string): never {
@@ -140,8 +80,8 @@ export const SHARE_SHEET_MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 /** True when running as an installed iOS web app. */
 export function isInstalledIosPwa(): boolean {
-  const isIos = activeWebFileRuntime.isIosBrowser ?? defaultIsIosBrowser;
-  const isStandalone = activeWebFileRuntime.isStandalonePwa ?? defaultIsStandalonePwa;
+  const isIos = getWebFileRuntime().isIosBrowser ?? defaultIsIosBrowser;
+  const isStandalone = getWebFileRuntime().isStandalonePwa ?? defaultIsStandalonePwa;
   if (!isIos()) return false;
   if (isStandalone()) return true;
   if (typeof navigator !== 'undefined') {
@@ -228,7 +168,7 @@ async function stagePayloadInOpfsTmp(
   filename: string,
   payload: string | Uint8Array
 ): Promise<{ fileName: string; blob: Blob } | null> {
-  const opfs = activeWebFileRuntime.opfsTemp;
+  const opfs = getWebFileRuntime().opfsTemp;
   if (!opfs || !opfs.isSupported()) return null;
   let stagedFileName: string | null = null;
   try {
@@ -310,13 +250,13 @@ async function dispatchBlobDownloadAndCleanup(
   fallbackMimeType?: string
 ): Promise<void> {
   const releaseLease = acquireLease();
-  const opfs = activeWebFileRuntime.opfsTemp;
+  const opfs = getWebFileRuntime().opfsTemp;
   try {
-    if (activeWebFileBridge.isNativeWrapper()) {
+    if (getWebFileBridge().isNativeWrapper()) {
       try {
         const bytes = await blobToUint8Array(blob);
         const mimeType = blob.type || fallbackMimeType || 'application/octet-stream';
-        const res = await activeWebFileBridge.exportOrShareBinary({
+        const res = await getWebFileBridge().exportOrShareBinary({
           filename,
           mimeType,
           mode: 'save',
@@ -429,7 +369,7 @@ export async function downloadTempOpfsExport(
   staged: { opfsTempFileName: string | null; blob?: Blob | null; bytes?: Uint8Array },
   mimeType: string = 'application/octet-stream'
 ): Promise<void> {
-  const opfs = activeWebFileRuntime.opfsTemp;
+  const opfs = getWebFileRuntime().opfsTemp;
   if (staged.opfsTempFileName && opfs) {
     opfs.markActive(staged.opfsTempFileName);
     let blob = staged.blob ?? null;
@@ -457,9 +397,9 @@ async function triggerBlobDownloadWithOpfsScratchpad(
   payload: string | Uint8Array,
   mimeType: string
 ): Promise<void> {
-  if (activeWebFileBridge.isNativeWrapper()) {
+  if (getWebFileBridge().isNativeWrapper()) {
     const bytes = await payloadToUint8Array(payload, mimeType);
-    const res = await activeWebFileBridge.exportOrShareBinary({
+    const res = await getWebFileBridge().exportOrShareBinary({
       filename,
       mimeType: mimeType || 'application/octet-stream',
       mode: 'save',
@@ -487,7 +427,7 @@ export async function downloadTextChunks(
   chunks: Iterable<string | Uint8Array> | AsyncIterable<string | Uint8Array>,
   mimeType: string
 ): Promise<void> {
-  const opfs = activeWebFileRuntime.opfsTemp;
+  const opfs = getWebFileRuntime().opfsTemp;
   if (opfs && opfs.isSupported()) {
     const ext = extractSafeExtension(filename);
     try {
@@ -558,10 +498,10 @@ async function sharePayloadOrDownload(params: {
   onFallbackDownload?: (reason: ShareDownloadFallbackReason) => void;
 }): Promise<FileShareOutcome> {
   const { filename, payload, mimeType } = params;
-  if (activeWebFileBridge.isNativeWrapper()) {
+  if (getWebFileBridge().isNativeWrapper()) {
     const bytes = await payloadToUint8Array(payload, mimeType);
     const resolvedMime = mimeType || 'application/octet-stream';
-    const res = await activeWebFileBridge.exportOrShareBinary({
+    const res = await getWebFileBridge().exportOrShareBinary({
       filename,
       mimeType: resolvedMime,
       mode: 'share',
@@ -570,7 +510,7 @@ async function sharePayloadOrDownload(params: {
     if (res.ok) {
       return 'shared';
     }
-    const saveRes = await activeWebFileBridge.exportOrShareBinary({
+    const saveRes = await getWebFileBridge().exportOrShareBinary({
       filename,
       mimeType: resolvedMime,
       mode: 'save',

@@ -28,7 +28,9 @@ import {
   archiveAnimalsAction,
   deleteAnimalAction,
   deleteAnimalsBatchAction,
+  restoreAnimalsForUndoAction,
 } from './animalCrudUnits';
+import type { ArchiveUndoRecord, UndoRestoreResult } from './animalCrudUnits';
 
 export type { AnimalsCrudAdapter, AnimalsCrudDeps } from './animalsCrudDeps';
 export { saveAnimalAction } from './animalCrudUnits';
@@ -36,7 +38,9 @@ export {
   archiveAnimalsAction,
   deleteAnimalAction,
   deleteAnimalsBatchAction,
+  restoreAnimalsForUndoAction,
 } from './animalCrudUnits';
+export type { ArchiveUndoRecord, UndoRestoreResult } from './animalCrudUnits';
 
 export interface AnimalsCrud {
   saveAnimal: (
@@ -44,7 +48,12 @@ export interface AnimalsCrud {
     linkParentTarget?: { childId: string; asSire: boolean },
     initialPhotos?: Array<OptimizedImagePayload & { caption?: string }>
   ) => Promise<string | null>;
-  archiveAnimals: (animalIds: string[], archived: boolean) => Promise<void>;
+  archiveAnimals: (
+    animalIds: string[],
+    archived: boolean,
+    onUndoRecords?: (records: ArchiveUndoRecord[]) => void
+  ) => Promise<void>;
+  restoreAnimalsForUndo: (records: ArchiveUndoRecord[]) => Promise<UndoRestoreResult>;
   deleteAnimalsBatch: (animalIds: string[]) => Promise<boolean>;
   deleteAnimal: (animal: Animal) => Promise<boolean>;
 }
@@ -73,8 +82,17 @@ export function useAnimalsCrud(deps: AnimalsCrudDeps): AnimalsCrud {
   );
 
   const archiveAnimals = useCallback(
-    (animalIds: string[], archived: boolean) => archiveAnimalsAction(deps, animalIds, archived),
+    (
+      animalIds: string[],
+      archived: boolean,
+      onUndoRecords?: (records: ArchiveUndoRecord[]) => void
+    ) => archiveAnimalsAction(deps, animalIds, archived, onUndoRecords),
     [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure, adapter, deps.getOffloadAnimals, deps.isOpfsSupported]
+  );
+
+  const restoreAnimalsForUndo = useCallback(
+    (records: ArchiveUndoRecord[]) => restoreAnimalsForUndoAction(deps, records),
+    [enqueueStoreMutation, deviceId, nextEntityRev, recordOutboxOps, reloadFromAdapter, notify, reportPersistenceFailure, adapter]
   );
 
   const deleteAnimalsBatch = useCallback(
@@ -87,5 +105,5 @@ export function useAnimalsCrud(deps: AnimalsCrudDeps): AnimalsCrud {
     [deleteAnimalsBatch, deps]
   );
 
-  return { saveAnimal, archiveAnimals, deleteAnimalsBatch, deleteAnimal };
+  return { saveAnimal, archiveAnimals, restoreAnimalsForUndo, deleteAnimalsBatch, deleteAnimal };
 }

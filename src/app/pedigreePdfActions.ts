@@ -178,3 +178,7 @@ export async function buildAndDownloadBlankPedigreePdf(
     buildBlankPedigreePdfBytes
   );
 }
+
+/** Memorial Keepsake print HTML (WO-75), loaded through this lazy action module on Print Keepsake. */
+export { buildMemorialKeepsakeDocument } from '../domain/memorialKeepsakeDocument';
+

@@ -110,14 +110,16 @@ export function buildPrintableReportHtml(
   @page { size: landscape; margin: 10mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #1e241e; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 16px; font-size: 12px; }
-  .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #2d5a3d; padding-bottom: 8px; margin-bottom: 12px; gap: 16px; }
+  .header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #2d5a3d; padding-bottom: 8px; margin-bottom: 12px; gap: 16px; break-inside: avoid; page-break-inside: avoid; }
   .title { font-family: Georgia, "Times New Roman", serif; font-size: 20px; font-weight: bold; color: #1e3f2a; margin: 0 0 2px; }
   .sub { font-size: 11px; color: #4a534a; }
   .meta-right { text-align: right; font-size: 11px; color: #4a534a; }
-  .metrics { display: flex; flex-wrap: wrap; gap: 10px 24px; padding: 8px 12px; border: 1px solid #d5d0c5; border-radius: 6px; margin-bottom: 12px; background: #faf9f6; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 10px 24px; padding: 8px 12px; border: 1px solid #d5d0c5; border-radius: 6px; margin-bottom: 12px; background: #faf9f6; break-inside: avoid; page-break-inside: avoid; }
   .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #5b635b; }
   .metric-val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: #1e241e; }
   table { width: 100%; border-collapse: collapse; background: #ffffff; }
+  thead { display: table-header-group; }
+  tr, th, td { break-inside: avoid; page-break-inside: avoid; }
   th { background: #f4f2ec; color: #1e3f2a; font-size: 11px; font-weight: 700; text-align: left; padding: 6px 8px; border: 1px solid #c9c3b6; border-bottom: 2px solid #2d5a3d; }
   td { padding: 5px 8px; border: 1px solid #d9d4c8; font-size: 11px; vertical-align: top; }
   tbody tr:nth-child(even) { background: #fbfaf7; }
@@ -139,7 +141,7 @@ export function buildPrintableReportHtml(
   <div class="header">
     <div>
       <div class="title">${escapeHtml(report.title)}</div>
-      <div class="sub">${escapeHtml(workspaceTitle)}${breeder ? ` &middot; Breeder: ${escapeHtml(breeder)}` : ''} &middot; Species: ${escapeHtml(report.speciesName)} Only${report.scopeNote ? ` &middot; ${escapeHtml(report.scopeNote)}` : ''} &middot; Sex &amp; Age: ${escapeHtml(report.audienceFilter)}</div>
+      <div class="sub">${escapeHtml(workspaceTitle)}${breeder ? ` &middot; Breeder: ${escapeHtml(breeder)}` : ''} &middot; ${escapeHtml(report.speciesName)} Only &middot; ${escapeHtml(report.category)} &middot; Sex &amp; Age: ${escapeHtml(report.audienceFilter)}${report.scopeNote ? ` &middot; ${escapeHtml(report.scopeNote)}` : ''}</div>
     </div>
     <div class="meta-right">
       <div>Category: ${escapeHtml(report.category)}</div>

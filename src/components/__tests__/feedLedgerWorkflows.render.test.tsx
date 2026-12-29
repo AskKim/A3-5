@@ -10,8 +10,13 @@
  */
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedLedgerScreen } from '../FeedLedgerScreen';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type {
   WorkspaceSnapshot,
@@ -249,8 +254,14 @@ const chooseTagPhoto = (container: HTMLElement) => {
   fireEvent.change(input, { target: { files: [file] } });
 };
 
+beforeEach(() => {
+  setSandboxModuleOverride('cages', 'active');
+});
+
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
 });
 

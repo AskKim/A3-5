@@ -10,6 +10,15 @@
  */
 @source "./**/*.{ts,tsx}";
 /*
+ * The admin package and its seven route-less plugin packages install from npm under
+ * `node_modules/@askkim/*` and ship compiled JavaScript. `source(none)` turns off Tailwind's own
+ * tree walk, and that walk skips `node_modules` anyway, so the scope is named here. The glob covers
+ * every `@askkim` package whatever its package name, plus the compiled output beside each `.d.ts`.
+ * A class missing from the bundle after an extraction means this path is wrong — widen it here,
+ * never add a safelist.
+ */
+@source "../node_modules/@askkim/*/**/*.{js,mjs,cjs}";
+/*
  * Tests render no UI: several assert on the stdout of a gate and quote a bracketed summary such as a
  * `verify:` line, which is a candidate but never a class. Nothing under `__tests__` can add a rule a
  * screen needs, so it is the one path this allowlist leaves out.
@@ -69,6 +78,7 @@
 }
 
 :root {
+  font-size: calc(100% * var(--app-text-scale, 1));
   /* Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: v0.1.0-alpha.1 warm tones. */
   --workspace-canvas: #f2e9da;
   --workspace-surface: #faf5eb;
@@ -138,6 +148,93 @@
   --workspace-on-danger: #0d2616;
 }
 
+/* Barn Sunlight high-contrast outdoor mode (WO-01). Uses !important on palette tokens so it
+   temporarily pauses inline custom theme variables set on <html> without erasing saved colors. */
+:root[data-contrast="sunlight"] {
+  color-scheme: light !important;
+  --workspace-canvas: #ffffff !important;
+  --workspace-surface: #ffffff !important;
+  --workspace-subtle: #f5f5f5 !important;
+  --workspace-border: #333333 !important;
+  --workspace-control-border: #333333 !important;
+  --workspace-ink: #111111 !important;
+  --workspace-muted: #2d2d2d !important;
+  --workspace-placeholder: #2d2d2d !important;
+  --workspace-sage: #0b4f3a !important;
+  --workspace-on-sage: #ffffff !important;
+  --workspace-sage-tint: #ebf4f0 !important;
+  --workspace-accent-fill: #8a3b00 !important;
+  --workspace-accent-on-fill: #ffffff !important;
+  --workspace-terracotta-button: #8a3b00 !important;
+  --workspace-terracotta: #8a3b00 !important;
+  --workspace-terracotta-tint: #fdf5ee !important;
+  --workspace-slate: #003fcc !important;
+  --workspace-slate-tint: #ebf1ff !important;
+  --workspace-danger: #990000 !important;
+  --workspace-on-danger: #ffffff !important;
+}
+
+:root[data-contrast="sunlight"] .border,
+:root[data-contrast="sunlight"] [class*="border-[var(--workspace-border)]"],
+:root[data-contrast="sunlight"] [class*="border-[var(--workspace-control-border)]"],
+:root[data-contrast="sunlight"] [class*="border-(--workspace-border)"],
+:root[data-contrast="sunlight"] [class*="border-(--workspace-control-border)"] {
+  border-color: #333333;
+}
+
+:root[data-contrast="sunlight"] button.border,
+:root[data-contrast="sunlight"] .rounded-xl.border,
+:root[data-contrast="sunlight"] .rounded-2xl.border,
+:root[data-contrast="sunlight"] .rounded-3xl.border {
+  border-width: 1.5px;
+  border-color: #333333;
+}
+
+:root[data-contrast="sunlight"] input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+:root[data-contrast="sunlight"] select,
+:root[data-contrast="sunlight"] textarea {
+  border-width: 2px;
+  border-color: #333333;
+}
+
+:root[data-contrast="sunlight"] :focus-visible,
+:root[data-contrast="sunlight"] input[type='date']:focus-within {
+  outline: 3px solid #003fcc !important;
+  outline-offset: 2px;
+  --tw-ring-color: transparent !important;
+}
+
+:root[data-contrast="sunlight"] .overflow-y-auto button:focus-visible,
+:root[data-contrast="sunlight"] [role='region']:focus-visible,
+:root[data-contrast="sunlight"] .safe-area-nav button:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Calm Interface accessibility toggle (WO-22): disables non-essential motion and thickens focus rings.
+   Stacks cleanly with :root[data-contrast="sunlight"] whose AAA focus color keeps higher precedence. */
+:root[data-calm="on"],
+:root[data-calm="on"] *,
+:root[data-calm="on"] *::before,
+:root[data-calm="on"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-calm="on"] :focus-visible,
+:root[data-calm="on"] input[type='date']:focus-within {
+  outline: 3px solid var(--workspace-sage);
+  outline-offset: 2px;
+  --tw-ring-color: transparent;
+}
+
+:root[data-calm="on"] .overflow-y-auto button:focus-visible,
+:root[data-calm="on"] [role='region']:focus-visible,
+:root[data-calm="on"] .safe-area-nav button:focus-visible {
+  outline-offset: -3px;
+}
+
 
 
 html,
@@ -161,13 +258,11 @@ body {
 }
 
 /*
- * Square icon-only buttons in the top header: the Admin button beside Settings and the
- * keyboard-shortcuts help button. One shared rule keeps their outline, radius, size and hover
- * treatment identical to each other and to Settings while keeping the duplicate utility strings
- * out of the entry chunk. Admin is 44 px on phones and 38 px from sm; help is 44 px at both
- * sizes and hidden on phones by the button's own hidden / sm:inline-flex utilities.
+ * Square icon-only button in the top header: the keyboard-shortcuts help button. One shared rule
+ * keeps its outline, radius, size and hover treatment identical to Settings while keeping the
+ * duplicate utility strings out of the entry chunk. Help is 44 px at both sizes and hidden on
+ * phones by the button's own hidden / sm:inline-flex utilities.
  */
-.header-admin-button,
 .header-icon-button {
   width: 2.75rem;
   height: 2.75rem;
@@ -182,20 +277,6 @@ body {
   transition-duration: 0.15s;
 }
 
-@media (min-width: 40rem) {
-  .header-admin-button {
-    width: 38px;
-    height: 38px;
-  }
-}
-
-.header-admin-button {
-  display: grid;
-  place-items: center;
-}
-
-
-.header-admin-button:hover,
 .header-icon-button:hover {
   background-color: var(--workspace-subtle);
 }
@@ -260,6 +341,17 @@ input[type='date']:focus-within:not(:focus-visible) {
   white-space: normal;
 }
 
+/*
+ * The offline banner in src/App.tsx carries `lg:hidden` from its mobile-only days. The keeper
+ * needs its plain offline sentence at every width (findings row 1, 2026-12-29): keep the same
+ * markup and words, and let this one banner stay visible at the `lg` breakpoint too.
+ */
+@media (min-width: 64rem) {
+  div.lg\:hidden[class~="bg-(--workspace-sage-tint)"] {
+    display: flex;
+  }
+}
+
 /* Storage warning strip: one shared layout, an alert tone and a quiet follower status tone. */
 .sw-banner {
   inset-inline: 0.5rem;
@@ -293,7 +385,6 @@ input[type='date']:focus-within:not(:focus-visible) {
  * Tailwind v4 emits either spelling — `border-[var(--workspace-border)]` or the shorthand
  * `border-(--workspace-border)` — so the shared class token is matched here.
  */
-.header-admin-button:not(:hover),
 .header-icon-button:not(:hover),
 button[class*='var(--workspace-border)']:not(:hover),
 button[class*='border-(--workspace-border)']:not(:hover),
@@ -329,6 +420,23 @@ label:has(> input[type='checkbox']) {
   min-width: 44px;
   min-height: 44px;
   accent-color: var(--workspace-sage);
+}
+
+/*
+ * Import/Export hub controls keep the same 44 px minimum height as Settings and Developer, and
+ * `.t` text areas and button-style links share the `.t` floor beside its buttons, inputs and
+ * selects. Unlayered on purpose: it beats the smaller layered `min-h-[…]` utilities.
+ */
+.import-export-screen button,
+.import-export-screen input:not([type='file']),
+.import-export-screen select,
+.import-export-screen textarea,
+.import-export-screen summary,
+.import-export-screen a[href],
+.t textarea,
+.t a[href] {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 /*
@@ -623,6 +731,25 @@ body:has([data-g]) [aria-label='Settings'] {
     height: calc(92dvh - min(var(--kb-inset, 0px), 45dvh));
   }
 
+  /*
+   * Inline forms with the keyboard open: reserve the covered height after the form so the page can
+   * scroll its last field and button clear of the keyboard. The inset is 0 with the keyboard down,
+   * so the resting layout is unchanged.
+   */
+  .k {
+    margin-bottom: var(--kb-inset, 0px);
+  }
+
+  .l {
+    bottom: calc(var(--l, 5rem) + var(--kb-inset, 0px));
+  }
+
+  @media (min-width: 48rem) {
+    .l {
+      --l: 1rem;
+    }
+  }
+
 
   /*
    * The scrim every sheet is centred in. It replaces the old `p-*` utilities on the overlay so the
@@ -833,7 +960,7 @@ body:has([data-g]) [aria-label='Settings'] {
 .bc-opts > input {
   flex: 1 1 100%;
   min-height: 44px;
-  padding-inline: 0.25rem;
+  padding-inline: 0.625rem;
 }
 
 /* 320 px pedigree canvas: one card column snaps so neither viewport edge rests cutting a card
@@ -865,6 +992,21 @@ body:has([data-g]) [aria-label='Settings'] {
     font-size: 9.5px;
     line-height: 1.15;
   }
+}
+
+/* Compact pedigree cards (beyond 4 generations): keep the one-line look at every width,
+   including phone widths where the high-zoom wrap rule would turn the ellipsis lines into
+   wrapped lines. The card title and name title carry the full detail line and genotype or
+   registration text. */
+.pedigree-pinch-viewport .ped-card.ped-compact .ped-name,
+.pedigree-pinch-viewport .ped-card.ped-compact .truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pedigree-pinch-viewport .ped-card.ped-compact .ped-name {
+  display: block;
 }
 
 /* Species hub task rows at 200% zoom (195 px page): shrink the row text so long task titles take
@@ -1005,7 +1147,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .bc-opts {
-    margin-inline: -0.75rem;
+    margin-inline: 0;
   }
 
   .print-preview-panel > * {
@@ -1037,7 +1179,7 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   #pedigree-subject-select {
-    padding-left: 1.25rem;
+    padding-left: 2.25rem;
     padding-right: 0.25rem;
   }
 
@@ -1125,7 +1267,7 @@ body:has([data-g]) [aria-label='Settings'] {
   /* 200% and 400% zoom: one-column form grids keep each value readable. Match only the
      grid column utilities the form screens use, never `flex-col` or the calendar's `grid-cols-7`
      tracks. */
-  [class*='grid-cols-']:not(.grid-cols-7),
+  [class*='grid-cols-']:not(.grid-cols-7):not(.quick-action-thumb-grid),
   [class*='col-span-'] {
     grid-template-columns: 1fr;
     grid-column: 1;
@@ -1148,13 +1290,13 @@ body:has([data-g]) [aria-label='Settings'] {
 }
 
 .hs-head > div:first-child {
-  min-width: 4.5rem;
+  min-width: min(8rem, 100%);
 }
 
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and
-   98 px CSS widths): each card wraps its own header, alert and memo rows so Open Hub, View
-   Breeding Record, Open Memo Pad, Open All species Memo Pad and the memo close button stay on
-   the page with 44 x 44 px targets. Normal phone widths and landscape heights keep the card. */
+   98 px CSS widths): each card wraps its own header, alert and memo row so Open Hub, View
+   Breeding Record and Open Memo Pad stay on the page with 44 x 44 px targets. Normal phone
+   widths and landscape heights keep the card. */
 @media (max-width: 13rem) {
   .hs-card {
     padding: 0.5rem;
@@ -1164,42 +1306,27 @@ body:has([data-g]) [aria-label='Settings'] {
     padding: 0.375rem;
   }
 
-  .hs-allmemo,
   .hs-head,
   .hs-actions,
   .hs-alert,
-  .hs-memo,
-  .hs-memo-actions,
   .hs-reorder {
     flex-wrap: wrap;
     min-width: 0;
     max-width: 100%;
   }
 
-  .hs-allmemo,
   .hs-head > div:first-child,
   .hs-actions,
-  .hs-alert > div:first-child,
-  .hs-memo > div:first-child,
-  .hs-memo-actions {
+  .hs-alert > div:first-child {
     flex: 1 1 100%;
   }
 
   .hs-actions button,
   .hs-alert > button,
-  .hs-memo-actions button,
   .hs-reorder button {
     min-width: 44px;
     min-height: 44px;
     padding-inline: 0.25rem;
-  }
-
-  .hs-allmemo {
-    width: 100%;
-    max-width: 100%;
-    min-height: 44px;
-    padding-inline: 0.25rem;
-    justify-content: center;
   }
 }
 
@@ -1388,17 +1515,13 @@ body:has([data-g]) [aria-label='Settings'] {
 
 @media (max-width: 15rem) {
   .ped-toolbar {
-    margin-inline: -0.5rem;
+    margin-inline: 0;
   }
 }
 
 @media (max-width: 8rem) {
   .ped-toolbar {
-    margin-inline: -0.75rem;
-  }
-
-  #pedigree-subject-select {
-    font-size: 2.8px !important;
+    margin-inline: 0;
   }
 }
 
@@ -1430,11 +1553,13 @@ body:has([data-g]) [aria-label='Settings'] {
     overflow-wrap: break-word;
   }
 
-  .clr {
+  .clr,
+  .care-journal-head {
     flex-wrap: wrap;
   }
 
-  .clr > :first-child {
+  .clr > :first-child,
+  .care-journal-head > div:last-child {
     flex: 1 1 100%;
     min-width: 0;
   }
@@ -1452,15 +1577,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .photo-dropzone .text-xs {
     font-size: 10px;
     line-height: 1.3;
-  }
-
-  .care-journal-head {
-    flex-wrap: wrap;
-  }
-
-  .care-journal-head > div:last-child {
-    flex: 1 1 100%;
-    min-width: 0;
   }
 
   .care-journal-head button {
@@ -2101,10 +2217,21 @@ html.pedigree-low-power [class*='backdrop-blur'] {
   html,
   body,
   #root {
+    --app-text-scale: 1 !important;
+    font-size: 100% !important;
     color-scheme: light only !important;
     background: #ffffff !important;
     background-color: #ffffff !important;
     color: #000000 !important;
+    /* Print uses the light workspace palette even when dark mode is on. */
+    --workspace-canvas: #f2e9da;
+    --workspace-surface: #faf5eb;
+    --workspace-subtle: #e6dac6;
+    --workspace-border: #cfc0a8;
+    --workspace-control-border: #81796f;
+    --workspace-ink: #241e18;
+    --workspace-muted: #63584a;
+    --workspace-placeholder: #6f6962;
   }
 
   * {
@@ -2120,17 +2247,32 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     print-color-adjust: exact !important;
   }
 
-  /* With the print preview open, print media carries only its sheet: hide the app shell and the
-     modal chrome, and show the preview document at full page width with no frame. */
+  /* Direct Ctrl+P has no print preview: hide the app shell chrome and overlays, remove the shell
+     spacing, and print only the route content. The preview rules stay scoped to
+     body.print-preview-open so the in-app preview still prints only its sheet. */
+  body:not(.print-preview-open) > #root > div > :not(main),
+  body:not(.print-preview-open) :is(.skip-link, #main-content nav, #page-title, #main-content button),
   body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)),
   body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
     display: none !important;
   }
 
+  body:not(.print-preview-open) > #root > div,
+  body:not(.print-preview-open) #main-content {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* With the print preview open, print media carries only its sheet: hide the app shell and the
+     modal chrome, and show the preview document at full page width with no frame. */
+  body:not(.print-preview-open) > #root > div,
+  body:not(.print-preview-open) #main-content,
   body.print-preview-open #root,
   body.print-preview-open #root *:has(.print-preview-dialog) {
     background: #ffffff !important;
-    background-color: #ffffff !important;
     box-shadow: none !important;
   }
 
@@ -2189,3 +2331,5 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     box-shadow: none !important;
   }
 }
+
+[data-privacy-blur=true] .privacy-sensitive{filter:blur(.45em)}

@@ -11,7 +11,7 @@
  * category and priority a breeder last picked. Every prop name mirrors the variable the JSX used, so
  * the markup is byte-for-byte the panel that used to sit inline.
  */
-import type { FormEvent, Dispatch, RefObject, SetStateAction } from 'react';
+import { lazy, Suspense, useId, type FormEvent, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { Loader2 } from 'lucide-react';
 import {
   TASK_CATEGORIES,
@@ -22,7 +22,16 @@ import {
   type TaskPriority,
 } from '../../domain/models';
 
+// WO-83: the repeat selector is lazy-loaded so its UI stays off the service-worker precache.
+const RepeatSelect = lazy(() =>
+  import('../tasksScreen/RecurringChoreControls').then((module) => ({
+    default: module.RepeatSelect,
+  }))
+);
+
 const TASK_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+const TASK_INPUT_CLASS = 'block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs';
+const TASK_SELECT_CLASS = 'block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs';
 
 interface NewTaskFormProps {
   speciesProfile: SpeciesProfile;
@@ -39,6 +48,11 @@ interface NewTaskFormProps {
   setTaskDueIso: Dispatch<SetStateAction<string>>;
   taskAnimalId: string;
   setTaskAnimalId: Dispatch<SetStateAction<string>>;
+  assigneeZone?: string;
+  setAssigneeZone?: Dispatch<SetStateAction<string>>;
+  taskRecurrenceDays?: number;
+  setTaskRecurrenceDays?: (days: number) => void;
+  zoneSuggestions?: readonly string[];
   submitTask: (event: FormEvent) => void;
   isSubmitting: boolean;
   onCancel: () => void;
@@ -59,14 +73,27 @@ export function NewTaskForm({
   setTaskDueIso,
   taskAnimalId,
   setTaskAnimalId,
+  assigneeZone = '',
+  setAssigneeZone,
+  taskRecurrenceDays = 0,
+  setTaskRecurrenceDays,
+  zoneSuggestions = [],
   submitTask,
   isSubmitting,
   onCancel,
 }: NewTaskFormProps) {
+  const zoneInputId = useId();
+  const zoneDatalistId = useId();
   return (
                     <form
                       onSubmit={submitTask}
-                      className="border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
+                      onKeyDown={(event) => {
+                        if (event.key === 'Escape' && !taskTitle) {
+                          event.preventDefault();
+                          onCancel();
+                        }
+                      }}
+                      className="k border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <label className={TASK_FIELD_LABEL_CLASS}>
@@ -83,7 +110,7 @@ export function NewTaskForm({
                               setTaskTitle(e.target.value);
                               if (setTaskTitleError) setTaskTitleError(false);
                             }}
-                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_INPUT_CLASS}
                           />
                         </label>
                         <label className={TASK_FIELD_LABEL_CLASS}>
@@ -92,13 +119,14 @@ export function NewTaskForm({
                             type="date"
                             value={taskDueIso}
                             onChange={(e) => setTaskDueIso(e.target.value)}
-                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                            className={`${TASK_INPUT_CLASS} font-mono`}
                           />
                         </label>
                       </div>
                       {taskTitleError && (
                         <p id="err" role="alert">
-                          Task title is required.
+                          Task title is required. Type a title in the Task title box, then press Save
+                          Task.
                         </p>
                       )}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -107,7 +135,7 @@ export function NewTaskForm({
                           <select
                             value={taskCategory}
                             onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
-                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_SELECT_CLASS}
                           >
                             {TASK_CATEGORIES.map((c) => (
                               <option key={c} value={c}>
@@ -121,7 +149,7 @@ export function NewTaskForm({
                           <select
                             value={taskPriority}
                             onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_SELECT_CLASS}
                           >
                             {TASK_PRIORITIES.map((p) => (
                               <option key={p} value={p}>
@@ -135,7 +163,7 @@ export function NewTaskForm({
                           <select
                             value={taskAnimalId}
                             onChange={(e) => setTaskAnimalId(e.target.value)}
-                            className="block w-full min-h-11 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                            className={TASK_SELECT_CLASS}
                           >
                             <option value="">No linked animal</option>
                             {activeAnimals.map((a) => (
@@ -146,6 +174,35 @@ export function NewTaskForm({
                           </select>
                         </label>
                       </div>
+                      {setTaskRecurrenceDays && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          <Suspense fallback={<div className="min-h-11" aria-hidden="true" />}>
+                            <RepeatSelect value={taskRecurrenceDays} onChange={setTaskRecurrenceDays} />
+                          </Suspense>
+                        </div>
+                      )}
+                      {setAssigneeZone && (
+                        <div>
+                          <label htmlFor={zoneInputId} className={TASK_FIELD_LABEL_CLASS}>
+                            Zone / Person (optional)
+                          </label>
+                          <input
+                            id={zoneInputId}
+                            type="text"
+                            maxLength={32}
+                            list={zoneDatalistId}
+                            value={assigneeZone}
+                            onChange={(e) => setAssigneeZone(e.target.value)}
+                            placeholder="e.g. South Barn, Quarantine Shed, Kids"
+                            className="block w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                          />
+                          <datalist id={zoneDatalistId}>
+                            {zoneSuggestions.map((zone) => (
+                              <option key={zone} value={zone} />
+                            ))}
+                          </datalist>
+                        </div>
+                      )}
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"

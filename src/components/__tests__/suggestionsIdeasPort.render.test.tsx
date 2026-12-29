@@ -8,7 +8,8 @@
  */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
-import { IdeasBacklogPortProvider, type IdeasBacklogPort } from '../../app/ports/ideasBacklog';
+import type { IdeasBacklogPort } from '../../app/ports/ideasBacklog';
+import { buildAdminSuggestionsServices } from '../../app/adminViewHost';
 import type { CapturedIdeaEntry } from '../../domain/suggestionsBacklog';
 import { SuggestionsBacklogScreen } from '../SuggestionsBacklogScreen';
 
@@ -28,12 +29,11 @@ const buildPort = (over: Partial<IdeasBacklogPort> = {}): IdeasBacklogPort => ({
 
 const renderScreen = (port: IdeasBacklogPort, onOpenRecoveryBackups?: () => void) =>
   render(
-    <IdeasBacklogPortProvider value={port}>
-      <SuggestionsBacklogScreen
-        onBackToAdmin={() => {}}
-        onOpenRecoveryBackups={onOpenRecoveryBackups}
-      />
-    </IdeasBacklogPortProvider>
+    <SuggestionsBacklogScreen
+      onBackToAdmin={() => {}}
+      onOpenRecoveryBackups={onOpenRecoveryBackups}
+      {...buildAdminSuggestionsServices({ ideasBacklog: port })}
+    />
   );
 
 afterEach(cleanup);
@@ -113,16 +113,18 @@ describe('captured ideas port', () => {
     const oldPort = buildPort({ remove: oldRemove });
     const newPort = buildPort({ remove: newRemove });
     const view = render(
-      <IdeasBacklogPortProvider value={oldPort}>
-        <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
-      </IdeasBacklogPortProvider>
+      <SuggestionsBacklogScreen
+        onBackToAdmin={() => {}}
+        {...buildAdminSuggestionsServices({ ideasBacklog: oldPort })}
+      />
     );
     await screen.findByText(IDEA.text);
 
     view.rerender(
-      <IdeasBacklogPortProvider value={newPort}>
-        <SuggestionsBacklogScreen onBackToAdmin={() => {}} />
-      </IdeasBacklogPortProvider>
+      <SuggestionsBacklogScreen
+        onBackToAdmin={() => {}}
+        {...buildAdminSuggestionsServices({ ideasBacklog: newPort })}
+      />
     );
     await waitFor(() => expect(newPort.load).toHaveBeenCalled());
 

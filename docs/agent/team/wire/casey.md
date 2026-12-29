@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-29 06:03 CST — casey
+
+- Did: Recorded decision 2026-12-29-leaked-google-key-accepted-for-deletion in docs/decisions/decisions.json and its line in docs/decisions/INDEX.md: the leaked Google API key stays in the repo and in owner row settings-rotate-leaked-key; it is not rotated or removed by us because Google does not let the owner delete that key ID directly and the Google Cloud project that owns the key is scheduled for deletion, which removes the key with it.
+- Ref: Decision row 2026-12-29-leaked-google-key-accepted-for-deletion, its decision index line, and the refreshed generated docs.
+- Do not repeat: Nothing agent-side; the key removal waits on the Google Cloud project deletion completing, and the console still reports the key as leaked.
+
 ### 2026-12-22 04:06 CST — casey
 
 - Did: V4 M1 re-baseline on fresh origin/main fcc0c93b2: four gates pass (layers 0/0, engine clean, extraction 74 files/854 tests, modules 106+690); recounted 796 non-test modules (106 framework: 60 engine, 30 features, 16 utils; 690 content) and 74 framework test files/854 tests with 0 stranded; confirmed persistDatabase() routes writes at 5 call sites; per-file verdicts for 9 root src/utils files (1 adopt a library, 8 keep-in-Pedigree, 0 fold-into-engine); engine and features stay react-free and lucide-react-free; no source or test edited, no file moved.

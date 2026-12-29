@@ -103,6 +103,18 @@ describe('buildGenericIcsCalendarFromEvents', () => {
     expect(icsText).toContain('DTSTART:20261203T090000\r\nDTEND:20261203T094500');
   });
 
+  it('skips an all-day event whose next day cannot be represented', () => {
+    const { icsText, eventCount } = buildGenericIcsCalendarFromEvents([
+      { uid: 'too-far@x', title: 'Too far', allDay: true, startDateIso: '9999-12-31' },
+      { uid: 'real@x', title: 'Real day', allDay: true, startDateIso: '2026-12-04' },
+    ]);
+
+    expect(eventCount).toBe(1);
+    expect(icsText).toContain('Real day');
+    expect(icsText).not.toContain('Too far');
+    expect(icsText).not.toContain('DTEND;VALUE=DATE:\r\n');
+  });
+
   it('skips an event with no usable start and generates a UID when none is supplied', () => {
     const { icsText, eventCount } = buildGenericIcsCalendarFromEvents([
       { title: 'No date' },

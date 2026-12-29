@@ -11,7 +11,6 @@
 import type { VaultBackupMetadata } from '../../domain/backupVault';
 import { deleteOpfsVaultBackup, isOpfsSupported, loadOpfsVaultBackup, readOpfsVaultBackupBlob, saveOpfsVaultBackup } from '../../storage/opfsStorage';
 import { saveRollingSnapshotBackup, clearStorageFullKnown } from '../../storage/storageProtection';
-import { downloadBlobDirect } from '@utils/webFileActions';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { beginDatabaseWrite } from '../../storage/databaseChange';
 import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
@@ -22,7 +21,14 @@ import { runMutation } from './slicePorts';
 
 export type { OpfsVaultStoragePort };
 
-export const OPFS_VAULT_STORAGE_PORT: OpfsVaultStoragePort = {
+const downloadBlobDirect = async (
+  ...args: Parameters<typeof import('@utils/webFileActions').downloadBlobDirect>
+): Promise<void> => {
+  const { downloadBlobDirect: runDownloadBlobDirect } = await import('@utils/webFileActions');
+  return runDownloadBlobDirect(...args);
+};
+
+const OPFS_VAULT_STORAGE_PORT: OpfsVaultStoragePort = {
   isOpfsSupported,
   saveRollingSnapshotBackup,
   saveOpfsVaultBackup,
@@ -94,6 +100,17 @@ export async function saveManualOpfsVaultBackupAction(
       void deps.refreshStorageStatus();
     }
     if (opfsSupported && meta === null) {
+      if (rollingSaved) {
+        // The rolling Backup Copy (Fallback) is a real, restorable copy in Local Backups. Report
+        // the copy that landed instead of claiming nothing was saved, and clear the unfinished
+        // action mark so the next open does not say nothing changed.
+        await (await loadPendingKeeperAction()).c();
+        clearStorageFullKnown();
+        deps.notify(
+          'Saved Backup Copy (Fallback) to browser storage. Open Recovery & Backups to see it.'
+        );
+        return null;
+      }
       reportPersistenceFailure(
         action,
         opfsRes.status === 'rejected' ? opfsRes.reason : new Error()
@@ -142,19 +159,7 @@ export async function restoreOpfsVaultBackupUnqueued(
 ): Promise<void> {
   const { snapshotRef } = deps;
   await runDestructiveRestore(
-    {
-      snapshotRef: snapshotRef,
-      wipedRecoveryDetected: deps.wipedRecoveryDetected,
-      saveSafetyRollingBackup: deps.saveSafetyRollingBackup,
-      clearPhotoCache: deps.clearPhotoCache,
-      replaceSnapshot: deps.replaceSnapshot,
-      clearLocalSyncAndBackupReminderState: deps.clearLocalSyncAndBackupReminderState,
-      clearWipedRecoveryContext: deps.clearWipedRecoveryContext,
-      reloadFromAdapter: deps.reloadFromAdapter,
-      readCommittedSnapshot: deps.readCommittedSnapshot,
-      notify: deps.notify,
-      reportPersistenceFailure: deps.reportPersistenceFailure,
-    },
+    deps,
     {
       action: 'restore backup',
       missingMessage: 'Could not verify that backup file. Pick another backup.',

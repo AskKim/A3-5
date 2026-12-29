@@ -38,9 +38,9 @@ import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
   diffSnapshotsToSyncOperations,
-  mergeDeltaOperations,
   stripPhotoBlobsForSync,
 } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import { migrateAnimalsToSpecies } from '../speciesMigration';
 import { mergeWorkspaceSnapshots } from '../syncAndExports';
 import { AnimalPhoto, WorkspaceTask } from '../models';

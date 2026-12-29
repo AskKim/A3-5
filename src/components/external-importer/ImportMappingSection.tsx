@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: the column mapper, the unresolved sire/dam links and the capability caution.
  */
 import { CLASSES } from '../hub/hubClasses';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   FileSpreadsheet,
@@ -17,7 +17,17 @@ import {
 } from '../../domain/deviceCapability';
 import {
   CSV_TARGET_FIELD_OPTIONS,
+  makeCsvColumnOverrideKey,
 } from '../../domain/importers/csvColumnMapper';
+import {
+  applyMappingRecipe,
+  deleteMappingRecipe,
+  loadMappingRecipes,
+  MAX_RECIPE_NAME_LENGTH,
+  saveMappingRecipes,
+  upsertMappingRecipe,
+  type CsvMappingRecipe,
+} from '../../domain/importers/csvMappingRecipes';
 import { isOwnHerdRosterExportPreview } from './ownHerdRosterExport';
 import type {
   ExternalImporterBindings,
@@ -44,12 +54,36 @@ const SEMIBOLD_INK = CLASSES.h;
 export function ImportMappingSection(props: ImportMappingSectionProps) {
   const { snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange } = props;
   const [showSelfExportColumns, setShowSelfExportColumns] = useState(false);
+  const [recipes, setRecipes] = useState<CsvMappingRecipe[]>(() => loadMappingRecipes());
+  const [selectedRecipeId, setSelectedRecipeId] = useState('');
+  const [showSaveRecipeForm, setShowSaveRecipeForm] = useState(false);
+  const [recipeNameInput, setRecipeNameInput] = useState('');
+  const [recipeError, setRecipeError] = useState('');
+  const [recipeNotice, setRecipeNotice] = useState('');
+  const [confirmDeleteRecipeId, setConfirmDeleteRecipeId] = useState<string | null>(null);
+  const cancelDeleteBtnRef = useRef<HTMLButtonElement | null>(null);
+  const recipeNameInputRef = useRef<HTMLInputElement | null>(null);
   const fieldLabels = new Map(CSV_TARGET_FIELD_OPTIONS.map((option) => [option.key, option.label]));
   const stagedFileKey = preview ? preview.archiveNames.join('|') : '';
 
   useEffect(() => {
     setShowSelfExportColumns(false);
+    setRecipeNotice('');
+    setRecipeError('');
+    setConfirmDeleteRecipeId(null);
   }, [stagedFileKey]);
+
+  useEffect(() => {
+    if (confirmDeleteRecipeId) {
+      cancelDeleteBtnRef.current?.focus();
+    }
+  }, [confirmDeleteRecipeId]);
+
+  useEffect(() => {
+    if (showSaveRecipeForm) {
+      recipeNameInputRef.current?.focus();
+    }
+  }, [showSaveRecipeForm]);
 
   if (!preview) return null;
   const animalWord = preview.animals.length === 1 ? 'Animal' : 'Animals';
@@ -173,6 +207,253 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                     </div>
                   </div>
                 )}
+
+                {(() => {
+                  const availableHeaders = Array.from(
+                    new Set(preview.csvTables!.flatMap((t) => t.columns.map((c) => c.header)))
+                  );
+                  const entryPaths = preview.csvTables!.map((t) => t.entryPath);
+                  const selectedRecipe =
+                    recipes.find((r) => r.id === selectedRecipeId) ?? recipes[0] ?? null;
+                  const recipeSelectId = `${baseId}-mapping-recipe-select`;
+                  const recipeNameId = `${baseId}-mapping-recipe-name`;
+                  return (
+                    <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2.5">
+                      <div className="flex flex-wrap items-end gap-2">
+                        {recipes.length > 0 && (
+                          <div className="flex-1 min-w-[180px] space-y-1">
+                            <label
+                              htmlFor={recipeSelectId}
+                              className="block text-xs font-medium text-[var(--workspace-muted)]"
+                            >
+                              Saved Mapping Recipes
+                            </label>
+                            <select
+                              id={recipeSelectId}
+                              value={selectedRecipe?.id ?? ''}
+                              onChange={(e) => {
+                                setSelectedRecipeId(e.target.value);
+                                setConfirmDeleteRecipeId(null);
+                                setRecipeError('');
+                              }}
+                              className={`w-full min-h-11 ${CLASSES.G} ${CLASSES.e} ${CLASSES.f}`}
+                            >
+                              {recipes.map((recipe) => (
+                                <option key={recipe.id} value={recipe.id}>
+                                  {recipe.name}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
+                        {selectedRecipe && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const applied = applyMappingRecipe(
+                                  selectedRecipe,
+                                  availableHeaders
+                                );
+                                setRecipeError('');
+                                if (applied.matchedCount === 0) {
+                                  setRecipeNotice(
+                                    `No columns in '${selectedRecipe.name}' matched this file (${applied.skippedHeaders.length} skipped).`
+                                  );
+                                  return;
+                                }
+                                const scopedMapping: typeof csvColumnMapping = {};
+                                for (const table of preview.csvTables!) {
+                                  for (const col of table.columns) {
+                                    if (Object.prototype.hasOwnProperty.call(applied.nextMapping, col.header)) {
+                                      scopedMapping[makeCsvColumnOverrideKey(table.entryPath, col.header)] =
+                                        applied.nextMapping[col.header];
+                                    }
+                                  }
+                                }
+                                setCsvColumnMapping(
+                                  Object.keys(scopedMapping).length > 0 ? scopedMapping : applied.nextMapping
+                                );
+                                const colWord = applied.matchedCount === 1 ? 'column' : 'columns';
+                                const skippedPart =
+                                  applied.skippedHeaders.length > 0
+                                    ? ` (${applied.skippedHeaders.length} skipped)`
+                                    : '';
+                                setRecipeNotice(
+                                  `Applied '${selectedRecipe.name}' — matched ${applied.matchedCount} ${colWord}${skippedPart}.`
+                                );
+                              }}
+                              className={`min-h-11 px-3.5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]`}
+                            >
+                              Apply
+                            </button>
+                            {confirmDeleteRecipeId === selectedRecipe.id ? (
+                              <div
+                                role="group"
+                                aria-label={`Confirm deleting ${selectedRecipe.name}`}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Escape') {
+                                    e.stopPropagation();
+                                    setConfirmDeleteRecipeId(null);
+                                  }
+                                }}
+                                className="flex flex-wrap items-center gap-2"
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const next = deleteMappingRecipe(recipes, selectedRecipe.id);
+                                    setRecipes(next);
+                                    const saved = saveMappingRecipes(next);
+                                    setSelectedRecipeId(next[0]?.id ?? '');
+                                    setConfirmDeleteRecipeId(null);
+                                    setRecipeNotice(
+                                      saved
+                                        ? `Deleted '${selectedRecipe.name}'.`
+                                        : `Deleted '${selectedRecipe.name}' for this session (storage unavailable).`
+                                    );
+                                  }}
+                                  className="min-h-11 px-3 py-2 rounded-lg bg-[var(--workspace-terracotta)] text-white text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                                >
+                                  Confirm delete
+                                </button>
+                                <button
+                                  ref={cancelDeleteBtnRef}
+                                  type="button"
+                                  onClick={() => setConfirmDeleteRecipeId(null)}
+                                  className="min-h-11 px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteRecipeId(selectedRecipe.id)}
+                                className="min-h-11 px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                              >
+                                Delete
+                              </button>
+                            )}
+                          </>
+                        )}
+                        {!showSaveRecipeForm && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowSaveRecipeForm(true);
+                              setRecipeError('');
+                              setConfirmDeleteRecipeId(null);
+                            }}
+                            className="min-h-11 px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                          >
+                            Save current mapping
+                          </button>
+                        )}
+                      </div>
+
+                      {showSaveRecipeForm && (() => {
+                        const commitSaveRecipe = () => {
+                          const res = upsertMappingRecipe(
+                            recipes,
+                            recipeNameInput,
+                            csvColumnMapping,
+                            new Date().toISOString(),
+                            { entryPaths }
+                          );
+                          if (!res.ok) {
+                            setRecipeError(res.error);
+                            return;
+                          }
+                          setRecipes(res.recipes);
+                          const saved = saveMappingRecipes(res.recipes);
+                          setSelectedRecipeId(res.recipe.id);
+                          setRecipeNameInput('');
+                          setShowSaveRecipeForm(false);
+                          setRecipeError('');
+                          setRecipeNotice(
+                            saved
+                              ? `${res.updated ? 'Updated' : 'Saved'} '${res.recipe.name}'.`
+                              : `${res.updated ? 'Updated' : 'Saved'} '${res.recipe.name}' for this session (storage unavailable).`
+                          );
+                        };
+                        return (
+                        <div
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                              e.stopPropagation();
+                              setShowSaveRecipeForm(false);
+                              setRecipeError('');
+                            }
+                          }}
+                          className="flex flex-wrap items-end gap-2 pt-1"
+                        >
+                          <div className="flex-1 min-w-[180px] space-y-1">
+                            <label
+                              htmlFor={recipeNameId}
+                              className="block text-xs font-medium text-[var(--workspace-muted)]"
+                            >
+                              Recipe name
+                            </label>
+                            <input
+                              ref={recipeNameInputRef}
+                              id={recipeNameId}
+                              type="text"
+                              maxLength={MAX_RECIPE_NAME_LENGTH}
+                              value={recipeNameInput}
+                              onChange={(e) => {
+                                setRecipeNameInput(e.target.value);
+                                if (recipeError) setRecipeError('');
+                              }}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  commitSaveRecipe();
+                                }
+                              }}
+                              placeholder="e.g. Show Entry Sheet"
+                              className={`w-full min-h-11 ${CLASSES.G} ${CLASSES.e} ${CLASSES.f}`}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={commitSaveRecipe}
+                            className="min-h-11 px-3.5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowSaveRecipeForm(false);
+                              setRecipeNameInput('');
+                              setRecipeError('');
+                            }}
+                            className="min-h-11 px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                        );
+                      })()}
+
+                      {recipeError && (
+                        <p role="alert" className="text-xs font-medium text-[var(--workspace-terracotta)]">
+                          {recipeError}
+                        </p>
+                      )}
+                      {recipeNotice && (
+                        <p
+                          role="status"
+                          aria-live="polite"
+                          className="text-xs font-medium text-[var(--workspace-ink)]"
+                        >
+                          {recipeNotice}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {showFullColumnList && (
                 <div className="space-y-3">

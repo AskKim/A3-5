@@ -15,14 +15,14 @@ import { Loader2, Plus, Scissors, Trash2 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   formatReadableDate,
-  IagarbScorecard,
+  type IagarbScorecard,
   safeNonNegNumber,
-  SpeciesProfile,
+  type SpeciesProfile,
   todayDateIso,
   WOOL_HARVEST_METHODS,
-  WoolHarvest,
-  WoolHarvestMethod,
-  WeightUnit,
+  type WoolHarvest,
+  type WoolHarvestMethod,
+  type WeightUnit,
 } from '../domain/models';
 import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {
@@ -36,15 +36,9 @@ import {
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
 
-interface WoolHarvestPanelProps {
-  speciesProfile: SpeciesProfile;
-  animalId: string;
-  animalWoolHarvests: WoolHarvest[];
-  onSaveWoolHarvest?: (
-    draft: Omit<WoolHarvest, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
-  ) => Promise<string | null> | void;
-  onDeleteWoolHarvest?: (id: string) => Promise<void> | void;
-}
+import type { WoolHarvestPanelProps } from './WoolHarvestPanelPluginProps';
+
+export type { WoolHarvestPanelProps } from './WoolHarvestPanelPluginProps';
 
 function makeEmptyIagarbScorecard(): IagarbScorecard {
   return {
@@ -74,7 +68,7 @@ export function WoolHarvestPanel({
   );
 
   const [showWoolForm, setShowWoolForm] = useState(false);
-  const [woolDateIso, setWoolDateIso] = useState(() => todayDateIso());
+  const [woolDateIso, setWoolDateIso] = useState<string | null>(null);
   const [woolIntervalDays, setWoolIntervalDays] = useState('90');
   const [woolPrimeGrams, setWoolPrimeGrams] = useState('');
   const [woolPrimeUnit, setWoolPrimeUnit] = useState<WeightUnit>('grams');
@@ -91,7 +85,7 @@ export function WoolHarvestPanel({
   const woolSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
   const resetWoolFields = () => {
-    setWoolDateIso(todayDateIso());
+    setWoolDateIso(null);
     setWoolIntervalDays('90');
     setWoolPrimeGrams('');
     setWoolPrimeUnit('grams');
@@ -229,7 +223,7 @@ export function WoolHarvestPanel({
               <input
                 type="date"
                 required
-                value={woolDateIso}
+                value={woolDateIso ?? todayDateIso()}
                 onChange={(e) => {
                   const nextDate = e.target.value;
                   setWoolDateIso(nextDate);

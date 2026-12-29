@@ -51,8 +51,8 @@ describe('simulate errors leaves a hidden build', () => {
 
     const omitted = planHiddenOmission(parsed, hiddenRoutes);
     const admin = omitted.find((screen) => screen.id === 'admin');
-    expect(admin?.modulePath).toBe('../AdminScreen');
-    expect(admin?.exportName).toBe('AdminScreen');
+    expect(admin?.modulePath).toBe('../routeViews/AdminRouteView');
+    expect(admin?.exportName).toBe('AdminRouteView');
   });
 
   it('the simulate errors page is imported only by the Admin screen it lives in', () => {

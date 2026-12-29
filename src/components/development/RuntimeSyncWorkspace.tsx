@@ -16,7 +16,7 @@ import type { BrowserMatrixEntry, DevelopmentScreenProps, LiveResourceSnapshot }
 import { PausedBackgroundJob, resumePausedBackgroundJob } from '../../app/ports/backgroundFreezeCoordinator';
 import { detectCurrentBrowserCompatibility } from '../../app/ports/deviceCapabilityDetector';
 import { PwaUpdatePolicy, usePwaUpdateStatus } from '../../app/ports/pwaUpdateManager';
-import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, formatClockSkewHuman, getAdjustedNowIsoUtc, useConnectivityStatus } from '../../app/ports/storageProtection';
+import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, formatClockSkewHuman, getAdjustedNowIsoUtc, getEffectiveOnlineStatus, useConnectivityStatus } from '../../app/ports/storageProtection';
 import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/backupVault';
 import { DeveloperConsoleSubunitId } from '../../domain/developmentGuardrails';
 import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
@@ -169,7 +169,11 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                 </div>
                 {connectivity.probeDetail && (
                   <p className={CLS_15}>
-                    {connectivity.probeDetail}
+                    {connectivity.manualOffline &&
+                    (connectivity.probeDetail === 'Skipped probe.' ||
+                      connectivity.probeDetail === 'Manual App Offline Mode active.')
+                      ? 'Offline mode is on, so the app holds the network. Turn it off to check the connection.'
+                      : connectivity.probeDetail}
                   </p>
                 )}
               </div>
@@ -398,7 +402,9 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                       const res = await pwaUpdate.checkNow(true);
                       if (res === 'checked') {
                         setUpdateCheckFeedback(
-                          'Verified remote version.json & status.json manifests.'
+                          getEffectiveOnlineStatus()
+                            ? 'Verified remote version.json & status.json manifests.'
+                            : 'Could not reach the update server. Reconnect and try again.'
                         );
                       } else if (res === 'offline') {
                         setUpdateCheckFeedback(
@@ -407,6 +413,10 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                       } else if (res === 'blocked') {
                         setUpdateCheckFeedback(
                           'Release Gate paused or revoked remote update installation.'
+                        );
+                      } else if (res === 'unreachable') {
+                        setUpdateCheckFeedback(
+                          'Could not reach the update server. Showing the last known gate decision.'
                         );
                       } else {
                         setUpdateCheckFeedback(`Update probe finished with status "${res}".`);

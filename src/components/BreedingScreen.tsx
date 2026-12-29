@@ -14,6 +14,7 @@
 import { CalendarDays, TrendingUp } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
 import { PrintPreviewModal } from './PrintPreviewModal';
+import { InlineChunkBoundary } from '@utils/lazyRoute';
 import { buildBreedingCertificateFileName, generateBreedingCertificateHtml } from '../domain/alternativeCertificates';
 import { BreedingCalendarModal } from './breeding/BreedingCalendarModal';
 import { BreedingLabsPanels } from './breeding/BreedingLabsPanels';
@@ -30,7 +31,10 @@ import {
 } from '../app/moduleHiderIds';
 import { useBreedingBindings } from './breeding/useBreedingBindings';
 import { KindlingCsvImportCard } from './breeding/KindlingCsvImportCard';
+import { NestboxPlannerStrip } from './breeding/NestboxPlannerStrip';
 import type { BreedingScreenDeps, BreedingScreenProps } from './breeding/useBreedingBindings';
+
+const HEADER_BTN = 'inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors';
 
 export function BreedingScreen(props: BreedingScreenProps) {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
@@ -153,6 +157,8 @@ export function BreedingScreen(props: BreedingScreenProps) {
         tasks={tasks}
         usingQuickDam={usingQuickDam}
         usingQuickSire={usingQuickSire}
+        rebreedNotice={bindings.rebreedNotice}
+        breedings={breedings}
       />
       <ModuleOwned moduleId="genetics" label="Wright COI & Punnett Breakdown">
         <GeneticsBreakdownSection
@@ -176,7 +182,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
             <button
               type="button"
               onClick={props.onOpenGrowthLab}
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
+              className={HEADER_BTN}
             >
               <TrendingUp className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Growth &amp; Survival Lab</span>
@@ -186,12 +192,17 @@ export function BreedingScreen(props: BreedingScreenProps) {
         <button
           type="button"
           onClick={() => setCalendarModalOpen(true)}
-          className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
+          className={HEADER_BTN}
         >
           <CalendarDays className="w-4 h-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
           <span>Breeding Calendar</span>
         </button>
       </div>
+      <NestboxPlannerStrip
+        breedings={breedings}
+        speciesName={speciesProfile.name}
+        onLogBreeding={bindings.goToPairingLogger}
+      />
       <BreedingLabsPanels
         activeData={bindings.activeData}
         animals={animals}
@@ -229,6 +240,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         notes={notes}
         onDeleteBreeding={bindings.onDeleteBreeding}
         onGoToHerd={props.onGoToHerd}
+        onRebreedPair={bindings.handleRebreedPair}
         onRecalculatePostBirthTasks={bindings.onRecalculatePostBirthTasks}
         openOutcomeModal={bindings.openOutcomeModal}
         pendingDeleteBreedingId={bindings.pendingDeleteBreedingId}
@@ -309,8 +321,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
         weightInputMeta={bindings.weightInputMeta}
       />
       {breedingCertPreview && (
-        <PrintPreviewModal
-          title={`Breeding Certificate — ${breedingCertPreview.breeding.damName} × ${breedingCertPreview.breeding.sireName}`}
+        <InlineChunkBoundary label="the breeding certificate preview">
+          <PrintPreviewModal
+            title={`Breeding Certificate — ${breedingCertPreview.breeding.damName} × ${breedingCertPreview.breeding.sireName}`}
           filename={buildBreedingCertificateFileName(breedingCertPreview.breeding)}
           htmlContent={buildCertificateHtml(breedingCertPreview)}
           onDownloadPdf={async () => {
@@ -359,8 +372,9 @@ export function BreedingScreen(props: BreedingScreenProps) {
               />
             </div>
           }
-          onClose={() => setBreedingCertPreview(null)}
-        />
+            onClose={() => setBreedingCertPreview(null)}
+          />
+        </InlineChunkBoundary>
       )}
     </div>
   );

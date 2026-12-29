@@ -11,6 +11,14 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { buildAdminSubViewPluginProps } from '../../app/adminViewHost';
+import {
+  AGENT_EXPECTATIONS_MARKDOWN,
+  HUMAN_REGISTER_OPEN_ITEMS,
+  PRE_RELEASE_VERIFICATION_MARKDOWN,
+  PROJECT_RULES_MARKDOWN,
+} from '../../app/adminData';
+import { saveBackupNowAction } from '../../app/backupNowAction';
 
 afterEach(cleanup);
 
@@ -21,6 +29,12 @@ function renderAdmin() {
     onOpenSuggestions: vi.fn(),
     onOpenModules: vi.fn(),
     onOpenWorkflows: vi.fn(),
+    projectRulesMarkdown: PROJECT_RULES_MARKDOWN,
+    agentExpectationsMarkdown: AGENT_EXPECTATIONS_MARKDOWN,
+    preReleaseVerificationMarkdown: PRE_RELEASE_VERIFICATION_MARKDOWN,
+    humanRegisterOpenItems: HUMAN_REGISTER_OPEN_ITEMS,
+    saveBackupNow: saveBackupNowAction,
+    ...buildAdminSubViewPluginProps(),
   };
   render(<AdminScreen {...props} />);
   return props;

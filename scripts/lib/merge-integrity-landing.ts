@@ -24,6 +24,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './processCommand';
 
 export interface LandingMergeConfig {
   mustExist: string[];
@@ -32,12 +33,12 @@ export interface LandingMergeConfig {
   allowedDrops: Array<{ merge: string; paths: string[]; reason: string }>;
 }
 
-export interface LandingMergeOutcome {
+interface LandingMergeOutcome {
   problems: string[];
   notes: string[];
 }
 
-export interface AnalyzeLandingMergeOptions {
+interface AnalyzeLandingMergeOptions {
   root: string;
   /** Commit to read. Defaults to HEAD. */
   ref?: string;
@@ -51,7 +52,7 @@ function git(argv: string[], input?: string): { ok: boolean; out: string } {
     cwd: activeRoot,
     encoding: 'utf8',
     input,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return {
     ok: (result.status ?? 1) === 0,
@@ -63,7 +64,7 @@ function gitStdout(argv: string[]): string {
   const result = spawnSync('git', argv, {
     cwd: activeRoot,
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return result.status === 0 ? (result.stdout ?? '') : '';
 }
@@ -81,7 +82,7 @@ function deletedPaths(commit: string, other: string): string[] {
   const result = spawnSync('git', ['diff', '--name-only', '--diff-filter=D', '-z', other, commit], {
     cwd: activeRoot,
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   if ((result.status ?? 1) !== 0) return [];
   return (result.stdout ?? '').split('\0').filter(Boolean);
@@ -95,7 +96,7 @@ function presentPaths(commit: string, paths: string[]): Set<string> {
     cwd: activeRoot,
     encoding: 'utf8',
     input: `${paths.map((rel) => `${commit}:${rel}`).join('\n')}\n`,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   const lines = (result.stdout ?? '').split('\n');
   paths.forEach((rel, index) => {
@@ -135,7 +136,7 @@ function fileLines(commit: string, rel: string): string[] | null {
   const result = spawnSync('git', ['show', `${commit}:${rel}`], {
     cwd: activeRoot,
     encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return (result.status ?? 1) === 0 ? (result.stdout ?? '').split('\n') : null;
 }

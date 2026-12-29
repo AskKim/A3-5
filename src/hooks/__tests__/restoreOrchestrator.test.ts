@@ -34,6 +34,8 @@ function makeDeps(over: Partial<DestructiveRestoreDeps> = {}) {
       calls.push('syncState');
     }),
     clearWipedRecoveryContext: vi.fn(() => calls.push('clearWiped')),
+    getActiveSpeciesName: () => 'Rabbit',
+    setActiveSpeciesName: vi.fn(),
     reloadFromAdapter: vi.fn(async () => {
       calls.push('reload');
     }),
@@ -135,6 +137,28 @@ describe('runDestructiveRestore', () => {
       snapshot: snapshotOf(3),
     }));
     expect(deps.readCommittedSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('says when the restored data cleared the previous selection', async () => {
+    const fresh = {
+      ...snapshotOf(3),
+      tasks: [],
+      speciesProfiles: [{ name: 'Rabbit' }],
+    } as unknown as WorkspaceSnapshot;
+    const { deps } = makeDeps({
+      getSelection: () => ({
+        selectedAnimalId: 'gone-animal',
+        pedigreeAnimalId: null,
+        highlightedTaskId: null,
+        activeSpeciesName: 'Rabbit',
+      }),
+    });
+
+    await runDestructiveRestore(deps, plan, async () => ({ snapshot: fresh }));
+
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringContaining('the selection was cleared.')
+    );
   });
 
   it('records a match and continues when the committed rows equal the file', async () => {

@@ -19,7 +19,7 @@
  * render and this module never rewrites it.
  */
 
-export interface SkipTableRow {
+interface SkipTableRow {
   /** Repository-relative path named by the row's first cell. */
   path: string;
   /** The byte figure the row states, with thousands separators stripped. */

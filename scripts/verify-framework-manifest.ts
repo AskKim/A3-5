@@ -56,6 +56,14 @@ type Manifest = {
 
 const failures: string[] = [];
 const notes: string[] = [];
+const fileTextCache = new Map<string, string>();
+function readSourceFile(absPath: string): string {
+  const cached = fileTextCache.get(absPath);
+  if (cached !== undefined) return cached;
+  const text = fs.readFileSync(absPath, 'utf8');
+  fileTextCache.set(absPath, text);
+  return text;
+}
 
 function readManifest(): Manifest {
   if (!fs.existsSync(MANIFEST_PATH)) {
@@ -168,7 +176,7 @@ function main(): void {
   const specs = new Map<string, string[]>();
   for (const file of walkTsFiles(SOURCE_DIR)) {
     if (file.includes('__tests__/') || /\.test\.(ts|tsx)$/.test(file)) continue;
-    const content = fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
+    const content = readSourceFile(path.join(ROOT_DIR, file));
     for (const match of content.matchAll(SPECIFIER_RE)) {
       const specifier = match[1];
       const users = specs.get(specifier) ?? [];
@@ -189,7 +197,7 @@ function main(): void {
   // 2 and 3. React is reachable only through ./react.
   const reactEntries = new Set<string>();
   for (const { file, reactEntry } of exportedFiles(manifest)) {
-    const content = fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
+    const content = readSourceFile(path.join(ROOT_DIR, file));
     if (!REACT_IMPORT_RE.test(content)) continue;
     if (reactEntry) {
       reactEntries.add(file);
@@ -201,7 +209,7 @@ function main(): void {
   }
 
   for (const file of walkTsFiles(UTILS_DIR)) {
-    const content = fs.readFileSync(path.join(ROOT_DIR, file), 'utf8');
+    const content = readSourceFile(path.join(ROOT_DIR, file));
     if (!REACT_IMPORT_RE.test(content)) continue;
     const listed = [...reactEntries].includes(file) || exportSubpathFor(file, manifest)?.startsWith('./react');
     if (!listed) {

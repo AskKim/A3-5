@@ -339,6 +339,7 @@ export interface WorkspaceSettings {
     exportedAtIso: string;
     format: 'zip' | 'sqlite' | 'json';
     fileName?: string;
+    contentFingerprint?: string;
   };
   /** The last restore that replaced the workspace, so the status can name it. */
   lastRestoreMeta?: {
@@ -604,6 +605,8 @@ export interface SpeciesProfile {
   earNumberUniqueness?: EarNumberUniquenessLevel;
   /** When true, each stillborn young gets a Deceased animal record dated on the birth date. */
   recordStillbornOffspring?: boolean;
+  /** Up to 5 optional breeder-defined custom fields for this species (WO-05). */
+  customFields?: import('../customSpeciesFields').CustomFieldDefinition[];
   _rev?: number;
   createdAt: string;
   updatedAt: string;

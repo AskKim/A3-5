@@ -342,10 +342,12 @@ describe('every refused backup file names its own reason', () => {
       />
     );
 
-    const file = new File([LOGIN_PAGE], 'backup.html.json', { type: 'application/json' });
+    const file = new File(['{"speciesProfiles":[]}'], 'backup.html.json', { type: 'application/json' });
     fireEvent.change(screen.getByLabelText('Choose a backup file to recover from'), {
       target: { files: [file] },
     });
+    await screen.findByRole('status');
+    fireEvent.click(screen.getByRole('button', { name: /Restore from backup file/i }));
 
     await waitFor(() => expect(alertText()).not.toBe(''));
     expect(alertText()).toContain('could not be restored');

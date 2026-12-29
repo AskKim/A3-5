@@ -46,7 +46,7 @@ const INSTRUCTIONS_DIR = path.join(GITHUB_DIR, "instructions");
 const STRUCTURE_PATH = path.join(GITHUB_DIR, "structure.txt");
 
 /** One map line that carries a tree marker, resolved through its nesting level. */
-export interface MapEntry {
+interface MapEntry {
   /** Name as written in the map, with any trailing `/` removed. */
   name: string;
   /** Whether the map wrote it with a trailing `/`. */
@@ -64,7 +64,7 @@ export interface StructureInput {
 }
 
 /** The two ways the map can be wrong, each labeled the way a reader opens the file. */
-export interface StructureReport {
+interface StructureReport {
   /** Real files with no tree line. */
   missing: string[];
   /** Tree lines under `.github/` that name nothing on disk. */

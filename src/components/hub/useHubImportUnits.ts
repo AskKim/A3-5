@@ -14,6 +14,8 @@ import {
   MAX_DELTA_BATCH_FILES,
   MAX_DELTA_BATCH_TOTAL_BYTES,
   MAX_DELTA_JSON_BYTES,
+  hasJsonMagic,
+  sanitizeFileName,
   validateUploadFileSize,
 } from '../../domain/inputSanitization';
 import type { SyncOperation } from '../../domain/syncOutbox';
@@ -24,7 +26,7 @@ import {
 import type { ExternalExporterDescriptor } from '../../domain/exporters/exporterTypes';
 import { runExternalExporter } from '../../domain/exporters/registry';
 import { downloadBinaryFile, downloadTextFile, shareTextFileOrDownload } from '@utils/webFileActions';
-import { readBlobAsText } from '@utils/es2018Shims';
+import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import type { useHubImportActionsParams } from './hubImportActionsTypes';
 
 export function createHubDeltaUpload({
@@ -49,14 +51,22 @@ export function createHubDeltaUpload({
         }
         let totalBytes = 0;
         for (const file of list) {
+          const safeName = sanitizeFileName(file.name);
           const check = validateUploadFileSize(
-            file.name,
+            safeName,
             file.size,
             MAX_DELTA_JSON_BYTES,
             'a delta sync JSON file'
           );
           if (!check.ok) {
             setSyncError(check.error);
+            return;
+          }
+          const head = new Uint8Array(
+            await readBlobAsArrayBuffer(file.slice(0, 64)).catch(() => new ArrayBuffer(0))
+          );
+          if (!safeName.toLowerCase().endsWith('.json') || !hasJsonMagic(head)) {
+            setSyncError(`File "${safeName}" is not a delta sync JSON file.`);
             return;
           }
           totalBytes += file.size;

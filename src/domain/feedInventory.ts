@@ -545,10 +545,9 @@ export function traceFeedLotToCagesAndLitters(params: {
   const q = (params.lotQuery || '').trim().toLowerCase();
   const matchingBatches = params.batches.filter((b) => {
     const lot = (b.lotNumber || '').trim();
-    if (!lot) return false;
     if (!q) return Boolean(b.recallFlagged);
     return (
-      lot.toLowerCase().includes(q) ||
+      (lot && lot.toLowerCase().includes(q)) ||
       (b.millCode || '').toLowerCase().includes(q) ||
       (b.brand || '').toLowerCase().includes(q)
     );
@@ -556,7 +555,8 @@ export function traceFeedLotToCagesAndLitters(params: {
 
   const groups = new Map<string, FeedBatch[]>();
   for (const b of matchingBatches) {
-    const key = b.lotNumber.trim().toUpperCase();
+    const lot = (b.lotNumber || '').trim();
+    const key = lot ? lot.toUpperCase() : `BATCH:${b.id}`;
     const arr = groups.get(key) || [];
     arr.push(b);
     groups.set(key, arr);
@@ -614,15 +614,19 @@ export function traceFeedLotToCagesAndLitters(params: {
 
     // Also match cages linked via CageLocation.feedLotName mentioning the
     // lotNumber as a whole token (lot A12 must not match cage lot A123).
-    const lotToken = new RegExp(
-      `(^|[^A-Z0-9])${lotKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Z0-9]|$)`
-    );
-    for (const cage of params.cages) {
-      if (seenCages.has(cage.id)) continue;
-      const lotName = (cage.feedLotName || '').trim().toUpperCase();
-      if (lotName && lotToken.test(lotName)) {
-        seenCages.add(cage.id);
-        linkedCages.push(cage);
+    // Skip when lotNumber is blank so blank-lot recalled batches never false-match.
+    const hasRealLot = (batchList[0].lotNumber || '').trim().length > 0;
+    if (hasRealLot) {
+      const lotToken = new RegExp(
+        `(^|[^A-Z0-9])${lotKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^A-Z0-9]|$)`
+      );
+      for (const cage of params.cages) {
+        if (seenCages.has(cage.id)) continue;
+        const lotName = (cage.feedLotName || '').trim().toUpperCase();
+        if (lotName && lotToken.test(lotName)) {
+          seenCages.add(cage.id);
+          linkedCages.push(cage);
+        }
       }
     }
     const allocatedByUnit = Array.from(byUnit.entries()).map(([unit, quantity]) => ({

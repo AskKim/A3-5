@@ -44,8 +44,9 @@ export function bootMapPath(root: string): string {
  * Writes the chunk → source-modules map at the end of the app build.
  *
  * Worker builds get no map: their chunks are a separate graph, and the boot closure is the app
- * entry's. Only `src/` modules are kept — a name in `node_modules` says nothing about which module
- * of this app owns it.
+ * entry's. Module ids are kept for this app's `src/` sources and for the extracted packages
+ * installed under `node_modules/@askkim/*` — those packages belong to the app's modules, while any
+ * other `node_modules` name says nothing about which app module owns it.
  *
  * @param root Project root; defaults to the process working directory
  * @returns A Vite plugin, build only
@@ -61,7 +62,7 @@ export function bootMapPlugin(root = process.cwd()): Plugin {
         const ids = Object.keys(output.modules ?? {});
         chunks[fileName] = ids
           .map((id) => path.relative(root, id).split(path.sep).join('/'))
-          .filter((id) => id.startsWith('src/'))
+          .filter((id) => id.startsWith('src/') || id.startsWith('node_modules/@askkim/'))
           .sort();
       }
       const map: BootMap = { builtAt: new Date().toISOString(), chunks };

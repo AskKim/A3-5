@@ -400,6 +400,22 @@ describe('EconomicsLedgerScreen ledger tab', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('filters a non-image receipt before the optimizer', async () => {
+    renderEconomics();
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+    const fileInput = screen.getByRole('dialog').querySelector('input[type="file"]') as HTMLInputElement;
+    const before = optimizerState.optimizeImageFile.mock.calls.length;
+
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Please choose a receipt image (JPG, PNG, or WebP).'
+    );
+    expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(before);
+  });
+
   it('reports a receipt photo it cannot compress', async () => {
     renderEconomics();
     fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));

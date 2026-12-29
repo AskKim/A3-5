@@ -158,7 +158,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                       className={AGENDA_EXPORT_BUTTON_CLASS}
                     >
                       <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
-                      Google Calendar ({exportableCount})
+                      Send to Google Calendar ({exportableCount})
                     </button>
                   )}
                 </div>

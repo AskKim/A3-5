@@ -10,10 +10,8 @@
  * windowing, the ticked-id set and the row handlers; this module renders the same element tree and
  * keeps the same guards and formatting.
  */
-/** List scroll offset saved when a herd row opens its animal record, restored on Back. */
-export const herdListScrollMemory = { top: 0 };
-
 import React, { useEffect, useState } from 'react';
+import { herdListScrollMemory } from '../../hooks/workspaceStore/speciesSelectors';
 import { AlertTriangle, ShieldAlert, Tag } from 'lucide-react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { useVirtualWindow } from '@utils/useVirtualWindow';
@@ -30,11 +28,16 @@ import {
   isAnimalArchived,
   isAnimalAvailableForSale,
   normalizeOwnershipType,
+  todayDateIso,
 } from '../../domain/models';
+import { resolveAnimalAgeBadge } from '../../domain/ageBadge';
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import type { HerdStatusFilter } from './useHerdFilterState';
+import { isAnimalPhotoStale } from './herdSelectors';
+import { FOCAL_POSITION_CLASSES } from '../../domain/photoOrder';
+import { readPhotoFocalPoint } from '../animalPhotoGallery/photoDisplayPrefs';
 import { hasVeryLongWord } from '../../utils/browserUiHelpers';
 
 const SHARED_CLASS_1 = 'min-h-11 px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium';
@@ -51,6 +54,7 @@ interface HerdListCardProps {
   filteredAnimals: Animal[];
   hasActiveHerdFilters: boolean;
   herdVirtual: ReturnType<typeof useVirtualWindow>;
+  pedigreeKnown3GenById?: ReadonlyMap<string, number>;
   photosByAnimalId: ActiveSpeciesData['photosByAnimalId'];
   primaryPhotoByAnimalId: ActiveSpeciesData['primaryPhotoByAnimalId'];
   query: string;
@@ -80,6 +84,7 @@ export function HerdListCard({
   filteredAnimals,
   hasActiveHerdFilters,
   herdVirtual,
+  pedigreeKnown3GenById,
   photosByAnimalId,
   primaryPhotoByAnimalId,
   query,
@@ -99,6 +104,9 @@ export function HerdListCard({
   setShowAnimalModal,
 }: HerdListCardProps) {
   const speciesName = speciesProfile.name.toLowerCase();
+  const todayIso = todayDateIso();
+  const showPedigreeCompleteness =
+    isAppRouteEnabled('pedigree') && settings.showShowBreederTerms !== false;
   const [announcedCount, setAnnouncedCount] = useState('');
   useEffect(() => {
     const count = filteredAnimals.length;
@@ -127,6 +135,9 @@ export function HerdListCard({
   return (
     <>
   <div className="max-sm:order-4 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
+    <h2 id="hl" tabIndex={-1} className="sr-only">
+      Herd list
+    </h2>
     {filteredAnimals.length === 0 ? (
       <div className="p-8 text-center space-y-3">
         <p className="text-sm text-(--workspace-muted)">
@@ -136,7 +147,7 @@ export function HerdListCard({
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : query.trim()
-            ? `No ${speciesName} animals match this filter. Change the search, or clear it to see all your ${speciesName}s.`
+            ? `No ${speciesName} animals match this filter. Change the search, or clear it to see all your ${speciesName}s. This search looks at ${speciesName}s only, and Quick jump search searches every species.`
             : `No ${speciesName} animals match this filter. Change the Herd Status, sex, age or breed filter above, or press Reset Herd Filters to see all ${speciesName}s.`}
         </p>
         {animals.length > 0 && query.trim() && (
@@ -192,9 +203,12 @@ export function HerdListCard({
             <span>Select All Shown ({filteredAnimals.length})</span>
           </label>
           <div className="hidden sm:flex flex-wrap items-center gap-3">
-            <span className="hidden sm:inline">Tap any animal row to open its full page</span>
+            <span className="hidden sm:inline">
+              Tap any animal row to open its full page, or press Tab to move to a row and press
+              Enter to open it.
+            </span>
           </div>
-          <span className="sm:hidden">Tap a row to open</span>
+          <span className="sm:hidden">Tap a row to open, or press Tab to move and Enter to open.</span>
         </div>
 
         <div
@@ -217,7 +231,15 @@ export function HerdListCard({
               const statusLabel = a.deletedAtIso ? 'Deleted' : a.status;
               const coi = visibleCoiByAnimalId.get(a.id);
               const coverPhoto = primaryPhotoByAnimalId.get(a.id);
-              const photoCount = photosByAnimalId.get(a.id)?.length || 0;
+              const coverFocalPoint = readPhotoFocalPoint(a.id);
+              const animalPhotos = photosByAnimalId.get(a.id);
+              const photoCount = animalPhotos?.length || 0;
+              const isPhotoStale = photoCount > 0 && isAnimalPhotoStale(animalPhotos, todayIso);
+              const known3GenRaw = showPedigreeCompleteness ? pedigreeKnown3GenById?.get(a.id) : undefined;
+              const known3Gen =
+                typeof known3GenRaw === 'number' && Number.isFinite(known3GenRaw)
+                  ? Math.max(0, Math.min(14, Math.trunc(known3GenRaw)))
+                  : undefined;
               const sexColor = isChecked
                 ? 'text-[var(--workspace-ink)]'
                 : a.sex === 'Male'
@@ -237,6 +259,62 @@ export function HerdListCard({
               if (cullKind) rowSubtitle += ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}`;
               if (a.offloadedColdKey) rowSubtitle += ' · Offloaded animal';
               if (cagesEnabled && a.cageLocation) rowSubtitle += ` · ${a.cageLocation}`;
+              const ageBadge = resolveAnimalAgeBadge(a, todayIso);
+              const rowAnalysis = carrierAnalysisById.get(a.id);
+              const rowCarrierParts: string[] = [];
+              if (a.rufusLevel) rowCarrierParts.push(`Rufus: ${a.rufusLevel} (in dev)`);
+              if (rowAnalysis?.confirmed.length) {
+                rowCarrierParts.push(`Conf: ${rowAnalysis.confirmed.join(', ')}`);
+              }
+              if (rowAnalysis?.suspected.length) {
+                rowCarrierParts.push(`Susp: ${rowAnalysis.suspected.join(', ')}`);
+              }
+              if (rowAnalysis?.lineagePotential.length) {
+                rowCarrierParts.push(
+                  `Lineage: ${rowAnalysis.lineagePotential.map((l) => l.trait).join(', ')}`
+                );
+              }
+              if (rowAnalysis?.cleared.length) {
+                rowCarrierParts.push(`Cleared: ${rowAnalysis.cleared.map((c) => c.trait).join(', ')}`);
+              }
+              const rowNameDetails: string[] = [];
+              if (a.tattoo) rowNameDetails.push(`ear number ${a.tattoo}`);
+              if (isArch) rowNameDetails.push(a.deletedAtIso ? 'Deleted' : 'Archived');
+              if (isSampleAnimal(a)) rowNameDetails.push('Sample');
+              if (isAnimalAvailableForSale(a)) {
+                rowNameDetails.push(
+                  `For Sale${(a.askingPriceCents ?? 0) > 0 ? ` (${formatCurrencyCents(a.askingPriceCents, settings.currencyCode)})` : ''}`
+                );
+              }
+              if (a.needsFixLater) rowNameDetails.push('ID to fix');
+              if (doesAnimalNeedAttention(a)) rowNameDetails.push('Needs Attention');
+              const rowWithdrawalForName = withdrawalByAnimalId.get(a.id);
+              if (rowWithdrawalForName?.isActive) {
+                rowNameDetails.push(
+                  `Withdrawal: ${rowWithdrawalForName.shortCountdownLabel}, clears ${formatReadableDate(rowWithdrawalForName.clearDateIso)}`
+                );
+              }
+              const rowConflictForName = conflictsByAnimalId.get(a.id);
+              if (rowConflictForName?.hasAnyConflict) {
+                rowNameDetails.push(
+                  rowConflictForName.hasActiveConflict ? 'Conflict Alert' : 'Soft Warning (Ignored)'
+                );
+              }
+              rowNameDetails.push(rowSubtitle.replace(/ · /g, ', '));
+              if (ageBadge) rowNameDetails.push(ageBadge.spokenLabel);
+              if (isPhotoStale) rowNameDetails.push('Photo older than 6 months');
+              if (known3Gen !== undefined) {
+                rowNameDetails.push(`3-generation pedigree: ${known3Gen} of 14 ancestors filled`);
+              }
+              const rowMatched = matchedFields(a);
+              if (rowMatched.length > 0) rowNameDetails.push(`Matched: ${rowMatched.join(', ')}`);
+              if (rowCarrierParts.length > 0) rowNameDetails.push(rowCarrierParts.join(', '));
+              rowNameDetails.push(formatWeight(a.weightGrams, effectiveWeightUnit));
+              rowNameDetails.push(
+                `COI ${(coi?.coiPercent ?? 0).toFixed(1)}%, ${coi?.knownAncestorsIn3Gen ?? 0} of 14 ancestors`
+              );
+              const rowButtonName = `Open ${a.name}, ${rowNameDetails.join(', ')}`;
+              const rowCheckboxName = `Select ${a.name}${a.tattoo ? `, ear number ${a.tattoo}` : ''}`;
 
               return (
                 <div
@@ -257,18 +335,19 @@ export function HerdListCard({
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => toggleChecked(a.id)}
-                      aria-label={`Select ${a.name}`}
+                      aria-label={rowCheckboxName}
                       className={SHARED_CLASS_3}
                     />
                   </label>
 
                   <button
                     type="button"
+                    data-animal-open-id={a.id}
                     onClick={() => {
                       herdListScrollMemory.top = window.scrollY;
                       store.setSelectedAnimalId(a.id);
                     }}
-                    aria-label={`Open ${a.name}`}
+                    aria-label={rowButtonName}
                     // `flex-wrap`: at 320px the weight column would leave the name about five
                     // characters wide, so it drops to its own line there. The row, the tap target
                     // and the badge line are unchanged.
@@ -282,7 +361,9 @@ export function HerdListCard({
                             alt={a.name}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-full object-cover"
+                            className={`w-full h-full object-cover ${
+                              FOCAL_POSITION_CLASSES[coverFocalPoint]
+                            }`}
                           />
                         ) : (
                           <span aria-hidden="true" className={`font-display text-sm font-semibold ${sexColor}`}>
@@ -329,7 +410,7 @@ export function HerdListCard({
                             </span>
                           )}
                           {isAnimalAvailableForSale(a) && (
-                            <span className="text-[11px] font-semibold text-[var(--workspace-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
+                            <span className="privacy-sensitive text-[11px] font-semibold text-[var(--workspace-sage)] inline-flex items-center gap-1 shrink-0 font-mono tabular-nums">
                               · <Tag className="w-3 h-3" aria-hidden="true" />
                               For Sale
                               {(a.askingPriceCents ?? 0) > 0
@@ -389,47 +470,85 @@ export function HerdListCard({
                             );
                           })()}
                         </div>
-                        <div
-                          title={rowSubtitle}
-                          className="hs text-xs text-(--workspace-muted) mt-0.5 break-words whitespace-normal"
-                        >
-                          <span className={`font-medium ${sexColor}`}>{sexLabel}</span>
-                          {rowSubtitle.slice(sexLabel.length)}
+                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-0.5">
+                          <div
+                            title={rowSubtitle}
+                            className="hs min-w-0 text-xs text-(--workspace-muted) break-words whitespace-normal"
+                          >
+                            <span className={`font-medium ${sexColor}`}>{sexLabel}</span>
+                            {rowSubtitle.slice(sexLabel.length)}
+                          </div>
+                          {ageBadge && (
+                            <span
+                              aria-label={ageBadge.spokenLabel}
+                              title={ageBadge.spokenLabel}
+                              className="inline-flex items-center px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-mono font-medium text-[var(--workspace-ink)] tabular-nums shrink-0 leading-tight"
+                            >
+                              <span aria-hidden="true">{ageBadge.shortLabel}</span>
+                            </span>
+                          )}
+                          {isPhotoStale && (
+                            <span
+                              title="Newest photo is more than 6 months old"
+                              className="text-xs text-[var(--workspace-ink)]/80 shrink-0 leading-tight"
+                            >
+                              Photo &gt; 6m
+                            </span>
+                          )}
+                          {known3Gen !== undefined && (() => {
+                            const ringCirc = 2 * Math.PI * 5.5;
+                            const ringOffset = ringCirc * (1 - known3Gen / 14);
+                            const label = `3-generation pedigree: ${known3Gen} of 14 ancestors filled`;
+                            return (
+                              <span
+                                aria-label={label}
+                                title={label}
+                                className="inline-flex items-center gap-1 text-xs tabular-nums text-[var(--workspace-ink)]/80 shrink-0 leading-tight"
+                              >
+                                <svg
+                                  width="14"
+                                  height="14"
+                                  viewBox="0 0 14 14"
+                                  aria-hidden="true"
+                                  className="shrink-0 -rotate-90"
+                                >
+                                  <circle
+                                    cx="7"
+                                    cy="7"
+                                    r="5.5"
+                                    fill="none"
+                                    stroke="var(--workspace-border)"
+                                    strokeWidth="1.75"
+                                  />
+                                  {known3Gen > 0 && (
+                                    <circle
+                                      cx="7"
+                                      cy="7"
+                                      r="5.5"
+                                      fill="none"
+                                      stroke="var(--workspace-sage)"
+                                      strokeWidth="1.75"
+                                      strokeDasharray={ringCirc}
+                                      strokeDashoffset={ringOffset}
+                                      strokeLinecap="round"
+                                    />
+                                  )}
+                                </svg>
+                                <span>3G: {known3Gen}/14</span>
+                              </span>
+                            );
+                          })()}
                         </div>
-                        {matchedFields(a).length > 0 && (
+                        {rowMatched.length > 0 && (
                           <div className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                            Matched: {matchedFields(a).join(', ')}
+                            Matched: {rowMatched.join(', ')}
                           </div>
                         )}
-                        {(() => {
-                          const rowAnalysis = carrierAnalysisById.get(a.id);
-                          const parts: string[] = [];
-                          if (a.rufusLevel) parts.push(`Rufus: ${a.rufusLevel} (in dev)`);
-                          if (rowAnalysis?.confirmed.length) {
-                            parts.push(`Conf: ${rowAnalysis.confirmed.join(', ')}`);
-                          }
-                          if (rowAnalysis?.suspected.length) {
-                            parts.push(`Susp: ${rowAnalysis.suspected.join(', ')}`);
-                          }
-                          if (rowAnalysis?.lineagePotential.length) {
-                            parts.push(
-                              `Lineage: ${rowAnalysis.lineagePotential
-                                .map((l) => l.trait)
-                                .join(', ')}`
-                            );
-                          }
-                          if (rowAnalysis?.cleared.length) {
-                            parts.push(
-                              `Cleared: ${rowAnalysis.cleared.map((c) => c.trait).join(', ')}`
-                            );
-                          }
-                          if (parts.length === 0) return null;
-                          return (
-                            <div className="hc text-[11px] text-[var(--workspace-terracotta)] mt-0.5 truncate">
-                              {parts.join(' · ')}
-                            </div>
-                          );
-                        })()}
+                        {rowCarrierParts.length > 0 && (
+                          <div className="hc text-[11px] text-[var(--workspace-terracotta)] mt-0.5 truncate">
+                            {rowCarrierParts.join(' · ')}
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -456,6 +575,12 @@ export function HerdListCard({
             />
           )}
         </div>
+
+        <p className="px-4 py-2 text-[11px] text-(--workspace-muted) border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/30">
+          3G counts the ancestors known in 3 generations out of 14, and COI is the inbreeding
+          percent, where a low number such as 0.0% means no shared ancestor was found in the
+          recorded pedigree.
+        </p>
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
           <span className="sr-only" aria-live="polite">

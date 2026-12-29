@@ -15,11 +15,11 @@ import {
   DEFAULT_WARM_THEME_COLORS,
   resolveActiveThemeName,
 } from '../../domain/themePalette';
-import { sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
+import { isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../../domain/inputSanitization';
 import { getImageOptimizerPort } from '../../app/ports/imageOptimizer';
 import type { SettingsAndSyncScreenProps } from './settingsSyncTypes';
 
-export type SettingsAppearanceBindingsInput = [
+type SettingsAppearanceBindingsInput = [
   settings: SettingsAndSyncScreenProps['snapshot']['settings'],
   breederLogoDataUrl: string,
   setBreederLogoDataUrl: Dispatch<SetStateAction<string>>,
@@ -87,6 +87,10 @@ export function buildSettingsAppearanceBindings([
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (!isImageFileLike(file)) {
+      setLogoError('Choose a JPG or PNG logo image.');
+      return;
+    }
     setLogoError(null);
     setLogoUploading(true);
     try {
@@ -106,7 +110,7 @@ export function buildSettingsAppearanceBindings([
       triggerSavedFeedback('Logo uploaded and saved.');
     } catch {
       // Reported beside the upload control, which is where the owner retries from.
-      setLogoError('Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.');
+      setLogoError('Choose a JPG or PNG logo image.');
     } finally {
       setLogoUploading(false);
     }

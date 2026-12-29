@@ -17,7 +17,7 @@ import { recordDateRefusalMessage } from '../../../domain/models/helpers';
 describe('the animal form refuses what a rabbit cannot be', () => {
   it('refuses a birth date in the future, and says so next to the field', () => {
     expect(futureBirthDateMessage('2030-01-01', '2026-12-12')).toBe(
-      'Birth date cannot be in the future.'
+      'Birth date cannot be in the future. Pick today or an earlier date.'
     );
     expect(futureBirthDateMessage('2026-12-12', '2026-12-12')).toBeNull();
     expect(futureBirthDateMessage('2026-01-01', '2026-12-12')).toBeNull();
@@ -34,6 +34,10 @@ describe('the animal form refuses what a rabbit cannot be', () => {
     expect(recordDateRefusalMessage('2026-06-01', '2026-06-01', '2026-12-19')).toBeNull();
     expect(recordDateRefusalMessage('2026-12-19', '2026-06-01', '2026-12-19')).toBeNull();
     expect(recordDateRefusalMessage('', '2026-06-01', '2026-12-19')).toBeNull();
+    expect(recordDateRefusalMessage('9999-12-31', '2026-06-01', '9999-12-31', 10)).toBe(
+      'Too late: 10-day withdrawal.'
+    );
+    expect(recordDateRefusalMessage('9999-12-30', '2026-06-01', '9999-12-31', 1)).toBeNull();
   });
 
   it('names the blank fields instead of a silent no-op', () => {

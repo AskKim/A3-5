@@ -6,6 +6,7 @@
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Animal } from '../../domain/models';
+import { installInMemoryIdb } from './support/inMemoryIdb';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
@@ -430,6 +431,89 @@ describe('Restricted-Browser Probes, Web Lock Timeouts, bfcache Release & Epheme
     await expect(
       adapter.saveAnimal(makeTestAnimal('quota-fail-1', 'Too Big'))
     ).rejects.toThrow(/QuotaExceededError/);
+    expect(adapter.isEphemeralMode()).toBe(false);
+  });
+
+  it('reports a save when IndexedDB becomes blocked after boot instead of claiming success', async () => {
+    const kv = new Map<string, unknown>();
+    let blockWrites = false;
+    vi.stubGlobal('indexedDB', {
+      open() {
+        const req: any = { result: null, error: null };
+        queueMicrotask(() => {
+          req.result = {
+            close() {},
+            transaction() {
+              const tx: any = { oncomplete: null, onerror: null, onabort: null, error: null };
+              tx.objectStore = () => ({
+                get(key: string) {
+                  const r: any = { result: undefined };
+                  queueMicrotask(() => {
+                    r.result = kv.get(key);
+                    r.onsuccess?.();
+                  });
+                  return r;
+                },
+                put(val: unknown, key: string) {
+                  queueMicrotask(() => {
+                    if (blockWrites) {
+                      tx.error = new DOMException('blocked mutation', 'InvalidStateError');
+                      tx.onerror?.();
+                    } else {
+                      kv.set(key, val);
+                      tx.oncomplete?.();
+                    }
+                  });
+                  return {};
+                },
+                delete(key: string) {
+                  kv.delete(key);
+                  queueMicrotask(() => tx.oncomplete?.());
+                  return {};
+                },
+              });
+              return tx;
+            },
+          };
+          req.onsuccess?.();
+        });
+        return req;
+      },
+    });
+    vi.stubGlobal('navigator', {});
+
+    const adapter = new WebSqliteAdapter('blocked-write-tab');
+    await adapter.initialize({ lightweightPhotos: true });
+    expect(adapter.isEphemeralMode()).toBe(false);
+    const internals = adapter as unknown as {
+      db: { close(): void } | null;
+      fallbackSnapshot: unknown;
+    };
+    internals.db?.close();
+    internals.db = null;
+    internals.fallbackSnapshot = await adapter.loadSnapshot({ lightweightPhotos: true });
+
+    blockWrites = true;
+    await expect(
+      adapter.saveAnimal(makeTestAnimal('blocked-save-1', 'Not Saved'))
+    ).rejects.toThrow('Browser storage is blocked. This change was not saved');
+    expect(adapter.isEphemeralMode()).toBe(false);
+    expect(
+      (await adapter.loadSnapshot({ lightweightPhotos: true })).animals.some(
+        (animal) => animal.id === 'blocked-save-1'
+      )
+    ).toBe(false);
+  });
+
+  it('reports a save when browser storage disappears after boot', async () => {
+    installInMemoryIdb();
+    const adapter = new WebSqliteAdapter('vanished-storage-tab');
+    await adapter.initialize({ lightweightPhotos: true });
+
+    vi.stubGlobal('indexedDB', undefined);
+    await expect(
+      adapter.saveAnimal(makeTestAnimal('vanished-save-1', 'Not Saved'))
+    ).rejects.toThrow('Browser storage is unavailable. This change was not saved');
     expect(adapter.isEphemeralMode()).toBe(false);
   });
 });

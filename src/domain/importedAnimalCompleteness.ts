@@ -19,7 +19,11 @@
  * the module an import already loads on demand to decide what it keeps, so the card the keeper
  * reads after a merge costs the boot chunk nothing.
  */
-import type { WorkspaceSnapshot } from './models';
+import type { Animal, WorkspaceSnapshot } from './models';
+import { getAnimalOverwriteChangedFields } from './animalConflicts/concurrentEdit';
+
+/** One line on the result card; a changed animal line carries the id its open button needs. */
+export type ImportSummaryLine = string | { t: string; i: string };
 
 /** The identity fields an imported record must carry at least one of. */
 interface ImportedAnimalIdentity {
@@ -84,10 +88,11 @@ export function importMergeSummaryLines(
     snapshot: WorkspaceSnapshot;
     animalsUpdated: number;
     animalsKeptNewer: number;
+    w: readonly string[];
   },
   incomingAnimals: readonly TattooedAnimal[],
   unreadableRows: number
-): string[] {
+): ImportSummaryLine[] {
   const after = merged.snapshot;
   const animalsAdded = addedRows(before.animals, after.animals);
   const breedingsAdded = addedRows(before.breedings, after.breedings);
@@ -116,7 +121,7 @@ export function importMergeSummaryLines(
     addedRows(before.judgeExpenses ?? [], after.judgeExpenses ?? []);
 
   const formatCountLabel = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
-  const lines: string[] = [];
+  const lines: ImportSummaryLine[] = [];
   if (added > 0) {
     const parts: string[] = [];
     if (animalsAdded > 0) parts.push(formatCountLabel(animalsAdded, 'animal'));
@@ -152,7 +157,9 @@ export function importMergeSummaryLines(
   const skipped: string[] = [];
   if (unreadableRows > 0) skipped.push(formatCountLabel(unreadableRows, 'unreadable row'));
   if (merged.animalsKeptNewer > 0) skipped.push(formatCountLabel(merged.animalsKeptNewer, 'duplicate id'));
-  if (skipped.length > 0) lines.push(`Skipped ${skipped.join(', ')}.`);
+  if (skipped.length > 0) {
+    lines.push(`Skipped ${skipped.join(', ')}.`);
+  }
   // These landed, so calling them skipped would be a lie: they are here and flagged instead.
   if (duplicateTattoos > 0) {
     lines.push(`${formatCountLabel(duplicateTattoos, 'duplicate tattoo')} imported and flagged for review.`);
@@ -162,5 +169,25 @@ export function importMergeSummaryLines(
       `The file's copy was newer for ${formatCountLabel(merged.animalsUpdated, 'animal')}, so it replaced the copy here.`
     );
   }
+
+  // Name the animal and the field for matched copies that differ; identical copies are not changes.
+  let changed = 0;
+  for (const incoming of incomingAnimals) {
+    const local = before.animals.find((animal) => animal.id === incoming.id) as Animal | undefined;
+    if (!local) continue;
+    const fields = getAnimalOverwriteChangedFields(local, incoming as Animal).flatMap((entry) =>
+      local[entry.field] || (incoming as Animal)[entry.field] ? entry.label : []
+    );
+    if (!fields.length || ++changed > 4) continue;
+    const fileWon = merged.w.includes(incoming.id);
+    const animal = fileWon ? incoming : local;
+    const name = (animal.name || animal.tattoo || '').trim();
+    lines.push({
+      t: `${name} — ${fields.join(', ')} ${fileWon ? 'took the new value' : 'kept the local value'}.`,
+      i: incoming.id,
+    });
+  }
+  if (changed > 4) lines.push(`And ${changed - 4} more.`);
+  if (!changed && !added) lines.push('No changes.');
   return lines;
 }

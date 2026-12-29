@@ -2,21 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Project Name: The Free Pedigree Project
- * App Name: The Free Pedigree Project
- * Package Name: Pedigree
- *
- * Root Cross-Platform PWA Shell.
- * Screen ownership lives in `src/components/routes/` (one module per route); this file mounts
- * `ROUTE_VIEWS[route]` and never names a screen itself.
- * Connects the offline-first local IndexedDB / SQLite store (`useWorkspaceStore`) to:
- * - Multi-Species Workspace Home (`home`)
- * - Species Selector for Herd navigation from Home (`showHerdSpeciesPicker`)
- * - Strictly Species-Isolated Workspace Dashboard (`dashboard`) + Species Hub Settings
- * - Strictly Species-Isolated Herd Multi-Select & Dedicated Animal Pages (`herd`)
- * - Strictly Species-Isolated Breeding, COI & Master Task List Lab (`breeding`)
- * - Strictly Species-Isolated 3/4/5/6-Gen Pinch-Zoom Pedigree Explorer (`pedigree`)
- * - Workspace Preferences, PWA Storage Defense, Zero-Cloud Sync & Importers (`settings`)
+ * Root cross-platform PWA shell: mounts `ROUTE_VIEWS[route]` and connects the offline-first local
+ * IndexedDB/SQLite store (`useWorkspaceStore`) to each route. Screen ownership lives in
+ * `src/components/routes/` (one module per route); this file never names a screen itself.
  */
 
 import {
@@ -24,15 +12,14 @@ import {
   BookOpen,
   Clock,
   HelpCircle,
+  Menu,
   RefreshCw,
-  Search,
-  Settings,
   ShieldAlert,
-  ShieldCheck,
   WifiOff,
 } from "lucide-react";
 import {
   Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -45,20 +32,17 @@ import { getDefaultPedigreeBridge } from "@app/pedigreeAppWiring";
 import { PlatformBridgeProvider } from "@app/PlatformBridgeContext";
 import type { IPlatformBridge } from "@engine/bridge/index";
 import { AsyncErrorToastHost } from "./components/AsyncErrorToastHost";
-import { DevBuildBanner } from "./components/DevBuildBanner";
 import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
-import { PwaInstallBanner } from "./components/PwaInstallBanner";
 import { RouteHeading } from "./components/RouteHeading";
 import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
-import { ActiveSpeciesSwitcher } from "./components/ActiveSpeciesSwitcher";
 import { routeHrefFor, staticFileHrefFor } from "./domain/routePaths";
 import {
   createDefaultVetDocsFolderMeta,
-  evaluateVetDocsBackupReminder,
   normalizeVetDocsFolderMeta,
-  VetDocsFolderMeta,
-} from "./domain/healthReference";
+} from "./domain/healthReferenceConcerns/vetDocsFolder";
+import { evaluateVetDocsBackupReminder } from "./domain/healthReferenceConcerns/vetDocsReminder";
+import type { VetDocsFolderMeta } from "./domain/healthReferenceConcerns/shared";
 import { isSameSpecies } from "./domain/models";
 import { useWorkspaceStore, WorkspaceRoute } from "./hooks/useWorkspaceStore";
 import { useKeyboardInset } from "./hooks/useKeyboardInset";
@@ -75,7 +59,7 @@ import {
 import { markCleanSessionExit } from "./storage/crashLogger";
 import { isDatabaseWritePending, subscribeDatabaseWriteState } from "./storage/databaseChange";
 import { getSafeLocalStorage } from "./storage/storageProbes";
-import { RouteErrorBoundary, RouteLoadingFallback } from "./utils/lazyRoute";
+import { InlineChunkBoundary, RouteErrorBoundary, RouteLoadingFallback } from "./utils/lazyRoute";
 import { GettingStartedView } from "./components/routes/home";
 import { evaluateSetupState } from "./domain/onboarding";
 import { shouldShowFirstRunWizard } from "./hooks/workspaceStore/workspaceRoutes";
@@ -88,9 +72,15 @@ import {
 } from "./utils/useAccessibleDialog";
 import { useAsyncSubmitLock } from "./utils/useAsyncSubmitLock";
 
+const ActiveSpeciesSwitcher = lazy(() =>
+  import("./components/ActiveSpeciesSwitcher").then((m) => ({ default: m.ActiveSpeciesSwitcher }))
+);
+
 import type { ImportExportHubSection } from "./components/ImportExportHubScreen";
 import {
   AppShellModals,
+  PwaInstallBanner,
+  TopMenu,
   type AppShellModalDeps,
 } from "./components/ShellModals";
 
@@ -108,6 +98,10 @@ const APP_ALERT_BUTTON =
   "min-h-11 px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap";
 const APP_TERRACOTTA_ROW_BANNER =
   "bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
+const VET_BANNER_BTN = 'min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed';
+const FIELD_COL = 'w-full md:w-auto md:min-w-0 md:flex-1 space-y-1';
+const MUTED_NOTE = 'text-[11px] leading-relaxed text-(--workspace-muted)';
+
 const APP_LINK_BUTTON =
   "min-h-11 px-2 text-[11px] underline";
 const APP_FOOTER_LINK =
@@ -120,7 +114,7 @@ const APP_SMALL_MUTED = "text-[11px] text-(--workspace-muted)";
 const APP_CENTER_SHELL = "min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6";
 const APP_FLEX_ACTION_ROW = "flex flex-wrap items-center gap-2 w-full md:w-auto md:shrink-0";
 
-export interface AppProps {
+interface AppProps {
   bridge?: IPlatformBridge;
   storageAdapter?: StorageAdapter;
 }
@@ -147,6 +141,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
+  const [showTopMenu, setShowTopMenu] = useState(false);
+  const topMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeTopMenu = () => {
+    setShowTopMenu(false);
+    topMenuButtonRef.current?.focus();
+  };
   const [firstRunRecoveryOpen, setFirstRunRecoveryOpen] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
   // `src/index.css` subtract it, because Safari ignores `interactive-widget=resizes-content`.
@@ -191,6 +191,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [healthReferenceSection, setHealthReferenceSection] = useState<
     "all" | "wikis" | "pdfs" | null
   >(null);
+  const [vetDocsActionBusy, setVetDocsActionBusy] = useState<
+    "mark" | "snooze" | null
+  >(null);
+  const [vetErr, setVetErr] = useState<string | null>(null);
   const [vetDocsMeta, setVetDocsMeta] = useState<VetDocsFolderMeta>(() => {
     const ls = getSafeLocalStorage();
     if (!ls) return createDefaultVetDocsFolderMeta();
@@ -244,6 +248,23 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   }, []);
 
   const vetDocsReminder = evaluateVetDocsBackupReminder(vetDocsMeta);
+
+  const runVetDocsReminderAction = async (kind: "mark" | "snooze") => {
+    if (vetDocsActionBusy) return;
+    setVetDocsActionBusy(kind);
+    setVetErr(null);
+    try {
+      await import("./storage/vetDocsFolder").then((mod) => {
+        if (kind === "mark") mod.markVetDocsBackedUpNow();
+        else mod.snoozeVetDocsBackupReminder(7);
+      });
+    } catch {
+      // The banner below reports the failed update.
+      setVetErr("Could not update the vet PDF reminder. Try again.");
+    } finally {
+      setVetDocsActionBusy(null);
+    }
+  };
 
   const openImportExportHub = useCallback(
     (section: ImportExportHubSection = "all") => {
@@ -620,6 +641,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              onClick={() => store.retryStartup()}
+              className="min-h-10 px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold"
+            >
+              Try again
+            </button>
+            <button
+              type="button"
               disabled={reconnectDbLock.isSubmitting}
               aria-busy={reconnectDbLock.isSubmitting}
               onClick={() =>
@@ -627,7 +655,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   store.resetDatabaseConnection(),
                 )
               }
-              className="min-h-10 px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold disabled:opacity-60"
+              className="min-h-10 px-4 py-2 rounded-xl border border-(--workspace-border) text-xs font-medium disabled:opacity-60"
             >
               {reconnectDbLock.isSubmitting
                 ? "Reconnecting..."
@@ -771,7 +799,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     isIos,
   );
 
-  const settingsOpen = route === ROUTES.settings;
   const shellModalDeps: AppShellModalDeps = {
     activeSpeciesName,
     calendarModuleEnabled,
@@ -806,13 +833,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           Skip to main content
         </a>
 
-      {/* Dev only: a build behind the working tree says so. Vite folds this to `false` in a
-          production build, so the strip and its text leave the bundle. */}
-      {import.meta.env.DEV && <DevBuildBanner />}
-
-        {/* 3-Zone Top Navigation Bar */}
         <header className="sticky top-0 z-(--z-chrome) min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
-          {/* Zone 1: Double-stacked Brand Wordmark (left block, centered text) */}
           <a
             href={routeHrefFor("home", import.meta.env.BASE_URL)}
             onClick={(event) => {
@@ -839,10 +860,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
             </span>
           </a>
 
-          {/* Zone 2: Concise Single-Line Navigation Links */}
           <PrimaryNav route={route} onNavigate={handlePrimaryNavClick} />
 
-          {/* Zone 3: Quick Reload, Offline Status, Light/Dark Toggle & Settings */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {!isOnline && (
               <button
@@ -866,25 +885,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               </button>
             )}
 
-            {/* A development preview control, not a keeper's tool: it needs the dev server (a reload
-              that stays in the installed app) and rides the admin module the rest of the toolkit
-              follows. A production build has no such button at all — `import.meta.env.DEV` is a
-              compile-time false there, so the branch and its label leave the bundle. */}
-            {import.meta.env.DEV && isAppRouteEnabled("admin") && (
-              <button
-                type="button"
-                onClick={() => {
-                  markCleanSessionExit();
-                  window.location.reload();
-                }}
-                title="Reload app preview (stays in full screen)"
-                aria-label="Reload app preview"
-                className="hidden sm:flex min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) items-center justify-center transition-colors text-(--workspace-muted) hover:text-(--workspace-ink)"
-              >
-                <RefreshCw className="w-4 h-4" aria-hidden="true" />
-              </button>
-            )}
-
             <button
               type="button"
               onClick={() => setShowShortcutsHelp(true)}
@@ -896,55 +896,47 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               <HelpCircle className="w-4 h-4" />
             </button>
 
-            {/* Sandbox layout test: Admin in the top bar, wired to the existing
-                admin route. Inlined because the module hider stubs the
-                AdminHeaderButton component out of keeper builds. */}
+            {/* Hamburger menu (all widths): Settings, Search sketch, Admin,
+                Developer, Import/Export, Documentation. */}
             <button
+              ref={topMenuButtonRef}
               type="button"
-              onClick={() => setRoute("admin")}
-              title="Admin — modules"
-              aria-label="Admin"
-              className="header-admin-button p-1"
+              onClick={() => setShowTopMenu((v) => !v)}
+              aria-expanded={showTopMenu}
+              aria-haspopup="menu"
+              title="Menu"
+              aria-label="Menu"
+              className="min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0"
             >
-              <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-
-            {/* Sketched placeholder: future global Search, same size as Admin.
-                Dashed outline marks it as not-yet-built; it does nothing yet. */}
-            <button
-              type="button"
-              aria-disabled="true"
-              title="Search (coming soon)"
-              aria-label="Search (coming soon)"
-              className="header-admin-button p-1 opacity-60 cursor-default" style={{ borderStyle: "dashed" }}
-            >
-              <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </button>
-
-            {/* Settings stays labeled Settings on its own page, marked as the current page. It no
-                longer flips into a green Back control: the Settings screen's one way back is its
-                own shared Back to All Species at the top-left of the screen's top bar. Keeping the
-                slot filled means the header keeps its three zones with no gap. */}
-            <button
-              type="button"
-              onClick={() => setRoute(ROUTES.settings)}
-              aria-current={settingsOpen ? "page" : undefined}
-              aria-keyshortcuts="s"
-              title="Settings (Shortcut: S)"
-              aria-label="Settings"
-              className="min-h-11 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
-            >
-              <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              Settings
-            </button>
+            {showTopMenu && (
+              <InlineChunkBoundary
+                label="the menu"
+                className="fixed right-2 top-16 z-(--z-chrome) w-64 shadow-xl"
+              >
+                <Suspense fallback={null}>
+                  <TopMenu
+                    onClose={closeTopMenu}
+                    onSettings={() => setRoute(ROUTES.settings)}
+                    onDeveloper={() => setRoute(ROUTES.development)}
+                    onImportExport={() => setRoute(ROUTES.importExport)}
+                    onAdmin={() => setRoute("admin")}
+                    memoEnabled={isAppRouteEnabled("memo")}
+                    onMemoPad={() => store.openAllSpeciesMemo()}
+                    documentationEnabled={isAppRouteEnabled("documentation")}
+                    onDocumentation={() => setShowHelpDocs(true)}
+                  />
+                </Suspense>
+              </InlineChunkBoundary>
+            )}
           </div>
         </header>
 
-        {/* Main Content Container */}
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
+          className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-5 space-y-5 focus:outline-none"
         >
           {/* Actionable Error / Quota / Persistence Failure Recovery Banner */}
           {store.errorMessage && (
@@ -983,24 +975,26 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           )}
 
           {showGettingStarted ? (
-            <Suspense
-              fallback={<RouteLoadingFallback label="Getting Started" />}
-            >
-              <GettingStartedView
-                snapshot={snapshot}
-                errorMessage={store.errorMessage}
-                deviceCapability={deviceCapability}
-                onComplete={(choice) => store.completeGettingStarted(choice)}
-                onOpenImport={() => {
-                  setFirstRunRecoveryOpen(true);
-                  openImportExportHub("imports");
-                }}
-                onApplyLowMemorySettings={(patch) => {
-                  void store.updateSettings(patch, { silent: true });
-                }}
-                onOpenSettings={() => setRoute(ROUTES.settings)}
-              />
-            </Suspense>
+            <InlineChunkBoundary label="Getting Started">
+              <Suspense
+                fallback={<RouteLoadingFallback label="Getting Started" />}
+              >
+                <GettingStartedView
+                  snapshot={snapshot}
+                  errorMessage={store.errorMessage}
+                  deviceCapability={deviceCapability}
+                  onComplete={(choice) => store.completeGettingStarted(choice)}
+                  onOpenImport={() => {
+                    setFirstRunRecoveryOpen(true);
+                    openImportExportHub("imports");
+                  }}
+                  onApplyLowMemorySettings={(patch) => {
+                    void store.updateSettings(patch, { silent: true });
+                  }}
+                  onOpenSettings={() => setRoute(ROUTES.settings)}
+                />
+              </Suspense>
+            </InlineChunkBoundary>
           ) : (
             <>
               {/* A deep link with no workspace yet: the page keeps its own heading and says why it is empty. */}
@@ -1037,7 +1031,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     onClick={() => void connectivity.probeNow()}
                     className={APP_ALERT_BUTTON}
                   >
-                    Try again
+                    {manualOffline ? 'Offline held' : 'Try again'}
                   </button>
                 </div>
               )}
@@ -1141,7 +1135,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         type="button"
                         disabled={hasOpenModal || databaseWritePending || pwaUpdate.applying}
                         onClick={() => void applyPwaUpdate()}
-                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={VET_BANNER_BTN}
                       >
                         {pwaUpdate.applying
                           ? "Applying Update..."
@@ -1200,7 +1194,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             ? "Close the active editor dialog first to protect unsaved changes"
                             : "Activate waiting update and reload cleanly"
                         }
-                        className="min-h-11 max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className={VET_BANNER_BTN}
                       >
                         {pwaUpdate.applying
                           ? "Applying Update..."
@@ -1220,12 +1214,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 ))}
 
               {/* Home Screen Install & Storage Eviction Defense Prompt */}
-              <PwaInstallBanner
-                visible={showInstallReminder}
-                isIos={isIos}
-                canPromptInstall={canPromptInstall}
-                onInstall={() => void promptInstall()}
-              />
+              {showInstallReminder && (
+                <InlineChunkBoundary label="the install offer">
+                  <Suspense fallback={null}>
+                    <PwaInstallBanner
+                      visible={showInstallReminder}
+                      isIos={isIos}
+                      canPromptInstall={canPromptInstall}
+                      onInstall={() => void promptInstall()}
+                    />
+                  </Suspense>
+                </InlineChunkBoundary>
+              )}
 
               {/* Idle Export Canary Warning Banner (IMP-018) */}
               {store.exportCanaryWarning && (
@@ -1329,11 +1329,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     role="status"
                     className={APP_TERRACOTTA_STACK_BANNER}
                   >
-                    <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
+                    <div className={FIELD_COL}>
                       <div className="font-semibold leading-snug">
                         {store.backupStatus.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
+                      <div className={MUTED_NOTE}>
                         {store.backupStatus.detail}
                       </div>
                     </div>
@@ -1386,25 +1386,28 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     role="status"
                     className={APP_TERRACOTTA_STACK_BANNER}
                   >
-                    <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-1">
+                    <div className={FIELD_COL}>
                       <div className="font-semibold leading-snug">
                         {vetDocsReminder.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
+                      <div className={MUTED_NOTE}>
                         {vetDocsReminder.detail}
                       </div>
+                      {vetErr && (
+                        <div role="alert" className="text-[11px] font-medium text-(--workspace-danger)">
+                          {vetErr}
+                        </div>
+                      )}
                     </div>
                     <div className={APP_FLEX_ACTION_ROW}>
                       <button
                         type="button"
-                        onClick={() => {
-                          void import("./storage/vetDocsFolder").then((mod) => {
-                            mod.markVetDocsBackedUpNow();
-                          });
-                        }}
-                        className="min-h-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap"
+                        disabled={vetDocsActionBusy !== null}
+                        aria-busy={vetDocsActionBusy === "mark"}
+                        onClick={() => void runVetDocsReminderAction("mark")}
+                        className="min-h-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-50"
                       >
-                        Mark Backed Up Today
+                        {vetDocsActionBusy === "mark" ? "Saving…" : "Mark Backed Up Today"}
                       </button>
                       <button
                         type="button"
@@ -1415,14 +1418,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
-                          void import("./storage/vetDocsFolder").then((mod) => {
-                            mod.snoozeVetDocsBackupReminder(7);
-                          });
-                        }}
-                        className={APP_ALERT_BUTTON}
+                        disabled={vetDocsActionBusy !== null}
+                        aria-busy={vetDocsActionBusy === "snooze"}
+                        onClick={() => void runVetDocsReminderAction("snooze")}
+                        className={`${APP_ALERT_BUTTON} disabled:opacity-50`}
                       >
-                        Snooze 7d
+                        {vetDocsActionBusy === "snooze" ? "Saving…" : "Snooze 7d"}
                       </button>
                     </div>
                   </div>
@@ -1524,6 +1525,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <span className="min-w-0 flex-1 break-words">
                     {store.statusMessage}
                   </span>
+                  {store.statusMessage.startsWith("Could not reload ") && (
+                    <button
+                      type="button"
+                      onClick={() => window.location.reload()}
+                      className={APP_LINK_BUTTON}
+                    >
+                      Retry
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={store.clearStatusMessage}
@@ -1587,18 +1597,19 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               )}
 
               {/* Contextual Species Switcher Bar inside any Species Workspace */}
-              <ActiveSpeciesSwitcher
-                route={route}
-                activeSpeciesName={activeSpeciesName}
-                speciesProfiles={snapshot.speciesProfiles}
-                profile={activeSpeciesData.speciesProfile}
-                onSelectSpecies={(name) =>
-                  store.selectSpeciesWorkspace(name, route)
-                }
-                onSwitchSpeciesHome={() => setRoute(ROUTES.home)}
-              />
+              <Suspense fallback={null}>
+                <ActiveSpeciesSwitcher
+                  route={route}
+                  activeSpeciesName={activeSpeciesName}
+                  speciesProfiles={snapshot.speciesProfiles}
+                  profile={activeSpeciesData.speciesProfile}
+                  onSelectSpecies={(name) =>
+                    store.selectSpeciesWorkspace(name, route)
+                  }
+                  onSwitchSpeciesHome={() => setRoute(ROUTES.home)}
+                />
+              </Suspense>
 
-              {/* Active Screen Viewport */}
               {route === ROUTES.home ? (
                 <RouteErrorBoundary
                   routeKey={`${route}:${activeSpeciesName}`}

@@ -23,6 +23,7 @@ import {
   FeedTagOcrParseResult,
 } from '../domain/feedInventory';
 import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
+import { isImageFileLike, sanitizeFileName } from '../domain/inputSanitization';
 import { todayDateIso } from '../domain/models';
 import {
   buildContrastGrayscaleCanvas,
@@ -150,8 +151,12 @@ export async function captureFeedTagWithPreCompressionOcr(
   file: File,
   onProgress?: (stageLabel: string, progressPct?: number) => void
 ): Promise<FeedTagCaptureResult> {
+  const safeName = sanitizeFileName(file.name || 'feed-tag.jpg');
+  if (!isImageFileLike(file)) {
+    throw new Error(`"${safeName}" is not an image file. Choose a JPG, PNG, or WebP photo.`);
+  }
   // Size/SVG/dimension-bomb guards run before any decoder touches the upload.
-  await validateImageUploadBeforeDecode(file, file.name || 'feed-tag.jpg');
+  await validateImageUploadBeforeDecode(file, safeName);
   onProgress?.('Decoding full-resolution tag image...', 10);
 
   let rawText = '';
@@ -216,11 +221,7 @@ export async function captureFeedTagWithPreCompressionOcr(
   }
 
   onProgress?.('Compressing tag image for compact local storage...', 92);
-  const optimizedImage = await optimizeImageBlob(
-    file,
-    file.name || 'feed-tag.jpg',
-    'compact'
-  );
+  const optimizedImage = await optimizeImageBlob(file, safeName, 'compact');
   const parsed = extractFeedTagDetailsFromOcrText(rawText);
 
   let status: FeedTagOcrStatus = 'no_lot_found';

@@ -27,10 +27,10 @@ import type { forgetPhoto } from './usePhotoCache';
 import type { BackupExportFormat } from './useBackupReminderActions';
 import type { WorkspaceRoute } from './workspaceRoutes';
 
-export type PhotoCacheRef = Parameters<typeof forgetPhoto>[0];
+type PhotoCacheRef = Parameters<typeof forgetPhoto>[0];
 
 /** The persistence call these actions need; the store's full `StorageAdapter` satisfies it. */
-export interface SpeciesDataAdapterPort {
+interface SpeciesDataAdapterPort {
   replaceSnapshot(snapshot: WorkspaceSnapshot): Promise<void>;
 }
 
@@ -80,6 +80,6 @@ export interface SpeciesDataActions {
   deleteSpeciesTestingData: (speciesName: string) => Promise<void>;
   deleteSpeciesNonTestingData: (speciesName: string) => Promise<void>;
   deleteAllSpeciesRecords: (speciesName: string) => Promise<void>;
-  clearAllRecordsKeepSpecies: () => Promise<void>;
-  restoreFactoryDefaults: () => Promise<void>;
+  clearAllRecordsKeepSpecies: () => Promise<boolean>;
+  restoreFactoryDefaults: () => Promise<boolean>;
 }

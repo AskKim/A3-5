@@ -12,11 +12,19 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | File | Owns |
 | --- | --- |
 | `conflictResolver.ts` | When an import matches an animal you already have, it works out whether the two records agree and asks before overwriting. It also holds the sample-parent guard every door shares: imported animals a sample parent would make sample data are flagged by name in the preview, and the keeper keeps them as theirs, keeps them as sample data, or skips them — never silently deleted. |
+| `conflictResolver/conflictResolution.ts` | Row-fold conflicts, initial selection defaults and applying chosen values into resolved animals. |
+| `conflictResolver/contradictionBuilder.ts` | Builds human-readable field contradictions with units, species labels and parent checks. |
+| `conflictResolver/pedigreeLinkSanitization.ts` | Clears impossible parent links in an import preview and returns plain warnings. |
+| `conflictResolver/preexistingMatchIndex.ts` | Indexed lookup by species and identity keys with parent-label helpers. |
+| `conflictResolver/sampleParentImport.ts` | Sample-parent import choices, impact summary and applying keep-mine, keep-as-sample or skip. |
 | `csvColumnMapper.ts` | Lets you match the columns in a spreadsheet to the fields the app uses. |
+| `csvMappingRecipes.ts` | Saves and re-applies named spreadsheet column-mapping recipes so repeat imports restore every matching column override in one tap. |
 | `csvDateWindow.ts` | The past-to-future birth-date window a spreadsheet import can keep, with the calendar import's recent and wider presets. |
 | `csvPedigreeImporter.ts` | The spreadsheet/JSON reader: turns wide CSV/TSV/pipe tables and generic JSON trees into records. Its own module so hiding this format drops the reader alone. |
 | `kindlingCsvImport.ts` | Reads the kindling spreadsheet this app exports back in: dam and sire by name then ear ID, and a row whose parent is not in the herd is refused with its line, never skipped quietly. |
+| `taskCsvImport.ts` | Reads the Task List Spreadsheet this app exports back in: carried columns stay on the task, and a file that cannot be read cleanly is refused as a whole with one sentence naming the row and reason. |
 | `csvStarterTemplate.ts` | Generates a blank spreadsheet with the right headings, so an import has something correct to start from. |
+| `importBatchHistory.ts` | Keeps the last 10 spreadsheet imports and plans an undo that leaves animals that already existed, were edited, or have family or care records tied to them. |
 | `herdBossImporter.ts` | Reads the files another pedigree program exports, and turns them into records here: the platform entry and the pass order. |
 | `herdBossNormalization.ts` | The HerdBoss importer's pure vocabulary: species names, sexes, statuses, table classification and invented species profiles. |
 | `herdBossRunState.ts` | The first half of a HerdBoss import: opens the export, sorts what is a table, a photo or an attachment, and allocates the lists the later passes fill. |
@@ -25,6 +33,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `importerTypes.ts` | The rules every import format has to follow. |
 | `pdfScanExtractor.ts` | The older entry point for reading a scanned pedigree, kept so existing code still works. |
 | `pedigreeImportEngine.ts` | What the pedigree reader shares: the import state, species resolution, parent links, the ancestor-cell parser and the preview builder. |
+| `pedigreeImportEngine/textParsing.ts` | Text helpers for the pedigree import engine: the likely same-name herd match sentence (never merges), ancestor cell lines read into fields (show name and award, headings, dates, weight), and loose sex or species detection from text. |
 | `pedigreeOcrParser.ts` | Turns the text read from a paper pedigree into records, and places them in a queue for you to check. |
 | `pedigreeOcrLayoutAndPreview.ts` | Where each name sits on the scan: the 2D word-box columns, the line heuristics, and the review-queue preview built from the edited slots. |
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |

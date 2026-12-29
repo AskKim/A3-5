@@ -41,6 +41,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
 const ROOT = process.cwd();
 const DRY_RUN = process.argv.includes('--dry-run');
@@ -75,7 +76,7 @@ function runAt(cwd: string, cmd: string, args: string[]): RunResult {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
-      maxBuffer: 64 * 1024 * 1024,
+      maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
     });
     return { status: 0, out };
   } catch (error) {

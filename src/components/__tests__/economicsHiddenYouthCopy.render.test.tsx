@@ -13,7 +13,7 @@ import {
   resetSandboxModuleOverridesCache,
   setSandboxModuleOverride,
 } from '../../app/moduleHiderIds';
-import { renderEconomics } from './support/economicsFixture';
+import { projectBook, renderEconomics } from './support/economicsFixture';
 
 afterEach(() => {
   cleanup();
@@ -31,6 +31,10 @@ describe('Economics header with youth books hidden', () => {
     );
     expect(document.body.textContent).not.toMatch(/4-H|FFA/i);
     expect(screen.queryByRole('tab', { name: /4-H \/ FFA Project Books/ })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+    expect(screen.queryByText(/Link .*Project Book/)).toBeNull();
+    expect(document.body.textContent).not.toMatch(/4-H|FFA/i);
   });
 
   it('names only 4-H when only 4-H is active and gives the header button the action', () => {
@@ -48,5 +52,25 @@ describe('Economics header with youth books hidden', () => {
     expect(screen.getByRole('button', { name: 'New Project Book' })).toBeTruthy();
     expect(screen.getByText('No 4-H Project Record Books Yet')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Create 4-H Project Book' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Expenses, Receipts/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+    expect(screen.getByText('Link 4-H Project Book (optional)')).toBeTruthy();
+    expect(screen.queryByText(/FFA/)).toBeNull();
+  });
+
+  it('offers only project books from the active youth organization', () => {
+    setSandboxModuleOverride('youth-4h-books', 'active');
+    renderEconomics({
+      youthProjectBooks: [
+        projectBook({ id: 'proj-4h', organization: '4-H', projectTitle: 'Rabbit SAE' }),
+        projectBook({ id: 'proj-ffa', organization: 'FFA', projectTitle: 'FFA SAE' }),
+      ],
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Add Expense \/ Income/ }));
+    expect(screen.getByRole('option', { name: '4-H — Rabbit SAE (2026)' })).toBeTruthy();
+    expect(screen.queryByRole('option', { name: /FFA/ })).toBeNull();
+    expect(screen.queryByText(/FFA/)).toBeNull();
   });
 });

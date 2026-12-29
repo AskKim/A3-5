@@ -50,7 +50,7 @@ const MIN_BLOCK_CHARS = 120;
  */
 export const PINNED_CARRIERS: readonly string[] = [AGENTS_PATH, 'docs/agent/rules/ENGINE_DIGEST.md'];
 
-export interface RuleBlock {
+interface RuleBlock {
   /** Repository-relative path the block was read from. */
   path: string;
   /** Whitespace-collapsed text, the comparison key. */
@@ -59,7 +59,7 @@ export interface RuleBlock {
   bytes: number;
 }
 
-export interface DuplicateFinding {
+interface DuplicateFinding {
   text: string;
   bytes: number;
   files: string[];

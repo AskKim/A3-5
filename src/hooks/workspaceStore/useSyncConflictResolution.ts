@@ -21,7 +21,6 @@ import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   createOutboxOperation,
-  mergeDeltaOperations,
   type SyncConflictEntry,
   type SyncOperation,
 } from '../../domain/syncOutbox';
@@ -34,12 +33,15 @@ import { runMutation } from './slicePorts';
 /** The pure sync primitives resolution calls. */
 interface SyncResolutionEngine {
   createOperation: typeof createOutboxOperation;
-  mergeOperations: typeof mergeDeltaOperations;
+  mergeOperations: typeof import('../../domain/syncOutbox/merge').mergeDeltaOperations;
 }
 
-const SYNC_RESOLUTION_ENGINE: SyncResolutionEngine = {
-  createOperation: createOutboxOperation,
-  mergeOperations: mergeDeltaOperations,
+const loadSyncResolutionEngine = async (): Promise<SyncResolutionEngine> => {
+  const { mergeDeltaOperations } = await import('../../domain/syncOutbox/merge');
+  return {
+    createOperation: createOutboxOperation,
+    mergeOperations: mergeDeltaOperations,
+  };
 };
 
 export type SyncConflictSide = 'winning' | 'losing';
@@ -85,7 +87,7 @@ export async function resolveSyncConflictAction(
     if (!conflict || conflict.resolved) return;
 
     try {
-      const engine = deps.engine ?? SYNC_RESOLUTION_ENGINE;
+      const engine = deps.engine ?? (await loadSyncResolutionEngine());
       const chosenValue = useSide === 'winning' ? conflict.winning_value : conflict.losing_value;
       const op = engine.createOperation({
         entityType: conflict.entity_type,
@@ -153,7 +155,7 @@ export async function resolveAllSyncConflictsAction(
     }
 
     try {
-      const engine = deps.engine ?? SYNC_RESOLUTION_ENGINE;
+      const engine = deps.engine ?? (await loadSyncResolutionEngine());
       const ts = deps.nowIsoUtc();
       const ops = open.map((conflict) =>
         engine.createOperation({

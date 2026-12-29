@@ -148,13 +148,16 @@ export function SearchableParentPicker({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const listboxRef = useRef<HTMLDivElement | null>(null);
   const listboxId = useId();
+  const selectionDescriptionId = useId();
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [announcedMatches, setAnnouncedMatches] = useState('');
+  const [selectionAnnouncement, setSelectionAnnouncement] = useState('');
   const openList = useCallback(() => {
     setAnnouncedMatches('');
+    setSelectionAnnouncement('');
     setIsOpen(true);
   }, []);
   const closeList = useCallback(() => {
@@ -173,6 +176,11 @@ export function SearchableParentPicker({
   const showMissingSelection =
     Boolean(value) && !selectedAnimal && !showSexMismatch && Boolean(missingIdLabel);
   const clearOptionLabel = unknownLabel ?? blankOptionLabel;
+  const selectedDescription = selectedAnimal
+    ? `Selected ${label}: ${selectedAnimal.name}${
+        selectedAnimal.tattoo ? `, ear number ${selectedAnimal.tattoo}` : ', ear number not set'
+      }.`
+    : '';
 
   const sampleManagedIds = useMemo(
     () => collectSampleManagedAnimalIds(groups ? groups.flatMap((g) => g.candidates) : candidates),
@@ -263,6 +271,20 @@ export function SearchableParentPicker({
   }, [isOpen, activeIndex]);
 
   const handleSelect = (nextId: string) => {
+    const picked =
+      nextId === ''
+        ? undefined
+        : candidates.find((c) => c.id === nextId) ??
+          groups?.flatMap((group) => group.candidates).find((c) => c.id === nextId) ??
+          (archivedSelection?.id === nextId ? archivedSelection : undefined) ??
+          (currentParent?.id === nextId ? currentParent : undefined);
+    setSelectionAnnouncement(
+      nextId === ''
+        ? `${label} selection cleared.`
+        : `Selected ${label}: ${picked?.name ?? 'Unknown'}${
+            picked?.tattoo ? `, ear number ${picked.tattoo}` : ', ear number not set'
+          }.`
+    );
     onChange(nextId);
     setQuery('');
     closeList();
@@ -319,6 +341,7 @@ export function SearchableParentPicker({
           aria-activedescendant={activeOptionId}
           aria-autocomplete="list"
           aria-label={inputAriaLabel || `Search ${label}`}
+          aria-describedby={selectedAnimal ? selectionDescriptionId : undefined}
           placeholder={placeholder || `Search ${label} by name, ID, or breed...`}
           value={query}
           onFocus={openList}
@@ -366,7 +389,6 @@ export function SearchableParentPicker({
         {query && (
           <button
             type="button"
-            tabIndex={-1}
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
               setQuery('');
@@ -405,6 +427,7 @@ export function SearchableParentPicker({
             {clearOptionLabel && (
               <button
                 type="button"
+                aria-label={`Clear ${label}`}
                 onClick={() => handleSelect('')}
                 className="inline-flex min-h-[44px] items-center text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
               >
@@ -427,8 +450,11 @@ export function SearchableParentPicker({
         )}
       </div>
 
+      <span id={selectionDescriptionId} className="sr-only">
+        {selectedDescription}
+      </span>
       <span className="sr-only" aria-live="polite">
-        {announcedMatches}
+        {announcedMatches || selectionAnnouncement}
       </span>
       {/* Searchable Results Dropdown List */}
       {isOpen && (

@@ -20,6 +20,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 import {
   COLD_STORE_GLOSSARY_RULE,
   findColdStoreWordHits,
@@ -35,7 +36,7 @@ interface ColdStoreHit {
 const root = process.cwd();
 const files = execFileSync('git', ['ls-files', '-z'], {
   cwd: root,
-  maxBuffer: 64 * 1024 * 1024,
+  maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
 })
   .toString('utf8')
   .split('\0')

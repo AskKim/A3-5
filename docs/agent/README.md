@@ -23,7 +23,7 @@ map first: [`rules/AGENT_READING_MAP.md`](./rules/AGENT_READING_MAP.md).
 A page under `rules/` is not scratch: remove it only together with the pointer to it in the
 always-loaded file. `state/` pages are rewritten as the work moves.
 
-### state/ — what is true at the start of a run
+### state/ — read only when a run needs one of these pages
 
 Only the standing state pages remain, each listed with its reason in [`docs/README.md`](../README.md):
 
@@ -32,7 +32,7 @@ Only the standing state pages remain, each listed with its reason in [`docs/READ
 - [`SITE_FIELD_GUIDE.md`](./state/SITE_FIELD_GUIDE.md)
 - [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md)
 - [`REMAINING_WORK.md`](./state/REMAINING_WORK.md)
-- [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md)
+- [`DUPLICATE_HELPERS_TRIAGE.md`](./state/DUPLICATE_HELPERS_TRIAGE.md)
 
 ### Answer files for repeat questions
 
@@ -77,8 +77,7 @@ These moved pages and source file answer questions agents asked more than once:
 | [`OLD_DEVICE_AND_BROWSER_FLOOR.md`](./rules/OLD_DEVICE_AND_BROWSER_FLOOR.md) | The three browser floors, why they disagree, the five things we overlook for old devices and browsers with a severity for each, and the API-floor gate that keeps the newest one from returning. |
 | [`PEDIGREE_EXPRESS_PLAN.md`](./rules/PEDIGREE_EXPRESS_PLAN.md) | Kim's plan for the core copy, the second and much lighter app: its five preconditions, the fork-and-strip start, the V5–V6 window, the go/no-go that bins it, and the line that "lean" is the AI Studio workaround and not this product. |
 | [`PEDIGREE_FROM_BACKUP.md`](./rules/PEDIGREE_FROM_BACKUP.md) | The engine-with-no-browser proof: `npm run pedigree:from-backup` prints a four-generation tree from a backup file, and what that does and does not prove. |
-| [`PLAN_LIFECYCLE.md`](./rules/PLAN_LIFECYCLE.md) | Short retired notice: plans live in `AskKim/staging` `plans/`; current rule in `WORK_ORDER_PROTOCOL.md`. |
-| [`POLL_LIST.md`](./rules/POLL_LIST.md) | The poll read list from lesson 11 and the `npm run verify:poll-list` check that holds it; a seat reads its own wake file in `AskKim/buffy` `agent/team/wake/<your seat>.md` on every poll. |
+| [`POLL_LIST.md`](./rules/POLL_LIST.md) | The poll read list from lesson 11, enforced by rule and not by an automated check today; a seat reads its own wake file in `AskKim/buffy` `agent/team/wake/<your seat>.md` on every poll. |
 | [`PLATFORM_RULES_FINDINGS.md`](./rules/PLATFORM_RULES_FINDINGS.md) | what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix. |
 | [`PLATFORM_SHELLS.md`](./rules/PLATFORM_SHELLS.md) | the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements. |
 | [`RULE_DETAILS.md`](./rules/RULE_DETAILS.md) | late-biting rule detail moved out of `AGENTS.md`: coverage timing, baseline builds, budget re-records, skill publishing, landing follow-through. |

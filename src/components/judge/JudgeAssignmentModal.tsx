@@ -387,9 +387,8 @@ export function JudgeAssignmentModal({
           </label>
           <input
             id={`${baseId}-fee`}
-            type="number"
-            min="0"
-            step="0.01"
+            type="text"
+            inputMode="decimal"
             value={assignmentForm.judgingFeeDollars}
             onChange={(e) =>
               setAssignmentForm((prev) => ({ ...prev, judgingFeeDollars: e.target.value }))
@@ -405,9 +404,8 @@ export function JudgeAssignmentModal({
           </label>
           <input
             id={`${baseId}-perDiem`}
-            type="number"
-            min="0"
-            step="0.01"
+            type="text"
+            inputMode="decimal"
             value={assignmentForm.perDiemDollars}
             onChange={(e) =>
               setAssignmentForm((prev) => ({ ...prev, perDiemDollars: e.target.value }))

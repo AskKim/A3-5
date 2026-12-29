@@ -94,7 +94,7 @@ describe('storage estimate truth on Settings', () => {
 
     expect(
       screen.getByText(
-        "This is the browser's estimate for this whole site; it includes the app's files, caches and local Backup Copies, and the browser can move it on its own."
+        "This is the browser's estimate for this whole site; it includes your herd data, the app's files, caches and local Backup Copies, and the browser can move it on its own. A restore first saves a local Backup Copy of the herd and leaves it in this browser, so this figure can rise after a restore even when no records are lost."
       )
     ).toBeTruthy();
   });

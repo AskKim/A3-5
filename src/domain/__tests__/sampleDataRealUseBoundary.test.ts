@@ -23,7 +23,8 @@ import {
   hasWorkspaceDataToProtect,
 } from '../backupStatus';
 import { evaluateSetupState } from '../onboarding';
-import { buildFullPredefinedSampleSnapshot, purgeSpeciesTestingDataPure } from '../sampleData';
+import { buildFullPredefinedSampleSnapshot } from '../sampleData';
+import { purgeSpeciesTestingDataPure } from '../sampleDataPurge';
 import { parseWorkspaceBackupJson } from '../syncAndExports';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 

@@ -41,18 +41,19 @@ function Harness({
 afterEach(cleanup);
 
 describe('BreedPicker', () => {
-  it('shows a screen reader one combobox field, not a separate options toggle', () => {
+  it('keeps one combobox and gives the arrow a keyboard button of its own', () => {
     const { container } = render(<Harness />);
     const input = screen.getByRole('combobox', { name: 'Breed' });
+    const toggle = screen.getByRole('button', { name: 'Show Breed choices' });
 
     expect(within(container).getAllByRole('combobox')).toHaveLength(1);
     expect(within(container).queryByRole('button', { name: /Breed options/ })).toBeNull();
-    expect(within(container).queryAllByRole('button')).toHaveLength(0);
+    expect(toggle.tabIndex).toBe(0);
     expect(input.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.focus(input);
     expect(input.getAttribute('aria-expanded')).toBe('true');
-    expect(within(container).queryAllByRole('button')).toHaveLength(0);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('opens and closes from the input and the pointer arrow, and marks the current breed selected', () => {

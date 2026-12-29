@@ -26,24 +26,19 @@ import {
   X,
 } from 'lucide-react';
 import React, { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useIdeasBacklogPort } from '../app/ports/ideasBacklog';
 import { foldSearchText } from '../domain/inputSanitization';
+import type { AdminSuggestionsServices } from '../domain/adminPluginTypes';
 import {
-  STORAGE_FULL_BANNER_MESSAGE,
-  isQuotaExceededError,
-  writeStorageFullKnown,
-} from '../app/ports/storageProtection';
-import {
-  BacklogSection,
+  type BacklogSection,
   buildCapturedIdeasJsonExport,
   buildCapturedIdeasMarkdownExport,
-  CapturedIdeaEntry,
+  type CapturedIdeaEntry,
   formatSanitizedIdeaForDisplay,
   getBacklogSectionSeverityDescription,
   MAX_CAPTURED_IDEA_LENGTH,
   MAX_CAPTURED_IDEAS_COUNT,
   MIN_CAPTURED_IDEA_LENGTH,
-  ParsedSuggestionsBacklog,
+  type ParsedSuggestionsBacklog,
   parseSuggestionsBacklogMarkdown,
   sanitizeIdeaInput,
   SUGGESTIONS_BACKLOG_PATH,
@@ -76,22 +71,7 @@ function fieldLengthHint(value: string, max: number): string {
     : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
 }
 
-const BUNDLED_BACKLOG_FILES = import.meta.glob('/docs/plans/suggestions-backlog.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
-
-function readBundledBacklogMarkdown(): string {
-  for (const content of Object.values(BUNDLED_BACKLOG_FILES)) {
-    if (typeof content === 'string') {
-      return content;
-    }
-  }
-  return '';
-}
-
-interface SuggestionsBacklogScreenProps {
+interface SuggestionsBacklogScreenProps extends AdminSuggestionsServices {
   onBackToAdmin: () => void;
   onOpenRecoveryBackups?: () => void;
 }
@@ -100,6 +80,7 @@ interface IdeaCaptureComposerProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenRecoveryBackups?: () => void;
+  services: AdminSuggestionsServices;
   onIdeaSaved: (result: {
     entry: CapturedIdeaEntry;
     ideas: CapturedIdeaEntry[];
@@ -115,12 +96,18 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
   isOpen,
   onClose,
   onOpenRecoveryBackups,
+  services,
   onIdeaSaved,
 }: IdeaCaptureComposerProps) {
   const inputId = useId();
   const helpId = useId();
   const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
-  const ideasBacklog = useIdeasBacklogPort();
+  const {
+    ideasBacklog,
+    storageFullBannerMessage,
+    isQuotaExceededError,
+    reportStorageWriteFailure,
+  } = services;
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const isMountedRef = useRef(true);
 
@@ -177,8 +164,8 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         // Surfaced to user via setFormError when still mounted.
         if (!isMountedRef.current) return;
         if (isQuotaExceededError(err)) {
-          writeStorageFullKnown();
-          setFormError(STORAGE_FULL_BANNER_MESSAGE);
+          reportStorageWriteFailure('save idea', err);
+          setFormError(storageFullBannerMessage);
           return;
         }
         setFormError(
@@ -245,7 +232,7 @@ const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
         {formError && (
           <div role="alert" className={`${SHARED_CLASS_3} space-y-2`}>
             <p>{formError}</p>
-            {formError === STORAGE_FULL_BANNER_MESSAGE && onOpenRecoveryBackups && (
+            {formError === storageFullBannerMessage && onOpenRecoveryBackups && (
               <button
                 type="button"
                 onClick={onOpenRecoveryBackups}
@@ -402,8 +389,12 @@ const BacklogSectionsView = memo(function BacklogSectionsView({
 export function SuggestionsBacklogScreen({
   onBackToAdmin,
   onOpenRecoveryBackups,
+  ideasBacklog,
+  backlogMarkdown,
+  storageFullBannerMessage,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
 }: SuggestionsBacklogScreenProps) {
-  const ideasBacklog = useIdeasBacklogPort();
   const searchId = useId();
   const exportLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const feedbackTimerRef = useRef<number | null>(null);
@@ -422,8 +413,8 @@ export function SuggestionsBacklogScreen({
   const [selectedSectionId, setSelectedSectionId] = useState<string>('all');
 
   const parsedBacklog: ParsedSuggestionsBacklog = useMemo(
-    () => parseSuggestionsBacklogMarkdown(readBundledBacklogMarkdown()),
-    []
+    () => parseSuggestionsBacklogMarkdown(backlogMarkdown),
+    [backlogMarkdown]
   );
 
   const showTransientFeedback = useCallback((message: string) => {
@@ -758,6 +749,13 @@ export function SuggestionsBacklogScreen({
         isOpen={isCaptureOpen}
         onClose={() => setIsCaptureOpen(false)}
         onOpenRecoveryBackups={onOpenRecoveryBackups}
+        services={{
+          ideasBacklog,
+          backlogMarkdown,
+          storageFullBannerMessage,
+          isQuotaExceededError,
+          reportStorageWriteFailure,
+        }}
         onIdeaSaved={handleIdeaSaved}
       />
 

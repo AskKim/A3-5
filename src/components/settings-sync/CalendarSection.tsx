@@ -18,10 +18,19 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
+import { useRef, useState } from 'react';
 import {
   CALENDAR_ALARM_LEAD_OPTIONS,
   formatCalendarAlarmSummary,
 } from '../../domain/calendarExport';
+import {
+  isWithinQuietHours,
+  loadQuietHoursPrefs,
+  parseTimeMinutes,
+  resolveEffectiveReminderTime,
+  saveQuietHoursPrefs,
+  type QuietHoursPrefs,
+} from '../../domain/quietHours';
 import { CalendarDeliveryMode } from '../../domain/models';
 import { CalendarImportModal } from '.././CalendarImportModal';
 import { GoogleSignInNotice } from '../ActionNotice';
@@ -87,6 +96,54 @@ export function CalendarSection(props: CalendarSectionProps) {
   const { activeSpeciesName, applyGoogleTokenDraft, baseId, calendarImport, calendarImportEvents, calendarImportNotice, calendarImportOpen, calendarImportSample, calendarSync, connectGoogleCalendarNow, deleteCalendarTask, deleteCalendarTasks, downloadGoogleCalendarIcs, googleAuthConnected, googleCalendarNotice, googleCalendars, googleEvents, googleEventsBusy, googleEventsError, googleSyncBusy, googleTokenDraft, googleUserEmail, importGoogleCalendarEvents, onDisconnectGoogleCalendar, onCreateCalendarBreedings, onExportTasksToCalendar, onRefreshGoogleCalendars, onUpdateSettings, openCalendarImport, openDatedTasks, readUpcomingGoogleEvents, reviewGoogleCalendarEvents, selectedAlarmOffsets, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample, setGoogleTokenDraft, shippedGoogleClientId, snapshot, speciesProfiles, startSampleCalendarImport, subunitOpen, toggleAlarmOffset, toggleSubunit, updateCalendarImport, updateCalendarSync } = props;
 
   const tasksEnabled = isAppRouteEnabled('tasks');
+  const [quietHours, setQuietHours] = useState<QuietHoursPrefs>(() => loadQuietHoursPrefs());
+  const [quietHoursAnnouncement, setQuietHoursAnnouncement] = useState('');
+  const quietToggleId = `${baseId}-quiet-hours-toggle`;
+  const quietStartId = `${baseId}-quiet-hours-start`;
+  const quietEndId = `${baseId}-quiet-hours-end`;
+  const digestToggleId = `${baseId}-morning-digest-toggle`;
+
+  const quietHoursRef = useRef(quietHours);
+  quietHoursRef.current = quietHours;
+
+  const updateQuietHours = (patch: Partial<QuietHoursPrefs>, announcement?: string) => {
+    const next = saveQuietHoursPrefs({ ...quietHoursRef.current, ...patch });
+    quietHoursRef.current = next;
+    setQuietHours(next);
+    if (announcement) {
+      setQuietHoursAnnouncement(announcement);
+    }
+  };
+
+  const isAllDayReminder = calendarSync.reminderTimeLocal === 'VALUE=DATE';
+  const hasValidReminderTime = parseTimeMinutes(calendarSync.reminderTimeLocal) !== null;
+  const effectiveReminderTime = resolveEffectiveReminderTime(
+    calendarSync.reminderTimeLocal,
+    quietHours
+  );
+  const quietWindowPaused =
+    quietHours.quietHoursEnabled && quietHours.quietStartLocal === quietHours.quietEndLocal;
+  const reminderAdjustedByQuietHours =
+    !isAllDayReminder &&
+    hasValidReminderTime &&
+    isWithinQuietHours(calendarSync.reminderTimeLocal, quietHours);
+  const quietPreviewText = isAllDayReminder
+    ? 'All-day reminder (unchanged by quiet hours)'
+    : !hasValidReminderTime
+    ? 'Reminder time not set'
+    : !quietHours.quietHoursEnabled
+    ? quietHours.morningDigestOnly
+      ? `Reminder at ${calendarSync.reminderTimeLocal} · Morning digest on`
+      : `Reminder at ${calendarSync.reminderTimeLocal} · Quiet hours off`
+    : quietWindowPaused
+    ? `Start and end match (${quietHours.quietStartLocal}) — quiet hours are paused`
+    : reminderAdjustedByQuietHours
+    ? `Quiet ${quietHours.quietStartLocal}–${quietHours.quietEndLocal} · Reminder adjusts to ${effectiveReminderTime}${
+        quietHours.morningDigestOnly ? ' (morning digest)' : ''
+      }`
+    : `Quiet ${quietHours.quietStartLocal}–${quietHours.quietEndLocal} · Reminder stays at ${effectiveReminderTime}${
+        quietHours.morningDigestOnly ? ' (morning digest)' : ''
+      }`;
   // The species the herd actually holds: a workspace keeps every preset in its profiles, so the
   // profiles alone would never look like one species and the picker would never pre-pick.
   const herdSpeciesNames = Array.from(
@@ -127,7 +184,12 @@ export function CalendarSection(props: CalendarSectionProps) {
                       Two-way
                     </span>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
-                      {calendarSync.reminderTimeLocal} ·{' '}
+                      {isAllDayReminder
+                        ? 'All day'
+                        : hasValidReminderTime
+                        ? effectiveReminderTime
+                        : 'Time unset'}{' '}
+                      ·{' '}
                       {calendarSync.alarmEnabled
                         ? `${selectedAlarmOffsets.length} alarm${selectedAlarmOffsets.length === 1 ? '' : 's'}`
                         : 'Alarms off'}
@@ -164,17 +226,17 @@ export function CalendarSection(props: CalendarSectionProps) {
                           {
                             id: 'google_calendar' as CalendarDeliveryMode,
                             title: 'Google Calendar Web Links + .ICS Fallback',
-                            desc: 'Preview tasks with online links and offline .ICS fallback.',
+                            desc: 'Preview tasks with links and offline .ICS fallback.',
                           },
                           {
                             id: 'external_app_or_ics' as CalendarDeliveryMode,
-                            title: 'External / Desktop Calendar App (Outlook, Apple, Android)',
-                            desc: 'Hand .ICS to your device calendar app, no cloud connection needed.',
+                            title: 'External / Desktop Calendar App',
+                            desc: 'Open .ICS in your device calendar app.',
                           },
                           {
                             id: 'offline_ics' as CalendarDeliveryMode,
                             title: 'Offline .ICS File Download Only',
-                            desc: 'Download standard .ICS files locally; no external account.',
+                            desc: 'Download .ICS files locally.',
                           },
                         ] as const
                       ).map((mode) => (
@@ -213,13 +275,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                         {!googleAuthConnected ? (
                           <div className="space-y-2.5">
                             <p className={`text-[11px] ${CLASSES.r}`}>
-                              Connect your own Google account. Nothing leaves this device until you press
-                              a button.
+                              Connect your Google account; nothing leaves this device until you press a button.
                             </p>
                             <p className={`text-[11px] ${CLASSES.r}`}>
-                              What Google sees, only when you send or fetch: task titles, dates,
-                              reminders and your calendar list. Consent is yours; the token stays in this
-                              tab, and signing out forgets it.
+                              Google sees task titles, dates, reminders and your calendar list only when you send or fetch. The token stays in this tab.
                             </p>
                             {!shippedGoogleClientId && <GoogleSignInNotice />}
                             {shippedGoogleClientId ? (
@@ -272,7 +331,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                               </summary>
                               <div className="mt-1.5 space-y-1.5">
                                 <p className={CLASSES.b}>
-                                  For a wrapped build whose origin cannot complete the redirect.
+                                  For wrapped builds whose redirect fails.
                                 </p>
                                 <input
                                   id="google-access-token"
@@ -369,8 +428,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 Get your Google Calendar out
                               </div>
                               <p className={`text-[11px] ${CLASSES.r}`}>
-                                Reads every calendar and event in this account, expands repeating
-                                entries, and builds one .ics file on this device.
+                                Reads every calendar and event in this account and builds one .ics file on this device.
                               </p>
                               <div className={`flex ${CLASSES.C}`}>
                                 <button
@@ -461,18 +519,16 @@ export function CalendarSection(props: CalendarSectionProps) {
                       Calendar import &mdash; incoming
                     </div>
                     <p className={`text-[11px] ${CLASSES.r}`}>
-                      Reads pairings from Google Calendar or a calendar file into your herd. Titles like{' '}
+                      Reads pairings from Google Calendar or a file. Titles like{' '}
                       <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
-                      <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
-                      tasks and vet visits, stay unread.
+                      <code>Due - Buck x Dam</code> become breeding records; other dated titles stay unread.
                     </p>
                     <div className="space-y-2">
                       <div className={`text-[11px] ${CLASSES.c}`}>
                         Matching
                       </div>
                       <p className={`text-[11px] ${CLASSES.r}`}>
-                        Each species code is set on its species page, beside the name. It only matches
-                        an entry once a code has identified the species.
+                        Species codes are set on each species page.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <label className={CLASSES.b}>
@@ -522,9 +578,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                             </span>
                             <span className={`${CLASSES.B} mt-0.5 leading-relaxed`}>
                               Entries like <code>Bred - Daisy x Buck</code> or{' '}
-                              <code>Due - Daisy x Buck</code>. The species is settled from both animals
-                              when both are in your herd; the species you pick here is used when a name
-                              is missing.
+                              <code>Due - Daisy x Buck</code>. Species comes from both herd animals, or this pick when a name is missing.
                             </span>
                           </span>
                         </label>
@@ -570,10 +624,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           Test the import
                         </div>
                         <p className={`text-[11px] ${CLASSES.r}`}>
-                          Loads a small sample calendar from your herd — one match, one misspelt name,
-                          one unknown code and one non-pairing — so you can walk the whole review
-                          without a file. Nothing is saved. It needs an animal in the herd and a
-                          species code, so it can match.
+                          Loads a small sample calendar from your herd to walk the review without a file. Nothing is saved.
                         </p>
                         <button
                           type="button"
@@ -664,16 +715,19 @@ export function CalendarSection(props: CalendarSectionProps) {
                       <input
                         id="calendar-reminder-time"
                         type="time"
-                        value={calendarSync.reminderTimeLocal}
+                        value={isAllDayReminder ? '' : calendarSync.reminderTimeLocal}
+                        disabled={isAllDayReminder}
                         onChange={(e) =>
                           updateCalendarSync({
                             reminderTimeLocal: e.target.value || '08:00',
                           })
                         }
-                        className={`w-full ${CLASSES.I} border ${CLASSES.k} text-sm font-mono`}
+                        className={`w-full ${CLASSES.I} border ${CLASSES.k} text-sm font-mono disabled:opacity-55`}
                       />
                       <p className={CLASSES.b}>
-                        Uses your device clock (30-minute task block).
+                        {isAllDayReminder
+                          ? 'All-day event reminder (no specific clock time).'
+                          : 'Uses your device clock (30-minute task block).'}
                       </p>
                     </div>
 
@@ -719,6 +773,124 @@ export function CalendarSection(props: CalendarSectionProps) {
                       </div>
                       <p className={CLASSES.b}>
                         {formatCalendarAlarmSummary(calendarSync)}
+                      </p>
+                    </div>
+
+                    <div className={`p-3.5 ${CLASSES.j} ${CLASSES.a} space-y-3 sm:col-span-2`}>
+                      {quietHoursAnnouncement && (
+                        <p role="status" aria-live="polite" className="sr-only">
+                          {quietHoursAnnouncement}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <label
+                            htmlFor={quietToggleId}
+                            className={`block text-xs ${CLASSES.c} cursor-pointer`}
+                          >
+                            Quiet Hours for Reminder Times
+                          </label>
+                          <p className={CLASSES.b}>
+                            Shifts local and exported calendar reminder times out of your quiet window.
+                          </p>
+                        </div>
+                        <button
+                          id={quietToggleId}
+                          type="button"
+                          role="switch"
+                          aria-checked={quietHours.quietHoursEnabled}
+                          onClick={() => {
+                            const nextEnabled = !quietHours.quietHoursEnabled;
+                            updateQuietHours(
+                              { quietHoursEnabled: nextEnabled },
+                              nextEnabled ? 'Quiet hours turned on' : 'Quiet hours turned off'
+                            );
+                          }}
+                          className={`min-h-11 min-w-11 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                            quietHours.quietHoursEnabled
+                              ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] underline underline-offset-4'
+                              : 'border border-[var(--workspace-control-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                          }`}
+                        >
+                          {quietHours.quietHoursEnabled ? 'On' : 'Off'}
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label htmlFor={quietStartId} className={`block text-xs ${CLASSES.c}`}>
+                            Quiet starts
+                          </label>
+                          <input
+                            id={quietStartId}
+                            type="time"
+                            value={quietHours.quietStartLocal}
+                            disabled={!quietHours.quietHoursEnabled}
+                            onChange={(e) => {
+                              if (e.target.value) {
+                                updateQuietHours({ quietStartLocal: e.target.value });
+                              }
+                            }}
+                            className={`w-full min-h-11 ${CLASSES.I} border ${CLASSES.k} text-sm font-mono disabled:opacity-55`}
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label htmlFor={quietEndId} className={`block text-xs ${CLASSES.c}`}>
+                            Quiet ends
+                          </label>
+                          <input
+                            id={quietEndId}
+                            type="time"
+                            value={quietHours.quietEndLocal}
+                            disabled={!quietHours.quietHoursEnabled}
+                            onChange={(e) => {
+                              if (e.target.value) {
+                                updateQuietHours({ quietEndLocal: e.target.value });
+                              }
+                            }}
+                            className={`w-full min-h-11 ${CLASSES.I} border ${CLASSES.k} text-sm font-mono disabled:opacity-55`}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-start justify-between gap-3 pt-1">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <label
+                            htmlFor={digestToggleId}
+                            className={`block text-xs ${CLASSES.c} cursor-pointer`}
+                          >
+                            Include in morning digest
+                          </label>
+                          <p className={CLASSES.b}>
+                            Marks local and exported calendar reminder times to group in the morning.
+                          </p>
+                        </div>
+                        <button
+                          id={digestToggleId}
+                          type="button"
+                          role="switch"
+                          aria-checked={quietHours.morningDigestOnly}
+                          onClick={() => {
+                            const nextDigest = !quietHours.morningDigestOnly;
+                            updateQuietHours(
+                              { morningDigestOnly: nextDigest },
+                              nextDigest
+                                ? 'Morning digest turned on'
+                                : 'Morning digest turned off'
+                            );
+                          }}
+                          className={`min-h-11 min-w-11 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                            quietHours.morningDigestOnly
+                              ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] underline underline-offset-4'
+                              : 'border border-[var(--workspace-control-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                          }`}
+                        >
+                          {quietHours.morningDigestOnly ? 'On' : 'Off'}
+                        </button>
+                      </div>
+
+                      <p className="text-sm font-medium text-[var(--workspace-ink)]">
+                        {quietPreviewText}
                       </p>
                     </div>
                   </div>

@@ -22,7 +22,11 @@ import {
   Share2,
 } from 'lucide-react';
 import React from 'react';
-import { DeveloperRescueLink } from './DeveloperRescueLink';
+
+// Kept in the existing recovery-modal lazy chunk so the rescue link does not spend boot bytes.
+const DeveloperRescueLink = retryableLazy<Record<string, never>>(() =>
+  import('./WipedStorageRecoveryModal').then((module) => ({ default: module.DeveloperRescueLink }))
+);
 import type { WorkspaceSnapshot } from '../domain/models';
 import {
   getDiagnosticsPort,
@@ -36,10 +40,14 @@ import {
 import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
 import { runningShellBuildInfo } from '@utils/staleShell';
-import { downloadTextFile, shareBinaryFileOrDownload } from '@utils/webFileActions';
 import { KeeperActionField, readKeeperAction } from '@utils/keeperActionField';
+import { InlineChunkBoundary, retryableLazy } from '@utils/lazyRoute';
+import { routeHrefFor } from '@domain/routePaths';
 
 const SHARE_CANCELLED_MESSAGE = 'Share sheet canceled — no file was saved.';
+const CRASH_RESET_OFFLINE_MESSAGE =
+  'This reset needs the network and the records on this device are safe, so reconnect and try again.';
+const isNavigatorOffline = (): boolean => navigator.onLine === false;
 const CN0 = 'bg-(--workspace-canvas,#f2e9da)';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';
@@ -102,6 +110,7 @@ async function runRecoveryReportAction(
     keeperAction
   );
   const filename = `${filenamePrefix}-${sync.formatTimestampedBackupSlug()}.txt`;
+  const { downloadTextFile } = await import('@utils/webFileActions');
   await downloadTextFile(filename, text, 'text/plain');
   return { entryCount: entries.length, filename };
 }
@@ -282,6 +291,7 @@ export class CrashErrorBoundary extends React.Component<
         snapshotOmissionReason: supportSnapshot.omissionReason,
       };
 
+      const { shareBinaryFileOrDownload } = await import('@utils/webFileActions');
       const mode = await shareBinaryFileOrDownload({
         filename: built.filename,
         bytes: built.bytes,
@@ -349,7 +359,7 @@ export class CrashErrorBoundary extends React.Component<
                 Something interrupted this screen
               </h1>
               <p className={`text-xs ${CL1}`}>
-                Your saved offline herd and photos stay safe in browser storage.              </p>
+                Your saved herd and photos stay safe on this device.              </p>
             </div>
           </div>
 
@@ -414,12 +424,27 @@ export class CrashErrorBoundary extends React.Component<
               type="button"
               disabled={busy}
               onClick={async () => {
-                this.setState({ busy: true });
+                const showOffline = () =>
+                  this.setState({ busy: false, feedback: CRASH_RESET_OFFLINE_MESSAGE });
+                if (isNavigatorOffline()) {
+                  showOffline();
+                  return;
+                }
+                this.setState({ busy: true, feedback: null });
                 try {
                   await purgeStaleBrowserCaches();
                 } finally {
-                  getDiagnosticsPort().markCleanSessionExit();
-                  window.location.href = `${window.location.pathname}?emergency_reset=true`;
+                  if (isNavigatorOffline()) {
+                    showOffline();
+                  } else {
+                    getDiagnosticsPort().markCleanSessionExit();
+                    try {
+                      window.location.href = `${window.location.pathname}?emergency_reset=true`;
+                    } catch {
+                      // Navigation can fail while the network is gone; keep the card up with the sentence.
+                      showOffline();
+                    }
+                  }
                 }
               }}
               className={`min-h-[42px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
@@ -427,7 +452,24 @@ export class CrashErrorBoundary extends React.Component<
               Clear Cache and Reset
             </button>
           </div>
-          <DeveloperRescueLink />
+          <InlineChunkBoundary
+            label="the developer rescue links"
+            fallback={() => (
+              <p className="text-xs space-y-1">
+                <a
+                  href={routeHrefFor('development', import.meta.env.BASE_URL || '/')}
+                  className="underline font-semibold inline-flex min-h-11 items-center"
+                >
+                  Open the Developer page
+                </a>{' '}
+                — the extra rescue links did not load. Reload the app to try again.
+              </p>
+            )}
+          >
+            <React.Suspense fallback={null}>
+              <DeveloperRescueLink />
+            </React.Suspense>
+          </InlineChunkBoundary>
 
           <div className={`border-t ${CL0} pt-4 space-y-3`}>
             <div className={`text-xs ${CN2}`}>

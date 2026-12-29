@@ -27,6 +27,19 @@ export type { SyncConflictEntry } from './syncOutbox/conflictTypes';
 export const STALE_RECORD_SAVE_NOTICE =
   'Not saved: this record changed in another tab. Reload and try again.';
 
+/** The stored row fields a revision guard compares. */
+interface RevisionGuardRecord {
+  _rev?: number;
+}
+
+/** True when the stored row is missing or newer than the revision the edit carried. */
+export function isStaleRecord(
+  stored: RevisionGuardRecord | null | undefined,
+  rev?: number
+): boolean {
+  return rev !== undefined && (!stored || stored._rev !== rev);
+}
+
 /** Delta file exchanged between devices. */
 export interface DeltaExportFile {
   format: 'pedigree-delta-v1';
@@ -44,4 +57,4 @@ export {
   diffSnapshotsToSyncOperations,
   stripPhotoBlobsForSync,
 } from './syncOutbox/diffing';
-export { mergeDeltaOperations } from './syncOutbox/merge';
+export { buildTaskDeleteOperations } from './syncOutbox/taskDeleteOperations';

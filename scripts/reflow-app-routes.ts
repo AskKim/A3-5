@@ -29,6 +29,7 @@ import {
   type RenderSample,
 } from './reflow-browser-sample';
 import { finishGettingStarted, firstReadableLine, launchBrowser } from './browser-harness';
+import { SANDBOX_MODULE_OVERRIDES_STORAGE_KEY } from '../src/app/moduleHiderIds';
 
 const SEED_FIXTURE = path.join(process.cwd(), 'scripts/fixtures/reflow-seed.json');
 
@@ -68,7 +69,7 @@ const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze
   genetics: 'active',
   calendar: 'active',
   // The Admin cluster needs the same word, or the sweep cannot open the room it is about: its four
-  // doors (Admin itself, Prompts directory, Suggestion backlog, Workflows) render only while `admin`
+  // doors (Admin itself, Prompts Directory, Suggestion Backlog, Workflows) render only while `admin`
   // reads `active`, and the audit build ships their code without switching them on. This is the
   // measuring build only — the switch in `src/app/moduleHiderIds.ts` and every keeper build keep
   // `admin` hidden, and `prompts`, `suggestions` and `workflows` are already `active` modules whose
@@ -76,12 +77,10 @@ const AUDIT_MODULE_OVERRIDES: Readonly<Record<string, 'active'>> = Object.freeze
   admin: 'active',
 });
 
-const MODULE_OVERRIDE_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
-
 /** One press in a route's door: a key, or a control found by its visible name. */
-export type DoorStep = { key: string } | { text: RegExp };
+type DoorStep = { key: string } | { text: RegExp };
 
-export type AppRoutePlan = {
+type AppRoutePlan = {
   route: string;
   /** The steps that open the screen from a workspace that is already on Home. */
   steps: readonly DoorStep[];
@@ -117,12 +116,12 @@ export const APP_ROUTE_PLANS: readonly AppRoutePlan[] = [
   { route: 'admin', steps: [{ key: 's' }, { text: /^Admin$/ }], uses: 'no record — a tool screen' },
   {
     route: 'prompts',
-    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Prompts directory/ }],
+    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Prompts Directory/ }],
     uses: 'no record — a tool screen',
   },
   {
     route: 'suggestions',
-    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Suggestion backlog/ }],
+    steps: [{ key: 's' }, { text: /^Admin$/ }, { text: /^Suggestion Backlog/ }],
     uses: 'no record — a tool screen',
   },
   {
@@ -207,7 +206,7 @@ const seedWorkspace = async (page: Page, origin: string, fixture: string = SEED_
   await finishGettingStarted(page);
   const input = page.locator('input[type="file"][accept*=".json"]').first();
   await input.setInputFiles(fixture, { timeout: 15_000 });
-  const confirm = page.getByRole('button', { name: /Confirm & Merge Into Workspace/i }).first();
+  const confirm = page.getByRole('button', { name: /Confirm & Merge Into App Data/i }).first();
   await confirm.click({ timeout: 15_000 });
   // The banner is a courtesy, not the contract: the door's own title check proves the merge landed.
   await page
@@ -267,7 +266,7 @@ const openAppRoute = async (page: Page, plan: AppRoutePlan, screen: string, orig
 };
 
 /** What one route reported at one width. */
-export type AppRouteReading = {
+type AppRouteReading = {
   viewportLabel: string;
   title: string;
   problems: string[];
@@ -297,7 +296,7 @@ export const measureAppRoute = async (
         (payload) => {
           window.localStorage.setItem(payload.key, JSON.stringify(payload.overrides));
         },
-        { key: MODULE_OVERRIDE_STORAGE_KEY, overrides: AUDIT_MODULE_OVERRIDES }
+        { key: SANDBOX_MODULE_OVERRIDES_STORAGE_KEY, overrides: AUDIT_MODULE_OVERRIDES }
       );
     }
     const routeErrors: string[] = [];

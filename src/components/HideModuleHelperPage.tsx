@@ -39,6 +39,7 @@
 import { ArrowLeft, ChevronDown, Layers } from 'lucide-react';
 import { routeHrefFor } from '../domain/routePaths';
 import { useState } from 'react';
+import type { AdminHiderHelperProps } from '../domain/adminPluginTypes';
 import { ModuleReferenceScreen } from './ModuleReferenceScreen';
 import { ModuleMaintenanceSection } from './ModuleMaintenanceSection';
 import { UiItemSwitchesSection } from './UiItemSwitchesSection';
@@ -85,7 +86,13 @@ function SectionHeading({
   );
 }
 
-export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => void } = {}) {
+export function HideModuleHelperPage({
+  onBackToAdmin,
+  hiderHelper,
+}: {
+  onBackToAdmin?: () => void;
+  hiderHelper: AdminHiderHelperProps;
+}) {
   const [chartOpen, setChartOpen] = useState(false);
   const [switchOpen, setSwitchOpen] = useState(false);
   const [itemsOpen, setItemsOpen] = useState(false);
@@ -136,7 +143,7 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           Source: hide-module · src/app/adminModuleReference.ts &amp; src/app/moduleHiderIds.ts
         </p>
         <div id="module-chart-body" hidden={!chartOpen}>
-          <ModuleReferenceScreen />
+          <ModuleReferenceScreen hiderHelper={hiderHelper} />
         </div>
       </section>
 
@@ -152,7 +159,7 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           Source: hide-module · src/app/moduleHiderIds.ts (MODULE_STATUS)
         </p>
         <div id="module-maintenance-body" hidden={!switchOpen}>
-          <ModuleMaintenanceSection />
+          <ModuleMaintenanceSection hiderHelper={hiderHelper} />
         </div>
       </section>
 
@@ -168,7 +175,7 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           Source: src/app/uiItemSwitches.ts (UI_ITEM_SWITCHES)
         </p>
         <div id="ui-item-switches-body" hidden={!itemsOpen}>
-          <UiItemSwitchesSection />
+          <UiItemSwitchesSection hiderHelper={hiderHelper} />
         </div>
       </section>
 
@@ -184,7 +191,7 @@ export function HideModuleHelperPage({ onBackToAdmin }: { onBackToAdmin?: () => 
           Source: src/app/engineExtractionReport.ts (@engine &amp; @features surfaces)
         </p>
         <div id="engine-extraction-body" hidden={!extractionOpen}>
-          <EngineExtractionSection />
+          <EngineExtractionSection engineExtraction={hiderHelper.engineExtraction} />
         </div>
       </section>
     </section>

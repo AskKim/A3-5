@@ -44,9 +44,11 @@ import {
 } from '../src/app/moduleHiderIds.ts';
 import {
   loadRouteSources,
+  moduleKey,
   parseRouteScreens,
   planHiddenOmission,
   resolveScreenPath,
+  resolveStubModule,
 } from './hidden-omission-plan.ts';
 import { bootMapPath, type BootMap } from './vite-plugin-boot-map.ts';
 import { resolveBuiltBase } from './siteIdentity.ts';
@@ -127,7 +129,9 @@ const ownedFiles = new Map<AppModuleId, string[]>();
 for (const id of hiddenIds as readonly AppModuleId[]) {
   const owned = new Set<string>();
   for (const spec of [...(MODULE_MOUNTED_PANELS[id] ?? []), ...(MODULE_BUILD_STUBS[id] ?? [])]) {
-    const key = path.resolve(ROOT, spec.modulePath).replace(/\.tsx?$/, '');
+    const key =
+      resolveStubModule(ROOT, spec.modulePath)?.key ??
+      moduleKey(path.resolve(ROOT, spec.modulePath));
     owned.add(path.relative(ROOT, key).split(path.sep).join('/'));
   }
   const screen = screens.find((candidate) => candidate.id === id);

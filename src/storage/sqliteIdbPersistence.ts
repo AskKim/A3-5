@@ -18,12 +18,21 @@ import {
   trackActiveIdbConnection,
 } from './storageProbes';
 import { runTrackedTx } from '@engine/storage/trackedTransaction';
-import { clearDeploymentWorkerAndCaches, scopeStorageKey } from './storageNamespace';
+import { scopeStorageKey } from './storageNamespace';
+import {
+  IDB_DB_NAME,
+  IDB_FALLBACK_SNAPSHOT_KEY,
+  IDB_STORE_NAME,
+  purgeStaleBrowserCaches,
+} from './browserCachePurge';
 
-export const IDB_DB_NAME = scopeStorageKey('pedigree_local_db');
-export const IDB_STORE_NAME = 'sqlite_files';
+export {
+  IDB_DB_NAME,
+  IDB_FALLBACK_SNAPSHOT_KEY,
+  IDB_STORE_NAME,
+  purgeStaleBrowserCaches,
+} from './browserCachePurge';
 export const IDB_PRIMARY_KEY = 'pedigree_master.sqlite';
-export const IDB_FALLBACK_SNAPSHOT_KEY = 'pedigree_fallback_json';
 export const IDB_WRITE_EPOCH_KEY = 'pedigree_write_epoch';
 export const DB_WRITE_LOCK_NAME = scopeStorageKey('pedigree_db_write_v1');
 
@@ -264,22 +273,3 @@ export async function idbDelete(key: string): Promise<void> {
   }
 }
 
-/**
- * Purges this deployment's stale PWA CacheStorage assets and service worker, plus the fallback
- * snapshot cache, without deleting the user's primary IndexedDB herd database or diagnostic
- * logs. Scoped to this deployment's base path (audit #1 finding 5): a sibling deployment on
- * the same origin keeps its worker, its precache, and its entries in shared-name caches.
- */
-export async function purgeStaleBrowserCaches(): Promise<{
-  cachesCleared: number;
-  serviceWorkersUnregistered: number;
-}> {
-  try {
-    await idbDelete(IDB_FALLBACK_SNAPSHOT_KEY);
-  } catch {
-    // Ignore IDB fallback delete failure
-  }
-
-  const [cachesCleared, serviceWorkersUnregistered] = await clearDeploymentWorkerAndCaches(true, true);
-  return { cachesCleared, serviceWorkersUnregistered };
-}

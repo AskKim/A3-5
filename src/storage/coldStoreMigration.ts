@@ -38,6 +38,24 @@ import {
   writeFileToOpfsDir,
 } from '@engine/storage/opfsStream';
 import { COLD_STORE_MIGRATION_FAILED_NOTICE, LEGACY_COLD_DIR } from '../domain/coldStoreNotice';
+import { reportStorageWriteFailure } from './storageProtection';
+
+const STORAGE_WRITE_MESSAGE = 'PEDIGREE_STORAGE_WRITE';
+
+if (typeof navigator !== 'undefined' && typeof navigator.serviceWorker?.addEventListener === 'function') {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    const data = (event as MessageEvent).data as
+      | { type?: unknown; actionLabel?: unknown; message?: unknown }
+      | null;
+    if (!data || data.type !== STORAGE_WRITE_MESSAGE) return;
+    const err = new Error(typeof data.message === 'string' ? data.message : 'QuotaExceededError');
+    err.name = 'QuotaExceededError';
+    reportStorageWriteFailure(
+      typeof data.actionLabel === 'string' ? data.actionLabel : 'save offline file',
+      err
+    );
+  });
+}
 
 export { COLD_STORE_MIGRATION_FAILED_NOTICE, LEGACY_COLD_DIR };
 

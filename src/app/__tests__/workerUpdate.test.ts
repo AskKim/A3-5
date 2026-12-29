@@ -3,6 +3,7 @@ import {
   isSecondBuild,
   landingShellRevisions,
   markSecondBuild,
+  missingUpdateSetItems,
   precacheCacheNames,
   renderTable,
   revisionsOf,
@@ -24,6 +25,7 @@ const good = {
     'Welcome to The Free Pedigree Project (second build)',
   ],
   precacheRevisionsOfShell: 1,
+  missingUpdateEntries: [],
   offlineRoutesOpen: 9,
   offlineRoutesTried: 9,
   offlineOnSecondBuild: true,
@@ -70,6 +72,76 @@ describe('worker update: reading the cache', () => {
     ];
     expect(landingShellRevisions(entries)).toBe(2);
     expect(landingShellRevisions(['http://x/index.html?__WB_REVISION__=aaa'])).toBe(1);
+  });
+});
+
+describe('worker update: the update set', () => {
+  const observed = {
+    origin: 'http://127.0.0.1:47831',
+    basePath: '/',
+    shellEntry: 'assets/index-ABC.js',
+    precacheEntryUrls: [
+      'http://127.0.0.1:47831/index.html?__WB_REVISION__=aaa',
+      'http://127.0.0.1:47831/manifest.webmanifest?__WB_REVISION__=aaa',
+      'http://127.0.0.1:47831/404.html?__WB_REVISION__=aaa',
+      'http://127.0.0.1:47831/assets/index-ABC.js?__WB_REVISION__=aaa',
+    ],
+    cacheNames: ['workbox-precache-v2-http://127.0.0.1:47831/'],
+    controllerScriptUrl: 'http://127.0.0.1:47831/sw.js',
+    landingRouteOpened: true,
+    workerFilePresent: true,
+  };
+
+  it('covers all seven items on a healthy update', () => {
+    expect(missingUpdateSetItems(observed)).toEqual([]);
+  });
+
+  it('names each item when it is missing', () => {
+    expect(
+      missingUpdateSetItems({
+        ...observed,
+        precacheEntryUrls: observed.precacheEntryUrls.filter((url) => !url.includes('index.html')),
+      })
+    ).toEqual(['/index.html']);
+    const subpath = {
+      ...observed,
+      basePath: '/app/',
+      precacheEntryUrls: observed.precacheEntryUrls.map((url) =>
+        url.replace('127.0.0.1:47831/', '127.0.0.1:47831/app/')
+      ),
+      cacheNames: ['workbox-precache-v2-http://127.0.0.1:47831/app/'],
+      controllerScriptUrl: 'http://127.0.0.1:47831/app/sw.js',
+    };
+    expect(missingUpdateSetItems(subpath)).toEqual([]);
+    expect(missingUpdateSetItems({ ...subpath, landingRouteOpened: false })).toEqual(['/app/']);
+    expect(missingUpdateSetItems({ ...observed, workerFilePresent: false })).toEqual(['/sw.js']);
+    expect(missingUpdateSetItems({ ...observed, controllerScriptUrl: '' })).toEqual(['/sw.js']);
+    expect(
+      missingUpdateSetItems({
+        ...observed,
+        precacheEntryUrls: observed.precacheEntryUrls.filter(
+          (url) => !url.includes('manifest.webmanifest')
+        ),
+      })
+    ).toEqual(['/manifest.webmanifest']);
+    expect(
+      missingUpdateSetItems({
+        ...observed,
+        precacheEntryUrls: observed.precacheEntryUrls.filter((url) => !url.includes('404.html')),
+      })
+    ).toEqual(['/404.html']);
+    expect(
+      missingUpdateSetItems({
+        ...observed,
+        precacheEntryUrls: observed.precacheEntryUrls.filter(
+          (url) => !url.includes('index-ABC.js')
+        ),
+      })
+    ).toEqual(['/assets/index-ABC.js']);
+    expect(missingUpdateSetItems({ ...observed, cacheNames: [] })).toEqual([
+      'workbox-precache-v2-http://127.0.0.1:47831/',
+    ]);
+    expect(missingUpdateSetItems({ ...observed, landingRouteOpened: false })).toEqual(['/']);
   });
 });
 
@@ -123,6 +195,16 @@ describe('worker update: the table', () => {
     const rows = updateRows({ ...good, offlineRoutesOpen: 8 });
     expect(rows[3].pass).toBe(false);
     expect(rows[3].answer).toBe('8 of 9 open, all on the second build');
+  });
+
+  it('fails the precache row when an update-set item is missing and keeps the pass answer the same', () => {
+    expect(updateRows(good)[2].answer).toBe(
+      'one revision of the shell — the old one was cleaned out'
+    );
+    const rows = updateRows({ ...good, missingUpdateEntries: ['/manifest.webmanifest'] });
+    expect(rows[2].pass).toBe(false);
+    expect(rows[2].answer).toContain('/manifest.webmanifest');
+    expect(summary(rows).ok).toBe(false);
   });
 
   it('prints one line per question with its verdict', () => {

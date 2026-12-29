@@ -12,7 +12,7 @@
  * `AdminScreen` like `RunPage` and `HumanAttentionRegisterPage`, so it costs no route, no module id
  * and no chunk of its own; it leaves the build with the `admin` module.
  *
- * Data and decisions live in `@app/installerBuilds`: public GitHub API reads only, no Authorization
+ * App data and decisions arrive as `services`: public GitHub API reads only, no Authorization
  * header, no storage, no store. The panel fetches on mount, offers "Check again", and renders one of
  * three states: loading, a plain failure (offline, rate-limited, network, HTTP, unreadable answer),
  * or both build cards with status, run commit, build date, artifact names, retention/expiry state,
@@ -22,34 +22,24 @@
 import { AlertTriangle, ArrowLeft, FileCode2, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { downloadTextFile } from '@utils/webFileActions';
-import {
-  ADMIN_QUICK_ADD_PACK_FILENAME,
-  adminQuickAddPackUrl,
-  fetchAndCacheAdminQuickAddPack,
-  readCachedAdminQuickAddPack,
-} from '../app/adminQuickAddPack';
-import {
-  INSTALLER_REPO,
-  daysUntil,
-  fetchInstallerBuilds,
-  formatBytes,
-  formatUtc,
-  plainRunStatus,
-  shortSha,
-  type InstallerArtifactView,
-  type InstallerBuildReport,
-  type InstallerBuildsFailure,
-  type InstallerBuildsSuccess,
-} from '../app/installerBuilds';
+import type {
+  AdminInstallerArtifactView,
+  AdminInstallerBuildReport,
+  AdminInstallerBuildsFailure,
+  AdminInstallerBuildsPageServices,
+  AdminInstallerBuildsSuccess,
+} from '../domain/adminPluginTypes';
 
 interface AdminInstallerBuildsPageProps {
   onBackToAdmin: () => void;
+  /** Host-supplied installer build reader, formatters and quick-add pack cache. */
+  readonly services: AdminInstallerBuildsPageServices;
 }
 
 type LoadState =
   | { phase: 'loading' }
-  | { phase: 'error'; failure: InstallerBuildsFailure }
-  | { phase: 'ready'; snapshot: InstallerBuildsSuccess };
+  | { phase: 'error'; failure: AdminInstallerBuildsFailure }
+  | { phase: 'ready'; snapshot: AdminInstallerBuildsSuccess };
 
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
@@ -60,22 +50,34 @@ const LINK_CLASS =
 const BUTTON_CLASS =
   'min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 whitespace-nowrap';
 
-function artifactLine(artifact: InstallerArtifactView, nowMs: number): string {
-  const size = formatBytes(artifact.sizeInBytes);
+function artifactLine(
+  artifact: AdminInstallerArtifactView,
+  nowMs: number,
+  services: AdminInstallerBuildsPageServices
+): string {
+  const size = services.formatBytes(artifact.sizeInBytes);
   if (artifact.state === 'missing') return 'Missing from this run';
   if (artifact.state === 'expired') {
-    const expiredOn = formatUtc(artifact.expiresAt);
+    const expiredOn = services.formatUtc(artifact.expiresAt);
     return `${expiredOn ? `Expired on ${expiredOn}` : 'Expired'}${size ? ` · ${size}` : ''}`;
   }
-  const expires = formatUtc(artifact.expiresAt);
-  const days = daysUntil(artifact.expiresAt, nowMs);
+  const expires = services.formatUtc(artifact.expiresAt);
+  const days = services.daysUntil(artifact.expiresAt, nowMs);
   const expiryText = expires
     ? `expires ${expires}${days !== null && days > 0 ? ` (${days} ${days === 1 ? 'day' : 'days'} left)` : ''}`
     : 'no expiry date reported by GitHub';
   return `Available · ${expiryText}${size ? ` · ${size}` : ''}`;
 }
 
-function BuildCard({ build, nowMs }: { build: InstallerBuildReport; nowMs: number }) {
+function BuildCard({
+  build,
+  nowMs,
+  services,
+}: {
+  build: AdminInstallerBuildReport;
+  nowMs: number;
+  services: AdminInstallerBuildsPageServices;
+}) {
   const fresh = build.state === 'fresh';
   const titleId = `installer-${build.workflow.id}-title`;
   return (
@@ -124,7 +126,7 @@ function BuildCard({ build, nowMs }: { build: InstallerBuildReport; nowMs: numbe
           className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-xs leading-relaxed text-[var(--workspace-ink)]"
         >
           {build.run ? 'A newer run on main is in progress' : 'A run on main is in progress'}: run #
-          {build.inProgressRun.id} ({plainRunStatus(build.inProgressRun.status)}).
+          {build.inProgressRun.id} ({services.plainRunStatus(build.inProgressRun.status)}).
         </p>
       ) : null}
 
@@ -133,9 +135,9 @@ function BuildCard({ build, nowMs }: { build: InstallerBuildReport; nowMs: numbe
           <p>
             Run #{build.run.id} · commit{' '}
             <code className="font-mono" title={build.run.headSha}>
-              {shortSha(build.run.headSha)}
+              {services.shortSha(build.run.headSha)}
             </code>{' '}
-            · build date {formatUtc(build.run.createdAt) ?? 'not reported'}
+            · build date {services.formatUtc(build.run.createdAt) ?? 'not reported'}
           </p>
           <div className="flex flex-wrap gap-2">
             {build.artifactsUrl ? (
@@ -181,7 +183,7 @@ function BuildCard({ build, nowMs }: { build: InstallerBuildReport; nowMs: numbe
               className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-[11px] leading-relaxed"
             >
               <p className="font-mono break-all text-[var(--workspace-ink)]">{artifact.name}</p>
-              <p className="text-[var(--workspace-muted)]">{artifactLine(artifact, nowMs)}</p>
+              <p className="text-[var(--workspace-muted)]">{artifactLine(artifact, nowMs, services)}</p>
             </li>
           ))}
         </ul>
@@ -190,7 +192,10 @@ function BuildCard({ build, nowMs }: { build: InstallerBuildReport; nowMs: numbe
   );
 }
 
-export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuildsPageProps) {
+export function AdminInstallerBuildsPage({
+  onBackToAdmin,
+  services,
+}: AdminInstallerBuildsPageProps) {
   const [state, setState] = useState<LoadState>({ phase: 'loading' });
   const [reloadToken, setReloadToken] = useState(0);
   const [pack, setPack] = useState<{
@@ -199,18 +204,19 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
     msg: string | null;
     err: string | null;
   }>({ n: null, busy: false, msg: null, err: null });
-  const packUrl = adminQuickAddPackUrl(import.meta.env.BASE_URL);
+  const packUrl = services.packUrl;
+  const { readCached } = services;
 
   useEffect(() => {
-    void readCachedAdminQuickAddPack().then((cached) =>
+    void readCached().then((cached) =>
       setPack((prev) => ({ ...prev, n: cached ? cached.photos.length : 0 }))
     );
-  }, []);
+  }, [readCached]);
 
   const handlePackDownload = async () => {
     setPack((prev) => ({ ...prev, busy: true, err: null, msg: null }));
     try {
-      const result = await fetchAndCacheAdminQuickAddPack({ url: packUrl });
+      const result = await services.fetchAndCache();
       if (!result) {
         setPack((prev) => ({
           ...prev,
@@ -218,11 +224,11 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
         }));
         return;
       }
-      await downloadTextFile(ADMIN_QUICK_ADD_PACK_FILENAME, result.text, 'application/json');
+      await downloadTextFile(services.filename, result.text, 'application/json');
       setPack({
         n: result.photos.length,
         busy: false,
-        msg: `Saved ${ADMIN_QUICK_ADD_PACK_FILENAME} (${result.photos.length} photos), cached offline.`,
+        msg: `Saved ${services.filename} (${result.photos.length} photos), cached offline.`,
         err: null,
       });
     } catch {
@@ -239,7 +245,7 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
     setState({ phase: 'loading' });
     const loadInstallerBuilds = async () => {
       try {
-        const snapshot = await fetchInstallerBuilds({ signal: controller.signal });
+        const snapshot = await services.fetchBuilds({ signal: controller.signal });
         if (!active) return;
         setState(
           snapshot.ok ? { phase: 'ready', snapshot } : { phase: 'error', failure: snapshot }
@@ -253,13 +259,13 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
       active = false;
       controller.abort();
     };
-  }, [reloadToken]);
+  }, [reloadToken, services]);
 
   const resetText =
     state.phase === 'error' &&
     state.failure.kind === 'rate-limited' &&
     state.failure.rateLimitResetMs !== null
-      ? ` GitHub's public limit resets at ${formatUtc(
+      ? ` GitHub's public limit resets at ${services.formatUtc(
           new Date(state.failure.rateLimitResetMs).toISOString()
         )}.`
       : '';
@@ -283,7 +289,7 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
             The newest successful Android APK and Windows installer builds on{' '}
             <code className="font-mono">main</code> in{' '}
-            <span className="font-mono">{INSTALLER_REPO}</span>, with GitHub links. Read-only: no
+            <span className="font-mono">{services.repo}</span>, with GitHub links. Read-only: no
             token is sent and no record changes.
           </p>
         </div>
@@ -306,7 +312,7 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           </div>
           <a
             href={packUrl}
-            download={ADMIN_QUICK_ADD_PACK_FILENAME}
+            download={services.filename}
             aria-disabled={pack.busy}
             onClick={(event) => {
               event.preventDefault();
@@ -381,11 +387,11 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
                 className="mr-1 inline h-4 w-4 shrink-0 align-text-bottom text-[var(--workspace-sage)]"
                 aria-hidden="true"
               />
-              Current main tip: <code className="font-mono">{shortSha(state.snapshot.mainHeadSha)}</code>
+              Current main tip: <code className="font-mono">{services.shortSha(state.snapshot.mainHeadSha)}</code>
               {state.snapshot.mainHeadDate
-                ? ` (${formatUtc(state.snapshot.mainHeadDate)})`
+                ? ` (${services.formatUtc(state.snapshot.mainHeadDate)})`
                 : ''}{' '}
-              · checked {formatUtc(new Date(state.snapshot.fetchedAtMs).toISOString())}
+              · checked {services.formatUtc(new Date(state.snapshot.fetchedAtMs).toISOString())}
             </p>
             <button
               type="button"
@@ -397,7 +403,12 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {state.snapshot.builds.map((build) => (
-              <BuildCard key={build.workflow.id} build={build} nowMs={state.snapshot.fetchedAtMs} />
+              <BuildCard
+                key={build.workflow.id}
+                build={build}
+                nowMs={state.snapshot.fetchedAtMs}
+                services={services}
+              />
             ))}
           </div>
         </>

@@ -33,7 +33,6 @@ export interface OpfsVaultDeps extends SliceRestorePorts {
   opfsVaultBackups: readonly VaultBackupMetadata[];
   hydrateSnapshotForExport: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
   mirrorToNativeVault: (snapshot: WorkspaceSnapshot) => Promise<unknown>;
-  setActiveSpeciesName: (name: string) => void;
   reloadFromAdapter: () => Promise<void>;
   refreshStorageStatus: () => void | Promise<unknown>;
   recordBackupExport: (kind: 'json', fileName: string) => Promise<void>;

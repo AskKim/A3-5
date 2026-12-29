@@ -35,7 +35,7 @@ const PKG = 'package.json';
 const VERSION_JSON = 'public/version.json';
 const STATUS_JSON = 'public/status.json';
 const UPGRADE_GATE = 'src/domain/upgradeGate.ts';
-const MODELS = 'src/domain/models/helpers.ts';
+const MODELS = 'src/domain/models/helpers/schemaAndSnapshots.ts';
 const WRAPPER_PROPERTIES = 'android-wrapper/wrapper.properties';
 const APP_GRADLE = 'android-wrapper/app/build.gradle.kts';
 const RELEASE_READINESS = 'src/domain/__tests__/releaseReadiness.test.ts';
@@ -47,13 +47,20 @@ const PACKAGE_JSON_PATH_FROM_TAURI = '../../package.json';
 const failures: string[] = [];
 const passes: string[] = [];
 
+const fileTextCache = new Map<string, string | null>();
+
 function read(relPath: string): string | null {
+  const absolute = path.join(ROOT, relPath);
+  if (fileTextCache.has(absolute)) return fileTextCache.get(absolute) ?? null;
+  let text: string | null;
   try {
-    return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+    text = fs.readFileSync(absolute, 'utf8');
   } catch {
     // Absence is the answer: missing file returns null.
-    return null;
+    text = null;
   }
+  fileTextCache.set(absolute, text);
+  return text;
 }
 
 function check(label: string, probe: () => string | null): void {

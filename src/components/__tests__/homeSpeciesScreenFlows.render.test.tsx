@@ -277,7 +277,7 @@ describe('HomeSpeciesScreen — first run, no summary strip, early-testing notic
     expect(handlers.onSaveWorkspaceName).toHaveBeenLastCalledWith('Maple Hill');
   });
 
-  it('shows no Startup stat for a pinned landing species, and keeps the early-testing notice', () => {
+  it('shows the Startup strip item for a pinned landing species, and keeps the early-testing notice', () => {
     renderHome({
       snapshot: baseSnapshot({
         settings: makeSettings({
@@ -286,27 +286,24 @@ describe('HomeSpeciesScreen — first run, no summary strip, early-testing notic
         }),
       }),
     });
-    expect(screen.queryByText('Startup')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
+    expect(screen.getByText('Startup')).toBeTruthy();
     const notice = screen.getByRole('note');
-    expect(notice.textContent).toContain('Early testing, not finished.');
-    expect(notice.textContent).toContain('Your own animals? Bad idea.');
-    expect(notice.textContent).toContain('Keep backups; never your only copy.');
+    expect(notice.textContent).toContain('Early testing version');
+    expect(notice.textContent).toContain('use with extreme caution');
     expect(screen.queryByText(/Pre-alpha:/)).toBeNull();
   });
 
-  it('renders no summary strip or stats; the species cards are the jump point', () => {
+  it('renders the four-item strip; the species cards are the jump point', () => {
     renderHome({
       snapshot: baseSnapshot({
         settings: makeSettings({ workspaceNameOnboarded: true }),
       }),
     });
     for (const stat of ['Gestations', 'Open Tasks', 'Startup']) {
-      expect(screen.queryByText(stat)).toBeNull();
+      expect(screen.getByText(stat)).toBeTruthy();
     }
-    expect(screen.queryByRole('button', { name: 'Hide strip' })).toBeNull();
     expect(screen.getByRole('heading', { name: 'Species (3)' })).toBeTruthy();
-    expect(screen.getByText(/Jump in below/)).toBeTruthy();
+    expect(screen.queryByText(/Jump in below/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Open Rabbit hub' })).toBeTruthy();
   });
 
@@ -329,7 +326,7 @@ describe('HomeSpeciesScreen — first run, no summary strip, early-testing notic
     heading.focus();
     expect(document.activeElement).toBe(heading);
     // No summary-strip Species item stands in for the cards themselves.
-    expect(screen.queryByRole('button', { name: /Species: 3/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Species: 3, open species list' })).toBeTruthy();
   });
 
   it('opens breeding from the Week Ahead birth row instead of a Gestations stat', () => {
@@ -359,7 +356,7 @@ describe('HomeSpeciesScreen — first run, no summary strip, early-testing notic
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'tasks');
   });
 
-  it('offers no Startup door into Settings from home', () => {
+  it('offers the Startup strip door from home', () => {
     const onOpenSettings = vi.fn();
     renderHome({
       snapshot: baseSnapshot({
@@ -367,13 +364,12 @@ describe('HomeSpeciesScreen — first run, no summary strip, early-testing notic
       }),
       onOpenSettings,
     });
-    expect(screen.queryByRole('button', { name: /Startup:/ })).toBeNull();
-    expect(onOpenSettings).not.toHaveBeenCalled();
+    expect(screen.getByText('Startup')).toBeTruthy();
     // The early-testing notice stays on the daily home page regardless.
-    expect(screen.getByRole('note').textContent).toContain('Early testing, not finished.');
+    expect(screen.getByRole('note').textContent).toContain('Early testing version');
   });
 
-  it('shows no zero-count stat links; a clear Week Ahead and the cards remain', () => {
+  it('shows zero counts in the strip; a clear Week Ahead and the cards remain', () => {
     renderHome({
       snapshot: baseSnapshot({
         settings: makeSettings({ workspaceNameOnboarded: true }),
@@ -381,8 +377,8 @@ describe('HomeSpeciesScreen — first run, no summary strip, early-testing notic
         tasks: [],
       }),
     });
-    expect(screen.queryByRole('button', { name: /Gestations: 0/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Open Tasks: 0/ })).toBeNull();
+    expect(screen.getByText('Gestations')).toBeTruthy();
+    expect(screen.getByText('Open Tasks')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Week Ahead — Next 7 Days' }).textContent).toContain(
       'Clear'
     );
@@ -391,9 +387,9 @@ describe('HomeSpeciesScreen — first run, no summary strip, early-testing notic
 });
 
 describe('HomeSpeciesScreen — card ordering', () => {
-  it('says jump in and arrows sort, with the drag grip only where it shows', () => {
+  it('has no jump-in hint, with the drag grip only where it shows', () => {
     const { container } = renderHome();
-    expect(screen.getByText('Jump in below · scroll for more · arrows sort')).toBeTruthy();
+    expect(screen.queryByText(/Jump in below/)).toBeNull();
     expect(screen.queryByText(/drag a card/)).toBeNull();
     const grip = container.querySelector('[title="Drag card to reorder"]');
     expect(grip?.className).toContain('hidden sm:inline-flex');
@@ -592,9 +588,9 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
     renderHome({
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
-    expect(screen.queryByRole('button', { name: 'Google Calendar (2)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Send to Google Calendar (2)' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
-    const google = screen.getByRole('button', { name: 'Google Calendar (2)' });
+    const google = screen.getByRole('button', { name: 'Send to Google Calendar (2)' });
     expect(google.parentElement?.textContent).toContain('Export .ICS (2)');
     fireEvent.click(google);
     expect(setPendingCalendarSync).toHaveBeenCalledWith({
@@ -611,7 +607,7 @@ describe('HomeSpeciesScreen — Week Ahead calendar buttons', () => {
       store: { setPendingCalendarSync } as unknown as NonNullable<HomeProps['store']>,
     });
     fireEvent.click(screen.getByRole('button', { name: /Week Ahead/ }));
-    const google = screen.getByRole('button', { name: 'Google Calendar (0)' });
+    const google = screen.getByRole('button', { name: 'Send to Google Calendar (0)' });
     expect(google).toHaveProperty('disabled', true);
     fireEvent.click(google);
     expect(setPendingCalendarSync).not.toHaveBeenCalled();
@@ -648,6 +644,40 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(within(card).queryByRole('button', { name: 'View Breeding Record' })).toBeNull();
     fireEvent.click(within(card).getByRole('button', { name: 'View Breeding' }));
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
+  });
+
+  it('pins the +N more line when more than two does are due soon', () => {
+    renderHome({
+      snapshot: baseSnapshot({
+        breedings: [
+          makeBreeding({ id: 'b1', damName: 'Copper Creek Clover', expectedDueDateIso: addDays(TODAY, 2) }),
+          makeBreeding({ id: 'b2', damName: 'Cinnamon Hollow Ember', expectedDueDateIso: addDays(TODAY, 3) }),
+          makeBreeding({ id: 'b3', damName: 'Stress GDam', expectedDueDateIso: addDays(TODAY, 4) }),
+        ],
+      }),
+    });
+    const card = cardFor('Rabbit');
+    expect(within(card).getByText('3 Does Due Soon')).toBeTruthy();
+    expect(within(card).getByText('Copper Creek Clover')).toBeTruthy();
+    expect(within(card).getByText('Cinnamon Hollow Ember')).toBeTruthy();
+    expect(within(card).queryByText('Stress GDam')).toBeNull();
+    expect(within(card).getByText('+1 more')).toBeTruthy();
+
+    cleanup();
+    renderHome({
+      snapshot: baseSnapshot({
+        breedings: Array.from({ length: 8 }, (_, i) =>
+          makeBreeding({
+            id: `b-${i + 1}`,
+            damName: `Due Doe ${i + 1}`,
+            expectedDueDateIso: addDays(TODAY, 2),
+          })
+        ),
+      }),
+    });
+    const eightCard = cardFor('Rabbit');
+    expect(within(eightCard).getByText('8 Does Due Soon')).toBeTruthy();
+    expect(within(eightCard).getByText('+6 more')).toBeTruthy();
   });
 
   it('flags records needing attention and over-capacity housing', () => {
@@ -861,11 +891,8 @@ describe('HomeSpeciesScreen — card alerts', () => {
     expect(
       within(card).getByRole('button', { name: 'Open Rabbit memo pad' }).parentElement?.className
     ).toContain('hs-actions');
-    expect(
-      screen.getByRole('button', { name: 'Open All Species Memo Pad' }).className
-    ).toContain('hs-allmemo');
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
+    expect(css).toMatch(/@media \(max-width: 13rem\)\s*\{[\s\S]*?\.hs-head,[\s\S]*?flex-wrap:\s*wrap/);
     expect(css).toMatch(/\.hs-actions button,[^{]*\{[^}]*min-width:\s*44px/);
     expect(css).toMatch(/\.hs-name\s*\{[^}]*font-size:\s*18px/);
   });
@@ -904,18 +931,16 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
     ).toBeTruthy();
   });
 
-  it('opens the shared All species memo pad from the home page button', () => {
-    const { handlers } = renderHome();
-    fireEvent.click(screen.getByRole('button', { name: 'Open All Species Memo Pad' }));
-    expect(handlers.onOpenAllSpeciesMemo).toHaveBeenCalledTimes(1);
+  it('leaves the All species memo pad to the shell menu, not a home button', () => {
+    renderHome();
+    expect(screen.queryByRole('button', { name: 'Open All Species Memo Pad' })).toBeNull();
   });
 
-  it('routes to Add Species and the import/export hub', () => {
+  it('routes to Add Species; import/export lives in the shell menu', () => {
     const { handlers } = renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Add Species \(Configure Livestock/ }));
     expect(handlers.onNavigateToAddSpecies).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: /Open Import \/ Export/ }));
-    expect(handlers.onOpenImportExportHub).toHaveBeenCalledWith('all');
+    expect(screen.queryByRole('button', { name: /Open Import \/ Export/ })).toBeNull();
   });
 });
 
@@ -957,9 +982,6 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
       const livestock = screen
         .getByRole('heading', { name: 'Species (1)' })
         .closest('section') as HTMLElement;
-      const intro = screen
-        .getByRole('button', { name: 'Open All Species Memo Pad' })
-        .closest('section') as HTMLElement;
       const notices = screen.getByRole('region', { name: 'Home notices' });
       const card = cardFor('Rabbit');
       const addSpecies = screen.getByRole('button', {
@@ -970,8 +992,7 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
       expect(order.indexOf(sampleBar)).toBeLessThan(order.indexOf(titleSection));
       expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(weekAhead));
       expect(order.indexOf(weekAhead)).toBeLessThan(order.indexOf(livestock));
-      expect(order.indexOf(livestock)).toBeLessThan(order.indexOf(intro));
-      expect(order.indexOf(intro)).toBeLessThan(order.indexOf(notices));
+      expect(order.indexOf(livestock)).toBeLessThan(order.indexOf(notices));
       expect(livestock.contains(card)).toBe(true);
       expect(livestock.contains(addSpecies)).toBe(true);
       expect(
@@ -984,11 +1005,9 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
       expect(within(sampleBar).queryByRole('button', { name: /dismiss|close/i })).toBeNull();
       // Two-line early-testing notice rides with the title on the daily home page.
       const notice = within(titleSection).getByRole('note');
-      expect(notice.textContent).toContain('Early testing, not finished.');
-      expect(notice.textContent).toContain('Keep backups; never your only copy.');
+      expect(notice.textContent).toContain('Early testing version');
       expect(screen.queryByText(/Pre-alpha:/)).toBeNull();
-      // Daily home carries no summary stats and no project intro block above the cards.
-      expect(screen.queryByText('Gestations')).toBeNull();
+      expect(screen.getByText('Gestations')).toBeTruthy();
       expect(
         screen.queryByText('The Free Pedigree Project — Multi-Species Management System')
       ).toBeNull();
@@ -1005,36 +1024,26 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
     const livestock = screen
       .getByRole('heading', { name: 'Species (3)' })
       .closest('section') as HTMLElement;
-    const intro = screen
-      .getByRole('button', { name: 'Open All Species Memo Pad' })
-      .closest('section') as HTMLElement;
     const notices = screen.getByRole('region', { name: 'Home notices' });
 
     const children = Array.from(root.children);
-    expect(children.indexOf(weekAhead)).toBe(children.indexOf(titleSection) + 1);
-    expect(children.indexOf(livestock)).toBe(children.indexOf(weekAhead) + 1);
-    expect(children.indexOf(intro)).toBe(children.indexOf(livestock) + 1);
-    expect(children.indexOf(notices)).toBe(children.indexOf(intro) + 1);
-    expect(screen.queryByText('Startup')).toBeNull();
+    expect(children.indexOf(weekAhead)).toBeGreaterThan(children.indexOf(titleSection));
+    expect(children.indexOf(livestock)).toBeGreaterThan(children.indexOf(weekAhead));
+    expect(children.indexOf(notices)).toBeGreaterThan(children.indexOf(livestock));
+    expect(screen.getByText('Startup')).toBeTruthy();
     for (const child of children) {
       expect((child as HTMLElement).style.order).toBe('');
     }
   });
 
-  it('keeps Admin and the dashed Search sketch in the shell top bar, before Settings', () => {
-    // The top bar lives in the app shell, not HomeSpeciesScreen, so read its source the way the
-    // high-zoom test reads the stylesheet.
+  it('keeps the hamburger menu in the shell top bar', () => {
     const shell = fs.readFileSync('src/App.tsx', 'utf8');
-    const admin = shell.indexOf('aria-label="Admin"');
-    const search = shell.indexOf('aria-label="Search (coming soon)"');
-    const settings = shell.indexOf('aria-label="Settings"', search);
-    expect(admin).toBeGreaterThan(-1);
-    expect(search).toBeGreaterThan(admin);
-    expect(settings).toBeGreaterThan(search);
-    expect(shell).toContain('onClick={() => setRoute("admin")}');
-    const searchButton = shell.slice(shell.lastIndexOf('<button', search), search);
-    expect(searchButton).toContain('aria-disabled="true"');
-    expect(shell.slice(search, settings)).toContain('borderStyle: "dashed"');
+    expect(shell).toContain('aria-label="Menu"');
+    expect(shell).toContain('TopMenu');
+    const menu = fs.readFileSync('src/components/TopMenu.tsx', 'utf8');
+    for (const label of ['Settings', 'Developer', 'Import / Export', 'Admin', 'Memo Pad', 'Refresh app']) {
+      expect(menu).toContain(label);
+    }
   });
 
   it('keeps the empty livestock area before Add Species when no species exist', () => {
@@ -1056,9 +1065,6 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
     const emptyLivestock = screen
       .getByRole('heading', { name: 'Species (0)' })
       .closest('section') as HTMLElement;
-    const intro = screen
-      .getByRole('button', { name: 'Open All Species Memo Pad' })
-      .closest('section') as HTMLElement;
     const notices = screen.getByRole('region', { name: 'Home notices' });
     const addSpecies = screen.getByRole('button', {
       name: /Add Species \(Configure Livestock/,
@@ -1066,10 +1072,9 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
     const order = visualChildOrder(root);
 
     expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(emptyLivestock));
-    expect(order.indexOf(emptyLivestock)).toBeLessThan(order.indexOf(intro));
-    expect(order.indexOf(intro)).toBeLessThan(order.indexOf(notices));
+    expect(order.indexOf(emptyLivestock)).toBeLessThan(order.indexOf(notices));
     expect(screen.queryByRole('button', { name: /Week Ahead/ })).toBeNull();
-    expect(screen.getByRole('note').textContent).toContain('Early testing, not finished.');
+    expect(screen.getByRole('note').textContent).toContain('Early testing version');
     expect(
       screen
         .getByRole('heading', { name: 'Species (0)' })

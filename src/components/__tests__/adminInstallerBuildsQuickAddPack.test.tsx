@@ -11,6 +11,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminInstallerBuildsPage } from '../AdminInstallerBuildsPage';
+import { buildAdminInstallerBuildsPageServices } from '../../app/adminViewHost';
 
 const mocks = vi.hoisted(() => ({ downloadTextFile: vi.fn() }));
 
@@ -72,7 +73,10 @@ describe('Installer builds quick-add pack', () => {
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('caches', { open: vi.fn(async () => fakeCache) });
 
-    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    render(<AdminInstallerBuildsPage
+        onBackToAdmin={vi.fn()}
+        services={buildAdminInstallerBuildsPageServices()}
+      />);
 
     const link = await screen.findByRole('link', { name: /Download & cache quick-add pack/i });
     expect(link.getAttribute('href')).toContain('admin-quick-add-pack.json');

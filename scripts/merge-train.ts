@@ -3,40 +3,24 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Drains all `queue-*` branches onto `main` one at a time in FIFO order
- * (oldest timestamp first). Generated files are rebuilt from the merged sources, and any branch
- * with a real conflict or red gate
- * is quarantined intact to `failed-<id>` without ever touching `main` or losing commits. After the
- * drain it asks for one dev GitHub Pages publish, on the tip `main` ended at, unless every landing
- * in the drain changed only docs and other non-bundled files.
+ * PART 1 — FOR HUMANS: Lands finished work from the queue branches onto `main`, one at a time in arrival order. It rebuilds the generated files, and if a branch conflicts or fails a check it parks that branch safely instead of breaking `main`.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Dev Pages publish: one "run workflow" request per drain, sent in a `finally` so a failed branch
- * cannot skip it, retried, and annotated plus marked on the commit when it is refused. It was one
- * request per landing before 2026-12-11, which made each landing cancel the build its predecessor
- * had just asked for, and a refusal was only a warning on a green run.
- *
- * Single-writer Merge Train engine (`scripts/merge-train.ts`).
- *
- * Designed to run both inside `.github/workflows/land-queue.yml` and against throwaway local bare
- * `origin` repositories in `src/domain/__tests__/mergeTrain.test.ts` via exported `drainQueue()`.
+ * Single-writer Merge Train engine (`scripts/merge-train.ts`). Drains `queue-*` branches onto `main`
+ * FIFO (oldest first), rebuilds generated files, and quarantines a conflict/red gate intact to
+ * `failed-<id>` without touching `main` or losing commits; after a drain it sends one dev Pages
+ * publish on the tip `main` ended at unless every landing was docs/non-bundled. The publish is sent
+ * in a `finally`, retried, and annotated/marked on the commit on refusal (one per landing before
+ * 2026-12-11 cancelled the predecessor's build and only warned). Runs in `land-queue.yml` and local
+ * bare-origin tests through `drainQueue()`.
  *
  * Hard guardrails:
- *   - Zero `-s ours` / `-X ours` on real files; only `scripts/merge-integrity.json#regeneratedPaths`
- *     may be reset to `origin/main` before regeneration.
- *   - A conflict in `docs/README.md` or `docs/agent/README.md` may resolve only by concatenating
- *     complete table rows added by both sides inside an existing Markdown table. Any edit or
- *     deletion of an existing line, non-row text, malformed row, or other file quarantines.
- *   - `refs/heads/queue-<id>` is deleted ONLY after (a) `<incoming_sha>` is confirmed an ancestor
- *     of `origin/main`, OR (b) `refs/heads/failed-<id>` is pushed at `<incoming_sha>`.
- *   - Never `--force` push to `main`.
- *   - A `merge-train` `success` status is written ONLY after `<incoming_sha>` is proved an ancestor
- *     of the `origin/main` this run just fetched. There is no fallback to the local `HEAD`; when the
- *     proof cannot be made, the run ends non-green instead of claiming a landing.
- *   - An empty merge state is not a failure: a branch whose commit `main` already holds is reported
- *     as already landed and deleted, never quarantined for "nothing to commit".
- *   - A run that quarantined a branch, or that ends with a queue branch it neither landed nor
- *     parked as `failed-*`, exits non-zero and prints one line per branch naming it and why.
+ * - A `merge-train` `success` status is written ONLY after `<incoming_sha>` is proved an ancestor of
+ *   the fetched `origin/main`; no local `HEAD` fallback, and no proof ends non-green.
+ * - An empty merge state is not failure: a branch already held by `main` is reported landed and
+ *   deleted, never quarantined for "nothing to commit".
+ * - A run that quarantined a branch, or ends with a queue branch neither landed nor parked as
+ *   `failed-*`, exits non-zero and prints one line per branch naming it and why.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -466,15 +450,57 @@ function resolveAdditivePathText(merged: string, existingOurs: string): Additive
   return { ok: true, content: output.join('\n') };
 }
 
+interface AdditiveFileStages {
+  base?: string;
+  ours?: string;
+  theirs?: string;
+}
+
+/** Read every additive conflict file's three index stages in one `git cat-file --batch` process. */
+function readAdditiveStages(cwd: string, relPaths: readonly string[]): Map<string, AdditiveFileStages> {
+  const stages = new Map<string, AdditiveFileStages>();
+  for (const relPath of relPaths) stages.set(relPath, {});
+  if (relPaths.length === 0) return stages;
+  const request =
+    relPaths
+      .flatMap((relPath) => [`:1:${relPath}`, `:2:${relPath}`, `:3:${relPath}`])
+      .join('\n') + '\n';
+  const res = spawnSync('git', ['cat-file', '--batch'], {
+    cwd,
+    input: request,
+    encoding: 'latin1',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (res.status !== 0 || typeof res.stdout !== 'string') return stages;
+  const out = res.stdout;
+  let offset = 0;
+  for (const relPath of relPaths) {
+    const file = stages.get(relPath)!;
+    for (const key of ['base', 'ours', 'theirs'] as const) {
+      const lineEnd = out.indexOf('\n', offset);
+      if (lineEnd === -1) return stages;
+      const header = out.slice(offset, lineEnd);
+      offset = lineEnd + 1;
+      const match = /^[0-9a-f]+ blob (\d+)$/.exec(header);
+      if (!match) continue;
+      const size = Number(match[1]);
+      if (offset + size > out.length) return stages;
+      file[key] = Buffer.from(out.slice(offset, offset + size), 'latin1').toString('utf8');
+      offset += size;
+      if (out[offset] === '\n') offset += 1;
+    }
+  }
+  return stages;
+}
+
 /** Read the three index stages, validate the conflict strictly, and stage the resolved lines. */
 function resolveAdditiveRowFile(
   cwd: string,
-  relPath: string
+  relPath: string,
+  stages: AdditiveFileStages
 ): { ok: true } | { ok: false; reason: string } {
-  const base = git(cwd, ['show', `:1:${relPath}`]);
-  const ours = git(cwd, ['show', `:2:${relPath}`]);
-  const theirs = git(cwd, ['show', `:3:${relPath}`]);
-  if (base.status !== 0 || ours.status !== 0 || theirs.status !== 0) {
+  const { base, ours, theirs } = stages;
+  if (base === undefined || ours === undefined || theirs === undefined) {
     return { ok: false, reason: 'one side added or deleted the file, not an additive row conflict' };
   }
   const tempDir = fs.mkdtempSync(path.join(tmpdir(), 'merge-train-rows-'));
@@ -482,9 +508,9 @@ function resolveAdditiveRowFile(
     const oursPath = path.join(tempDir, 'ours');
     const basePath = path.join(tempDir, 'base');
     const theirsPath = path.join(tempDir, 'theirs');
-    fs.writeFileSync(oursPath, ours.stdout, 'utf8');
-    fs.writeFileSync(basePath, base.stdout, 'utf8');
-    fs.writeFileSync(theirsPath, theirs.stdout, 'utf8');
+    fs.writeFileSync(oursPath, ours, 'utf8');
+    fs.writeFileSync(basePath, base, 'utf8');
+    fs.writeFileSync(theirsPath, theirs, 'utf8');
     const mergeRes = runCmd(
       'git',
       [
@@ -508,7 +534,7 @@ function resolveAdditiveRowFile(
       return { ok: false, reason: `git merge-file failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}` };
     }
     const merged = ADDITIVE_PATH_FILES.has(relPath)
-      ? resolveAdditivePathText(mergeRes.stdout, ours.stdout)
+      ? resolveAdditivePathText(mergeRes.stdout, ours)
       : resolveAdditiveRowText(mergeRes.stdout);
     if (!merged.ok) return merged;
     fs.writeFileSync(path.join(cwd, relPath), merged.content, 'utf8');
@@ -556,14 +582,48 @@ function failedBranchName(queueBranch: string): string {
 }
 
 /** Tests and probes may write only to a local bare origin, never the real GitHub remote. */
-function assertOriginWritable(cwd: string): void {
+function assertOriginWritable(cwd: string, verified?: Set<string>): void {
+  if (verified?.has(cwd)) return;
   const originUrl = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
   assertPushAllowedInTestOrProbe(originUrl);
+  verified?.add(cwd);
 }
 
 function hasConflictMarkersInRef(cwd: string, ref: string): boolean {
   const res = git(cwd, ['grep', '-l', '-E', '^<{7}(\\s|$)', ref]);
   return res.status === 0 && res.stdout.trim().length > 0;
+}
+
+/** Resolve several prefetched queue refs in one `git rev-parse`; null falls back per ref. */
+function readPrefetchedBranchShas(cwd: string, branches: readonly string[]): Map<string, string> | null {
+  if (branches.length <= 1) return null;
+  const refs = branches.map((branch) => `origin/${branch}`);
+  const res = git(cwd, ['rev-parse', ...refs]);
+  if (res.status !== 0) return null;
+  const shas = res.stdout.trim().split('\n').map((line) => line.trim());
+  if (shas.length !== branches.length || shas.some((sha) => !/^[0-9a-f]{40,64}$/.test(sha))) return null;
+  return new Map(branches.map((branch, index) => [branch, shas[index]]));
+}
+
+/** Check several prefetched queue refs for conflict markers in one `git grep`; null falls back per ref. */
+function readPrefetchedConflictMarkers(cwd: string, branches: readonly string[]): Map<string, boolean> | null {
+  if (branches.length <= 1) return null;
+  const refs = branches.map((branch) => `origin/${branch}`);
+  const res = git(cwd, ['grep', '-l', '-E', '^<{7}(\\s|$)', ...refs]);
+  if (res.status !== 0 && res.status !== 1) return null;
+  if (res.status === 1) return res.stdout.trim() === '' ? new Map(branches.map((branch) => [branch, false])) : null;
+  const refToBranch = new Map(refs.map((ref, index) => [ref, branches[index]]));
+  const found = new Map(branches.map((branch) => [branch, false]));
+  for (const line of res.stdout.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const colon = trimmed.indexOf(':');
+    if (colon <= 0) return null;
+    const branch = refToBranch.get(trimmed.slice(0, colon));
+    if (branch === undefined) return null;
+    found.set(branch, true);
+  }
+  return found;
 }
 
 function hasConflictMarkersInTree(cwd: string): string[] {
@@ -596,7 +656,7 @@ export function isNonBundlePath(relPath: string): boolean {
   return !normalized.includes('/') && normalized.endsWith('.md');
 }
 
-export interface CheckStep {
+interface CheckStep {
   label: string;
   cmd: string;
   args: string[];
@@ -892,7 +952,7 @@ async function defaultGetPreflightState(sha: string): Promise<'success' | 'failu
   }
 }
 
-export interface MainCiRunRow {
+interface MainCiRunRow {
   name?: string;
   status?: string;
   conclusion?: string | null;
@@ -972,10 +1032,11 @@ async function quarantineBranch(
   branch: string,
   incomingSha: string,
   reason: string,
-  setStatus: (update: CommitStatusUpdate) => Promise<void>
+  setStatus: (update: CommitStatusUpdate) => Promise<void>,
+  originWritableVerified?: Set<string>
 ): Promise<DrainItemResult> {
   const failedBranch = failedBranchName(branch);
-  assertOriginWritable(cwd);
+  assertOriginWritable(cwd, originWritableVerified);
   const failedRef = `refs/heads/${failedBranch}`;
   // GitHub refuses any ref longer than 255 bytes (GH005). `failed-` is one byte longer than `queue-`,
   // so a 244-character `queue-*` branch can exist while its `failed-*` quarantine twin cannot. That
@@ -1012,7 +1073,8 @@ async function recordAlreadyLanded(
   branch: string,
   incomingSha: string,
   landedSha: string,
-  setStatus: (update: CommitStatusUpdate) => Promise<void>
+  setStatus: (update: CommitStatusUpdate) => Promise<void>,
+  originWritableVerified?: Set<string>
 ): Promise<DrainItemResult> {
   try {
     await setStatus({
@@ -1027,7 +1089,7 @@ async function recordAlreadyLanded(
     );
   }
   try {
-    assertOriginWritable(cwd);
+    assertOriginWritable(cwd, originWritableVerified);
     gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
   } catch (err) {
     // A queue branch left behind is drained again next run, and then reported as already landed.
@@ -1041,7 +1103,8 @@ async function recordAlreadyLanded(
 
 export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const cwd = path.resolve(options.cwd);
-  assertOriginWritable(cwd);
+  const originWritableVerified = new Set<string>();
+  assertOriginWritable(cwd, originWritableVerified);
   const setStatus = options.setCommitStatus ?? defaultSetCommitStatus;
   const publishPages = options.publishPages ?? defaultPublishPages;
   const runFastChecks = options.runChecks ?? defaultRunFastChecks;
@@ -1099,13 +1162,18 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     lastGoodSha: string,
     holdOnRedMain = false,
     fetchedMainTip?: string,
-    prefetchedBranches?: ReadonlySet<string>
+    prefetchedBranches?: ReadonlySet<string>,
+    prefetchedShas?: ReadonlyMap<string, string> | null,
+    prefetchedConflictMarkers?: ReadonlyMap<string, boolean> | null
   ): Promise<MergeAttempt> => {
     const failBranch = async (incomingSha: string, reason: string): Promise<MergeAttempt> => {
       if (holdOnRedMain) {
         return { kind: 'done', result: await holdBranch(branch, incomingSha, reason) };
       }
-      return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, reason, setStatus) };
+      return {
+        kind: 'done',
+        result: await quarantineBranch(cwd, branch, incomingSha, reason, setStatus, originWritableVerified),
+      };
     };
     console.log(`[merge-train] Processing ${branch}...`);
     let branchGone = false;
@@ -1135,7 +1203,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
 
     const incomingRef = `origin/${branch}`;
-    const incomingSha = gitOrThrow(cwd, ['rev-parse', incomingRef]);
+    const incomingSha = prefetchedShas?.get(branch) ?? gitOrThrow(cwd, ['rev-parse', incomingRef]);
 
     // A retried commit is the commonest landing there is: the branch was cut before an earlier
     // run merged the same commit, so the merge below would answer "Already up to date" with no
@@ -1146,10 +1214,20 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       ? proveOnFetchedMain(cwd, incomingSha, { ok: true, landedSha: fetchedMainTip })
       : proveOnMain(cwd, incomingSha);
     if (already.proved) {
-      return { kind: 'done', result: await recordAlreadyLanded(cwd, branch, incomingSha, already.landedSha, setStatus) };
+      return {
+        kind: 'done',
+        result: await recordAlreadyLanded(
+          cwd,
+          branch,
+          incomingSha,
+          already.landedSha,
+          setStatus,
+          originWritableVerified
+        ),
+      };
     }
 
-    if (hasConflictMarkersInRef(cwd, incomingRef)) {
+    if (prefetchedConflictMarkers?.get(branch) ?? hasConflictMarkersInRef(cwd, incomingRef)) {
       return failBranch(incomingSha, 'incoming branch contains conflict markers');
     }
 
@@ -1180,8 +1258,9 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         return failBranch(incomingSha, reason);
       }
       let rowFailure: string | null = null;
+      const additiveStages = readAdditiveStages(cwd, realConflicts);
       for (const relPath of realConflicts) {
-        const resolved = resolveAdditiveRowFile(cwd, relPath);
+        const resolved = resolveAdditiveRowFile(cwd, relPath, additiveStages.get(relPath) ?? {});
         if (!resolved.ok) {
           rowFailure = `conflict in ${relPath}: ${resolved.reason}`;
           break;
@@ -1250,7 +1329,14 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       if (emptyProof.proved) {
         return {
           kind: 'done',
-          result: await recordAlreadyLanded(cwd, branch, incomingSha, emptyProof.landedSha, setStatus),
+          result: await recordAlreadyLanded(
+            cwd,
+            branch,
+            incomingSha,
+            emptyProof.landedSha,
+            setStatus,
+            originWritableVerified
+          ),
         };
       }
       // Nothing merged and nothing proved: pushing moves `main` nowhere, and a landing claim
@@ -1298,7 +1384,16 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         return true;
       }
       const sole = accepted[0];
-      recordResult(await quarantineBranch(cwd, sole.branch, sole.incomingSha, reason, setStatus));
+      recordResult(
+        await quarantineBranch(
+          cwd,
+          sole.branch,
+          sole.incomingSha,
+          reason,
+          setStatus,
+          originWritableVerified
+        )
+      );
       return false;
     };
 
@@ -1368,13 +1463,15 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
 
     // Strict fast-forward push (never --force).
-    assertOriginWritable(cwd);
+    assertOriginWritable(cwd, originWritableVerified);
     const pushRes = git(cwd, ['push', '--no-verify', 'origin', 'main']);
     if (pushRes.status !== 0) {
       resetTo('origin/main');
       const reason = `push to main rejected: ${(pushRes.stderr || pushRes.stdout).trim()}`;
       for (const item of accepted) {
-        recordResult(await quarantineBranch(cwd, item.branch, item.incomingSha, reason, setStatus));
+        recordResult(
+          await quarantineBranch(cwd, item.branch, item.incomingSha, reason, setStatus, originWritableVerified)
+        );
       }
       return false;
     }
@@ -1435,7 +1532,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       // `main` has moved: remember the tip. The publish itself is sent once, after the drain, so
       // one run cannot cancel the build its own next landing asks for.
       lastLandedSha = provedItems[provedItems.length - 1].landedSha;
-      assertOriginWritable(cwd);
+      assertOriginWritable(cwd, originWritableVerified);
       const branchesToDelete = provedItems.map(({ item }) => item.branch);
       const batchDel =
         branchesToDelete.length > 1
@@ -1718,8 +1815,25 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         let subGoodMain = subOriginMain;
         const subAccepted: AcceptedBranch[] = [];
 
+        const prefetchedShas = prefetchedBranches
+          ? readPrefetchedBranchShas(cwd, items.map((item) => item.branch).filter((branch) => prefetchedBranches.has(branch)))
+          : null;
+        const prefetchedConflictMarkers = prefetchedBranches
+          ? readPrefetchedConflictMarkers(
+              cwd,
+              items.map((item) => item.branch).filter((branch) => prefetchedBranches.has(branch))
+            )
+          : null;
         for (const item of items) {
-          const attempt = await tryMergeBranch(item.branch, subGoodMain, false, subOriginMain, prefetchedBranches);
+          const attempt = await tryMergeBranch(
+            item.branch,
+            subGoodMain,
+            false,
+            subOriginMain,
+            prefetchedBranches,
+            prefetchedShas,
+            prefetchedConflictMarkers
+          );
           if (attempt.kind === 'done') {
             recordPassResult(attempt.result);
           } else if (attempt.kind === 'accepted') {
@@ -1769,9 +1883,22 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         let groupGoodMain = groupOriginMain;
         const accepted: AcceptedBranch[] = [];
 
+        const prefetchedGroup = prefetchedBranches
+          ? group.filter((branch) => prefetchedBranches.has(branch))
+          : [];
+        const prefetchedShas = readPrefetchedBranchShas(cwd, prefetchedGroup);
+        const prefetchedConflictMarkers = readPrefetchedConflictMarkers(cwd, prefetchedGroup);
         for (const branch of group) {
           seenBranches.add(branch);
-          const attempt = await tryMergeBranch(branch, groupGoodMain, false, groupOriginMain, prefetchedBranches);
+          const attempt = await tryMergeBranch(
+            branch,
+            groupGoodMain,
+            false,
+            groupOriginMain,
+            prefetchedBranches,
+            prefetchedShas,
+            prefetchedConflictMarkers
+          );
           if (attempt.kind === 'done') {
             recordPassResult(attempt.result);
           } else if (attempt.kind === 'accepted') {
@@ -1851,7 +1978,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         if (!primaryRes || primaryRes.outcome === 'unverified') continue;
         for (const dup of dups) {
           try {
-            assertOriginWritable(cwd);
+            assertOriginWritable(cwd, originWritableVerified);
             gitOrThrow(cwd, ['push', 'origin', '--delete', dup.branch]);
           } catch (err) {
             console.warn(

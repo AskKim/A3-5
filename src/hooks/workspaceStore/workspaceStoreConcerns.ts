@@ -16,6 +16,7 @@ import { resolveDeepLinkableRouteName } from '../../domain/deepLinkRoutes';
 import { routeHrefFor } from '../../domain/routePaths';
 import type { WorkspaceRoute } from './workspaceRoutes';
 import { clearSaveFailureNotice } from '../../app/saveFailureNoticeStore';
+import { dismissStorageFullBanner } from '../../storage/storageProtection';
 import { createLocateConflictsInHerd, createStoreNoticeActions } from './storeNoticeActions';
 import { resolveBannerMessage } from './startupSchemaNotice';
 
@@ -335,8 +336,10 @@ export function useWorkspaceStoreNotices(deps: WorkspaceStoreNoticesDeps) {
       }),
     [setStatusMessage, setErrorMessage, setImportConflictAlert, errorMessage]
   );
-  // Dismissing the banner also clears the short line at the control that reported the failure.
+  // Dismissing hides the full-storage banner for this event across reloads; the marker stays.
+  // Dismissing any banner also clears the short line at the control that reported the failure.
   const clearErrorMessage = useCallback(() => {
+    dismissStorageFullBanner();
     storeNoticeActions.clearErrorMessage();
     clearSaveFailureNotice();
   }, [storeNoticeActions]);

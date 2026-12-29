@@ -28,19 +28,33 @@ import type { PedigreeScreenModel } from './pedigreeTypes';
 type PedigreeEmptyStateProps = Pick<
   PedigreeScreenModel,
   'speciesProfile' | 'handleOpenBlankTemplateModal'
->;
+> & {
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
+};
 
 export function PedigreeEmptyState({
   speciesProfile,
   handleOpenBlankTemplateModal,
+  onGoToHerd,
+  onOpenHerd,
 }: PedigreeEmptyStateProps) {
+  const openHerd = onGoToHerd ?? onOpenHerd;
   return (
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center text-sm text-[var(--workspace-muted)] space-y-4">
       <p>
-        Add a {speciesProfile.name.toLowerCase()} in the Herd tab to explore multi-generation
-        pedigree charts.
+        Add a {speciesProfile.name.toLowerCase()} in the Herd tab to browse pedigrees.
       </p>
-      <div className="flex justify-center">
+      <div className="flex justify-center gap-2 flex-wrap">
+        {openHerd && (
+          <button
+            type="button"
+            onClick={openHerd}
+            className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-2"
+          >
+            Open Herd
+          </button>
+        )}
         <button
           type="button"
           onClick={handleOpenBlankTemplateModal}

@@ -16,7 +16,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { countEditedSampleAnimals } from '../models';
+import {
+  countAllSpeciesRecords,
+  countEditedSampleAnimals,
+  countSpeciesTestingRecords,
+  isSampleTestingId,
+} from '../models';
 import type {
   AnimalPhoto,
   AnimalReservation,
@@ -34,15 +39,12 @@ import type {
   WoolHarvest,
   YouthProjectBook,
 } from '../models';
+import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 import {
-  buildFullPredefinedSampleSnapshot,
-  countAllSpeciesRecords,
-  countSpeciesTestingRecords,
-  isSampleTestingId,
   purgeAllSpeciesRecordsPure,
   purgeSpeciesNonTestingDataPure,
   purgeSpeciesTestingDataPure,
-} from '../sampleData';
+} from '../sampleDataPurge';
 
 const TS = '2026-12-02T09:00:00.000Z';
 const DAY = '2026-12-02';

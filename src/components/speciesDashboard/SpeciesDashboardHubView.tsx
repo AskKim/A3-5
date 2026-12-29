@@ -10,14 +10,30 @@
  * objects the screen built before, so every panel still gets the same values.
  */
 
-import type { ComponentProps, ReactNode } from 'react';
-import { isAppRouteEnabled } from '@app/ModuleHider';
+import { Sparkles } from 'lucide-react';
+import { type ComponentProps, type ReactNode, useMemo, useRef, useState } from 'react';
+import { isAppRouteEnabled, isModulePanelOn } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
-import { EDIT_PAIRING_SESSION_KEY } from '../../domain/models';
+import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
+import { buildTidyGroups, countTotalTidyItems } from '../../domain/dataHealthFixers';
+import {
+  collectSampleManagedAnimalIds,
+  EDIT_PAIRING_SESSION_KEY,
+  isSampleTestingId,
+  type WorkspaceSnapshot,
+} from '../../domain/models';
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from '../SpeciesHubBlocks';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
+import { DashboardLayoutPresetsBar } from './DashboardLayoutPresetsBar';
+import { FirstRunBackupCard } from './FirstRunBackupCard';
+import { PinnedMemoCard } from './PinnedMemoCard';
+import { QuickActionThumbBar } from './QuickActionThumbBar';
+import { QuickSnapPhotoButton } from './QuickSnapPhotoButton';
+import { SampleHerdTourCard } from './SampleHerdTourCard';
 import { SpeciesAttentionAlerts } from './SpeciesAttentionAlerts';
+import { WithdrawalPoster } from '../WithdrawalPoster';
 import {
   SpeciesDashboardOverlays,
   type SpeciesDashboardOverlayDeps,
@@ -30,6 +46,10 @@ import type { SpeciesDashboardState } from './useSpeciesDashboardState';
 const SchedulerGantt = lazyNamedRoute<
   ComponentProps<typeof import('../SchedulerGantt')['SchedulerGantt']>
 >(() => import('../SchedulerGantt'), 'SchedulerGantt', 'Scheduler Gantt');
+
+const HerdTidyWizardModal = lazyNamedRoute<
+  ComponentProps<typeof import('../diagnostics/HerdTidyWizardModal')['HerdTidyWizardModal']>
+>(() => import('../diagnostics/HerdTidyWizardModal'), 'HerdTidyWizardModal', 'Tidy Herd Wizard');
 
 export function buildSpeciesDashboardOverlayDeps(
   state: SpeciesDashboardState,
@@ -81,9 +101,13 @@ interface SpeciesDashboardHubViewProps {
   onNavigate: SpeciesDashboardStoreProps['onNavigate'];
   onOpenAnimal: SpeciesDashboardStoreProps['onOpenAnimal'];
   onOpenHealthReference: SpeciesDashboardStoreProps['onOpenHealthReference'];
+  onOpenImportExportHub?: SpeciesDashboardStoreProps['onOpenImportExportHub'];
   overlayDeps: SpeciesDashboardOverlayDeps;
   hubBlockDeps: SpeciesHubBlockDeps;
   speciesSettingsSection: ReactNode;
+  backupDrillReminder?: ReactNode;
+  snapshot: WorkspaceSnapshot;
+  onSaveAnimalDraft: (draft: AnimalSaveDraft) => Promise<string | null>;
 }
 
 export function SpeciesDashboardHubView({
@@ -92,10 +116,16 @@ export function SpeciesDashboardHubView({
   onNavigate,
   onOpenAnimal,
   onOpenHealthReference,
+  onOpenImportExportHub,
   overlayDeps,
   hubBlockDeps,
   speciesSettingsSection,
+  backupDrillReminder,
+  snapshot,
+  onSaveAnimalDraft,
 }: SpeciesDashboardHubViewProps) {
+  const [tidyOpen, setTidyOpen] = useState(false);
+  const tidyOpenerRef = useRef<HTMLButtonElement | null>(null);
   const { openBinder } = form;
   const {
     speciesProfile,
@@ -115,9 +145,66 @@ export function SpeciesDashboardHubView({
     activeConflicted: activeConflictAnimalCount,
     locateConflicts: onLocateConflicts,
     orderedBlockIds,
+    visibleBlockIds,
+    hiddenEnabledCount,
+    activeDashboardPreset,
+    applyDashboardPreset,
+    showAllDashboardBlocks,
   } = state;
+
+  const healthReport = useMemo(
+    () => analyzeWorkspaceDataHealth(snapshot),
+    [
+      snapshot.animals,
+      snapshot.breedings,
+      snapshot.careLogs,
+      snapshot.animalPhotos,
+      snapshot.speciesProfiles,
+      snapshot.settings,
+      snapshot.woolHarvests,
+    ]
+  );
+  const tidyCount = useMemo(
+    () => countTotalTidyItems(buildTidyGroups(healthReport, speciesProfile.name, snapshot)),
+    [healthReport, speciesProfile.name, snapshot.animals, snapshot.speciesProfiles]
+  );
+
+  const isActiveSpeciesSampleMode = useMemo(() => {
+    const managed = collectSampleManagedAnimalIds(snapshot.animals ?? animals);
+    return animals.some((a) => !a.deletedAtIso && (isSampleTestingId(a.id) || managed.has(a.id)));
+  }, [animals, snapshot.animals]);
+
   return (
     <div className="space-y-6">
+      <SampleHerdTourCard isSampleMode={isActiveSpeciesSampleMode} onNavigate={onNavigate} />
+
+      <FirstRunBackupCard
+        snapshot={snapshot}
+        backupSyncStatus={state.backupSyncStatus}
+        onOpenBackup={() => {
+          if (onOpenImportExportHub) onOpenImportExportHub('backup');
+          else onNavigate('importExport');
+        }}
+      />
+
+      {backupDrillReminder}
+
+      <PinnedMemoCard
+        speciesProfile={speciesProfile}
+        onOpenMemo={() => onNavigate('memo')}
+      />
+
+      <QuickSnapPhotoButton
+        animals={animals}
+        recentAnimalId={state.store.selectedAnimalId}
+        optimizationPresetId={settings.imageOptimizationPreset}
+        onSavePhoto={async (animal, payload) => {
+          await state.store.addOptimizedAnimalPhotos(animal, [payload]);
+        }}
+      />
+
+      <QuickActionThumbBar onNavigate={onNavigate} />
+
       <SpeciesPulseStrip
         onNavigate={onNavigate}
         onOpenHealthReference={onOpenHealthReference}
@@ -135,6 +222,8 @@ export function SpeciesDashboardHubView({
         settings={settings}
       />
 
+      {isModulePanelOn('withdrawal-poster') && <WithdrawalPoster state={state} />}
+
       <SpeciesAttentionAlerts
         speciesProfile={speciesProfile}
         attentionAlert={attentionAlert}
@@ -145,6 +234,45 @@ export function SpeciesDashboardHubView({
         onOpenAnimal={onOpenAnimal}
         onNavigate={onNavigate}
       />
+
+      {tidyCount > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]">
+          <div className="min-w-0">
+            <div className="text-sm font-semibold text-[var(--workspace-ink)]">
+              5-Minute Tidy Check
+            </div>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              {tidyCount} quick {speciesProfile.name.toLowerCase()} record item
+              {tidyCount === 1 ? '' : 's'} ready to review inline.
+            </p>
+          </div>
+          <button
+            ref={tidyOpenerRef}
+            type="button"
+            onClick={() => setTidyOpen(true)}
+            className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+          >
+            <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Tidy Herd ({tidyCount})</span>
+          </button>
+        </div>
+      )}
+
+      {tidyOpen && (
+        <HerdTidyWizardModal
+          report={healthReport}
+          activeSpecies={speciesProfile.name}
+          speciesProfile={speciesProfile}
+          snapshot={snapshot}
+          onSaveAnimalDraft={onSaveAnimalDraft}
+          onOpenAnimal={onOpenAnimal}
+          onClose={() => {
+            setTidyOpen(false);
+            queueMicrotask(() => tidyOpenerRef.current?.focus());
+          }}
+        />
+      )}
+
       {/* Main Reorderable Subunit Blocks */}
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -156,8 +284,19 @@ export function SpeciesDashboardHubView({
           </span>
         </div>
 
+        <DashboardLayoutPresetsBar
+          enabledBlockIds={orderedBlockIds}
+          activePreset={activeDashboardPreset}
+          hiddenEnabledCount={hiddenEnabledCount}
+          onApplyPreset={applyDashboardPreset}
+          onShowAll={showAllDashboardBlocks}
+        />
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          {<SpeciesHubBlockMap deps={hubBlockDeps} blockIds={orderedBlockIds} />}
+          <SpeciesHubBlockMap
+            deps={{ ...hubBlockDeps, orderedBlockIds: visibleBlockIds }}
+            blockIds={visibleBlockIds}
+          />
         </div>
       </div>
 

@@ -17,6 +17,7 @@ export function buildDashboardStoreStub(
 ): SpeciesDashboardStore {
   return {
     activeSpeciesName: 'Rabbit',
+    addOptimizedAnimalPhotos: vi.fn(async () => 1),
     applySmartTaskEscalations: vi.fn(),
     assignAnimalToCage: vi.fn(async () => true),
     backupSyncStatus: null,
@@ -43,11 +44,13 @@ export function buildDashboardStoreStub(
     reconcileP2pOutboxOps: vi.fn(),
     reorderSpeciesHubBlocks: vi.fn(),
     rescheduleTask: vi.fn(),
+    saveAnimal: vi.fn(async () => null),
     saveCage: vi.fn(async () => true),
     saveShow: vi.fn(async () => true),
     saveSpeciesProfile: vi.fn(),
     saveTask: vi.fn(),
     seedSpeciesSampleData: vi.fn(),
+    selectedAnimalId: null,
     setHighlightedCageId: vi.fn(),
     setHighlightedTaskId: vi.fn(),
     syncOperations: [],

@@ -109,6 +109,8 @@ describe('safety Backup Copy gating (Audit #1 finding #1)', () => {
             replaceSnapshot,
             clearLocalSyncAndBackupReminderState: vi.fn(async () => undefined),
             clearWipedRecoveryContext: vi.fn(),
+            getActiveSpeciesName: () => 'Rabbit',
+            setActiveSpeciesName: vi.fn(),
             reloadFromAdapter: vi.fn(async () => undefined),
             notify: vi.fn(),
             reportPersistenceFailure,

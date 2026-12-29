@@ -17,7 +17,15 @@
  * visibility rule.
  */
 
+import { useSyncExternalStore } from 'react';
 import { isAdminOwnedRoute } from '@app/moduleHiderIds';
+import { getSpeciesDueCounts, subscribeSpeciesDueCounts } from '@app/speciesDueCountsStore';
+import {
+  formatOtherSpeciesAttentionNote,
+  formatSpeciesOptionLabel,
+  lookupSpeciesDueSummary,
+  type SpeciesDueSummary,
+} from '../domain/speciesDueCounts';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 
 /** Routes that show no single species, on top of everything Admin owns. The memo pad owns its own
@@ -42,12 +50,25 @@ interface ActiveSpeciesSwitcherProps {
   readonly activeSpeciesName: string;
   readonly speciesProfiles: readonly { readonly id: string; readonly name: string }[];
   readonly profile: SpeciesProfileLabels;
+  readonly dueCountsBySpecies?: Readonly<Record<string, SpeciesDueSummary>>;
   readonly onSelectSpecies: (speciesName: string) => void;
   readonly onSwitchSpeciesHome: () => void;
 }
 
 /** The select's last entry: it opens the species hub instead of choosing a species in place. */
 const ALL_SPECIES_OPTION = '__all-species__';
+
+/** Truncates only overly long species names so due/overdue counts stay visible inside `<select>`. */
+function formatSwitcherOptionText(
+  speciesName: string,
+  summary?: SpeciesDueSummary
+): string {
+  const maxNameLength = 24;
+  if (summary && summary.totalAttention > 0 && speciesName.length > maxNameLength) {
+    return formatSpeciesOptionLabel(`${speciesName.slice(0, maxNameLength - 1).trimEnd()}…`, summary);
+  }
+  return formatSpeciesOptionLabel(speciesName, summary);
+}
 
 /** True when the bar belongs on this route: a species workspace that Admin does not own. */
 export function showsSpeciesSwitcher(route: WorkspaceRoute): boolean {
@@ -60,10 +81,24 @@ export function ActiveSpeciesSwitcher({
   activeSpeciesName,
   speciesProfiles,
   profile,
+  dueCountsBySpecies,
   onSelectSpecies,
   onSwitchSpeciesHome,
 }: ActiveSpeciesSwitcherProps) {
+  const liveDueCounts = useSyncExternalStore(
+    subscribeSpeciesDueCounts,
+    getSpeciesDueCounts,
+    getSpeciesDueCounts
+  );
+
   if (!showsSpeciesSwitcher(route)) return null;
+
+  const resolvedDueCounts = dueCountsBySpecies ?? liveDueCounts;
+  const otherSpeciesNote = formatOtherSpeciesAttentionNote(
+    speciesProfiles,
+    activeSpeciesName,
+    resolvedDueCounts
+  );
 
   return (
     <div
@@ -91,18 +126,33 @@ export function ActiveSpeciesSwitcher({
         >
           {speciesProfiles.map((sp) => (
             <option key={sp.id} value={sp.name}>
-              {sp.name}
+              {formatSwitcherOptionText(sp.name, lookupSpeciesDueSummary(sp, resolvedDueCounts))}
             </option>
           ))}
           <option value={ALL_SPECIES_OPTION}>All Species — choose another…</option>
         </select>
 
         <span className="text-xs text-(--workspace-muted) hidden md:inline">
-          {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
-          {profile.gestationDays}d gestation
+          <span aria-hidden="true">
+            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+            {profile.gestationDays}d gestation
+          </span>
+          <span className="sr-only">
+            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+            {profile.gestationDays} days gestation
+          </span>
         </span>
       </div>
 
+      {otherSpeciesNote && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="text-xs text-(--workspace-ink) min-w-0 max-w-full sm:whitespace-nowrap tabular-nums"
+        >
+          {otherSpeciesNote}
+        </p>
+      )}
     </div>
   );
 }

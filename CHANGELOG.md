@@ -56,6 +56,17 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Wool & fiber harvests and IAGARB scoring is not in this build (`wool` is switched off for now).
 - Cages, pens & the facility board is not in this build (`cages` is switched off for now).
 - Evans XML import and export is not in this build (`evans` is switched off for now).
+- Storage Forecast is not in this build (`storage-forecast` is switched off for now).
+- Read-Only Safe Mode is not in this build (`read-only-safe-mode` is switched off for now).
+- Withdrawal Hold Poster is not in this build (`withdrawal-poster` is switched off for now).
+- Scoped Cache Reset is not in this build (`scoped-cache-reset` is switched off for now).
+- Rescue Bundle is not in this build (`rescue-bundle` is switched off for now).
+- Veterinary Visit Packet is not in this build (`vet-visit-packet` is switched off for now).
+- Linebreeding Map is not in this build (`linebreeding-map` is switched off for now).
+- Co-Ownership / Lease Attribution is not in this build (`ownership-attribution` is switched off for now).
+- Ownership is not in this build (`ownership` is switched off for now).
+- Descendant Poster is not in this build (`descendant-poster` is switched off for now).
+- Descendants is not in this build (`descendants` is switched off for now).
 
 ## v0.1.0-alpha.3 - 2026-11-28
 

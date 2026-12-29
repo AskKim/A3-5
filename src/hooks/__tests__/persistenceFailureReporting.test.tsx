@@ -32,8 +32,10 @@ vi.mock('../../storage/crashLogger', async (importOriginal) => {
 
 /** Lets one test make the background cloud scheduler throw without breaking boot. */
 const cloudState = vi.hoisted(() => ({ throwOnRead: false }));
-vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../storage/cloudAppFolderSync')>();
+vi.mock('../../storage/cloudAppFolderSyncClientState', async (importOriginal) => {
+  const actual = await importOriginal<
+    typeof import('../../storage/cloudAppFolderSyncClientState')
+  >();
   return {
     ...actual,
     getCloudSyncClientState: () => {

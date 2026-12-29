@@ -15,6 +15,9 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
+const CARD = 'p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+const MUTED_XS = 'text-[11px] text-[var(--workspace-muted)]';
+
 type DiagnosticsMetricsCardProps = Pick<
   DiagnosticsBindings,
   | 'config'
@@ -41,15 +44,15 @@ export function DiagnosticsMetricsCard(props: DiagnosticsMetricsCardProps) {
     <>
           {/* Live Metrics & Retention Controls */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <div className="text-[11px] text-[var(--workspace-muted)]">Stored Logs</div>
+        <div className={CARD}>
+          <div className={MUTED_XS}>Stored Logs</div>
           <div className="font-mono font-semibold tabular-nums mt-0.5">{entries.length}</div>
           <div className="text-[10px] text-[var(--workspace-muted)] mt-0.5">
             of 500 cap · {config.retentionDays}-day window
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <div className="text-[11px] text-[var(--workspace-muted)]">Errors / Crashes</div>
+        <div className={CARD}>
+          <div className={MUTED_XS}>Errors / Crashes</div>
           <div
             className={`font-mono font-semibold tabular-nums mt-0.5 ${
               errorEntriesCount > 0 ? 'text-[var(--workspace-danger)]' : ''
@@ -58,8 +61,8 @@ export function DiagnosticsMetricsCard(props: DiagnosticsMetricsCardProps) {
             {errorEntriesCount}
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <div className="text-[11px] text-[var(--workspace-muted)]">Memory Alerts</div>
+        <div className={CARD}>
+          <div className={MUTED_XS}>Memory Alerts</div>
           <div
             className={`font-mono font-semibold tabular-nums mt-0.5 ${
               (summary?.memoryWarningCount || 0) > 0 ? 'text-[var(--workspace-terracotta)]' : ''
@@ -68,8 +71,8 @@ export function DiagnosticsMetricsCard(props: DiagnosticsMetricsCardProps) {
             {summary?.memoryWarningCount ?? 0}
           </div>
         </div>
-        <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          <div className="text-[11px] text-[var(--workspace-muted)]">JS Heap RAM</div>
+        <div className={CARD}>
+          <div className={MUTED_XS}>JS Heap RAM</div>
           <div className="font-mono font-semibold tabular-nums mt-0.5 truncate">
             {currentHeapUsed !== null && currentHeapUsed !== undefined
               ? `${formatByteSizePure(currentHeapUsed)}${

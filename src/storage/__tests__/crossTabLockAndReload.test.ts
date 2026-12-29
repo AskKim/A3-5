@@ -46,7 +46,8 @@ import {
 } from '../localSyncChannels';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { listRollingSnapshotBackups, saveRollingSnapshotBackup } from '../storageProtection';
-import { IDB_WRITE_EPOCH_KEY, WebSqliteAdapter } from '../webSqliteAdapter';
+import { WebSqliteAdapter } from '../webSqliteAdapter';
+import { IDB_WRITE_EPOCH_KEY } from '../sqliteIdbPersistence';
 
 interface SharedMockIdbEnv {
   kvStores: Map<string, Map<string, unknown>>;

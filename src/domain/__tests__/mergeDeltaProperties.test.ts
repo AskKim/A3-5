@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WorkspaceSnapshot } from '../models';
-import { diffSnapshotsToSyncOperations, mergeDeltaOperations } from '../syncOutbox';
+import { diffSnapshotsToSyncOperations } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import { makeAnimal, makeEmptySnapshot } from './testFixtures';
 
 /**

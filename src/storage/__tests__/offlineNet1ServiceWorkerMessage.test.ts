@@ -55,8 +55,24 @@ describe('Manual Offline Mode tells the service worker (OFFLINE-NET-1)', () => {
   });
 
   it('does not fail when there is no controlling worker', async () => {
-    const { setManualOfflineMode } = await import('../storageProtection');
+    const postMessage = vi.fn();
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { controller: null, postMessage },
+    });
+    const { getConnectivitySnapshot, isOfflineNow, setManualOfflineMode } = await import(
+      '../storageProtection'
+    );
 
     expect(() => setManualOfflineMode(true)).not.toThrow();
+
+    expect(getConnectivitySnapshot()).toMatchObject({
+      manualOffline: true,
+      reason: 'manual_offline',
+      isEffectivelyOnline: false,
+    });
+    expect(isOfflineNow()).toBe(true);
+    expect(localStorage.getItem('pedigree_manual_offline_v1')).toBe('true');
+    expect(postMessage).not.toHaveBeenCalled();
   });
 });

@@ -92,6 +92,11 @@ export function WeightField({
           </option>
         ))}
       </select>
+      {unit === 'lbs_oz_hash' && (
+        <p className="basis-full text-xs text-[var(--workspace-muted)]">
+          In the 7#6 format, the number before # is pounds and the number after # is ounces.
+        </p>
+      )}
     </div>
   );
 }

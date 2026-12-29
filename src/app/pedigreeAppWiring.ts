@@ -73,6 +73,7 @@ import {
   configureCapturedIdeasBackingStore,
   configureStorageProtectionBridge,
   getBrowserOnlineStatus,
+  writeIosStorageBridgeMissingKnown,
   getEffectiveOnlineStatus,
   isIosBrowser,
   isStandalonePwa,
@@ -80,6 +81,7 @@ import {
 } from '../storage/storageProtection';
 import { WebSqliteAdapter } from '../storage/webSqliteAdapter';
 import { scopeStorageKey } from '../storage/storageNamespace';
+import { isModulePanelOn } from './moduleHiderIds';
 import { resolveOAuthRedirectUri } from '@engine/bridge/nativeOAuth';
 import { configureLazyRouteDefaults } from '@utils/lazyRoute';
 import { FRESH_RELOAD_STORAGE_KEY } from '../domain/freshShellReloadKeys';
@@ -92,10 +94,14 @@ import {
 import {
   configureWebFileBridge,
   configureWebFileRuntime,
-  shareTextFileOrDownload,
-} from '@utils/webFileActions';
+} from '@utils/webFileActionsConfig';
 
-export { shareTextFileOrDownload };
+export async function shareTextFileOrDownload(
+  params: Parameters<typeof import('@utils/webFileActions').shareTextFileOrDownload>[0]
+): Promise<import('@utils/webFileActions').FileShareOutcome> {
+  const { shareTextFileOrDownload: share } = await import('@utils/webFileActions');
+  return share(params);
+}
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
@@ -103,6 +109,35 @@ const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
 let cachedDefaultPedigreeBridge: IPlatformBridge | null = null;
 let runtimeDefaultsInitialized = false;
 let bridgeDiagnosticsUnsubscribe: (() => void) | null = null;
+let iosStorageBridgeMissingDiagnosticRecorded = false;
+
+/**
+ * Records (once per boot) that an iOS shell has no usable native storage port: writes the
+ * keeper-facing marker and emits the `IOS_STORAGE_BRIDGE_MISSING` diagnostic. The app keeps
+ * running on the durable browser store; the warning is what tells the keeper the risk.
+ */
+function recordIosStorageBridgeMissing(bridge: IPlatformBridge): void {
+  writeIosStorageBridgeMissingKnown();
+  if (iosStorageBridgeMissingDiagnosticRecorded) return;
+  iosStorageBridgeMissingDiagnosticRecorded = true;
+  const message =
+    'iOS WKWebView requires a working native SQLite storage bridge; the iPhone shell has no native storage port, iOS may erase the browser store, and the herd can vanish on the next reload (7-day WebKit eviction).';
+  try {
+    bridge.logDiagnostic('error', 'IOS_STORAGE_BRIDGE_MISSING', message);
+  } catch {
+    // A bridge without a diagnostic sink must not break boot.
+  }
+  logDiagnosticEvent({
+    level: 'error',
+    category: 'storage',
+    message: `[IOS_STORAGE_BRIDGE_MISSING] ${message}`,
+  });
+}
+
+/** Resets the once-per-boot diagnostic guard for tests. */
+export function resetIosStorageBridgeMissingDiagnosticForTests(): void {
+  iosStorageBridgeMissingDiagnosticRecorded = false;
+}
 
 export interface GoogleCalendarClientHooks {
   onDiagnosticEvent?: (entry: {
@@ -229,6 +264,9 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
     );
   } else {
     configureCapturedIdeasBackingStore(null);
+    if (caps.requiresIosStorageBridge) {
+      recordIosStorageBridgeMissing(activeBridge);
+    }
   }
   // The engine bridge buffers its own diagnostics because `@engine` may not import the app's crash
   // logger. Forward them here so a failed OPFS, IndexedDB or share call reaches the diagnostics
@@ -266,19 +304,57 @@ export function createPedigreeDomainStorageAdapter(options: {
   backingStore?: IStorageAdapter;
   namespace?: string;
 } = {}): StorageAdapter {
+  let adapter: StorageAdapter;
   if (options.backingStore) {
-    return new WebSqliteAdapter(undefined, options.backingStore);
+    adapter = new WebSqliteAdapter(undefined, options.backingStore);
+  } else {
+    const activeBridge = options.bridge ?? getDefaultPedigreeBridge();
+    const caps = activeBridge.getCapabilities();
+    if (caps.requiresIosStorageBridge && caps.hasNativeBridge && activeBridge.invokeStorageBridge) {
+      const nativeBacking = new NativeBridgeStorageAdapter(
+        activeBridge,
+        options.namespace || scopeStorageKey('pedigree_db')
+      );
+      adapter = new WebSqliteAdapter(undefined, nativeBacking);
+    } else {
+      if (caps.requiresIosStorageBridge) {
+        recordIosStorageBridgeMissing(activeBridge);
+      }
+      adapter = new WebSqliteAdapter();
+    }
   }
-  const activeBridge = options.bridge ?? getDefaultPedigreeBridge();
-  const caps = activeBridge.getCapabilities();
-  if (caps.requiresIosStorageBridge && caps.hasNativeBridge && activeBridge.invokeStorageBridge) {
-    const nativeBacking = new NativeBridgeStorageAdapter(
-      activeBridge,
-      options.namespace || scopeStorageKey('pedigree_db')
-    );
-    return new WebSqliteAdapter(undefined, nativeBacking);
-  }
-  return new WebSqliteAdapter();
+  return withReadOnlySafeModeGuard(adapter);
+}
+
+/**
+ * Blocks every storage write while Read-Only Safe Mode is on (its hidden module is active).
+ * The guard reads the browser-local module override, which `enableReadOnlySafeMode` and the
+ * `?safe=1` startup sync turn on, so no extra state chunk joins the boot closure.
+ */
+export function withReadOnlySafeModeGuard(adapter: StorageAdapter): StorageAdapter {
+  return new Proxy(adapter, {
+    get(target, property) {
+      const value = target[property as keyof StorageAdapter] as unknown;
+      if (
+        typeof value === 'function' &&
+        typeof property === 'string' &&
+        /^(save|delete|replace|importRaw|rebuild)/.test(property)
+      ) {
+        return (...args: unknown[]) =>
+          isModulePanelOn('read-only-safe-mode')
+            ? Promise.reject(
+                Object.assign(
+                  new Error(
+                    'Read-Only Safe Mode is on — export your data first before making changes.'
+                  ),
+                  { keeperMessage: true }
+                )
+              )
+            : (value as (...callArgs: unknown[]) => unknown).apply(target, args);
+      }
+      return value;
+    },
+  });
 }
 
 export async function createPedigreeStorageRuntime(options: {

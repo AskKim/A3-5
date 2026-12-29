@@ -185,7 +185,8 @@ function generatedInventory(): string {
   const lines = sourceFiles.reduce((total, file) => total + read(file).split('\n').length, 0);
   const testLines = testFiles.reduce((total, file) => total + read(file).split('\n').length, 0);
 
-  const catalog = buildModuleCatalog(sourceFiles);
+  // The module split counts the same full list `MODULES.md` does; `Source files` and `Tests` stay `src/` only.
+  const catalog = buildModuleCatalog(moduleSourcePaths());
 
   const byLayer = new Map<string, { files: number; loc: number }>();
   for (const file of sourceFiles) {
@@ -417,11 +418,48 @@ function generatedLedgerRecent(): string {
   ].join('\n');
 }
 
+/** True for the non-test source files `scripts/list-modules.ts` counts. */
+function isModuleSource(relativePath: string): boolean {
+  return /\.(?:ts|tsx|css)$/.test(relativePath) && !/\.test\.tsx?$/.test(relativePath);
+}
+
+/** Repository-relative path as `MODULES.md` names it: the framework root prefix is dropped. */
+function normalizeFrameworkPath(relativePath: string): string {
+  const base = frameworkRoot();
+  return base && relativePath.startsWith(base) ? relativePath.slice(base.length) : relativePath;
+}
+
+/**
+ * The full non-test module list `scripts/list-modules.ts` walks: `src/` (no `__tests__/`) plus the
+ * engine, features and utils trees, every path normalised the way `MODULES.md` names it. The
+ * repository footprint keeps `src/` only; the module split uses this list so it matches `MODULES.md`.
+ */
+function moduleSourcePaths(): string[] {
+  const collect = (dir: string, out: string[] = []): string[] => {
+    if (!fs.existsSync(dir)) return out;
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === '__tests__') continue;
+        collect(full, out);
+      } else if (isModuleSource(entry.name)) {
+        const relativePath = path.relative(ROOT, full).split(path.sep).join('/');
+        out.push(normalizeFrameworkPath(relativePath));
+      }
+    }
+    return out;
+  };
+  return Array.from(
+    new Set([
+      ...collect(path.join(ROOT, 'src')),
+      ...[ENGINE_DIR, FEATURES_DIR, UTILS_DIR].flatMap((dir) => collect(path.join(ROOT, dir))),
+    ])
+  );
+}
+
 function generatedModuleSplit(): string {
-  const files = walk(path.join(ROOT, 'src'))
-    .filter((file) => /\.(?:ts|tsx|css)$/.test(file) && !/\.test\.tsx?$/.test(file));
-  // Same list `list-modules.ts` walks (`__tests__/` excluded), so the split matches MODULES.md.
-  const catalog = buildModuleCatalog(files);
+  // Same list `list-modules.ts` walks (`src` plus engine, features and utils), so the split matches MODULES.md.
+  const catalog = buildModuleCatalog(moduleSourcePaths());
   const row = (label: string, count: number, share: string): string => `| ${label} | ${count} | ${share} |`;
   const percent = (count: number): string => `${((count / catalog.totalModules) * 100).toFixed(1)}%`;
   return [

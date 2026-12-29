@@ -36,19 +36,23 @@
 
 import {
   SHARE_INBOX_CACHE,
+  SHARE_INBOX_MAX_FILE_BYTES,
+  SHARE_INBOX_MAX_TOTAL_BYTES,
   SHARE_INBOX_NAME_HEADER,
   SHARE_INBOX_SLOTS,
 } from './shareTargetInbox';
-
-/** Caps for the share inbox; `src/sw.ts` passes its own copies so the pinned invariants hold. */
-const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
-const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
 /**
  * Overhead a multipart body carries beside its files: boundaries, part headers and the form fields.
  * The declared `content-length` covers the whole body, so an early refusal has to leave room for it.
  */
 const SHARE_BODY_HEADER_ALLOWANCE_BYTES = 64 * 1024;
+
+/**
+ * Share text is a title, link and short note; 16,000 characters leaves room for a long note while
+ * refusing a text bomb before any attached file is read or parked.
+ */
+export const SHARE_TEXT_MAX_CHARS = 16_000;
 
 /**
  * True when a share POST declares a body larger than every file it is allowed to park.
@@ -75,8 +79,10 @@ type ShareIntakeReason =
   | 'unreadable-body'
   | 'storage-failure'
   | 'too-large'
+  | 'empty-file'
   | 'empty-payload'
   | 'text-only'
+  | 'text-too-long'
   | 'foreign-origin';
 
 export type ShareIntakeResult =
@@ -111,8 +117,10 @@ const SHARE_INTAKE_REASONS: readonly ShareIntakeReason[] = [
   'unreadable-body',
   'storage-failure',
   'too-large',
+  'empty-file',
   'empty-payload',
   'text-only',
+  'text-too-long',
   'foreign-origin',
 ];
 
@@ -213,11 +221,15 @@ export function describeShareIntake(result: ShareIntakeResult): ShareIntakeLogLi
         level: 'warn',
         message: 'A shared file was refused: it exceeds the import size limit',
       };
+    case 'empty-file':
+      return { level: 'warn', message: 'A shared file was refused: it is empty (0 bytes)' };
     case 'text-only':
       return {
         level: 'warn',
         message: 'A shared link or text arrived; only files can be imported',
       };
+    case 'text-too-long':
+      return { level: 'warn', message: 'A shared link or text was refused: it is too long' };
     case 'empty-payload':
       return { level: 'warn', message: 'A share arrived with no file, link or text' };
     case 'unreadable-body':
@@ -232,12 +244,17 @@ export function describeShareIntake(result: ShareIntakeResult): ShareIntakeLogLi
   }
 }
 
-/** True when the form carries any of the fields a text or link share uses. */
-function carriesTextPayload(form: FormData): boolean {
-  return ['title', 'text', 'url'].some((field) => {
+/** Reports whether the form carries a text/link payload, and whether any field is over the cap. */
+function inspectTextPayload(form: FormData): { present: boolean; overLimit: boolean } {
+  let present = false;
+  let overLimit = false;
+  for (const field of ['title', 'text', 'url']) {
     const value = form.get(field);
-    return typeof value === 'string' && value.trim().length > 0;
-  });
+    if (typeof value !== 'string') continue;
+    if (value.trim().length > 0) present = true;
+    if (value.length > SHARE_TEXT_MAX_CHARS) overLimit = true;
+  }
+  return { present, overLimit };
 }
 
 /**
@@ -281,23 +298,36 @@ export async function intakeSharedFiles(
     typeof File === 'undefined'
       ? []
       : entries.filter((entry): entry is File => entry instanceof File);
+  const textPayload = inspectTextPayload(form);
   if (files.length === 0) {
-    return { status: 'rejected', reason: carriesTextPayload(form) ? 'text-only' : 'empty-payload' };
+    return { status: 'rejected', reason: textPayload.present ? 'text-only' : 'empty-payload' };
   }
+  if (textPayload.overLimit) return { status: 'rejected', reason: 'text-too-long' };
 
   const maxFileBytes = deps.maxFileBytes ?? SHARE_INBOX_MAX_FILE_BYTES;
   const slots = deps.slots ?? SHARE_INBOX_SLOTS;
 
   let acceptedBytes = 0;
   const accepted: File[] = [];
+  let sawEmptyFile = false;
+  let sawOverLimitFile = false;
   for (const file of files) {
-    if (file.size > maxFileBytes) continue;
-    if (acceptedBytes + file.size > maxTotalBytes) continue;
+    if (file.size === 0) {
+      sawEmptyFile = true;
+      continue;
+    }
+    if (file.size > maxFileBytes || acceptedBytes + file.size > maxTotalBytes) {
+      sawOverLimitFile = true;
+      continue;
+    }
     acceptedBytes += file.size;
     accepted.push(file);
   }
   if (accepted.length === 0) {
-    return { status: 'rejected', reason: 'too-large' };
+    return {
+      status: 'rejected',
+      reason: sawEmptyFile && !sawOverLimitFile ? 'empty-file' : 'too-large',
+    };
   }
 
   const parked = accepted.slice(0, slots);

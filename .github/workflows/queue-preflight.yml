@@ -117,11 +117,20 @@ jobs:
           git config user.email "queue-preflight[bot]@users.noreply.github.com"
           # Install merge=ours and merge=budget drivers so rendered files (e.g. KNOWLEDGE_BASE.md)
           # do not trigger false-positive merge conflicts during speculative preflight.
-          npm run prepare >/dev/null 2>&1 || true
+          if ! npm run prepare >/tmp/preflight-prepare.log 2>&1; then
+            post_status "failure" "preflight: merge-driver setup (npm run prepare) failed"
+            tail -n 60 /tmp/preflight-prepare.log
+            exit 1
+          fi
           git fetch origin main --quiet
 
           if ! git merge --no-edit --no-ff origin/main >/tmp/preflight-merge.log 2>&1; then
-            post_status "failure" "preflight: merge conflict with origin/main"
+            if grep -Eq 'CONFLICT|Automatic merge failed' /tmp/preflight-merge.log; then
+              post_status "failure" "preflight: merge conflict with origin/main"
+            else
+              FIRST_ERROR=$(grep -m1 -iE 'error|fatal' /tmp/preflight-merge.log || echo "unknown error")
+              post_status "failure" "preflight: merge with origin/main failed: ${FIRST_ERROR}"
+            fi
             cat /tmp/preflight-merge.log
             exit 1
           fi

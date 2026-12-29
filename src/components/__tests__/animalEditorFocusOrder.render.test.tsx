@@ -44,7 +44,10 @@ afterEach(() => {
 describe('FOCUS-ADD-RABBIT-1 duplicate ear-number warning', () => {
   it('moves focus and scrolls to the warning, and a second Save press does not save past it', async () => {
     const scrollSpy = vi.fn();
-    const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+    const originalScrollIntoView = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'scrollIntoView'
+    );
     Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', {
       configurable: true,
       writable: true,
@@ -77,7 +80,7 @@ describe('FOCUS-ADD-RABBIT-1 duplicate ear-number warning', () => {
       expect(onSave).not.toHaveBeenCalled();
     } finally {
       if (originalScrollIntoView) {
-        HTMLElement.prototype.scrollIntoView = originalScrollIntoView;
+        Object.defineProperty(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
       } else {
         Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView');
       }

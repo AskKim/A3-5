@@ -81,7 +81,7 @@ function describeCutShortSqliteRefusal(fileName: string, message: string): strin
  * the file could not be read and should be tried again.
  */
 function describeDamagedSqliteRefusal(fileName: string, message: string): string | null {
-  if (!/disk image is (malformed|corrupt)|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(message)) {
+  if (!/disk image is (malformed|corrupt)|malformed database schema|invalid rootpage|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(message)) {
     return null;
   }
   return `"${fileName}" is cut short or damaged, so it cannot be read as a complete SQLite backup.${PICK_COMPLETE}${NOTHING_CHANGED_TEXT}`;
@@ -167,6 +167,9 @@ export function describeUnreadableBackup(
   if (damagedSqlite) return damagedSqlite;
   const foreignFormat = describeForeignFormatRefusal(fileName, message);
   if (foreignFormat) return foreignFormat;
+  if (/does not contain a backup from The Free Pedigree Project/i.test(message)) {
+    return `"${fileName}" is missing parts: no pedigree-backup.json or photos/manifest.json. Pick a full backup.${NOTHING_CHANGED_TEXT}`;
+  }
   const wrongFile = describeWrongFileRefusal(fileName, message);
   if (wrongFile) return wrongFile;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, message);
@@ -184,7 +187,11 @@ export function describeUnreadableBackup(
   }
   if (/\.html?$/i.test(fileName)) {
     const chartExt = /\.html$/i.test(fileName) ? '.HTML' : '.HTM';
-    return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet.${NOTHING_CHANGED_TEXT}`;
+    return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet. Pick a .JSON, .ZIP or .SQLITE backup instead.${NOTHING_CHANGED_TEXT}`;
+  }
+  const renamed = /^file bytes are (.+)$/.exec(message);
+  if (renamed) {
+    return `"${fileName}" is not a backup: it holds ${renamed[1]}. Pick a real backup.${NOTHING_CHANGED_TEXT}`;
   }
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =

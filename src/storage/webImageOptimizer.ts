@@ -41,10 +41,14 @@ import {
 } from '@utils/canvasUtils';
 import { isFileReaderSupported, readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import {
+  isImageFileLike,
   isSvgImageInput,
+  sanitizeFileName,
   MAX_IMAGE_PIXEL_DIMENSION,
   MAX_IMAGE_TOTAL_PIXELS,
+  MAX_PHOTO_BATCH_COUNT,
   MAX_PHOTO_UPLOAD_BYTES,
+  rasterMimeTypeFromBytes,
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { AnimalPhoto, nowIsoUtc } from '../domain/models';
@@ -53,8 +57,9 @@ import {
   detectCurrentDeviceCapability,
   probeWebpEncodeSupport,
 } from './deviceCapabilityDetector';
+import { stripImageMetadataBytes } from './imageMetadataStrip';
 
-export { releaseCanvas, type ReleasableCanvas } from '@utils/canvasUtils';
+export { releaseCanvas } from '@utils/canvasUtils';
 
 /**
  * Verifies both `OffscreenCanvas` global presence and a live 2D context before worker canvas usage.
@@ -272,7 +277,7 @@ async function blobToDataUrl(blob: Blob): Promise<string> {
 
 const MAX_IMAGE_HEADER_BYTES = 64 * 1024;
 const PHOTO_TOO_LARGE_ERROR =
-  'This photo is too large to add. Choose a smaller photo, or resize it and try again.';
+  'This photo is too large to add. Resize it and try again.';
 
 interface ImageHeaderDimensions {
   width: number;
@@ -412,8 +417,9 @@ export async function validateImageUploadBeforeDecode(
   blob: Blob,
   originalFileName: string
 ): Promise<void> {
+  const safeName = originalFileName || 'photo';
   const sizeCheck = validateUploadFileSize(
-    originalFileName || 'photo',
+    safeName,
     blob.size,
     MAX_PHOTO_UPLOAD_BYTES,
     'a photo upload'
@@ -423,122 +429,12 @@ export async function validateImageUploadBeforeDecode(
     await readBlobAsArrayBuffer(blob.slice(0, MAX_IMAGE_HEADER_BYTES))
   );
   if (isSvgImageInput(blob.type, originalFileName, headBytes)) {
-    throw new Error(
-      `SVG image "${originalFileName || 'image.svg'}" cannot be imported as a raster animal photo. Please upload a JPG, PNG, WebP, or GIF image.`
-    );
+    throw new Error(`SVG image "${safeName}" cannot be imported as a raster image.`);
   }
   const headerDimensions = readImageDimensionsFromHeader(headBytes);
   if (headerDimensions) {
     assertImageDimensionsWithinLimits(headerDimensions.width, headerDimensions.height);
   }
-}
-
-/**
- * Strips EXIF/GPS/XMP metadata (and appended polyglot bytes) from JPEG/WebP bytes without
- * re-encoding. Returns null when the container cannot be parsed safely, so callers fall
- * back to the re-encoded image instead of storing the original verbatim.
- */
-function stripImageMetadataBytes(
-  bytes: Uint8Array,
-  mimeType: string
-): Uint8Array | null {
-  if (mimeType === 'image/jpeg') return stripJpegMetadata(bytes);
-  if (mimeType === 'image/webp') return stripWebpMetadata(bytes);
-  return null;
-}
-
-function stripJpegMetadata(bytes: Uint8Array): Uint8Array | null {
-  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
-  const parts: Uint8Array[] = [bytes.subarray(0, 2)];
-  let pos = 2;
-  while (pos + 1 < bytes.length) {
-    if (bytes[pos] !== 0xff) return null;
-    let markerPos = pos;
-    while (markerPos < bytes.length && bytes[markerPos] === 0xff) markerPos += 1;
-    if (markerPos >= bytes.length) return null;
-    const marker = bytes[markerPos];
-    if (marker === 0xd9) {
-      parts.push(bytes.subarray(pos, markerPos + 1));
-      return concatBytes(parts);
-    }
-    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
-      parts.push(bytes.subarray(pos, markerPos + 1));
-      pos = markerPos + 1;
-      continue;
-    }
-    if (markerPos + 3 > bytes.length) return null;
-    const segmentLength = (bytes[markerPos + 1] << 8) | bytes[markerPos + 2];
-    if (segmentLength < 2) return null;
-    const segmentEnd = markerPos + 1 + segmentLength;
-    if (segmentEnd > bytes.length) return null;
-    if (marker === 0xda) {
-      // Start of scan: entropy data runs to EOI; keep it, drop anything appended after.
-      let eoi = -1;
-      for (let i = segmentEnd; i + 1 < bytes.length; i += 1) {
-        if (bytes[i] === 0xff && bytes[i + 1] === 0xd9) {
-          eoi = i;
-          break;
-        }
-        if (bytes[i] === 0xff && bytes[i + 1] === 0x00) i += 1;
-      }
-      if (eoi < 0) return null;
-      parts.push(bytes.subarray(pos, eoi + 2));
-      return concatBytes(parts);
-    }
-    // APP1 (EXIF/XMP), APP2 (ICC/MPF), APP13 (Photoshop IRB), COM: metadata, drop.
-    const isMetadata =
-      marker === 0xe1 || marker === 0xe2 || marker === 0xed || marker === 0xfe;
-    if (!isMetadata) parts.push(bytes.subarray(pos, segmentEnd));
-    pos = segmentEnd;
-  }
-  return null;
-}
-
-function stripWebpMetadata(bytes: Uint8Array): Uint8Array | null {
-  const tag = (offset: number) =>
-    String.fromCharCode(bytes[offset], bytes[offset + 1], bytes[offset + 2], bytes[offset + 3]);
-  if (bytes.length < 20 || tag(0) !== 'RIFF' || tag(8) !== 'WEBP') return null;
-  const riffEnd = Math.min(bytes.length, 8 + ((bytes[4] | (bytes[5] << 8) | (bytes[6] << 16) | (bytes[7] << 24)) >>> 0));
-  const parts: Uint8Array[] = [];
-  let pos = 12;
-  while (pos + 8 <= riffEnd) {
-    const chunkTag = tag(pos);
-    const chunkSize =
-      (bytes[pos + 4] | (bytes[pos + 5] << 8) | (bytes[pos + 6] << 16) | (bytes[pos + 7] << 24)) >>> 0;
-    const chunkEnd = pos + 8 + chunkSize + (chunkSize % 2);
-    if (chunkEnd > riffEnd) return null;
-    if (chunkTag !== 'EXIF' && chunkTag !== 'XMP ') {
-      const chunk = new Uint8Array(bytes.subarray(pos, chunkEnd));
-      if (chunkTag === 'VP8X' && chunk.length >= 18) {
-        // Clear EXIF (0x08) and XMP (0x04) feature flags in the VP8X header.
-        chunk[8] &= ~(0x08 | 0x04);
-      }
-      parts.push(chunk);
-    }
-    pos = chunkEnd;
-  }
-  if (pos !== riffEnd || parts.length === 0) return null;
-  const body = concatBytes(parts);
-  const out = new Uint8Array(12 + body.length);
-  out.set(bytes.subarray(0, 12), 0);
-  const riffSize = 4 + body.length;
-  out[4] = riffSize & 0xff;
-  out[5] = (riffSize >> 8) & 0xff;
-  out[6] = (riffSize >> 16) & 0xff;
-  out[7] = (riffSize >> 24) & 0xff;
-  out.set(body, 12);
-  return out;
-}
-
-function concatBytes(parts: Uint8Array[]): Uint8Array {
-  const total = parts.reduce((sum, part) => sum + part.length, 0);
-  const out = new Uint8Array(total);
-  let offset = 0;
-  for (const part of parts) {
-    out.set(part, offset);
-    offset += part.length;
-  }
-  return out;
 }
 
 /**
@@ -549,18 +445,19 @@ export async function optimizeImageBlob(
   originalFileName: string,
   presetId?: ImageOptimizationPresetId
 ): Promise<OptimizedImagePayload> {
-  await validateImageUploadBeforeDecode(blob, originalFileName);
+  const safeName = sanitizeFileName(originalFileName || 'photo');
+  await validateImageUploadBeforeDecode(blob, safeName);
 
   const preset = resolveImageOptimizationPreset(presetId);
   const originalBytes = blob.size;
   const decoded = await decodeBlobToCanvasSource(blob, {
     buildError: () => {
       const isHeic =
-        /heic|heif/i.test(blob.type || '') || /\.(heic|heif)$/i.test(originalFileName);
+        /heic|heif/i.test(blob.type || '') || /\.(heic|heif)$/i.test(safeName);
       return new Error(
         isHeic
-          ? `Cannot decode iPhone HEIC/HEIF photo "${originalFileName || 'image'}" in this browser. Change iPhone Camera Format to "Most Compatible" (JPEG) or export as JPG/PNG first.`
-          : `Unsupported or unreadable image format${originalFileName ? ` (${originalFileName})` : ''}. Try JPG, PNG, or WebP.`
+          ? `Cannot decode iPhone HEIC/HEIF photo "${safeName}". Export it as JPG or PNG first.`
+          : `Unsupported image format (${safeName}). Try JPG or PNG.`
       );
     },
   });
@@ -591,7 +488,7 @@ export async function optimizeImageBlob(
         logDiagnosticEvent({
           level: 'warn',
           category: 'media',
-          message: `Corrective action: Image canvas encode for "${originalFileName || 'photo'}" fell back to Compact 960px preset`,
+          message: `Image canvas encode for "${safeName}" fell back to Compact 960px preset`,
           error: renderErr,
         });
         activePreset = resolveImageOptimizationPreset('compact');
@@ -652,7 +549,7 @@ export async function optimizeImageBlob(
     );
 
     return {
-      originalFileName,
+      originalFileName: safeName,
       mimeType: mainEncoded.mimeType,
       width: mainDims.width,
       height: mainDims.height,
@@ -859,4 +756,74 @@ export async function reoptimizeAnimalPhotoRecord(
     updatedAt: nowIsoUtc(),
   };
   return { updated: true, reclaimedBytes, photo: nextPhoto };
+}
+
+/** WO-76 shared upload checks: same validation the animal photo gallery runs before optimising. */
+export function validatePhotoFiles(
+  pickedFiles: File[]
+): { files: File[]; error: string | null } {
+  const files = pickedFiles.filter(isImageFileLike);
+  if (files.length === 0) {
+    return {
+      files: [],
+      error: 'Please choose one or more image files (JPG, PNG, WebP, AVIF, GIF, BMP, HEIC, HEIF).',
+    };
+  }
+  if (files.length > MAX_PHOTO_BATCH_COUNT) {
+    return {
+      files: [],
+      error: `Selected ${files.length} images. To protect mobile browser memory, please add up to ${MAX_PHOTO_BATCH_COUNT} photos per batch.`,
+    };
+  }
+  for (const file of files) {
+    const sizeCheck = validateUploadFileSize(
+      file.name,
+      file.size,
+      MAX_PHOTO_UPLOAD_BYTES,
+      'a photo upload'
+    );
+    if (!sizeCheck.ok) return { files: [], error: sizeCheck.error };
+  }
+  return { files, error: null };
+}
+
+export interface PhotoUploadPipelineResult {
+  optimizedBatch: OptimizedImagePayload[];
+  error: string | null;
+}
+
+/** WO-76 shared optimiser step: raster check and compression over already-validated files. */
+export async function optimizePhotoFilesWith(
+  files: File[],
+  preset: { id: ImageOptimizationPresetId; maxDimension: number },
+  optimize: (file: File, presetId: ImageOptimizationPresetId) => Promise<OptimizedImagePayload>,
+  onStatus?: (status: string) => void
+): Promise<PhotoUploadPipelineResult> {
+  const optimizedBatch: OptimizedImagePayload[] = [];
+  const failedNames: string[] = [];
+  const failedReasons: string[] = [];
+  for (let i = 0; i < files.length; i++) {
+    onStatus?.(`Optimizing ${i + 1} of ${files.length} (${preset.maxDimension}px)...`);
+    const head = new Uint8Array(await files[i].slice(0, 16).arrayBuffer());
+    if (!rasterMimeTypeFromBytes(head)) {
+      failedNames.push(sanitizeFileName(files[i].name));
+      continue;
+    }
+    try {
+      optimizedBatch.push(await optimize(files[i], preset.id));
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : '';
+      // A pixel-limit refusal already names the dimension problem; everything else is a decode failure.
+      if (reason.includes('too large to add')) failedReasons.push(reason);
+      else failedNames.push(sanitizeFileName(files[i].name));
+    }
+  }
+  const hasFailures = failedReasons.length > 0 || failedNames.length > 0;
+  const error = hasFailures
+    ? failedReasons.slice(0, 3).join(' ') +
+      (failedNames.length > 0
+        ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. ${failedNames.length === 1 ? 'This file is not a readable image.' : 'These files are not readable images.'}`
+        : '')
+    : null;
+  return { optimizedBatch, error };
 }

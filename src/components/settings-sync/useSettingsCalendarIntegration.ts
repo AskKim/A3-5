@@ -55,7 +55,7 @@ function formatGoogleCalendarError(err: unknown, fallback: string): string {
   return message;
 }
 
-export type SettingsCalendarIntegrationInput = SettingsAndSyncScreenProps;
+type SettingsCalendarIntegrationInput = SettingsAndSyncScreenProps;
 
 export function useSettingsCalendarIntegration({
   snapshot,

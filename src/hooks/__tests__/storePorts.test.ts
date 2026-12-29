@@ -31,13 +31,36 @@ describe('createStorePorts', () => {
     expect(other).toBe(1);
   });
 
-  it('supplies safe defaults for the optional callbacks', async () => {
-    const ports = createStorePorts({ deviceId: 'dev-1' });
-    expect(ports.snapshotRef.current).toBeNull();
-    expect(() => ports.notify('x')).not.toThrow();
-    expect(() => ports.reportPersistenceFailure('save', new Error('x'))).not.toThrow();
-    expect(() => ports.setPendingCalendarSync({ tasks: [], filenameHint: 'x' })).not.toThrow();
-    expect(typeof ports.nowIsoUtc()).toBe('string');
+  it('supplies safe defaults for the optional callbacks', () => {
+    const local = {
+      getItem: vi.fn(),
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+      clear: vi.fn(),
+    };
+    const idbOpen = vi.fn();
+    vi.stubGlobal('localStorage', local);
+    vi.stubGlobal('indexedDB', { open: idbOpen });
+    vi.stubGlobal('navigator', { onLine: true });
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-27T12:34:56.789Z'));
+    try {
+      const ports = createStorePorts({ deviceId: 'dev-1' });
+      expect(ports.snapshotRef.current).toBeNull();
+      expect(ports.notify('x')).toBeUndefined();
+      expect(ports.reportPersistenceFailure('save', new Error('x'))).toBeUndefined();
+      expect(ports.setPendingCalendarSync({ tasks: [], filenameHint: 'x' })).toBeUndefined();
+      expect(ports.nowIsoUtc()).toBe('2026-12-27T12:34:56.789Z');
+      expect(ports.isOnline()).toBe(true);
+      expect(local.getItem).not.toHaveBeenCalled();
+      expect(local.setItem).not.toHaveBeenCalled();
+      expect(local.removeItem).not.toHaveBeenCalled();
+      expect(local.clear).not.toHaveBeenCalled();
+      expect(idbOpen).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('uses the caller-supplied snapshot ref and online probe', () => {

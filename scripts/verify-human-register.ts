@@ -67,6 +67,18 @@ const HUMAN_QUEUE_PATH = path.join(ROOT, 'HUMAN_QUEUE.md');
 const problems: string[] = [];
 
 /**
+ * One read per file per run: every evidence anchor and plan row shares the same text, and so do
+ * the workflow name scan and any row that anchors to a workflow file.
+ */
+const fileTextCache = new Map<string, string | null>();
+function readFileTextOnce(fullPath: string): string | null {
+  if (fileTextCache.has(fullPath)) return fileTextCache.get(fullPath) ?? null;
+  const text = fs.existsSync(fullPath) ? fs.readFileSync(fullPath, 'utf8') : null;
+  fileTextCache.set(fullPath, text);
+  return text;
+}
+
+/**
  * Every name the workflows can actually consume (see `scripts/lib/workflow-names.ts`). A name
  * outside this set is a dead end: GitHub stores the value, and no job ever reads it.
  */
@@ -75,7 +87,8 @@ function readWorkflowNames(): Set<string> {
   const sources: string[] = [];
   for (const file of fs.readdirSync(WORKFLOW_DIR)) {
     if (!file.endsWith('.yml') && !file.endsWith('.yaml')) continue;
-    sources.push(fs.readFileSync(path.join(WORKFLOW_DIR, file), 'utf8'));
+    const text = readFileTextOnce(path.join(WORKFLOW_DIR, file));
+    if (text !== null) sources.push(text);
   }
   return collectWorkflowReadNames(sources);
 }
@@ -94,12 +107,11 @@ function checkWorkflowNames(ownerId: string, text: string): void {
 }
 
 function checkEvidence(ownerId: string, relativePath: string, anchor: string): void {
-  const full = path.join(ROOT, relativePath);
-  if (!fs.existsSync(full)) {
+  const text = readFileTextOnce(path.join(ROOT, relativePath));
+  if (text === null) {
     problems.push(`${ownerId}: evidence file is gone — ${relativePath}. Update the row.`);
     return;
   }
-  const text = fs.readFileSync(full, 'utf8');
   if (!text.includes(anchor)) {
     problems.push(
       `${ownerId}: ${relativePath} no longer contains ${JSON.stringify(anchor)}. Update the row or the anchor.`
@@ -108,14 +120,13 @@ function checkEvidence(ownerId: string, relativePath: string, anchor: string): v
 }
 
 function checkPlan(ownerId: string, relativePath: string): boolean {
-  const full = path.join(ROOT, relativePath);
-  if (!fs.existsSync(full)) {
+  const text = readFileTextOnce(path.join(ROOT, relativePath));
+  if (text === null) {
     problems.push(
       `${ownerId}: tracked plan is gone — ${relativePath}. It was probably finished; rewrite or remove the row.`
     );
     return true;
   }
-  const text = fs.readFileSync(full, 'utf8');
   if (!OPEN_STEP_PATTERN.test(text)) {
     problems.push(
       `${ownerId}: ${relativePath} has no open [TODO]/[WIP] step left. The row is stale — update or remove it.`
@@ -166,11 +177,11 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
 }
 
 function checkHumanQueueMarkdown(): void {
-  if (!fs.existsSync(HUMAN_QUEUE_PATH)) {
+  const text = readFileTextOnce(HUMAN_QUEUE_PATH);
+  if (text === null) {
     problems.push('HUMAN_QUEUE.md is missing at the repo root. It is the source of truth for the owner queue.');
     return;
   }
-  const text = fs.readFileSync(HUMAN_QUEUE_PATH, 'utf8');
   const flattened = text.replace(/\s+/g, ' ').trim();
   if (!flattened.includes(HUMAN_QUEUE_QUOTE)) {
     problems.push("HUMAN_QUEUE.md: Kim's warning quote is missing or changed. Restore it exactly.");

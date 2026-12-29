@@ -34,13 +34,21 @@ import {
 } from '../herd/AnimalEditorSections';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { SpeciesProfile } from '../../domain/models';
+import { isValidCalendarIsoDate } from '../../domain/animalTimeline';
 
 type Form = ReturnType<typeof useAnimalEditorForm>;
 type Rules = ReturnType<typeof useAnimalEditorRules>;
 type ModalState = ReturnType<typeof useAnimalEditorModalState>['state'];
 
 export function AnimalEditorOptionalDetailsFields({ f: form, s: state }: { f: Form; s: ModalState }) {
-const { status, archived, ownershipType } = form;
+const { status, archived, ownershipType, pedigreePending, pedigreeRequestedDate } = form;
+const pedigreeRequestedDateTrimmed = pedigreeRequestedDate.trim();
+const pedigreeRequestedDateError =
+  pedigreePending &&
+  pedigreeRequestedDateTrimmed.length > 0 &&
+  !isValidCalendarIsoDate(pedigreeRequestedDateTrimmed)
+    ? 'Enter a valid calendar date (YYYY-MM-DD).'
+    : null;
 const {
     m1: baseId, D: resolvedCurrency, g: setPendingCapacityWarning,
     C: idLabels, m: activeWithdrawal, e: setPendingWithdrawalWarning
@@ -76,6 +84,8 @@ const {
 
 <AnimalEditorVisibilityToggles
   {...form}
+  baseId={baseId}
+  pedigreeRequestedDateError={pedigreeRequestedDateError}
   setPendingCapacityWarning={setPendingCapacityWarning}
   idLabels={idLabels}
 />
@@ -206,7 +216,7 @@ const {
           type="text"
           value={breederName}
           onChange={(e) => setBreederName(e.target.value)}
-          className={FIELD_INPUT_CLASS}
+          className={`${FIELD_INPUT_CLASS} privacy-sensitive`}
         />
       </RecordField>
       <RecordField
@@ -219,7 +229,7 @@ const {
           type="text"
           value={ownerName}
           onChange={(e) => setOwnerName(e.target.value)}
-          className={FIELD_INPUT_CLASS}
+          className={`${FIELD_INPUT_CLASS} privacy-sensitive`}
         />
       </RecordField>
     </div>

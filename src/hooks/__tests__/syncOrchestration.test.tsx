@@ -23,7 +23,7 @@ import { createDefaultCloudSyncState } from '../../domain/cloudAppFolderSync';
 import type { WorkspaceTask } from '../../domain/models';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
 import type { SyncOperation } from '../../domain/syncOutbox';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot, makeTask} from '../../domain/__tests__/testFixtures';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { CloudSyncClientState, RunCloudAppFolderSyncResult } from '../../storage/cloudAppFolderSync';
 import type { WipedStorageRecoveryContext } from '../../storage/opfsStorage';
@@ -76,6 +76,15 @@ vi.mock('../../storage/cloudAppFolderSync', async (importOriginal) => {
   return {
     ...actual,
     runCloudAppFolderSync: (...args: unknown[]) => cloud.run(...args),
+  };
+});
+
+vi.mock('../../storage/cloudAppFolderSyncClientState', async (importOriginal) => {
+  const actual = await importOriginal<
+    typeof import('../../storage/cloudAppFolderSyncClientState')
+  >();
+  return {
+    ...actual,
     getCloudSyncClientState: () => cloud.state(),
     resetPersistedCloudCircuitBreaker: () => cloud.reset(),
     acknowledgeCloudCircuitBreakerWarning: () => cloud.acknowledge(),
@@ -151,26 +160,6 @@ function syncResult(
     uploadedRollingBackupName: null,
     chunkStrategy: 'normal',
     state: cloudState(),
-    ...overrides,
-  };
-}
-
-function makeTask(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
-  return {
-    id: 'task-1',
-    species: 'Rabbit',
-    title: 'Clean nestbox',
-    category: 'Nestbox',
-    priority: 'Normal',
-    startDateIso: '',
-    dueDateIso: '2026-12-01',
-    linkedAnimalId: '',
-    linkedAnimalName: '',
-    linkedBreedingId: '',
-    completed: false,
-    _rev: 1,
-    createdAt: TS,
-    updatedAt: TS,
     ...overrides,
   };
 }
@@ -748,7 +737,9 @@ describe('prune warning and herd archives', () => {
     expect(opfs.clearWarning).toHaveBeenCalledTimes(1);
     expect(h.setPruneSyncWarning).toHaveBeenCalledWith(null);
 
-    await h.actions.downloadColdStoreBundle('missing-key');
+    await expect(h.actions.downloadColdStoreBundle('missing-key')).rejects.toThrow(
+      'Could not find the saved offload file. Reload and try again.'
+    );
     expect(h.notify).toHaveBeenCalledWith('Could not find the saved offload file. Reload and try again.');
     expect(files.downloadBlob).not.toHaveBeenCalled();
   });
@@ -832,11 +823,12 @@ describe('wiped-storage recovery', () => {
     failing.adapter.rebuildCleanDatabase = async () => {
       throw new Error('database locked');
     };
-    await failing.actions.startFreshAfterWipedRecovery();
+    await expect(failing.actions.startFreshAfterWipedRecovery()).rejects.toThrow('database locked');
     expect(failing.reportPersistenceFailure).toHaveBeenCalledWith(
       'reload sample starter herds',
       expect.any(Error)
     );
+    expect(failing.setWipedRecoveryContext).toHaveBeenCalledWith(null);
     expect(failing.setSnapshot).not.toHaveBeenCalled();
   });
 });

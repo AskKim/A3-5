@@ -20,11 +20,10 @@ import {
   type BreedingRecord,
   type BreedingStatus,
   type LitterWeightMilestone,
-  type ServiceFeeDirection,
   type SpeciesProfile,
-  type UltrasoundResult,
   type WeightUnit,
 } from '../../domain/models';
+import type { BreedingOutcomePatch } from '../../domain/models/breedingOutcomePatch';
 import {
   findLitterOffspringTattooConflicts,
   isOverrideConfirmationValid,
@@ -48,29 +47,6 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import { useBreedingOutcomeFormState } from './useBreedingOutcomeFormState';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-
-interface OutcomeUpdatePatch {
-  status: BreedingStatus;
-  actualBirthDateIso: string;
-  liveCount: number;
-  stillbornCount: number;
-  fosteredCount: number;
-  weanedCount: number;
-  weanedDateIso?: string;
-  serviceFeeCents?: number;
-  serviceFeeDirection?: ServiceFeeDirection;
-  ultrasoundDateIso?: string;
-  ultrasoundResult?: UltrasoundResult;
-  ultrasoundFetalCount?: number;
-  ultrasoundProjectedDueIso?: string;
-  litterWeightMilestones?: LitterWeightMilestone[];
-  notes: string;
-  registerJuniorCount: number;
-  registerWeanedKitCount?: number;
-  offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
-  shiftPostBirthTasksToActualDate?: boolean;
-}
-
 
 /**
  * Explains the inheritance the litter creator already applies: breed from the dam then the sire,
@@ -114,7 +90,7 @@ export function useBreedingOutcomeModal(
   tasks: ActiveSpeciesData['tasks'],
   onUpdateOutcome: (
     existing: BreedingRecord,
-    patch: OutcomeUpdatePatch
+    patch: BreedingOutcomePatch
   ) => Promise<boolean | void> | void
 ) {
 
@@ -476,7 +452,14 @@ export function useBreedingOutcomeModal(
           regCount > 0 && outOffspringDrafts.length > 0
             ? outOffspringDrafts
                 .slice(0, regCount)
-                .map(({ name, tattoo, sex }) => ({ name, tattoo, sex }))
+                .map(({ name, tattoo, sex, disposition, variety, cageLocation }) => ({
+                  name,
+                  tattoo,
+                  sex,
+                  ...(disposition ? { disposition } : {}),
+                  ...(variety ? { variety } : {}),
+                  ...(cageLocation ? { cageLocation } : {}),
+                }))
             : undefined,
         shiftPostBirthTasksToActualDate:
           outShiftPostBirthTasks && outcomeStalePostBirth.staleEntries.length > 0,

@@ -15,6 +15,7 @@
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { CrmFollowUpReminder, WaitlistMatchCandidate } from '../../domain/clientCrm';
 import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
+import { parseDollarsToCents } from '../../domain/models';
 import type {
   AnimalReservation,
   ClientContact,
@@ -59,7 +60,7 @@ export interface ClientCrmScreenProps {
   onCreateReminderTask: (speciesName: string, reminder: CrmFollowUpReminder) => Promise<boolean>;
 }
 
-export type CrmTab = 'reservations' | 'waitlist' | 'clients';
+export type CrmTab = 'reservations' | 'waitlist' | 'clients' | 'source_breeders';
 export type ReservationFilter =
   | 'all'
   | 'active'
@@ -71,6 +72,7 @@ export type WaitlistFilter = 'all' | 'active_matched' | 'deposited' | 'fulfilled
 
 export interface ClientFormDraft {
   id?: string;
+  _rev?: number;
   fullName: string;
   ranchOrHerdName: string;
   email: string;
@@ -85,6 +87,7 @@ export interface ClientFormDraft {
 
 export interface WaitlistFormDraft {
   id?: string;
+  _rev?: number;
   clientId: string;
   clientName: string;
   priorityRank: string;
@@ -104,6 +107,7 @@ export interface WaitlistFormDraft {
 
 export interface ReservationFormDraft {
   id?: string;
+  _rev?: number;
   agreementNumber: string;
   clientId: string;
   clientName: string;
@@ -133,11 +137,7 @@ export function centsToInputString(cents: number | undefined): string {
 }
 
 export function parseInputToCents(raw: string): number {
-  const clean = raw.replace(/[^0-9.-]/g, '').trim();
-  if (!clean) return 0;
-  const num = Number(clean);
-  if (!Number.isFinite(num) || num < 0) return 0;
-  return Math.round(num * 100);
+  return parseDollarsToCents(raw);
 }
 
 export function buildEmptyClientDraft(): ClientFormDraft {
@@ -212,16 +212,18 @@ export interface CrmBindings {
   setReservationDraft: Dispatch<SetStateAction<ReservationFormDraft | null>>;
   paymentModalRes: AnimalReservation | null;
   setPaymentModalRes: Dispatch<SetStateAction<AnimalReservation | null>>;
+  crmFormError: string | null;
+  setCrmFormError: Dispatch<SetStateAction<string | null>>;
   paymentAmountInput: string;
   setPaymentAmountInput: Dispatch<SetStateAction<string>>;
   paymentDateInput: string;
-  setPaymentDateInput: Dispatch<SetStateAction<string>>;
+  setPaymentDateInput: Dispatch<SetStateAction<string | null>>;
   paymentMethodInput: string;
   setPaymentMethodInput: Dispatch<SetStateAction<string>>;
   completeSaleRes: AnimalReservation | null;
   setCompleteSaleRes: Dispatch<SetStateAction<AnimalReservation | null>>;
   completeSaleDate: string;
-  setCompleteSaleDate: Dispatch<SetStateAction<string>>;
+  setCompleteSaleDate: Dispatch<SetStateAction<string | null>>;
   completeMarkAnimalSold: boolean;
   setCompleteMarkAnimalSold: Dispatch<SetStateAction<boolean>>;
   completeRecordLedger: boolean;

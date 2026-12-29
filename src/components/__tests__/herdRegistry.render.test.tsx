@@ -34,6 +34,10 @@ import {
   resetConnectivityStateForTests,
 } from '../../storage/storageProtection';
 
+// Several cases open the lazy Add Rabbit dialog. Start its module load with this file so the
+// transform overlaps the earlier tests instead of waiting inside the first dialog case.
+void import('../AnimalEditorModal');
+
 // `pedigree-cards` (share card & breeder showcase), `shows`, `e-legs` and `growth` (HIDE-GROWTH-1)
 // are off in the shipped build, so this suite forces them back on to drive the herd controls they
 // own; the shipped absence is asserted in `backupExportSurfaces.render.test.tsx` and
@@ -52,6 +56,27 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
         ? false
         : FORCED_MODULES.has(id) || actual.isModuleEnabled(config, id),
   };
+});
+
+// Every icon in the herd screen and its child panels is decorative; the tests assert text, roles
+// and classes, never the SVG artwork. Stubbing the icon components keeps the same DOM hooks while
+// avoiding icon trees rebuilt on every one of the 58 renders.
+vi.mock('lucide-react', () => {
+  const Icon = () => null;
+  const icons = [
+    'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDownUp', 'ArrowLeft',
+    'ArrowLeftRight', 'ArrowRightLeft', 'Award', 'Calendar', 'CalendarClock', 'CalendarDays',
+    'Camera', 'Check', 'CheckCircle2', 'ChevronDown', 'ChevronLeft', 'ChevronRight',
+    'ChevronUp', 'ClipboardCheck', 'Clock', 'Cloud', 'CloudOff', 'Columns2', 'Copy',
+    'Database', 'Download', 'Edit3', 'Eye', 'EyeOff', 'FileArchive', 'FileCode2', 'FileDown',
+    'FileJson2', 'FileSpreadsheet', 'FileText', 'FileUp', 'FolderSync', 'FolderUp', 'GitFork',
+    'HardDrive', 'Hash', 'Heart', 'HeartPulse', 'HelpCircle', 'ImageOff', 'Images', 'Info',
+    'KeyRound', 'Keyboard', 'Layers', 'Loader2', 'Lock', 'Mail', 'Maximize2', 'Pencil', 'Plus',
+    'Printer', 'QrCode', 'RefreshCw', 'RotateCcw', 'ScanText', 'Scissors', 'Search', 'Share2',
+    'ShieldAlert', 'ShieldCheck', 'SlidersHorizontal', 'Sparkles', 'Star', 'Tag', 'Trash2',
+    'TrendingUp', 'Undo2', 'Upload', 'X', 'ZoomIn', 'ZoomOut',
+  ];
+  return Object.fromEntries(icons.map((name) => [name, Icon]));
 });
 
 const TS = '2026-01-15T12:00:00.000Z';
@@ -748,7 +773,7 @@ describe('HerdScreen registry list', () => {
       ],
     });
 
-    const row = screen.getByRole('button', { name: 'Open Cinnamon Hollow Ember' });
+    const row = screen.getByRole('button', { name: /^Open Cinnamon Hollow Ember, ear number A-LONG,/ });
     expect(row.textContent).toContain(longName);
     const initial = within(row).getByText('C');
     expect(initial.getAttribute('aria-hidden')).toBe('true');
@@ -785,7 +810,7 @@ describe('HerdScreen registry list', () => {
     HIDDEN_MODULES.delete('bench');
     HIDDEN_MODULES.add('growth');
     renderHerd();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Select Cedar' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /^Select Cedar, ear number / }));
     expect(screen.getByText('1 Rabbit selected')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Compare Rate of Gain/ })).toBeNull();
     cleanup();
@@ -796,7 +821,7 @@ describe('HerdScreen registry list', () => {
 
   it('archives, restores, compares and clears a single checked animal', async () => {
     const harness = renderHerd();
-    const selectCedar = () => screen.getByRole('checkbox', { name: 'Select Cedar' });
+    const selectCedar = () => screen.getByRole('checkbox', { name: /^Select Cedar, ear number / });
 
     fireEvent.click(selectCedar());
     expect(screen.getByText('1 Rabbit selected')).toBeTruthy();
@@ -804,7 +829,7 @@ describe('HerdScreen registry list', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
     await waitForWrite<undefined>(harness.onArchiveAnimals, 0);
-    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], true);
+    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], true, expect.any(Function));
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
 
     // Restore to Active is hidden while in Active scope (HERD-KEEP-3).
@@ -832,7 +857,7 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getAllByText(/Oxytetracycline/).length).toBeGreaterThan(0);
     expect(screen.getByLabelText(/Weight trend chart from/)).toBeTruthy();
     expect(screen.getByText('+1 leg')).toBeTruthy();
-    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getAllByText('Respiratory check').length).toBeGreaterThan(0);
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
@@ -842,7 +867,7 @@ describe('HerdScreen animal page care log', () => {
 
     expect(screen.queryByRole('img', { name: /Weight trend chart/ })).toBeNull();
     expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getAllByText('Respiratory check').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
     cleanup();
 
@@ -851,7 +876,7 @@ describe('HerdScreen animal page care log', () => {
 
     expect(screen.getByRole('img', { name: /Weight trend chart/ })).toBeTruthy();
     expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getAllByText('Respiratory check').length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
   });
 
@@ -1181,6 +1206,23 @@ describe('HerdScreen animal page care log', () => {
     );
   });
 
+  it('moves focus into the care delete confirmation, closes on Escape and returns focus', () => {
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    const deleteButton = screen.getAllByLabelText(/^Delete .* entry from /)[0];
+    deleteButton.focus();
+    fireEvent.click(deleteButton);
+    const keep = screen.getByRole('button', { name: 'Keep' });
+    expect(document.activeElement).toBe(keep);
+    fireEvent.keyDown(keep, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Keep' })).toBeNull();
+    expect(document.activeElement).toBe(screen.getAllByLabelText(/^Delete .* entry from /)[0]);
+
+    fireEvent.click(screen.getAllByLabelText(/^Delete .* entry from /)[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
+    expect(harness.onDeleteCareLog).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: /Log weight or care/ }));
+  });
+
   it('cancels the form and deletes an existing care log', () => {
     const harness = renderHerd({ selectedAnimalId: 'a-doe' });
     openLogForm();
@@ -1312,7 +1354,7 @@ describe('HerdScreen sample data', () => {
   });
 
   it('shows a saved draft notice and reopens the matching draft', async () => {
-    const draftKey = 'pedigree.formDraft.animal-editor:Rabbit:new';
+    const draftKey = 'pedigree.formDraft.animal-editor:initial|Rabbit|new';
     const fields = Array<unknown>(31).fill('');
     fields[1] = 'Draft Willow';
     fields[4] = 'Female';
@@ -1339,6 +1381,27 @@ describe('HerdScreen sample data', () => {
       expect((within(dialog).getByLabelText(/Animal Name/) as HTMLInputElement).value).toBe(
         'Draft Willow'
       );
+    } finally {
+      window.localStorage.removeItem(draftKey);
+    }
+  });
+
+  it('does not revive a draft for an animal that was deleted', () => {
+    const deleted = makeAnimal('deleted-draft', {
+      name: 'Deleted Willow',
+      deletedAtIso: '2026-12-01T00:00:00.000Z',
+    });
+    const draftKey = 'pedigree.formDraft.animal-editor:initial|Rabbit|deleted-draft';
+    const fields = Array<unknown>(31).fill('');
+    fields[1] = 'Deleted Willow';
+    window.localStorage.setItem(
+      draftKey,
+      JSON.stringify({ v: 1, at: Date.now(), data: { version: 2, fields } })
+    );
+    try {
+      renderHerd({ logs: [], roster: [deleted] });
+      expect(screen.queryByText(/Draft waiting/)).toBeNull();
+      expect(window.localStorage.getItem(draftKey)).toBeNull();
     } finally {
       window.localStorage.removeItem(draftKey);
     }

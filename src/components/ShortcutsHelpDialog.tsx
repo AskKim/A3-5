@@ -21,6 +21,30 @@
 import { ArrowRight, BookOpen, X } from 'lucide-react';
 import React from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { ReadOnlySafeModeBanner } from './ReadOnlySafeModeBanner';
+import type { WorkspaceSnapshot } from '../domain/models';
+
+// One lazy entry for the safe-mode banner, hosted in this existing chunk so the shell spends no
+// boot bytes or extra chunks on it.
+type ShellBannerProps = {
+  kind: 'safe';
+  snapshot: WorkspaceSnapshot;
+  hydrateSnapshotForExport?: (
+    targetSnapshot?: WorkspaceSnapshot,
+    filterSpecies?: string
+  ) => Promise<WorkspaceSnapshot>;
+  onOpenDeveloperTools: () => void;
+};
+
+export function ShellBanner(props: ShellBannerProps) {
+  return (
+    <ReadOnlySafeModeBanner
+      snapshot={props.snapshot}
+      hydrateSnapshotForExport={props.hydrateSnapshotForExport}
+      onOpenDeveloperTools={props.onOpenDeveloperTools}
+    />
+  );
+}
 
 /** The sixteen rows the dialog prints; a route row is dropped while that screen is hidden. */
 const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
@@ -36,13 +60,14 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   { key: 'B', label: 'Breeding Record', desc: 'COI pairing check, Punnett predictions & births', route: 'breeding' },
   { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–8 generation ancestry tree', route: 'pedigree' },
   { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: 'feed' },
-  { key: 'E', label: 'Economics & 4-H Ledger', desc: 'Expenses, receipts, P&L margins, meat/pelt yields, mileage tax & 4-H/FFA books', route: 'economics' },
+  { key: 'E', label: 'Economics & Yields', desc: 'Expenses, receipts, P&L margins, meat/pelt yields & mileage tax', route: 'economics' },
   { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: 'crm' },
   { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search', route: 'journal' },
   { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: 'judge' },
   { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries', route: 'reports' },
   { key: 'I', label: 'Import/Export', desc: 'System backups, native restores, sync & external exporters', route: 'importExport' },
   { key: 'S', label: 'Settings', desc: 'App preferences, calendar sync, appearance & diagnostics', route: 'settings' },
+  { key: '/ or Ctrl+K', label: 'Quick-Jump Finder', desc: 'Search active screens, animals, open tasks & memo notes' },
   { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
   { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
 ];

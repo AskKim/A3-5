@@ -18,7 +18,7 @@
 /** How chunk names are joined inside one allowlist key; the separator is part of the key format. */
 const CYCLE_KEY_SEPARATOR = ' <-> ';
 
-export interface CycleRuleInput {
+interface CycleRuleInput {
   /** Cycles this build reports that the allowlist does not name. */
   readonly fresh: readonly string[];
   /** Allowlisted cycles this build no longer reports. */
@@ -29,7 +29,7 @@ export interface CycleRuleInput {
   readonly hiddenModuleIds: readonly string[];
 }
 
-export interface CycleRuleOutcome {
+interface CycleRuleOutcome {
   /** Newly reported cycles that must fail the gate. */
   readonly failures: readonly string[];
   /** Frozen cycles this build reports in a shorter form, allowed only because modules are hidden. */

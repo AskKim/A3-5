@@ -43,10 +43,19 @@ export interface PedigreeScreenProps {
     animalIds: string[]
   ) => Promise<Record<string, boolean>>;
   onUpdateBreederLogo?: (dataUrl: string | undefined) => void;
+  onGoToHerd?: () => void;
+  onOpenHerd?: () => void;
 }
 
 export const MIN_TREE_ZOOM = 0.2;
 export const MAX_TREE_ZOOM = 2.0;
+
+/**
+ * The lowest zoom the Fit button may pick: 80% keeps the 11 px narrow card name at about 8.8 px, so
+ * the fitted tree stays readable; when the whole chart needs less, the hint line tells the keeper
+ * to zoom out or widen the screen.
+ */
+export const MIN_FIT_TREE_ZOOM = 0.8;
 
 /**
  * Viewport width (px) below which the tree opens at its drawn size: phones and tablets. 1024 px is the

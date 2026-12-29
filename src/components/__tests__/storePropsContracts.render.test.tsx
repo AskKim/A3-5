@@ -21,7 +21,7 @@
  */
 import 'fake-indexeddb/auto';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { ActiveSpeciesData, WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import { useWorkspaceStore } from '../../hooks/useWorkspaceStore';
@@ -43,6 +43,10 @@ import {
 afterEach(cleanup);
 
 const SPECIES = 'Rabbit';
+// Build the full sample snapshot once; each mounted store gets its own copy so no test can see a
+// later test's writes.
+const sampleSnapshot = buildFullPredefinedSampleSnapshot();
+const cloneSampleSnapshot = () => structuredClone(sampleSnapshot);
 
 interface MountedStore {
   store: SettingsScreenStore;
@@ -54,7 +58,7 @@ interface MountedStore {
 async function mountStore(): Promise<MountedStore> {
   const view = renderHook(() =>
     useWorkspaceStore({
-      storageAdapter: createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot()),
+      storageAdapter: createMemoryStorageAdapter(cloneSampleSnapshot()),
     })
   );
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
@@ -90,7 +94,7 @@ interface MountedDashboard {
 async function mountDashboard(): Promise<MountedDashboard> {
   const view = renderHook(() =>
     useWorkspaceStore({
-      storageAdapter: createMemoryStorageAdapter(buildFullPredefinedSampleSnapshot()),
+      storageAdapter: createMemoryStorageAdapter(cloneSampleSnapshot()),
     })
   );
   await waitFor(() => expect(view.result.current.isLoading).toBe(false), { timeout: 10_000 });
@@ -126,9 +130,12 @@ function buildDashboardProps(
 }
 
 describe('buildSettingsScreenProps', () => {
-  it('offers the calendar launcher only while the ics-calendar module is on', async () => {
-    const mounted = await mountStore();
+  let mounted!: MountedStore;
+  beforeAll(async () => {
+    mounted = await mountStore();
+  });
 
+  it('offers the calendar launcher only while the ics-calendar module is on', async () => {
     const enabled = buildSettingsProps(mounted, { calendarModuleEnabled: true });
     expect(enabled.onExportTasksToCalendar).toBe(mounted.store.exportTasksToCalendar);
 
@@ -137,7 +144,6 @@ describe('buildSettingsScreenProps', () => {
   });
 
   it('keeps the void wrappers fire-and-forget and forwards the settings options', async () => {
-    const mounted = await mountStore();
     const profile = mounted.snapshot.speciesProfiles[0];
     if (!profile) throw new Error('the sample snapshot carries no species profile');
 
@@ -163,7 +169,6 @@ describe('buildSettingsScreenProps', () => {
   });
 
   it('hands plain store calls through untouched and forwards the shell callbacks', async () => {
-    const mounted = await mountStore();
     const openImportExportHub = vi.fn();
     const openDevelopment = vi.fn();
     const openAdmin = vi.fn();
@@ -202,8 +207,12 @@ describe('buildSettingsScreenProps', () => {
 });
 
 describe('the dashboard store seam', () => {
+  let mounted!: MountedDashboard;
+  beforeAll(async () => {
+    mounted = await mountDashboard();
+  });
+
   it('forwards the active species to the hub, conflict and migration adapters', async () => {
-    const mounted = await mountDashboard();
     const moveHubBlock = vi.fn<SpeciesDashboardStore['moveSpeciesHubBlock']>();
     const reorderHubBlocks = vi.fn<SpeciesDashboardStore['reorderSpeciesHubBlocks']>();
     const locateConflicts = vi.fn<SpeciesDashboardStore['locateConflictsInHerd']>();
@@ -235,8 +244,6 @@ describe('the dashboard store seam', () => {
   });
 
   it('answers only the calls that are not a rename', async () => {
-    const mounted = await mountDashboard();
-
     const actions = bindSpeciesDashboardActions(mounted.store, mounted.snapshot);
 
     expect(Object.keys(actions).sort()).toEqual([
@@ -249,7 +256,6 @@ describe('the dashboard store seam', () => {
   });
 
   it('narrows the facades to the screen door and hands plain store calls through untouched', async () => {
-    const mounted = await mountDashboard();
     const props = buildDashboardProps(mounted);
 
     expect(props.store).toBe(mounted.store);

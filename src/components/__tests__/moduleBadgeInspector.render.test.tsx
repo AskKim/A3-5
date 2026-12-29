@@ -22,7 +22,7 @@ import {
   setModuleBadgeEnabled,
   setPreviewHiddenPanelsEnabled,
   subscribeModuleBadgeEnabled,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 
 describe('ModuleBadgeInspector pointer pill', () => {
   afterEach(() => {

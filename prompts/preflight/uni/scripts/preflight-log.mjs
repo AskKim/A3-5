@@ -69,15 +69,18 @@ const cleanError = errorMsg
   : null;
 const nextStep = getArg('--next');
 // Phase comes from the manifest, never from a platform guess: freebuff legitimately runs both.
+let manifestStepsCache = null;
 function manifestSteps() {
+  if (manifestStepsCache !== null) return manifestStepsCache;
   try {
     const manifest = JSON.parse(
       readFileSync('prompts/preflight/uni/manifest/preflight.manifest.json', 'utf8')
     );
-    return Array.isArray(manifest.steps) ? manifest.steps : [];
+    manifestStepsCache = Array.isArray(manifest.steps) ? manifest.steps : [];
   } catch {
-    return [];
+    manifestStepsCache = [];
   }
+  return manifestStepsCache;
 }
 const manifestStep = (id) => manifestSteps().find((step) => step.id === id) ?? null;
 const step = manifestStep(stepId);
@@ -85,6 +88,11 @@ const phase = getArg('--phase') ?? step?.phase ?? null;
 // The preflight has no human gates: a completed step is recorded as completed on the evidence its
 // runner gathered. The owner still performs every publish, tag and release press by hand.
 const effectiveStatus = status;
+
+let currentBranchResolved = false;
+let currentBranchCache = null;
+let headResolved = false;
+let headCache = 'sandbox-uncommitted';
 
 // Read-only planning half for a sweep that drives the launcher instead of previewing it: the
 // remaining sweep-track steps in phase order, with the prompt and report each one owns. Writes
@@ -194,11 +202,27 @@ const anchorFile = 'CHANGELOG.md';
 const wrapperPropertiesPath = 'android-wrapper/wrapper.properties';
 
 function currentBranch() {
+  // Resolve the branch once per script run; the guard, the mismatch check and the entry all reuse it.
+  if (currentBranchResolved) return currentBranchCache;
+  currentBranchResolved = true;
   try {
-    return execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim() || null;
+    currentBranchCache = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim() || null;
   } catch {
-    return null;
+    currentBranchCache = null;
   }
+  return currentBranchCache;
+}
+
+function currentHead() {
+  // Resolve HEAD once per script run instead of spawning git again for the entry.
+  if (headResolved) return headCache;
+  headResolved = true;
+  try {
+    headCache = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
+  } catch {
+    headCache = 'sandbox-uncommitted';
+  }
+  return headCache;
 }
 
 function currentVersion() {
@@ -278,12 +302,7 @@ if (existsSync(lockPath)) {
 
 writeFileSync(lockPath, String(process.pid), 'utf8');
 try {
-  let head = 'sandbox-uncommitted';
-  try {
-    head = execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
-  } catch {
-    // Ignore when git is unavailable
-  }
+  const head = currentHead();
   const nowUtc = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const touched = filesCsv
     ? filesCsv

@@ -22,6 +22,11 @@ import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/des
 import { withCrossTabLock } from '@engine/storage/crossTabSync';
 import { logDiagnosticEvent } from './crashLogger';
 import { scopeStorageKey } from './storageNamespace';
+import {
+  clearStorageFullKnown,
+  isQuotaExceededError,
+  reportStorageWriteFailure,
+} from './storageProtection';
 
 interface TauriEventHost {
   __TAURI_INTERNALS__?: { invoke?: (cmd: string, args?: Record<string, unknown>) => Promise<unknown> };
@@ -65,6 +70,7 @@ export interface ReminderPersistedState {
   enabled: boolean;
   snoozes: ReminderSnoozeEntry[];
   deliveredKeys: string[];
+  deliveredAt?: Record<string, string>;
   lastRunIso?: string;
 }
 
@@ -77,7 +83,6 @@ export interface ReminderDeliveryResult {
 
 const STORAGE_KEY = scopeStorageKey('pedigree.reminders.v1');
 const DELIVERY_LOCK_NAME = scopeStorageKey('reminders.delivery');
-const MAX_DELIVERED_KEYS = 200;
 
 const EMPTY_STATE: ReminderPersistedState = {
   enabled: false,
@@ -113,10 +118,17 @@ function safeParse(raw: string | null): ReminderPersistedState {
     const deliveredKeys = Array.isArray(record.deliveredKeys)
       ? record.deliveredKeys.filter((key): key is string => typeof key === 'string')
       : [];
+    const deliveredAt: Record<string, string> = {};
+    if (record.deliveredAt && typeof record.deliveredAt === 'object') {
+      for (const [key, stamp] of Object.entries(record.deliveredAt as Record<string, unknown>)) {
+        if (typeof stamp === 'string' && Number.isFinite(Date.parse(stamp))) deliveredAt[key] = stamp;
+      }
+    }
     return {
       enabled: record.enabled === true,
       snoozes,
       deliveredKeys,
+      ...(Object.keys(deliveredAt).length > 0 ? { deliveredAt } : {}),
       lastRunIso: typeof record.lastRunIso === 'string' ? record.lastRunIso : undefined,
     };
   } catch {
@@ -153,8 +165,10 @@ function persist(state: ReminderPersistedState): ReminderPersistedState {
   if (storage) {
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
+      clearStorageFullKnown();
+    } catch (err) {
       // Quota/private mode: delivery still works for this session, persistence is best effort.
+      if (isQuotaExceededError(err)) reportStorageWriteFailure('save reminder settings', err);
     }
   }
   return state;
@@ -241,8 +255,36 @@ async function serviceWorkerRegistration(): Promise<ServiceWorkerRegistration | 
   }
 }
 
-function capDelivered(keys: string[]): string[] {
-  return keys.length > MAX_DELIVERED_KEYS ? keys.slice(keys.length - MAX_DELIVERED_KEYS) : keys;
+function pruneDelivered(
+  state: ReminderPersistedState,
+  entries: readonly ReminderDeliveryEntry[],
+  nowIso: string
+): { deliveredKeys: string[]; deliveredAt: Record<string, string> } {
+  const currentKeys = new Set(entries.map((entry) => entry.key));
+  const fallbackAt =
+    state.lastRunIso && Number.isFinite(Date.parse(state.lastRunIso)) ? state.lastRunIso : nowIso;
+  const deliveredKeys: string[] = [];
+  const deliveredAt: Record<string, string> = {};
+  for (const key of state.deliveredKeys) {
+    if (!currentKeys.has(key)) continue;
+    deliveredKeys.push(key);
+    const stamp = state.deliveredAt?.[key];
+    deliveredAt[key] = stamp && Number.isFinite(Date.parse(stamp)) ? stamp : fallbackAt;
+  }
+  return { deliveredKeys, deliveredAt };
+}
+
+function deliveredStateChanged(
+  state: ReminderPersistedState,
+  next: { deliveredKeys: string[]; deliveredAt: Record<string, string> }
+): boolean {
+  return (
+    next.deliveredKeys.length !== state.deliveredKeys.length ||
+    next.deliveredKeys.some(
+      (key, index) =>
+        key !== state.deliveredKeys[index] || next.deliveredAt[key] !== state.deliveredAt?.[key]
+    )
+  );
 }
 
 /**
@@ -304,12 +346,18 @@ export async function deliverDueReminders(
     DELIVERY_LOCK_NAME,
     async () => {
       const state = loadReminderState();
-      const delivered = new Set(state.deliveredKeys);
+      const pruned = pruneDelivered(state, entries, nowIso);
+      const delivered = new Set(pruned.deliveredKeys);
       const due = entries.filter((entry) => {
         const fireMs = Date.parse(entry.fireAtIso);
         return Number.isFinite(fireMs) && fireMs <= nowMs && !delivered.has(entry.key);
       });
-      if (due.length === 0) return { delivered: [], skipped: 0, permission };
+      if (due.length === 0) {
+        if (deliveredStateChanged(state, pruned)) {
+          persist({ ...state, deliveredKeys: pruned.deliveredKeys, deliveredAt: pruned.deliveredAt });
+        }
+        return { delivered: [], skipped: 0, permission };
+      }
 
       if (permission !== 'granted' || !state.enabled || isFrozen()) {
         return { delivered: [], skipped: due.length, permission };
@@ -322,9 +370,13 @@ export async function deliverDueReminders(
 
       // Claim every due key before the first notification is shown, so a reload or another call
       // cannot show the same reminder again while this batch is still being delivered.
+      const claimedAt = { ...pruned.deliveredAt };
+      const dueKeys = due.map((entry) => entry.key);
+      for (const key of dueKeys) claimedAt[key] = nowIso;
       persist({
         ...state,
-        deliveredKeys: capDelivered([...state.deliveredKeys, ...due.map((entry) => entry.key)]),
+        deliveredKeys: [...pruned.deliveredKeys, ...dueKeys],
+        deliveredAt: claimedAt,
         lastRunIso: nowIso,
       });
 
@@ -361,9 +413,12 @@ export async function deliverDueReminders(
 
       if (shown.length !== due.length) {
         // Release the keys that were not shown; keep exactly what reached the user.
+        const shownAt: Record<string, string> = { ...pruned.deliveredAt };
+        for (const key of shown) shownAt[key] = claimedAt[key] || nowIso;
         persist({
           ...state,
-          deliveredKeys: capDelivered([...state.deliveredKeys, ...shown]),
+          deliveredKeys: [...pruned.deliveredKeys, ...shown],
+          deliveredAt: shownAt,
           ...(shown.length > 0 ? { lastRunIso: nowIso } : {}),
         });
       }

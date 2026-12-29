@@ -44,7 +44,7 @@ const WAKE_TEMPLATE = 'TEMPLATE.md';
 const CARD_FIELDS = ['Wire mark', 'Next step', 'Proof line'] as const;
 type CardField = (typeof CARD_FIELDS)[number];
 
-export interface WakeCard {
+interface WakeCard {
   file: string;
   label: string;
   wireMark: string;
@@ -52,7 +52,7 @@ export interface WakeCard {
   proofLine: string;
 }
 
-export interface WakeCheckOptions {
+interface WakeCheckOptions {
   /** Repo root; unused by absolute paths, kept for a future relative caller. */
   root: string;
   /** Absolute path to the folder holding README.md, TEMPLATE.md and the cards. */
@@ -61,7 +61,7 @@ export interface WakeCheckOptions {
   wakeLabel: string;
 }
 
-export interface WakeCheckResult {
+interface WakeCheckResult {
   problems: string[];
   cards: WakeCard[];
   summary: string;

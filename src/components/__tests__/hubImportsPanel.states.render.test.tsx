@@ -11,7 +11,7 @@
  * The module under test is real. Stand-ins sit at its edges: its child panels (the OCR scanner and
  * the external importer) and the host callbacks it receives as props.
  */
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React, { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
@@ -20,6 +20,11 @@ import { ENCRYPTED_ENVELOPE_FORMAT, type EncryptedPayloadEnvelope } from '../../
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import { getGenericTierStoragePolicy, type DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityTiers';
 import { describeImportApplied, HubImportsPanel, type HubImportsPanelProps } from '../hub/HubImportsPanel';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const ocrPreview = vi.hoisted(() => ({ value: null as PlatformImportPreview | null }));
 
@@ -200,6 +205,8 @@ function makeProps(overrides: Partial<HubImportsPanelProps> = {}): HubImportsPan
 }
 
 afterEach(() => {
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.useRealTimers();
   vi.restoreAllMocks();
 });
@@ -326,7 +333,31 @@ describe('HubImportsPanel states', () => {
     expect(region.textContent).toMatch(/Feed Logs: 7/);
     expect(region.textContent).toMatch(/Ledger: 2/);
     expect(region.textContent).toMatch(/Processing: 1/);
-    expect(region.textContent).toMatch(/4-H \/ FFA: 3/);
+    expect(region.textContent).not.toMatch(/4-H|FFA/);
+    cleanup();
+
+    setSandboxModuleOverride('youth-4h-books', 'active');
+    render(
+      <HubImportsPanel
+        {...makeProps({
+          pendingRestoreInspection: {
+            inspection: {
+              ...inspection,
+              encrypted: true,
+              feedBatchCount: 4,
+              feedAllocationCount: 7,
+              ledgerEntryCount: 2,
+              processingLogCount: 1,
+              youthProjectBookCount: 3,
+            },
+            mode: 'replace',
+          },
+        })}
+      />
+    );
+    const enabledRegion = screen.getByRole('region', { name: /Backup check/i });
+    expect(enabledRegion.textContent).toMatch(/4-H: 3/);
+    expect(enabledRegion.textContent).not.toMatch(/FFA/);
   });
 
   it('stages an OCR scan preview and scrolls to the external importer', async () => {

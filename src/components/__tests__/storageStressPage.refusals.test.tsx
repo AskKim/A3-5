@@ -12,6 +12,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { buildAdminStorageStressServices } from '../../app/adminViewHost';
 import { StorageStressPage, type StorageStressStorePort } from '../StorageStressPage';
 
 const LAST_RUN_KEY = 'pedigree.storageStress.lastRun.v1';
@@ -87,7 +88,13 @@ function snapshotWithStressRows(): WorkspaceSnapshot {
 
 function renderPage(snapshot: WorkspaceSnapshot = makeEmptySnapshot()) {
   const store = { snapshot } as unknown as StorageStressStorePort;
-  return render(<StorageStressPage onBackToAdmin={() => undefined} store={store} />);
+  return render(
+    <StorageStressPage
+      onBackToAdmin={() => undefined}
+      store={store}
+      services={buildAdminStorageStressServices()}
+    />
+  );
 }
 
 beforeEach(() => {

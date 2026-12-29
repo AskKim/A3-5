@@ -39,7 +39,7 @@ async function bootStore(adapter: ReturnType<typeof createMemoryStorageAdapter>)
 }
 
 describe('HALF-WRITE-NOTICE-1 startup consumption', () => {
-  it('shows the exact save line for a leftover mark with the old snapshot and removes it', async () => {
+  it('shows the exact save line for a leftover mark with the old snapshot until dismissed', async () => {
     const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
     beginPendingKeeperAction('save', snapshot);
     const adapter = createMemoryStorageAdapter(snapshot);
@@ -47,10 +47,14 @@ describe('HALF-WRITE-NOTICE-1 startup consumption', () => {
     const view = await bootStore(adapter);
 
     expect(view.result.current.statusMessage).toBe(INTERRUPTED_ACTION_NOTICES.save);
-    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).not.toBeNull();
+    act(() => view.result.current.clearStatusMessage());
+    await waitFor(() =>
+      expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull()
+    );
   });
 
-  it('shows the exact backup line for a leftover backup mark and removes it', async () => {
+  it('shows the exact backup line for a leftover backup mark and keeps it until dismissed', async () => {
     const snapshot = makeEmptySnapshot({ animals: [makeAnimal('a1')] });
     beginPendingKeeperAction('backup', null);
     const adapter = createMemoryStorageAdapter(snapshot);
@@ -58,7 +62,7 @@ describe('HALF-WRITE-NOTICE-1 startup consumption', () => {
     const view = await bootStore(adapter);
 
     expect(view.result.current.statusMessage).toBe(INTERRUPTED_ACTION_NOTICES.backup);
-    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).not.toBeNull();
   });
 
   it('stays quiet and removes the mark when the new snapshot is present', async () => {
@@ -117,6 +121,6 @@ describe('HALF-WRITE-NOTICE-1 startup consumption', () => {
     const view = await bootStore(adapter);
 
     expect(view.result.current.statusMessage).toBe(INTERRUPTED_ACTION_NOTICES.save);
-    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).not.toBeNull();
   });
 });

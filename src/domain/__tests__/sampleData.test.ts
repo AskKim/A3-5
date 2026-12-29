@@ -9,15 +9,10 @@ import {
   inferHiddenAlleles,
 } from '../genetics/alleleInference';
 
-import { isAnimalArchived, PREDEFINED_SPECIES_PRESETS, todayDateIso } from '../models';
+import { countAllSpeciesRecords, isAnimalArchived, isSampleTestingId, PREDEFINED_SPECIES_PRESETS, todayDateIso } from '../models';
 import { buildPedigreeSlots, buildSpeciesHerdMap, calculateAnimalCoi } from '../pedigreeCalculator';
-import {
-  buildFullPredefinedSampleSnapshot,
-  buildSampleDataForSpecies,
-  countAllSpeciesRecords,
-  isSampleTestingId,
-  purgeSpeciesTestingDataPure,
-} from '../sampleData';
+import { buildFullPredefinedSampleSnapshot, buildSampleDataForSpecies } from '../sampleData';
+import { purgeSpeciesTestingDataPure } from '../sampleDataPurge';
 
 describe('sampleData 6-generation pedigree seeding', () => {
   it('gives about half of active animals a full 6-gen pedigree across all predefined species using inactive ancestors', () => {

@@ -53,9 +53,9 @@ export function PedigreeFounderAnalytics(props: PedigreeFounderAnalyticsProps) {
       {subject && (
         <RouteErrorBoundary
           routeKey={`pedigree-founder:${speciesProfile.name}:${subject.id}`}
-          routeLabel="Founder Analytics"
+          routeLabel="Founders"
         >
-          <Suspense fallback={<RouteLoadingFallback label="Founder Analytics" />}>
+          <Suspense fallback={<RouteLoadingFallback label="Founders" />}>
             <FounderAndHeritabilityPanel
               mode="pedigree"
               speciesProfile={speciesProfile}

@@ -5,28 +5,30 @@
  * PART 1 — FOR HUMANS: The Admin Workflows route: the list of GitHub workflows, readable inside the app.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * The lazy workflows screen inside its `DevelopmentErrorBoundary`. Part of `src/components/routes/`,
- * one module per route so the shell stays boot-locked.
+ * The lazy workflows screen and its host data load together through
+ * `../routeViews/WorkflowsRouteView`. Keep this route thin: no direct `adminViewHost` import.
  */
 
-import type { ComponentProps } from 'react';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
+import type { WorkflowsRouteViewProps } from '../routeViews/WorkflowsRouteView';
 
-const AdminWorkflowsScreen = lazyNamedRoute<
-  ComponentProps<typeof import('../AdminWorkflowsScreen')['AdminWorkflowsScreen']>
->(() => import('../AdminWorkflowsScreen'), 'AdminWorkflowsScreen', 'Workflows');
+const WorkflowsRouteView = lazyNamedRoute<WorkflowsRouteViewProps>(
+  () => import('../routeViews/WorkflowsRouteView'),
+  'WorkflowsRouteView',
+  'Workflows'
+);
 
 export const workflowsRoute = {
   id: 'workflows',
   label: 'Workflows',
-  render: ({ navigate }: RouteRenderContext) => (
+  render: (context: RouteRenderContext) => (
     <DevelopmentErrorBoundary
-      onExitToSettings={() => navigate('settings')}
-      onExitToHome={() => navigate('home')}
+      onExitToSettings={() => context.navigate('settings')}
+      onExitToHome={() => context.navigate('home')}
     >
-      <AdminWorkflowsScreen onBackToAdmin={() => navigate('admin')} />
+      <WorkflowsRouteView context={context} />
     </DevelopmentErrorBoundary>
   ),
 } as const satisfies RouteView;

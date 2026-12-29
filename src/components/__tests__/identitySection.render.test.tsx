@@ -171,7 +171,7 @@ describe('IdentitySection', () => {
 
     const fields: Array<[string, string, ReturnType<typeof vi.fn>]> = [
       ['Farm / Rabbitry Name', 'Cedar Ridge Rabbitry', setWorkspaceName],
-      ['Breeder Name (for Pedigrees)', 'Ada Lane', setBreederName],
+      ['Breeder', 'Ada Lane', setBreederName],
       ['Street Address', '1420 Meadow Lane', setBreederAddress],
       ['City / State / Region', 'Anytown, ST', setBreederLocation],
       ['ZIP / Postal Code', '00000', setBreederZip],

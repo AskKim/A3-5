@@ -91,6 +91,25 @@ function makeDeps(over: Partial<SpeciesProfileDeps> = {}) {
 }
 
 describe('saveSpeciesProfileAction', () => {
+  it('refuses a stale or deleted species profile without writing', async () => {
+    const stale = makeDeps({
+      snapshotRef: { current: snapshotOf([profile({ _rev: 2 })]) },
+    });
+    await expect(
+      saveSpeciesProfileAction(stale.deps, profile({ _rev: 1, name: 'Rabbit Edited' }))
+    ).resolves.toBe(false);
+    expect(stale.calls).not.toContain('saveProfile');
+    expect(stale.deps.notify).toHaveBeenCalledWith(
+      'Not saved: this record changed in another tab. Reload and try again.'
+    );
+
+    const deleted = makeDeps({ snapshotRef: { current: snapshotOf([]) } });
+    await expect(saveSpeciesProfileAction(deleted.deps, profile({ _rev: 1 }))).resolves.toBe(
+      false
+    );
+    expect(deleted.calls).not.toContain('saveProfile');
+  });
+
   it('saves an existing profile row and queues its outbox diff', async () => {
     const { deps, calls } = makeDeps();
 

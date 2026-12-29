@@ -26,6 +26,7 @@ export const benchRoute = {
       onCommitEntry={(draft) =>
         store.commitBenchEntry(draft, { suppressStatusMessage: true })
       }
+      onRevertEntry={(token) => store.revertBenchEntry(token)}
       onOpenAnimal={(animalId) => {
         store.setSelectedAnimalId(animalId);
         navigate('herd');

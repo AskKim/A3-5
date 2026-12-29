@@ -56,6 +56,9 @@ const cache = new Map<string, unknown>();
  */
 let datasetEpoch = 0;
 
+/** List scroll offset saved when a herd row opens its animal record; cleared with the dataset. */
+export const herdListScrollMemory = { top: 0 };
+
 /**
  * Drops every memoised list and starts a new dataset generation. Call this after any operation
  * that replaces the whole snapshot — backup/archive/SQLite restores, JSON and platform imports —
@@ -65,6 +68,7 @@ let datasetEpoch = 0;
 export function invalidateSpeciesSelectorCache(): void {
   datasetEpoch += 1;
   cache.clear();
+  herdListScrollMemory.top = 0;
 }
 
 /** Clears the memo cache; tests use it so cases cannot leak into each other. */

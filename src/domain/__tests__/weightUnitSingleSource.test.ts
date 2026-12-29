@@ -10,7 +10,7 @@
  * Behaviour of `src/engine/primitives/weightUnits.ts` and of every surface that converts a weight:
  * `parseWeightInputToGrams` (`src/domain/models/helpers.ts`), `formatWeight`, `formatPedigreeWeight`,
  * the CSV reader (`parseFlexibleWeightToGrams`, `src/engine/codecs/archiveAndCsvUtils.ts`), the
- * growth axis helpers (`src/domain/growthAnalytics.ts`) and the report rate formatter
+ * growth axis helpers (`src/domain/growthAnalytics/formatting.ts`) and the report rate formatter
  * (`src/domain/reportGenerators/reportHelpers.ts`). Then a source scan: `453.59237` and
  * `28.3495231` may appear only in the owner module.
  *

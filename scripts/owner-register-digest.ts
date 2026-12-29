@@ -34,6 +34,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HUMAN_REGISTER_ITEMS } from '../src/domain/humanAttentionRegister';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
 type RegisterCheckId = 'verify:human-register' | 'owner:queue';
 
@@ -147,7 +148,7 @@ function runCmd(
     cwd,
     encoding: 'utf8',
     env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return {
     status: res.status ?? 1,

@@ -24,6 +24,7 @@ import { ambiguousDotWeight } from '../models/primitives';
 
 interface ImportReadCounts {
   badWeights: number;
+  negativeWeights: number;
   namelessAnimals: number;
   blankedDates: number;
   guessedDates: number;
@@ -35,6 +36,7 @@ interface ImportReadCounts {
 export function createImportReadCounts(): ImportReadCounts {
   return {
     badWeights: 0,
+    negativeWeights: 0,
     namelessAnimals: 0,
     blankedDates: 0,
     guessedDates: 0,
@@ -56,9 +58,16 @@ const isReadableWeightText = (text: string): boolean =>
   // A plain number or a number with a weight unit. Any other word makes the cell text, not a weight.
   !text.replace(/[0-9.,#\s]+/g, '').replace(WEIGHT_UNIT_WORDS, '');
 
+/** A leading minus with an otherwise readable weight is a negative number, not text. */
+const isNegativeWeightText = (text: string): boolean => {
+  const unsigned = /^\s*-\s*(.+)$/.exec(text)?.[1];
+  return Boolean(unsigned && isReadableWeightText(unsigned.toLowerCase()));
+};
+
 /**
  * Reads one weight cell. A blank cell is 0 and silent. A non-number cell is 0 and counted, so the
- * caller can print the shared warning once for the file.
+ * caller can print the shared warning once for the file. A negative weight is 0 and counted in its
+ * own counter, so the warning can name the minus sign instead of calling it text.
  */
 export function readImportWeight(
   rawValue: unknown,
@@ -67,6 +76,7 @@ export function readImportWeight(
 ): number {
   const text = rawValue == null ? '' : String(rawValue).trim();
   if (!text) return 0;
+  if (isNegativeWeightText(text)) { counts.negativeWeights += 1; return 0; }
   if (text.length > 128) { counts.badWeights += 1; return 0; }
   const ambiguous = ambiguousDotWeight(text, rawUnit);
   if (ambiguous) {
@@ -101,7 +111,9 @@ export function readImportAnimalName(
   counts: ImportReadCounts,
   countBlankName = true
 ): string {
-  const name = rawName.trim();
+  // Exports prefix a formula-looking name with an apostrophe to keep spreadsheets safe; the
+  // roster import removes that one guard apostrophe again so the animal keeps its real name.
+  const name = rawName.trim().replace(/^'(?=[=+@-])/, '');
   const tag = rawTag.trim();
   if (countBlankName && !name && tag) counts.namelessAnimals += 1;
   return name || tag;
@@ -147,6 +159,12 @@ export function readImportLegs(rawValue: unknown, counts: ImportReadCounts): num
 export function appendImportReadWarnings(warnings: string[], counts: ImportReadCounts): void {
   const { badWeights, dotWeights, dotExample, namelessAnimals } = counts;
   if (badWeights) warnings.push(`${badWeights} weight value(s) were not numbers and were set to 0.`);
+  if (counts.negativeWeights) {
+    const n = counts.negativeWeights;
+    warnings.push(
+      `${n} weight value${n === 1 ? ' was' : 's were'} negative and ${n === 1 ? 'was' : 'were'} set to 0.`
+    );
+  }
   if (dotWeights) {
     warnings.push(`${dotWeights} weights look like pounds.ounces (${dotExample}); read as decimal lb. Use #.`);
   }

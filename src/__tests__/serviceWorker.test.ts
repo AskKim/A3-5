@@ -3,21 +3,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Boots the offline worker outside a browser and drives a shared file, a
- * navigation and an offline chunk through it — so the code that answers a share before the app
- * exists is proven by assertions instead of by a manual install.
- *
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Behavioural suite for `src/sw.ts`. The worker has no exports and runs its whole body at import:
- * it precaches, registers four routes and adds its fetch, message and activate listeners. The harness therefore mocks the two
- * workbox modules, builds the worker-only members of `self` (`__WB_MANIFEST`, `registration.scope`,
- * `skipWaiting`, `clients`), installs a `caches` double, and imports the module once per test with
- * `vi.resetModules()` after capturing every registered listener and route.
- *
- * Every expectation is an observable outcome: the Response the worker answers with, the cache
- * writes it makes, the message it posts to open pages and the console sentence it logs. No test
- * reaches a private helper and none touches the worker's own source.
+ * Behavioural suite for `src/sw.ts`, booted outside a browser: the worker has no exports and runs
+ * its whole body at import (precache, four routes, fetch/message/activate listeners). The harness
+ * mocks the two workbox modules, builds worker-only `self` members, installs a `caches` double,
+ * and imports the module once per test with `vi.resetModules()` after capturing listeners/routes.
+ * Every expectation is observable (Response, cache writes, posted messages, console sentence);
+ * no test reaches a private helper or the worker source.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1284,6 +1275,8 @@ describe('runtime caches — the files kept out of the precache stay usable offl
       throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
     });
     stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    const client = { postMessage: vi.fn() };
+    bootHandles = installWorkerSelf({ clients: [client] });
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('fresh diagnostics chunk', { status: 200 }))
@@ -1297,6 +1290,12 @@ describe('runtime caches — the files kept out of the precache stay usable offl
     expect(response.status).toBe(200);
     await expect(response.text()).resolves.toBe('fresh diagnostics chunk');
     expect(put).toHaveBeenCalledTimes(1);
+    expect(bootHandles.matchAll).toHaveBeenCalledWith({ includeUncontrolled: true });
+    expect(client.postMessage).toHaveBeenCalledWith({
+      type: 'PEDIGREE_STORAGE_WRITE',
+      actionLabel: 'save offline file',
+      message: 'The quota has been exceeded.',
+    });
   });
 
   it('falls back to the network when reading the cache fails (NETWORK-GAIN-LOSS-1-K)', async () => {

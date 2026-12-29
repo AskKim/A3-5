@@ -24,7 +24,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceTask } from '../../domain/models';
 import type { SyncOperation } from '../../domain/inputSanitization';
 import { createOutboxOperation } from '../../domain/syncOutbox';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot, makeTask} from '../../domain/__tests__/testFixtures';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
@@ -39,26 +39,6 @@ vi.mock('../../storage/opfsStorage', async (importOriginal) => {
     listOpfsVaultBackups: (...args: unknown[]) => vaults.list(...args),
   };
 });
-
-function makeTask(overrides: Partial<WorkspaceTask> = {}): WorkspaceTask {
-  return {
-    id: 'task-1',
-    species: 'Rabbit',
-    title: 'Clean nestbox',
-    category: 'Nestbox',
-    priority: 'Normal',
-    startDateIso: '',
-    dueDateIso: '2026-12-01',
-    linkedAnimalId: '',
-    linkedAnimalName: '',
-    linkedBreedingId: '',
-    completed: false,
-    _rev: 1,
-    createdAt: TS,
-    updatedAt: TS,
-    ...overrides,
-  };
-}
 
 function titleOp(title: string, logicalCounter: number): SyncOperation {
   return createOutboxOperation({
@@ -188,7 +168,9 @@ describe('Wiped-recovery actions', () => {
     };
 
     await act(async () => {
-      await view.result.current.startFreshAfterWipedRecovery();
+      await expect(view.result.current.startFreshAfterWipedRecovery()).rejects.toThrow(
+        'database locked'
+      );
     });
 
     adapter.initialize = original;

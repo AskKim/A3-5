@@ -2,7 +2,7 @@
 import { vi } from 'vitest';
 import { ANDROID_ASSET_ORIGIN } from '../pedigreeBridge';
 
-export interface FakeAnchor {
+interface FakeAnchor {
   href: string;
   target: string;
   rel: string;
@@ -11,14 +11,14 @@ export interface FakeAnchor {
   click: ReturnType<typeof vi.fn>;
 }
 
-export interface AndroidHost {
+interface AndroidHost {
   postMessage: ReturnType<typeof vi.fn>;
   addEventListener?: ReturnType<typeof vi.fn>;
   removeEventListener?: ReturnType<typeof vi.fn>;
   onmessage?: ((event: unknown) => void) | null;
 }
 
-export interface FakeWindow {
+interface FakeWindow {
   location: { origin: string; href: string };
   print?: ReturnType<typeof vi.fn>;
   pedigreeNative?: AndroidHost;

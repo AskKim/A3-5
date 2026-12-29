@@ -13,6 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
+import { CrmClientPicker } from './CrmClientPicker';
 import { CrmOptionList } from './CrmOptionList';
 import { RESERVATION_STATUSES, ReservationStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
@@ -23,8 +24,8 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
     CrmBindings,
     | 'availableAnimals'
     | 'breedings'
-    | 'clientById'
     | 'clientContacts'
+    | 'crmFormError'
     | 'currencyCode'
     | 'handleSaveReservationForm'
     | 'herdById'
@@ -33,7 +34,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
     | 'reservationSubmitLock'
     | 'setReservationDraft'
   > }) {
-  const { availableAnimals, breedings, clientById, clientContacts, currencyCode, handleSaveReservationForm, herdById, reservationDialogRef, reservationDraft, reservationSubmitLock, setReservationDraft } = bindings;
+  const { availableAnimals, breedings, clientContacts, crmFormError, currencyCode, handleSaveReservationForm, herdById, reservationDialogRef, reservationDraft, reservationSubmitLock, setReservationDraft } = bindings;
   return (
     <>
         {/* RESERVATION MODAL */}
@@ -63,6 +64,12 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              {crmFormError && (
+                <div role="alert" className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium">
+                  {crmFormError}
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
@@ -98,31 +105,22 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                   </select>
                 </label>
 
-                <label className="space-y-1">
-                  <span className="font-semibold">Saved Client</span>
-                  <select
-                    value={reservationDraft.clientId}
-                    onChange={(e) => {
-                      const selected = clientById.get(e.target.value);
-                      setReservationDraft((prev) =>
-                        prev
-                          ? {
-                              ...prev,
-                              clientId: e.target.value,
-                              clientName: selected?.fullName || prev.clientName,
-                            }
-                          : prev
-                      );
-                    }}
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-                  >
-                    <CrmOptionList
-                      kind="client"
-                      emptyLabel="-- Enter buyer name directly --"
-                      records={clientContacts}
-                    />
-                  </select>
-                </label>
+                <CrmClientPicker
+                  value={reservationDraft.clientId}
+                  emptyLabel="-- Enter buyer name directly --"
+                  records={clientContacts}
+                  onSelect={(clientId, clientName) =>
+                    setReservationDraft((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            clientId,
+                            clientName: clientName || prev.clientName,
+                          }
+                        : prev
+                    )
+                  }
+                />
 
                 <label className="space-y-1">
                   <span className="font-semibold">Buyer Name *</span>
@@ -135,7 +133,7 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                         prev ? { ...prev, clientName: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
@@ -207,48 +205,45 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                 <label className="space-y-1">
                   <span className="font-semibold">Total Price ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={reservationDraft.totalPrice}
                     onChange={(e) =>
                       setReservationDraft((prev) =>
                         prev ? { ...prev, totalPrice: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
                 <label className="space-y-1">
                   <span className="font-semibold">Deposit Required ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={reservationDraft.depositRequired}
                     onChange={(e) =>
                       setReservationDraft((prev) =>
                         prev ? { ...prev, depositRequired: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 
                 <label className="space-y-1">
                   <span className="font-semibold">Deposit / Payments Paid ({currencyCode})</span>
                   <input
-                    type="number"
-                    step="0.01"
-                    min={0}
+                    type="text"
+                    inputMode="decimal"
                     value={reservationDraft.depositPaid}
                     onChange={(e) =>
                       setReservationDraft((prev) =>
                         prev ? { ...prev, depositPaid: e.target.value } : prev
                       )
                     }
-                    className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                    className="privacy-sensitive w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   />
                 </label>
 

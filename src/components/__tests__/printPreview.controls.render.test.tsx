@@ -37,6 +37,11 @@ import {
 } from '../../app/ports/imageOptimizer';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { BatchPrintPanel } from '../print-preview/BatchPrintPanel';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 // `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
 // it back on to drive the format button it owns.
@@ -273,6 +278,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   resetDiagnosticsPort();
   resetImageOptimizerPort();
   vi.restoreAllMocks();
@@ -375,6 +382,20 @@ describe('PrintPreviewModal option rails', () => {
     expect(await screen.findByRole('button', { name: 'Change Logo' })).toBeTruthy();
   });
 
+  it('filters a non-image logo before the optimizer', async () => {
+    render(<ModalHarness modalProps={{ onUpdateBreederLogo: vi.fn() }} />);
+    const fileInput = screen.getByLabelText(
+      'Upload breeder logo for pedigree header'
+    ) as HTMLInputElement;
+
+    fireEvent.change(fileInput, {
+      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+
+    expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
+    expect(optimizeImageFile).not.toHaveBeenCalled();
+  });
+
   it('reports a logo that cannot be processed and dismisses the banner', async () => {
     optimizeImageFile.mockRejectedValueOnce(new Error('Unsupported logo image'));
     render(<ModalHarness modalProps={{ onUpdateBreederLogo: vi.fn() }} />);
@@ -388,7 +409,7 @@ describe('PrintPreviewModal option rails', () => {
 
     expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain(
-      'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      'Choose a JPG or PNG logo image.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unsupported logo image');
 
@@ -411,6 +432,7 @@ describe('PrintPreviewModal option rails', () => {
   });
 
   it('switches the binder colour mode, archive scope, depth and sections', () => {
+    setSandboxModuleOverride('binder', 'active');
     render(<ModalHarness binderArchivedCount={4} />);
 
     const inkSaver = screen.getByRole('button', { name: 'Ink Saver (B&W)' });
@@ -618,6 +640,10 @@ describe('PrintPreviewModal file actions', () => {
   });
 });
 
+function batchModuleOn(id: string, defaultOn = false): boolean {
+  return !HIDDEN_MODULES.has(id) && (FORCED_MODULES.has(id) || defaultOn);
+}
+
 function renderBatchPanel() {
   return render(
     <BatchPrintPanel
@@ -626,6 +652,8 @@ function renderBatchPanel() {
       batchPhotoHydrating={false}
       batchPrintOptions={DEFAULT_BATCH}
       onChangeBatchPrintOptions={vi.fn()}
+      cageCardsEnabled={batchModuleOn('cage-cards')}
+      qrCodesEnabled={batchModuleOn('qr-codes')}
     />
   );
 }
@@ -665,6 +693,8 @@ describe('BatchPrintPanel module gates', () => {
           batchPhotoHydrating={false}
           batchPrintOptions={{ ...DEFAULT_BATCH, layout: 'qr_cards', includeQrCodes: true }}
           onChangeBatchPrintOptions={vi.fn()}
+          cageCardsEnabled={batchModuleOn('cage-cards')}
+          qrCodesEnabled={batchModuleOn('qr-codes')}
         />
       );
       const qrSheet = screen.getByRole('button', { name: 'QR Cards (8-Up)' });

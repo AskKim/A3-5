@@ -12,7 +12,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import {
@@ -58,8 +57,6 @@ export {
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
 
-const EXTERNAL_IMPORTER_DRAFT_KEY = 'external-importer:review';
-
 interface ExternalImporterStagedFileMeta {
   fileName: string;
   byteLength: number;
@@ -79,8 +76,8 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
-function readExternalImporterReviewDraft(): ExternalImporterReviewDraft | null {
-  const raw = readFormDraft<unknown>(EXTERNAL_IMPORTER_DRAFT_KEY);
+function readExternalImporterReviewDraft(draftKey: string): ExternalImporterReviewDraft | null {
+  const raw = readFormDraft<unknown>(draftKey);
   if (!isPlainRecord(raw) || raw.version !== 1) return null;
   const stagedFiles = Array.isArray(raw.stagedFiles)
     ? raw.stagedFiles.flatMap((file) => {
@@ -140,6 +137,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     nativeCsvSeed = null,
     availablePlatformIds,
     onCommitImport,
+    onRollbackImportBatch,
   } = props;
   const [
     baseId,
@@ -176,7 +174,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   ] = useExternalImporterSetup(snapshot, activeSpeciesName, availablePlatformIds);
 
   const platformBridge = usePlatformBridge();
-  const [restoredDraft] = useState(() => readExternalImporterReviewDraft());
+  const reviewDraftKey = `external-importer:${snapshot.settings.lastRestoreMeta?.restoredAtIso?.trim() || 'initial'}|review`;
+  const [restoredDraft] = useState(() => readExternalImporterReviewDraft(reviewDraftKey));
   const [restoredFileSizes] = useState<Record<string, number>>(() =>
     Object.fromEntries(
       (restoredDraft?.stagedFiles ?? []).map((file) => [file.fileName, file.byteLength])
@@ -253,7 +252,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     pendingLeaveKindRef.current = null;
     pendingBackStateRef.current = null;
     leaveApprovedRef.current = false;
-    clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+    clearFormDraft(reviewDraftKey);
     setDraftRestored(false);
     setStagedArchives([]);
     clearTableState();
@@ -327,17 +326,6 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     };
   }, [rawPreview, likelyMatchChoices]);
   const effectiveParseError = parseError || previewParseError;
-
-  // An open review, photo optimisation or merge can be cut off by a tab close. The mark is cleared
-  // on cancel, preview replace, unmount, or a successful commit that clears the preview.
-  const hasPreview = preview !== null;
-  useEffect(() => {
-    if (!hasPreview) return;
-    void loadPendingKeeperAction().then((m) => m.b('import', snapshot));
-    return () => {
-      void loadPendingKeeperAction().then((m) => m.c());
-    };
-  }, [hasPreview, snapshot]);
 
   // Seed default choices for any newly detected preexisting animal contradictions without clobbering user picks
   useEffect(() => {
@@ -483,6 +471,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     const key = makeCsvColumnOverrideKey(entryPath, header);
     setCsvColumnMapping((prev) => {
       const next = { ...prev };
+      if (header !== key) {
+        delete next[header];
+      }
       if (nextValue === '') {
         if (autoMatchedField) {
           next[key] = '__ignore__';
@@ -512,6 +503,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     dismissImportReceipt,
     commitImportPreview,
     hasImportableRecords,
+    markNewPedigreePending,
+    setMarkNewPedigreePending,
   ] = useExternalImporterCommit(
     snapshot,
     preview,
@@ -533,7 +526,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setShowImportLifecycleList,
     setShowDiagnostics,
     () => {
-      clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+      clearFormDraft(reviewDraftKey);
       setDraftRestored(false);
       setLeaveWarningOpen(false);
     }
@@ -548,7 +541,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
 
   useEffect(() => {
     if (stagedArchives.length === 0) {
-      clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+      clearFormDraft(reviewDraftKey);
       return;
     }
     const stagedFiles = stagedArchives
@@ -560,7 +553,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
             : restoredFileSizes[archive.fileName] ?? 0,
       }))
       .filter((file) => file.fileName.length > 0);
-    writeFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY, {
+    writeFormDraft(reviewDraftKey, {
       version: 1,
       stagedFiles,
       csvColumnMapping,
@@ -650,7 +643,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setLeaveWarningOpen(false);
     leaveApprovedRef.current = true;
     hasStagedWorkRef.current = false;
-    clearFormDraft(EXTERNAL_IMPORTER_DRAFT_KEY);
+    clearFormDraft(reviewDraftKey);
     setDraftRestored(false);
     setStagedArchives([]);
     clearTableState();
@@ -682,6 +675,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     onClearExternalOcrPreview,
     availablePlatformIds,
     onCommitImport,
+    onRollbackImportBatch,
     baseId,
     platformImporters,
     fallbackPlatformId,
@@ -781,6 +775,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     handleCsvColumnSelectionChange,
     commitImportPreview,
     hasImportableRecords,
+    markNewPedigreePending,
+    setMarkNewPedigreePending,
     importReceipt,
     dismissImportReceipt,
   };

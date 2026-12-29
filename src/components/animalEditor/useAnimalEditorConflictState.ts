@@ -33,19 +33,6 @@ import { collectSampleManagedAnimalIds } from '../../domain/models/helpers';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { useAnimalEditorForm } from './useAnimalEditorForm';
 
-export interface AnimalEditorConflictStateParams {
-  initialAnimal: Animal | null;
-  workspaceRestoreAtIso?: string;
-  animalCareLogs?: CareLog[];
-  speciesAnimals: Animal[];
-  forcedSex?: BiologicalSex;
-  preferredUnit: WeightUnit;
-  defaultBreederName: string;
-  defaultOwnerName: string;
-  form: ReturnType<typeof useAnimalEditorForm>;
-  clearSubmitGuardError: () => void;
-}
-
 export function useAnimalEditorConflictState(
   initialAnimal: Animal | null,
   workspaceRestoreAtIso: string | undefined,

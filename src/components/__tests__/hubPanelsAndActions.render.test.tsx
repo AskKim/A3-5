@@ -295,6 +295,21 @@ describe('useHubImportActions handler group', () => {
     return file;
   };
 
+  it('refuses a wrong-type delta file before reading it and sanitizes its name', async () => {
+    const setSyncError = vi.fn();
+    const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncError })));
+    const file = new File(['not json'], 'C:\\temp/bad\u0007.json', { type: 'application/json' });
+
+    await act(async () => {
+      await result.current.handleDeltaFilesUpload(fileList([file]));
+    });
+
+    const message = setSyncError.mock.calls.at(-1)?.[0] as string;
+    expect(message).toContain('C:tempbad.json');
+    expect(message).not.toContain('C:\\');
+    expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
+  });
+
   it('refuses an oversized delta file before reading it', async () => {
     const setSyncError = vi.fn();
     const { result } = renderHook(() => useHubImportActions(hookProps({ setSyncError })));

@@ -26,6 +26,14 @@ export interface SnapshotReloadEpochRefs {
   lastAppliedDatabaseEpochRef: MutableRefObject<number>;
 }
 
+type ReloadSelectionSetters = Pick<
+  SnapshotReloadDeps,
+  | 'setSelectedAnimalId'
+  | 'setPedigreeAnimalId'
+  | 'setHighlightedTaskId'
+  | 'setActiveSpeciesName'
+>;
+
 export type ReloadFromAdapterDeps = Pick<
   SnapshotReloadDeps,
   | 'adapterRef'
@@ -35,7 +43,8 @@ export type ReloadFromAdapterDeps = Pick<
   | 'setSnapshot'
   | 'refreshStorageStatus'
   | 'refreshVaultAndColdStore'
->;
+> &
+  ReloadSelectionSetters;
 
 export async function reloadFromAdapterAction(
   deps: ReloadFromAdapterDeps,
@@ -52,6 +61,7 @@ export async function reloadFromAdapterAction(
   deps.loadedPedigreeArchiveKeysRef.current.clear();
   snapshotRef.current = fresh;
   deps.setSnapshot(fresh);
+  reconcileReloadSelectionsIntoState(fresh, deps);
   refs.lastAppliedDatabaseEpochRef.current = refs.latestDatabaseEpochRef.current;
   void deps.refreshStorageStatus();
   void deps.refreshVaultAndColdStore();
@@ -109,14 +119,7 @@ export async function reloadFromAdapterSilentlyAction(
   syncConflictsRef.current = freshConflicts;
   deps.setSyncConflicts(freshConflicts);
 
-  const animalIds = new Set(fresh.animals.map((a) => a.id));
-  deps.setSelectedAnimalId((prev) => retainIfPresent(prev, animalIds));
-  deps.setPedigreeAnimalId((prev) => retainIfPresent(prev, animalIds));
-
-  const taskIds = new Set(fresh.tasks.map((t) => t.id));
-  deps.setHighlightedTaskId((prev) => retainIfPresent(prev, taskIds));
-
-  deps.setActiveSpeciesName((prev) => reconcileActiveSpecies(fresh, prev));
+  reconcileReloadSelectionsIntoState(fresh, deps);
 
   void deps.refreshStorageStatus();
   void deps.refreshVaultAndColdStore();
@@ -137,6 +140,36 @@ export function reconcileActiveSpecies(fresh: WorkspaceSnapshot, prev: string): 
     return prev;
   }
   return fresh.speciesProfiles[0]?.name || fresh.settings.defaultSpecies || prev;
+}
+
+/** Both the full reload used by restores and the silent reload validate all four selections here. */
+function reconcileReloadSelectionsIntoState(
+  fresh: WorkspaceSnapshot,
+  setters: ReloadSelectionSetters
+): void {
+  const animalIds = new Set(fresh.animals.map((a) => a.id));
+  const taskIds = new Set(fresh.tasks.map((t) => t.id));
+  setters.setSelectedAnimalId((prev) => retainIfPresent(prev, animalIds));
+  setters.setPedigreeAnimalId((prev) => retainIfPresent(prev, animalIds));
+  setters.setHighlightedTaskId((prev) => retainIfPresent(prev, taskIds));
+  setters.setActiveSpeciesName((prev) => reconcileActiveSpecies(fresh, prev));
+}
+
+export const SELECTION_CLEARED_NOTICE =
+  'The previous selection is not in the restored data, so the selection was cleared.';
+
+/** True when any of the four selections no longer fits the fresh dataset. */
+export function selectionClearedAfterReload(
+  fresh: WorkspaceSnapshot,
+  previous: ReloadSelections
+): boolean {
+  const kept = reconcileReloadSelections(fresh, previous);
+  return (
+    kept.selectedAnimalId !== previous.selectedAnimalId ||
+    kept.pedigreeAnimalId !== previous.pedigreeAnimalId ||
+    kept.highlightedTaskId !== previous.highlightedTaskId ||
+    kept.activeSpeciesName !== previous.activeSpeciesName
+  );
 }
 
 /** All four re-validations in one pure step, for the tests and for readers of the rule. */

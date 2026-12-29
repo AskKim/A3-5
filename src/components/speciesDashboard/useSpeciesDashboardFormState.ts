@@ -29,6 +29,7 @@ import {
   type BinderOptions,
 } from '../../domain/syncAndExports';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
+import { useDefaultDateIso } from '../../hooks/useTodayDateIso';
 
 export function useSpeciesDashboardFormState(
   store: SpeciesDashboardStoreProps['store'],
@@ -114,7 +115,7 @@ export function useSpeciesDashboardFormState(
   const [taskTitle, setTaskTitle] = useState('');
   const [taskCategory, setTaskCategory] = useState<TaskCategory>('Care');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('Normal');
-  const [taskDueIso, setTaskDueIso] = useState(today);
+  const [taskDueIso, setTaskDueIso] = useDefaultDateIso(today);
   const [taskAnimalId, setTaskAnimalId] = useState('');
 
   // Cage form, visual Facility Pen Board & quick-assignment state
@@ -159,12 +160,12 @@ export function useSpeciesDashboardFormState(
 
   // Inline quick breeding checkoff state for Birth Check tasks
   const [activeBirthCheckoffTaskId, setActiveBirthCheckoffTaskId] = useState<string | null>(null);
-  const [quickBirthDateIso, setQuickBirthDateIso] = useState(today);
+  const [quickBirthDateIso, setQuickBirthDateIso] = useDefaultDateIso(today);
   const [quickLiveCount, setQuickLiveCount] = useState('0');
   const [quickStillbornCount, setQuickStillbornCount] = useState('0');
   const [quickShiftPostBirth, setQuickShiftPostBirth] = useState(true);
   const [activeWeanCheckoffTaskId, setActiveWeanCheckoffTaskId] = useState<string | null>(null);
-  const [quickWeanDateIso, setQuickWeanDateIso] = useState(today);
+  const [quickWeanDateIso, setQuickWeanDateIso] = useDefaultDateIso(today);
   const [quickWeanedCount, setQuickWeanedCount] = useState('0');
 
   useSpeciesReset(speciesName, () => {

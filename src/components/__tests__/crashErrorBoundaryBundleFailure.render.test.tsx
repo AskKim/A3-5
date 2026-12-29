@@ -25,6 +25,14 @@ import {
 } from '../../app/ports/diagnostics';
 import { CrashErrorBoundary } from '../CrashErrorBoundary';
 
+const realLocation = window.location;
+const CRASH_RESET_OFFLINE_MESSAGE =
+  'This reset needs the network and the records on this device are safe, so reconnect and try again.';
+
+function setOnline(online: boolean): void {
+  Object.defineProperty(navigator, 'onLine', { configurable: true, value: online });
+}
+
 const mocks = vi.hoisted(() => ({
   buildSupportBundleZipOffThread: vi.fn(),
   listDiagnosticLogs: vi.fn(),
@@ -115,12 +123,19 @@ beforeEach(() => {
   mocks.purgeStaleBrowserCaches.mockReset().mockResolvedValue(undefined);
   mocks.adapterInitialize.mockReset().mockResolvedValue(null);
   shouldThrow = true;
+  setOnline(true);
   setDiagnosticsPort(diagnosticsPort);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
   cleanup();
+  setOnline(true);
+  Object.defineProperty(window, 'location', {
+    value: realLocation,
+    configurable: true,
+    writable: true,
+  });
   resetDiagnosticsPort();
   vi.restoreAllMocks();
 });
@@ -194,6 +209,96 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
 
     await waitFor(() => expect(mocks.purgeStaleBrowserCaches).toHaveBeenCalledTimes(1));
     expect(mocks.markCleanSessionExit).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the worker and caches and shows the network sentence when offline', async () => {
+    const boundary = renderBoundary(<Thrower />);
+    const location = { href: '', pathname: '/herd/', hash: '', search: '' };
+    Object.defineProperty(window, 'location', {
+      value: location,
+      configurable: true,
+      writable: true,
+    });
+    setOnline(false);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Clear Cache and Reset/ }));
+    });
+
+    await waitFor(() => expect(boundary.current?.state.feedback).toBe(CRASH_RESET_OFFLINE_MESSAGE));
+    expect(mocks.purgeStaleBrowserCaches).not.toHaveBeenCalled();
+    expect(mocks.markCleanSessionExit).not.toHaveBeenCalled();
+    expect(location.href).toBe('');
+    expect(screen.getByText(CRASH_RESET_OFFLINE_MESSAGE)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Clear Cache and Reset/ })).toBeTruthy();
+  });
+
+  it('navigates to the emergency reset card after an online press', async () => {
+    const boundary = renderBoundary(<Thrower />);
+    const location = { href: '', pathname: '/herd/', hash: '', search: '' };
+    Object.defineProperty(window, 'location', {
+      value: location,
+      configurable: true,
+      writable: true,
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Clear Cache and Reset/ }));
+    });
+
+    await waitFor(() => expect(mocks.purgeStaleBrowserCaches).toHaveBeenCalledTimes(1));
+    expect(mocks.markCleanSessionExit).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(location.href).toBe('/herd/?emergency_reset=true'));
+    expect(boundary.current?.state.feedback).toBeNull();
+  });
+
+  it('shows the network sentence if navigation fails after an online press', async () => {
+    const boundary = renderBoundary(<Thrower />);
+    const location = {
+      pathname: '/herd/',
+      get href() {
+        return '';
+      },
+      set href(_value: string) {
+        throw new Error('navigation blocked');
+      },
+    };
+    Object.defineProperty(window, 'location', {
+      value: location,
+      configurable: true,
+      writable: true,
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Clear Cache and Reset/ }));
+    });
+
+    await waitFor(() => expect(boundary.current?.state.feedback).toBe(CRASH_RESET_OFFLINE_MESSAGE));
+    expect(mocks.purgeStaleBrowserCaches).toHaveBeenCalledTimes(1);
+    expect(mocks.markCleanSessionExit).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(CRASH_RESET_OFFLINE_MESSAGE)).toBeTruthy();
+  });
+
+  it('stays on the crash screen with the network sentence if the network drops during purge', async () => {
+    const boundary = renderBoundary(<Thrower />);
+    const location = { href: '', pathname: '/herd/', hash: '', search: '' };
+    Object.defineProperty(window, 'location', {
+      value: location,
+      configurable: true,
+      writable: true,
+    });
+    mocks.purgeStaleBrowserCaches.mockImplementation(async () => {
+      setOnline(false);
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Clear Cache and Reset/ }));
+    });
+
+    await waitFor(() => expect(boundary.current?.state.feedback).toBe(CRASH_RESET_OFFLINE_MESSAGE));
+    expect(location.href).toBe('');
+    expect(mocks.markCleanSessionExit).not.toHaveBeenCalled();
+    expect(screen.getByText(CRASH_RESET_OFFLINE_MESSAGE)).toBeTruthy();
   });
 
   it('starts with no data or photos attached and says so beside each box', async () => {

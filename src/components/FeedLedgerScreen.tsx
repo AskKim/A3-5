@@ -25,6 +25,7 @@ import { FeedLedgerAllocationsTab } from './feed-ledger/FeedLedgerAllocationsTab
 import { FeedLedgerBiosecurityTab } from './feed-ledger/FeedLedgerBiosecurityTab';
 import { FeedLedgerBatchModal } from './feed-ledger/FeedLedgerBatchModal';
 import { FeedLedgerTagPhotoLightbox } from './feed-ledger/FeedLedgerTagPhotoLightbox';
+import { FeedRecallExposureModal } from './feed-ledger/FeedRecallExposureModal';
 import { useFeedLedgerBindings } from './feed-ledger/useFeedLedgerBindings';
 import type { FeedLedgerScreenProps } from './feed-ledger/feedLedgerTypes';
 
@@ -76,6 +77,7 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
         setBatchFilter={bindings.setBatchFilter}
         setBatchSearch={bindings.setBatchSearch}
         setConfirmDeleteBatchId={bindings.setConfirmDeleteBatchId}
+        setExposureModalBatch={bindings.setExposureModalBatch}
         setLightboxBatch={bindings.setLightboxBatch}
         setRecallEditBatchId={bindings.setRecallEditBatchId}
         setRecallNoteDraft={bindings.setRecallNoteDraft}
@@ -141,6 +143,7 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
         setDirSearch={bindings.setDirSearch}
         setDirSpeciesOnly={bindings.setDirSpeciesOnly}
         setLotTraceQuery={bindings.setLotTraceQuery}
+        setActiveTab={bindings.setActiveTab}
         speciesProfile={bindings.speciesProfile}
         summary={bindings.summary}
       />
@@ -170,6 +173,17 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
         lightboxDialogRef={bindings.lightboxDialogRef}
         setLightboxBatch={bindings.setLightboxBatch}
       />
+      {bindings.exposureModalBatch && (
+        <FeedRecallExposureModal
+          key={bindings.exposureModalBatch.id}
+          batch={bindings.exposureModalBatch}
+          allocations={bindings.feedAllocations}
+          cages={bindings.cages}
+          breedings={bindings.breedings}
+          animals={bindings.activeData.animals}
+          onClose={() => bindings.setExposureModalBatch(null)}
+        />
+      )}
     </div>
   );
 }

@@ -33,7 +33,8 @@ import { IDB_FALLBACK_SNAPSHOT_KEY, IDB_PRIMARY_KEY } from '../sqliteIdbPersiste
 import * as crashLogger from '../crashLogger';
 import * as storageProtection from '../storageProtection';
 import * as sqliteIdbPersistence from '../sqliteIdbPersistence';
-import { SQLITE_SCHEMA_VERSION, WebSqliteAdapter } from '../webSqliteAdapter';
+import { SQLITE_SCHEMA_VERSION } from '../webSqliteSchema';
+import { WebSqliteAdapter } from '../webSqliteAdapter';
 
 interface MockRequest<T = unknown> {
   result: T | null;
@@ -434,7 +435,9 @@ describe('WebSqliteAdapter failure arms that recovery depends on', () => {
     const futureBytes = futureDb.export();
     futureDb.close();
 
-    await expect(adapter.importRawSqliteBytes(futureBytes)).rejects.toThrow();
+    await expect(adapter.importRawSqliteBytes(futureBytes)).rejects.toThrow(
+      new RegExp(`written by a newer version of the app \\(schema v${SQLITE_SCHEMA_VERSION + 1}`)
+    );
   });
 
   it('surfaces an IndexedDB delete refusal from the clean rebuild instead of reporting success', async () => {

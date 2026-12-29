@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
-import { mergeDeltaOperations } from '../syncOutbox';
+import { mergeDeltaOperations } from '../syncOutbox/merge';
 import { MAX_DELTA_OPERATIONS, type SyncOperation } from '../inputSanitization';
 
 const profile = makeSpeciesProfile('Rabbit');

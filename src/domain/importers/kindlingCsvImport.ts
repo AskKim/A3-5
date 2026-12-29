@@ -14,7 +14,7 @@
 import type { Animal, BreedingRecord } from '../models';
 import { normalizePalpationResult, normalizeUltrasoundResult } from '../models';
 import { collectSampleManagedAnimalIds, kindlingBeforeParentBirthMessage } from '../models/helpers';
-import { MAX_CSV_ROWS, MAX_CSV_TEXT_BYTES } from '../inputSanitization';
+import { MAX_CSV_ROWS, readCsvFileRows } from '../inputSanitization';
 import { normalizeFlexibleDateIso } from '@engine/codecs/archiveAndCsvUtils';
 
 interface KindlingImportRow {
@@ -76,50 +76,10 @@ function splitCells(line: string): string[] {
 
 export const KINDLING_CSV_TOO_LARGE = 'Kindling CSV is too large; split it and try again.';
 
-function tooManyRows(): Error {
-  return new Error(`Kindling CSV has more than ${MAX_CSV_ROWS.toLocaleString('en-US')} rows; split it and try again.`);
-}
-
-/** Reads a whole file: a quoted cell may hold a line break, so rows are joined, not split blindly. */
-function readRows(raw: string): string[] {
-  if (new TextEncoder().encode(raw).byteLength > MAX_CSV_TEXT_BYTES) {
-    throw new Error(KINDLING_CSV_TOO_LARGE);
-  }
-  const rows: string[] = [];
-  const pushKindlingRow = (value: string) => {
-    if (!value.trim()) return;
-    rows.push(value.replace(/\r$/, ''));
-    if (rows.length > MAX_CSV_ROWS + 1) throw tooManyRows();
-  };
-  let row = '';
-  let quoted = false;
-  let cellStart = true;
-  const text = raw.replace(/^\uFEFF/, '');
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') {
-        row += '""';
-        i++;
-        continue;
-      }
-      if (ch === '"') quoted = false;
-      row += ch;
-      continue;
-    }
-    if (ch === '"' && cellStart) quoted = true;
-    if (ch === '\n') {
-      pushKindlingRow(row);
-      row = '';
-      cellStart = true;
-      continue;
-    }
-    cellStart = ch === ',';
-    row += ch;
-  }
-  pushKindlingRow(row);
-  return rows;
-}
+const KINDLING_CSV_ROW_LIMITS = {
+  tooLargeMessage: KINDLING_CSV_TOO_LARGE,
+  tooManyRowsMessage: `Kindling CSV has more than ${MAX_CSV_ROWS.toLocaleString('en-US')} rows; split it and try again.`,
+};
 
 const kindlingNorm = (value: string) => value.trim().toLowerCase();
 /** A litter count is a small whole number; anything else refuses the row. */
@@ -137,7 +97,7 @@ function parseKindlingCsv(
   raw: string,
   animals: Animal[]
 ): { rows: KindlingImportRow[]; skipped: KindlingImportSkip[] } {
-  const rows = readRows(raw);
+  const rows = readCsvFileRows(raw, KINDLING_CSV_ROW_LIMITS);
   if (rows.length === 0) return { rows: [], skipped: [] };
   const header = splitCells(rows[0]).map(kindlingNorm);
   const kindlingHeaderIndex = (...names: string[]) => {
@@ -153,7 +113,7 @@ function parseKindlingCsv(
     dam: kindlingHeaderIndex('dam'),
     bred: kindlingHeaderIndex('bred_date', 'bred'),
     due: kindlingHeaderIndex('due_date', 'due'),
-    kindled: kindlingHeaderIndex('kindled_date', 'kindled'),
+    kindled: kindlingHeaderIndex('kindling_date', 'kindled_date', 'kindled'),
     status: kindlingHeaderIndex('status'),
     live: kindlingHeaderIndex('live_born', 'live'),
     stillborn: kindlingHeaderIndex('stillborn'),

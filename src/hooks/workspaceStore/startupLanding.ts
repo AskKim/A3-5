@@ -12,7 +12,7 @@ import { evaluateSetupState } from '../../domain/onboarding';
 import { firstRunLandingRoute, type WorkspaceRoute } from './workspaceRoutes';
 
 /** The screen the first render opens on, and the selection it starts with. */
-export interface StartupLanding {
+interface StartupLanding {
   activeSpeciesName: string;
   route: WorkspaceRoute;
   selectedAnimalId: string | null;

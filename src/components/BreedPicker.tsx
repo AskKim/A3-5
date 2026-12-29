@@ -8,14 +8,15 @@
  * own, and opens upward when it cannot fit below.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `BreedPicker` owns the combobox, its pointer-only arrow and its listbox. The list stays in the same DOM
+ * `BreedPicker` owns the combobox, its arrow button and its listbox. The list stays in the same DOM
  * tree so dialog focus trapping and outside-tap dismissal work unchanged; its placement is capped
  * to the visible band between the nearest scroll container, the viewport (with the published
  * keyboard inset and offset) and any `[data-dialog-footer]`, and it opens upward when there is no
  * room below (BREED-PICKER-IOS-1). It reads the published keyboard state rather than stale
  * `visualViewport` numbers after the keyboard closes (VARIETY-LIST-KEYBOARD-JUMP-1). Its options
  * and scrollable listbox stay out of the Tab order; the combobox keeps focus and moves the active
- * option with arrow keys (R3-3).
+ * option with arrow keys (R3-3). The arrow is also a Tab stop: Enter/Space opens or closes the list,
+ * and arrow keys move focus to the combobox with the first matching option highlighted (TAB-ORDER-FORMS-1).
  */
 
 import { Check, ChevronDown } from 'lucide-react';
@@ -132,6 +133,7 @@ export function BreedPicker({
   const [placement, setPlacement] = useState<ComboboxListPlacement>(DEFAULT_PLACEMENT);
   const pickerRef = useRef<HTMLDivElement | null>(null);
   const fieldRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const pickerInstanceRef = useRef(0);
   if (pickerInstanceRef.current === 0) pickerInstanceRef.current = ++pickerInstanceSeq;
@@ -362,6 +364,7 @@ export function BreedPicker({
       </label>
       <div ref={fieldRef} className="relative flex items-center">
         <input
+          ref={inputRef}
           id={inputId}
           type="text"
           role="combobox"
@@ -417,12 +420,18 @@ export function BreedPicker({
           }}
           className="w-full min-h-11 pl-3 pr-10 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
         />
-        <span
+        <button
           id={`${inputId}-toggle`}
+          type="button"
           data-testid={`${inputId}-toggle`}
-          aria-hidden="true"
+          aria-label={`Show ${label} choices`}
+          aria-expanded={listOpen}
+          aria-controls={listboxId}
           onPointerDown={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
+          onBlur={(e) => {
+            if (!pickerRef.current?.contains(e.relatedTarget as Node | null)) closeList();
+          }}
           onClick={() => {
             if (listOpen) {
               closeList();
@@ -430,13 +439,30 @@ export function BreedPicker({
               openList();
             }
           }}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] cursor-pointer"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && listOpen) {
+              e.preventDefault();
+              e.stopPropagation();
+              closeList();
+              return;
+            }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+              e.preventDefault();
+              const input = inputRef.current;
+              if (!input) return;
+              const baseIndex = listOpen ? activeIndex : -1;
+              if (!listOpen) openList();
+              setActiveIndex(stepEnabledComboboxIndex(baseIndex, filtered.length, e.key));
+              input.focus({ preventScroll: true });
+            }
+          }}
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] cursor-pointer border-0 p-0 bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
         >
           <ChevronDown
             className={`w-4 h-4 transition-transform ${listOpen ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
-        </span>
+        </button>
         <span className="sr-only" aria-live="polite">
           {announcedMatches}
         </span>

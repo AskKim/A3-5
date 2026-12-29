@@ -20,7 +20,7 @@
  */
 
 /** Switch state for a tracked one-off UI item. */
-export type UiItemSwitchStatus = 'active' | 'hidden';
+type UiItemSwitchStatus = 'active' | 'hidden';
 
 /** Metadata and switch state for one tracked UI item. */
 export interface UiItemSwitchSpec {

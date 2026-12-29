@@ -27,7 +27,7 @@ import {
 
 type AnimalEditorForm = ReturnType<typeof useAnimalEditorForm>;
 
-export interface AnimalEditorGeneticsRulesInput {
+interface AnimalEditorGeneticsRulesInput {
   form: AnimalEditorForm;
   speciesProfileName: string;
   speciesAnimals: Animal[];

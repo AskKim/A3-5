@@ -13,6 +13,7 @@ import {
   resolveBaseStoragePrefix,
   scopeStorageIdentifier,
 } from '@engine/storage/storageNamespace';
+import { MANUAL_OFFLINE_CACHE_NAME, SHARE_INBOX_CACHE } from '../domain/runtimeCacheNames';
 
 const PEDIGREE_UNPREFIXED_SLUGS = ['pedigree'] as const;
 
@@ -84,7 +85,7 @@ export async function clearDeploymentWorkerAndCaches(
         // files survive every purge except a factory wipe (Helium 7-2).
         if (
           preserveKeeperCaches &&
-          (name === 'pedigree-manual-offline' || name === 'pedigree-share-inbox')
+          (name === MANUAL_OFFLINE_CACHE_NAME || name === SHARE_INBOX_CACHE)
         ) {
           continue;
         }

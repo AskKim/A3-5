@@ -33,6 +33,7 @@ export const pedigreeRoute = {
         store.setSelectedAnimalId(id);
         navigate('herd');
       }}
+      onGoToHerd={() => navigate('herd')}
       onToggleIncludePhotoOnPedigree={(include) => {
         void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
       }}

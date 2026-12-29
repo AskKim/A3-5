@@ -13,7 +13,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { DevelopmentScreenProps } from './developmentTypes';
 import { DeveloperConsoleSubunitId } from '../../domain/developmentGuardrails';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
+import { buildDiagnosticsPanelSharedProps, DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { DestructiveResetLab } from './DestructiveResetLab';
 
 interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'deviceCapability' | 'onRefreshStorageStatus' | 'onAnalyzePhotoFootprint' | 'onPruneOrphanPhotos' | 'onReoptimizeOversizedPhotos' | 'onPruneFullResPhotoPayloads' | 'onScanDatabaseHealth' | 'onRepairDatabaseHealth' | 'onResetDatabaseConnection' | 'onPurgeCorruptedCaches' | 'onLocateConflicts' | 'onHydrateSnapshotForExport'> {
@@ -42,7 +42,9 @@ interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapsh
   handleFactoryRestoreAction: () => Promise<void>;
 }
 
-export function MaintenanceWorkspace({ snapshot, storageStatus, deviceCapability, onRefreshStorageStatus, onAnalyzePhotoFootprint, onPruneOrphanPhotos, onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads, onScanDatabaseHealth, onRepairDatabaseHealth, onResetDatabaseConnection, onPurgeCorruptedCaches, onLocateConflicts, onHydrateSnapshotForExport, baseId, subunitOpen, toggleSubunit, archiveExportLock, destructiveLabLock, destructiveArmed, setDestructiveArmed, tmpPurgePhrase, setTmpPurgePhrase, syncResetPhrase, setSyncResetPhrase, wipePhrase, setWipePhrase, factoryResetPhrase, setFactoryResetPhrase, labError, setLabError, labFeedback, handleDownloadPreResetJson, handlePurgeTmpAction, handleClearSyncOutboxAction, handleWipeAllRecordsAction, handleFactoryRestoreAction }: MaintenanceWorkspaceProps) {
+export function MaintenanceWorkspace(props: MaintenanceWorkspaceProps) {
+  const sharedDiagnosticsProps = buildDiagnosticsPanelSharedProps(props);
+  const { baseId, subunitOpen, toggleSubunit, archiveExportLock, destructiveLabLock, destructiveArmed, setDestructiveArmed, tmpPurgePhrase, setTmpPurgePhrase, syncResetPhrase, setSyncResetPhrase, wipePhrase, setWipePhrase, factoryResetPhrase, setFactoryResetPhrase, labError, setLabError, labFeedback, handleDownloadPreResetJson, handlePurgeTmpAction, handleClearSyncOutboxAction, handleWipeAllRecordsAction, handleFactoryRestoreAction } = props;
   return (
         <div
           role="tabpanel"
@@ -51,24 +53,11 @@ export function MaintenanceWorkspace({ snapshot, storageStatus, deviceCapability
           className="space-y-5"
         >
           <DiagnosticsAndSupportPanel
+            {...sharedDiagnosticsProps}
             visibleSections="maintenance"
             collapsible
             expanded={subunitOpen.diagnostics_maintenance}
             onToggleExpanded={() => toggleSubunit('diagnostics_maintenance')}
-            snapshot={snapshot}
-            deviceCapability={deviceCapability}
-            storageStatus={storageStatus}
-            onRefreshStorageStatus={onRefreshStorageStatus}
-            onScanDatabaseHealth={onScanDatabaseHealth}
-            onRepairDatabaseHealth={onRepairDatabaseHealth}
-            onResetDatabaseConnection={onResetDatabaseConnection}
-            onPurgeCorruptedCaches={onPurgeCorruptedCaches}
-            onLocateConflicts={onLocateConflicts}
-            onHydrateSnapshotForExport={onHydrateSnapshotForExport}
-            onAnalyzePhotoFootprint={onAnalyzePhotoFootprint}
-            onPruneOrphanPhotos={onPruneOrphanPhotos}
-            onReoptimizeOversizedPhotos={onReoptimizeOversizedPhotos}
-            onPruneFullResPhotoPayloads={onPruneFullResPhotoPayloads}
           />
 
           {/* Safeguarded Multi-Step Destructive Reset Lab */}

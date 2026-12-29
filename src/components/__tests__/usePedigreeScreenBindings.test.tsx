@@ -22,7 +22,7 @@ import {
   usePedigreeScreenBindings,
   type PedigreeScreenBindings,
 } from '../pedigree/usePedigreeScreenBindings';
-import { resolveOpeningTreeZoom } from '../pedigree/pedigreeTypes';
+import { MIN_FIT_TREE_ZOOM, resolveOpeningTreeZoom } from '../pedigree/pedigreeTypes';
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, AnimalPhoto, PedigreeGenerationDepth } from '../../domain/models';
@@ -297,7 +297,7 @@ describe('usePedigreeScreenBindings — zoom and keyboard panning', () => {
 
     attachViewport(result.current, 0);
     act(() => result.current.handleFitTreeWidth());
-    expect(result.current.zoom).toBeCloseTo(240 / result.current.canvasWidth, 3);
+    expect(result.current.zoom).toBeCloseTo(MIN_FIT_TREE_ZOOM, 3);
 
     act(() => result.current.applyZoomCentered(1));
     expect(result.current.zoom).toBe(1);

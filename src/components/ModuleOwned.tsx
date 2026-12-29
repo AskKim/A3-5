@@ -26,7 +26,7 @@ import {
   subscribeSandboxModuleOverrides,
   type AppModuleId,
 } from '../app/moduleHiderIds';
-import { usePreviewHiddenPanels } from './ModuleBadgeInspector';
+import { usePreviewHiddenPanels } from './ModuleBadgeInspectorHost';
 
 interface ModuleOwnedProps {
   /** Module id that owns the wrapped panel. */

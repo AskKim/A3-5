@@ -31,6 +31,7 @@ export type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 
 export interface LedgerFormDraft {
   id?: string;
+  _rev?: number;
   dateIso: string;
   entryType: LedgerEntryType;
   category: LedgerCategory;
@@ -50,6 +51,7 @@ export interface LedgerFormDraft {
 
 export interface ProcessingFormDraft {
   id?: string;
+  _rev?: number;
   title: string;
   status: ProcessingStatus;
   scheduledDateIso: string;
@@ -72,6 +74,7 @@ export interface ProcessingFormDraft {
 
 export interface YouthProjectFormDraft {
   id?: string;
+  _rev?: number;
   organization: YouthOrgType;
   projectTitle: string;
   memberName: string;
@@ -118,6 +121,7 @@ export function makeEmptyLedgerDraft(): LedgerFormDraft {
 export function ledgerToDraft(entry: LedgerEntry): LedgerFormDraft {
   return {
     id: entry.id,
+    ...(entry._rev !== undefined ? { _rev: entry._rev } : {}),
     dateIso: entry.dateIso || todayDateIso(),
     entryType: entry.entryType,
     category: entry.category,
@@ -164,6 +168,7 @@ export function processingToDraft(
 ): ProcessingFormDraft {
   return {
     id: log.id,
+    ...(log._rev !== undefined ? { _rev: log._rev } : {}),
     title: log.title,
     status: log.status,
     scheduledDateIso: log.scheduledDateIso || '',
@@ -213,6 +218,7 @@ export function makeEmptyProjectDraft(
 export function projectToDraft(project: YouthProjectBook): YouthProjectFormDraft {
   return {
     id: project.id,
+    ...(project._rev !== undefined ? { _rev: project._rev } : {}),
     organization: project.organization,
     projectTitle: project.projectTitle,
     memberName: project.memberName,

@@ -24,6 +24,14 @@ import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import type { AnimalPhoto, ConflictSelectionMap, PlatformImportApplySummary, PlatformImportPreview } from './platformImportApplyTypes';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { applyImportConflictAttentionFlags, describeImportConflictCard } from '../../domain/animalConflicts';
+import {
+  createImportBatchId,
+  loadImportBatches,
+  markBatchUndone,
+  planImportBatchRollback,
+  recordImportBatch,
+  type ImportBatchSummary,
+} from '../../domain/importers/importBatchHistory';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 
 /**
@@ -84,6 +92,8 @@ export async function importSqliteBytesAction(
   const { snapshotRef } = deps;
   return runMutation(deps, async () => {
     const currentSnapshot = snapshotRef.current;
+    const pending = await loadPendingKeeperAction();
+    await pending.b('restore', currentSnapshot);
     try {
       invalidateSpeciesSelectorCache();
       if (currentSnapshot && hasWorkspaceDataToProtect(currentSnapshot)) {
@@ -107,10 +117,36 @@ export async function importSqliteBytesAction(
         snapshotRef.current = snap;
         deps.setSnapshot(snap);
         deps.setWipedRecoveryContext(null);
+        const before = deps.getSelection?.();
+        let cleared = false;
+        if (before) {
+          const animalIds = new Set(snap.animals.map((x) => x.id));
+          const taskIds = new Set(snap.tasks.map((x) => x.id));
+          const keep = (id: string | null, ids: Set<string>) =>
+            id && !ids.has(id) ? null : id;
+          const selectedAnimalId = keep(before.selectedAnimalId, animalIds);
+          const pedigreeAnimalId = keep(before.pedigreeAnimalId, animalIds);
+          const highlightedTaskId = keep(before.highlightedTaskId, taskIds);
+          const speciesName = before.activeSpeciesName;
+          const activeSpeciesName = snap.speciesProfiles.some(
+            (sp) => sp.name.trim().toLowerCase() === speciesName.trim().toLowerCase()
+          )
+            ? speciesName
+            : snap.speciesProfiles[0]?.name || snap.settings.defaultSpecies || speciesName;
+          cleared =
+            selectedAnimalId !== before.selectedAnimalId ||
+            pedigreeAnimalId !== before.pedigreeAnimalId ||
+            highlightedTaskId !== before.highlightedTaskId ||
+            activeSpeciesName !== speciesName;
+          deps.setSelectedAnimalId?.(selectedAnimalId);
+          deps.setPedigreeAnimalId?.(pedigreeAnimalId);
+          deps.setHighlightedTaskId?.(highlightedTaskId);
+          deps.setActiveSpeciesName(activeSpeciesName);
+        }
         void deps.refreshStorageStatus();
         void deps.refreshVaultAndColdStore();
         deps.notify(
-          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).`
+          `Loaded SQLite database (${snap.animals.length} animal${snap.animals.length === 1 ? '' : 's'}, ${(snap.animalPhotos ?? []).length} photo${(snap.animalPhotos ?? []).length === 1 ? '' : 's'}).${cleared ? ' The previous selection is not in the restored data, so the selection was cleared.' : ''}`
         );
       } catch (err) {
         if (currentSnapshot) {
@@ -123,6 +159,8 @@ export async function importSqliteBytesAction(
     } catch (err) {
       deps.reportPersistenceFailure('load SQLite database file', err);
       throw err;
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -170,6 +208,9 @@ export async function applyPlatformImportPreviewAction(
       await requireAdapter(adapterRef).replaceSnapshot(completion.finalSnapshot);
       await reloadFromAdapter();
       clearStorageFullKnown();
+      for (const batchSummary of completion.importBatches) {
+        recordImportBatch(batchSummary);
+      }
       if (completion.conflictCard) {
         setImportConflictAlert(completion.conflictCard);
         logDiagnosticEvent({
@@ -192,15 +233,16 @@ export async function applyPlatformImportPreviewAction(
   });
 }
 
-export interface PlatformImportCompletion {
+interface PlatformImportCompletion {
   finalSnapshot: WorkspaceSnapshot;
   conflictCard: ReturnType<typeof describeImportConflictCard>;
   activeSpeciesName: string | undefined;
   summary: PlatformImportApplySummary;
   toastMessage: string;
+  importBatches: ImportBatchSummary[];
 }
 
-export async function completePlatformImportPlan(input: {
+async function completePlatformImportPlan(input: {
   preview: PlatformImportPreview;
   currentSnapshot: WorkspaceSnapshot;
   plan: PlatformImportIncomingPlan;
@@ -245,6 +287,89 @@ export async function completePlatformImportPlan(input: {
     finalSnapshot = purge.snapshot;
     return purge.note;
   })();
+  const preExistingAnimalIds = new Set(currentSnapshot.animals.map((a) => a.id));
+  const nowIsoForBatch = getAdjustedNowIsoUtc();
+  const nowMsForBatch = Date.parse(nowIsoForBatch);
+  const usedBatchIds = new Set<string>();
+  const batchesBySpecies = new Map<
+    string,
+    { batchId: string; species: string; addedAnimalIds: string[]; latestUpdatedAtMs: number }
+  >();
+  const getOrCreateSpeciesBatch = (rawSpecies: string) => {
+    const species = rawSpecies.trim() || preview.speciesDetected[0] || '';
+    const key = species.toLowerCase();
+    let entry = batchesBySpecies.get(key);
+    if (!entry) {
+      let id = createImportBatchId(nowIsoForBatch);
+      while (usedBatchIds.has(id)) {
+        id = createImportBatchId(nowIsoForBatch);
+      }
+      usedBatchIds.add(id);
+      entry = {
+        batchId: id,
+        species,
+        addedAnimalIds: [],
+        latestUpdatedAtMs: nowMsForBatch,
+      };
+      batchesBySpecies.set(key, entry);
+    }
+    return entry;
+  };
+
+  const addedAnimalIds: string[] = [];
+  finalSnapshot = {
+    ...finalSnapshot,
+    animals: finalSnapshot.animals.map((animal) => {
+      if (
+        !animal.deletedAtIso &&
+        importedIds.has(animal.id) &&
+        !preExistingAnimalIds.has(animal.id)
+      ) {
+        const spBatch = getOrCreateSpeciesBatch(animal.species);
+        spBatch.addedAnimalIds.push(animal.id);
+        addedAnimalIds.push(animal.id);
+        const parsedMs = animal.updatedAt ? Date.parse(animal.updatedAt) : NaN;
+        if (Number.isFinite(parsedMs) && parsedMs > spBatch.latestUpdatedAtMs) {
+          spBatch.latestUpdatedAtMs = parsedMs;
+        }
+        return {
+          ...animal,
+          importBatchId: spBatch.batchId,
+          ...(preview.markNewAnimalsPedigreePending ? { pedigreePending: true } : {}),
+        };
+      }
+      return animal;
+    }),
+  };
+  const speciesBatchList = Array.from(batchesBySpecies.values());
+  const primaryBatchId = speciesBatchList[0]?.batchId;
+  const importBatches: ImportBatchSummary[] = [];
+  if (speciesBatchList.length > 0) {
+    const matchedCountBySpecies = new Map<string, number>();
+    for (const resolved of resolvedAnimals) {
+      if (!preExistingAnimalIds.has(resolved.id)) continue;
+      const key = (resolved.species || preview.speciesDetected[0] || '').trim().toLowerCase();
+      matchedCountBySpecies.set(key, (matchedCountBySpecies.get(key) ?? 0) + 1);
+    }
+    for (const spBatch of speciesBatchList) {
+      const batchImportedAt = Number.isFinite(spBatch.latestUpdatedAtMs)
+        ? new Date(spBatch.latestUpdatedAtMs).toISOString()
+        : nowIsoForBatch;
+      const rowsMatched =
+        speciesBatchList.length === 1
+          ? preview.matchedExistingAnimalsCount
+          : matchedCountBySpecies.get(spBatch.species.toLowerCase()) ?? 0;
+      importBatches.push({
+        batchId: spBatch.batchId,
+        species: spBatch.species,
+        platformName: preview.platformName,
+        importedAt: batchImportedAt,
+        addedAnimalIds: spBatch.addedAnimalIds,
+        rowsAdded: spBatch.addedAnimalIds.length,
+        rowsMatched,
+      });
+    }
+  }
   const conflictCard = describeImportConflictCard(flagRes);
   let activeSpeciesName: string | undefined;
   if (preview.speciesDetected.length === 1) {
@@ -296,12 +421,16 @@ export async function completePlatformImportPlan(input: {
       weightCount: gained.weights,
       recordCount: countPlatformImportAddedRecords(currentSnapshot, finalSnapshot),
       sampleRemovedNote: `${removedSampleNote}${sampleChoiceNote}`,
+      ...(primaryBatchId && addedAnimalIds.length > 0
+        ? { batchId: primaryBatchId, addedAnimalIds }
+        : {}),
     },
     toastMessage,
+    importBatches,
   };
 }
 
-export interface PlatformImportIncomingPlan {
+interface PlatformImportIncomingPlan {
   localAdjustedSnapshot: WorkspaceSnapshot;
   incoming: WorkspaceSnapshot;
   resolvedAnimals: WorkspaceSnapshot['animals'];
@@ -427,7 +556,7 @@ export async function resolvePlatformImportIncoming(
   };
 }
 
-export async function runPlatformImportSafetyBackup(
+async function runPlatformImportSafetyBackup(
   deps: Pick<BackupFileTransfersDeps, 'saveSafetyRollingBackup'>,
   preview: PlatformImportPreview,
   currentSnapshot: WorkspaceSnapshot
@@ -441,3 +570,102 @@ export async function runPlatformImportSafetyBackup(
 }
 
 
+
+
+export interface ImportBatchRollbackOutcome {
+  ok: boolean;
+  removedCount: number;
+  keptBecauseReferenced: Array<{ id: string; name: string; reason: string }>;
+  alreadyUndone?: boolean;
+  error?: string;
+}
+
+export async function rollbackImportBatchAction(
+  deps: BackupFileTransfersDeps,
+  batchId: string
+): Promise<ImportBatchRollbackOutcome> {
+  const {
+    snapshotRef,
+    adapterRef,
+    enqueueStoreMutation,
+    reloadFromAdapter,
+    notify,
+    reportPersistenceFailure,
+    saveSafetyRollingBackup,
+  } = deps;
+  return enqueueStoreMutation(async (): Promise<ImportBatchRollbackOutcome> => {
+    const currentSnapshot = snapshotRef.current;
+    if (!currentSnapshot) {
+      return {
+        ok: false,
+        removedCount: 0,
+        keptBecauseReferenced: [],
+        error: 'Workspace is not ready yet. Try again in a moment.',
+      };
+    }
+    const batch = loadImportBatches().find((item) => item.batchId === batchId);
+    if (!batch || batch.undoneAt) {
+      return {
+        ok: true,
+        removedCount: 0,
+        keptBecauseReferenced: [],
+        alreadyUndone: true,
+      };
+    }
+    const plan = planImportBatchRollback(currentSnapshot, batch);
+    if (plan.removableAnimalIds.length === 0) {
+      markBatchUndone(batchId, getAdjustedNowIsoUtc());
+      return {
+        ok: true,
+        removedCount: 0,
+        keptBecauseReferenced: plan.keptBecauseReferenced,
+      };
+    }
+    // Mandatory pre-rollback safety copy: abort rollback if it fails.
+    try {
+      await saveSafetyRollingBackup(
+        currentSnapshot,
+        `Safety copy before undoing ${batch.platformName} import`
+      );
+    } catch {
+      // The failure is returned to the caller as an explicit error/warning.
+      return {
+        ok: false,
+        removedCount: 0,
+        keptBecauseReferenced: plan.keptBecauseReferenced,
+        error: 'Could not save a safety backup copy first, so no imported animals were removed.',
+      };
+    }
+    try {
+      const removeSet = new Set(plan.removableAnimalIds);
+      const nextSnapshot: WorkspaceSnapshot = {
+        ...currentSnapshot,
+        animals: currentSnapshot.animals.filter((animal) => !removeSet.has(animal.id)),
+        animalPhotos: currentSnapshot.animalPhotos.filter((photo) => !removeSet.has(photo.animalId)),
+      };
+      await (await loadPendingKeeperAction()).b('save', currentSnapshot);
+      await requireAdapter(adapterRef).replaceSnapshot(nextSnapshot);
+      await reloadFromAdapter();
+      markBatchUndone(batchId, getAdjustedNowIsoUtc());
+      const removedCount = plan.removableAnimalIds.length;
+      notify(
+        `Removed ${removedCount} ${removedCount === 1 ? 'animal' : 'animals'} from ${batch.platformName} import.`
+      );
+      return {
+        ok: true,
+        removedCount,
+        keptBecauseReferenced: plan.keptBecauseReferenced,
+      };
+    } catch (err) {
+      reportPersistenceFailure(`undo ${batch.platformName} import`, err);
+      return {
+        ok: false,
+        removedCount: 0,
+        keptBecauseReferenced: plan.keptBecauseReferenced,
+        error: 'Could not finish undoing this import. Your safety backup copy was saved.',
+      };
+    } finally {
+      await (await loadPendingKeeperAction()).c();
+    }
+  });
+}

@@ -26,7 +26,8 @@ import type { IStorageAdapter } from '@engine/storage/storageAdapter.interface';
 import type { Animal } from '../../domain/models';
 import { makeAnimal, makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
-import { IDB_WRITE_EPOCH_KEY, WebSqliteAdapter } from '../../storage/webSqliteAdapter';
+import { WebSqliteAdapter } from '../../storage/webSqliteAdapter';
+import { IDB_WRITE_EPOCH_KEY } from '../../storage/sqliteIdbPersistence';
 import { useWorkspaceStore } from '../useWorkspaceStore';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 

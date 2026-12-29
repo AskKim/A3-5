@@ -40,7 +40,7 @@ export const BUFFY_HOLD_HOURS = 1;
 /** The only row value a hold may use; it covers the whole plan. */
 const WHOLE_PLAN_ROW = '*';
 
-export type ClaimHolder = 'work-chat' | 'buffy';
+type ClaimHolder = 'work-chat' | 'buffy';
 
 const HOLD_MS: Readonly<Record<ClaimHolder, number>> = {
   'work-chat': WORK_CHAT_HOLD_HOURS * 60 * 60 * 1000,
@@ -55,7 +55,7 @@ const UTC_STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const KEY_VALUE = /^([A-Za-z_]+):\s*(.*)$/;
 const LIST_ITEM = /^-\s*([A-Za-z_]+):\s*(.*)$/;
 
-export interface ClaimHold {
+interface ClaimHold {
   /** Claim file name inside `claims/`. */
   readonly file: string;
   readonly plan: string;
@@ -69,7 +69,7 @@ export interface ClaimHold {
   readonly live: boolean;
 }
 
-export interface StagingClaimsResult {
+interface StagingClaimsResult {
   readonly filesRead: number;
   readonly claimsRead: number;
   readonly holds: readonly ClaimHold[];

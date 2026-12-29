@@ -21,16 +21,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireEngineSubmodule } from './lib/framework-paths';
 
-export type DecisionLevel = 'soft' | 'rule' | 'gated';
-export type DecisionStatus = 'active' | 'superseded';
+type DecisionLevel = 'soft' | 'rule' | 'gated';
+type DecisionStatus = 'active' | 'superseded';
 
-export interface DecisionInvariant {
+interface DecisionInvariant {
   filePath: string;
   requiredSubstrings: string[];
   forbiddenSubstrings?: string[];
 }
 
-export interface DecisionRecord {
+interface DecisionRecord {
   id: string;
   decidedOn: string;
   decision: string;
@@ -75,16 +75,24 @@ function filled(value: unknown): boolean {
   return typeof value === 'string' && value.trim().length > 0;
 }
 
-function readText(repoRoot: string, relPath: string): string | null {
+function readText(
+  repoRoot: string,
+  relPath: string,
+  cache?: Map<string, string | null>
+): string | null {
   const absolute = path.join(repoRoot, relPath);
-  return fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : null;
+  if (cache?.has(absolute)) return cache.get(absolute) ?? null;
+  const text = fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : null;
+  cache?.set(absolute, text);
+  return text;
 }
 
 /** Every problem in the ledger, as one human-readable line each; an empty list is a valid ledger. */
 export function validateDecisions(
   ledger: unknown,
   repoRoot: string,
-  scripts: Readonly<Record<string, string>>
+  scripts: Readonly<Record<string, string>>,
+  fileTextCache: Map<string, string | null> = new Map()
 ): string[] {
   const problems: string[] = [];
   if (typeof ledger !== 'object' || ledger === null || Array.isArray(ledger)) {
@@ -135,7 +143,7 @@ export function validateDecisions(
       // A repo-qualified path (`AskKim/buffy ...`) names a file in another repository,
       // so it cannot be checked against this checkout's tree.
       const otherRepo = /^AskKim\/[A-Za-z0-9._-]+\s+\S/.test(where);
-      if (!otherRepo && readText(repoRoot, where) === null) problems.push(`${label}: where does not exist: ${where}`);
+      if (!otherRepo && readText(repoRoot, where, fileTextCache) === null) problems.push(`${label}: where does not exist: ${where}`);
     } else if (row.level === 'rule' || row.level === 'gated') {
       problems.push(`${label}: ${row.level} rows require where`);
     }
@@ -154,7 +162,7 @@ export function validateDecisions(
         continue;
       }
       if (row.status === 'superseded') continue;
-      const text = readText(repoRoot, filePath);
+      const text = readText(repoRoot, filePath, fileTextCache);
       if (text === null) {
         problems.push(`${label}: invariant file does not exist: ${filePath}`);
         continue;
@@ -186,8 +194,9 @@ function main(): void {
   requireEngineSubmodule('[verify:decisions]', repoRoot);
   const ledgerPath = path.join(repoRoot, 'docs/decisions/decisions.json');
   const problems: string[] = [];
+  const fileTextCache = new Map<string, string | null>();
   let ledger: unknown = null;
-  const raw = readText(repoRoot, 'docs/decisions/decisions.json');
+  const raw = readText(repoRoot, 'docs/decisions/decisions.json', fileTextCache);
   if (raw === null) {
     problems.push('docs/decisions/decisions.json is missing');
   } else {
@@ -200,8 +209,8 @@ function main(): void {
   }
   // `package.json` is read here, not imported: the script runs from the repo root and a JSON import
   // attribute would tie the gate to a module-resolution detail for no gain.
-  const manifest = JSON.parse(readText(repoRoot, 'package.json') ?? '{}') as { scripts?: Record<string, string> };
-  if (ledger !== null) problems.push(...validateDecisions(ledger, repoRoot, manifest.scripts ?? {}));
+  const manifest = JSON.parse(readText(repoRoot, 'package.json', fileTextCache) ?? '{}') as { scripts?: Record<string, string> };
+  if (ledger !== null) problems.push(...validateDecisions(ledger, repoRoot, manifest.scripts ?? {}, fileTextCache));
 
   if (problems.length > 0) {
     console.error(`[verify:decisions] FAIL — ${problems.length} problem(s) in ${ledgerPath}`);

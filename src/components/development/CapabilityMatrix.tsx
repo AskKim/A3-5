@@ -18,6 +18,10 @@ import { DEVICE_CAPABILITY_TIER_LIST, getTierStoragePolicy } from '../../domain/
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { ChevronDown, ChevronUp, Cpu, RefreshCw } from 'lucide-react';
 
+const MONO_INK = 'font-mono text-[var(--workspace-ink)]';
+const MUTED = 'text-[var(--workspace-muted)]';
+const NUM_CELL = 'py-2.5 px-3 align-top text-[11px] font-mono tabular-nums whitespace-nowrap';
+
 interface CapabilityMatrixProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'deviceCapability'> {
   assessment: DeviceCapabilityController['assessment'];
   baseId: string;
@@ -81,15 +85,15 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
                   Tier {assessment.tier} ({assessment.definition.title})
                 </strong>
                 {' · '}recommended photo preset{' '}
-                <span className="font-mono text-[var(--workspace-ink)]">
+                <span className={MONO_INK}>
                   {assessment.definition.recommendedImagePreset}
                 </span>
                 {' · '}startup tree default{' '}
-                <span className="font-mono text-[var(--workspace-ink)]">
+                <span className={MONO_INK}>
                   {assessment.definition.recommendedDefaultGenerations}G
                 </span>
                 {' · '}safe import ceiling{' '}
-                <span className="font-mono text-[var(--workspace-ink)]">
+                <span className={MONO_INK}>
                   {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)}
                 </span>
                 .
@@ -150,28 +154,28 @@ export function CapabilityMatrix({ assessment, snapshot, deviceCapability, baseI
                         </td>
                         <td className="py-2.5 px-3 align-top text-[11px] space-y-0.5 min-w-[210px]">
                           <div>{def.targetHardware}</div>
-                          <div className="text-[var(--workspace-muted)]">{def.browserReality}</div>
+                          <div className={MUTED}>{def.browserReality}</div>
                         </td>
-                        <td className="py-2.5 px-3 align-top text-[11px] font-mono tabular-nums whitespace-nowrap">
+                        <td className={NUM_CELL}>
                           <div>
                             Cap:{' '}
                             {def.maxRecommendedRecords
                               ? `≤ ${def.maxRecommendedRecords.toLocaleString('en-US')}`
                               : '25,000+'}
                           </div>
-                          <div className="text-[var(--workspace-muted)]">
+                          <div className={MUTED}>
                             {def.recommendedImagePreset} · {def.recommendedDefaultGenerations}G
                           </div>
-                          <div className="text-[var(--workspace-muted)]">
+                          <div className={MUTED}>
                             Import ≤ {formatByteSizePure(tierPolicy.maxSafeImportBytesHint)}
                           </div>
                         </td>
-                        <td className="py-2.5 px-3 align-top text-[11px] font-mono tabular-nums whitespace-nowrap">
+                        <td className={NUM_CELL}>
                           <div>
                             OPFS: {tierPolicy.monthlyCap}m / {tierPolicy.preUpgradeCap}u /{' '}
                             {tierPolicy.manualCap}man
                           </div>
-                          <div className="text-[var(--workspace-muted)]">
+                          <div className={MUTED}>
                             Rolling IDB: {tierPolicy.rollingIdbCap} ·{' '}
                             {tierPolicy.dehydrateMirrorPhotos ? 'Dehydrate' : 'Full-res mirror'}
                           </div>

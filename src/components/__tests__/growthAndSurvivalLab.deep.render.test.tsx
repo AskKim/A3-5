@@ -881,6 +881,14 @@ describe('GrowthAndSurvivalLab survival tab', () => {
     expect(Array.from(seasonDots).every((dot) => dot.getAttribute('r') === '4.5')).toBe(true);
   });
 
+  it('tells phone readers to swipe the survival ranking table sideways', () => {
+    renderLab();
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+
+    const hint = screen.getByText('Swipe the table sideways to see every column.');
+    expect(hint.className).toContain('md:hidden');
+  });
+
   it('switches the ranking drilldown to a second dam', () => {
     const secondDam = makeAnimal('a-sage-dam', {
       name: 'Sage Dam',

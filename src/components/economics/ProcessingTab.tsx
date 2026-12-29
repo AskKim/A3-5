@@ -177,14 +177,16 @@ export function ProcessingTab({
           Meat + Pelt Value
         </div>
         <div className="text-lg sm:text-xl font-bold font-mono tabular-nums text-[var(--workspace-sage)]">
-          {formatCurrencyCents(
-            procSummary.totalMeatValueCents + procSummary.totalPeltValueCents,
-            currencyCode
-          )}
+          <span className="privacy-sensitive">
+            {formatCurrencyCents(
+              procSummary.totalMeatValueCents + procSummary.totalPeltValueCents,
+              currencyCode
+            )}
+          </span>
         </div>
         <div className="text-[11px] text-[var(--workspace-muted)]">
           Processing costs:{' '}
-          {formatCurrencyCents(procSummary.totalProcessingCostCents, currencyCode)}
+          <span className="privacy-sensitive">{formatCurrencyCents(procSummary.totalProcessingCostCents, currencyCode)}</span>
         </div>
       </div>
     </div>
@@ -309,15 +311,17 @@ export function ProcessingTab({
                     {((log.meatValueCents || 0) > 0 || (log.peltValueCents || 0) > 0) && (
                       <div className="font-bold text-[var(--workspace-sage)]">
                         +
-                        {formatCurrencyCents(
-                          (log.meatValueCents || 0) + (log.peltValueCents || 0),
-                          currencyCode
-                        )}
+                        <span className="privacy-sensitive">
+                          {formatCurrencyCents(
+                            (log.meatValueCents || 0) + (log.peltValueCents || 0),
+                            currencyCode
+                          )}
+                        </span>
                       </div>
                     )}
                     {(log.processingCostCents || 0) > 0 && (
                       <div className="text-[11px] text-[var(--workspace-muted)]">
-                        Cost: {formatCurrencyCents(log.processingCostCents, currencyCode)}
+                        Cost: <span className="privacy-sensitive">{formatCurrencyCents(log.processingCostCents, currencyCode)}</span>
                       </div>
                     )}
                   </div>

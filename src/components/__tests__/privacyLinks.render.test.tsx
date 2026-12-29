@@ -105,6 +105,10 @@ describe('privacy links', () => {
     const settingsLinks = screen.getAllByRole('link', { name: 'Read the Privacy Policy' });
     expect(settingsLinks).toHaveLength(1);
     expect(settingsLinks[0].getAttribute('href')).toBe('/privacy.html');
+    // The Settings privacy box is a plain element, not a footer, so it adds no
+    // contentinfo landmark inside <main>; the app shell keeps the one footer.
+    expect(settingsLinks[0].closest('footer')).toBeNull();
+    expect(screen.queryByRole('contentinfo')).toBeNull();
 
     cleanup();
     render(

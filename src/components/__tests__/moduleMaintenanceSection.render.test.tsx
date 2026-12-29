@@ -24,12 +24,13 @@ import {
   MODULE_BADGE_STORAGE_KEY,
   ModuleBadge,
   resetModuleBadgeCache,
-} from '../ModuleBadgeInspector';
+} from '../ModuleBadgeInspectorHost';
 import {
   CONTENT_MODULE_IDS,
   FRAMEWORK_MODULE_IDS,
   MODULE_STATUS,
 } from '../../app/ModuleHider';
+import { buildAdminHiderHelperProps } from '../../app/adminViewHost';
 import { UiItemSwitchesSection } from '../UiItemSwitchesSection';
 import type { UiItemSwitchSpec } from '../../app/uiItemSwitches';
 
@@ -71,7 +72,7 @@ afterEach(() => {
 function renderSection() {
   render(
     <>
-      <ModuleMaintenanceSection />
+      <ModuleMaintenanceSection hiderHelper={buildAdminHiderHelperProps()} />
       <ModuleBadge moduleId="herd" placement="screen" />
     </>
   );
@@ -185,7 +186,11 @@ describe('ModuleMaintenanceSection', () => {
   it('copies the MODULE_STATUS block the page shows', async () => {
     renderSection();
 
-    const snippet = buildModuleStatusSnippet();
+    const helper = buildAdminHiderHelperProps();
+    const snippet = buildModuleStatusSnippet(
+      buildModuleStatusRows(helper.modules),
+      helper.uiItems.uiItemKey
+    );
     expect(snippet).toContain('export const MODULE_STATUS');
     expect(snippet).toContain("  'ocr-parser': 'hidden',");
     expect(snippet).toContain("  importExport: 'active',");
@@ -222,7 +227,7 @@ describe('ModuleMaintenanceSection', () => {
 
     // `hide-module` is the switchboard itself, so it is the one non-hideable infrastructure row.
     expect(
-      buildModuleStatusRows()
+      buildModuleStatusRows(buildAdminHiderHelperProps().modules)
         .filter((row) => row.bracket === 'not-hideable')
         .map((row) => row.id)
     ).toEqual(['hide-module']);
@@ -231,7 +236,7 @@ describe('ModuleMaintenanceSection', () => {
 
 describe('UiItemSwitchesSection', () => {
   it('renders an honest empty state when no one-off switches are registered', () => {
-    render(<UiItemSwitchesSection switches={{}} />);
+    render(<UiItemSwitchesSection hiderHelper={buildAdminHiderHelperProps()} switches={{}} />);
 
     expect(screen.getByText(/0 items · 0 active · 0 hidden/)).toBeTruthy();
     expect(screen.getByText(/No one-off UI item switches registered yet/i)).toBeTruthy();
@@ -245,7 +250,7 @@ describe('UiItemSwitchesSection', () => {
       value: { writeText },
     });
 
-    render(<UiItemSwitchesSection switches={SAMPLE_SWITCHES} />);
+    render(<UiItemSwitchesSection hiderHelper={buildAdminHiderHelperProps()} switches={SAMPLE_SWITCHES} />);
 
     expect(screen.getByText(/2 items · 1 active · 1 hidden/)).toBeTruthy();
     const table = screen.getByRole('table', { name: /One-off UI item switches in this build/i });

@@ -10,7 +10,6 @@
  * same order and keeps the same guards and formatting.
  */
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
   Award,
@@ -43,9 +42,13 @@ import {
 import type { Dispatch, SetStateAction } from 'react';
 type YouthProjectSummary = ReturnType<typeof evaluateYouthProjectSummary>;
 import type { SpeciesProfile } from '../../domain/models';
-import { formatYouthBooksLabel } from './EconomicsHeaderBar';
+import {
+  formatYouthBooksLabel,
+  type Youth4hBooksProps,
+  type YouthFfaBooksProps,
+} from './EconomicsHeaderBar';
 
-interface ProjectsTabProps {
+interface ProjectsTabProps extends Youth4hBooksProps, YouthFfaBooksProps {
   activeTab: EconomicsTab;
   confirmDeleteProjectId: string | null;
   currencyCode: string;
@@ -63,7 +66,7 @@ interface ProjectsTabProps {
   setConfirmDeleteProjectId: Dispatch<SetStateAction<string | null>>;
   setExpandedFeedProjectId: Dispatch<SetStateAction<string | null>>;
   setFeedLogCost: Dispatch<SetStateAction<string>>;
-  setFeedLogDateIso: Dispatch<SetStateAction<string>>;
+  setFeedLogDateIso: Dispatch<SetStateAction<string | null>>;
   setFeedLogQty: Dispatch<SetStateAction<string>>;
   setFeedLogType: Dispatch<SetStateAction<string>>;
   setFeedLogUnit: Dispatch<SetStateAction<string>>;
@@ -105,10 +108,12 @@ export function ProjectsTab({
   setProjectModalOpen,
   setReportPreview,
   speciesProfile,
+  youth4hBooksEnabled,
+  youthFfaBooksEnabled,
 }: ProjectsTabProps) {
   // Each book organization has its own switch; hiding one drops its cards from the list.
-  const youth4hEnabled = isAppRouteEnabled('youth-4h-books');
-  const youthFfaEnabled = isAppRouteEnabled('youth-ffa-books');
+  const youth4hEnabled = youth4hBooksEnabled;
+  const youthFfaEnabled = youthFfaBooksEnabled;
   const visibleProjectSummaries = projectSummaries.filter((summary) =>
     summary.project.organization === '4-H' ? youth4hEnabled : youthFfaEnabled
   );
@@ -171,9 +176,9 @@ export function ProjectsTab({
                   </h2>
                 </div>
                 <div className="text-xs text-[var(--workspace-muted)] flex flex-wrap gap-x-3 gap-y-0.5">
-                  {project.memberName && <span>Member: {project.memberName}</span>}
-                  {project.clubOrChapter && <span>Club/Chapter: {project.clubOrChapter}</span>}
-                  {project.leaderOrAdvisor && <span>Advisor: {project.leaderOrAdvisor}</span>}
+                  {project.memberName && <span className="privacy-sensitive">Member: {project.memberName}</span>}
+                  {project.clubOrChapter && <span className="privacy-sensitive">Club/Chapter: {project.clubOrChapter}</span>}
+                  {project.leaderOrAdvisor && <span className="privacy-sensitive">Advisor: {project.leaderOrAdvisor}</span>}
                   <span>
                     {sum.enrolledAnimals.length} animal
                     {sum.enrolledAnimals.length === 1 ? '' : 's'} · {sum.enrolledBreedings.length}{' '}
@@ -257,7 +262,7 @@ export function ProjectsTab({
                   Project Income
                 </div>
                 <div className="font-mono font-bold text-sm mt-0.5 text-[var(--workspace-sage)]">
-                  {formatCurrencyCents(sum.totalIncomeCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.totalIncomeCents, currencyCode)}</span>
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
@@ -265,7 +270,7 @@ export function ProjectsTab({
                   Feed &amp; Expenses
                 </div>
                 <div className="font-mono font-bold text-sm mt-0.5">
-                  {formatCurrencyCents(sum.totalExpenseCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.totalExpenseCents, currencyCode)}</span>
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
@@ -273,7 +278,7 @@ export function ProjectsTab({
                   Inventory Change
                 </div>
                 <div className="font-mono font-bold text-sm mt-0.5">
-                  {formatCurrencyCents(sum.inventoryDeltaCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.inventoryDeltaCents, currencyCode)}</span>
                 </div>
               </div>
               <div className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3">
@@ -287,7 +292,7 @@ export function ProjectsTab({
                       : 'text-[var(--workspace-terracotta)]'
                   }`}
                 >
-                  {formatCurrencyCents(sum.netProjectProfitCents, currencyCode)}
+                  <span className="privacy-sensitive">{formatCurrencyCents(sum.netProjectProfitCents, currencyCode)}</span>
                 </div>
               </div>
             </div>
@@ -299,7 +304,7 @@ export function ProjectsTab({
                   <h3 className="text-xs font-bold text-[var(--workspace-ink)]">
                     Project Ration &amp; Feed Record Log ({sum.feedLogCount} · Total{' '}
                     {sum.totalFeedQuantity} units ·{' '}
-                    {formatCurrencyCents(sum.totalFeedLogCostCents, currencyCode)})
+                    <span className="privacy-sensitive">{formatCurrencyCents(sum.totalFeedLogCostCents, currencyCode)}</span>)
                   </h3>
                 </div>
 
@@ -354,9 +359,8 @@ export function ProjectsTab({
                       Cost ({currencyCode})
                     </span>
                     <input
-                      type="number"
-                      step="0.01"
-                      min="0"
+                      type="text"
+                      inputMode="decimal"
                       value={feedLogCost}
                       onChange={(e) => setFeedLogCost(e.target.value)}
                       placeholder="24.50"
@@ -391,7 +395,7 @@ export function ProjectsTab({
                           </span>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="font-mono tabular-nums font-semibold">
+                          <span className="privacy-sensitive font-mono tabular-nums font-semibold">
                             {formatCurrencyCents(fl.costCents, currencyCode)}
                           </span>
                           <button

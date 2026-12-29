@@ -133,7 +133,7 @@ function importJsonPedigreeEntry(
         const t = (v: unknown) => (v == null ? '' : String(v));
         const rawName = sanitizeSingleLineText(
           t(f.name ?? f.animalname ?? f.registeredname ?? f.callname),
-          180
+          2e4
         );
         const tagSource = f.tattoo ?? f.eartag ?? f.tag ?? f.id;
         const rawTag = sanitizeSingleLineText(t(tagSource), 80);
@@ -373,6 +373,7 @@ function importCsvPedigreeEntryPass1(
     /** Rows that named nobody and were left behind, so the counts are not short by stealth. A
      *  comma-only line never reaches the row loop, so the reader's own blank-row count seeds it. */
     let rowsNamedNobody = blankRowCount;
+    const badPhotoCountWarnings: string[] = [];
     const duplicatesBefore = state.duplicateRowCount;
 
     rows.forEach((row, rIdx) => {
@@ -446,8 +447,19 @@ function importCsvPedigreeEntryPass1(
       const askingPriceCents = parseCurrencyToCents(pickField(row, 'askingPriceCents'));
       const saleNotes = sanitizePlainText(pickField(row, 'saleNotes'), 2000);
       const photoCountRaw = pickField(row, 'photoCount');
+      const photoCountIsUnreadable = photoCountRaw !== '' && !/^\d+$/.test(photoCountRaw);
       const photoCount = /^\d+$/.test(photoCountRaw) ? Number(photoCountRaw) : 0;
       const primaryPhotoFile = sanitizeSingleLineText(pickField(row, 'primaryPhotoFile'), 260);
+      if (photoCountIsUnreadable) {
+        const shownCount = sanitizeSingleLineText(photoCountRaw, 60);
+        const shownAnimal = sanitizeSingleLineText(animalName || tattoo, 80);
+        badPhotoCountWarnings.push(
+          `In "${entry.baseName}", row ${rIdx + 2}, Photo_Count "${shownCount}" for "${shownAnimal}" is not a number and was set to 0.` +
+            (primaryPhotoFile
+              ? ` The photo named in Primary_Photo_File, "${primaryPhotoFile}", will still be added to this animal if the image is in the ZIP.`
+              : '')
+        );
+      }
       const soldDateIso = otherDate(pickField(row, 'soldDateIso'));
       const salePriceCents = parseCurrencyToCents(pickField(row, 'salePriceCents'));
       const buyerName = sanitizeSingleLineText(pickField(row, 'buyerName'), 140);
@@ -513,7 +525,7 @@ function importCsvPedigreeEntryPass1(
         true
       );
 
-      if (photoCount > 0 && primaryPhotoFile) {
+      if ((photoCount > 0 || photoCountIsUnreadable) && primaryPhotoFile) {
         state.csvPhotoRefs.set(subject.id, primaryPhotoFile);
       }
 
@@ -570,6 +582,7 @@ function importCsvPedigreeEntryPass1(
       );
     }
 
+    warnings.push(...badPhotoCountWarnings);
     appendImportReadWarnings(warnings, readCounts);
   } catch (err) {
     // A broken data row keeps the reader's row number and names the field that is wrong, so the
@@ -870,6 +883,12 @@ function parseTablePedigreeFiles(
         // sit on, and the export that dropped it is not what this reader reads.
         if (/\.zip$/i.test(entry.archiveName)) pendingImages.push(entry);
       } else {
+        const renamedExt = entry.extension.toLowerCase();
+        if (/^(?:csv|tsv|txt|json|zip)$/.test(renamedExt)) {
+          // Another file type renamed as a spreadsheet or archive is refused, not left as an empty
+          // preview that offers to merge zero animals.
+          throw new Error(`Unsupported binary file renamed .${renamedExt}`);
+        }
         state.binaryUnsupportedNames.push(entry.baseName);
       }
       continue;
@@ -901,6 +920,67 @@ function parseTablePedigreeFiles(
     importCsvPedigreeEntryPass1(state, entry, text, options);
   }
 
+  const appFormats = new Set(['pedigree-backup', 'pedigree-vault-backup']);
+  const readAnimalsFrom = (archiveName: string, entryPath: string) =>
+    state.diagnostics.some(
+      (d) =>
+        d.archiveName === archiveName &&
+        d.entryPath === entryPath &&
+        d.classification === 'animals' &&
+        (d.animalsRead ?? d.rowCount) > 0
+    );
+  for (const entry of entries) {
+    if (entry.isMediaOrBinary) continue;
+    const trimmed = (entry.textContent || '').trim();
+    if (!trimmed.startsWith('{')) continue;
+    let record: Record<string, unknown>;
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
+      record = parsed;
+    } catch {
+      // Malformed JSON is reported by the reader below, not by this source check.
+      continue;
+    }
+    const format = typeof record.format === 'string' ? record.format : '';
+    const product = typeof record.product === 'string' ? record.product.trim() : '';
+    if (!((format && !appFormats.has(format)) || (!format && product))) continue;
+    if (!readAnimalsFrom(entry.archiveName, entry.entryPath)) continue;
+    state.warnings.push(
+      `"${entry.baseName}" comes from another app: only the animal rows were read.`
+    );
+  }
+  for (const input of inputs) {
+    if (!/\.zip$/i.test(input.fileName)) continue;
+    const zipPaths = entries
+      .filter((entry) => entry.archiveName === input.fileName)
+      .map((entry) => entry.entryPath.replace(/\\/g, '/'));
+    if (
+      !zipPaths.some((path) => /(^|\/)(?:records\/animals\.csv|photos\/manifest\.json)$/i.test(path)) ||
+      zipPaths.some((path) => /(^|\/)pedigree-backup\.json$/i.test(path))
+    ) {
+      continue;
+    }
+    const files = Array.from(
+      new Set(
+        state.diagnostics
+          .filter(
+            (d) =>
+              d.archiveName === input.fileName &&
+              d.classification === 'animals' &&
+              (d.animalsRead ?? d.rowCount) > 0
+          )
+          .map((d) => d.entryPath.replace(/\\/g, '/'))
+      )
+    );
+    if (files.length === 0) continue;
+    const named = files.map((file) => `"${file}"`);
+    const list =
+      named.length === 1 ? named[0] : `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}`;
+    state.warnings.push(
+      `"${input.fileName}" is a part of a backup: the app read only ${list}. A full backup carries more.`
+    );
+  }
   resolveCsvParentLinksPass2(state, options);
   // Staged before the preview is built, so the photo sentence sits among the other warnings in the
   // order the file raised them.

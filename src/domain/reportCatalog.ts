@@ -45,18 +45,34 @@ export interface ReportCatalogEntrySpec {
  * Removes hardcoded livestock/species jargon (`Herd`, `Kidding`, `Buck`, `Doe`, `Kid`, `FAMACHA`)
  * in favor of Male / Female / Non-Adults (Male & Female) and the added species' own identifiers.
  */
+interface ReportCatalogModuleOptions {
+  /** When false, the 4-H organization's youth project report is omitted. Defaults to true. */
+  readonly youth4hBooksEnabled?: boolean;
+  /** When false, the FFA organization's youth project report is omitted. Defaults to true. */
+  readonly youthFfaBooksEnabled?: boolean;
+}
+
 export function buildReportCatalogForSpecies(
-  speciesProfile: SpeciesProfile
+  speciesProfile: SpeciesProfile,
+  options: ReportCatalogModuleOptions = {}
 ): ReportCatalogEntrySpec[] {
   const spName = speciesProfile.name;
   const spLower = spName.toLowerCase();
+  const youth4hEnabled = options.youth4hBooksEnabled ?? true;
+  const youthFfaEnabled = options.youthFfaBooksEnabled ?? true;
+  const youthOrgLabel = [
+    youth4hEnabled ? '4-H' : null,
+    youthFfaEnabled ? 'FFA' : null,
+  ]
+    .filter((org): org is '4-H' | 'FFA' => org !== null)
+    .join(' / ');
   const birthLabel = (speciesProfile.birthEventLabel || 'Birth').trim() || 'Birth';
   const birthLower = birthLabel.toLowerCase();
   const idLabels = getSpeciesIdentifierLabels(spName);
   const idLower = idLabels.shortLabel.toLowerCase();
   const scopeLabel = `${spName} Only`;
 
-  return [
+  const entries: ReportCatalogEntrySpec[] = [
     {
       id: 'birth-calendar-marks',
       title: `${birthLabel} Calendar (By ID)`,
@@ -259,8 +275,8 @@ export function buildReportCatalogForSpecies(
     },
     {
       id: 'youth-project-report',
-      title: `4-H / FFA Youth Project Books (${spName})`,
-      category: 'Youth / 4-H / FFA',
+      title: `${youthOrgLabel} Youth Project Books (${spName})`,
+      category: `Youth / ${youthOrgLabel}`,
       description: `Youth project feed logs, project expenses/income, inventory change, and net returns for ${spLower}`,
       scopeLabel,
       iconKey: 'roster',
@@ -282,4 +298,5 @@ export function buildReportCatalogForSpecies(
       iconKey: 'income',
     },
   ];
+  return entries.filter((entry) => entry.id !== 'youth-project-report' || youthOrgLabel.length > 0);
 }

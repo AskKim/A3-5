@@ -13,6 +13,8 @@ import {
   RefreshCw,
   RotateCcw,
 } from 'lucide-react';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
+import { ScopedCacheResetPanel } from './ScopedCacheResetPanel';
 
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
@@ -185,6 +187,14 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
               </button>
             </div>
           </div>
+        )}
+
+        {/* Scoped cache reset, owned by the hidden-by-default `scoped-cache-reset` module. */}
+        {isModulePanelOn('scoped-cache-reset') && (
+          <ScopedCacheResetPanel
+            onRefreshStorageStatus={onRefreshStorageStatus}
+            refreshDiagnostics={refreshDiagnostics}
+          />
         )}
 
         <div className="pt-2 border-t border-[var(--workspace-border)]/70">

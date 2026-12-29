@@ -17,6 +17,7 @@ fails when UI code reaches past a port into storage.
 | `databaseLane.ts` | Tells the device card which storage lane the database is on, without the card reaching into the database store. |
 | `deviceCapabilityDetector.ts` | Lets a screen ask what this device can handle, without reaching into the phone-specific code itself. |
 | `diagnostics.ts` | Collects crashes and error messages in one place that both the screens and the crash screen can reach. |
+| `rescueBundle.ts` | Read-only assembly of a Rescue Bundle: gathers the database image, a JSON mirror, rolling safety copies, diagnostics and the storage summary without changing anything in storage. |
 | `feedTagOcr.ts` | Lets the app read a feed tag number from a photo, without the screens owning the camera work. |
 | `ideasBacklog.tsx` | Lets the ideas screen keep notes on the device, with the saving handled outside the screen. |
 | `imageOptimizer.ts` | Lets any photo screen shrink an image before saving, without loading the whole image pipeline itself, and gives photo surfaces the Tier 1 photo-off sentence and current-device tier. |

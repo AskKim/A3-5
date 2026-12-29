@@ -530,6 +530,15 @@ jobs:
             exit 0
           fi
 
+          # The sync branch is anchored at an older snapshot, so its tree can carry older
+          # .github/workflows files than the current base branch. GitHub refuses a push
+          # from the Merge Train App (which has no "workflows" permission) when a new
+          # branch differs from main in those files. The sync never copies workflow files
+          # (they are not runtime paths), so keep the current base branch's workflows.
+          git fetch --depth=1 --no-tags origin "$BASE_BRANCH"
+          git checkout FETCH_HEAD -- .github/workflows
+          git add .github/workflows
+
           git commit -m "chore(sync): import AI Studio changes from ${DEV_REPO}@${DEV_BRANCH}"
           COMMIT_SHA="$(git rev-parse HEAD)"
           COMMIT_SHORT="$(git rev-parse --short=7 HEAD)"

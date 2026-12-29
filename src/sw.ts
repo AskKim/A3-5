@@ -32,7 +32,11 @@
 
 import { cleanupOutdatedCaches, PrecacheController, PrecacheRoute } from 'workbox-precaching';
 import { registerRoute } from 'workbox-routing';
-import { shareInboxKey } from './domain/shareTargetInbox';
+import {
+  SHARE_INBOX_MAX_FILE_BYTES,
+  SHARE_INBOX_MAX_TOTAL_BYTES,
+  shareInboxKey,
+} from './domain/shareTargetInbox';
 import {
   SHARE_INTAKE_MESSAGE_TYPE,
   describeShareIntake,
@@ -42,6 +46,14 @@ import {
 import { HIDDEN_MODULE_IDS, isRouteVisibleWithHidden } from './app/moduleHiderIds';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './domain/deepLinkRoutes';
 import { planOfflineNavigation } from './domain/swNavigationPlan';
+import {
+  RUNTIME_CACHE_MANIFEST_FILE,
+  RUNTIME_CACHE_NAMES,
+  parseRuntimeCacheManifest,
+  planRuntimeCachePrune,
+  runtimeCacheEntryName,
+  type RuntimeCacheManifest,
+} from './domain/runtimeCachePrune';
 import {
   FRESH_PRECACHE_DONE,
   FRESH_PRECACHE_REQUEST,
@@ -75,13 +87,50 @@ declare global {
 function workerSelf(): {
   skipWaiting(): Promise<void>;
   registration: ServiceWorkerRegistration;
-  clients: { claim(): Promise<void> };
+  clients: {
+    claim(): Promise<void>;
+    matchAll(options?: { includeUncontrolled?: boolean }): Promise<
+      Array<{ postMessage(message: unknown): void }>
+    >;
+  };
 } {
   return self as unknown as {
     skipWaiting(): Promise<void>;
     registration: ServiceWorkerRegistration;
-    clients: { claim(): Promise<void> };
+    clients: {
+    claim(): Promise<void>;
+    matchAll(options?: { includeUncontrolled?: boolean }): Promise<
+      Array<{ postMessage(message: unknown): void }>
+    >;
   };
+  };
+}
+
+const STORAGE_WRITE_MESSAGE = 'PEDIGREE_STORAGE_WRITE';
+
+function isQuotaCacheError(err: unknown): boolean {
+  const candidate = err as { name?: unknown; message?: unknown } | null;
+  return (
+    Boolean(candidate) &&
+    (candidate?.name === 'QuotaExceededError' ||
+      (typeof candidate?.message === 'string' && /quota/i.test(candidate.message)))
+  );
+}
+
+async function notifyStorageWriteFailure(actionLabel: string, err: unknown): Promise<void> {
+  if (!isQuotaCacheError(err)) return;
+  try {
+    const clients = await workerSelf().clients.matchAll({ includeUncontrolled: true });
+    for (const client of clients) {
+      client.postMessage({
+        type: STORAGE_WRITE_MESSAGE,
+        actionLabel,
+        message: String((err as { message?: unknown } | null)?.message ?? err),
+      });
+    }
+  } catch {
+    // No clients list to notify: the failure stays in the worker's own cache path.
+  }
 }
 
 let inboxBaseUrl = '';
@@ -97,8 +146,6 @@ function inboxKey(slot: number): string {
  * (`MAX_JSON_BACKUP_BYTES` 150 MB, `MAX_EXTERNAL_IMPORT_TOTAL_BYTES` 300 MB) rather than buffering
  * whatever the OS hands over into Cache storage.
  */
-const SHARE_INBOX_MAX_FILE_BYTES = 150 * 1024 * 1024;
-const SHARE_INBOX_MAX_TOTAL_BYTES = 300 * 1024 * 1024;
 
 /**
  * Posts the outcome to every open client, so a tab that is already running can react without a
@@ -262,7 +309,6 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
  * is outside the workbox/precache purge pattern.
  */
 const MANUAL_OFFLINE_CACHE = MANUAL_OFFLINE_CACHE_NAME;
-const RUNTIME_CACHE_NAMES = ['diagnostics-chunks', 'on-demand-chunks', 'ocr-engine'] as const;
 const OFFLINE_HELPER_MARKER = '__offline-helper-downloaded';
 let manualOffline = false;
 let manualOfflineKnown = false;
@@ -275,7 +321,8 @@ async function persistManualOffline(on: boolean): Promise<void> {
   try {
     const cache = await caches.open(MANUAL_OFFLINE_CACHE);
     await cache.put(manualOfflineKey(), new Response(on ? '1' : '0'));
-  } catch {
+  } catch (err) {
+    await notifyStorageWriteFailure('save offline setting', err);
     // Cache Storage unavailable: the in-memory flag still answers this worker session.
   }
 }
@@ -290,7 +337,8 @@ async function cacheOfflineHelperMarker(): Promise<void> {
       new URL(OFFLINE_HELPER_MARKER, scopeUrl()).toString(),
       new Response('1')
     );
-  } catch {
+  } catch (err) {
+    await notifyStorageWriteFailure('save offline helper marker', err);
     // Cache Storage unavailable: nothing to record for the page.
   }
 }
@@ -337,11 +385,15 @@ self.addEventListener('install', (event) => {
         type: 'install',
         waitUntil: () => undefined,
       } as unknown as PrecacheInstallEvent;
-      await precacheController.install(precacheEvent);
+      try {
+        await precacheController.install(precacheEvent);
+      } catch (err) {
+        await notifyStorageWriteFailure('save offline files', err);
+        throw err;
+      }
     })()
   );
 });
-self.addEventListener('activate', precacheController.activate);
 
 /**
  * CAPTIVE-PORTAL-DEEP-LINK-1: true for a 200 HTML answer that is not this app's shell — the
@@ -456,7 +508,8 @@ function cacheFirst(cacheName: string): RouteHandlerCallback {
       try {
         const cache = await caches.open(cacheName);
         await cache.put(request, response.clone());
-      } catch {
+      } catch (err) {
+        await notifyStorageWriteFailure('save offline file', err);
         // NETWORK-GAIN-LOSS-1-K: a full cache (QuotaExceededError) or unavailable Cache Storage
         // must not turn a successful fetch into a failed request; answer with the fetch anyway.
       }
@@ -592,17 +645,105 @@ self.addEventListener('message', (event) => {
   })();
 });
 
+async function readRuntimeCacheManifest(): Promise<RuntimeCacheManifest | null> {
+  try {
+    const url = new URL(RUNTIME_CACHE_MANIFEST_FILE, scopeUrl()).toString();
+    const cached = await caches.match(url, { ignoreSearch: true });
+    if (!cached || !cached.ok) return null;
+    return parseRuntimeCacheManifest(await cached.text());
+  } catch {
+    // Cache Storage unavailable or body unreadable: treat the list as missing (full fallback).
+    return null;
+  }
+}
+
+async function responseSha256(response: Response): Promise<string | null> {
+  try {
+    const buffer = await response.clone().arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', buffer);
+    return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  } catch {
+    // No WebCrypto or unreadable body: no hash, so the entry is not proven current and is dropped.
+    return null;
+  }
+}
+
+/**
+ * Prunes each runtime cache entry by entry against the build's list. An entry the new build still
+ * ships stays cached; an unknown or changed one is dropped. Without a readable list it falls back
+ * to deleting the runtime caches whole, the same safe cleanup as before.
+ */
+async function pruneRuntimeCaches(): Promise<void> {
+  if (typeof caches === 'undefined' || typeof caches.delete !== 'function') return;
+  const manifest = await readRuntimeCacheManifest();
+  const scope = scopeUrl().toString();
+  await Promise.all(
+    RUNTIME_CACHE_NAMES.map(async (cacheName) => {
+      try {
+        if (!manifest || typeof caches.open !== 'function') {
+          await caches.delete(cacheName).catch(() => false);
+          return;
+        }
+        // Do not create an empty cache that did not exist before this activation.
+        if (typeof caches.has === 'function' && !(await caches.has(cacheName))) return;
+        const cache = await caches.open(cacheName);
+        const requests = await cache.keys();
+        const held: Array<{ request: Request; name: string; contentHash: string | null }> = [];
+        for (const request of requests) {
+          const name = runtimeCacheEntryName(request.url, scope);
+          let contentHash: string | null = null;
+          if (name !== null && cacheName === 'ocr-engine') {
+            try {
+              const cached = await cache.match(request);
+              contentHash = cached ? await responseSha256(cached) : null;
+            } catch {
+              // Cache read failed for this entry: no hash, so it is dropped, not kept.
+              contentHash = null;
+            }
+          }
+          held.push({ request, name: name ?? '', contentHash });
+        }
+        const plan = planRuntimeCachePrune(
+          cacheName,
+          held.map((entry) => ({ name: entry.name, contentHash: entry.contentHash })),
+          manifest
+        );
+        if (plan.deleteAll) {
+          await caches.delete(cacheName).catch(() => false);
+          return;
+        }
+        const remove = new Set(plan.remove);
+        await Promise.all(
+          held.filter((entry) => remove.has(entry.name)).map((entry) =>
+            cache.delete(entry.request).catch(() => false)
+          )
+        );
+      } catch {
+        // A cache that cannot be read or pruned is deleted whole: never leave an unknown entry.
+        await caches.delete(cacheName).catch(() => false);
+      }
+    })
+  );
+}
+
 // `clientsClaim()` from `workbox-core` is this one listener; written out so the worker does not
-// import a package for it. A new build also drops the runtime caches so old hashed chunks and
-// outdated OCR files do not stay behind; a full wipe remains the only other cleanup for them.
+// import a package for it. A new build asks the shipped list before dropping runtime-cache entries,
+// so a page the update did not touch keeps its cached copy.
 self.addEventListener('activate', (event) => {
   const activateEvent = event as Partial<ServiceWorkerInstallEventLike>;
-  const cleanup =
-    typeof caches !== 'undefined' && typeof caches.delete === 'function'
-      ? Promise.all(RUNTIME_CACHE_NAMES.map((name) => caches.delete(name).catch(() => false))).then(
-          () => undefined
-        )
-      : Promise.resolve();
+  const cleanup = (async () => {
+    try {
+      await precacheController.activate(activateEvent as unknown as PrecacheInstallEvent);
+    } catch {
+      // Precache cleanup failed: the old manifest revision may still be present, so drop the
+      // runtime caches whole instead of pruning against an unknown list.
+      if (typeof caches !== 'undefined' && typeof caches.delete === 'function') {
+        await Promise.all(RUNTIME_CACHE_NAMES.map((name) => caches.delete(name).catch(() => false)));
+      }
+      return;
+    }
+    await pruneRuntimeCaches();
+  })();
   if (typeof activateEvent.waitUntil === 'function') activateEvent.waitUntil(cleanup);
   void workerSelf().clients.claim();
 });

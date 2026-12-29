@@ -57,12 +57,12 @@ export type IdentitySectionProps = Pick<
 > & { logoClearing?: boolean };
 
 const IDENTITY_INPUT_CLASS =
-  `w-full ${CLASSES.I} ${CLASSES.t} ${CLASSES.z}`;
+  `privacy-sensitive w-full ${CLASSES.I} ${CLASSES.t} ${CLASSES.z}`;
 const IDENTITY_LABEL_CLASS =
   'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
 const IDENTITY_TOP_LABEL_CLASS = `block text-xs ${CLASSES.c} mb-1`;
 const IDENTITY_TOP_INPUT_CLASS =
-  `w-full min-h-[44px] px-3.5 py-2 ${CLASSES.n} ${CLASSES.a} text-sm focus:border-[var(--workspace-sage)] transition-colors`;
+  `privacy-sensitive w-full min-h-[44px] px-3.5 py-2 ${CLASSES.n} ${CLASSES.a} text-sm focus:border-[var(--workspace-sage)] transition-colors`;
 
 function IdentityField({
   baseId,
@@ -139,7 +139,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       <span>Farm &amp; Breeder Identity</span>
                     </h2>
                     <span
-                      className={`font-mono ${CLASSES.b} truncate`}
+                      className={`font-mono ${CLASSES.b} truncate privacy-sensitive`}
                       title={identitySummary}
                     >
                       {identitySummary}
@@ -178,7 +178,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                     <IdentityField
                       baseId={baseId}
                       field="breederName"
-                      label="Breeder Name (for Pedigrees)"
+                      label="Breeder"
                       value={breederName}
                       onChange={setBreederName}
                       onBlur={saveIdentityPreferences}
@@ -221,6 +221,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           accept="image/png,image/jpeg,image/webp,image/gif"
                           onChange={handleUploadBreederLogo}
                           className="sr-only"
+                          tabIndex={-1}
                           aria-label="Upload farm or rabbitry logo"
                         />
                         <button

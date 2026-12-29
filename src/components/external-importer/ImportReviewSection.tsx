@@ -33,6 +33,8 @@ import {
   ImageCompressionNotice,
 } from '../ImageCompressionNotice';
 import { ModuleOwned } from '../ModuleOwned';
+import type { ComponentProps } from 'react';
+import { ImportMappingSection } from './ImportMappingSection';
 import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
@@ -770,6 +772,22 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                 {w}
               </div>
             ))}
+    </>
+  );
+}
+
+/** Both preview sections load together on the first staged preview, not with the Hub screen. */
+export function ImportPreviewSections({
+  mapping,
+  review,
+}: {
+  mapping: ComponentProps<typeof ImportMappingSection>;
+  review: ComponentProps<typeof ImportReviewSection>;
+}) {
+  return (
+    <>
+      <ImportMappingSection {...mapping} />
+      <ImportReviewSection {...review} />
     </>
   );
 }

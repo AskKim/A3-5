@@ -236,7 +236,7 @@ describe('HerdScreen print previews', () => {
 
   it('batch-prints a checked animal through the extracted batch preview', async () => {
     const harness = renderHerd(null);
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Batch Print (1)' }));
 
     await screen.findByRole('dialog', { name: /Batch Print/ });

@@ -55,6 +55,12 @@ function renderScreen(
   return { activeData, ...handlers };
 }
 
+function fileWithText(text: string): File {
+  const file = new File([text], 'tasks.csv', { type: 'text/csv' });
+  Object.defineProperty(file, 'text', { value: async () => text });
+  return file;
+}
+
 const task = (overrides: Partial<WorkspaceTask>): WorkspaceTask => ({
   id: 'task-1',
   species: 'Rabbit',
@@ -148,6 +154,70 @@ describe('Tasks screen', () => {
     expect(css).toMatch(/#breeding-tick-sheet-window\s*\{[^}]*min-height:\s*44px/);
   });
 
+  it('shows the linked breeding label on the task row', () => {
+    renderScreen({
+      tasks: [task({ id: 'bred-1', title: 'Palpate litter', linkedBreedingId: 'seed-rabbit-breeding-active' })],
+    });
+    expect(screen.getByText('Copper Creek Crimson Clover × Copper Creek Firestorm')).toBeTruthy();
+  });
+
+  it('previews an imported task CSV and saves it only after confirm, then reports the count', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+    const csv = [
+      'Species,Task,Due,Category,Priority,Status,Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At',
+      'Rabbit,Import me,2026-12-20,Care,Normal,Open,Clover,rabbit-1,seed-rabbit-breeding-active,2026-01-01T00:00:00.000Z,2026-01-02T00:00:00.000Z',
+    ].join('\r\n');
+
+    fireEvent.change(screen.getByLabelText(/Choose Task List Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+    await waitFor(() => expect(screen.getByRole('group', { name: 'Task import preview' })).toBeTruthy());
+    expect(onSaveTask).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Import these tasks' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Imported 1 task.'));
+    expect(onSaveTask).toHaveBeenCalledTimes(1);
+    const imported = (onSaveTask as unknown as { mock: { calls: [WorkspaceTask[]][] } }).mock
+      .calls[0][0];
+    expect(imported[0]).toMatchObject({
+      title: 'Import me',
+      dueDateIso: '2026-12-20',
+      linkedAnimalId: 'rabbit-1',
+      linkedAnimalName: 'Clover',
+      linkedBreedingId: 'seed-rabbit-breeding-active',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    });
+  });
+
+  it('refuses an empty task CSV before reading it', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+    const text = vi.fn(async () => '');
+    const file = new File([], 'empty-tasks.csv', { type: 'text/csv' });
+    Object.defineProperty(file, 'text', { value: text });
+    fireEvent.change(screen.getByLabelText(/Choose Task List Spreadsheet/), {
+      target: { files: [file] },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'File "empty-tasks.csv" is empty (0 bytes). Pick another file.'
+      )
+    );
+    expect(text).not.toHaveBeenCalled();
+    expect(onSaveTask).not.toHaveBeenCalled();
+  });
+
+  it('refuses a bad task CSV with one clear alert and imports nothing', async () => {
+    const { onSaveTask } = renderScreen({ tasks: [] });
+    fireEvent.change(screen.getByLabelText(/Choose Task List Spreadsheet/), {
+      target: { files: [fileWithText('Species,Due\r\nRabbit,2026-12-20')] },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('missing the Task column')
+    );
+    expect(onSaveTask).not.toHaveBeenCalled();
+  });
+
   it('ticks, deletes and opens the animal a chore belongs to through its props', () => {
     const first = task({ id: 'open-1', title: 'Fill water bottles' });
     const linked = task({
@@ -224,6 +294,28 @@ describe('Tasks screen', () => {
     const form = screen.getByLabelText('Task title').closest('form') as HTMLFormElement;
     fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
 
+    expect(document.activeElement).toBe(addButton);
+  });
+
+  it('closes the add form on Escape and leaves typed text in place', () => {
+    renderScreen({ tasks: [] });
+
+    const addButton = screen.getByRole('button', { name: 'Add Task' });
+    addButton.focus();
+    fireEvent.click(addButton);
+    const form = screen.getByLabelText('Task title').closest('form') as HTMLFormElement;
+    fireEvent.keyDown(form, { key: 'Escape' });
+    expect(screen.queryByLabelText('Task title')).toBeNull();
+    expect(document.activeElement).toBe(addButton);
+
+    fireEvent.click(addButton);
+    const title = screen.getByLabelText('Task title');
+    fireEvent.change(title, { target: { value: 'Trim nails' } });
+    fireEvent.keyDown(title, { key: 'Escape' });
+    expect(screen.getByLabelText('Task title')).toBeTruthy();
+    const reopenedForm = title.closest('form') as HTMLFormElement;
+    fireEvent.click(within(reopenedForm).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByLabelText('Task title')).toBeNull();
     expect(document.activeElement).toBe(addButton);
   });
 
@@ -559,7 +651,9 @@ describe('Tasks screen', () => {
     fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toBe('Task title is required.');
+    expect(alert.textContent).toBe(
+      'Task title is required. Type a title in the Task title box, then press Save Task.'
+    );
     const titleInput = screen.getByLabelText('Task title');
     expect(titleInput.getAttribute('aria-invalid')).toBe('true');
     expect(titleInput.getAttribute('aria-describedby')).toBe('err');
@@ -733,17 +827,20 @@ describe('Tasks screen', () => {
       ).toContain('min-h-11');
     }
 
-    const print = fs.readFileSync('src/components/tasks/TasksPrintButton.tsx', 'utf8');
-    expect(print).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,700}Print task list/);
+    const print = fs.readFileSync('src/components/PrintPreviewButton.tsx', 'utf8');
+    expect(print).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,1500}<span>\{label\}<\/span>/);
+    expect(fs.readFileSync('src/components/tasks/TasksPrintButton.tsx', 'utf8')).toMatch(
+      /label="Print task list"/
+    );
     const tick = fs.readFileSync('src/components/breeding/BreedingTickSheetPrintButton.tsx', 'utf8');
     expect(tick).toMatch(/tick-window min-h-11/);
     expect(tick).toMatch(/min-h-11 bg-transparent/);
-    expect(tick).toMatch(/min-h-11 px-3 py-1 rounded-xl[\s\S]{0,700}Breeding Tick Sheet/);
+    expect(tick).toMatch(/label="Breeding Tick Sheet"/);
     const nav = fs.readFileSync('src/components/PrimaryNav.tsx', 'utf8');
     expect(nav).toMatch(/min-h-11 min-w-11 inline-flex items-center justify-center py-1/);
     expect(fs.readFileSync('src/components/ActiveSpeciesSwitcher.tsx', 'utf8')).toContain('min-h-11 min-w-0');
     const app = fs.readFileSync('src/App.tsx', 'utf8');
-    expect(app).toMatch(/aria-label="Settings"[\s\S]{0,700}min-h-11/);
+    expect(app).toMatch(/aria-label="Menu"[\s\S]{0,700}min-h-11|min-h-11[\s\S]{0,700}aria-label="Menu"/);
     expect(app).toMatch(/aria-label="Dismiss save notice"[\s\S]{0,700}min-h-11 min-w-11/);
     expect(app).toMatch(/const APP_FOOTER_LINK =[\s\S]{0,700}min-h-11/);
     expect(app).toMatch(/const APP_ALERT_BUTTON =[\s\S]{0,700}min-h-11 px-2\.5/);

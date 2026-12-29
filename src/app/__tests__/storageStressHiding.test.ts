@@ -6,9 +6,9 @@
  *
  * The tool is a full-page view inside `AdminScreen`, the same shape as Lost & Found: it costs no
  * route and no module id, so it leaves the build exactly when the Admin route does. `admin` is
- * hidden at rest, the build's omission plan stubs `AdminScreen`, and nothing outside that stubbed
- * module imports the page or the generator. This test holds all three facts, which together are the
- * proof that a hidden build carries no Storage Stress code.
+ * hidden at rest, the build's omission plan stubs the lazy `AdminRouteView`, and the host props
+ * and generator are reachable only through that stubbed module. This test holds those facts,
+ * which together prove that a hidden build carries no Storage Stress or Admin host code.
  */
 
 import fs from 'node:fs';
@@ -52,8 +52,51 @@ describe('storage stress leaves a hidden build', () => {
 
     const omitted = planHiddenOmission(parsed, hiddenRoutes);
     const admin = omitted.find((screen) => screen.id === 'admin');
-    expect(admin?.modulePath).toBe('../AdminScreen');
-    expect(admin?.exportName).toBe('AdminScreen');
+    expect(admin?.modulePath).toBe('../routeViews/AdminRouteView');
+    expect(admin?.exportName).toBe('AdminRouteView');
+  });
+
+  it('Admin host props load only from lazy route views that the omission plan stubs', () => {
+    const parsed = parseRouteScreens(loadRouteSources(ROOT));
+    const hiddenRoutes = hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS);
+    const omitted = planHiddenOmission(parsed, hiddenRoutes);
+    const hiddenAdminRoutes = [
+      ['admin', '../routeViews/AdminRouteView', 'AdminRouteView'],
+      ['prompts', '../routeViews/PromptsRouteView', 'PromptsRouteView'],
+      ['suggestions', '../routeViews/SuggestionsRouteView', 'SuggestionsRouteView'],
+      ['hider-helper', '../routeViews/HiderHelperRouteView', 'HiderHelperRouteView'],
+      ['workflows', '../routeViews/WorkflowsRouteView', 'WorkflowsRouteView'],
+    ] as const;
+    for (const [id, modulePath, exportName] of hiddenAdminRoutes) {
+      expect(omitted.find((screen) => screen.id === id)).toMatchObject({ modulePath, exportName });
+    }
+
+    // Only the omission-stubbed route views import the host adapter, so no boot route module
+    // statically pulls adminViewHost or admin-only app data into a keeper build.
+    expect(importersOf('../../app/adminViewHost')).toEqual([
+      path.normalize('src/components/routeViews/AdminRouteView.tsx'),
+      path.normalize('src/components/routeViews/HiderHelperRouteView.tsx'),
+      path.normalize('src/components/routeViews/PromptsRouteView.tsx'),
+      path.normalize('src/components/routeViews/SuggestionsRouteView.tsx'),
+      path.normalize('src/components/routeViews/WorkflowsRouteView.tsx'),
+    ]);
+    for (const adminDataModule of [
+      './adminData',
+      './backupNowAction',
+      './adminModuleReference',
+      './engineExtractionReport',
+      './storageStressRun',
+      './ports/storageStress',
+      './ports/ideasBacklog',
+      './uiItemSwitches',
+      './adminQuickAddPack',
+      './installerBuilds',
+      './ports/adminQuickAddRun',
+    ]) {
+      expect(importersOf(adminDataModule)).toEqual([
+        path.normalize('src/app/adminViewHost.ts'),
+      ]);
+    }
   });
 
   it('the storage stress page is imported only by the Admin screen it lives in', () => {
@@ -63,15 +106,17 @@ describe('storage stress leaves a hidden build', () => {
     // The generator reaches the app through the page alone: the page imports it, the one port the
     // page uses imports it for the device line, and the run's write plan imports it for the row
     // types. All three are imported by nothing but the page, so a hidden build that stubs
-    // `AdminScreen` still carries none of them.
+    // `AdminRouteView` still carries none of them.
     expect(importersOf('../domain/storageStress')).toEqual([
       path.normalize('src/app/ports/storageStress.ts'),
       path.normalize('src/app/storageStressRun.ts'),
       path.normalize('src/components/StorageStressPage.tsx'),
     ]);
-    expect(importersOf('../app/ports/storageStress')).toEqual([
-      path.normalize('src/components/AdminQuickAddPanel.tsx'),
-      path.normalize('src/components/StorageStressPage.tsx'),
+    // The page takes the storage port and run helpers as props from the host adapter, so no
+    // component imports the app storage port directly.
+    expect(importersOf('../app/ports/storageStress')).toEqual([]);
+    expect(importersOf('./ports/storageStress')).toEqual([
+      path.normalize('src/app/adminViewHost.ts'),
     ]);
   });
 

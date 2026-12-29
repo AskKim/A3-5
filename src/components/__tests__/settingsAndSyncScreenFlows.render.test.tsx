@@ -3,17 +3,11 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The settings hub is where an owner changes the workspace, its units, its
- * colours, the calendar connection and the backup/install surfaces. This suite drives the real
- * screen through those flows and reads back what the owner sees — the save confirmation, the quota
- * warning, the calendar errors, the logo messages — plus the settings patch each button sends.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Mounts the exported `SettingsAndSyncScreen` with real sample data and real child panels. Only
- * outside capabilities are replaced: the platform bridge (no native shell here), the PWA-install
- * hook, the image-optimizer port (no canvas encoder in jsdom), the Google Calendar HTTP client and
- * the "shipped client id" probe. Every assertion reads rendered text, an ARIA role/label, or the
- * `onUpdateSettings` patch a breeder's click produced — never a private helper or component state.
+ * Drives the real `SettingsAndSyncScreen` through its flows and asserts rendered text/roles or the
+ * `onUpdateSettings` patch: save confirmation, quota warning, calendar errors, logo messages. Uses
+ * real sample data and child panels; only outside capabilities are replaced (platform bridge,
+ * PWA-install hook, image-optimizer port, Google Calendar HTTP client, shipped-client-id probe).
+ * Never asserts a private helper or component state.
  */
 
 import fs from 'node:fs';
@@ -25,6 +19,7 @@ import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS, type WorkspaceSnapshot } from '../../domain/models';
 import { WARM_THEME_PRESETS } from '../../domain/themePalette';
+import { DISPLAY_PREFS_STORAGE_KEY } from '../../domain/displayPrefs';
 import type { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { resetCloudQuotaCircuitBreaker } from '../../domain/cloudAppFolderSync';
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
@@ -75,6 +70,53 @@ const optimizerState = vi.hoisted(() => ({
     dataUrl: 'data:image/png;base64,AAAA',
     thumbnailDataUrl: 'data:image/png;base64,BBBB',
   })),
+}));
+
+// Every icon in this screen is decorative (aria-hidden SVG paths) and the flows assert text, roles
+// and classes, never the icon artwork. Stubbing the icon components keeps the same DOM labels and
+// button names without rebuilding hundreds of SVG trees on every one of the screen's re-renders.
+vi.mock('lucide-react', () => ({
+  AlertTriangle: () => null,
+  ArrowLeftRight: () => null,
+  Bell: () => null,
+  BookOpen: () => null,
+  CalendarPlus: () => null,
+  Check: () => null,
+  CheckCircle2: () => null,
+  ChevronDown: () => null,
+  ChevronUp: () => null,
+  Code2: () => null,
+  Compass: () => null,
+  Database: () => null,
+  Download: () => null,
+  ExternalLink: () => null,
+  FolderSync: () => null,
+  HardDrive: () => null,
+  HeartPulse: () => null,
+  HelpCircle: () => null,
+  Image: () => null,
+  Info: () => null,
+  Layers: () => null,
+  LogOut: () => null,
+  Moon: () => null,
+  Palette: () => null,
+  Plus: () => null,
+  RefreshCw: () => null,
+  RotateCcw: () => null,
+  Search: () => null,
+  Settings: () => null,
+  ShieldAlert: () => null,
+  ShieldBan: () => null,
+  ShieldCheck: () => null,
+  Sliders: () => null,
+  Smartphone: () => null,
+  Sparkles: () => null,
+  Sun: () => null,
+  Terminal: () => null,
+  Trash2: () => null,
+  Upload: () => null,
+  WifiOff: () => null,
+  X: () => null,
 }));
 
 // The health library and both sync modules are switched off in the shipped build; this case
@@ -419,7 +461,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     const { onUpdateSettings } = renderScreen();
     openSection('Farm & Breeder Identity');
 
-    const breederNameInput = screen.getByLabelText(/Breeder Name/);
+    const breederNameInput = screen.getByLabelText(/^Breeder$/);
     fireEvent.change(breederNameInput, { target: { value: 'Ada Lane' } });
     fireEvent.blur(breederNameInput);
 
@@ -762,6 +804,21 @@ describe('SettingsAndSyncScreen logo handling', () => {
     expect(screen.getByText('Logo uploaded and saved.')).toBeTruthy();
   });
 
+  it('filters a non-image logo before the optimizer', () => {
+    renderScreen();
+    openSection('Farm & Breeder Identity');
+    const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
+    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
+      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+    expect(
+      screen.getByText(
+        'Choose a JPG or PNG logo image.'
+      )
+    ).toBeTruthy();
+    expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(optimizerCalls);
+  });
+
   it('reports an optimizer failure beside the upload control', async () => {
     optimizerState.optimizeImageFile.mockRejectedValue(new Error('That image is 40 MB.'));
     const { onUpdateSettings } = renderScreen();
@@ -776,7 +833,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls, 'rejected');
     expect(
       screen.getByText(
-        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+        'Choose a JPG or PNG logo image.'
       )
     ).toBeTruthy();
     expect(screen.queryByText('That image is 40 MB.')).toBeNull();
@@ -799,7 +856,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls);
     expect(
       screen.getByText(
-        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+        'Choose a JPG or PNG logo image.'
       )
     ).toBeTruthy();
   });
@@ -948,7 +1005,9 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     renderScreen();
     openSection('Calendar Integration & Task Alarms');
 
-    const radios = screen.getAllByRole('radio') as HTMLInputElement[];
+    const radios = screen
+      .getAllByRole('radio')
+      .filter((radio) => radio.getAttribute('name') === 'calendar-delivery-mode') as HTMLInputElement[];
     expect(radios[0].getAttribute('name')).toBe('calendar-delivery-mode');
     expect(radios[0].checked).toBe(true);
     expect(radios[0].closest('label')?.textContent).toContain('Google Calendar Web Links + .ICS Fallback');
@@ -1280,6 +1339,51 @@ describe('SettingsAndSyncScreen calendar connection', () => {
   });
 });
 
+
+describe('SettingsAndSyncScreen Privacy Blur preference', () => {
+  afterEach(() => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-privacy-blur');
+  });
+
+  it('toggles Privacy Blur with a labelled switch, persists it, and restores at once', () => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-privacy-blur');
+    const first = renderScreen();
+    openSection('Appearance & Custom Color Studio');
+
+    const privacySwitch = screen.getByRole('switch', { name: /Privacy Blur/ });
+    expect(privacySwitch.getAttribute('aria-checked')).toBe('false');
+    expect(privacySwitch.className).toContain('min-h-11');
+    const label = document.querySelector(`label[for="${privacySwitch.id}"]`);
+    expect(label?.textContent).toContain('Privacy Blur');
+    expect(document.documentElement.hasAttribute('data-privacy-blur')).toBe(false);
+    expect(screen.queryByText(/Privacy Blur is on/)).toBeNull();
+
+    fireEvent.click(privacySwitch);
+    expect(privacySwitch.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.getAttribute('data-privacy-blur')).toBe('true');
+    expect(JSON.parse(window.localStorage.getItem(DISPLAY_PREFS_STORAGE_KEY) || '{}').privacyBlur).toBe(true);
+    expect(screen.getByText('Privacy Blur is on')).toBeTruthy();
+    const onStatus = screen
+      .getAllByRole('status')
+      .find((node) => /Privacy Blur is on/.test(node.textContent || ''));
+    expect(onStatus?.getAttribute('aria-live')).toBe('polite');
+
+    first.container.remove();
+    renderScreen();
+    openSection('Appearance & Custom Color Studio');
+    const reloadedSwitch = screen.getByRole('switch', { name: /Privacy Blur/ });
+    expect(reloadedSwitch.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.getAttribute('data-privacy-blur')).toBe('true');
+
+    fireEvent.click(reloadedSwitch);
+    expect(reloadedSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(document.documentElement.hasAttribute('data-privacy-blur')).toBe(false);
+    expect(JSON.parse(window.localStorage.getItem(DISPLAY_PREFS_STORAGE_KEY) || '{}').privacyBlur).toBe(false);
+    expect(screen.queryByText('Privacy Blur is on')).toBeNull();
+  });
+});
 
 describe('SettingsAndSyncScreen zoom reflow at 390 px', () => {
   it('ZOOM-SETTINGS-1: keeps Settings hints and selects readable at 390 px and 200%', () => {

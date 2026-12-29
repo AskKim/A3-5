@@ -14,9 +14,8 @@ import {
   acknowledgeCloudCircuitBreakerWarning,
   getCloudSyncClientState,
   resetPersistedCloudCircuitBreaker,
-  runCloudAppFolderSync,
-  type RunCloudAppFolderSyncResult,
-} from '../../storage/cloudAppFolderSync';
+} from '../../storage/cloudAppFolderSyncClientState';
+import type { RunCloudAppFolderSyncResult } from '../../storage/cloudAppFolderSync';
 import {
   getEffectiveOnlineStatus,
   useConnectivityStatus,
@@ -46,6 +45,7 @@ export function useSyncCloudActions(
         setCloudSyncBusy(true);
       }
       try {
+        const { runCloudAppFolderSync } = await import('../../storage/cloudAppFolderSync');
         const result = await runCloudAppFolderSync({
           trigger,
           deviceId,

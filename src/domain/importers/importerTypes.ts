@@ -244,6 +244,10 @@ export interface PlatformImportApplySummary {
   readonly recordCount: number;
   /** Sentence naming app starter records the write removed, not the keeper's records. */
   readonly sampleRemovedNote?: string;
+  /** Batch ID assigned to newly added animals for Undo This Import (WO-04). */
+  readonly batchId?: string;
+  /** IDs of animals newly added by this import (excludes matched preexisting records). */
+  readonly addedAnimalIds?: string[];
 }
 
 export interface PlatformImportPreview {
@@ -266,6 +270,8 @@ export interface PlatformImportPreview {
   newSpeciesProfiles: SpeciesProfile[];
   animals: Animal[];
   matchedExistingAnimalsCount: number;
+  /** When true, newly created animals from this import are flagged waiting on a paper pedigree (WO-44). */
+  markNewAnimalsPedigreePending?: boolean;
   /** Same-name rows the review offers as Skip or Import as a new animal. */
   likelyMatches?: AnimalImportLikelyMatch[];
   conflicts: AnimalImportConflict[];

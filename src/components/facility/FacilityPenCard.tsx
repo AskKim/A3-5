@@ -29,7 +29,6 @@ import { formatHousingUnitTypeLabel } from '../../domain/facilityBoard';
 import type { FacilityPenCardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, FeedBatch, SpeciesProfile } from '../../domain/models';
 import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
-import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { FacilityPenAssignment, PendingCageAssignConfirm } from './FacilityPenAssignment';
 import {
   buildEditDraftFromCage,
@@ -65,6 +64,10 @@ interface FacilityPenCardProps {
   handleQuickAssign: (cage: CageLocation, animalId: string) => Promise<void>;
   confirmPenCageAssign: () => Promise<void>;
   savePenEditedCage: (cage: CageLocation) => Promise<void>;
+  feedEnabled: boolean;
+  cageCardsEnabled: boolean;
+  qrCodesEnabled: boolean;
+  tasksEnabled: boolean;
 }
 
 export function FacilityPenCard({
@@ -91,9 +94,12 @@ export function FacilityPenCard({
   handleQuickAssign,
   confirmPenCageAssign,
   savePenEditedCage,
+  feedEnabled,
+  cageCardsEnabled,
+  qrCodesEnabled,
+  tasksEnabled,
 }: FacilityPenCardProps) {
     const { cage, occupancy, maintenance, feed, unitType, openLinkedTasks } = pen;
-    const feedEnabled = isAppRouteEnabled('feed');
     const isHighlighted = highlightedCageId === cage.id;
     const isEditing = editingCageId === cage.id && editDraft !== null;
     const { candidateAnimals, unassignedCandidates, otherCageCandidates } =
@@ -160,7 +166,7 @@ export function FacilityPenCard({
           </div>
 
           <div className="flex items-center gap-0.5 shrink-0">
-            {occupancy.occupants.length > 0 && isAppRouteEnabled('cage-cards') && (
+            {occupancy.occupants.length > 0 && cageCardsEnabled && (
               <button
                 type="button"
                 onClick={() =>
@@ -177,7 +183,7 @@ export function FacilityPenCard({
                 <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             )}
-            {occupancy.occupants.length > 0 && isAppRouteEnabled('qr-codes') && (
+            {occupancy.occupants.length > 0 && qrCodesEnabled && (
               <button
                 type="button"
                 onClick={() =>
@@ -365,7 +371,7 @@ export function FacilityPenCard({
         )}
 
         {/* Open Linked Tasks Summary */}
-        {isAppRouteEnabled('tasks') && openLinkedTasks.length > 0 && (
+        {tasksEnabled && openLinkedTasks.length > 0 && (
           <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
             <span className="font-mono font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
               {openLinkedTasks.length} open task{openLinkedTasks.length === 1 ? '' : 's'}:
@@ -383,6 +389,7 @@ export function FacilityPenCard({
             feedBatches={feedBatches}
             actionLock={actionLock}
             savePenEditedCage={savePenEditedCage}
+            feedEnabled={feedEnabled}
           />
         )}
 

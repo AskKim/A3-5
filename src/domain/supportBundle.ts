@@ -16,9 +16,8 @@
  */
 
 import { strToU8, zipSync, Zippable } from 'fflate';
-import { buildCompleteBackupZipFiles } from './backupArchive';
+import { formatTimestampedBackupSlug } from './backupTimestampSlug';
 import { WorkspaceSnapshot } from './models';
-import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from './syncAndExports';
 import { buildErrorLogsJson, formatSupportReportText } from './supportBundleText';
 import type {
   DiagnosticBuildInfo,
@@ -60,9 +59,9 @@ export interface SupportBundleBuildParams {
   includePhotos: boolean;
 }
 
-export function buildSupportBundleZipArchive(
+export async function buildSupportBundleZipArchive(
   params: SupportBundleBuildParams
-): SupportBundleBuildResult {
+): Promise<SupportBundleBuildResult> {
   const {
     entries,
     summary,
@@ -82,10 +81,12 @@ export function buildSupportBundleZipArchive(
   if (includeData && snapshot) {
     animalCount = snapshot.animals.length;
     if (includePhotos) {
+      const { buildCompleteBackupZipFiles } = await import('./backupArchive');
       const built = buildCompleteBackupZipFiles(snapshot);
       zipFiles = built.zipFiles;
       photoCount = built.photoCount;
     } else {
+      const { exportWorkspaceBackupJson } = await import('./syncAndExports');
       const dbOnlySnapshot: WorkspaceSnapshot = {
         ...snapshot,
         animalPhotos: [],

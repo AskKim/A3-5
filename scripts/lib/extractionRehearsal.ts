@@ -20,6 +20,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 export const REHEARSAL_VITEST_CONFIG = 'vitest.rehearsal.config.ts';
+export const REHEARSAL_NODE_SETUP_FILE = 'vitest.rehearsal.node.setup.ts';
 const REHEARSAL_JSDOM_SETUP_FILE = './vitest.setup.jsdom.ts';
 
 /** Resolve through the OS so Windows expands 8.3 short names to the long spelling. */
@@ -39,7 +40,7 @@ export function createRehearsalTempRoot(prefix = 'engine-extraction-rehearsal-')
   return canonicalizeRehearsalRoot(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
 }
 
-export interface RehearsalVitestPaths {
+interface RehearsalVitestPaths {
   readonly trees: readonly string[];
   readonly engineDir: string;
   readonly featuresDir: string;
@@ -82,7 +83,15 @@ export default defineConfig({
   test: {
     testTimeout: 15000,
     projects: [
-      { extends: true, test: { name: 'node', environment: 'node', include: node } },
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          environment: 'node',
+          include: node,
+          setupFiles: ['./${REHEARSAL_NODE_SETUP_FILE}'],
+        },
+      },
       {
         extends: true,
         test: {

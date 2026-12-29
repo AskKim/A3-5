@@ -241,11 +241,13 @@ describe('HerdScreen preview options', () => {
     expect(inputRule).toBeGreaterThan(-1);
     expect(inputRule).toBeLessThan(highZoom);
     expect(css.slice(inputRule, inputRule + 120)).toMatch(/min-height:\s*44px/);
+    expect(css).toMatch(/@media \(max-width: 40rem\) and \(max-height: 33rem\), \(max-width: 24rem\)[\s\S]*?\.bc-opts\s*\{[^}]*margin-inline:\s*0/);
+    expect(css.slice(inputRule, inputRule + 140)).toMatch(/padding-inline:\s*0\.625rem/);
   });
 
   it('switches a batch to 4×6 photo cards and hydrates the full-res prints', async () => {
     const harness = renderHerd();
-    fireEvent.click(screen.getByLabelText('Select Willow'));
+    fireEvent.click(screen.getByLabelText(/^Select Willow, ear number /));
     fireEvent.click(screen.getByRole('button', { name: 'Batch Print (1)' }));
 
     await screen.findByRole('dialog', { name: /Batch Print/ });

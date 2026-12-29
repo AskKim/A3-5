@@ -32,6 +32,7 @@ import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,
 } from '../../app/ports/feedTagOcr';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
@@ -94,15 +95,18 @@ export function useFeedLedgerBindings({
   const [confirmDeleteAllocId, setConfirmDeleteAllocId] = useState<string | null>(null);
   const [recallEditBatchId, setRecallEditBatchId] = useState<string | null>(null);
   const [recallNoteDraft, setRecallNoteDraft] = useState('');
+  const [exposureModalBatch, setExposureModalBatch] = useState<FeedBatch | null>(null);
 
   // Allocation Form state
   const [allocBatchId, setAllocBatchId] = useState('');
-  const [allocTargetType, setAllocTargetType] = useState<FeedAllocationTargetType>('cage');
+  const [allocTargetType, setAllocTargetType] = useState<FeedAllocationTargetType>(() =>
+    isAppRouteEnabled('cages') ? 'cage' : 'litter'
+  );
   const [allocTargetId, setAllocTargetId] = useState('');
   const [allocCustomLabel, setAllocCustomLabel] = useState('Whole Facility');
   const [allocQty, setAllocQty] = useState('');
   const [allocUnit, setAllocUnit] = useState('lbs');
-  const [allocDateIso, setAllocDateIso] = useState(todayDateIso());
+  const [allocDateIso, setAllocDateIso] = useState<string | null>(null);
   const [allocNotes, setAllocNotes] = useState('');
   const [syncLinkedCageFeed, setSyncLinkedCageFeed] = useState(true);
   const [allocFeedback, setAllocFeedback] = useState<string | null>(null);
@@ -408,6 +412,7 @@ export function useFeedLedgerBindings({
 
       const ok = await onSaveFeedBatch({
         id: batchDraft.id,
+        ...(batchDraft._rev !== undefined ? { _rev: batchDraft._rev } : {}),
         species: speciesProfile.name,
         brand: batchDraft.brand.trim(),
         productName: batchDraft.productName.trim(),
@@ -465,7 +470,7 @@ export function useFeedLedgerBindings({
     if (allocTargetType === 'cage') {
       const cage = cages.find((c) => c.id === allocTargetId);
       if (!cage) {
-        setAllocFeedback('Choose a cage / pen or switch target type to Whole Facility.');
+        setAllocFeedback('Choose a target or switch target type to Whole Facility.');
         return;
       }
       resolvedTargetId = cage.id;
@@ -550,7 +555,7 @@ export function useFeedLedgerBindings({
     activeTab,
     allocBatchId,
     allocCustomLabel,
-    allocDateIso,
+    allocDateIso: allocDateIso ?? todayDateIso(),
     allocFeedback,
     allocNotes,
     allocQty,
@@ -577,6 +582,7 @@ export function useFeedLedgerBindings({
     dirSpeciesOnly,
     directoryMatches,
     distinctIndexedLots,
+    exposureModalBatch,
     feedAllocations,
     feedBatches,
     fileInputRef,
@@ -584,6 +590,7 @@ export function useFeedLedgerBindings({
     handleCopyPhone,
     downloadFeedLedgerCsv,
     handleSaveRecallFlag,
+    setExposureModalBatch,
     handleSubmitAllocation,
     handleSubmitBatch,
     handleTagPhotoSelected,

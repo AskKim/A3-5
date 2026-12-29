@@ -80,11 +80,11 @@ function hostileSnapshot() {
   };
 }
 
-function diagnosticsMembers(includeData: boolean): {
+async function diagnosticsMembers(includeData: boolean): Promise<{
   report: string;
   logs: string;
-} {
-  const result = buildSupportBundleZipArchive({
+}> {
+  const result = await buildSupportBundleZipArchive({
     entries: [hostileEntry()],
     summary: SUMMARY,
     snapshot: hostileSnapshot(),
@@ -120,8 +120,8 @@ const LEAKS = [
 ];
 
 describe('support bundle redaction', () => {
-  it('exports no e-mail address, phone number, absolute path or secret into either diagnostics member', () => {
-    const { report, logs } = diagnosticsMembers(false);
+  it('exports no e-mail address, phone number, absolute path or secret into either diagnostics member', async () => {
+    const { report, logs } = await diagnosticsMembers(false);
 
     for (const leak of LEAKS) {
       expect(report, `support-report.txt leaked ${leak}`).not.toContain(leak);
@@ -139,7 +139,7 @@ describe('support bundle redaction', () => {
     }
   });
 
-  it('ships only redacted diagnostics in the default report ZIP, with no workspace name, breeder name, herd records or photos', () => {
+  it('ships only redacted diagnostics in the default report ZIP, with no workspace name, breeder name, herd records or photos', async () => {
     const snapshot = hostileSnapshot();
     snapshot.settings = {
       ...snapshot.settings,
@@ -150,7 +150,7 @@ describe('support bundle redaction', () => {
       ...hostileEntry(),
       message: 'Restore failed for Riverbend Warren (Breeder Wren Hollow)',
     };
-    const result = buildSupportBundleZipArchive({
+    const result = await buildSupportBundleZipArchive({
       entries: [entry],
       summary: {
         ...SUMMARY,
@@ -207,8 +207,8 @@ describe('support bundle redaction', () => {
     expect(parsed.summary?.platformInfo).toBeUndefined();
   });
 
-  it('keeps the evidence: timestamps, route, sizes and header survive redaction', () => {
-    const { report, logs } = diagnosticsMembers(false);
+  it('keeps the evidence: timestamps, route, sizes and header survive redaction', async () => {
+    const { report, logs } = await diagnosticsMembers(false);
 
     expect(report).toContain('2026-11-18T12:00:00.000Z');
     expect(report).toContain('route=/settings/backup');
@@ -230,8 +230,8 @@ describe('support bundle redaction', () => {
     expect(parsed.summary.config.supportEmail).toBe('support@example.org');
   });
 
-  it('leaves workspace and breeder names out of exported diagnostics and app state', () => {
-    const { report, logs } = diagnosticsMembers(false);
+  it('leaves workspace and breeder names out of exported diagnostics and app state', async () => {
+    const { report, logs } = await diagnosticsMembers(false);
     const parsed = JSON.parse(logs) as {
       appState: Record<string, unknown>;
     };

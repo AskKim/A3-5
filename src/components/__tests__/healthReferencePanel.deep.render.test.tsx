@@ -181,7 +181,7 @@ const mocks = vi.hoisted(() => {
       state.meta = { ...state.meta, lastBackedUpAtIso: '2026-11-29T09:00:00.000Z' };
       return state.meta;
     }),
-    snooze: vi.fn((_days: number) => {
+    snooze: vi.fn((_days = 7) => {
       state.meta = { ...state.meta, snoozedUntilMs: 1_800_000_000_000 };
       return state.meta;
     }),
@@ -334,11 +334,55 @@ async function waitForPortSettled<T>(
   return value as T;
 }
 
+function vetDocsPort(): React.ComponentProps<typeof HealthReferencePanel>['vetDocs'] {
+  return {
+    getVetDocsFolderStatus: mocks.getStatus,
+    connectVetDocsFolder: mocks.connect,
+    reauthorizeVetDocsFolder: mocks.reauthorize,
+    refreshVetDocsFolderScan: mocks.refresh,
+    disconnectVetDocsFolder: mocks.disconnect,
+    saveVetDocsLocationNote: mocks.saveNote,
+    markVetDocsBackedUpNow: mocks.markBackedUp,
+    snoozeVetDocsBackupReminder: mocks.snooze,
+    setVetDocsReminderIntervalDays: mocks.setIntervalDays,
+    readVetPdfFromHandle: mocks.readPdf,
+    subscribeVetDocsMetaChange: () => () => undefined,
+    subscribeRestrictedWikiSourcesChange: () => () => undefined,
+    subscribePreferredWikiSourcesChange: () => () => undefined,
+    subscribeAllowedWikiLanguagesChange: () => () => undefined,
+    readAllowedWikiLanguages: () => mocks.state.languages,
+    readPreferredWikiSources: () => mocks.state.preferred,
+    readRestrictedWikiSources: () => mocks.state.restricted,
+    addCustomRestrictedWikiSource: mocks.addRestricted,
+    removeCustomRestrictedWikiSource: mocks.removeRestricted,
+    addCustomPreferredWikiSource: mocks.addPreferred,
+    removeCustomPreferredWikiSource: mocks.removePreferred,
+  };
+}
+
+function hostProps() {
+  return {
+    isOnline: navigator.onLine !== false,
+    offlineLinkMessage: 'Turn off Manual Offline Mode to open links.',
+    vetDocs: vetDocsPort(),
+    openExternalUrl: (url: string, purpose: string) =>
+      Boolean(mocks.bridge.openExternalUrl?.(url, purpose)),
+    downloadPdf: (name: string, blob: Blob) => mocks.downloadBlobDirect(name, blob),
+  };
+}
+
 function renderPanel(
   props: Partial<React.ComponentProps<typeof HealthReferencePanel>> = {}
 ) {
   const onStatusNotice = vi.fn();
-  render(<HealthReferencePanel speciesName={speciesName} onStatusNotice={onStatusNotice} {...props} />);
+  render(
+    <HealthReferencePanel
+      speciesName={speciesName}
+      onStatusNotice={onStatusNotice}
+      {...hostProps()}
+      {...props}
+    />
+  );
   return { onStatusNotice };
 }
 
@@ -718,12 +762,26 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
         ],
       },
     });
-    expect(screen.getByText('Showing 1 PDF')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('Showing 1 PDF')).toBeTruthy());
     expect(screen.getByRole('alert').textContent).toMatch(/notes\.txt \(not a PDF\)/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     expect(await screen.findByTitle('PDF preview: picked.pdf')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close PDF preview' }));
+  });
+
+  it('refuses a .pdf without %PDF bytes and sanitizes the skipped name', async () => {
+    renderPanel();
+    const input = screen.getByLabelText('Open local veterinary PDF files directly');
+    fireEvent.change(input, {
+      target: {
+        files: [new File(['not a pdf'], 'C:\\secret\\notes.pdf', { type: 'application/pdf' })],
+      },
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain('C:secretnotes.pdf (not a PDF)')
+    );
+    expect(screen.queryByText('Showing 1 PDF')).toBeNull();
   });
 
   it('saves and clears the cross-browser folder location note', async () => {
@@ -819,9 +877,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     unmount();
 
-    render(
-      <HealthReferenceModal speciesName={speciesName} onClose={onClose} />
-    );
+    render(<HealthReferenceModal speciesName={speciesName} onClose={onClose} />);
     const dialog = screen.getByRole('dialog');
     fireEvent.mouseDown(dialog.parentElement as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(2);

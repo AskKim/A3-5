@@ -7,11 +7,20 @@
  */
 import type { Dispatch, SetStateAction } from 'react';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import type { UnpackedColdStoreBundle } from '../../domain/backupVaultMerge';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
-import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './HubImportsPanel';
+import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassphrasePrompt } from './hubImportsTypes';
 import type { HeavyZipExportGate, TierStoragePolicy, DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityProfile';
+
+/** Metadata for a restore the keeper started; the File bytes and passphrase are never stored. */
+export interface RestoreDraft {
+  fileName: string;
+  size: number;
+  lastModified: number;
+  mode: 'merge' | 'replace';
+}
 
 export interface useHubBackupActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -40,7 +49,9 @@ export interface useHubBackupActionsParams {
    * The restore's summary lines, handed to the card that outlives this panel. When a caller does not
    * pass it, the lines go to `importFeedback` as before, so no caller loses the words.
    */
-  onRestoreSummary?: (lines: string[]) => void;
+  onRestoreSummary?: (lines: ImportSummaryLine[]) => void;
+  /** Keeps the screen's rebuilt restore draft notice in step with saved or cleared metadata. */
+  onRestoreDraftChange?: (draft: RestoreDraft | null) => void;
   setPendingHeavyZipExport: Dispatch<SetStateAction<"complete" | "photos" | null>>;
   setPendingLargeRestore: Dispatch<SetStateAction<PendingLargeRestore>>;
   setPendingRestoreInspection: Dispatch<SetStateAction<PendingRestoreInspection>>;
@@ -51,10 +62,10 @@ export interface useHubBackupActionsParams {
   onHydrateSnapshotForExport?: ( targetSnapshot?: WorkspaceSnapshot, filterSpecies?: string ) => Promise<WorkspaceSnapshot>;
   onInspectSqliteRestoreBytes?: ( bytes: Uint8Array, fileName?: string ) => Promise<PreRestoreArchiveInspection>;
   /** Resolves with the import summary lines, when the import produced them. */
-  onImportBackupArchive: ( bytes: Uint8Array, fileName: string, mode: 'merge' | 'replace' ) => Promise<string[] | undefined>;
+  onImportBackupArchive: ( bytes: Uint8Array, fileName: string, mode: 'merge' | 'replace' ) => Promise<ImportSummaryLine[] | undefined>;
   snapshot: WorkspaceSnapshot;
   onImportSqliteBytes: (bytes: Uint8Array) => Promise<void>;
-  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<string[] | undefined>;
+  onImportJson: (jsonText: string, mode: 'merge' | 'replace') => Promise<ImportSummaryLine[] | undefined>;
   onExportSqliteBytes: () => Promise<Uint8Array | null>;
   recordBackupExport: ( format: 'zip' | 'sqlite' | 'json', fileName?: string ) => Promise<void> | void;
 }

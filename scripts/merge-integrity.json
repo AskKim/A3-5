@@ -66,6 +66,14 @@
   ],
   "allowedDrops": [
     {
+      "merge": "48e5657ca4dd5a4401fc8d9f413b3a1ced78c059",
+      "paths": [
+        "src/components/AdminQuickAddPluginProps.ts",
+        "src/components/AdminScreenPluginProps.ts"
+      ],
+      "reason": "Main landed the Admin plugin contract in src/domain/adminPluginTypes.ts with host adapters in src/app/adminViewHost.ts and AdminQuickAddPanelHost.tsx while this branch added two Admin-only *PluginProps files. The merge took main's landed Admin design and dropped these two duplicate files on purpose; the seven route-less plugin prop contracts stay."
+    },
+    {
       "merge": "94239a17ba41297066d20190a4f4cd39dda5fcca",
       "paths": [
         "public/404.html",

@@ -73,6 +73,7 @@ const SWEPT_ROUTES = [
   'journal',
   'importExport',
   'settings',
+  'development',
 ] as const;
 
 /** The geometry the sweep used: a 1280x1024 window at 400% and at 200% browser zoom. */

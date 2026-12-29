@@ -11,6 +11,7 @@
 
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildAdminHiderHelperProps } from '../../app/adminViewHost';
 import { EngineExtractionSection } from '../EngineExtractionSection';
 import { HideModuleHelperPage } from '../HideModuleHelperPage';
 import {
@@ -36,7 +37,7 @@ const PANEL_LABEL = 'Engine extraction readiness';
 
 describe('EngineExtractionSection', () => {
   it('folds away as the helper page\'s fourth disclosure, closed until asked', () => {
-    render(<HideModuleHelperPage />);
+    render(<HideModuleHelperPage hiderHelper={buildAdminHiderHelperProps()} />);
 
     const toggle = screen.getByRole('button', { name: PANEL_LABEL });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -61,7 +62,7 @@ describe('EngineExtractionSection', () => {
   });
 
   it('renders every surface the report names, in its order, with its proving gate', () => {
-    render(<EngineExtractionSection />);
+    render(<EngineExtractionSection engineExtraction={buildAdminHiderHelperProps().engineExtraction} />);
 
     const table = screen.getByRole('table', { name: PANEL_TABLE });
     const rowHeaders = within(table).getAllByRole('rowheader');
@@ -74,7 +75,7 @@ describe('EngineExtractionSection', () => {
   });
 
   it('counts from the report instead of hard-coding a figure', () => {
-    render(<EngineExtractionSection />);
+    render(<EngineExtractionSection engineExtraction={buildAdminHiderHelperProps().engineExtraction} />);
     const summary = summarizeEngineExtraction();
 
     // The sentences are the report's, so a count that changes in the chart changes here too.
@@ -93,7 +94,7 @@ describe('EngineExtractionSection', () => {
   it('counts sandbox overrides so its hidden figure matches the switch list', () => {
     setSandboxModuleOverride('memo', 'hidden');
     const base = summarizeEngineExtraction();
-    render(<EngineExtractionSection />);
+    render(<EngineExtractionSection engineExtraction={buildAdminHiderHelperProps().engineExtraction} />);
 
     expect(
       screen.getByText(
@@ -104,7 +105,7 @@ describe('EngineExtractionSection', () => {
   });
 
   it('names the gates, because readiness is a fact about the tree and not about the panel', () => {
-    render(<EngineExtractionSection />);
+    render(<EngineExtractionSection engineExtraction={buildAdminHiderHelperProps().engineExtraction} />);
 
     for (const gate of EXTRACTION_PROOF_GATES) {
       // A gate also appears in the table's "Proved by" column, so look for the command block.
@@ -124,7 +125,7 @@ describe('EngineExtractionSection', () => {
       value: { writeText },
     });
 
-    render(<EngineExtractionSection />);
+    render(<EngineExtractionSection engineExtraction={buildAdminHiderHelperProps().engineExtraction} />);
 
     expect(screen.queryAllByRole('button')).toHaveLength(0);
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
@@ -141,7 +142,7 @@ describe('EngineExtractionSection', () => {
       value: { writeText },
     });
 
-    render(<HideModuleHelperPage />);
+    render(<HideModuleHelperPage hiderHelper={buildAdminHiderHelperProps()} />);
     fireEvent.click(screen.getByRole('button', { name: PANEL_LABEL }));
     fireEvent.click(screen.getByRole('button', { name: PANEL_LABEL }));
 

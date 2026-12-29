@@ -36,8 +36,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './lib/processCommand';
 
-export type DocCheckId = 'check:doc-claims' | 'verify:agent-doc-links' | 'audit:docs';
+type DocCheckId = 'check:doc-claims' | 'verify:agent-doc-links' | 'audit:docs';
 
 export interface DocCheckSpec {
   id: DocCheckId;
@@ -62,7 +63,7 @@ const ISSUE_TITLE = 'Weekly doc sweep';
 /** Most findings shown per check in the issue body before a pointer to run the command. */
 const MAX_LISTED = 100;
 
-export interface DocCheckSummary {
+interface DocCheckSummary {
   id: DocCheckId;
   command: string;
   status: number;
@@ -84,7 +85,7 @@ export interface WeeklyDocSweepSummary {
   clean: boolean;
 }
 
-export interface WeeklyDocSweepOptions {
+interface WeeklyDocSweepOptions {
   cwd: string;
   baseSha?: string;
   /** Override the clock (milliseconds since epoch) for deterministic tests. */
@@ -107,7 +108,7 @@ function runCmd(cmd: string, args: string[], cwd: string, extraEnv?: Record<stri
     cwd,
     encoding: 'utf8',
     env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
-    maxBuffer: 64 * 1024 * 1024,
+    maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return {
     status: res.status ?? 1,

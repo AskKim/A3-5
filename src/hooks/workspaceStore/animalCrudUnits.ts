@@ -21,11 +21,26 @@ import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 
+/** Record captured during archive/restore so Undo can safely revert only unchanged rows. */
+export interface ArchiveUndoRecord {
+  id: string;
+  previousArchived: boolean;
+  previousStatus: Animal['status'];
+  expectedRev: number | undefined;
+}
+
+export interface UndoRestoreResult {
+  ok: boolean;
+  conflict?: boolean;
+  reason?: string;
+}
+
 /** Archive or restore a batch of animals, auto-offloading retired stock when configured. */
 export async function archiveAnimalsAction(
   deps: AnimalsCrudDeps,
   animalIds: string[],
-  archived: boolean
+  archived: boolean,
+  onUndoRecords?: (records: ArchiveUndoRecord[]) => void
 ): Promise<void> {
   const { notify, reloadFromAdapter, reportPersistenceFailure } = deps;
   if (animalIds.length === 0) return;
@@ -36,6 +51,7 @@ export async function archiveAnimalsAction(
     const ts = deps.nowIsoUtc();
     const ops: SyncOperation[] = [];
     const updatedBatch: Animal[] = [];
+    const undoRecords: ArchiveUndoRecord[] = [];
 
     for (const animal of currentSnapshot.animals) {
       if (!idSet.has(animal.id)) continue;
@@ -62,6 +78,12 @@ export async function archiveAnimalsAction(
         updatedAt: ts,
       };
       updatedBatch.push(updated);
+      undoRecords.push({
+        id: animal.id,
+        previousArchived: Boolean(animal.archived),
+        previousStatus: animal.status,
+        expectedRev: rev,
+      });
       ops.push(
         ...diffEntityFieldsToOperations({
           entityType: 'animal',
@@ -108,6 +130,7 @@ export async function archiveAnimalsAction(
               openChoresArchived === 1 ? 'stays' : 'stay'
             } in Tasks, marked Sold or Archived.`
           : '';
+      onUndoRecords?.(undoRecords);
       notify(
         localSaveNotice(
           archived
@@ -342,6 +365,15 @@ export async function deleteAnimalsBatchAction(
   });
 }
 
+/** Compatibility entry point: the undo implementation loads on demand. */
+export async function restoreAnimalsForUndoAction(
+  deps: AnimalsCrudDeps,
+  records: ArchiveUndoRecord[]
+): Promise<UndoRestoreResult> {
+  const mod = await import('./animalUndo');
+  return mod.restoreAnimalsForUndoAction(deps, records);
+}
+
 /** Delete a single animal; a thin wrapper so callers never re-implement the batch path. */
 export function deleteAnimalAction(deps: AnimalsCrudDeps, animal: Animal): Promise<boolean> {
   return deleteAnimalsBatchAction(deps, [animal.id]);
@@ -515,7 +547,10 @@ export async function saveAnimalAction(
     let primaryWritten = false;
     try {
       const beforeSnapshot = latestSnapshot ?? snapshotRef.current ?? fallbackSnapshot;
-      await (await loadPendingKeeperAction()).b('save', beforeSnapshot);
+      await (await loadPendingKeeperAction()).b('save', beforeSnapshot, {
+        animalId: animal.id,
+        count: initialPhotos?.length ?? 0,
+      });
       await adapter.saveAnimal(animal);
       primaryWritten = true;
       await recordOutboxOps(

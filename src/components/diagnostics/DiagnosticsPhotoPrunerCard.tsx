@@ -25,6 +25,12 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
+const CARD = 'p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]';
+const MUTED = 'text-[var(--workspace-muted)]';
+const MONO = 'font-mono font-semibold text-[var(--workspace-ink)] mt-0.5';
+const INK_MED = 'font-medium text-[var(--workspace-ink)]';
+const ROW = 'flex flex-wrap items-center gap-2';
+
 type DiagnosticsPhotoPrunerCardProps = Pick<
   DiagnosticsBindings,
   | 'actionLock'
@@ -104,26 +110,26 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
           {photoFootprint && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
-                  <div className="text-[var(--workspace-muted)]">Total Stored</div>
-                  <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
+                <div className={CARD}>
+                  <div className={MUTED}>Total Stored</div>
+                  <div className={MONO}>
                     {photoFootprint.totalPhotoCount} photo
                     {photoFootprint.totalPhotoCount === 1 ? '' : 's'} ·{' '}
                     {formatByteSizePure(photoFootprint.totalStoredBytes)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
-                  <div className="text-[var(--workspace-muted)]">Orphan Attachments</div>
-                  <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
+                <div className={CARD}>
+                  <div className={MUTED}>Orphan Attachments</div>
+                  <div className={MONO}>
                     {photoFootprint.orphanPhotoIds.length} ·{' '}
                     {formatByteSizePure(photoFootprint.orphanBytes)}
                   </div>
                 </div>
-                <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
-                  <div className="text-[var(--workspace-muted)]">
+                <div className={CARD}>
+                  <div className={MUTED}>
                     Oversized (&gt;{photoFootprint.activePresetMaxDimension}px)
                   </div>
-                  <div className="font-mono font-semibold text-[var(--workspace-ink)] mt-0.5">
+                  <div className={MONO}>
                     {photoFootprint.oversizedPhotoIds.length} ·{' '}
                     {formatByteSizePure(photoFootprint.oversizedBytes)}
                   </div>
@@ -146,7 +152,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                         key={sp.species}
                         className="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2"
                       >
-                        <span className="font-medium text-[var(--workspace-ink)]">{sp.species}</span>
+                        <span className={INK_MED}>{sp.species}</span>
                         <span className="font-mono text-[var(--workspace-muted)] tabular-nums">
                           {sp.photoCount} photo{sp.photoCount === 1 ? '' : 's'} ·{' '}
                           {formatByteSizePure(sp.storedBytes)}
@@ -159,7 +165,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className={ROW}>
                 {onPruneOrphanPhotos && (
                   <button
                     type="button"
@@ -238,14 +244,14 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   role="alert"
                   className="p-3 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-[11px]"
                 >
-                  <p className="font-medium text-[var(--workspace-ink)]">
+                  <p className={INK_MED}>
                     A Backup Copy will be saved automatically first. Full-resolution image
                     payloads will be replaced with their crisp thumbnails while keeping every animal
                     photo entry and caption intact (~
                     {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)}{' '}
                     reclaimable).
                   </p>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className={ROW}>
                     <button
                       type="button"
                       disabled={busyAction}

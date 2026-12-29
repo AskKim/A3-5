@@ -321,8 +321,9 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(res!.filename).toMatch(/^briar-litter-chores-\d{4}-\d{2}-\d{2}\.ics$/);
     expect(res!.icsContent).toContain('\r\n');
     expect(res!.icsContent).toContain('BEGIN:VCALENDAR');
-    expect(res!.icsContent).toContain('DTSTART:20261129T073000');
-    expect(res!.icsContent).toContain('DTEND:20261129T080000');
+    expect(res!.icsContent).toContain('X-WR-TIMEZONE:UTC');
+    expect(res!.icsContent).toContain('DTSTART:20261129T073000Z');
+    expect(res!.icsContent).toContain('DTEND:20261129T080000Z');
     expect(res!.icsContent).toContain('SUMMARY:Palpation Check: NZR-102 (× NZR-051) [Rabbit]');
     expect(res!.icsContent).toContain('Animal ID: NZR-102');
     expect(res!.icsContent).not.toContain('Copper Creek Briar');
@@ -349,8 +350,8 @@ describe('calendarExport (.ics + VALARM)', () => {
     );
 
     expect(res).not.toBeNull();
-    expect(res!.icsContent).toContain('DTSTART:20261130T234500');
-    expect(res!.icsContent).toContain('DTEND:20261201T001500');
+    expect(res!.icsContent).toContain('DTSTART:20261130T234500Z');
+    expect(res!.icsContent).toContain('DTEND:20261201T001500Z');
     expect(res!.icsContent).toContain('Workspace\\; North\\, Field');
     expect(res!.icsContent).not.toContain('BEGIN:VALARM');
   });
@@ -384,12 +385,12 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(payload).not.toBeNull();
     expect(payload!.summary).toBe('Palpation Check: Briar (× Marshal) [Rabbit]');
     expect(payload!.start).toEqual({
-      dateTime: '2026-11-29T08:15:00',
-      timeZone: 'America/Los_Angeles',
+      dateTime: '2026-11-29T08:15:00Z',
+      timeZone: 'UTC',
     });
     expect(payload!.end).toEqual({
-      dateTime: '2026-11-29T08:45:00',
-      timeZone: 'America/Los_Angeles',
+      dateTime: '2026-11-29T08:45:00Z',
+      timeZone: 'UTC',
     });
     expect(payload!.reminders).toEqual({
       useDefault: false,
@@ -407,8 +408,12 @@ describe('calendarExport (.ics + VALARM)', () => {
     );
     expect(urls).not.toBeNull();
     expect(urls!.googleWebUrl).toContain('https://calendar.google.com/calendar/render');
+    expect(urls!.googleWebUrl).toContain('dates=20261129T081500Z/20261129T084500Z');
+    expect(urls!.googleWebUrl).toContain('ctz=UTC');
     expect(urls!.googleWebUrl).toContain(encodeURIComponent('Palpation Check: NZR-102 (× NZR-051) [Rabbit]'));
     expect(urls!.outlookWebUrl).toContain('https://outlook.live.com/calendar/0/deeplink/compose');
+    expect(urls!.outlookWebUrl).toContain('startdt=2026-11-29T08%3A15%3A00Z');
+    expect(urls!.outlookWebUrl).toContain('enddt=2026-11-29T08%3A45%3A00Z');
   });
 
   it('builds a multi-species 7/14-day agenda scoped strictly to added species with combined ICS export', () => {
@@ -581,7 +586,7 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(withoutDeadline).not.toBeNull();
     expect(withoutDeadline!.eventCount).toBe(1);
     expect(withoutDeadline!.icsContent.match(/BEGIN:VEVENT/g)?.length).toBe(1);
-    expect(withoutDeadline!.icsContent).toContain('DTSTART:20261121T080000');
+    expect(withoutDeadline!.icsContent).toContain('DTSTART:20261121T080000Z');
     expect(withoutDeadline!.icsContent).toContain('UID:pedigree-show-show-1@pedigree.local');
     expect(withoutDeadline!.icsContent).toContain(
       'SUMMARY:Copper Creek Fall Show [Rabbit]'
@@ -600,7 +605,7 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(withDeadline).not.toBeNull();
     expect(withDeadline!.eventCount).toBe(2);
     expect(withDeadline!.icsContent.match(/BEGIN:VEVENT/g)?.length).toBe(2);
-    expect(withDeadline!.icsContent).toContain('DTSTART:20261107T080000');
+    expect(withDeadline!.icsContent).toContain('DTSTART:20261107T080000Z');
     expect(withDeadline!.icsContent).toContain(
       'UID:pedigree-show-show-1-entry@pedigree.local'
     );
@@ -626,5 +631,40 @@ describe('calendarExport (.ics + VALARM)', () => {
       shows: [makeShow()],
     });
     expect(showsOnly!.filename).toBe('copper-creek-fall-show-2026-11-21.ics');
+  });
+
+  it('exports spring-forward reminders in UTC with the zone labelled in ICS, Google and web URLs', () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    try {
+      const springTask = makeTask({ id: 'dst', dueDateIso: '2027-03-14' });
+      const nextDayTask = makeTask({ id: 'edt', dueDateIso: '2027-03-15' });
+      const config = { reminderTimeLocal: '02:30' };
+
+      const ics = buildIcsCalendarForTasks([springTask, nextDayTask], config, 'Copper Creek');
+      expect(ics).not.toBeNull();
+      expect(ics!.icsContent).toContain('X-WR-TIMEZONE:UTC');
+      expect(ics!.icsContent).toContain('DTSTART:20270314T073000Z');
+      expect(ics!.icsContent).toContain('DTEND:20270314T080000Z');
+      expect(ics!.icsContent).toContain('DTSTART:20270315T063000Z');
+
+      const payload = buildGoogleCalendarEventPayload(
+        springTask,
+        config,
+        'Copper Creek',
+        'America/New_York'
+      );
+      expect(payload!.start).toEqual({ dateTime: '2027-03-14T07:30:00Z', timeZone: 'UTC' });
+      expect(payload!.end).toEqual({ dateTime: '2027-03-14T08:00:00Z', timeZone: 'UTC' });
+
+      const urls = buildExternalCalendarWebUrls(springTask, config, 'Copper Creek');
+      expect(urls!.googleWebUrl).toContain('dates=20270314T073000Z/20270314T080000Z');
+      expect(urls!.googleWebUrl).toContain('ctz=UTC');
+      expect(urls!.outlookWebUrl).toContain('startdt=2027-03-14T07%3A30%3A00Z');
+      expect(urls!.outlookWebUrl).toContain('enddt=2027-03-14T08%3A00%3A00Z');
+    } finally {
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
   });
 });

@@ -59,6 +59,18 @@ import { WIPE_TOMBSTONE_STORAGE_KEY, writeWipeTombstone } from './localSyncChann
 import { LEGACY_COLD_DIR } from '../domain/coldStoreNotice';
 
 /** Every database name this app has ever opened, after the deploy-path prefix is applied. */
+const PENDING_WIPE_ACTION_KEY = scopeStorageKey('pedigree.pendingKeeperAction.v1');
+
+/** Form drafts use raw keys; prefixed deployments also write the stamped copy. */
+const FORM_DRAFT_STORAGE_PREFIX = 'pedigree.formDraft.';
+
+function isOwnFormDraftStorageName(name: string, prefix: string): boolean {
+  return (
+    name.startsWith(FORM_DRAFT_STORAGE_PREFIX) ||
+    (prefix !== '' && name.startsWith(prefix + FORM_DRAFT_STORAGE_PREFIX))
+  );
+}
+
 export const FACTORY_WIPE_DATABASE_NAMES = [
   'pedigree_local_db',
   'pedigree_diagnostics_v1',
@@ -80,7 +92,7 @@ const FACTORY_WIPE_OPFS_DIRS = ['db', 'backups', 'cold', 'tmp', LEGACY_COLD_DIR,
  */
 export function isOwnDeploymentStorageName(name: string, prefix: string): boolean {
   if (prefix) return name.startsWith(prefix);
-  return name === 'sf' || /^(pedigree|app[._])/.test(name);
+  return name === 'sf' || /^sf(-d)?$/.test(name) || /^(pedigree|app[._])/.test(name);
 }
 
 /** True when an OPFS root entry belongs to this deployment. */
@@ -172,10 +184,7 @@ async function listDatabaseNames(idb: IDBFactory, prefix: string): Promise<strin
 }
 
 /** Removes this deployment's keys from one Web Storage area; the tombstone stays. */
-function clearStorageArea(
-  storage: Storage | null,
-  prefix: string
-): [number, boolean] {
+function clearStorageArea(storage: Storage | null, prefix: string): [number, boolean] {
   let removed = 0;
   let remain = false;
   if (!storage) return [removed, remain];
@@ -186,7 +195,8 @@ function clearStorageArea(
       if (
         key === null ||
         key === WIPE_TOMBSTONE_STORAGE_KEY ||
-        !isOwnDeploymentStorageName(key, prefix)
+        key === PENDING_WIPE_ACTION_KEY ||
+        (!isOwnDeploymentStorageName(key, prefix) && !isOwnFormDraftStorageName(key, prefix))
       ) {
         continue;
       }
@@ -342,14 +352,29 @@ async function wipeOwnStores(prefix: string): Promise<FactoryWipeReport> {
  */
 export async function wipeAppOriginStorage(): Promise<FactoryWipeReport> {
   const prefix = getStorageNamespacePrefix();
+  const storage = getSafeLocalStorage();
   writeWipeTombstone();
   const empty = (failures: string[]): FactoryWipeReport => ({ ...EMPTY_REPORT, failures });
   const wipe = async (): Promise<FactoryWipeReport> => {
+    try {
+      storage?.setItem(
+        PENDING_WIPE_ACTION_KEY,
+        `{"v":1,"action":"wipe","startedAtIso":"","beforeFingerprint":""}`
+      );
+    } catch {
+      // Blocked or quota-full storage: the wipe still runs.
+    }
     try {
       return await wipeOwnStores(prefix);
     } catch (error) {
       // Recorded in the report failures, never claimed as a reset.
       return empty([`Wipe stopped (${error instanceof Error ? error.message : String(error)}).`]);
+    } finally {
+      try {
+        storage?.removeItem(PENDING_WIPE_ACTION_KEY);
+      } catch {
+        // Blocked storage: nothing to clear.
+      }
     }
   };
 

@@ -151,16 +151,29 @@ jobs:
           # instead of being repaired into a tree no lockfile describes.
           npm ci
 
-      # Fetch the previous main commit so coverage can be scoped to the diff. A shallow clone that
-      # cannot fetch it makes the script fall back to the whole-repo run, never to a narrower one.
+      # Fetch enough history for `git merge-base` to find the base commit. The checkout is shallow
+      # (depth 1), and a depth-1 fetch of the base leaves both commits as grafted roots, so the
+      # merge-base still fails. Deepen both commits with growing depth until a merge base exists; if
+      # it still cannot be found, coverage-scope logs a clear FALLBACK and runs the full gate.
       - name: Fetch the previous main commit for coverage scoping
         if: github.event_name == 'push' || github.event_name == 'pull_request'
         env:
           COVERAGE_BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
         run: |
           if [ -n "$COVERAGE_BASE" ] && ! echo "$COVERAGE_BASE" | grep -qE '^0+$'; then
+            HEAD_SHA=$(git rev-parse HEAD)
             if ! git cat-file -e "${COVERAGE_BASE}^{commit}" 2>/dev/null; then
               git fetch --no-tags --depth=1 origin "$COVERAGE_BASE" || true
+            fi
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              depth=50
+              while [ "$depth" -le 6400 ]; do
+                if git merge-base "$COVERAGE_BASE" HEAD >/dev/null 2>&1; then
+                  break
+                fi
+                git fetch --no-tags --depth="$depth" origin "$HEAD_SHA" "$COVERAGE_BASE" >/dev/null 2>&1 || true
+                depth=$((depth * 2))
+              done
             fi
           fi
 
@@ -181,6 +194,9 @@ jobs:
 
       - name: Verify no retired pre-rename brand spelling returns
         run: npm run verify:naming
+
+      - name: Verify the three admin team doc copies match the pinned AskKim/buffy source
+        run: npm run verify:team-copy-drift
 
       - name: Verify repository map, licence terms and rule duplication
         run: npm run verify:docs
@@ -208,6 +224,9 @@ jobs:
 
       - name: Verify no test-made file is sitting in the tree or on this branch
         run: npm run verify:landing-tree
+
+      - name: Verify no tracked file contains a committed secret
+        run: npm run verify:secret-scan
 
       - name: Verify module catalog, Android wrapper, Windows installer workflows, contract and versions
         run: |

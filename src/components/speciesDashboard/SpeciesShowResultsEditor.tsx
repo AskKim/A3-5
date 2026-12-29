@@ -9,6 +9,7 @@
  * props, so a results edit or an E-Leg upload writes exactly where it wrote before.
  */
 
+import { useRef } from 'react';
 import { Camera, Loader2, X } from 'lucide-react';
 import { formatLegCount, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '../../domain/showResults';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
@@ -51,6 +52,7 @@ export function SpeciesShowResultsEditor({
   onOpenELegLightbox,
 }: SpeciesShowResultsEditorProps) {
   const removeAttachmentLock = useAsyncKeyedLock();
+  const eLegInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   return (
     <>
               {showAnimalIds.length > 0 && (
@@ -255,7 +257,15 @@ export function SpeciesShowResultsEditor({
                               E-Leg Certificate Vault ({res.eLegAttachments.length}/
                               {MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT})
                             </span>
-                            <label className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5 cursor-pointer">
+                            <button
+                              type="button"
+                              disabled={
+                                isUploading ||
+                                res.eLegAttachments.length >= MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT
+                              }
+                              onClick={() => eLegInputRefs.current[animalId]?.click()}
+                              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                            >
                               {isUploading ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                               ) : (
@@ -264,22 +274,27 @@ export function SpeciesShowResultsEditor({
                               <span>
                                 {isUploading ? 'Compressing...' : 'Attach E-Leg Photo'}
                               </span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                multiple
-                                disabled={
-                                  isUploading ||
-                                  res.eLegAttachments.length >= MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT
-                                }
-                                onChange={(e) => {
-                                  const files = e.target.files;
-                                  void handleUploadELegFiles(animalId, files);
-                                  e.target.value = '';
-                                }}
-                                className="sr-only"
-                              />
-                            </label>
+                            </button>
+                            <input
+                              ref={(node) => {
+                                eLegInputRefs.current[animalId] = node;
+                              }}
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              tabIndex={-1}
+                              aria-label={isUploading ? 'Compressing...' : 'Attach E-Leg Photo'}
+                              disabled={
+                                isUploading ||
+                                res.eLegAttachments.length >= MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT
+                              }
+                              onChange={(e) => {
+                                const files = e.target.files;
+                                void handleUploadELegFiles(animalId, files);
+                                e.target.value = '';
+                              }}
+                              className="sr-only"
+                            />
                           </div>
 
                           {res.eLegAttachments.length > 0 && (

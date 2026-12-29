@@ -46,7 +46,7 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(violations).toEqual([]);
   });
 
-  it('builds diagnostic text report, JSON log payload, mailto link, and ZIP archive purely in core', () => {
+  it('builds diagnostic text report, JSON log payload, mailto link, and ZIP archive purely in core', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const summary: DiagnosticSummary = {
       totalEntries: 1,
@@ -95,7 +95,7 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(logsJson.format).toBe('pedigree-diagnostics-v1');
     expect(logsJson.entries).toHaveLength(1);
 
-    const zipResult = buildSupportBundleZipArchive({
+    const zipResult = await buildSupportBundleZipArchive({
       entries,
       summary,
       snapshot,
@@ -149,7 +149,7 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(decodeURIComponent(mailto)).toContain('add the support address you were given');
   });
 
-  it('puts the keeper action in the TXT, JSON, ZIP and logs-only ZIP reports, and says Not given when empty', () => {
+  it('puts the keeper action in the TXT, JSON, ZIP and logs-only ZIP reports, and says Not given when empty', async () => {
     const summary: DiagnosticSummary = {
       totalEntries: 1,
       errorCount: 0,
@@ -193,7 +193,7 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(json.whatYouWereDoing).toBe(action);
 
     for (const includeData of [true, false]) {
-      const zipResult = buildSupportBundleZipArchive({
+      const zipResult = await buildSupportBundleZipArchive({
         entries,
         summary,
         snapshot: includeData ? buildFullPredefinedSampleSnapshot() : null,
@@ -258,7 +258,7 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(logsJson.entries.some((e) => e.message === 'entry 249')).toBe(false);
   });
 
-  it('stamps the app version and running build into every downloaded report', () => {
+  it('stamps the app version and running build into every downloaded report', async () => {
     const summary: DiagnosticSummary = {
       totalEntries: 1,
       errorCount: 1,
@@ -311,7 +311,7 @@ describe('src/domain/ isolation & supportBundle', () => {
 
     const snapshot = buildFullPredefinedSampleSnapshot();
     for (const includeData of [false, true]) {
-      const archive = buildSupportBundleZipArchive({
+      const archive = await buildSupportBundleZipArchive({
         entries,
         summary,
         snapshot: includeData ? snapshot : null,

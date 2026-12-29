@@ -11,6 +11,7 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildAdminStorageStressServices } from '../../app/adminViewHost';
 import { StorageStressPage, type StorageStressStorePort } from '../StorageStressPage';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 
@@ -55,7 +56,13 @@ vi.mock('../../app/ports/storageStress', () => {
 const store = { snapshot: makeEmptySnapshot() } as unknown as StorageStressStorePort;
 
 function renderPage() {
-  return render(<StorageStressPage onBackToAdmin={() => undefined} store={store} />);
+  return render(
+    <StorageStressPage
+      onBackToAdmin={() => undefined}
+      store={store}
+      services={buildAdminStorageStressServices()}
+    />
+  );
 }
 
 beforeEach(() => {

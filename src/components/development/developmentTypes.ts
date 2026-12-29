@@ -11,11 +11,8 @@
  */
 
 import type { CloudSyncClientState } from '../../app/ports/cloudAppFolderSync';
-import type { HealthRepairResult, HealthReport } from '../../domain/dataHealthCheck';
 import type { VaultBackupMetadata } from '../../domain/backupVault';
-import type { ImageOptimizationPresetId } from '../../domain/imageOptimizationSpec';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import type { PhotoStorageFootprintReport } from '../../domain/photoMaintenance';
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import type { BackupSyncStatus } from '../../app/ports/localSyncChannels';
@@ -30,8 +27,9 @@ import type {
   StorageProtectionStatus,
 } from '../../app/ports/storageProtection';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
+import type { DiagnosticsHandlerProps } from '../diagnostics/diagnosticsTypes';
 
-export interface DevelopmentScreenProps {
+export interface DevelopmentScreenProps extends DiagnosticsHandlerProps {
   snapshot: WorkspaceSnapshot;
   engineName: string;
   storageStatus: StorageProtectionStatus | null;
@@ -57,31 +55,6 @@ export interface DevelopmentScreenProps {
     format: 'zip' | 'sqlite' | 'json',
     fileName?: string
   ) => Promise<void> | void;
-  onAnalyzePhotoFootprint?: (
-    presetId?: ImageOptimizationPresetId
-  ) => Promise<PhotoStorageFootprintReport | null>;
-  onPruneOrphanPhotos?: () => Promise<{ removedCount: number; reclaimedBytes: number }>;
-  onReoptimizeOversizedPhotos?: (
-    presetId?: ImageOptimizationPresetId
-  ) => Promise<{ updatedCount: number; oversizedFound: number; reclaimedBytes: number }>;
-  onPruneFullResPhotoPayloads?: () => Promise<{ prunedCount: number; reclaimedBytes: number }>;
-  onScanDatabaseHealth: () => Promise<HealthReport | null>;
-  onRepairDatabaseHealth: () => Promise<HealthRepairResult | null>;
-  onResetDatabaseConnection: () => Promise<void>;
-  onPurgeCorruptedCaches: (options: {
-    downloadBackupFirst: boolean;
-    rebuildLocalDb: boolean;
-  }) => Promise<{
-    cachesCleared: number;
-    serviceWorkersUnregistered: number;
-    backupFilename: string | null;
-    backupFailed?: boolean;
-  }>;
-  onLocateConflicts?: () => void;
-  onHydrateSnapshotForExport?: (
-    targetSnapshot?: WorkspaceSnapshot,
-    filterSpecies?: string
-  ) => Promise<WorkspaceSnapshot>;
   onSaveManualOpfsVaultBackup?: (note?: string) => Promise<unknown> | void;
   onCreateVerifiedPreUpgradeBackup?: () => Promise<{
     verified: boolean;
@@ -89,8 +62,8 @@ export interface DevelopmentScreenProps {
     fileName: string;
   } | null>;
   onSeedAllSpecies: () => Promise<void> | void;
-  onClearAllRecords: () => Promise<void> | void;
-  onRestoreFactoryDefaults: () => Promise<void> | void;
+  onClearAllRecords: () => Promise<boolean | void> | boolean | void;
+  onRestoreFactoryDefaults: () => Promise<boolean | void> | boolean | void;
 }
 
 /**
