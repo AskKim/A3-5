@@ -150,7 +150,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         <FooterActionRow {...props} {...controller} />
         <Ink frame={z.iframeRef} />
         <PedigreeStylePanel {...props} {...controller} />
-        <BinderOptionsPanel {...props} {...controller} />
+        <BinderOptionsPanel {...props} {...controller} cagesEnabled={isAppRouteEnabled('cages')} />
         <Watermark {...props} />
         <BatchPrintPanel
           {...props}

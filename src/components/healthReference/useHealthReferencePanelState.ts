@@ -10,16 +10,15 @@ import {
   evaluateVetDocsBackupReminder,
   filterAndSortVetPdfEntries,
   getHealthWikiLinksForSpecies,
-  HealthWikiReference,
-  PreferredWikiSource,
-  RestrictedWikiSource,
-  VetDocFileEntry,
-  VetDocsFolderMeta,
-  VetDocsReminderIntervalDays,
+  type HealthWikiReference,
+  type PreferredWikiSource,
+  type RestrictedWikiSource,
+  type VetDocFileEntry,
+  type VetDocsFolderMeta,
+  type VetDocsReminderIntervalDays,
 } from '../../domain/healthReference';
 import type { ActivePdfPreview } from './shared';
 import type { HealthReferencePanelProps } from '../HealthReferencePanelPluginProps';
-import * as vetDocsPort from '../../app/ports/vetDocsFolder';
 
 export type HealthReferencePanelState = {
   vetDocs: HealthReferencePanelProps['vetDocs'];
