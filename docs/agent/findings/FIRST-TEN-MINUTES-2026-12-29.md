@@ -31,8 +31,11 @@ says whether the app answers that question anywhere on that screen.
    Exact words: `Ten Minute Farm — All Species`, `Workspace ready. Register your first
    animal when you are.`, `Species 1`, `Gestations 0`, `Open Tasks 0`, and
    `Early testing version — use with extreme caution.` Question: "What do I need to be
-   cautious about — is my data at risk?" Answered: **no** (no sentence on this screen says
-   what the caution is about).
+   cautious about — is my data at risk?" Answered: was **no** (no sentence on this screen
+   said what the caution was about). **Fixed 2026-12-29 on 19e3ef9b / index-CI2k23CW.js:**
+   the note keeps every old word and adds `Testing changes can still change or lose
+   records, so download a Complete Backup (.ZIP) of anything you cannot lose.` Now
+   Answered: **yes**.
 
 3. **[2f5465cc / index-CSmPYBH_.js] Home — footer, no backup yet.**
    Exact words: `No backup yet`, and in the footer paragraph `Your records stay on this
@@ -52,21 +55,30 @@ says whether the app answers that question anywhere on that screen.
    Exact words: `Weight`, the unit menu `lb + oz`, `lb + oz (7#6)`, `lb`, `kg`, `g`, and
    the placeholder `e.g. 10#5 or 10.5 lb`. Question: "What does `lb + oz (7#6)` mean?"
    Answered: **yes** (the weight field example `e.g. 10#5 or 10.5 lb` shows the `#` format;
-   the label itself does not spell out `7#6`).
+   the label itself does not spell out `7#6`). **Helper added 2026-12-29 on 19e3ef9b /
+   index-CI2k23CW.js:** when the `lb + oz (7#6)` unit is chosen, one line under it reads
+   `In the 7#6 format, the number before # is pounds and the number after # is ounces.`
 
 6. **[2f5465cc / index-CSmPYBH_.js] Herd — herd list, after saving `First Doe` and `First Buck`.**
    Exact words on each row: `3G: 0/14`, `Unweighed`, `COI 0.0% · 0/14`; and `Tap any animal
-   row to open its full page`. Question: "What are 3G and COI, and are zeros good?"
-   Answered: **no** (the Herd list does not explain them; opening an animal shows `0/14
+   row to open its full page`.    Question: "What are 3G and COI, and are zeros good?"
+   Answered: was **no** (the Herd list did not explain them; opening an animal shows `0/14
    3-gen ancestors named (0%) · incomplete pedigree` and `Inbreeding: 0% only means no
    shared ancestor was found in the generations this herd records. Parents are missing, so
-   this is not proof they are unrelated.` on the animal's own page, not here).
+   this is not proof they are unrelated.` on the animal's own page, not here). **Fixed
+   2026-12-29 on 19e3ef9b / index-CI2k23CW.js:** a line under the herd list reads `3G
+   counts the ancestors known in 3 generations out of 14, and COI is the inbreeding
+   percent, where a low number such as 0.0% means no shared ancestor was found in the
+   recorded pedigree.` Now Answered: **yes**.
 
 7. **[2f5465cc / index-CSmPYBH_.js] Herd — herd list, keyboard.**
    Exact words: `Tap any animal row to open its full page`. Question: "How do I open an
-   animal with the keyboard?" Answered: **no** (the rows are buttons named `Open First
+   animal with the keyboard?" Answered: was **no** (the rows are buttons named `Open First
    Doe` / `Open First Buck`, and Tab then Enter opens the record; no words on this screen
-   say so).
+   said so). **Fixed 2026-12-29 on 19e3ef9b / index-CI2k23CW.js:** the phone hint now reads
+   `Tap a row to open, or press Tab to move and Enter to open.` and the wider hint reads
+   `Tap any animal row to open its full page, or press Tab to move to a row and press Enter
+   to open it.` No key binding changed. Now Answered: **yes**.
 
 8. **[2f5465cc / index-CSmPYBH_.js] Herd — after pressing `Save a backup` in the banner.**
    Exact words: toast `Saved Backup Copy (2 animals, 0 photos · 2.6 KB).`; the banner still
@@ -100,8 +112,15 @@ says whether the app answers that question anywhere on that screen.
     Exact words: `Logged First Doe × First Buck and scheduled 6 tasks.`, ledger row
     `First Doe × First Buck · Bred · Inbreeding (COI) 0.00%`, `Bred Dec 29, 2026 · Due
     Jan 29, 2027`, `Record births / counts`, `Breeding Certificate`. Question: "What does
-    Inbreeding (COI) 0.00% mean, and is that good?" Answered: **no** (the ledger shows the
-    number with no explanation; the animal page explains COI, not this screen).
+    Inbreeding (COI) 0.00% mean, and is that good?" Answered: was **no** (the ledger showed
+    the number with no explanation; the animal page explains COI, not this screen). **Fixed
+    2026-12-29 on 19e3ef9b / index-CI2k23CW.js:** the ledger now says `Inbreeding (COI)
+    shows how closely related the parents are, and a low number such as 0.00% means no
+    shared ancestor was found in the recorded pedigree.` The same sentence sits under
+    `Projected COI` in the Add / Edit animal form (the keeper build's form COI figure).
+    The breeding pairing form's `Projected Offspring Inbreeding Coefficient` sentence was
+    also added in `GeneticsBreakdownSection.tsx`; that genetics panel is hidden in the
+    keeper build. Now Answered: **yes**.
 
 12. **[2f5465cc / index-CSmPYBH_.js] Import/Export — System Backup, local backup list.**
     Exact words: `All Records 2 animals · 1 breeding`, `Local Backups 5 Backup Copies`,
@@ -130,11 +149,11 @@ says whether the app answers that question anywhere on that screen.
 ### Count
 
 - Numbered rows: **13**.
-- Rows the app does not answer: **4** (rows 2, 6, 7, 11; was 8 before the 2026-12-29
-  wording fix).
-- Rows the app answers on that screen: **9** (rows 1, 3, 4, 5, 8, and fixed rows 9, 10,
-  12, 13).
-- Rows fixed 2026-12-29: **4** (rows 9, 10, 12, 13).
+- Rows the app does not answer: **0** (was 4 after the first 2026-12-29 wording fix, 8 at
+  the first walk).
+- Rows the app answers on that screen: **13**.
+- Rows fixed 2026-12-29: **8** (rows 2, 6, 7, 9, 10, 11, 12, 13), plus a `7#6` helper on
+  row 5.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -187,6 +206,35 @@ says whether the app answers that question anywhere on that screen.
   `UnifiedBackupVaultPanel.paths.test.tsx` and `tierARecoveryAndEditor.render.test.tsx`
   65/65 pass (two existing delete-button name queries updated from `Delete IndexedDB
   Backup Copy` to `Delete Backup Copy`; no new test).
+
+### Wording fix check 2 (2026-12-29)
+
+- Production keeper build `npm run build` on `19e3ef9bc`; `dist/build.json` records entry
+  `assets/index-CI2k23CW.js`, commit `19e3ef9b`, `builtAt` `2026-12-29T11:18:28.003Z`, `dev
+  false`. Served on port 3006; every read below was at `innerWidth` 390 and no page had
+  horizontal overflow.
+- Home: `Early testing version — use with extreme caution. Testing changes can still
+  change or lose records, so download a Complete Backup (.ZIP) of anything you cannot
+  lose.`
+- Herd list, phone hint: `Tap a row to open, or press Tab to move and Enter to open.`
+  (wider hint: `Tap any animal row to open its full page, or press Tab to move to a row and
+  press Enter to open it.`); legend: `3G counts the ancestors known in 3 generations out
+  of 14, and COI is the inbreeding percent, where a low number such as 0.0% means no
+  shared ancestor was found in the recorded pedigree.`
+- Add Rabbit form with `lb + oz (7#6)` chosen: `In the 7#6 format, the number before # is
+  pounds and the number after # is ounces.` With First Buck as Sire and First Doe as Dam:
+  `Projected COI: 0.00% (Outcross) · 2/14 3-gen (incomplete pedigree)` and `COI shows how
+  closely related the parents are, and a low number such as 0.00% means no shared ancestor
+  was found in the recorded pedigree.`
+- Breeding Record ledger: `Inbreeding (COI) shows how closely related the parents are, and
+  a low number such as 0.00% means no shared ancestor was found in the recorded pedigree.`
+  The pairing form's `Projected Offspring Inbreeding Coefficient` panel is gated by the
+  `genetics` module and is not shown in the keeper build; the same sentence was added there
+  and covered by the focused test file below.
+- Focused checks: `npx tsc --noEmit` PASS; `npx vitest run` on
+  `herdScreenBulkAndFilters.render.test.tsx`, `GeneticsBreakdownSection.paths.test.tsx`,
+  `animalEditorModal.render.test.tsx` and `homeSpeciesScreenFlows.render.test.tsx` 141/141
+  pass (two existing Herd hint queries updated to the new words; no new test).
 
 ### Source anchors
 
