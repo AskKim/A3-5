@@ -124,15 +124,15 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1389 TypeScript/TSX/CSS files, 316,855 lines.
-- **Tests:** 1077 test files, 318,968 lines, run by Vitest.
-- **Module split:** 1488 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1375 content-specific modules.
+- **Source files:** 1391 TypeScript/TSX/CSS files, 317,166 lines.
+- **Tests:** 1079 test files, 319,100 lines, run by Vitest.
+- **Module split:** 1490 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1377 content-specific modules.
 - **npm scripts:** 108 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 669 | 148,332 |
-| `src/domain/` | 392 | 99,343 |
+| `src/components/` | 670 | 148,581 |
+| `src/domain/` | 393 | 99,405 |
 | `src/storage/` | 108 | 26,714 |
 | `src/hooks/` | 130 | 23,313 |
 | `src/app/` | 67 | 10,023 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.2% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 392 | 26.3% |
+| Domain engines (`src/domain/`) | 393 | 26.4% |
 | App composition (`src/app/`) | 67 | 4.5% |
-| Storage adapters (`src/storage/`) | 108 | 7.3% |
+| Storage adapters (`src/storage/`) | 108 | 7.2% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 8.7% |
-| UI screens (`src/components/`) | 669 | 45.0% |
+| UI screens (`src/components/`) | 670 | 45.0% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1488 | 100% |
+| **Total** | 1490 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1347,7 +1347,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.6` | 17 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 9 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 10 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
