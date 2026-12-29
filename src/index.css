@@ -994,6 +994,21 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Compact pedigree cards (beyond 4 generations): keep the one-line look at every width,
+   including phone widths where the high-zoom wrap rule would turn the ellipsis lines into
+   wrapped lines. The card title and name title carry the full detail line and genotype or
+   registration text. */
+.pedigree-pinch-viewport .ped-card.ped-compact .ped-name,
+.pedigree-pinch-viewport .ped-card.ped-compact .truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pedigree-pinch-viewport .ped-card.ped-compact .ped-name {
+  display: block;
+}
+
 /* Species hub task rows at 200% zoom (195 px page): shrink the row text so long task titles take
    fewer lines and the Tasks card is shorter. */
 @media (max-width: 24rem) {
