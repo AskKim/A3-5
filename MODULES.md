@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1385
-- **Reusable Framework (non-content-specific):** 113 (8.2%)
+- **Total Non-Test Source Modules:** 1390
+- **Reusable Framework (non-content-specific):** 113 (8.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1272 (91.8%)
+- **Content-Specific Modules:** 1277 (91.9%)
   - Domain Engines (`src/domain/`): 386
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 572
+  - UI Screens & Modals (`src/components/`): 577
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1272)
+## 2. Content-Specific Modules (1277)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (386)
 
@@ -888,7 +888,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (572)
+### Content-Specific UI Screens & Modals (`src/components/`) (577)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1413,6 +1413,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/speciesHubBlocks/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesHubBlocks/tasksBlock.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMemoScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/FooterActions.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/MigrationPreview.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/TargetSpeciesPicker.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesMigration/useSpeciesMigration.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SpeciesMigrationModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/storageStress/classNames.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/storageStress/ClearedPanel.tsx` | Content-specific React screen, panel, or modal component. |
