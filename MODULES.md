@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1413
+- **Total Non-Test Source Modules:** 1421
 - **Reusable Framework (non-content-specific):** 113 (8.0%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1300 (92.0%)
+- **Content-Specific Modules:** 1308 (92.0%)
   - Domain Engines (`src/domain/`): 387
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 599
+  - UI Screens & Modals (`src/components/`): 607
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1300)
+## 2. Content-Specific Modules (1308)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (387)
 
@@ -889,7 +889,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (599)
+### Content-Specific UI Screens & Modals (`src/components/`) (607)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1064,6 +1064,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/DialogShell.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsHeaderBar.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/EconomicsModals.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/LedgerEntryModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/ProcessingModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/ProjectBookModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/ReceiptLightboxModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/economics/economicsModals/useEconomicsModals.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/ledgerDrafts.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/LedgerTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/economics/ledgerTab/LedgerFilterBar.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1290,6 +1296,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/printPreview/PdfPrintWarningBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/PreviewStageBlock.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreview/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewPrintStage.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/printPreview/usePrintPreviewZoom.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/printPreviewGestures.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/PrintPreviewModal.tsx` | Content-specific React screen, panel, or modal component. |
