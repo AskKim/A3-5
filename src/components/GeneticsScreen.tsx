@@ -26,7 +26,7 @@ import { useMemo, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { isAnimalArchived } from '../domain/models';
 import { analyzeAnimalCarrierLineage } from '../domain/carrierGenetics';
-import { rankCarrierTestCandidates } from '../domain/carrierTestCandidates';
+import { rankCarrierTestCandidates } from '@askkim/pedigree-genetics/carrierTestCandidates';
 import { PairingComparisonMatrix } from './PairingComparisonMatrix';
 import { CoatExplorerSandbox } from './CoatExplorerSandbox';
 import { SampleDataModuleNote } from './SampleDataModuleNote';

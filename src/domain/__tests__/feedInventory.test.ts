@@ -15,7 +15,7 @@ import {
   FEED_MANUFACTURER_DIRECTORY,
   filterFeedManufacturerDirectory,
   matchManufacturerForBrand,
-} from '../feedManufacturerDirectory';
+} from '@askkim/pedigree-feed/feedManufacturerDirectory';
 import {
   BreedingRecord,
   CageLocation,

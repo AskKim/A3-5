@@ -19,6 +19,12 @@
       "@/*": [
         "./*"
       ],
+      "@askkim/offline-pwa-engine/engine/primitives": [
+        "./node_modules/@askkim/offline-pwa-engine/src/engine/primitives/index.ts"
+      ],
+      "@askkim/offline-pwa-engine/engine/render": [
+        "./node_modules/@askkim/offline-pwa-engine/src/engine/render/htmlDocument.ts"
+      ],
       "@engine/react/*": [
         "./node_modules/@askkim/offline-pwa-engine/src/utils/*"
       ],
