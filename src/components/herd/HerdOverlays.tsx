@@ -211,8 +211,26 @@ export function HerdOverlays({ deps }: { deps: HerdOverlaysDeps }) {
   );
   // When the animal editor's opener is gone (deleted row or a row that left the filter), the dialog
   // hook has nothing connected to restore, so land on the herd list heading instead of <body>.
-  const closeAnimalEditor = () => {
+  const closeAnimalEditor = (savedAnimalId?: string) => {
     setShowAnimalModal(false);
+    if (savedAnimalId) {
+      // After a save, land on the saved animal's row in the herd list. Wait two frames so the
+      // dialog's own focus restore runs first and the new row is on screen. If a filter hides
+      // that row, fall back to the herd list heading instead of <body>.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          const row = Array.from(
+            document.querySelectorAll<HTMLElement>('[data-animal-open-id]')
+          ).find((el) => el.dataset.animalOpenId === savedAnimalId);
+          if (row) {
+            row.focus();
+            return;
+          }
+          document.getElementById('hl')?.focus();
+        });
+      });
+      return;
+    }
     queueMicrotask(() => {
       document.getElementById('hl')?.focus();
     });

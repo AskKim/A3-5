@@ -4,9 +4,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Tab order and focus on the longest form: Add/Edit Rabbit
 
 Form walked: **Add/Edit Rabbit** — production keeper build **2f5465cc / index-CSmPYBH_.js**,
-`builtAt` `2026-12-29T10:38:27.068Z` (`dist/build.json`, `dev false`). Walked with the keyboard
-only at desktop size 1280 × 800, from `/herd/` page load to the `Save Rabbit` button. This page
-reports only; no app code changed.
+`builtAt` `2026-12-29T10:38:27.068Z` (`dist/build.json`, `dev false`). The original walk used the
+keyboard only at desktop size 1280 × 800, from `/herd/` page load to the `Save Rabbit` button.
+Rows 30, 31 and 47 were fixed and re-walked on **ee5f3914 / index-Beq7ncwR.js** at 390 px and
+320 px; see the fix re-walk below.
 
 ## PART 1 — FOR HUMANS
 
@@ -52,11 +53,14 @@ footer swaps `Save & Add Littermate` for `Delete Animal` before `Cancel`.
 28. **Herd Status** — select; follows sex, matches the screen. Good.
 29. **More details (optional) — owner, cost and sale** — folded summary; appears above Breed on
     screen, so the stop does not jump. Good.
-30. **Breed** — combobox; opens the suggestion list on focus, arrows and Enter choose. **BAD —
-    mouse-only arrow:** the chevron span at the right edge opens the list by mouse but cannot
-    receive Tab focus. The text box itself gives the same action by keyboard.
-31. **Variety / Color** — combobox; same screen order and same keyboard path. **BAD — mouse-only
-    arrow:** the chevron span at the right edge cannot receive Tab focus.
+30. **Breed** — combobox; opens the suggestion list on focus, arrows and Enter choose. **FIXED —
+    keyboard arrow:** the chevron at the right edge is now a 32 px button named `Show Breed choices`
+    immediately after this stop. Enter/Space opens or closes the list; ArrowDown/ArrowUp/Home/End
+    moves focus back to the Breed box with the matching option highlighted; Escape closes the list
+    and leaves focus on the button. Same chevron, same place, same pointer handlers.
+31. **Variety / Color** — combobox; same screen order and same keyboard path. **FIXED — keyboard
+    arrow:** the chevron is now a 32 px button named `Show Variety / Color choices` immediately
+    after this stop, with the same keyboard behavior and the same look, place and pointer handlers.
 32. **Birth month** — first part of the Birth Date group; has a visible ring. Good.
 33. **Birth day** — second part; has a visible ring. Good.
 34. **Birth year** — third part; has a visible ring. Good.
@@ -85,16 +89,44 @@ footer swaps `Save & Add Littermate` for `Delete Animal` before `Cancel`.
     changes it opens the same ask row and focus lands there; `Discard changes` closes and returns
     focus to `Add Rabbit`.
 47. **Save** — with `Tab Order Doe` typed and Enter on `Save Rabbit`, the form closes and the toast
-    says `Tab Order Doe (No ID) saved.` **BAD — focus is lost after save:** active element is
-    `<body>`, so the next Tab restarts at `Skip to main content` instead of the saved row or
-    `Add Rabbit`.
+    says `Tab Order Doe (No ID) saved.` **FIXED — focus after save:** focus now lands on the saved
+    animal's `Open <name>` row in the herd list (visible 2 px outline), so the next Tab continues
+    from the saved row instead of restarting at `Skip to main content`. If a filter hides the
+    row, focus falls back to the `#hl` herd list heading. The toast wording is unchanged.
+
+### Fix re-walk — production keeper build ee5f3914 / index-Beq7ncwR.js
+
+Walked the Add Rabbit form with the keyboard only at **390 × 800** and **320 × 800**. Both
+widths gave the same **25 form stops** (was 23: two new chevron buttons). All 25 stops showed a
+visible 2 px outline. The new order is:
+
+1. **Animal Name \*** → `Ear Number` → `Set ID pattern` → `Buck` → `Doe` → `Unknown` → `Herd Status`
+   → `More details (optional) — owner, cost and sale` → **9. Breed**.
+2. **10. Show Breed choices** — new button at the right edge of the Breed box (32 × 32 px, same
+   position and chevron); Enter/Space opens or closes the list; ArrowDown/ArrowUp/Home/End moves
+   focus to the Breed box with the first matching option highlighted; Escape closes the list and
+   keeps focus on the button.
+3. **11. Variety / Color** — unchanged stop after the Breed arrow.
+4. **12. Show Variety / Color choices** — new button at the right edge of the Variety box, same
+   keyboard behavior and same look, position and pointer handlers.
+5. **13. Birth month** → `Birth day` → `Birth year` → `Choose a birth date` → `Weight` →
+   `Weight unit` → `Search Sire (Buck)` → `Search Dam (Doe)` →
+   `More details (optional) — genetics, registry numbers and notes` → `+ Choose photos` → `Cancel`
+   → `Save & Add Littermate` → **25. Save Rabbit**.
+
+At 320 px, ArrowDown on the Breed arrow followed by Enter selected `Mutt - Meat Type`; choosing
+`Holland Lop` and then using ArrowDown and Enter on the Variety arrow selected `Chestnut Agouti`.
+At both widths, Enter on `Save Rabbit` closed the form, kept the saved toast wording
+(`... (No ID) saved.`), and put focus on the new saved animal's `Open <name>` row in the herd list
+with a visible 2 px outline. No stop fell back to `<body>`.
 
 ### Count
 
-- Stops walked: **44** (rows 1–21 page path from page load; rows 22–44 inside the form).
-- BAD stop rows: **2** (row 30 Breed, row 31 Variety / Color — pointer-only chevron arrows).
-- Form action rows: **3** (rows 45–47); BAD: **1** (row 47 save focus lands on body).
-- Total BAD rows: **3**.
+- Original walk stops: **44** (rows 1–21 page path from page load; rows 22–44 inside the form).
+- Original BAD stop rows: **2** (row 30 Breed, row 31 Variety / Color — pointer-only chevron arrows).
+- Form action rows: **3** (rows 45–47); original BAD: **1** (row 47 save focus lands on body).
+- Original total BAD rows: **3**; fixed in `ee5f3914`: rows **30, 31 and 47** (3 of 3; none open).
+- Fix re-walk form stops: **25** at both 390 px and 320 px (was 23 inside the form).
 - Skipped control named: **Close modal (X)**, top right of the dialog header; reached by Shift+Tab
   from Animal Name and by Tab after Save Rabbit wraps.
 - Focus ring: visible on all 44 stops; no stop hidden behind the modal header or sticky footer.
@@ -123,6 +155,12 @@ footer swaps `Save & Add Littermate` for `Delete Animal` before `Cancel`.
 - Action checks: opened the form repeatedly by keyboard; typed a name for the edited and saved
   cases; checked `role="alert"`, `role="status"`, dialog presence and `document.activeElement`
   after Escape, Cancel, Discard changes, Keep editing and Save.
+- Fix build/re-walk: `npm run build` on the queue branch from `ee5f39145`; `dist/build.json`
+  recorded entry `assets/index-Beq7ncwR.js`, commit `ee5f3914`, `builtAt` `2026-12-29T11:00:13.894Z`,
+  `dev false`. Cloud browser Playwright at 390 × 800 and 320 × 800 on `/herd/` in a fresh empty
+  Rabbit workspace; all form navigation used `Tab`, and arrow/Enter/Space/Escape tested the two
+  chevron buttons. Focus after save was read from `document.activeElement` and its `data-animal-open-id`, outline and
+  accessible name.
 - Breeding form length: counted visible, enabled, non-negative-tabindex controls inside
   `section` containing `h2#pl` on `/breeding/`: 10 tabbable (11 total including the disabled
   `Log Rabbit Breeding` submit).
@@ -138,14 +176,17 @@ footer swaps `Save & Add Littermate` for `Delete Animal` before `Cancel`.
   `AnimalEditorDetailsFields.tsx`, `AnimalEditorFooter.tsx`.
 - Birth date fourth stop: `AnimalEditorBasicFields.tsx` `Choose a birth date` button; the hidden
   native date input is `tabIndex={-1}` and `aria-hidden="true"`.
-- Pointer-only arrows: `src/components/BreedPicker.tsx` chevron `<span aria-hidden="true"
-  onClick={...}>` beside each combobox input; the input opens on focus and handles ArrowUp,
-  ArrowDown, Home, End, Enter and Escape.
+- Arrow buttons (fixed): `src/components/BreedPicker.tsx` chevron is a `<button type="button">`
+  with `aria-label="Show <label> choices"`, `aria-expanded` and `aria-controls` beside each
+  combobox input; Enter/Space toggles the list, arrow keys focus the combobox with the active
+  option, Escape closes the list; `onPointerDown`/`onMouseDown` still call `preventDefault` so
+  pointer/touch behavior is unchanged.
 - Unsaved ask row: `useAnimalEditorModalUnits.ts` `requestClose`/`confirmDiscard` and
   `AnimalEditorFooter.tsx` ask row `tabIndex={-1}`; `Discard changes` and `Keep editing`.
-- Save focus loss: save handler calls `onClose()` and the modal unmounts without a focus-return
-  target (`src/components/animalEditor/animalEditorSaveHandlers.ts`, `useAnimalEditorModalUnits.ts`);
-  `Add Rabbit` remains the trigger but is not refocused.
+- Save focus (fixed): `animalEditorSaveHandlers.ts` passes the saved id to `onClose(savedId)`;
+  `HerdOverlays.tsx` `closeAnimalEditor(savedAnimalId?)` waits two animation frames, focuses the
+  row with matching `data-animal-open-id` in `HerdListCard.tsx`, and falls back to `#hl` if the
+  row is not shown. Cancel and Escape still return focus through `useAccessibleDialog` to `Add Rabbit`.
 
 ### Limits
 
@@ -154,7 +195,9 @@ footer swaps `Save & Add Littermate` for `Delete Animal` before `Cancel`.
 - Only the Add state was walked in the browser. The Edit state has the same field order; source
   shows it replaces `Save & Add Littermate` with `Delete Animal` before `Cancel` and keeps the
   same stop count.
-- Phone width, touch, screen reader, Safari and Firefox were not walked; the walk is Chromium at
-  1280 × 800.
-- Dynamic rows such as a duplicate ear warning `Save anyway`, the unsaved-changes ask row, deleted
-  notice and collision dialog were only checked where named in rows 45–46.
+- Phone width was re-walked for the Add form at 390 × 800 and 320 × 800 only; the Edit form was
+  not separately re-walked at phone width (it shares the same save handler and focus path). Touch,
+  screen reader, Safari and Firefox were not walked; the walks are Chromium.
+- Dynamic rows such as a duplicate ear warning `Save anyway`, duplicate-name `Open existing ...`
+  hint buttons, the unsaved-changes ask row, deleted notice and collision dialog were only checked
+  where named in rows 45–46.
