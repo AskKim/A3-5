@@ -17,7 +17,7 @@ import {
   buildVetVisitPacket,
   buildVetVisitPacketFileName,
   renderVetVisitPacketHtml,
-} from '../domain/vetVisitPacket';
+} from '@askkim/care-log/vetVisitPacket';
 
 type VetPacketButtonProps = {
   deps: {
