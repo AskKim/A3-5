@@ -284,6 +284,7 @@ export function HerdListCard({
 
                   <button
                     type="button"
+                    data-animal-open-id={a.id}
                     onClick={() => {
                       herdListScrollMemory.top = window.scrollY;
                       store.setSelectedAnimalId(a.id);
