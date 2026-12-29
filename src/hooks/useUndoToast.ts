@@ -26,7 +26,7 @@ export interface PendingUndoAction {
   onUndo: () => void | Promise<void>;
 }
 
-export interface UseUndoToastResult {
+interface UseUndoToastResult {
   current: PendingUndoAction | null;
   error: string | null;
   dismissError: () => void;
