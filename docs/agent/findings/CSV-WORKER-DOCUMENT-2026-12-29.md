@@ -79,7 +79,7 @@ row) in Import / Export on the production build and checked the review preview t
 ### Checks
 
 - `npx tsc --noEmit` passed.
-- Focused Vitest: 7 files / 160 tests passed (archive worker, OPFS worker, fallback, storage
+- Focused Vitest: 7 files / 160 tests passed (background worker, OPFS worker, fallback, storage
   backlog, external importer panel render/deep).
 - `npm run verify:gates -- --skip-build`, `npm run verify:chunks`, and
   `npm run verify:bundle-budget -- --reuse-keeper-dist` passed. Keeper: 103 chunks, 580 static
@@ -90,7 +90,7 @@ row) in Import / Export on the production build and checked the review preview t
 
 ### Limits
 
-- The walk covered one valid CSV import through the review preview. ZIP/backup archive worker
+- The walk covered one valid CSV import through the review preview. ZIP and backup worker
   operations were not re-walked; their shared worker path was checked by the existing worker
   tests.
 - The finding is recorded against the walked build above; later `origin/main` merges during the
