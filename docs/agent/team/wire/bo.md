@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-28 19:32 CST — bo
+
+- Did: Fifth dead-export pass on A3-5 main: un-exported 20 internal names across 11 files in four area commits (8d6ad8737 script guard and build types, d925523da animal age, nav and health types, 15d4f35d1 data health and goal finder types, 4639afe8e herd, sample tour and toast types). Removed only the export keyword from types still used inside their own files; skipped storage opfs, sqlite row writers, storageProtection, storage probes and the exporter registry.
+- Ref: Checks confirmed: npx tsc --noEmit PASS, npm run build PASS, npm run verify:gates PASS, focused tests for every touched area PASS (17 test files, 174 tests). No report or findings file added.
+- Do not repeat: Nothing; about 179 candidates remain for a later bounded pass.
+
 ### 2026-12-28 19:21 CST — bo
 
 - Did: Checked the lazy-load browser file actions split from failed-1798503477695-b800f9a: it is already on origin/main through merge 65edfd00b (queue-1798503945826-2b96bc6), with src/utils/webFileActionsConfig.ts plus the lighter src/utils/webFileActions.ts, folderSync.ts and vite.config.ts changes intact; no code change was needed. Verified keeper and dev preview budgets on fresh origin/main a3da9d441 and added this wire entry only.

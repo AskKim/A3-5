@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Zero DOM/React imports; computes adjacent IDs and swipe threshold direction cleanly.
  */
 
-export interface AdjacentAnimalNav {
+interface AdjacentAnimalNav {
   prevId: string | null;
   nextId: string | null;
   index: number;

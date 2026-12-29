@@ -21,12 +21,12 @@ import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
 
 export const SAMPLE_TOUR_STORAGE_KEY = 'pedigree.sampleTour.v1';
 
-export interface SampleTourState {
+interface SampleTourState {
   dismissed: boolean;
   step: number;
 }
 
-export interface SampleTourStep {
+interface SampleTourStep {
   id: string;
   title: string;
   body: string;
