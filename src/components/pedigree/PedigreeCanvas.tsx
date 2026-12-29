@@ -183,8 +183,14 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               })
             : '';
           const animalProvenance = provenanceByAnimalId.get(a.id);
-          const hasGenoText =
-            geneticsOn && Boolean(a.genotypeRaw || formatGenotypeArray(a.genotype));
+          const fullGenoText = a.genotypeRaw || formatGenotypeArray(a.genotype);
+          const hasGenoText = geneticsOn && Boolean(fullGenoText);
+          const bottomIdText = hasGenoText ? fullGenoText : a.registrationNumber;
+          const compactDetailText = `${a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}${
+            drawnGenerations === 5 && (a.variety || a.breed)
+              ? ` · ${a.variety || a.breed}`
+              : ''
+          }`;
           const regDeficiencies = hasRegBlocker && regStatus ? regStatus.deficiencies : [];
           const regKnown3GenLabel = regDeficiencies
             .find((d) => d.code === 'incomplete_3gen_lineage')
@@ -220,7 +226,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     })
                   }
                   className={`ped-name font-semibold text-left hover:underline rounded inline-flex items-center min-w-0 flex-1 min-h-[24px] leading-tight focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
-                    compact ? 'text-[10.5px] leading-tight' : 'text-xs'
+                    compact ? 'text-[10.5px] leading-tight' : 'text-xs whitespace-normal break-words'
                   }`}
                   title={
                     [
@@ -306,11 +312,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     >
                       {formatSexForSpecies(a.sex, speciesProfile)}
                     </span>
-                    <span className="font-mono truncate">
+                    <span className="font-mono truncate" title={bottomIdText}>
                       {hasGenoText ? (
                         <ColoredGenotypeDisplay
                           provenance={animalProvenance}
-                          fallbackText={a.genotypeRaw || formatGenotypeArray(a.genotype)}
+                          fallbackText={fullGenoText}
                           compact
                         />
                       ) : (
@@ -321,11 +327,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 </>
               ) : (
                 <>
-                  <div className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight">
-                    {a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}
-                    {drawnGenerations === 5 && (a.variety || a.breed)
-                      ? ` · ${a.variety || a.breed}`
-                      : ''}
+                  <div
+                    title={compactDetailText}
+                    className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight"
+                  >
+                    {compactDetailText}
                   </div>
                   {hasRegBlocker && regStatus ? (
                     <div
