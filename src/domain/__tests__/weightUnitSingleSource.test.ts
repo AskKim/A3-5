@@ -97,10 +97,14 @@ describe('one constant, not six', () => {
  * Weight boxes that are not the shared WeightField, and why they stay raw:
  * - Feed ledger Wt / Bag: a quantity per bag in its own Unit box (lbs, kg, bales or bags).
  * - Scanned pedigree weight: OCR text with the unit written inside it (for example 4# 8oz).
+ * - Bench WO-82 batch weight table rows: one screen-level unit and a compact per-row New Wt box
+ *   that calls `parseWeightInputToGrams` directly, so a per-row WeightField unit select would
+ *   slow two-person weigh-in entry.
  */
 const RAW_WEIGHT_INPUT_ALLOWED: Record<string, string> = {
   'src/components/feed-ledger/FeedLedgerBatchModal.tsx': 'Wt / Bag',
   'src/components/PedigreeOcrScannerPanel.tsx': 'Weight',
+  'src/components/BenchScreen.tsx': 'New weight for',
 };
 
 /** Walk `src/components` and return every raw weight input outside the shared WeightField. */
