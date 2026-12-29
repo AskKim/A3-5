@@ -1300,7 +1300,7 @@ export default defineConfig(() => {
                 // Restore inspection calls only `analyzeWorkspaceDataHealth`; it rides with the lazy
                 // `archiveInspector` chunk instead of the sample herd and purge modules.
                 name: 'archiveInspector',
-                test: /[\\/]src[\\/]domain[\\/](?:archiveInspector|dataHealthCheck)\.ts$/,
+                test: /[\\/]src[\\/]domain[\\/](?:archiveInspector|dataHealthCheck)(?:\.ts|[\\/].*)$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
