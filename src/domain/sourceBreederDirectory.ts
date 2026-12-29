@@ -15,7 +15,7 @@ import {
   type Animal,
 } from './models';
 
-export interface SourceBreederAnimalRef {
+interface SourceBreederAnimalRef {
   id: string;
   name: string;
   tattoo: string;
@@ -23,7 +23,7 @@ export interface SourceBreederAnimalRef {
   isAncestorOnly: boolean;
 }
 
-export interface SourceBreederEntry {
+interface SourceBreederEntry {
   key: string;
   displayName: string;
   totalCount: number;
@@ -33,7 +33,7 @@ export interface SourceBreederEntry {
   animals: SourceBreederAnimalRef[];
 }
 
-export interface BuildSourceBreederDirectoryOptions {
+interface BuildSourceBreederDirectoryOptions {
   activeSpecies?: string;
   includeSample?: boolean;
 }

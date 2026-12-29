@@ -43,7 +43,7 @@ export interface PageDocumentView {
   readonly expectedPages: readonly string[];
 }
 
-export interface PageDocumentVerdict {
+interface PageDocumentVerdict {
   readonly failures: readonly string[];
 }
 
