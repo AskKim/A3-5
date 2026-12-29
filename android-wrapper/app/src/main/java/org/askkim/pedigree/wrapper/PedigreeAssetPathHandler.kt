@@ -30,8 +30,9 @@ class PedigreeAssetPathHandler(context: Context) : WebViewAssetLoader.PathHandle
     private val appContext = context.applicationContext
 
     /**
-     * Resolves an incoming virtual HTTPS path (e.g. `""`, `"assets/index-abc.js"`, or a
-     * client-side SPA route like `"herd"`) to a [WebResourceResponse] backed by APK assets.
+     * Resolves an incoming virtual HTTPS path (e.g. `""`, `"assets/index-abc.js"`, a
+     * client-side SPA route like `"herd"`, or a trailing-slash route like `"herd/"`) to a
+     * [WebResourceResponse] backed by APK assets.
      *
      * Returns `null` for traversal attempts or missing asset files so WebView returns a 404.
      */
@@ -47,12 +48,13 @@ class PedigreeAssetPathHandler(context: Context) : WebViewAssetLoader.PathHandle
         val mimeInfo = resolveMimeType(resolvedPath)
         val headers = HashMap<String, String>(2)
         headers["X-Content-Type-Options"] = "nosniff"
-        // Keep entry HTML, version probe, and Service Worker scripts uncached so APK updates
+        // Keep entry HTML, version/build probes, and Service Worker scripts uncached so APK updates
         // take effect immediately; hashed Vite bundle assets under `assets/` are immutable.
         if (
             resolvedPath == "index.html" ||
             resolvedPath == "version.json" ||
             resolvedPath == "status.json" ||
+            resolvedPath == "build.json" ||
             resolvedPath.endsWith("sw.js") ||
             resolvedPath.endsWith("service-worker.js")
         ) {
@@ -73,16 +75,22 @@ class PedigreeAssetPathHandler(context: Context) : WebViewAssetLoader.PathHandle
 
     /**
      * Opens `assets/www/<candidate>`. If missing and the path has no file extension (indicating a
-     * client-side SPA route rather than a missing `.js`/`.png`/`.wasm` file), falls back to
+     * client-side SPA route rather than a missing `.js`/`.png`/`.wasm` file), or it is a trailing-slash
+     * route outside the `assets/` tree without a prerendered `index.html`, falls back to
      * `assets/www/index.html`.
      */
     private fun openAssetWithSpaFallback(candidate: String): Pair<String, java.io.InputStream>? {
         try {
             return candidate to appContext.assets.open("www/$candidate")
         } catch (_: IOException) {
-            // SPA client-side route fallback only when the path has no file extension
+            // SPA client-side route fallback when the path has no file extension, or when a
+            // trailing-slash route has no prerendered index.html and is not an asset directory.
             val lastSegment = candidate.substringAfterLast('/')
-            if (!lastSegment.contains('.')) {
+            val isTrailingSlashNonAssetRoute =
+                candidate.endsWith("/index.html") &&
+                    candidate != "index.html" &&
+                    !candidate.startsWith("assets/")
+            if (!lastSegment.contains('.') || isTrailingSlashNonAssetRoute) {
                 return try {
                     "index.html" to appContext.assets.open("www/index.html")
                 } catch (_: IOException) {

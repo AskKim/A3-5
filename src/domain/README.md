@@ -253,7 +253,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `showDocuments.ts` | Show entry forms and remark cards. |
 | `showResults.ts` | Show results, awards and grand-championship progress. |
 | `showsTransfer.ts` | Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added through the shared backup show parser. |
-| `eLegFilters.ts` | Filter and attachment-integrity checks for the E-Legs screen ("All", "Missing Photo", "Missing Cert #"), evaluated strictly per leg. |
 | `syncAndExports/thermalLabelPresetTypes.ts` | The names of the ready-made thermal cage card presets, shared so the card builder and the preset list do not import each other. |
 | `syncAndExports/thermalLabelPresets.ts` | Ready-made layout presets for thermal cage cards — big print for quick barn reads, QR barn cards and show carrier tags. |
 
