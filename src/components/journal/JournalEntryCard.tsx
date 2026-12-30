@@ -15,6 +15,7 @@ import type { JournalEntry } from '../../domain/models';
 import { toggleMemoChecklistLine } from '../../domain/speciesMemo';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { JournalEntryDeleteControl } from './JournalEntryDeleteControl';
+import { JournalEntryPhotoControl } from './JournalEntryPhotoControl';
 import { JournalRichTextBody } from './JournalRichTextBody';
 
 interface JournalEntryCardProps {
@@ -173,6 +174,8 @@ export function JournalEntryCard({
           );
         }}
       />
+
+      <JournalEntryPhotoControl entryId={entry.id} entryTitle={entry.title} />
 
       {(entry.tags.length > 0 || linkedAnimals.length > 0) && (
         <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[var(--workspace-border)]/70">
