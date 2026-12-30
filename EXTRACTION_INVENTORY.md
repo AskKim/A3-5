@@ -870,3 +870,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/utils/quickJumpTrigger.ts` — `extractable-ui-util` — Reusable UI/runtime utility from AI Studio sync.
+
+<!-- boot-lock: `src/App.tsx` — SHA-256: `0b9b8ac034a714c4e8381128f7e2b5ae301d9cccf0f135f1499f3c803b7a7d8b` -->

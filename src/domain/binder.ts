@@ -78,6 +78,7 @@ export type {
   BinderColorMode,
   BinderOptions,
   BinderRelatedAnimalEntry,
+  BinderSectionContext,
   ResolvedBinderPalette,
 } from './binderSections';
 
@@ -577,3 +578,5 @@ export function generateSpeciesBinderHtml(
     }),
   });
 }
+
+export * from './fullBinderPack';
