@@ -30,6 +30,8 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`app/README.md`](./app/README.md) | Documents the app itself reads, with the admin ones under `admin/`; Kim's 2026-12-19 ruling: these pages are app requirements, so they stay in A3-5 while their reader needs them. |
 | [`agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md`](./agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md) | Storage Stress photos failed to load as images: cause, fix, checks and preview walk for STRESS-IMG-LOAD-ERROR-1. |
 | [`agent/findings/OFFLINE-SURFACE-1-2026-12-30.md`](./agent/findings/OFFLINE-SURFACE-1-2026-12-30.md) | Offline surface walk on the keeper build: what works with no network, and the two screens that fail because the HealthWatchUi lazy chunk is not precached. |
+| [`agent/findings/EMPTY-STATES-1-2026-12-30.md`](./agent/findings/EMPTY-STATES-1-2026-12-30.md) | Empty states a keeper can reach: every reachable keeper empty state, worst first, with the exact words the keeper sees (build `8ac9ec947`). |
+| [`agent/findings/ZOOM-REFLOW-1-2026-12-30.md`](./agent/findings/ZOOM-REFLOW-1-2026-12-30.md) | Reflow walk at 200% and 400% browser zoom on the changed screens shipped in keeper build `534e93eb`: clipped controls on Species Hub, Bench Mode, Breeding Record, Pedigree and the global Menu; Settings header known case cleared; hidden changed screens listed. |
 | [`repo/README.md`](./repo/README.md) | The repo-admin pages that cannot move: one line per load-bearing page, its reader and why it stays in A3-5, plus where docs pages sit. |
 | [`AskKim/staging/plans/two-device-handoff-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/plans/two-device-handoff-2026-12-19.md) | Moved to the staging plans home; work orders and handoffs live there. |
 
@@ -111,6 +113,7 @@ own generated facts, so edit the chapter — never the render — and run `npm r
 - [`knowledge/08-history-and-hard-lessons.md`](./knowledge/08-history-and-hard-lessons.md) — the past bugs that produced today's invariants.
 - [`knowledge/09-evaluation-and-review.md`](./knowledge/09-evaluation-and-review.md) — the dated evidence pass: what was run, what passed, what was found and what was not checked.
 - [`knowledge/10-live-and-dev-repositories.md`](./knowledge/10-live-and-dev-repositories.md) — the live repo versus this dev copy, which Pages site is the product, and who starts each deploy.
+- [`knowledge/11-first-hour.md`](./knowledge/11-first-hour.md) — the first-hour path for a newcomer's AI assistant: what to point at and in what order, the commands to build and check, the folders a newcomer may change, and the files that carry a promise.
 
 ## Working documents
 

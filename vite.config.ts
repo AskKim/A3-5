@@ -883,13 +883,16 @@ export default defineConfig(() => {
             'assets/RecurringChoreControls-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
-            // WO-86 health watch follow-up pin: the Watch Closely control and Health Watch card load
-            // through dynamic `import()` + React.lazy, never on an offline boot, so this new chunk
-            // stays out of the precache and the install budget does not grow.
+            // WO-86 health watch follow-up pin + OFFLINE-SURFACE-1 (2026-12-30): the Watch Closely
+            // control and Health Watch card load through dynamic `import()` only when the keeper
+            // presses `Show Health Watch` on the animal profile or Species Hub. Opening either
+            // screen offline never imports this chunk; it stays out of the precache so the install
+            // budget does not grow, and a press while offline leaves the screen in place.
             'assets/HealthWatchUi-*.js',
             // WO-84 Today's Wrap-Up summary sheet: loaded only through dynamic `import()` from the
             // dashboard button, never on an offline boot, so this new chunk stays out of the
-            // precache and adds no precache entry.
+            // precache and adds no precache entry. WO-119's FeedRunListSheet rides in this same lazy
+            // excluded chunk so it adds no chunk, no precache entry and no precache bytes.
             'assets/DailyBarnWrapUpSheet-*.js',
             // The PDF action loader is reached only through dynamic `import()` when a PDF export or Print Keepsake is pressed, so it stays out of the precache and is fetched on first use.
             'assets/pedigreePdfActions-*.js',
@@ -1164,6 +1167,15 @@ export default defineConfig(() => {
               {
                 name: 'BreedingScreen',
                 test: /[\\/]src[\\/](?:domain[\\/](?:breedingCalendar|litterKitCount)\.ts|storage[\\/]weatherForecast\.ts)$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                // WO-119 feed-run checklist rides in the existing WO-84 lazy sheet chunk, which is
+                // excluded from the service-worker precache; folding it here adds no chunk and no
+                // precache entry in any build direction.
+                name: 'DailyBarnWrapUpSheet',
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },

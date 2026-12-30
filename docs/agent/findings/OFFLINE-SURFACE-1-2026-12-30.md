@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # OFFLINE-SURFACE-1 — Offline surface: what works and what fails
 
+**Status:** FIXED — commit `f2daf5330`, merged as `3872903b0` (2026-12-30).
+
 ## PART 1 — FOR HUMANS
 
 Shape 14 walk on the keeper build. The app loaded once online, installed its service worker, then the browser was set offline and reloaded. Home opened fully from the service worker.
@@ -48,4 +50,4 @@ Two keeper screens fail offline: **Species Hub** (`/dashboard/`) and **the anima
 
 **Not defects:** `net::ERR_INTERNET_DISCONNECTED` console entries during offline navigation are the expected network cut. The Reports page is the keeper build’s hidden-module page, not an offline failure. The animal-profile and dashboard failures were reproduced twice on the same offline profile.
 
-**No fix in this turn.** No app code, test, budget, gate, prompt, workflow, deploy file or engine pin changed.
+**Fix landed:** `HealthWatchUi-*.js` stays in `globIgnores`; the Watch Closely control and Health Watch card now render behind a `Show Health Watch` press on the animal profile and Species Hub, so opening either screen offline never imports the chunk. Keeper precache stays 99 entries (4,669.87 KiB build; 4,672 KiB of 4,686 KiB in `verify:chunks`); dev preview stays 132 entries / 5,022 KiB of 5,022 KiB. Offline reload of `/dashboard/` showed `Species Hub` and an animal profile showed `Herd` / `Copper Creek Crimson Clover`, both with no route error screen. No test, budget, gate, prompt, workflow, deploy file or engine pin changed.

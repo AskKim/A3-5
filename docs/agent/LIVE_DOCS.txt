@@ -82,6 +82,8 @@ docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PAS
 docs/agent/state/DUPLICATE_HELPERS_TRIAGE.md — live reader: dated triage record for the `npm run scan:duplicate-helpers` groups from the 2026-12-28 sweep, one consolidated and 52 kept with the reason each stays split; docs/README.md and docs/agent/README.md list it
 docs/agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md — live reader: shape 26 findings page that records the Storage Stress photo-load fix and its checks, kept on main by its landing commit 7b80fa705
 docs/agent/findings/OFFLINE-SURFACE-1-2026-12-30.md — live reader: shape 14 findings page listing what works offline and the Species Hub and animal-profile failures caused by the unprecached HealthWatchUi lazy chunk
+docs/agent/findings/EMPTY-STATES-1-2026-12-30.md — live reader: shape 4 findings page listing every reachable keeper empty state, worst first, with the exact words the keeper sees (build 8ac9ec947)
+docs/agent/findings/ZOOM-REFLOW-1-2026-12-30.md — live reader: shape 2 reflow findings page for the 2026-12-30 walk at 200% and 400% zoom on changed keeper screens, docs/README.md lists it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
@@ -127,6 +129,7 @@ docs/knowledge/07-engineering-system.md — check: verify:knowledge-base reads i
 docs/knowledge/08-history-and-hard-lessons.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
 docs/knowledge/09-evaluation-and-review.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
 docs/knowledge/10-live-and-dev-repositories.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/11-first-hour.md — rule: docs/README.md names it as the first-hour path for a newcomer's AI assistant
 docs/plans/README.md — rule: moved to AskKim/staging plans/README.md; plans stay read-only from A3-5, and an open plan is claimed on the wire
 docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims folder read by plan-claim and scripts/lib/plans-root.ts
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it

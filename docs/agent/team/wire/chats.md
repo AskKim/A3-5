@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 01:28 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-84 End-of-Day Barn Wrap-Up: pure src/domain/dailyBarnWrapUp.ts with its 5 tests, lazy DailyBarnWrapUpSheet kept out of the precache, the dashboard Today's Wrap-Up button, and Back Up Now wired to src/app/backupNowAction.ts; quiet days read Quiet day in the barn.
+- Ref: Merge 43ff41562 on origin/main (full sha 43ff4156231a6d986e1c72306e24c9f15d30717c; branch commit c28409961); budget: dev preview 109 entries / 5,141,653 B = 5022 KiB of 5022, keeper 4672 KiB of 4688, audit build 158 of 158.
+- Do not repeat: Docs only: no source or test change, no ceiling touched, no schema change. Nothing waits; owner already deleted the claim and plan from AskKim/staging.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+### 2026-12-30 01:40 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-109 printable blank barn intake sheet: added src/domain/blankIntakeSheet.ts pure helper + tests, wired button into PedigreeOcrScannerPanel and ReportsScreen
+- Ref: A3-5 landed on origin/main as merge 42b55177bdc123bbb50227b57a9dd84e885730a3 (queue branch queue-wo109-blank-intake)
+- Do not repeat: owner deletes claim and plan from staging
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 00:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: WO-88 Show-Entry Preflight Check: pure helper src/domain/showEntryCheck.ts (226 lines) plus Vitest (11 tests) and ShowsScreen preflight panel with role=status aria-live polite; flags missing Ear #/Variety/Sex/recent weight and active withdrawal hold for entered animals before send. Verified tests pass on origin/main.
