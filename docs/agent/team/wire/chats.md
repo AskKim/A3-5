@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 01:40 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-109 printable blank barn intake sheet: added src/domain/blankIntakeSheet.ts pure helper + tests, wired button into PedigreeOcrScannerPanel and ReportsScreen
+- Ref: A3-5 queue-wo109-blank-intake branch; merge sha to follow in report
+- Do not repeat: owner deletes claim and plan from staging
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 00:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: WO-88 Show-Entry Preflight Check: pure helper src/domain/showEntryCheck.ts (226 lines) plus Vitest (11 tests) and ShowsScreen preflight panel with role=status aria-live polite; flags missing Ear #/Variety/Sex/recent weight and active withdrawal hold for entered animals before send. Verified tests pass on origin/main.
