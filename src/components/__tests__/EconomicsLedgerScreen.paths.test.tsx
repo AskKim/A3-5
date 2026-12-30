@@ -371,6 +371,11 @@ describe('EconomicsLedgerScreen paths', () => {
     fireEvent.submit(
       screen.getByRole('button', { name: '+ Log Feed' }).closest('form') as HTMLFormElement
     );
-    expect(screen.getByRole('status').textContent).toMatch(/amount|valid|positive/i);
+    expect(
+      screen
+        .getAllByRole('status')
+        .map((el) => el.textContent ?? '')
+        .join(' ')
+    ).toMatch(/amount|valid|positive/i);
   });
 });
