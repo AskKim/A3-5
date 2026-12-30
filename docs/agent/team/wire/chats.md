@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 07:54 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-111 Slice B journal UI: new src/components/journal/JournalOnThisDayCard.tsx shows same-day entries from earlier years above the timeline (newest year first, hidden when no earlier match), and new src/components/journal/JournalEntryPhotoControl.tsx adds, views and removes one photo per entry with a plain role=status notice when storage is blocked or full. Escape closes the photo dialog and restores focus; entry text is never touched. Added removeJournalPhotoAttachment to src/domain/journalOnThisDay.ts and 5 new jsdom tests in src/components/__tests__/journalOnThisDay.ui.test.tsx. JournalScreen grew by 3 lines; both new UI files are under 300 lines.
+- Ref: A3-5 commit 593ef1c61 merged on origin/main as c519849ed (full c519849ed6c3a66a153cc6118afdec72d934abc5). npx tsc --noEmit, journal and UI tests (domain 5/5, UI 5/5, related 317/317), verify:fast, verify:a11y-targets (1616 controls) and verify:bundle-budget both directions PASS; budget lines: dev preview 115 chunks / 656 edges / 109 entries / 5019 KiB, keeper 105 / 582 / 99 / 4668 KiB. No contentPluginManifest flag change, no schema change, no network call.
+- Do not repeat: 360 px and 1280 px browser check is still owed to the owner. Journal module stays hidden in contentPluginManifest.ts.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
 ### 2026-12-30 06:34 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
 
 - Did: Landed WO-111 Slice A On This Day (Past Years) helper: pure src/domain/journalOnThisDay.ts with buildJournalOnThisDay for same calendar day entries from earlier years (newest past year first, empty state safe), leap-day Feb 29 matching only earlier leap years, and guarded photo-attachment load/save helpers that return null/false on blocked, corrupt or full storage. Added 5 Vitest cases covering normal history, empty/single-year, leap day, blocked photo storage and invalid inputs. No UI card, photo attachment UI, schema change or module flag change; contentPluginManifest.ts untouched.
