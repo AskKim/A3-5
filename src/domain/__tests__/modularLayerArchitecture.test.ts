@@ -521,13 +521,15 @@ describe('module cycle finder', () => {
     fs.writeFileSync(target, body);
   }
 
-  it('reports a two-file relative cycle as one readable chain', () => {
+  it('reports relative and self-import cycles as readable chains', () => {
     const root = tempRoot();
     write(root, 'src/domain/a.ts', "import { b } from './b';\nexport const a = b;\n");
     write(root, 'src/domain/b.ts', "import { a } from './a';\nexport const b = a;\n");
+    write(root, 'src/domain/self.ts', "import self from './self';\nexport const selfCycle = self;\n");
 
     expect(findModuleCycles(root, ['src/domain'])).toEqual([
       'src/domain/a.ts -> src/domain/b.ts -> src/domain/a.ts',
+      'src/domain/self.ts -> src/domain/self.ts',
     ]);
 
     fs.rmSync(root, { recursive: true, force: true });
@@ -553,6 +555,10 @@ describe('module cycle finder', () => {
     write(root, 'src/domain/entry.ts', "import { helper } from './support';\nimport { gone } from './missing';\nexport const entry = helper;\n");
     write(root, 'src/domain/support/index.ts', "import { entry } from '../entry';\nexport const helper = entry;\n");
     write(root, 'src/domain/notes.test.ts', "import './entry';\n");
+    write(root, 'src/domain/__tests__/inside.test.ts', "import { entry } from '../entry';\nexport const testEntry = entry;\n");
+    write(root, 'src/domain/node_modules/pkg.ts', "import { entry } from '../entry';\nexport const pkg = entry;\n");
+    write(root, 'src/domain/dist/bundle.ts', "import { entry } from '../entry';\nexport const bundle = entry;\n");
+    write(root, 'src/domain/notes.md', '# notes');
 
     expect(findModuleCycles(root, ['src/domain'])).toEqual([
       'src/domain/entry.ts -> src/domain/support/index.ts -> src/domain/entry.ts',
