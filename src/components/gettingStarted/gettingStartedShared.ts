@@ -4,12 +4,12 @@
  */
 import type { WorkspaceSnapshot } from '../../domain/models';
 export const CLASSES = {
-  SHARED_CLASS_1: 'min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50',
-  SHARED_CLASS_2: 'block text-[11px] text-[var(--workspace-muted)] mt-0.5',
-  SHARED_CLASS_3: 'flex flex-wrap items-center gap-2 text-sm font-semibold',
-  SHARED_CLASS_4: 'text-[11px] text-[var(--workspace-muted)]',
-  SHARED_CLASS_5: 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]',
-  SHARED_CLASS_6: 'border-[var(--workspace-border)]',
+  a: 'min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50',
+  b: 'block text-[11px] text-[var(--workspace-muted)] mt-0.5',
+  c: 'flex flex-wrap items-center gap-2 text-sm font-semibold',
+  d: 'text-[11px] text-[var(--workspace-muted)]',
+  e: 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]',
+  f: 'border-[var(--workspace-border)]',
 };
 export interface GettingStartedChoice {
   workspaceName: string;

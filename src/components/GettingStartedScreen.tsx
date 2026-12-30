@@ -52,6 +52,5 @@ export interface GettingStartedScreenProps {
   onOpenSettings?: () => void;
 }
 export function GettingStartedScreen(props: GettingStartedScreenProps) {
-  const m = useGettingStartedScreen(props);
-  return GettingStartedSteps(m, PwaInstallBanner);
+  return GettingStartedSteps(useGettingStartedScreen(props), PwaInstallBanner);
 }

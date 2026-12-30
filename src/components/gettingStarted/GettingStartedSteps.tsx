@@ -14,20 +14,24 @@ import { CLASSES, FIRST_RUN_STORAGE_FULL_SENTENCE, STEP_LABELS, STEP_ONE_EXPLANA
 import type { GettingStartedModel } from './useGettingStartedScreen';
 type PwaBannerProps = ComponentProps<typeof import('../PwaInstallBanner')['PwaInstallBanner']>;
 export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: ComponentType<PwaBannerProps>) {
-  const {
-    snapshot, errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, selected, mode, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, estimatesPending, sampleRecords, sampleAnimals, acceptDefaultLabel, acceptDefaultDisabled, sampleShortcutOff, stepHeading,
-    toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack,
-  } = m;
+  const [mode, , sampleOverBudget, estimatesPending, , sampleAnimals, sampleRecords, selected, snapshot, , , errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack] = m;
+  const isStepOne = step === 1;
+  const defaultMode: 'sample' | 'empty' = sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
+  const acceptDefaultLabel = isStepOne || step === 2 ? 'Keep default' : defaultMode === 'empty' ? 'Finish with empty workspace' : 'Finish with sample herd';
+  const acceptDefaultDisabled = busy || (step === 3 && (estimatesPending || selected.length === 0));
+  const sampleShortcutOff = step === 3 && mode === 'empty' && defaultMode === 'sample';
+  const stepHeading = step === 2 ? 'Choose your species' : 'Choose how to start';
+  const iconProps = { className: 'w-4 h-4', 'aria-hidden': true };
   return (
     <section ref={sectionRef} aria-labelledby="page-title" data-g="" className="max-w-3xl mx-auto space-y-5 pb-10 scroll-mt-5" >
       <header className="space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
           Getting Started · Step {step} of 3
         </p>
-        <h1 id="page-title" data-getting-started-heading ref={step === 1 ? headingRef : undefined} tabIndex={step === 1 ? -1 : undefined} className={ step === 1 ? 'font-display text-2xl sm:text-3xl font-semibold' : 'sr-only' } >
+        <h1 id="page-title" data-getting-started-heading ref={isStepOne ? headingRef : undefined} tabIndex={isStepOne ? -1 : undefined} className={ isStepOne ? 'font-display text-2xl sm:text-3xl font-semibold' : 'sr-only' } >
           Welcome to The Free Pedigree Project
         </h1>
-        {step === 1 && (
+        {isStepOne && (
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
             Everything stays on this device. Nothing is uploaded, and no account is needed. Three
             short steps and the app is ready.
@@ -52,7 +56,7 @@ const state = number === step ? 'current' : number < step ? 'done' : 'todo';
               );
             })}
           </ol>
-          {step === 1 && !welcomeBackOpen && (
+          {isStepOne && !welcomeBackOpen && (
             <button ref={welcomeBackTriggerRef} type="button" data-welcome-back-trigger="" aria-controls="welcome-back-panel" onClick={() => setWelcomeBackOpen(true)} className="ml-auto min-h-[44px] inline-flex shrink-0 items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]" >
               Been here before?
             </button>
@@ -86,13 +90,13 @@ const state = number === step ? 'current' : number < step ? 'done' : 'todo';
             </button>
           )}
         </div>
-        {step === 1 && (
+        {isStepOne && (
           <div className="space-y-3">
             <label htmlFor={nameInputId} className="block text-xs font-semibold">
               Name
             </label>
             <input id={nameInputId} type="text" value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} placeholder="e.g. Willow Creek Rabbitry" autoComplete="organization" className="gs-name-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm" />
-            <p className={CLASSES.SHARED_CLASS_4}>
+            <p className={CLASSES.d}>
               Leave this blank to keep <span className="font-semibold">{DEFAULT_WORKSPACE_NAME}</span>.
             </p>
           </div>
@@ -128,7 +132,7 @@ const inputId = `getting-started-species-${key.replace(SLUG_NON_ALNUM_PATTERN, '
                 );
               })}
             </ul>
-            <p className={CLASSES.SHARED_CLASS_4}>
+            <p className={CLASSES.d}>
               {selected.length} of {profiles.length} selected. At least one species is required.
             </p>
           </div>
@@ -139,11 +143,11 @@ const inputId = `getting-started-species-${key.replace(SLUG_NON_ALNUM_PATTERN, '
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" onClick={() => { stepBack(); }} disabled={step === 1 || busy} className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40" >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back </button>
+          <button type="button" onClick={() => { stepBack(); }} disabled={isStepOne || busy} className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40" >
+            <ArrowLeft {...iconProps} /> Back </button>
           {step < 3 ? (
-            <button type="button" onClick={() => advanceToStep((step + 1) as 1 | 2 | 3)} disabled={step === 2 && selected.length === 0} className={CLASSES.SHARED_CLASS_1} >
-              Continue <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <button type="button" onClick={() => advanceToStep((step + 1) as 1 | 2 | 3)} disabled={step === 2 && selected.length === 0} className={CLASSES.a} >
+              Continue <ArrowRight {...iconProps} />
             </button>
           ) : (
             <button
@@ -151,16 +155,16 @@ type="button" onClick={() => void finishOnboarding(mode)}
               // Wait for the measured starter herd count before saving, so the budget fallback can run.
               disabled={busy || selected.length === 0 || (mode === 'sample' && estimatesPending)}
               aria-busy={busy}
-              className={CLASSES.SHARED_CLASS_1}
+              className={CLASSES.a}
             >
               {mode === 'import' ? (
                 <>
-                  <FolderInput className="w-4 h-4" aria-hidden="true" />
+                  <FolderInput {...iconProps} />
                   {busy ? 'Saving…' : 'Finish and open Import'}
                 </>
               ) : (
                 <>
-                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <Check {...iconProps} />
                   {busy ? 'Saving…' : 'Finish setup'}
                 </>
               )}
@@ -178,7 +182,7 @@ type="button" onClick={() => void finishOnboarding(mode)}
           </div>
         )}
         {busy && (
-          <p role="status" aria-live="polite" className={CLASSES.SHARED_CLASS_4} >
+          <p role="status" aria-live="polite" className={CLASSES.d} >
             {mode === 'sample'
               ? `Saving ${sampleAnimals.toLocaleString()} animals and ${sampleRecords.toLocaleString()} records. This can take a few seconds on a phone — keep this screen open.`
               : 'Saving your records. This can take a few seconds on a phone — keep this screen open.'}

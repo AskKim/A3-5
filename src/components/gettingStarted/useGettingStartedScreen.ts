@@ -4,15 +4,14 @@
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type WorkspaceSettings, type WorkspaceSnapshot } from '../../domain/models';
-import {
-  DEFAULT_WORKSPACE_NAME, type GettingStartedSaveOutcome,
-} from '../../domain/onboarding';
+import { DEFAULT_WORKSPACE_NAME, evaluateSampleSizeBudget, type GettingStartedSaveOutcome } from '../../domain/onboarding';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { UI_YIELD_MS } from '@utils/timingConstants';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { usePlatformBridge } from '../../app/PlatformBridgeContext';
 import { shouldShowInstallReminder, usePWAInstall } from '../../app/ports/storageProtection';
-import { type GettingStartedChoice, defaultSpeciesNames } from './gettingStartedShared';
-import { useGettingStartedSampleEstimate } from './useGettingStartedSampleEstimate';
+import { type GettingStartedChoice, type SampleEstimate, defaultSpeciesNames, speciesKey } from './gettingStartedShared';
 export function useGettingStartedScreen({
   snapshot, errorMessage, deviceCapability, onComplete, onOpenImport, onApplyLowMemorySettings, onOpenSettings,
 }: {
@@ -35,8 +34,108 @@ const [workspaceName, setWorkspaceName] = useState(restoredDraft?.workspaceName 
 const [selected, setSelected] = useState<string[]>(() => restoredDraft?.selected?.filter(Boolean).length ? restoredDraft.selected.filter(Boolean) : defaultSpeciesNames(snapshot.speciesProfiles) );
   // Default to the sample card per Kim's 2026-12-14 ruling; only an over-budget device falls back to empty.
 const [mode, setMode] = useState<'sample' | 'empty' | 'import'>(restoredDraft?.mode ?? 'sample');
-const sample = useGettingStartedSampleEstimate(snapshot, step, deviceCapability, selected, setSelected, setMode);
-const { profiles, estimates, estimatesPending, sampleRecords, sampleAnimals, sampleOverBudget, sampleBudget, sampleUnmeasurable, tier, toggleSpecies, keepOnlySmallSample } = sample;
+const profiles = snapshot.speciesProfiles;
+const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
+const [estimatesComplete, setEstimatesComplete] = useState(false);
+const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+const speciesSignature = profiles.map((sp) => sp.name).join('|');
+const estimatesStartedRef = useRef(false);
+  useEffect(() => {
+    void import('../../domain/sampleData').catch(() => undefined);
+  }, []);
+const unmountedRef = useRef(false);
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (step < 2 || estimatesStartedRef.current) return;
+    estimatesStartedRef.current = true;
+const speciesNames = speciesSignature.split('|').filter(Boolean);
+const chosen = new Set(selectedRef.current.map(speciesKey));
+const ordered = [ ...speciesNames.filter((name) => chosen.has(speciesKey(name))), ...speciesNames.filter((name) => !chosen.has(speciesKey(name))), ];
+    void (async () => {
+      try {
+const { buildSampleDataForSpecies } = await import('../../domain/sampleData');
+const next: Record<string, SampleEstimate> = {};
+        for (const name of ordered) {
+          if (unmountedRef.current) return;
+const bundle = buildSampleDataForSpecies(name);
+          next[speciesKey(name)] = bundle
+            ? {
+                speciesName: name, animals: bundle.animals.length,
+                records:
+                  bundle.animals.length +
+                  bundle.animalPhotos.length +
+                  bundle.cages.length +
+                  bundle.breedings.length +
+                  bundle.tasks.length +
+                  bundle.careLogs.length +
+                  bundle.shows.length +
+                  bundle.woolHarvests.length +
+                  (isAppRouteEnabled('feed')
+                    ? bundle.feedBatches.length + bundle.feedAllocations.length
+                    : 0),
+              }
+            : { speciesName: name, animals: 0, records: 0 };
+          setEstimates({ ...next });
+          await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
+        }
+        if (!unmountedRef.current) setEstimatesComplete(true);
+      } catch {
+        // Unreadable storage estimates show empty counts.
+        if (!unmountedRef.current) {
+          setEstimates({});
+          setEstimatesComplete(true);
+        }
+      }
+    })();
+  }, [speciesSignature, step]);
+const selectedEstimates = selected .map((name) => estimates?.[speciesKey(name)]) .filter((estimate): estimate is SampleEstimate => Boolean(estimate));
+const sampleRecords = selectedEstimates.reduce((sum, estimate) => sum + estimate.records, 0);
+const sampleAnimals = selectedEstimates.reduce((sum, estimate) => sum + estimate.animals, 0);
+const estimatesPending = estimates === null || (!estimatesComplete && selected.some((name) => !estimates[speciesKey(name)]));
+const maxRecommendedRecords = deviceCapability?.assessment.definition.maxRecommendedRecords ?? null;
+const tier = deviceCapability?.assessment.tier;
+const sampleBudget = evaluateSampleSizeBudget( estimatesPending ? 0 : sampleRecords, maxRecommendedRecords );
+const sampleOverBudget = !estimatesPending && sampleBudget.overBudget;
+  useEffect(() => {
+    if (sampleOverBudget) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
+  }, [sampleOverBudget]);
+const sampleUnmeasurable = estimatesComplete && selected.some((name) => !estimates?.[speciesKey(name)]);
+  useEffect(() => {
+    if (sampleUnmeasurable) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
+  }, [sampleUnmeasurable]);
+  const toggleSpecies = (name: string) => {
+    setSelected((prev) => {
+      const key = speciesKey(name);
+      if (prev.some((entry) => speciesKey(entry) === key)) {
+        if (prev.length === 1) return prev;
+        return prev.filter((entry) => speciesKey(entry) !== key);
+      }
+      return [...prev, name];
+    });
+  };
+  const keepOnlySmallSample = () => {
+    const sorted = [...selected].sort((a, b) => {
+      const left = estimates?.[speciesKey(a)]?.records ?? Number.POSITIVE_INFINITY;
+      const right = estimates?.[speciesKey(b)]?.records ?? Number.POSITIVE_INFINITY;
+      return left - right;
+    });
+    const smallest = sorted[0];
+    if (!smallest) return;
+    setSelected([smallest]);
+    const smallestRecords = estimates?.[speciesKey(smallest)]?.records;
+    if (
+      smallestRecords !== undefined &&
+      !evaluateSampleSizeBudget(smallestRecords, maxRecommendedRecords).overBudget
+    ) {
+      setMode('sample');
+    }
+  };
 const [busy, setBusy] = useState(false);
 const nameInputId = useId();
 const headingRef = useRef<HTMLHeadingElement | null>(null);
@@ -63,10 +162,7 @@ const pendingHistoryBackRef = useRef(false);
   }, [welcomeBackOpen]);
   // Card words name the default choice; an over-budget device defaults to empty.
 const defaultMode: 'sample' | 'empty' = sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
-const acceptDefaultLabel = step === 1 || step === 2 ? 'Keep default' : defaultMode === 'empty' ? 'Finish with empty workspace' : 'Finish with sample herd';
-const acceptDefaultDisabled = busy || (step === 3 && (estimatesPending || selected.length === 0));
   // SHAPE7-ACCEPT-DEFAULT-1: after choosing Add your first animal, the sample shortcut is inert.
-const sampleShortcutOff = step === 3 && mode === 'empty' && defaultMode === 'sample';
   useEffect(() => {
     if (step === 1 && !workspaceName && mode === 'sample') {
       clearFormDraft('getting-started');
@@ -83,15 +179,12 @@ const sampleShortcutOff = step === 3 && mode === 'empty' && defaultMode === 'sam
             ? (window.history.state as Record<string, unknown>)
             : {};
         window.history.pushState(
-          { ...currentState, pedigreeSetupStep: targetStep },
-          '',
-          window.location.href
+          { ...currentState, pedigreeSetupStep: targetStep }, '', window.location.href
         );
       } catch {
         // Ignore history restriction; Back still moves one step.
       }
-    },
-    [isNativeBridge]
+    }, [isNativeBridge]
   );
   // Restored drafts get one history entry per step above 1 so Back stays in the wizard.
   useEffect(() => {
@@ -169,8 +262,6 @@ const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import') => { 
   };
 const focusSaveFailureBanner = () => { const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]'); if (!banner) return; banner.scrollIntoView?.({ block: 'center' }); banner.focus(); };
 const closeWelcomeBack = () => setWelcomeBackOpen(false);
-  // SETUP-HEADING-STACK-1: step 1 uses one page heading and one sentence; steps 2 and 3 keep step headings.
-const stepHeading = step === 2 ? 'Choose your species' : 'Choose how to start';
-return { snapshot, errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, selected, mode, setMode, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, estimatesPending, sampleRecords, sampleAnimals, sampleOverBudget, sampleBudget, tier, defaultMode, acceptDefaultLabel, acceptDefaultDisabled, sampleShortcutOff, stepHeading, toggleSpecies, keepOnlySmallSample, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack, };
+return [mode, setMode, sampleOverBudget, estimatesPending, sampleBudget, sampleAnimals, sampleRecords, selected, snapshot, keepOnlySmallSample, tier, errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack] as const;
 }
 export type GettingStartedModel = ReturnType<typeof useGettingStartedScreen>;
