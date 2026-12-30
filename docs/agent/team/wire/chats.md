@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 08:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-93 Show-Day Packing Checklist & Truck-Load Card: pure helper src/domain/showPackingList.ts + 10 tests + ShowsScreen packing UI; merged origin/main fb30b7c2b9; regenerated knowledge pages and EXTRACTION_INVENTORY.md
+- Ref: Ref: Merge d5df13f915a37fc21ee4cdb7c2a33d9458328e67 on origin/main (queue-1798636198130-dd427f4). Preflight passed. Dev preview 5018 KiB <= 5022 KiB. Shows module stays hidden; packing UI 360/1280 px browser check still needed.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 03:33 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Split src/components/herd/HerdListCard.tsx (608 lines) into host + HerdListCardRow + HerdListCardRowDetails + herdListCardProps; pure move, no behavior change (row aria-label keeps Open name, ear number, row details)
