@@ -20,6 +20,7 @@ Pedigree/
 │   │   └── engine-and-features.instructions.md <-- Engine/feature layer rules for Copilot
 │   ├── workflows/                         <-- Callers plus the local reusable-*.yml library (caller inputs: `AskKim/buffy` `WORKFLOW_DEPLOYMENT.md`)
 │   │   ├── ai-studio-1-launch-dev-repo.yml
+│   │   ├── ai-studio-1b-launch-packed-dev-repo.yml
 │   │   ├── ai-studio-2-sync-back-pr.yml
 │   │   ├── build-android-apk.yml
 │   │   ├── build-windows-admin-test.yml <-- Manual workflow_dispatch TEST caller of reusable-windows-installer.yml with Admin active and noindex; separate artifact names, never publishes
