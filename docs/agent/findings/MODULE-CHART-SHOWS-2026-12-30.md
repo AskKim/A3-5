@@ -62,3 +62,5 @@ Shape 69 module-chart walk on the admin-on build from `origin/main` `7c9dec03f`.
 ### Why the `shows` row fails
 
 The row says hiding `shows` removes the `Open Shows & Events` button **and the hub card keeps its upcoming and recorded counts**. In this build the whole card is gated at `src/components/speciesHubBlocks/otherBlocks.tsx:245-249` (`if (!isAppRouteEnabled('shows')) return null;`), so the heading, the counts, and the button all leave. The row also omits the pulse-strip `Shows` tile (`SpeciesPulseStrip.tsx:157-169`), the `Tasks + Shows + Breedings` label change, the phone More `Shows` entry, the `Show Season Kickoff` seasonal pack, the care-journal Show Leg controls, the animal-editor `Show Legs Won` field, and the Breeding Calendar show count/deadline/cell changes. Show records do stay: the animal profile still shows `Shows: 2 · Awards: BOB · BOV` while `shows` is hidden, and the sample-data line still counts `2 shows`.
+
+**Row words corrected:** the `shows` row now names these removals and keeps the records-stay and honors-block wording (follow-up docs commit).
