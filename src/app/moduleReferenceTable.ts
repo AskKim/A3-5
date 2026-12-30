@@ -527,7 +527,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the local health wiki and vet PDF library are not ready for keepers. No route: hiding it removes the Health Library button from Settings, the animal page and the species dashboard, and closes the Health Library modal. Its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
+      'Hidden because the local health wiki and vet PDF library are not ready for keepers. No route: hiding it removes the Home vet PDF backup reminder banner with its Mark Backed Up Today, Open Vet PDF Folder and Snooze 7d buttons; the Health Library button in Settings; the Health Wikis & Vet PDFs button in Settings → Backup, Install & Shortcuts (where the heading changes from Backup & Health Library to Backup); the Health Wikis & Vet PDFs buttons on the hub and the animal page; and the Health Library modal. The phone More sheet has no Health entry either way. Its module is stubbed out of the build at the next build; the vet PDF reminder leaves, while the reminder engine stays in the shell.',
   },
   binder: {
     id: 'binder',
@@ -538,7 +538,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the printable binder is not part of this release. No route: hiding it removes the Binder block from the species dashboard hub and closes its print modal, so a keeper can no longer open the printable per-species reference book from there. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
+      'Hidden because the printable binder is not part of this release. No route: hiding it removes the Printable Binder pulse card (Printable Binder / Print, PDF or .HTM book), the hub header button Printable Rabbit Binder, and changes the hub backup button from Backup Rabbit (.ZIP + Binder) to Backup Rabbit (.ZIP); closes the Rabbit Binder modal and its options with no opener left; the binder option bar leaves through the build stubs, so Ink-Saver (Black & White) leaves shared print previews such as Pedigree Export .HTM / Print PDF; in Import/Export the Complete Backup + Binders (.ZIP) button becomes Complete Backup (.ZIP), the Export Rabbit Printable Binder (.HTM) exporter and the Include archived / sold in Binder label leave, and the Include printable Binder pages in the complete backup checkbox stays visible as it is. The print modal and the binder generator are shared with screens that stay, as MODULE_SHARED_CODE records; nothing else is removed.',
   },
   'qr-codes': {
     id: 'qr-codes',
@@ -549,7 +549,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: the QR buttons leave the species hub and facility board, batch print loses its QR toggle and its QR Cards (8-Up) layout, and a cage card prints without its QR block; the cards themselves, the QR codec and the deep-link payload stay. OPEN — no decision needed today: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer’s phone (card words fixed in 7c470ae21); qr-codes is not in the V3 tag. Three scope questions wait for Kim when qr-codes is next worked on: keep the share card QR, apply or retire PEDIGREE_QR_GENERATIONS = 3, and whether the pedigree QR is reachable in the keeper build.',
+      'No route: the QR buttons leave the species hub and facility board — the hub QR Cards button leaves and the cages card subtitle changes from Visual hutch-row board & QR cage cards to Visual hutch-row board; the facility board loses its Print All QR Cards and Print Row QR Cards (N) buttons; the herd toolbar Scan Card button and the Bench header Scan Card button leave; batch print loses its QR Cards (8-Up) layout and its QR Profile Codes checkbox; the QR Cage Cards — Rabbit Facility (11) preview and its phone-scan note leave; and a single cage card preview loses its QR Profile Code checkbox and its QR Barn Card label preset, so the printed cage card has no QR block. The cards themselves, the QR codec and the deep-link payload stay. OPEN — no decision needed today: the share card QR decodes to a local address with no pedigree and opens nothing on a buyer’s phone (card words fixed in 7c470ae21); qr-codes is not in the V3 tag. Three scope questions wait for Kim when qr-codes is next worked on: keep the share card QR, apply or retire PEDIGREE_QR_GENERATIONS = 3, and whether the pedigree QR is reachable in the keeper build.',
   },
   'youth-4h-books': {
     id: 'youth-4h-books',
