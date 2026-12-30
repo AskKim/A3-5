@@ -2,28 +2,27 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Six rule files are loaded by this command —
- * `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md`,
- * `docs/user-terms/HOUSEKEEPING.md`, `docs/user-terms/LANDING.md`,
- * `docs/agent/rules/REPORTING_RULES.md` and `docs/agent/rules/GUARDRAILS.md` — while the runner loads `AGENTS.md` on its own and a Gemini
- * session opens `GEMINI.md` directly from the platform-file line in `AGENTS.md` §1, and every one
- * of them says to read the others before touching code. That instruction was prose, so a session could honour one file for hundreds of tool
- * calls while never opening the master prompt, and no gate could tell the difference: the repository
- * verifies what an agent produced, never whether it loaded the rules. This command is the missing
- * step zero. It loads all six, prints the output protocol they require, and leaves a receipt of
- * their digests for `npm run verify:agent-config` to compare — so a session that skipped the load,
- * or one still quoting a version the files no longer hold, is caught instead of trusted.
+ * PART 1 — FOR HUMANS: The rule load has two steps. The startup receipt covers only the files
+ * every chat must read: `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md`,
+ * `docs/user-terms/HOUSEKEEPING.md`, `docs/agent/rules/GUARDRAILS.md` and
+ * `docs/agent/rules/AGENT_READING_MAP.md`. `docs/user-terms/LANDING.md` has its own landing receipt,
+ * loaded by `rules:load -- --landing`, so a chat that never lands does not need it. `scripts/land.ts`
+ * requires both receipts fresh before it queues a commit. The runner loads `AGENTS.md` on its own,
+ * and a Gemini session opens `GEMINI.md` from the platform-file line in `AGENTS.md` §1. This command
+ * leaves the digests in receipts outside the tree so a skipped or stale load is caught.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `npm run rules:load` — load the binding rules and record that they were loaded.
+ * `npm run rules:load` — load the startup rules and record that they were loaded.
+ * `npm run rules:load -- --landing` — load the landing rule and record its separate receipt.
  *
  * Modes:
- *   `--load`  read the six rule files, print each one's size and digest, print the startup
- *             read list and a pointer to AGENTS.md and GUARDRAILS.md, and write the session
- *             receipt outside the tree.
+ *   `--load`  read the scoped rule files, print each one's size and digest, print the read list
+ *             and a pointer to AGENTS.md and GUARDRAILS.md, and write that receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
- *             digest is stale. No receipt is not a failure: a fresh checkout (CI) never ran a
- *             session, so there is nothing to compare.
+ *             digest is stale. No receipt is not a failure unless `--require` is passed: a fresh
+ *             checkout (CI) never ran a session, so there is nothing to compare.
+ *   `--landing` selects the landing receipt (`docs/user-terms/LANDING.md`) instead of the startup
+ *             receipt; combine it with `--load` or `--check`.
  *
  * The receipt is deliberately outside the tree: it describes one checkout's session, it must never be
  * committed, and it must not survive into another chat's run.
@@ -40,22 +39,23 @@ import path from 'node:path';
  * receipt while staying stable across invocations (which is what makes `--load` then `--check` work).
  * `PF_RULES_RECEIPT_DIR` moves it for a harness that wants the file somewhere specific.
  */
-const rulesReceiptPath = (): string =>
+const receiptPath = (landing: boolean): string =>
   path.join(
     process.env.PF_RULES_RECEIPT_DIR ?? os.tmpdir(),
-    `pf-rules-receipt.${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
+    `${landing ? 'pf-landing-receipt' : 'pf-rules-receipt'}.${createHash('sha256').update(process.cwd()).digest('hex').slice(0, 12)}.json`
   );
 
-const RECEIPT_PATH = rulesReceiptPath();
-
-/** The binding documents, in the order the master prompt names them. */
-const RULES: readonly { path: string; role: string }[] = [
+/** The startup documents every chat reads, and the one landing document. */
+const STARTUP_RULES: readonly { path: string; role: string }[] = [
   { path: 'prompts/master_system_prompt.md', role: 'canonical rules — binds every platform' },
   { path: 'docs/user-terms/USER_TERMS.md', role: 'owner terms — read before the first work order or landing' },
   { path: 'docs/user-terms/HOUSEKEEPING.md', role: 'cleanup rules — during the work and after it' },
-  { path: 'docs/user-terms/LANDING.md', role: 'Merge Train rules — MUST read before queuing or landing' },
-  { path: 'docs/agent/rules/REPORTING_RULES.md', role: 'reporting rules — what a chat saves and reports' },
   { path: 'docs/agent/rules/GUARDRAILS.md', role: 'guardrails — hard stops, binds every platform' },
+  { path: 'docs/agent/rules/AGENT_READING_MAP.md', role: 'reading map — what to open, skip and follow' },
+];
+
+const LANDING_RULES: readonly { path: string; role: string }[] = [
+  { path: 'docs/user-terms/LANDING.md', role: 'Merge Train rules — MUST read before queuing or landing' },
 ];
 
 const sha256 = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex');
@@ -74,10 +74,14 @@ function readRule(rule: { path: string; role: string }): { path: string; text: s
   }
 }
 
-function load(printFull: boolean): number {
+function load(printFull: boolean, landing: boolean): number {
+  const rules = landing ? LANDING_RULES : STARTUP_RULES;
+  const target = receiptPath(landing);
   const loaded: { path: string; role: string; text: string }[] = [];
-  console.log('[rules:load] Rule files hashed for the session receipt (six files):');
-  for (const rule of RULES) {
+  console.log(
+    `[rules:load] Rule files hashed for the ${landing ? 'landing' : 'startup'} receipt (${rules.length} ${landing ? 'file' : 'files'}):`
+  );
+  for (const rule of rules) {
     const file = readRule(rule);
     if (file === undefined) return 1;
     loaded.push({ ...file, role: rule.role });
@@ -88,7 +92,9 @@ function load(printFull: boolean): number {
   }
 
   console.log(
-    '[rules:load] Startup read list: read `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full; open `docs/agent/rules/GUARDRAILS.md` now; read `docs/user-terms/LANDING.md` before queuing; read `docs/agent/rules/REPORTING_RULES.md` before saving.'
+    landing
+      ? '[rules:load] Landing read list: read `docs/user-terms/LANDING.md` in full before queuing or landing.'
+      : '[rules:load] Startup read list: read `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md`, `docs/agent/rules/GUARDRAILS.md` and `docs/agent/rules/AGENT_READING_MAP.md`; reporting rules are in `docs/agent/platforms/freebuff.md` (rendered into `FREEBUFF.md`); before queuing, read `docs/user-terms/LANDING.md` and run `npm run rules:load -- --landing`.'
   );
 
   const receipt = {
@@ -96,7 +102,7 @@ function load(printFull: boolean): number {
     loadedAtIsoUtc: new Date().toISOString(),
     files: Object.fromEntries(loaded.map((file) => [file.path, sha256(file.text)])),
   };
-  fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(target, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
 
   if (printFull) {
     for (const file of loaded) {
@@ -108,28 +114,32 @@ function load(printFull: boolean): number {
     '[rules:load] Reply shape and hard stops: see `AGENTS.md` §7–§8 and `docs/agent/rules/GUARDRAILS.md` (print GUARDED after it loads); on-demand map: `docs/agent/rules/AGENT_READING_MAP.md`.'
   );
   console.log(
-    `[rules:load] Receipt written to ${RECEIPT_PATH}; \`npm run land\` and \`npm run verify:docs\` enforce this receipt against all six files.`
+    `[rules:load] Receipt written to ${target}; \`npm run land\` and \`npm run verify:docs\` enforce the startup receipt, and \`npm run land\` also enforces the landing receipt.`
   );
   console.log(
-    '[rules:load] Loaded — this receipt covers the six files above and NEVER replaces reading them (pass `--print` to dump full text); follow every rule in them for this session.'
+    `[rules:load] Loaded — this ${landing ? 'landing' : 'startup'} receipt covers the ${rules.length} file(s) above and NEVER replaces reading them (pass \`--print\` to dump full text); follow every rule in them for this session.`
   );
   return 0;
 }
 
-function check(requireReceipt: boolean): number {
+function check(requireReceipt: boolean, landing: boolean): number {
+  const rules = landing ? LANDING_RULES : STARTUP_RULES;
+  const target = receiptPath(landing);
+  const label = landing ? 'landing rule' : 'startup rules';
+  const loadCommand = landing ? 'npm run rules:load -- --landing' : 'npm run rules:load';
   let receiptText: string;
   try {
-    receiptText = fs.readFileSync(RECEIPT_PATH, 'utf8');
+    receiptText = fs.readFileSync(target, 'utf8');
   } catch {
     if (requireReceipt) {
       console.error(
-        `[rules:load] FAIL — no session receipt at ${RECEIPT_PATH}. Run \`npm run rules:load\` and read all six required rule files before landing:`
+        `[rules:load] FAIL — no ${landing ? 'landing' : 'session'} receipt at ${target}. Run \`${loadCommand}\` and read all required ${label} files before landing:`
       );
-      for (const rule of RULES) console.error(`  - ${rule.path} (${rule.role})`);
+      for (const rule of rules) console.error(`  - ${rule.path} (${rule.role})`);
       return 1;
     }
     console.log(
-      `[rules:load] NO RECEIPT at ${RECEIPT_PATH} — this sandbox has not loaded the rules yet, so there is nothing to compare (a fresh CI checkout never has one).`
+      `[rules:load] NO RECEIPT at ${target} — this sandbox has not loaded the ${landing ? 'landing rules' : 'rules'} yet, so there is nothing to compare (a fresh CI checkout never has one).`
     );
     return 0;
   }
@@ -139,12 +149,12 @@ function check(requireReceipt: boolean): number {
     const parsed = JSON.parse(receiptText) as { files?: Record<string, string> };
     recorded = parsed.files ?? {};
   } catch {
-    console.error(`[rules:load] FAIL — ${RECEIPT_PATH} is unreadable; re-run \`npm run rules:load\``);
+    console.error(`[rules:load] FAIL — ${target} is unreadable; re-run \`${loadCommand}\``);
     return 1;
   }
 
   const stale: string[] = [];
-  for (const rule of RULES) {
+  for (const rule of rules) {
     const file = readRule(rule);
     if (file === undefined) return 1;
     const digest = sha256(file.text);
@@ -158,15 +168,16 @@ function check(requireReceipt: boolean): number {
   if (stale.length > 0) {
     console.error('[rules:load] FAIL — the loaded rules no longer match the tree:');
     for (const line of stale) console.error(`  - ${line}`);
-    console.error('[rules:load] Re-run `npm run rules:load` and read any changed file before working or landing.');
+    console.error(`[rules:load] Re-run \`${loadCommand}\` and read any changed file before working or landing.`);
     return 1;
   }
 
-  console.log('[rules:load] PASS — all six binding rule files match the session receipt.');
+  console.log(`[rules:load] PASS — all ${rules.length} ${label} file(s) match the ${landing ? 'landing' : 'session'} receipt.`);
   return 0;
 }
 
 const wantsLoad = process.argv.includes('--load');
 const wantsPrint = process.argv.includes('--print');
 const requireReceipt = process.argv.includes('--require');
-process.exitCode = wantsLoad ? load(wantsPrint) : check(requireReceipt);
+const wantsLanding = process.argv.includes('--landing');
+process.exitCode = wantsLoad ? load(wantsPrint, wantsLanding) : check(requireReceipt, wantsLanding);

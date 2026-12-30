@@ -2,15 +2,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The reading map's skip table budgets a few large files by their size in bytes
- * so a reader knows what opening them costs. One row is written by the render and checked by the
- * gate, and when each had its own idea of what a row looks like, a figure could be rewritten by one
- * and refused by the other. This small module is the single definition both use.
+ * PART 1 — FOR HUMANS: A large-file table budgets files by their size in bytes so a reader knows
+ * what opening them costs. This small module defines one row shape and checks its figures so the
+ * row cannot be read one way by a generator and another way by a check.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * One skip-table row shape, shared by `scripts/regen-agent-config.ts` (which measures and rewrites
- * every row it can resolve during a render) and `scripts/verify-agent-config.ts` (which refuses a row
- * whose figure no longer matches the file). A row is
+ * One large-file row shape and figure checks. A row is
  * `| \`KNOWLEDGE_BASE.md\` | 125,127 | \`rg\` it for one answer |` — a backticked path in the first
  * cell, a byte figure in the second, prose after it.
  *
