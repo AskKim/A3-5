@@ -21,7 +21,7 @@ import {
   VetDocFileEntry,
   VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import type { ActivePdfPreview } from './shared';
 import type { HealthReferencePanelProps } from '../HealthReferencePanelPluginProps';
 import type { HealthReferencePanelState } from './healthReferencePanelStateType';

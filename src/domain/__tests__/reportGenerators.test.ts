@@ -16,7 +16,7 @@ import {
   calculatePairingCoi,
   createSpeciesCoiEvaluator,
 } from '../pedigreeCalculator';
-import { buildReportCatalogForSpecies } from '../reportCatalog';
+import { buildReportCatalogForSpecies } from '@askkim/pedigree-reports/reportCatalog';
 import {
   buildPrintableReportHtml,
   buildReportFileName,

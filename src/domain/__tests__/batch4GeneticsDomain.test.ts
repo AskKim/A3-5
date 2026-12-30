@@ -24,12 +24,12 @@ import {
   computeLitterProfitMargins,
   evaluateProcessingSummary,
   evaluateYouthProjectSummary,
-} from '../economicsLedger';
+} from '@askkim/pedigree-economics/economicsLedger';
 import { addDaysIso, formatWeight, kindlingBeforeParentBirthMessage, recordDateRefusalMessage } from '../models/helpers';
 import { isIsoDateBefore } from '../models/breedingDateRules';
 import { formatWeightInputValue, getWeightInputError } from '../models/weightInput';
 import { evaluateTaskPriorityEscalation, resizeTaskStartDateByDays, shiftTaskDatesByDays } from '../scheduler';
-import { evaluateFeedInventorySummary, extractFeedTagDetailsFromOcrText, traceFeedLotToCagesAndLitters } from '../feedInventory';
+import { evaluateFeedInventorySummary, extractFeedTagDetailsFromOcrText, traceFeedLotToCagesAndLitters } from '@askkim/pedigree-feed/feedInventory';
 import { computeGregorianEasterDateIso, normalizeWeatherForecastBundle, shiftMonthKey } from '../breedingCalendar';
 import type {
   Animal, BreedingRecord, CageLocation, FeedAllocation, FeedBatch, LedgerEntry,

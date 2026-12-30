@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_QR_DEEP_LINK_LENGTH, parseAppQrDeepLink } from '../qrCardDeepLink';
+import { MAX_QR_DEEP_LINK_LENGTH, parseAppQrDeepLink } from '@askkim/qr-codes/qrCardDeepLink';
 
 describe('parseAppQrDeepLink', () => {
   const origin = 'https://pedigree.local';

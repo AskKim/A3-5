@@ -45,7 +45,7 @@ import {
   formatLegCount,
   MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT,
   type AnimalELegVaultItem,
-} from '../domain/showResults';
+} from '@askkim/pedigree-shows/showResults';
 import {
   countELegVaultFilterRows,
   rowMatchesELegVaultFilter,

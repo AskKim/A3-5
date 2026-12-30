@@ -16,7 +16,7 @@ import {
   gramsToAxisNumeric,
   interpolateTargetWeightAtAge,
   resolveMeteorologicalSeason,
-} from '../growthAnalytics';
+} from '@askkim/pedigree-growth/growthAnalytics';
 import {
   BreedingRecord,
   CareLog,

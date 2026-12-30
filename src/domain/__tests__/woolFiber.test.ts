@@ -13,7 +13,7 @@ import {
   normalizeIagarbScorecard,
   normalizeWoolHarvest,
   summarizeAnimalWoolHarvests,
-} from '../woolFiber';
+} from '@askkim/wool/woolFiber';
 import { WoolHarvest } from '../models';
 
 function makeHarvest(overrides: Partial<WoolHarvest> = {}): WoolHarvest {

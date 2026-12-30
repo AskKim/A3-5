@@ -16,7 +16,7 @@ import {
   WITHDRAWAL_HOLD_MISSING_DATE_LABEL,
   buildWithdrawalHoldPosterHtml,
   buildWithdrawalHoldPosterRows,
-} from '../withdrawalHoldPoster';
+} from '@askkim/care-log/withdrawalHoldPoster';
 
 const TODAY = '2026-12-27';
 const TS = '2026-12-01T00:00:00.000Z';

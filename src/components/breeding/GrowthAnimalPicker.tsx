@@ -10,7 +10,7 @@
 
 import { Search } from 'lucide-react';
 import type { ReactElement } from 'react';
-import { GROWTH_CHART_COLORS } from '../../domain/growthAnalytics';
+import { GROWTH_CHART_COLORS } from '@askkim/pedigree-growth/growthAnalytics';
 import {
   formatReadableDate,
   formatSexForSpecies,

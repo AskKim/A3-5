@@ -1346,7 +1346,7 @@
       "why": "The 2026-12-16 module seam walk found one rabbit record showing legs as `3`, `3/3 legs`, `+1 Leg`, `2 Legs` and `Show_Legs=3`, and its GC number as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201` and `GC: NZR-201`. No earlier decision named a display owner for either field, so these are the owners the code already implies: the show summary effective-legs calculation and the stored `Animal.grandChampionNumber`. The red-first tests are `SEAM-11-1` and `SEAM-11-2` in `src/components/__tests__/moduleSeams.render.test.tsx`; existing `showResults`, `grandChampionLabel`, `pdfExporter`, record, Shows and E-Legs expectations were updated to the one form without changing stored values.",
       "level": "rule",
       "status": "active",
-      "where": "src/domain/showResults.ts"
+      "where": "src/domain/grandChampionLabel.ts"
     },
     {
       "id": "2026-12-15-hide-crossbreed-1",

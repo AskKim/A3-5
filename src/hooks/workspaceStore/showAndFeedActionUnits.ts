@@ -31,7 +31,7 @@ import {
   computeShowLegDeltas,
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
-} from '../../domain/showResults';
+} from '@askkim/pedigree-shows/showResults';
 import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
@@ -268,7 +268,7 @@ export async function logFeedAllocationAction(
         );
         if (!batch) return;
         if (!prev && allocation.quantity > 0) {
-          const { applyFeedAllocationToBatch } = await import('../../domain/feedInventory');
+          const { applyFeedAllocationToBatch } = await import('@askkim/pedigree-feed/feedInventory');
           const batchRev = deps.nextEntityRev(batch.id, batch._rev);
           const updatedBatch: FeedBatch = {
             ...applyFeedAllocationToBatch(batch, allocation.quantity, timestamp),
@@ -353,7 +353,7 @@ export async function deleteFeedAllocationAction(
           (b) => b.id === allocation.feedBatchId
         );
         if (!batch) return;
-        const { reverseFeedAllocationFromBatch } = await import('../../domain/feedInventory');
+        const { reverseFeedAllocationFromBatch } = await import('@askkim/pedigree-feed/feedInventory');
         const batchRev = deps.nextEntityRev(batch.id, batch._rev);
         const restoredBatch: FeedBatch = {
           ...reverseFeedAllocationFromBatch(batch, allocation.quantity, timestamp),
@@ -435,7 +435,7 @@ export async function runFeedTagBiosecurityAutoPurgeAction(
       return { purgedCount: 0, reclaimedBytes: 0 };
     }
     const ts = deps.nowIsoUtc();
-    const { purgeExpiredFeedTagPhotosPure } = await import('../../domain/feedInventory');
+    const { purgeExpiredFeedTagPhotosPure } = await import('@askkim/pedigree-feed/feedInventory');
     const result = purgeExpiredFeedTagPhotosPure(currentSnapshot.feedBatches ?? [], effectiveWindow, {
       todayIso: options?.todayIso ?? todayDateIso(),
       nowIso: ts,

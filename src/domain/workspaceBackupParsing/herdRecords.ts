@@ -29,7 +29,7 @@ import {
   normalizeServiceFeeDirection,
   normalizeUltrasoundResult,
 } from '../models';
-import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from '../showResults';
+import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from '@askkim/pedigree-shows/showResults';
 import { normalizeTaskZone } from '../taskZoneFilter';
 import {
   isSafeRecordKey,

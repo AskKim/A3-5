@@ -16,7 +16,7 @@ import type {
   RestrictedWikiSource,
   VetDocsBackupReminderEvaluation,
   VetDocsFolderMeta,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import { HealthReferenceModal, HealthReferencePanel } from '../HealthReferencePanel';
 import type { HealthReferenceVetDocsPort } from '../HealthReferencePanelPluginProps';
 

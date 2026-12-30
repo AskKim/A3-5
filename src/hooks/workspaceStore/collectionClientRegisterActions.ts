@@ -198,7 +198,7 @@ export function useCollectionClientRegisterActions(deps: CollectionActionsDeps) 
               isSameSpecies(r.species, reservation.species)
             );
             const { buildSuggestedAgreementNumber, evaluateReservationFinancials } =
-              await import('../../domain/clientCrm');
+              await import('@askkim/pedigree-crm/clientCrm/reservations');
             const agreementNumber =
               (reservation.agreementNumber || '').trim() ||
               prev?.agreementNumber ||

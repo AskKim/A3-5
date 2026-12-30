@@ -29,7 +29,7 @@ import {
   buildSpeciesHerdMap,
 } from './pedigreeCalculator';
 
-import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from './reportCatalog';
+import { buildReportCatalogForSpecies, ReportCatalogEntrySpec } from '@askkim/pedigree-reports/reportCatalog';
 
 import {
   REPORT_AUDIENCE_FILTERS,

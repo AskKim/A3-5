@@ -10,7 +10,7 @@ import { buildPedigreeSubjectGenetics, formatCompactCarrierDisclosure } from '..
 import { renderPedigreeAncestorCell } from '../pedigreeAncestorCell';
 import { formatGenotypeArray } from '../geneticsEngine';
 import { formatGrandChampionNumber } from '../grandChampionLabel';
-import { formatLegCount } from '../showResults';
+import { formatLegCount } from '@askkim/pedigree-shows/showResults';
 import {
   escapeSafeHtml as escapeHtml,
   sanitizeSafeRasterImageDataUrl,
@@ -38,7 +38,7 @@ import {
   createSpeciesCoiEvaluator,
   PedigreeSlot,
 } from '../pedigreeCalculator';
-import { buildAnimalProfileDeepLink, renderQrSvg } from '../qrCode';
+import { buildAnimalProfileDeepLink, renderQrSvg } from '@askkim/qr-codes/qrCode';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 import { BatchPrintLayout } from './layouts';

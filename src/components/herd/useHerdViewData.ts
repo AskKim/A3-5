@@ -49,7 +49,7 @@ import {
 } from '../../domain/carrierGenetics';
 import type { HerdCarrierFilterMode } from '../../domain/carrierGenetics';
 import { getGeneticsSpecForSpecies } from '../../domain/geneticsEngine';
-import { computeAnimalShowSummary } from '../../domain/showResults';
+import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';

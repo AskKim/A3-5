@@ -29,7 +29,7 @@ import {
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { formatCompactCarrierDisclosure } from '../../domain/carrierGenetics';
 import { buildShowHonorParts } from '../../domain/grandChampionLabel';
-import { formatLegCount } from '../../domain/showResults';
+import { formatLegCount } from '@askkim/pedigree-shows/showResults';
 
 import {
   Animal,

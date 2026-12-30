@@ -9,7 +9,7 @@ import {
   formatExternalCalendarTaskSummary,
   formatIcsAlarmTrigger,
   formatSystemTaskTitle,
-} from '../calendarExport';
+} from '@askkim/pedigree-calendar/calendarExport';
 import {
   Animal,
   WorkspaceTask,

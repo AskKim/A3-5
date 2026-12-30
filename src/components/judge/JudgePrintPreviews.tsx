@@ -9,11 +9,11 @@
  * every handler, submit lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards, formatting and copy.
  */
-import { buildJudgeContractFileName } from '../../domain/judgeNotebook';
+import { buildJudgeContractFileName } from '@askkim/pedigree-judge/judgeNotebook';
 import { JudgeAssignment } from '../../domain/models';
 import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
 import { PrintPreviewModal } from '../PrintPreviewModal';
-import type { JudgeNotebookSummary } from '../../domain/judgeNotebook';
+import type { JudgeNotebookSummary } from '@askkim/pedigree-judge/judgeNotebook';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 

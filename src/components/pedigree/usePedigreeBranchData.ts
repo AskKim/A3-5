@@ -23,7 +23,7 @@ import {
   getGen3BranchesWithKnownAncestors,
   type CoiAnalysis,
 } from '../../domain/pedigreeCalculator';
-import { computeAnimalShowSummary } from '../../domain/showResults';
+import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 import { resolveDrawnPedigreeGenerations } from './pedigreeScreenHelpers';
 
 export function usePedigreeBranchData(

@@ -9,7 +9,7 @@
  * `src/components/herd/animalProfile/AnimalProfileShows.tsx`.
  */
 import { Award } from 'lucide-react';
-import { formatLegCount } from '../../../domain/showResults';
+import { formatLegCount } from '@askkim/pedigree-shows/showResults';
 import { formatReadableDate } from '../../../domain/models';
 import { ModuleOwned } from '../../ModuleOwned';
 import type { AnimalProfileViewDeps } from './types';

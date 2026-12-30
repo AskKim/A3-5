@@ -7,7 +7,7 @@
  */
 
 import React from 'react';
-import { formatSystemTaskTitle } from '../../domain/calendarExport';
+import { formatSystemTaskTitle } from '@askkim/pedigree-calendar/calendarExport';
 import { buildGanttTimeline } from '../../domain/scheduler';
 import type { GanttWindowDays } from '../../domain/scheduler';
 import type {

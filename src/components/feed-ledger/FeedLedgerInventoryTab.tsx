@@ -21,7 +21,7 @@
 
 import {
   isFeedBatchLowStock,
-} from '../../domain/feedInventory';
+} from '@askkim/pedigree-feed/feedInventory';
 import {
   formatByteSizePure,
 } from '../../domain/imageOptimizationSpec';

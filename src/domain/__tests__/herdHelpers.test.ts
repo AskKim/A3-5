@@ -20,7 +20,7 @@ import {
   buildBinderDividerTabsFragment,
   groupBinderDividerAnimals,
   insertBinderDividerTabs,
-} from '../binderDividerTabs';
+} from '@askkim/binder/binderDividerTabs';
 import { formatSpeciesRecordBreakdown } from '../speciesRecordBreakdown';
 import { makeAnimal, makeCompactSampleSnapshot } from './testFixtures';
 

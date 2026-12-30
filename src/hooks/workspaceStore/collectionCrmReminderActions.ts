@@ -16,7 +16,7 @@ import { requireAdapter } from '../../domain/models/helpers';
 import type { CollectionActionsDeps } from './collectionActionDeps';
 import {
   CrmFollowUpReminder,
-} from '../../domain/clientCrm';
+} from '@askkim/pedigree-crm/clientCrm';
 
 import {
   WorkspaceTask,

@@ -11,10 +11,10 @@
 import { useCallback } from 'react';
 import React from 'react';
 import { sanitizeFileName, validateUploadFileSize } from '../../domain/inputSanitization';
-import { evaluateVetDocsBackupReminder, isPdfFileName } from '../../domain/healthReference';
+import { evaluateVetDocsBackupReminder, isPdfFileName } from '@askkim/health-reference/healthReference';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { downloadBlobDirect } from '@utils/webFileActions';
-import { MAX_VET_PDF_PREVIEW_BYTES } from '../../domain/healthReference';
+import { MAX_VET_PDF_PREVIEW_BYTES } from '@askkim/health-reference/healthReference';
 import type { HealthReferencePanelProps } from '../HealthReferencePanelPluginProps';
 import type { HealthReferencePanelState } from './healthReferencePanelStateType';
 
@@ -155,7 +155,7 @@ export function useHealthReferencePanelActionsFolder(
   const handlePickedPdfFiles = useCallback(async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setPanelError(null);
-    const added: import('../../domain/healthReference').VetDocFileEntry[] = [];
+    const added: import('@askkim/health-reference/healthReference').VetDocFileEntry[] = [];
     const skipped: string[] = [];
 
     for (let i = 0; i < files.length; i += 1) {
@@ -210,7 +210,7 @@ export function useHealthReferencePanelActionsFolder(
     }
   }, [pickedEntries, setPickedEntries, setPanelError, pickedFileMapRef, pdfFileInputRef]);
 
-  const handlePreviewEntry = useCallback((entry: import('../../domain/healthReference').VetDocFileEntry) => {
+  const handlePreviewEntry = useCallback((entry: import('@askkim/health-reference/healthReference').VetDocFileEntry) => {
     pdfOpenLock.runLocked(async () => {
       setPanelError(null);
       try {

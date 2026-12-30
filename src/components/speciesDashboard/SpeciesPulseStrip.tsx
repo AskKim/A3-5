@@ -33,8 +33,8 @@ import type {
   WorkspaceSettings,
 } from '../../domain/models';
 import type { ActiveSpeciesData, WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
-import type { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
-import type { evaluateFeedInventorySummary } from '../../domain/feedInventory';
+import type { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
+import type { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 
 const SHARED_CLASS_1 = 'text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
 const SHARED_CLASS_2 = 'text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
