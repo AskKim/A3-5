@@ -50,3 +50,5 @@ Module-chart walk on the admin-on build from `origin/main` `309fe59a` (the statu
 ### Why the `e-legs` row fails
 
 The row names the E-Legs screen, its chunk, the Herd `E-Legs` button, the leg summary on the profile, the show records and certificate photos in `shows`, and stable leg counts. It does not name that the animal profile's E-Leg certificate thumbnail viewer is owned by `e-legs` (`src/components/herd/animalProfile/AnimalProfileShows.tsx:148`, `ModuleOwned moduleId="e-legs" label="E-Leg certificate viewer"`). With a certificate attached, hiding `e-legs` leaves the `E-Leg Certificates (1)` heading and count but removes the thumbnail and its `Pacific Northwest ARBA All-Breed Show` caption at both widths.
+
+**Row words corrected:** the `e-legs` row now names the animal-profile E-Leg certificate thumbnails and captions that leave while the `E-Leg Certificates` heading and its count stay (follow-up docs commit).
