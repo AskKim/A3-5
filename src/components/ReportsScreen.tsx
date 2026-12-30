@@ -14,10 +14,13 @@
  * white-paper PDF printing via `PrintPreviewModal`.
  */
 
+import { useMemo } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
 import { ReportsDirectory } from './reportsScreen/ReportsDirectory';
+import { buildLossTrendSummary } from '../domain/lossTrendSummary';
+import { isSameSpecies } from '../domain/models/helpers/displayText';
 import { ReportsPreview } from './reportsScreen/ReportsPreview';
 import { NoSpeciesReports } from './reportsScreen/EmptyStates';
 import { useReportsScreen } from './reportsScreen/useReportsScreen';
@@ -25,6 +28,21 @@ import type { ReportsScreenProps } from './reportsScreen/shared';
 
 export function ReportsScreen(props: ReportsScreenProps) {
   const state = useReportsScreen(props);
+
+  const lossSummary = useMemo(() => {
+    if (!props.snapshot || !state.selectedSpeciesProfile) return null;
+    const animals = props.snapshot.animals.filter(
+      (a) =>
+        isSameSpecies(a.species, state.selectedSpeciesProfile!.name) &&
+        (          a.status === 'Deceased' ||
+          a.culled === true ||
+          Boolean(a.deceasedDateIso?.trim()) ||
+          Boolean(a.cullReason?.trim()) ||
+          Boolean(a.deathCause?.trim()) ||
+          Boolean(a.cullDateIso?.trim()))
+    );
+    return buildLossTrendSummary(animals, state.selectedSpeciesProfile);
+  }, [props.snapshot, state.selectedSpeciesProfile]);
 
   return (
     <div className="space-y-4">
@@ -219,6 +237,71 @@ export function ReportsScreen(props: ReportsScreenProps) {
             Dismiss
           </button>
         </div>
+      )}
+
+      {state.selectedSpeciesProfile && (
+        <section
+          aria-label="Cause of loss and morbidity trend summary"
+          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3"
+        >
+          <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
+            Cause of loss &amp; morbidity trend
+          </h2>
+          {lossSummary && lossSummary.isEmpty ? (
+            <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+              No loss records for {state.selectedSpeciesProfile.name} yet.
+            </p>
+          ) : (
+            lossSummary && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <div className="font-semibold text-[var(--workspace-muted)] mb-1">By tag</div>
+                  <ul className="space-y-0.5">
+                    {lossSummary.byTag.map((x) => (
+                      <li key={x.label} className="flex justify-between gap-2">
+                        <span>{x.label}</span>
+                        <span className="font-mono tabular-nums">{x.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="font-semibold text-[var(--workspace-muted)] mb-1">By season</div>
+                  <ul className="space-y-0.5">
+                    {lossSummary.bySeason.map((x) => (
+                      <li key={x.label} className="flex justify-between gap-2">
+                        <span>{x.label}</span>
+                        <span className="font-mono tabular-nums">{x.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="font-semibold text-[var(--workspace-muted)] mb-1">By age group</div>
+                  <ul className="space-y-0.5">
+                    {lossSummary.byAgeGroup.map((x) => (
+                      <li key={x.label} className="flex justify-between gap-2">
+                        <span>{x.label}</span>
+                        <span className="font-mono tabular-nums">{x.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <div className="font-semibold text-[var(--workspace-muted)] mb-1">By cage zone</div>
+                  <ul className="space-y-0.5">
+                    {lossSummary.byCageZone.map((x) => (
+                      <li key={x.label} className="flex justify-between gap-2">
+                        <span>{x.label}</span>
+                        <span className="font-mono tabular-nums">{x.count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            )
+          )}
+        </section>
       )}
 
       {/* Main Split Workspace (Desktop) / Switchable Catalog <-> Preview (Mobile) */}

@@ -23,6 +23,7 @@ import {
   evaluateProcessingSummary,
 } from '../../domain/economicsLedger';
 
+
 import {
   formatCurrencyCents,
   formatReadableDate,
@@ -39,6 +40,7 @@ import {
   processingToDraft,
 } from './ledgerDrafts';
 
+import { useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { Animal, SpeciesProfile, WeightUnit } from '../../domain/models';
 
@@ -83,6 +85,73 @@ export function ProcessingTab({
   speciesProfile,
   weightUnit,
 }: ProcessingTabProps) {
+  const lossSummary = useMemo(() => {
+    const animals = Array.from(herdById.values()).filter(
+      (a) =>
+        a.species === speciesProfile.name &&
+        (a.status === 'Deceased' ||
+          a.culled === true ||
+          Boolean(a.deceasedDateIso?.trim()) ||
+          Boolean(a.cullReason?.trim()) ||
+          Boolean(a.deathCause?.trim()) ||
+          Boolean(a.cullDateIso?.trim()))
+    );
+    const tagCounts = new Map<string, number>();
+    const seasonCounts = new Map<string, number>();
+    const ageCounts = new Map<string, number>();
+    const zoneCounts = new Map<string, number>();
+    const UNSPEC = 'Unspecified';
+    for (const a of animals) {
+      const tag = (a.deathCause || a.cullReason || '').trim() || UNSPEC;
+      const date = (a.deceasedDateIso || a.cullDateIso || '').trim();
+      let season = UNSPEC;
+      if (date) {
+        const m = Number(date.slice(5, 7));
+        const y = Number(date.slice(0, 4));
+        const name =
+          m >= 3 && m <= 5
+            ? 'Spring'
+            : m >= 6 && m <= 8
+            ? 'Summer'
+            : m >= 9 && m <= 11
+            ? 'Fall'
+            : 'Winter';
+        season = `${name} ${y}`;
+      }
+      let age = UNSPEC;
+      const status = (a.status || '').trim();
+      if (status === 'Kit') age = 'Kit';
+      else if (status === 'Junior') age = 'Junior';
+      else if (a.birthDateIso && date) {
+        const juniorMonths = speciesProfile.juniorAgeMonths && speciesProfile.juniorAgeMonths > 0 ? speciesProfile.juniorAgeMonths : 4;
+        const birthMs = Date.parse(`${a.birthDateIso}T00:00:00Z`);
+        const dateMs = Date.parse(`${date}T00:00:00Z`);
+        if (Number.isFinite(birthMs) && Number.isFinite(dateMs) && dateMs >= birthMs) {
+          const months = (dateMs - birthMs) / (1000 * 60 * 60 * 24 * 30.4);
+          if (months < juniorMonths) age = 'Kit';
+          else if (status === 'Active' || status === 'Retired' || status === 'Archived' || status === 'Sold' || status === 'Deceased' || !status) age = 'Senior';
+        }
+      }
+      const zone = (a.cageLocation || '').trim() || UNSPEC;
+      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+      seasonCounts.set(season, (seasonCounts.get(season) || 0) + 1);
+      ageCounts.set(age, (ageCounts.get(age) || 0) + 1);
+      zoneCounts.set(zone, (zoneCounts.get(zone) || 0) + 1);
+    }
+    const toCounts = (m: Map<string, number>) =>
+      Array.from(m.entries())
+        .map(([label, count]) => ({ label, count }))
+        .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+    return {
+      totalCount: animals.length,
+      isEmpty: animals.length === 0,
+      byTag: toCounts(tagCounts),
+      bySeason: toCounts(seasonCounts),
+      byAgeGroup: toCounts(ageCounts),
+      byCageZone: toCounts(zoneCounts),
+    };
+  }, [herdById, speciesProfile]);
+
   return (
     <>
 {/* TAB 2: MEAT & PELT PROCESSING YIELDS */}
@@ -365,6 +434,67 @@ export function ProcessingTab({
               </div>
             );
           })}
+        </div>
+      )}
+    </section>
+
+    <section
+      aria-label="Cause of loss and morbidity trend summary"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3"
+    >
+      <h2 className="text-sm font-bold text-[var(--workspace-ink)]">
+        Cause of loss &amp; morbidity trend
+      </h2>
+      {lossSummary.isEmpty ? (
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+          No loss records for {speciesProfile.name} yet.
+        </p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <div className="font-semibold text-[var(--workspace-muted)] mb-1">By tag</div>
+            <ul className="space-y-0.5">
+              {lossSummary.byTag.map((x) => (
+                <li key={x.label} className="flex justify-between gap-2">
+                  <span>{x.label}</span>
+                  <span className="font-mono tabular-nums">{x.count}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-semibold text-[var(--workspace-muted)] mb-1">By season</div>
+            <ul className="space-y-0.5">
+              {lossSummary.bySeason.map((x) => (
+                <li key={x.label} className="flex justify-between gap-2">
+                  <span>{x.label}</span>
+                  <span className="font-mono tabular-nums">{x.count}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-semibold text-[var(--workspace-muted)] mb-1">By age group</div>
+            <ul className="space-y-0.5">
+              {lossSummary.byAgeGroup.map((x) => (
+                <li key={x.label} className="flex justify-between gap-2">
+                  <span>{x.label}</span>
+                  <span className="font-mono tabular-nums">{x.count}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <div className="font-semibold text-[var(--workspace-muted)] mb-1">By cage zone</div>
+            <ul className="space-y-0.5">
+              {lossSummary.byCageZone.map((x) => (
+                <li key={x.label} className="flex justify-between gap-2">
+                  <span>{x.label}</span>
+                  <span className="font-mono tabular-nums">{x.count}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
     </section>
