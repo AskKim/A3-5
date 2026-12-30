@@ -19,6 +19,7 @@ export interface AnimalPhotoUploadHeaderProps {
   optimizeStatus: string;
   preset: ReturnType<typeof resolveImageOptimizationPreset>;
   photos: AnimalPhoto[];
+  animalName: string;
   totalStoredBytes: number;
   totalSavingsPct: number;
   totalOrigBytes: number;
@@ -33,6 +34,7 @@ export function AnimalPhotoUploadHeader({
   optimizeStatus,
   preset,
   photos,
+  animalName,
   totalStoredBytes,
   totalSavingsPct,
   totalOrigBytes,
@@ -96,7 +98,7 @@ export function AnimalPhotoUploadHeader({
 
       {photos.length === 0 && !photoOffNotice && (
         <p className="text-xs text-[var(--workspace-muted)]">
-          No photos yet. Use the button below to add photos of this rabbit.
+          No photos yet. Press + Add Photos above to add photos of {animalName}.
         </p>
       )}
     </>

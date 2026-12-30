@@ -190,7 +190,10 @@ export function AnimalSubsetExportPanel({
               Selection
             </legend>
             {pickerAnimals.length === 0 ? (
-              <p className="text-xs text-[var(--workspace-muted)]">No animals match this breed.</p>
+              <p className="text-xs text-[var(--workspace-muted)]">
+                No animals match this breed. Add an animal in Herd first, or pick another breed
+                above.
+              </p>
             ) : (
               <div className="max-h-48 overflow-y-auto rounded-xl border border-[var(--workspace-border)] p-2 space-y-1">
                 {pickerAnimals.map((animal) => {

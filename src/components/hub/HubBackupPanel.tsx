@@ -548,6 +548,12 @@ export function HubBackupPanel({
         )}
       </div>
 
+      {totalArchivePhotos === 0 && (
+        <p className={HUB_MUTED_TEXT_CLASS}>
+          No animal photos saved yet. Add photos to an animal in Herd first.
+        </p>
+      )}
+
       {backupFeedback && !backupError && (
         <div
           ref={backupFeedbackRef}
