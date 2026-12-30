@@ -883,9 +883,11 @@ export default defineConfig(() => {
             'assets/RecurringChoreControls-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
-            // WO-86 health watch follow-up pin: the Watch Closely control and Health Watch card load
-            // through dynamic `import()` + React.lazy, never on an offline boot, so this new chunk
-            // stays out of the precache and the install budget does not grow.
+            // WO-86 health watch follow-up pin + OFFLINE-SURFACE-1 (2026-12-30): the Watch Closely
+            // control and Health Watch card load through dynamic `import()` only when the keeper
+            // presses `Show Health Watch` on the animal profile or Species Hub. Opening either
+            // screen offline never imports this chunk; it stays out of the precache so the install
+            // budget does not grow, and a press while offline leaves the screen in place.
             'assets/HealthWatchUi-*.js',
             // WO-84 Today's Wrap-Up summary sheet: loaded only through dynamic `import()` from the
             // dashboard button, never on an offline boot, so this new chunk stays out of the
