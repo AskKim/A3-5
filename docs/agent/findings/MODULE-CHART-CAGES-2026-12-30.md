@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-CAGES — Cages row omits the hub chore and task words, the Bench lane wording and the Shortcuts Help row change
 
-**Status:** Open, not fixed.
+**Status:** FIXED — commit `967404ded`, merged as `d641b969d` (2026-12-30).
 
 ## PART 1 — FOR HUMANS
 
