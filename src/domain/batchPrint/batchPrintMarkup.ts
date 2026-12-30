@@ -4,6 +4,11 @@
  *
  * Static HTML/CSS templates and the compact 3-generation table builder extracted from
  * `documents.ts` so its logic stays small to read.
+ *
+ * PART 1 — FOR HUMANS: Static HTML and CSS templates and the compact three-generation table builder extracted from batch print documents.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import { formatCompactCarrierDisclosure } from '../carrierGenetics';

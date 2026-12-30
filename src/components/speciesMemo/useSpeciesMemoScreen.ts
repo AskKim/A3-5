@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: The Species Memo screen state hook: species scope, draft, preview mode, save state and flush handling.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Owns the screen state and returns the model object its parts receive.
+ */
 import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { appendMemoTemplate, loadMemoPinPreference, saveMemoPinPreference, type MemoTemplate } from '../../domain/memoTemplates';

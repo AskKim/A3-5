@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: The Species Memo editor: formatting toolbar, inline token preview, checklist blocks and save and pin controls.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
+ */
 import { Bold, Italic, Heading2, List, CheckSquare, Calendar, Smile, FilePlus2, Pin, Trash2 } from 'lucide-react';
 import { formatReadableDate, localDayIso, todayDateIso } from '../../domain/models';
 import { MEMO_STARTER_TEMPLATES } from '../../domain/memoTemplates';

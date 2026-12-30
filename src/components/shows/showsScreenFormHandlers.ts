@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Show create/edit handlers and result/upload handlers for the Shows screen.
+ *
+ * PART 1 — FOR HUMANS: Show create and edit handlers and result and certificate upload handlers for the Shows screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 import React, { useCallback } from 'react';
 import { isImageFileLike, sanitizeFileName } from '../../domain/inputSanitization';

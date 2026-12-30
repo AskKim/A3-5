@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Show create/edit/delete, result, upload, validation and save handlers for the Shows screen.
+ *
+ * PART 1 — FOR HUMANS: Show create, edit, delete, result, upload, validation and save handlers for the Shows screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 import React, { useCallback } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';

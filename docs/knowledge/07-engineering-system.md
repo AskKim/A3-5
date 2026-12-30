@@ -395,8 +395,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 113,475 | `rg` it for the component name |
-| `src/domain/README.md` | 50,008 | `rg` it for the module name |
+| `src/components/README.md` | 120,755 | `rg` it for the component name |
+| `src/domain/README.md` | 51,679 | `rg` it for the module name |
 | `scripts/README.md` | 50,632 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 40,237 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |

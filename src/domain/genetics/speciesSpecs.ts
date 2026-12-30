@@ -1,4 +1,11 @@
 /** @license AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: Species genetics specifications: loci, alleles, inheritance modes, variety presets, phenotype classification, pairing alerts and Punnett outcomes.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
+ */
 import { Animal, BiologicalSex } from '../models';
 import { getSpeciesPack } from '../models/speciesPack.interface';
 type InheritanceMode = 'autosomal' | 'x_linked' | 'incomplete_dominant' | 'codominant';

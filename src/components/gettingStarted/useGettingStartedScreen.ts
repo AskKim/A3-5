@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Getting Started screen state, sample-size estimate loading, species selection and finish handlers.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Owns the screen state and returns the model object its parts receive.
  */
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { type WorkspaceSettings, type WorkspaceSnapshot } from '../../domain/models';

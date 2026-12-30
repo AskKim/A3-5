@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: Builds the show-day packing checklist from show entries, care logs, active withdrawal holds and animal needs.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
+ */
 import { Animal, CareLog, ShowEvent, YMD_DATE } from './models';
 import { buildWithdrawalByAnimalMap } from './alerts';
 

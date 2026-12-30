@@ -5,6 +5,11 @@
  * Manual service-worker update governor (auto / notify / pinned), uncached
  * version/status gate and controllerchange single-reload handshake.
  * Replaces blind autoUpdate reloads so updates never swap chunks mid-edit or install revoked releases.
+ *
+ * PART 1 — FOR HUMANS: Manual service-worker update governor (auto, notify or pinned), uncached version and status gate and single-reload controllerchange handshake.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import { useEffect, useState } from 'react';

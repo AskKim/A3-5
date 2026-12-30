@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Pedigree OCR scanner panel's second part: page review, page list, active page and raw OCR text controls.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 
 import { ChevronDown, ChevronUp, FileText } from 'lucide-react';

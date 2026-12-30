@@ -5,6 +5,11 @@
  * Module ids and build-hiding tables for the Module Hider.
  * Framework ids are listed here; content ids come from `./contentPluginManifest`.
  * Keep this leaf dependency-free for `vite.config.ts` and the Node gates.
+ *
+ * PART 1 — FOR HUMANS: Module ids and build-hiding tables for the Module Hider: framework ids, content plugin route ids, default statuses and the hidden module list.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import {
