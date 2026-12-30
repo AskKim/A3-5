@@ -65,6 +65,7 @@ import {
   supportsLanWebRtcP2p,
 } from '../../app/ports/p2pLanChannel';
 import { copyTextWithFallback } from '@utils/webFileActions';
+import { buildGanttPrintSheetHtml } from '../../domain/ganttPrintSheet';
 import type { GanttPrintDays, GanttPrintEvent } from '../../domain/ganttPrintSheet';
 import {
   SHARED_CLASS_1,
@@ -233,11 +234,10 @@ export function SchedulerGantt({
   }, [timeline.lanes, settings.calendarSync, taskTitleContext]);
 
   const buildPrintSheet = useCallback(
-    async (days: GanttPrintDays) => {
+    (days: GanttPrintDays) => {
       setPrintSheetBusy(true);
       setPrintSheetError(null);
       try {
-        const { buildGanttPrintSheetHtml } = await import('../../domain/ganttPrintSheet');
         const doc = buildGanttPrintSheetHtml({
           events: printEvents,
           startIso: today,
@@ -259,7 +259,7 @@ export function SchedulerGantt({
 
   const handlePrintDaysChange = (nextDays: GanttPrintDays) => {
     setPrintDays(nextDays);
-    if (printSheet) void buildPrintSheet(nextDays);
+    if (printSheet) buildPrintSheet(nextDays);
   };
 
   const escalatedBars = useMemo(() => {
@@ -723,7 +723,7 @@ export function SchedulerGantt({
 
           <button
             type="button"
-            onClick={() => void buildPrintSheet(printDays)}
+            onClick={() => buildPrintSheet(printDays)}
             aria-haspopup="dialog"
             disabled={printSheetBusy}
             className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"

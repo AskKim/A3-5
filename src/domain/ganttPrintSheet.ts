@@ -32,7 +32,6 @@ const MONTH_SHORT = [
   'Nov',
   'Dec',
 ] as const;
-const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 export type GanttPrintDays = 14 | 30;
 
@@ -222,36 +221,20 @@ export function buildGanttPrintWindow(input: BuildGanttPrintWindowInput): GanttP
   };
 }
 
-function renderAxis(startDay: number, days: GanttPrintDays): string {
-  const cells: string[] = [];
-  for (let offset = 0; offset < days; offset += 1) {
-    const date = new Date((startDay + offset) * DAY_MS);
-    const weekday = WEEKDAY_SHORT[date.getUTCDay()] ?? '';
-    const dayOfMonth = String(date.getUTCDate());
-    cells.push(
-      `<div class="axis-cell${offset % 7 === 0 ? ' axis-week' : ''}"><span class="axis-dow">${weekday.slice(
-        0,
-        1
-      )}</span><span class="axis-day">${dayOfMonth}</span></div>`
-    );
-  }
-  return `<div class="axis" style="--days:${days}">${cells.join('')}</div>`;
-}
-
 function renderBarRow(bar: GanttPrintBar, days: GanttPrintDays): string {
   const clipParts: string[] = [];
   if (bar.clippedStart) clipParts.push('starts before window');
   if (bar.clippedEnd) clipParts.push('runs past window');
   const clipNote = clipParts.length > 0 ? ` · ${clipParts.join(' · ')}` : '';
-  return `<li class="event-row" data-event-id="${escapeSheetHtml(bar.id)}">
-      <div class="event-head">
-        <span class="event-label">${escapeSheetHtml(bar.label)}</span>
-        <span class="event-dates">${escapeSheetHtml(bar.dateRangeText)} (${bar.spanDays} day${
+  return `<li data-event-id="${escapeSheetHtml(bar.id)}">
+      <div class="e">
+        <span class="l">${escapeSheetHtml(bar.label)}</span>
+        <span class="d">${escapeSheetHtml(bar.dateRangeText)} (${bar.spanDays} day${
           bar.spanDays === 1 ? '' : 's'
         })${escapeSheetHtml(clipNote)}</span>
       </div>
-      <div class="track" style="--days:${days}">
-        <span class="bar" style="grid-column:${bar.startOffsetDays + 1} / span ${bar.spanDays}"></span>
+      <div class="t" style="--d:${days}">
+        <span class="b" style="grid-column:${bar.startOffsetDays + 1} / span ${bar.spanDays}"></span>
       </div>
     </li>`;
 }
@@ -286,57 +269,24 @@ export function buildGanttPrintSheetHtml(
   const speciesName = (input.speciesName || '').trim() || 'Species';
   const rangeLabel = printWindow.days === 14 ? '2-Week' : '30-Day';
   const title = `Gantt Wall Schedule — ${speciesName} (${rangeLabel})`;
-  const windowStartDay = utcDayNumber(printWindow.startIso) ?? printedDay;
-  const countLabel = `${printWindow.bars.length} scheduled item${printWindow.bars.length === 1 ? '' : 's'} · ${printWindow.dateRangeText}`;
+  const countLabel = `${printWindow.bars.length} item${printWindow.bars.length === 1 ? '' : 's'} · ${printWindow.dateRangeText}`;
 
   const bodyContent =
     printWindow.bars.length > 0
-      ? `${renderAxis(windowStartDay, printWindow.days)}
-    <ul class="event-list">
-      ${printWindow.bars.map((bar) => renderBarRow(bar, printWindow.days)).join('\n      ')}
-    </ul>`
-      : `<p class="empty-message">No scheduled tasks in this ${rangeLabel.toLowerCase()} window (${escapeSheetHtml(
+      ? `<ul>${printWindow.bars.map((bar) => renderBarRow(bar, printWindow.days)).join('')}</ul>`
+      : `<p class="m">No scheduled tasks in this ${rangeLabel.toLowerCase()} window (${escapeSheetHtml(
           printWindow.dateRangeText
         )}).</p>`;
 
-  const styles = `
-  @page { size: letter landscape; margin: ${SHEET_MARGIN_MM}mm; }
-  :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
-  body { margin: 0; padding: 16px; font-family: Helvetica, Arial, sans-serif; }
-  .sheet { width: 100%; max-width: 1040px; margin: 0 auto; background: #ffffff; color: #000000; }
-  .sheet-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px 18px; border-bottom: 5px solid #000000; padding-bottom: 8px; margin-bottom: 12px; }
-  .sheet-kicker { font-size: 13px; font-weight: bold; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 3px; }
-  .sheet-title { font-size: 30px; font-weight: bold; line-height: 1.08; margin: 0; overflow-wrap: anywhere; }
-  .sheet-stamp { font-size: 13px; line-height: 1.4; text-align: right; }
-  .axis { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); border-top: 2px solid #000000; border-bottom: 2px solid #000000; margin-bottom: 4px; }
-  .axis-cell { text-align: center; font-size: 9px; line-height: 1.2; padding: 2px 0; border-left: 1px solid #cccccc; overflow-wrap: anywhere; }
-  .axis-cell:first-child { border-left: 0; }
-  .axis-week { border-left: 2px solid #000000; }
-  .axis-dow { display: block; font-weight: bold; }
-  .event-list { list-style: none; margin: 0; padding: 0; }
-  .event-row { break-inside: avoid; page-break-inside: avoid; border-bottom: 2px solid #000000; padding: 6px 0; }
-  .event-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-bottom: 4px; }
-  .event-label { font-size: 15px; font-weight: bold; line-height: 1.2; overflow-wrap: anywhere; word-break: break-word; }
-  .event-dates { font-size: 12px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
-  .track { display: grid; grid-template-columns: repeat(var(--days), minmax(0, 1fr)); height: 22px; border: 2px solid #000000; background-image: linear-gradient(to right, #cccccc 1px, transparent 1px); background-size: calc(100% / var(--days)) 100%; }
-  .bar { display: block; height: 100%; border: 2px solid #000000; background-color: #ffffff; background-image: repeating-linear-gradient(45deg, #000000 0, #000000 2px, #ffffff 2px, #ffffff 6px); box-sizing: border-box; }
-  .empty-message { border: 4px solid #000000; padding: 20px; margin: 18px 0; font-size: 22px; font-weight: bold; line-height: 1.25; overflow-wrap: anywhere; }
-  .sheet-footer { border-top: 2px solid #000000; margin-top: 12px; padding-top: 6px; font-size: 12px; overflow-wrap: anywhere; }
-  @media print and (orientation: portrait) {
-    body { padding: 8px; }
-    .sheet-title { font-size: 24px; }
-    .event-label { font-size: 13px; }
-    .track { height: 18px; }
-  }
-`;
+  const styles = `@page{size: letter landscape;margin:${SHEET_MARGIN_MM}mm}body{margin:0;padding:12px;font-family:Helvetica,Arial,sans-serif;background:#fff;color:#000}.s{max-width:1040px;margin:0 auto}.h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 16px;border-bottom:4px solid #000;padding-bottom:6px;margin-bottom:10px}.k{font-size:12px;font-weight:bold;margin:0 0 2px}h1{font-size:28px;line-height:1.1;margin:0;overflow-wrap:anywhere}.st{font-size:12px;line-height:1.35;text-align:right}ul{list-style:none;margin:0;padding:0}li{break-inside:avoid;page-break-inside:avoid;border-bottom:2px solid #000;padding:5px 0}.e{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;margin-bottom:3px}.l{font-size:14px;font-weight:bold;line-height:1.2;overflow-wrap:anywhere;word-break:break-word}.d{font-size:11px;line-height:1.25;overflow-wrap:anywhere}.t{display:grid;grid-template-columns:repeat(var(--d),minmax(0,1fr));height:20px;border:2px solid #000;background-image:linear-gradient(to right,#ccc 1px,transparent 1px);background-size:calc(100% / var(--d)) 100%}.b{display:block;height:100%;border:2px solid #000;background-color:#fff;background-image:repeating-linear-gradient(45deg,#000 0,#000 2px,#fff 2px,#fff 6px)}.m{border:3px solid #000;padding:16px;margin:14px 0;font-size:20px;font-weight:bold;overflow-wrap:anywhere}@media print and (orientation:portrait){body{padding:6px}}`;
 
-  const body = `<main class="sheet">
-    <header class="sheet-header">
+  const body = `<main class="s">
+    <header class="h">
       <div>
-        <p class="sheet-kicker">${escapeSheetHtml(workspaceName)} · ${escapeSheetHtml(speciesName)}</p>
-        <h1 class="sheet-title">${escapeSheetHtml(title)}</h1>
+        <p class="k">${escapeSheetHtml(workspaceName)} · ${escapeSheetHtml(speciesName)}</p>
+        <h1>${escapeSheetHtml(title)}</h1>
       </div>
-      <div class="sheet-stamp">
+      <div class="st">
         <div>Printed <time datetime="${escapeSheetHtml(printedOnIso)}">${escapeSheetHtml(
           printedLabel
         )}</time></div>
@@ -344,9 +294,6 @@ export function buildGanttPrintSheetHtml(
       </div>
     </header>
     ${bodyContent}
-    <footer class="sheet-footer">Printed from ${escapeSheetHtml(
-      appName
-    )} on ${escapeSheetHtml(printedLabel)}. Pin this sheet where helpers can see it.</footer>
   </main>`;
 
   return {

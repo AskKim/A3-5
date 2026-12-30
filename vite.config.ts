@@ -1164,15 +1164,7 @@ export default defineConfig(() => {
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
-              {
-                // WO-85: the printable Gantt wall sheet builder is a zero-import pure module. It
-                // rides in the existing lazy PhotoCompareDialog chunk, which is already outside the
-                // precache, so the feature adds no chunk, no static edge and no precache KiB.
-                name: 'PhotoCompareDialog',
-                test: /[\\/]src[\\/]components[\\/]PhotoCompareDialog\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
-                includeDependenciesRecursively: false,
-                priority: 42,
-              },
+
 
               {
                 name: 'BenchScreen',
