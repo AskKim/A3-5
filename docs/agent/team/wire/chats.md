@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 10:53 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: R10(b) correction2: split showsScreenHandlers.ts (403 lines) into showsScreenFormHandlers.ts (186) + showsScreenSaveHandlers.ts (165) + showsScreenHandlers.ts (61); all parts now under 300 lines. Pure move, no copy/styling/dep/flag changes.
+- Ref: All 9 files under 300 lines: host 170, ShowDayPackingSection 100, ShowsScreenEditorModal 174, ShowsScreenModals 181, ShowsTransferCard 132, showsShared 10, showsScreenState 165, showsScreenFormHandlers 186, showsScreenSaveHandlers 165, showsScreenHandlers 61, useShowsScreen 300. Checks: tsc PASS, 30 shows render tests PASS, verify:fast PASS, verify:layers PASS, verify-bundle-budget PASS (dev preview 115 chunks / 656 edges / 306 KiB / 109 entries / 5022 KiB; keeper 105 / 582 / 306 / 99 / 4668). Landing merge 50eb1ea240089c40afde959f472c60af0c229359 on origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 10:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: R10(b) split ShowsScreen.tsx (originally 1,160 lines) into host (170 lines) + parts in src/components/shows/: ShowDayPackingSection.tsx (100), ShowsScreenEditorModal.tsx (174), ShowsScreenModals.tsx (181), ShowsTransferCard.tsx (132), showsScreenState.ts (113), showsScreenHandlers.ts (403), useShowsScreen.ts (300), showsShared.ts (10); pure move, no copy/styling/dep/flag changes; cached bytes flat at 5,019 KiB of 5,022 KiB.
