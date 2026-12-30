@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1554
+- **Total Non-Test Source Modules:** 1555
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1441 (92.7%)
-  - Domain Engines (`src/domain/`): 369
+- **Content-Specific Modules:** 1442 (92.7%)
+  - Domain Engines (`src/domain/`): 370
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1441)
+## 2. Content-Specific Modules (1442)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (369)
+### Domain Engines & Compatibility Facades (`src/domain/`) (370)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -284,6 +284,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/exporters/registry/builtinExporters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/catalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/favoriteTrips.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/feedBurnRate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/feedShoppingList.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
