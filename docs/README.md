@@ -94,12 +94,12 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 
 ## Knowledge base
 
-[`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) is the whole-repository map, written for a person and an
-assistant at once. It is generated from the chapters below plus live facts, so edit the chapter —
-never the render — and run `npm run knowledge:write`; `npm run verify:knowledge-base` fails when the
-render is stale.
+[`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) is the link tree into the knowledge base, written for a
+person and an assistant at once. The prose lives in the chapters below, and each chapter carries its
+own generated facts, so edit the chapter — never the render — and run `npm run knowledge:write`;
+`npm run verify:knowledge-base` fails when the link tree or a generated block is stale.
 
-- [`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) — the single-document render (start here).
+- [`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) — the eleven-link index (start here).
 - [`knowledge/01-system-overview.md`](./knowledge/01-system-overview.md) — what the product is, the stack, the layers, the request path and the footprint.
 - [`knowledge/02-frontend.md`](./knowledge/02-frontend.md) — boot, routes, screens, the store contract, design tokens, accessibility and performance posture.
 - [`knowledge/03-data-and-storage.md`](./knowledge/03-data-and-storage.md) — the SQLite schema, persistence routing, OPFS, backups, restore order, sync and memory budgets.
