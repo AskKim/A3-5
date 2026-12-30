@@ -11,6 +11,7 @@
 import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { buildMileageDraftFromShow } from '../domain/favoriteTrips';
+import { summarizeGcLegProgress } from '../domain/gcLegProgress';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
 import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
 import { ShowsTransferCard } from './shows/ShowsTransferCard';
@@ -37,6 +38,7 @@ export interface ShowsScreenProps {
   today: string;
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
+  onOpenELegs?: () => void;
   onSaveShow: SpeciesDashboardStore['saveShow'];
   onDeleteShow: SpeciesDashboardStore['deleteShow'];
 }
@@ -51,6 +53,7 @@ export function ShowsScreen({
   today,
   onBackToHub,
   onOpenAnimal,
+  onOpenELegs,
   onSaveShow,
   onDeleteShow,
 }: ShowsScreenProps) {
@@ -69,6 +72,7 @@ export function ShowsScreen({
   );
 
   const [selectedShowId, setSelectedShowId] = useState<string>(shows[0]?.id ?? '');
+  const gcLegSummary = summarizeGcLegProgress(animals, shows, careLogs, today);
   const [mileageShortcutStatus, setMileageShortcutStatus] = useState<string>('');
   const handleLogMileageForShow = () => {
     const show = shows.find((s) => s.id === selectedShowId);
@@ -201,6 +205,36 @@ export function ShowsScreen({
         <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-muted)]">
           {mileageShortcutStatus || 'Choose a show to build a mileage draft.'}
         </p>
+      </section>
+
+      <section
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-3"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="font-display text-base font-semibold">GC &amp; Leg Tracker</h2>
+          {onOpenELegs ? (
+            <button
+              type="button"
+              onClick={onOpenELegs}
+              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-sm font-medium hover:bg-[var(--workspace-subtle)]"
+            >
+              Open E-Legs
+            </button>
+          ) : null}
+        </div>
+        <p className="text-sm text-[var(--workspace-muted)]">
+          {gcLegSummary.totalAnimals} animal{gcLegSummary.totalAnimals === 1 ? '' : 's'} ·{' '}
+          {gcLegSummary.atOneThird} at 1/3 · {gcLegSummary.atTwoThirds} at 2/3 ·{' '}
+          {gcLegSummary.atThreeThirds} at 3/3 · {gcLegSummary.gcCount} Grand Champion
+          {gcLegSummary.gcCount === 1 ? '' : 's'}
+        </p>
+        <div className="flex flex-wrap gap-3 text-xs text-[var(--workspace-muted)]">
+          <span>Senior-eligible: {gcLegSummary.seniorEligibleCount}</span>
+          <span>Weight on file: {gcLegSummary.weightEligibleCount}</span>
+          <span>YTD shows: {gcLegSummary.ytdShowCount}</span>
+        </div>
       </section>
 
       <ShowDayPackingSection

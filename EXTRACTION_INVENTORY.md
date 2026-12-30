@@ -408,6 +408,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/showEntryCheck.ts` — `pedigree-domain` — Pre-flight entry checklist for a show string (WO-88).
 - `src/domain/showPackingList.ts` — `pedigree-domain` — Show-day packing checklist and truck-load card (WO-93).
 - `src/domain/favoriteTrips.ts` — `pedigree-domain` — Saved favorite trip presets and show-to-mileage draft (WO-96).
+- `src/domain/gcLegProgress.ts` — `pedigree-domain` — Read-only GC and leg progress summary for the Shows tracker strip (WO-97).
 - `src/domain/showResults.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/showsTransfer.ts` — `pedigree-domain` — Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added.
 - `src/domain/speciesMemo.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
