@@ -18,7 +18,6 @@ import {
   Copy,
   FolderSync,
   Layers,
-  Printer,
   Radio,
   RefreshCw,
   Send,
@@ -65,7 +64,6 @@ import {
   supportsLanWebRtcP2p,
 } from '../../app/ports/p2pLanChannel';
 import { copyTextWithFallback } from '@utils/webFileActions';
-import type { GanttPrintDays, GanttPrintEvent } from '../../domain/ganttPrintSheet';
 import {
   SHARED_CLASS_1,
   SHARED_CLASS_3,
@@ -83,9 +81,7 @@ const SHARED_CLASS_2 = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(-
 const SHARED_CLASS_5 = 'min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
 import { renderSchedulerGanttChart } from './SchedulerGanttChart';
 
-const PrintPreviewModal = lazy(() =>
-  import('../PrintPreviewModal').then((module) => ({ default: module.PrintPreviewModal }))
-);
+const GanttPrintSheetButton = lazy(() => import('./GanttPrintSheetButton'));
 
 
 interface SchedulerGanttProps {
@@ -150,12 +146,6 @@ export function SchedulerGantt({
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [escalatingBusy, setEscalatingBusy] = useState(false);
   const [rescheduleBusyId, setRescheduleBusyId] = useState<string | null>(null);
-  const [printDays, setPrintDays] = useState<GanttPrintDays>(14);
-  const [printSheet, setPrintSheet] = useState<{
-    html: string;
-    title: string;
-    filename: string;
-  } | null>(null);
 
 
   // Drag-and-drop state
@@ -214,44 +204,6 @@ export function SchedulerGantt({
       speciesProfiles: [speciesProfile],
     }),
     [animals, breedings, speciesProfile]
-  );
-
-  const buildPrintSheet = useCallback(
-    async (days: GanttPrintDays) => {
-      try {
-        const { buildGanttPrintSheetHtml } = await import('../../domain/ganttPrintSheet');
-        const events: GanttPrintEvent[] = [];
-        for (const lane of timeline.lanes) {
-          for (const bar of lane.bars) {
-            events.push({
-              id: `${lane.laneId}:${bar.task.id}`,
-              label: formatSystemTaskTitle(bar.task, settings.calendarSync, taskTitleContext),
-              startIso: bar.effectiveStartIso,
-              endIso: bar.effectiveDueIso,
-            });
-          }
-        }
-        const doc = buildGanttPrintSheetHtml({
-          events,
-          startIso: today,
-          days,
-          speciesName: speciesProfile.name,
-          workspaceName: settings.workspaceName,
-        });
-        setPrintSheet({ html: doc.html, title: doc.title, filename: doc.filename });
-      } catch {
-        // The print sheet chunk is fetched on demand; if it cannot load, close any open sheet.
-        setPrintSheet(null);
-      }
-    },
-    [
-      timeline.lanes,
-      today,
-      speciesProfile.name,
-      settings.calendarSync,
-      settings.workspaceName,
-      taskTitleContext,
-    ]
   );
 
   const escalatedBars = useMemo(() => {
@@ -713,14 +665,14 @@ export function SchedulerGantt({
             Show Done
           </label>
 
-          <button
-            type="button"
-            onClick={() => void buildPrintSheet(printDays)}
-            className="min-h-11 px-2.5 py-1 border inline-flex items-center gap-1.5"
-          >
-            <Printer className={SHARED_CLASS_8} />
-            Print Timeline
-          </button>
+          <Suspense>
+            <GanttPrintSheetButton
+              timeline={timeline}
+              settings={settings}
+              speciesName={speciesProfile.name}
+              taskTitleContext={taskTitleContext}
+            />
+          </Suspense>
         </div>
 
         {p2pSyncEnabled && (
@@ -802,36 +754,6 @@ export function SchedulerGantt({
         onOpenAnimal: onOpenAnimal,
         startBarDrag: startBarDrag,
       })}
-      {printSheet && (
-        <Suspense fallback={null}>
-          <PrintPreviewModal
-              title={printSheet.title}
-              filename={printSheet.filename}
-              htmlContent={printSheet.html}
-              extraToolbarContent={
-                <>
-                  <label htmlFor={`${baseId}-print-range`} className="mr-2">
-                    Print range
-                  </label>
-                  <select
-                    id={`${baseId}-print-range`}
-                    value={printDays}
-                    onChange={(e) => {
-                      const next: GanttPrintDays = e.target.value === '30' ? 30 : 14;
-                      setPrintDays(next);
-                      if (printSheet) void buildPrintSheet(next);
-                    }}
-                    className="min-h-11 border px-2 py-1 text-xs"
-                  >
-                    <option value={14}>2-Week</option>
-                    <option value={30}>30-Day</option>
-                  </select>
-                </>
-              }
-              onClose={() => setPrintSheet(null)}
-            />
-        </Suspense>
-      )}
       {/* Selected Task Keyboard/Touch Inspector & Quick Actions */}
       {selectedTask && (
         <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">

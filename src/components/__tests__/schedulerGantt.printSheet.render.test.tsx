@@ -83,7 +83,7 @@ describe('SchedulerGantt Print Timeline', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Print Timeline/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Print Timeline/i }, { timeout: 5000 }));
 
     const select = (await screen.findByLabelText('Print range', {}, { timeout: 5000 })) as HTMLSelectElement;
     expect(select.value).toBe('14');

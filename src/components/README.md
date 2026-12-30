@@ -325,6 +325,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by every screen that types a weight: Bench, Quick Add, Care Journal, the animal editor, litter milestones, goal curves, wool harvests and processing logs. Compact unit labels (lb/oz, lb#oz, lb, kg, g) keep both 44px targets on one line with a 16px gap at 200% phone width. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `schedulerGantt/SchedulerGanttImplementation.tsx` | The scheduler gantt component itself — the drag-and-drop timeline, priority warnings and device reconciliation panel; re-exported by `SchedulerGantt.tsx`. |
+| `schedulerGantt/GanttPrintSheetButton.tsx` | The Print Timeline button, 2-Week / 30-Day range picker and lazy print preview for the printable Gantt wall sheet. |
 | `schedulerGantt/SchedulerGanttChart.tsx` | The scheduler gantt chart render — the day grid, task lane rows and drag/resize bars; state and handlers stay in `SchedulerGanttImplementation`. |
 | `schedulerGantt/SchedulerGanttP2pDrawer.tsx` | The collapsible Local P2P / LAN outbox reconciliation drawer — pairing tokens, status, sync conflicts and manual reconcile controls; state and handlers stay in `SchedulerGanttImplementation`. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |

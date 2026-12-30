@@ -1177,7 +1177,7 @@ export default defineConfig(() => {
                 // sheet builder rides here too, so it adds no chunk, no static edge and no
                 // precache byte either.
                 name: 'DailyBarnWrapUpSheet',
-                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp|ganttPrintSheet)\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet|schedulerGantt[\\/]GanttPrintSheetButton)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp|ganttPrintSheet)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
