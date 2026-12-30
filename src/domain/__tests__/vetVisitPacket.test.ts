@@ -8,7 +8,7 @@ import {
   buildVetVisitPacket,
   buildVetVisitPacketFileName,
   renderVetVisitPacketHtml,
-} from '@askkim/care-log/vetVisitPacket';
+} from '../vetVisitPacket';
 import { makeAnimal } from './testFixtures';
 
 const TS = '2026-12-01T00:00:00.000Z';
