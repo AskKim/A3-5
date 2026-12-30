@@ -277,6 +277,28 @@ export function saveJournalPhotoAttachment(
   }
 }
 
+/**
+ * Removes one entry's photo attachment safely. Returns false when storage is blocked or the write
+ * fails. Pass `null` to skip all storage access.
+ */
+export function removeJournalPhotoAttachment(
+  entryId: unknown,
+  storage?: JournalPhotoStorageLike | null
+): boolean {
+  const key = getJournalPhotoStorageKey(entryId);
+  if (!key) return false;
+  const store = toPhotoStorage(storage);
+  if (!store) return false;
+  try {
+    if (typeof store.removeItem === 'function') store.removeItem(key);
+    else store.setItem(key, '');
+    return true;
+  } catch {
+    // Storage write blocked (quota or private mode): report not removed, never throw.
+    return false;
+  }
+}
+
 function emptyResult(
   todayIso: string,
   monthDay: string,
