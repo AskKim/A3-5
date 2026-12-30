@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-SHOWS — Shows & Events row says the hub card keeps its counts, but the whole card leaves
 
-**Status:** Open, not fixed.
+**Status:** FIXED — row words corrected in commit `ff24a44e1`, merged as `2fa0f27b4` (2026-12-30). Only the row words were fixed; the app itself was not changed.
 
 ## PART 1 — FOR HUMANS
 
