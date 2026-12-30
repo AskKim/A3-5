@@ -26,11 +26,17 @@ import {
   makeEmptySnapshot,
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
-import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  activeDataFrom,
+  makeBackupParams,
+  makeImporterProps,
+  makePedigreeProps,
+  makeSettingsProps,
+  mountSettings,
+} from './activeSpeciesDataFixture';
 import type { FeedBatch } from '../../domain/models';
 import type { GoogleCalendarDataSnapshot } from '@app/pedigreeCalendarClient';
 import { useSettingsSyncBindings } from '../settings-sync/useSettingsSyncBindings';
-import type { SettingsAndSyncScreenProps } from '../settings-sync/settingsSyncTypes';
 import { useFeedLedgerBindings } from '../feed-ledger/useFeedLedgerBindings';
 import type { FeedLedgerScreenProps } from '../feed-ledger/feedLedgerTypes';
 import { useExternalImporterBindings } from '../external-importer/useExternalImporterBindings';
@@ -217,53 +223,6 @@ const heavyGate = (requiresConfirmation: boolean) => ({
   body: 'This device is low on memory.',
   advice: 'Use the JSON backup instead.',
 });
-
-const makeLock = () => ({
-  isSubmitting: false,
-  isLockedNow: () => false,
-  runLocked: async <T,>(fn: () => Promise<T> | T): Promise<{ skipped: boolean; value?: T }> => ({
-    skipped: false,
-    value: await fn(),
-  }),
-});
-
-function makeBackupParams(
-  over: Partial<useHubBackupActionsParams> = {}
-): useHubBackupActionsParams {
-  return {
-    activeDeviceTier: 3,
-    activeTierPolicy: GENERIC_TIER_STORAGE_POLICIES[3],
-    allPhotos: [],
-    archiveExportLock: makeLock(),
-    backupExportPassphrase: 'long-enough',
-    encryptBackupExport: false,
-    heavyZipGate: heavyGate(false),
-    includeBinders: false,
-    pendingRestoreInspection: null,
-    pendingRestorePassphrasePrompt: null,
-    restoreCommitLock: makeLock(),
-    setBackupError: vi.fn(),
-    setBackupFeedback: vi.fn(),
-    setImportError: vi.fn(),
-    setImportFeedback: vi.fn(),
-    setPendingHeavyZipExport: vi.fn(),
-    setPendingLargeRestore: vi.fn(),
-    setPendingRestoreInspection: vi.fn(),
-    setPendingRestorePassphrasePrompt: vi.fn(),
-    setRestoreInspectBusy: vi.fn(),
-    setZipExportBusy: vi.fn(),
-    sqliteExportLock: makeLock(),
-    onHydrateSnapshotForExport: async (target) => target ?? makeCompactSampleSnapshot(),
-    onInspectSqliteRestoreBytes: undefined,
-    onImportBackupArchive: vi.fn(async () => undefined),
-    snapshot: makeCompactSampleSnapshot(),
-    onImportSqliteBytes: vi.fn(async () => undefined),
-    onImportJson: vi.fn(async () => undefined),
-    onExportSqliteBytes: vi.fn(async () => new Uint8Array([1, 2, 3])),
-    recordBackupExport: vi.fn(),
-    ...over,
-  };
-}
 
 const fileWithSize = (name: string, size: number): File => {
   const lower = name.toLowerCase();
@@ -1102,31 +1061,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function makeSettingsProps(
-  over: Partial<SettingsAndSyncScreenProps> = {}
-): SettingsAndSyncScreenProps {
-  return {
-    snapshot: makeEmptySnapshot(),
-    activeSpeciesName: 'Rabbit',
-    storageStatus: null,
-    backupStatus: null,
-    openAddSpeciesOnMount: false,
-    onConsumedOpenAddSpecies: vi.fn(),
-    onUpdateSettings: vi.fn(),
-    onSaveSpecies: vi.fn(),
-    onDeleteSpecies: vi.fn(),
-    onDownloadTimestampedSpeciesBackup: vi.fn(),
-    ...over,
-  };
-}
-
-/** `renderHook` re-invokes its callback on every render, so a builder inside it would hand the hook a
- * new props object (and a new snapshot) each time and re-run every effect forever. Build once here. */
-function mountSettings(over: Partial<SettingsAndSyncScreenProps> = {}) {
-  const props = makeSettingsProps(over);
-  return { props, ...renderHook(() => useSettingsSyncBindings(props)) };
-}
-
 describe('useSettingsSyncBindings — preference form, notices and launchers', () => {
   it('keeps unsaved edits and warns on a settings reload conflict', () => {
     const baseSnapshot = makeEmptySnapshot();
@@ -1859,17 +1793,6 @@ const importPreview = {
   schemaDiagnosticReport: 'diagnostic report',
 } as unknown as PlatformImportPreview;
 
-function makeImporterProps(
-  over: Partial<ExternalImporterPanelProps> = {}
-): ExternalImporterPanelProps {
-  return {
-    snapshot: makeEmptySnapshot(),
-    activeSpeciesName: 'Rabbit',
-    onCommitImport: vi.fn(async () => undefined),
-    ...over,
-  };
-}
-
 const fileOf = (name: string, size: number): File => {
   const file = new File(['abc'], name);
   Object.defineProperty(file, 'size', { value: size });
@@ -2013,30 +1936,15 @@ describe('usePedigreeScreenBindings — the guards the screen suites cannot reac
   const herd = snapshot.animals;
   const subject = herd[0];
 
-  const makePedigreeProps = (over: Partial<PedigreeScreenProps> = {}): PedigreeScreenProps => ({
-    activeData: activeDataFrom(snapshot, 'Rabbit'),
-    allAnimals: herd,
-    speciesProfiles: snapshot.speciesProfiles,
-    settings: snapshot.settings,
-    selectedSubjectId: subject?.id ?? null,
-    generations: 3,
-    onSelectSubject: vi.fn(),
-    onChangeGenerations: vi.fn(),
-    onOpenAnimalInHerd: vi.fn(),
-    onToggleIncludePhotoOnPedigree: vi.fn(),
-    onSaveAnimal: vi.fn(),
-    onIgnoreConflicts: vi.fn(),
-    onRestoreConflictAlert: vi.fn(),
-    onLoadFullPhoto: vi.fn(async () => null),
-    onLoadFullPhotosBatch: vi.fn(async () => ({})),
-    onLoadPedigreeNeighborhood: vi.fn(async () => []),
-    onCheckPedigreeBranchesHaveAncestors: vi.fn(async () => ({})),
-    onUpdateBreederLogo: vi.fn(),
-    ...over,
-  });
-
   const mountPedigree = (over: Partial<PedigreeScreenProps> = {}) => {
-    const props = makePedigreeProps(over);
+    const props = makePedigreeProps({
+      activeData: activeDataFrom(snapshot, 'Rabbit'),
+      allAnimals: herd,
+      speciesProfiles: snapshot.speciesProfiles,
+      settings: snapshot.settings,
+      selectedSubjectId: subject?.id ?? null,
+      ...over,
+    });
     return { props, ...renderHook(() => usePedigreeScreenBindings(props)) };
   };
 

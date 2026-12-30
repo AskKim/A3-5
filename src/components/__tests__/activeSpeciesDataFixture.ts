@@ -12,9 +12,21 @@
  * maps, and every snapshot collection the type carries. Species-scoped collections (cages, breedings,
  * tasks, care logs, shows) are filtered to the profile, exactly as the ten copies this replaced did.
  * `overrides` merges last, so a suite can patch one field without rebuilding the rest.
+ *
+ * It also exports the shared prop builders used by the binding suites for backup, importer,
+ * settings and pedigree hooks, each with overrides for the caller's difference.
  */
+import { renderHook } from '@testing-library/react';
+import { vi } from 'vitest';
+import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityTiers';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import { makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import type { useHubBackupActionsParams } from '../hub/useHubBackupActions';
+import { useSettingsSyncBindings } from '../settings-sync/useSettingsSyncBindings';
+import type { SettingsAndSyncScreenProps } from '../settings-sync/settingsSyncTypes';
+import type { ExternalImporterPanelProps } from '../external-importer/externalImporterTypes';
+import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
 
 export function activeDataFrom(
   snapshot: WorkspaceSnapshot,
@@ -61,5 +73,119 @@ export function activeDataFrom(
     nonTestingRecordCount: animals.length,
     totalRecordCount: animals.length,
     ...overrides,
+  };
+}
+
+const makeLock = () => ({
+  isSubmitting: false,
+  isLockedNow: () => false,
+  runLocked: async <T,>(fn: () => Promise<T> | T): Promise<{ skipped: boolean; value?: T }> => ({
+    skipped: false,
+    value: await fn(),
+  }),
+});
+
+const heavyGate = (requiresConfirmation: boolean) => ({
+  requiresConfirmation,
+  title: 'Large archive',
+  body: 'This device is low on memory.',
+  advice: 'Use the JSON backup instead.',
+});
+
+export function makeBackupParams(
+  over: Partial<useHubBackupActionsParams> = {}
+): useHubBackupActionsParams {
+  return {
+    activeDeviceTier: 3,
+    activeTierPolicy: GENERIC_TIER_STORAGE_POLICIES[3],
+    allPhotos: [],
+    archiveExportLock: makeLock(),
+    backupExportPassphrase: 'long-enough',
+    encryptBackupExport: false,
+    heavyZipGate: heavyGate(false),
+    includeBinders: false,
+    pendingRestoreInspection: null,
+    pendingRestorePassphrasePrompt: null,
+    restoreCommitLock: makeLock(),
+    setBackupError: vi.fn(),
+    setBackupFeedback: vi.fn(),
+    setImportError: vi.fn(),
+    setImportFeedback: vi.fn(),
+    setPendingHeavyZipExport: vi.fn(),
+    setPendingLargeRestore: vi.fn(),
+    setPendingRestoreInspection: vi.fn(),
+    setPendingRestorePassphrasePrompt: vi.fn(),
+    setRestoreInspectBusy: vi.fn(),
+    setZipExportBusy: vi.fn(),
+    sqliteExportLock: makeLock(),
+    onHydrateSnapshotForExport: async (target) => target ?? makeCompactSampleSnapshot(),
+    onInspectSqliteRestoreBytes: undefined,
+    onImportBackupArchive: vi.fn(async () => undefined),
+    snapshot: makeCompactSampleSnapshot(),
+    onImportSqliteBytes: vi.fn(async () => undefined),
+    onImportJson: vi.fn(async () => undefined),
+    onExportSqliteBytes: vi.fn(async () => new Uint8Array([1, 2, 3])),
+    recordBackupExport: vi.fn(),
+    ...over,
+  };
+}
+
+export function makeImporterProps(
+  over: Partial<ExternalImporterPanelProps> = {}
+): ExternalImporterPanelProps {
+  return {
+    snapshot: makeEmptySnapshot(),
+    activeSpeciesName: 'Rabbit',
+    onCommitImport: vi.fn(async () => undefined),
+    ...over,
+  };
+}
+
+export function makeSettingsProps(
+  over: Partial<SettingsAndSyncScreenProps> = {}
+): SettingsAndSyncScreenProps {
+  return {
+    snapshot: makeEmptySnapshot(),
+    activeSpeciesName: 'Rabbit',
+    storageStatus: null,
+    backupStatus: null,
+    openAddSpeciesOnMount: false,
+    onConsumedOpenAddSpecies: vi.fn(),
+    onUpdateSettings: vi.fn(),
+    onSaveSpecies: vi.fn(),
+    onDeleteSpecies: vi.fn(),
+    onDownloadTimestampedSpeciesBackup: vi.fn(),
+    ...over,
+  };
+}
+
+/** Build once outside `renderHook` so the hook keeps one stable props object and snapshot. */
+export function mountSettings(over: Partial<SettingsAndSyncScreenProps> = {}) {
+  const props = makeSettingsProps(over);
+  return { props, ...renderHook(() => useSettingsSyncBindings(props)) };
+}
+
+export function makePedigreeProps(over: Partial<PedigreeScreenProps> = {}): PedigreeScreenProps {
+  const snapshot = makeEmptySnapshot();
+  return {
+    activeData: activeDataFrom(snapshot, 'Rabbit'),
+    allAnimals: [],
+    speciesProfiles: snapshot.speciesProfiles,
+    settings: snapshot.settings,
+    selectedSubjectId: null,
+    generations: 3,
+    onSelectSubject: vi.fn(),
+    onChangeGenerations: vi.fn(),
+    onOpenAnimalInHerd: vi.fn(),
+    onToggleIncludePhotoOnPedigree: vi.fn(),
+    onSaveAnimal: vi.fn(),
+    onIgnoreConflicts: vi.fn(),
+    onRestoreConflictAlert: vi.fn(),
+    onLoadFullPhoto: vi.fn(async () => null),
+    onLoadFullPhotosBatch: vi.fn(async () => ({})),
+    onLoadPedigreeNeighborhood: vi.fn(async () => []),
+    onCheckPedigreeBranchesHaveAncestors: vi.fn(async () => ({})),
+    onUpdateBreederLogo: vi.fn(),
+    ...over,
   };
 }
