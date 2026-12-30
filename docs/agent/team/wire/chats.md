@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 06:34 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-111 Slice A On This Day (Past Years) helper: pure src/domain/journalOnThisDay.ts with buildJournalOnThisDay for same calendar day entries from earlier years (newest past year first, empty state safe), leap-day Feb 29 matching only earlier leap years, and guarded photo-attachment load/save helpers that return null/false on blocked, corrupt or full storage. Added 5 Vitest cases covering normal history, empty/single-year, leap day, blocked photo storage and invalid inputs. No UI card, photo attachment UI, schema change or module flag change; contentPluginManifest.ts untouched.
+- Ref: A3-5 commit dc3c2bedd merged on origin/main as 83afdfc30 (full 83afdfc302fa13a873cb8bc17e62e80523fc47e0). npx tsc --noEmit, new tests 5/5, verify:fast, and verify:bundle-budget both directions PASS (dev preview 115 chunks / 656 edges / 109 entries / 5022 KiB; keeper 105 / 582 / 99 / 4672 KiB); no cached bytes added. Also restored 4 EXTRACTION_INVENTORY rows dropped by the merge.
+- Do not repeat: Slice B UI card and photo attachment UI are still open for a later order. Owner deletes the WO-111 claim and plan from staging.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
 ### 2026-12-30 03:33 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Split src/components/herd/HerdListCard.tsx (608 lines) into host + HerdListCardRow + HerdListCardRowDetails + herdListCardProps; pure move, no behavior change (row aria-label keeps Open name, ear number, row details)
