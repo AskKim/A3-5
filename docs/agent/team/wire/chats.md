@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 00:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-88 Show-Entry Preflight Check: pure helper src/domain/showEntryCheck.ts (226 lines) plus Vitest (11 tests) and ShowsScreen preflight panel with role=status aria-live polite; flags missing Ear #/Variety/Sex/recent weight and active withdrawal hold for entered animals before send. Verified tests pass on origin/main.
+- Ref: A3-5 commit 562f087b5 feat(shows): add WO-88; claim d7c463a9-5dc4-49f3-bf16-5515e7141ea3; plan plans/WO-88-show-entry-preflight-check.md.
+- Do not repeat: shows module stays hidden (no manifest flip); keep new bytes out of precached set (panel lives in hidden shows chunk); do not bypass check:schema-change-bump.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 00:12 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Restored src/domain/vetVisitPacket.ts (pure builder + safe HTML renderer, WO-66); 6 tests pass
