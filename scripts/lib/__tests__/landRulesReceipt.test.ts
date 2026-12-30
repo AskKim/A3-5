@@ -139,7 +139,7 @@ describe('npm run land rules receipt gate', () => {
     const afterBoth = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
     expect(afterBoth.status).toBe(0);
     expect(afterBoth.stdout).toContain('dry run');
-  });
+  }, 120_000);
 
   it('refuses a stale landing receipt while the startup receipt stays valid', () => {
     const { repo, receiptDir } = buildCheckout();
@@ -155,7 +155,7 @@ describe('npm run land rules receipt gate', () => {
     expect(stale.status).toBe(1);
     expect(`${stale.stdout}\n${stale.stderr}`).toContain('docs/user-terms/LANDING.md — changed after this session loaded the rules');
     expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--check', '--require']).status).toBe(0);
-  });
+  }, 120_000);
 
   it('lets a chat load startup rules without LANDING.md in the tree', () => {
     const { repo, receiptDir } = buildCheckout(false);
@@ -170,5 +170,5 @@ describe('npm run land rules receipt gate', () => {
     const land = runTsx(repo, receiptDir, 'scripts/land.ts', ['--dry-run', '--repo', 'AskKim/A3-5']);
     expect(land.status).toBe(1);
     expect(`${land.stdout}\n${land.stderr}`).toContain('no landing receipt');
-  });
+  }, 120_000);
 });

@@ -128,18 +128,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1438 TypeScript/TSX/CSS files, 321,996 lines.
-- **Tests:** 1094 test files, 321,502 lines, run by Vitest.
-- **Module split:** 1537 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1424 content-specific modules.
+- **Source files:** 1397 TypeScript/TSX/CSS files, 311,788 lines.
+- **Tests:** 1094 test files, 321,513 lines, run by Vitest.
+- **Module split:** 1496 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1383 content-specific modules.
 - **npm scripts:** 110 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 709 | 151,845 |
-| `src/domain/` | 401 | 100,795 |
+| `src/domain/` | 360 | 90,588 |
 | `src/storage/` | 108 | 26,919 |
 | `src/hooks/` | 130 | 23,316 |
-| `src/app/` | 67 | 9,976 |
+| `src/app/` | 67 | 9,975 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,336 |
 | `src/App.tsx/` | 1 | 1,728 |
@@ -154,17 +154,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.0% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.1% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 401 | 26.1% |
-| App composition (`src/app/`) | 67 | 4.4% |
-| Storage adapters (`src/storage/`) | 108 | 7.0% |
+| Domain engines (`src/domain/`) | 360 | 24.1% |
+| App composition (`src/app/`) | 67 | 4.5% |
+| Storage adapters (`src/storage/`) | 108 | 7.2% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
-| State hooks (`src/hooks/`) | 130 | 8.5% |
-| UI screens (`src/components/`) | 709 | 46.1% |
+| State hooks (`src/hooks/`) | 130 | 8.7% |
+| UI screens (`src/components/`) | 709 | 47.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1537 | 100% |
+| **Total** | 1496 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1320,30 +1320,30 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `@askkim/binder` | `0.1.0-alpha.1` | 3 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
-| `@askkim/cages` | `0.1.0-alpha.1` | 3 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
-| `@askkim/care-log` | `0.1.0-alpha.5` | 4 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
-| `@askkim/health-reference` | `0.1.0-alpha.1` | 3 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
+| `@askkim/binder` | `0.1.0-alpha.4` | 5 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
+| `@askkim/cages` | `0.1.0-alpha.4` | 9 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
+| `@askkim/care-log` | `0.1.0-alpha.7` | 5 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
+| `@askkim/health-reference` | `0.1.0-alpha.4` | 12 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
-| `@askkim/pedigree-calendar` | `0.1.0-alpha.1` | 3 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
-| `@askkim/pedigree-charts` | `0.1.0-alpha.2` | 4 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
-| `@askkim/pedigree-crm` | `0.1.0-alpha.1` | 3 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
-| `@askkim/pedigree-economics` | `0.1.0-alpha.1` | 3 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
+| `@askkim/pedigree-calendar` | `0.1.0-alpha.2` | 20 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
+| `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
+| `@askkim/pedigree-crm` | `0.1.0-alpha.3` | 14 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
+| `@askkim/pedigree-economics` | `0.1.0-alpha.2` | 11 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.2` | 4 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
 | `@askkim/pedigree-evans` | `0.1.0-alpha.1` | 3 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
-| `@askkim/pedigree-feed` | `0.1.0-alpha.2` | 8 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
+| `@askkim/pedigree-feed` | `0.1.0-alpha.3` | 16 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
 | `@askkim/pedigree-genetics` | `0.1.0-alpha.2` | 4 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
-| `@askkim/pedigree-growth` | `0.1.0-alpha.1` | 3 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
-| `@askkim/pedigree-host` | `0.1.0-alpha.3` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
-| `@askkim/pedigree-journal` | `0.1.0-alpha.1` | 3 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
-| `@askkim/pedigree-judge` | `0.1.0-alpha.1` | 3 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
-| `@askkim/pedigree-reports` | `0.1.0-alpha.1` | 3 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
-| `@askkim/pedigree-shows` | `0.1.0-alpha.1` | 3 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
+| `@askkim/pedigree-growth` | `0.1.0-alpha.2` | 10 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.7` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
+| `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
+| `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 13 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
+| `@askkim/pedigree-reports` | `0.1.0-alpha.2` | 7 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
+| `@askkim/pedigree-shows` | `0.1.0-alpha.2` | 36 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
 | `@askkim/pwa-diagnostics` | `0.1.0-alpha.3` | 3 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
 | `@askkim/pwa-import-export` | `0.1.0-alpha.2` | 3 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
-| `@askkim/qr-codes` | `0.1.0-alpha.1` | 3 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
-| `@askkim/wool` | `0.1.0-alpha.1` | 3 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
+| `@askkim/qr-codes` | `0.1.0-alpha.5` | 11 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
+| `@askkim/wool` | `0.1.0-alpha.4` | 14 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
 | `@askkim/youth-4h-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
 | `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
@@ -1457,10 +1457,10 @@ These files are large or generated. Read the smallest part you need, with the co
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 121,021 | grep the file path you care about |
-| `MODULES.md` | 181,427 | `npm run list:modules` |
+| `MODULES.md` | 176,663 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
-| `docs/decisions/decisions.json` | 147,475 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 124,696 | `npm run owner:queue` |
+| `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `HUMAN_QUEUE.md` | 124,631 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,032,193 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 455,517 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
