@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 17:19 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: AnimalPhotoGallery split: host 196 lines / 7,503 B, useAnimalPhotoGalleryState 259 / 8,816 B, useAnimalPhotoGalleryHydration 94 / 3,475 B, useAnimalPhotoGalleryHandlers 151 / 4,821 B (all under 300 lines and the 25,192 B cap). AnimalPhotoGallery.paths (29) and animalPhotoGalleryBacklog (23) tests pass unchanged; tsc, verify:layers, verify:gates --skip-build, verify:bundle-budget all green. Admin/Developer precache untouched; no new chunk; PhotoCompareDialog dynamic import kept.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,112,637 B before -> 5,115,927 B after (108 entries, +3,290 B); spare room 26,601 B under the 5,142,528 B ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 16:47 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the vet-visit-packet row on the dev preview at 390x844 with the sample rabbit herd: animal profile button only, no route or Quick-Jump entry; button title Print a one-page vet visit summary with weights, care notes and active withdrawal holds; preview Vet Visit Packet — Cinnamon Hollow Ember with Share HTML File, Save HTML File and Print; sheet sections Signalment, Recent Weights (Up to 6), Active Medication Withdrawals, Care Notes — Last 14 Days, Owner Notes for the Vet; empty Not recorded and None active as of date. Hidden omits the button; Pedigree, Print or save PDF, Birth Certificate, Edit and Weights & Care Journal stay; button module stubbed in keeper. The local vetVisitPacket.test.ts covers src/domain/vetVisitPacket.ts, not the package builder the button imports, so suite null and evidence untested; no suite line added. Reworded the one row, title Vet Visit Packet, kept hideEffect launcher. No trim; no findings page or index rows; Pedigree letter-label defect left for Kim; no other row touched.
