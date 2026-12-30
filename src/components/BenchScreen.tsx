@@ -3,14 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The fast entry screen for working down a row of cages: step through animals in order and log chores without leaving the screen.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * "Bench" Fast Sequential Batch Entry Screen (`src/components/BenchScreen.tsx`).
- *
- * Tap-friendly, cage-row-walkable chore sheet strictly isolated to the active species.
- * Lets breeders walk down a physical workspace row logging weights, body condition scores (BCS),
- * nail trims / hoof grooming, cage moves (with live capacity checks), and quick notes
- * with automatic advance and zero modal switching.
+ * PART 2 — FOR AI / DEVELOPERS: Bench screen host (`src/components/BenchScreen.tsx`); table mode lives in `./bench/BenchTableMode`.
  */
 
 import { type ComponentProps, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -26,7 +19,6 @@ import { UndoToastBanner } from './common/UndoToastBanner';
 import {
   clearBenchSession,
   computeWeightDeltaSummary,
-  describeRepeatLastTemplate,
   findPreviousWeightEntry,
   loadBenchSession,
   saveBenchSession,
@@ -49,7 +41,6 @@ import {
   findNextBenchIndex,
 } from '../domain/bench';
 import {
-  formatWeight,
   getSpeciesIdentifierLabels,
   isSameSpecies,
   resolveSpeciesHerdView,
@@ -74,220 +65,48 @@ import { renderBenchEmptyQueue } from './bench/BenchEmptyQueue';
 import { renderBenchEntryCard } from './bench/BenchEntryCard';
 import { renderBenchQueueList } from './bench/BenchQueueList';
 import { listHerdBreeds } from './herd/herdSelectors';
-import { evaluateBatchWeightDrafts, type BatchWeightEvaluation } from '../domain/batchWeightDrafts';
-
-type BenchViewMode = 'cards' | 'table';
-interface BenchTableDraftValues {
-  weightInput: string;
-  bcsInput: string;
-  notes: string;
-}
-interface BenchTableRow {
-  animalId: string;
-  cageLabel: string;
-  name: string;
-  lastWeightGrams: number;
-}
-
-const TABLE_INPUT_CLASS =
-  'w-full min-h-[44px] px-2 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium';
-const TABLE_INPUT_BAD_CLASS = 'border-[var(--workspace-danger)]';
-
-function BenchTableMode({
-  rows,
-  drafts,
-  weightUnit,
-  evaluation,
-  saving,
-  statusMessage,
-  onDraftChange,
-  onSave,
-}: {
-  rows: readonly BenchTableRow[];
-  drafts: Readonly<Record<string, BenchTableDraftValues>>;
-  weightUnit: WeightUnit;
-  evaluation: BatchWeightEvaluation;
-  saving: boolean;
-  statusMessage: string;
-  onDraftChange: (animalId: string, field: keyof BenchTableDraftValues, value: string) => void;
-  onSave: () => void;
-}) {
-  const weightInputRefs = useRef(new Map<string, HTMLInputElement>());
-  const meta = getWeightInputMeta(weightUnit);
-  const errorByAnimal = new Map(evaluation.rows.map((row) => [row.animalId, row]));
-
-  const focusNextWeight = (index: number) => {
-    const next = rows[index + 1];
-    if (!next) return;
-    weightInputRefs.current.get(next.animalId)?.focus();
-  };
-
-  return (
-    <section
-      aria-label="Bench batch weight table"
-      className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-3 sm:p-5 space-y-3 shadow-sm"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 className="font-display text-base font-semibold">Batch Weight Table</h2>
-          <p className="text-[11px] text-[var(--workspace-muted)]">
-            Type New Wt and press Enter to move to the next animal. Blank New Wt rows are skipped.
-          </p>
-        </div>
-        <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
-          Unit: {weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash' ? 'lb/oz' : weightUnit}
-        </span>
-      </div>
-
-      <div className="overflow-x-auto max-w-full">
-        <table className="w-full min-w-[620px] border-collapse text-left text-xs">
-          <caption className="sr-only">
-            One editable row per animal: cage, name, last weight, new weight, BCS and notes
-          </caption>
-          <thead>
-            <tr className="border-b border-[var(--workspace-border)]">
-              <th scope="col" className="px-2 py-2 font-semibold">Cage</th>
-              <th scope="col" className="px-2 py-2 font-semibold">Name</th>
-              <th scope="col" className="px-2 py-2 font-semibold">Last Wt</th>
-              <th scope="col" className="px-2 py-2 font-semibold">New Wt</th>
-              <th scope="col" className="px-2 py-2 font-semibold">BCS</th>
-              <th scope="col" className="px-2 py-2 font-semibold">Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => {
-              const draft = drafts[row.animalId] ?? { weightInput: '', bcsInput: '', notes: '' };
-              const rowResult = errorByAnimal.get(row.animalId);
-              const weightError = rowResult?.weightError ?? null;
-              const bcsError = rowResult?.bcsError ?? null;
-              const rowInvalid = Boolean(weightError || bcsError);
-              return (
-                <tr
-                  key={row.animalId}
-                  className={`border-b border-[var(--workspace-border)] ${
-                    rowInvalid ? 'bg-[var(--workspace-terracotta-tint)]' : ''
-                  }`}
-                >
-                  <td className="px-2 py-1.5 font-mono text-[var(--workspace-muted)] whitespace-nowrap">
-                    {row.cageLabel || '—'}
-                  </td>
-                  <td className="px-2 py-1.5 font-semibold max-w-[140px] break-words">
-                    {row.name}
-                  </td>
-                  <td className="px-2 py-1.5 font-mono text-[var(--workspace-muted)] whitespace-nowrap">
-                    {row.lastWeightGrams > 0 ? formatWeight(row.lastWeightGrams, weightUnit) : '—'}
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <input
-                      ref={(el) => {
-                        if (el) weightInputRefs.current.set(row.animalId, el);
-                        else weightInputRefs.current.delete(row.animalId);
-                      }}
-                      type="text"
-                      inputMode="text"
-                      value={draft.weightInput}
-                      aria-label={`New weight for ${row.name}`}
-                      aria-invalid={weightError ? true : undefined}
-                      placeholder={meta.placeholder}
-                      onChange={(e) => onDraftChange(row.animalId, 'weightInput', e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          focusNextWeight(index);
-                        }
-                      }}
-                      className={`${TABLE_INPUT_CLASS} min-w-[110px] font-mono ${
-                        weightError ? TABLE_INPUT_BAD_CLASS : ''
-                      }`}
-                    />
-                    {weightError && (
-                      <div className="mt-1 text-[11px] text-[var(--workspace-danger)]">
-                        {weightError}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={draft.bcsInput}
-                      aria-label={`BCS for ${row.name}`}
-                      aria-invalid={bcsError ? true : undefined}
-                      placeholder="1–9"
-                      onChange={(e) => onDraftChange(row.animalId, 'bcsInput', e.target.value)}
-                      className={`${TABLE_INPUT_CLASS} w-20 min-w-[72px] font-mono ${
-                        bcsError ? TABLE_INPUT_BAD_CLASS : ''
-                      }`}
-                    />
-                    {bcsError && (
-                      <div className="mt-1 text-[11px] text-[var(--workspace-danger)]">
-                        {bcsError}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <input
-                      type="text"
-                      value={draft.notes}
-                      aria-label={`Notes for ${row.name}`}
-                      placeholder="Optional"
-                      onChange={(e) => onDraftChange(row.animalId, 'notes', e.target.value)}
-                      className={`${TABLE_INPUT_CLASS} min-w-[120px]`}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          disabled={saving || evaluation.changedCount === 0}
-          onClick={onSave}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-40"
-        >
-          {saving
-            ? 'Saving…'
-            : `Save ${evaluation.changedCount} Weight${evaluation.changedCount === 1 ? '' : 's'}`}
-        </button>
-        {evaluation.invalidCount > 0 && (
-          <span className="text-[11px] font-semibold text-[var(--workspace-danger)]">
-            {evaluation.invalidCount} row{evaluation.invalidCount === 1 ? '' : 's'} need a fix
-            before saving.
-          </span>
-        )}
-      </div>
-
-      <div
-        role="status"
-        aria-live="polite"
-        className={`text-xs font-medium ${
-          statusMessage ? 'text-[var(--workspace-sage)]' : 'sr-only'
-        }`}
-      >
-        {statusMessage || 'No batch saved yet.'}
-      </div>
-    </section>
-  );
-}
-
-const BENCH_VIEW_MODE_KEY = 'pedigree.benchViewMode.v1';
-
-function loadBenchViewMode(): BenchViewMode {
-  try {
-    return localStorage.getItem(BENCH_VIEW_MODE_KEY) === 'table' ? 'table' : 'cards';
-  } catch {
-    // Storage blocked: keep the in-memory default.
-    return 'cards';
-  }
-}
+import {
+  BenchTableMode,
+  BenchViewModeToggle,
+  useBenchTable,
+  useBenchViewMode,
+  type BenchTableWeightInputProps,
+} from './bench/BenchTableMode';
 
 const QrCardScannerModal = lazyNamedRoute<
   ComponentProps<typeof import('./common/QrCardScannerModal')['QrCardScannerModal']>
 >(() => import('./common/QrCardScannerModal'), 'QrCardScannerModal', 'QR Card Scanner');
+
+function BenchTableWeightInput({
+  row,
+  draft,
+  weightError,
+  placeholder,
+  className,
+  onDraftChange,
+  inputRef,
+  onEnter,
+}: BenchTableWeightInputProps) {
+  return (
+    <input
+      ref={inputRef}
+      type="text"
+      inputMode="text"
+      value={draft.weightInput}
+      aria-label={`New weight for ${row.name}`}
+      aria-invalid={weightError ? true : undefined}
+      placeholder={placeholder}
+      onChange={(e) => onDraftChange(row.animalId, 'weightInput', e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onEnter();
+        }
+      }}
+      className={className}
+    />
+  );
+}
 
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
@@ -327,8 +146,7 @@ export function BenchScreen({
   const undoToast = useUndoToast(8000);
   const activeSpeciesNameRef = useRef<string>(speciesProfile.name);
   activeSpeciesNameRef.current = speciesProfile.name;
-  // The Cages module owns the walkthrough's cage lane. Hidden, Bench runs its non-cage lane over
-  // the same animals and never reads or writes stored cage locations.
+  // The Cages module owns the cage lane; hidden, Bench never reads or writes stored cage locations.
   const cagesEnabled = isAppRouteEnabled('cages');
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
@@ -346,24 +164,20 @@ export function BenchScreen({
     [speciesProfile.name]
   );
 
-  // Queue filter & session preferences
   const [sectionFilter, setSectionFilter] = useState<string>(BENCH_SECTION_ALL);
   const [statusFilter, setStatusFilter] = useState<BenchStatusFilter>('housing');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  // The species' own breed cut, the same saved choice the Herd Registry uses. View only: it
-  // narrows the walkthrough queue and never touches an animal record or the herd boundary.
+  // View-only breed cut, the saved Herd Registry choice; never touches records or herd boundaries.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
   const [breedFilter, setBreedFilter] = useState<string>('');
   const [focusMode, setFocusMode] = useState<BenchFocusMode>('all');
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
   const [entryDateIso, setEntryDateIso] = useState<string | null>(null);
 
-  // Session progress & active bench cursor (persisted per species — WO-08)
   const [activeAnimalId, setActiveAnimalId] = useState<string | null>(null);
   const todayKey = useMemo(() => todayDateIso(), []);
   const initialBenchSession = useMemo(
     () => loadBenchSession(speciesProfile.name, todayKey),
-    // Only recompute on initial mount; species switches are handled explicitly below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
@@ -388,7 +202,6 @@ export function BenchScreen({
   const cancelClearSessionRef = useRef<HTMLButtonElement | null>(null);
   const [repeatAnnouncement, setRepeatAnnouncement] = useState<string>('');
 
-  // Per-animal bench input draft
   const [weightInput, setWeightInput] = useState<string>('');
   const [selectedBcs, setSelectedBcs] = useState<number | null>(null);
   const [customBcsInput, setCustomBcsInput] = useState<string>('');
@@ -398,16 +211,12 @@ export function BenchScreen({
   const [notesInput, setNotesInput] = useState<string>('');
   const [confirmOverCapacity, setConfirmOverCapacity] = useState<boolean>(false);
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
-  const [viewMode, setViewMode] = useState<BenchViewMode>(loadBenchViewMode);
-  const [tableDrafts, setTableDrafts] = useState<Record<string, BenchTableDraftValues>>({});
-  const [tableStatus, setTableStatus] = useState<string>('');
+  const [viewMode, changeViewMode] = useBenchViewMode();
   const activeCardRef = useRef<HTMLElement | null>(null);
   const queueSectionRef = useRef<HTMLElement | null>(null);
-  // A queue tap asks for the entry panel to be brought to the keeper. A nonce makes a second tap
-  // on the same row scroll again, and the first render never scrolls the page.
+  // A nonce makes a repeat tap scroll again; the first render never scrolls.
   const [entryRevealNonce, setEntryRevealNonce] = useState(0);
 
-  // Focus Cancel and handle Escape when confirming Clear Session
   useEffect(() => {
     if (!confirmClearSession) return;
     cancelClearSessionRef.current?.focus();
@@ -421,7 +230,6 @@ export function BenchScreen({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [confirmClearSession]);
 
-  // Reset species-specific session filters and load that species' persisted session
   useSpeciesReset(speciesProfile.name, () => {
     setSectionFilter(BENCH_SECTION_ALL);
     setStatusFilter('housing');
@@ -480,8 +288,7 @@ export function BenchScreen({
     [careLogs, todayIso]
   );
 
-  // The rows the Bench can walk before the breed cut, so each breed chip counts what this
-  // screen's own row, herd-group and search filters can actually show.
+  // Pre-breed-cut rows, so breed chips count what the other filters show.
   const scopeRows = useMemo(
     () =>
       buildBenchQueue({
@@ -548,33 +355,18 @@ export function BenchScreen({
     [cagesEnabled, sortedCages.length, queue, unassignedCount]
   );
 
-  const tableRows = useMemo(
-    () =>
-      queue.map((row) => ({
-        animalId: row.animal.id,
-        cageLabel: row.hasAssignedCage ? row.cageLabel.trim() : hasCagesInUse ? 'Unassigned' : '',
-        name: row.animal.name,
-        lastWeightGrams: row.animal.weightGrams,
-      })),
-    [queue, hasCagesInUse]
-  );
-
-  const tableEvaluation = useMemo(
-    () =>
-      evaluateBatchWeightDrafts(
-        queue.map((row) => {
-          const draft = tableDrafts[row.animal.id];
-          return {
-            animalId: row.animal.id,
-            weightInput: draft?.weightInput ?? '',
-            bcsInput: draft?.bcsInput ?? '',
-            notes: draft?.notes ?? '',
-          };
-        }),
-        weightUnit
-      ),
-    [queue, tableDrafts, weightUnit]
-  );
+  const table = useBenchTable({
+    queue,
+    hasCagesInUse,
+    weightUnit,
+    entryDateIso,
+    speciesName: speciesProfile.name,
+    lastEntryTemplate,
+    submitLock,
+    actionNotice,
+    onCommitEntry,
+    setLoggedSessionMap,
+  });
 
   const currentIndex = useMemo(() => {
     if (queue.length === 0) return 0;
@@ -594,7 +386,6 @@ export function BenchScreen({
     }
   }, [activeAnimalId, queue]);
 
-  // Reset per-row draft whenever the active animal switches
   useEffect(() => {
     setWeightUnit(defaultWeightUnit);
     if (!activeRow) {
@@ -622,7 +413,6 @@ export function BenchScreen({
     setConfirmOverCapacity(false);
   }, [activeRow?.animal.id, defaultWeightUnit]);
 
-  // Reset over-capacity confirmation whenever target cage changes
   useEffect(() => {
     setConfirmOverCapacity(false);
   }, [targetCageLocation]);
@@ -732,9 +522,7 @@ export function BenchScreen({
     setEntryRevealNonce((n) => n + 1);
   };
 
-  // DEFECT BENCH-QUEUE-WORKFLOW-1: the queue sits at the bottom of Bench, so a tap used to leave
-  // the keeper at the bottom with the entry panel far above. Bring that rabbit's entry panel to
-  // them instead. `scroll-padding-top` in the shell keeps it clear of the sticky app header.
+  // DEFECT BENCH-QUEUE-WORKFLOW-1: the queue sits below the entry panel, so a tap scrolls it into view.
   useEffect(() => {
     if (entryRevealNonce === 0) return;
     activeCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -758,8 +546,7 @@ export function BenchScreen({
     const currentAnimalId = activeRow.animal.id;
     const currentAnimalName = activeRow.animal.name;
 
-    // Precompute next target animal BEFORE commit so a cage move re-sorting the queue
-    // still advances smoothly to the next expected animal in the workspace row.
+    // Precompute the next target before commit; a cage move can re-sort the queue.
     const projectedLoggedIds = new Set<string>(Object.keys(loggedSessionMap));
     projectedLoggedIds.add(currentAnimalId);
     const nextIndex = findNextBenchIndex({
@@ -857,8 +644,7 @@ export function BenchScreen({
             return nextMap;
           });
         } else {
-          // Keeper switched species during the 8s window: update the original species' persisted
-          // session directly so the newly active species' in-memory map is never overwritten.
+          // Species switched during the 8s undo window: update the original species' saved session.
           const originalSession = loadBenchSession(savedSpeciesName, nextDateKey);
           if (!originalSession.isPriorDayPrompt) {
             saveBenchSession({
@@ -890,88 +676,12 @@ export function BenchScreen({
         weightInputRef.current.focus();
       }
     } else {
-      // Clear active draft fields while remaining on the same animal
       setWeightInput('');
       setSelectedBcs(null);
       setCustomBcsInput('');
       setNailTrimDone(false);
       setNotesInput('');
       setConfirmOverCapacity(false);
-    }
-  };
-
-  const changeViewMode = (mode: BenchViewMode) => {
-    setViewMode(mode);
-    try {
-      localStorage.setItem(BENCH_VIEW_MODE_KEY, mode);
-    } catch {
-      // Storage blocked: the mode still changes for this visit.
-    }
-  };
-
-  const handleTableDraftChange = (
-    animalId: string,
-    field: keyof BenchTableDraftValues,
-    value: string
-  ) => {
-    setTableDrafts((prev) => {
-      const current = prev[animalId] ?? { weightInput: '', bcsInput: '', notes: '' };
-      return { ...prev, [animalId]: { ...current, [field]: value } };
-    });
-  };
-
-  const handleSaveTable = async () => {
-    if (tableEvaluation.savePayload.length === 0) return;
-    const payload = tableEvaluation.savePayload;
-    const dateIso = entryDateIso || todayDateIso();
-    const locked = await submitLock.runLocked(async () => {
-      const saved: Array<{ animalId: string; summary: string[] }> = [];
-      let failedAnimalId = '';
-      let failureReason = '';
-      for (const draft of payload) {
-        const result = await onCommitEntry({ ...draft, dateIso });
-        if (!result.ok) {
-          failedAnimalId = draft.animalId;
-          failureReason = result.reason || '';
-          break;
-        }
-        saved.push({ animalId: draft.animalId, summary: result.summary });
-      }
-      return { saved, failedAnimalId, failureReason };
-    });
-    if (locked.skipped || !locked.value) return;
-    const { saved, failedAnimalId, failureReason } = locked.value;
-    if (saved.length > 0) {
-      const savedIds = new Set(saved.map((item) => item.animalId));
-      setLoggedSessionMap((prev) => {
-        const nextMap = { ...prev };
-        for (const item of saved) {
-          const existing = prev[item.animalId] || [];
-          nextMap[item.animalId] = Array.from(new Set([...existing, ...item.summary]));
-        }
-        saveBenchSession({
-          version: 1,
-          species: speciesProfile.name,
-          dateKey: todayDateIso(),
-          loggedMap: nextMap,
-          lastEntry: lastEntryTemplate,
-        });
-        return nextMap;
-      });
-      setTableDrafts((prev) =>
-        Object.fromEntries(Object.entries(prev).filter(([id]) => !savedIds.has(id)))
-      );
-      setTableStatus(
-        `Saved ${saved.length} weight${saved.length === 1 ? '' : 's'}.`
-      );
-    }
-    if (failedAnimalId) {
-      const failedRow = queue.find((row) => row.animal.id === failedAnimalId);
-      const failedName = failedRow?.animal.name ?? 'one animal';
-      actionNotice.showError(
-        failureReason ||
-          `Could not save ${failedName}; your table drafts are still here. Check your device storage and try again.`
-      );
     }
   };
 
@@ -987,7 +697,6 @@ export function BenchScreen({
 
   return (
     <div className="space-y-5">
-      {/* Header & Session Progress */}
       {renderBenchHeaderSection([
         speciesProfile,
         onBackToHub,
@@ -1040,37 +749,8 @@ export function BenchScreen({
         clearBenchSession,
       ])}
 
-      {/* Cards / Table view toggle (WO-82) */}
-      {queue.length > 0 && (
-        <div className="flex items-center gap-2" role="group" aria-label="Bench view">
-          <button
-            type="button"
-            aria-pressed={viewMode === 'cards'}
-            onClick={() => changeViewMode('cards')}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border ${
-              viewMode === 'cards'
-                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                : 'border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
-            }`}
-          >
-            Cards
-          </button>
-          <button
-            type="button"
-            aria-pressed={viewMode === 'table'}
-            onClick={() => changeViewMode('table')}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border ${
-              viewMode === 'table'
-                ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]'
-                : 'border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]'
-            }`}
-          >
-            Table
-          </button>
-        </div>
-      )}
+      {queue.length > 0 && <BenchViewModeToggle viewMode={viewMode} onChange={changeViewMode} />}
 
-      {/* Empty Queue State */}
       {!activeRow || !activeAnimal ? (
         renderBenchEmptyQueue([
           speciesProfile,
@@ -1084,17 +764,17 @@ export function BenchScreen({
           setBreedFilter,
         ])
       ) : (
-        /* Active Cage-Side Bench Card */
         viewMode === 'table' ? (
           <BenchTableMode
-            rows={tableRows}
-            drafts={tableDrafts}
+            rows={table.rows}
+            drafts={table.drafts}
             weightUnit={weightUnit}
-            evaluation={tableEvaluation}
+            evaluation={table.evaluation}
             saving={submitLock.isSubmitting}
-            statusMessage={tableStatus}
-            onDraftChange={handleTableDraftChange}
-            onSave={() => void handleSaveTable()}
+            statusMessage={table.statusMessage}
+            onDraftChange={table.onDraftChange}
+            onSave={table.onSave}
+            WeightInput={BenchTableWeightInput}
           />
         ) : (
         renderBenchEntryCard([
@@ -1164,7 +844,6 @@ export function BenchScreen({
         )
       )}
 
-      {/* Clickable Walkthrough Queue */}
       {queue.length > 0 && (
         renderBenchQueueList([
           queue,
