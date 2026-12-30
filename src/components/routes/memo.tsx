@@ -34,6 +34,7 @@ export const memoRoute = {
       }}
       allSpeciesMemoText={snapshot.settings.allSpeciesMemoText ?? ''}
       allSpeciesMemoUpdatedAt={snapshot.settings.allSpeciesMemoUpdatedAt}
+      feedBatches={activeSpeciesData.feedBatches}
       onSaveMemo={store.saveSpeciesMemo}
       onUpdateSettings={store.updateSettings}
       onBackToHub={() => navigate(store.memoScope === 'all' ? 'home' : 'dashboard')}
