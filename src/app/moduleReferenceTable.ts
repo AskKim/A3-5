@@ -680,14 +680,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   'vet-visit-packet': {
     id: 'vet-visit-packet',
-    title: 'Veterinary Visit Packet',
+    title: 'Vet Visit Packet',
     summary:
-      'A one-page printable vet summary on the animal profile with signalment, recent weights, active withdrawal holds and the last 14 days of care notes.',
-    suite: 'src/domain/__tests__/vetVisitPacket.test.ts',
-    evidence: 'tested',
+      'On an animal profile only, from a “Vet Visit Packet” button (title “Print a one-page vet visit summary with weights, care notes and active withdrawal holds”); no route or Quick-Jump entry. The button opens a preview titled “Vet Visit Packet — <name>” with Share HTML File, Save HTML File and Print. The sheet is titled “Vet Visit Packet — <name>”, with “<workspace> · Prepared <date> · Offline summary from stored records” and the sections Signalment, Recent Weights (Up to 6), Active Medication Withdrawals, Care Notes — Last 14 Days and Owner Notes for the Vet. Missing values show Not recorded, no active holds says “None active as of <date>.”, and the footer says “Generated on this device from stored records. Blank fields mean no record was entered.”',
+    suite: null,
+    evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `vet-visit-packet` ACTIVE in src/app/moduleHiderIds.ts. While hidden the profile omits the Vet Visit Packet button and the panel module is stubbed out of the keeper build.',
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `vet-visit-packet` ACTIVE in src/app/moduleHiderIds.ts. While hidden the animal profile omits the Vet Visit Packet button; Pedigree, Print or save PDF, Birth Certificate, Edit and the Weights & Care Journal stay, and the button module is stubbed out of the keeper build.',
   },
 };
 
