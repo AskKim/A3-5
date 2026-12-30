@@ -12,7 +12,7 @@
  */
 import { ReportRow } from '../reportTypes';
 import { addDaysIso, formatReadableDate, formatSexForSpecies, isAnimalNonAdult, localDayIso } from '../../models';
-import { diffDaysIso, formatAgeSummary, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
+import { formatAgeSummary, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
 import { formatReportBodyCondition, resolveBodyConditionScale } from '../../bodyConditionScale';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
@@ -341,8 +341,6 @@ export function deathReport(ctx: ReportContext, helpers: ReportBodyHelpers): Rep
     const cause = (a.deathCause || '').trim() || 'Not recorded';
     causeCounts.set(cause, (causeCounts.get(cause) || 0) + 1);
 
-    const ageDays = deathDate ? diffDaysIso(a.birthDateIso, deathDate) : null;
-
     return {
       id: a.id,
       animalId: a.id,
@@ -353,7 +351,7 @@ export function deathReport(ctx: ReportContext, helpers: ReportBodyHelpers): Rep
         idTag: a.tattoo || 'Unmarked',
         sex: formatSexForSpecies(a.sex, speciesProfile),
         stageAtDeath: wasNonAdult ? 'Non-Adult' : 'Adult',
-        ageAtDeath: formatAgeSummary(ageDays),
+        ageAtDeath: formatAgeSummary(a.birthDateIso, deathDate),
         dob: formatReadableDate(a.birthDateIso),
         cause,
         sire: formatAnimalRef(animalById.get(a.sireId)),
