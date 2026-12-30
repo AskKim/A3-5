@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-E-LEGS — E-Legs row omits the animal-profile certificate thumbnail and caption it hides
 
-**Status:** Open, not fixed.
+**Status:** FIXED — row words corrected in commit `93301e268`, merged as `37508e53b` (2026-12-30). Only the row words were fixed; the app itself was not changed.
 
 ## PART 1 — FOR HUMANS
 
