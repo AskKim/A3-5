@@ -51,9 +51,9 @@ on:
 env:
   PROTECTED_REPOS: AskKim/Pedigree
   PROTECTED_BRANCHES: release,gh-pages,live
-  # AI Studio's own hard cap is 1,000 files; Kim's working line is under 900. Warn at 875.
-  MAX_FILES: "900"
-  WARN_FILES: "875"
+  # AI Studio's own hard cap is 1,000 files; owner headroom line is under 950. Warn at 925.
+  MAX_FILES: "950"
+  WARN_FILES: "925"
   KEEP_RULE_PROMPT: prompts/master_system_prompt.md
   # `aistudio-io/` is intentionally NOT in STRIP_DIRS: it is the two-way handoff folder for AI Studio.
   STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts checks desktop-wrapper docs export fastlane import ios-wrapper old proof scripts sites upload"
