@@ -9,6 +9,7 @@ import { Award } from 'lucide-react';
 import { HubPageHeader } from './HubPageHeader';
 import type { Animal, CareLog, ShowEvent, SpeciesProfile, WorkspaceSettings } from '../domain/models';
 import { useELegsScreen } from './eLegs/useELegsScreen';
+import { summarizeGcLegProgress } from '../domain/gcLegProgress';
 import { ELegsLedgerAndVault } from './eLegs/ELegsLedgerAndVault';
 
 export interface ELegsScreenProps {
@@ -54,6 +55,7 @@ export function ELegsScreen({
   const addRabbit = onAddRabbit ?? onAddAnimal;
   const state = useELegsScreen(animals, shows, careLogs, speciesProfile, settings, today, openHerd, addRabbit, onOpenAnimal, onSaveShow, onLogCareEntry);
   const { rows, gcCount, certificateCount } = state;
+  const gcLegSummary = summarizeGcLegProgress(animals, shows, careLogs, today);
 
   return (
     <div className="space-y-5">
@@ -71,6 +73,18 @@ export function ELegsScreen({
         onBack={onBackToHub}
         backLabel="Back to Home"
       />
+      <section
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-2"
+        role="status"
+        aria-live="polite"
+      >
+        <h2 className="font-display text-base font-semibold">GC &amp; Leg Tracker</h2>
+        <p className="text-sm text-[var(--workspace-muted)]">
+          {gcLegSummary.totalAnimals} animal{gcLegSummary.totalAnimals === 1 ? '' : 's'} ·{' '}
+          {gcLegSummary.atOneThird} at 1/3 · {gcLegSummary.atTwoThirds} at 2/3 ·{' '}
+          {gcLegSummary.atThreeThirds} at 3/3 · YTD shows: {gcLegSummary.ytdShowCount}
+        </p>
+      </section>
       <ELegsLedgerAndVault state={state} />
     </div>
   );
