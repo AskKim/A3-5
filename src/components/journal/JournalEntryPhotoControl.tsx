@@ -76,6 +76,7 @@ export function JournalEntryPhotoControl({
     try {
       dataUrl = await readFileAsDataUrl(file);
     } catch {
+      // File read failed or was blocked: show the plain notice and leave the entry untouched.
       setNotice('The photo could not be read. The entry text is still safe.');
       input.value = '';
       return;
@@ -99,6 +100,7 @@ export function JournalEntryPhotoControl({
     try {
       saved = saveJournalPhotoAttachment(entryId, payload);
     } catch {
+      // Storage threw despite its own guard: treat the photo as not saved and keep the entry safe.
       saved = false;
     }
     const normalized = saved ? normalizeJournalPhotoAttachment(entryId, payload) : null;
@@ -115,6 +117,7 @@ export function JournalEntryPhotoControl({
     try {
       removed = removeJournalPhotoAttachment(entryId);
     } catch {
+      // Storage threw despite its own guard: report not removed instead of crashing the entry.
       removed = false;
     }
     if (!removed) {
