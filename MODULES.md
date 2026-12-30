@@ -457,6 +457,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/qrCardDeepLink.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quarantineSummary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/quarantineTimer.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quickJumpIndex.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quickSnapPhotoTarget.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quietHours.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
