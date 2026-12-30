@@ -52,6 +52,7 @@ export {
   parseIsoDateParts,
   parseIsoUtcMs,
   recordDateRefusalMessage,
+  shiftIsoDateByMonths,
   recordDateUpperBoundIso,
   todayDateIso,
 } from './helpers/dates';

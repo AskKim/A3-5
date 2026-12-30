@@ -53,10 +53,12 @@ describe('parseSkipTableRow', () => {
     expect(parseSkipTableRow('| `FREEBUFF.md` | Freebuff delta only | 7,279 |')).toBeNull();
   });
 
-  it('ignores the header, the separator and prose', () => {
+  it('ignores the header, the separator, prose and a digit run too large to be a byte figure', () => {
     expect(parseSkipTableRow('| File | Bytes | Ask it this way instead |')).toBeNull();
     expect(parseSkipTableRow('| --- | --- | --- |')).toBeNull();
     expect(parseSkipTableRow('Prose between the tables.')).toBeNull();
+    expect(parseSkipTableRow('')).toBeNull();
+    expect(parseSkipTableRow(`| \`HUGE.md\` | ${'9'.repeat(400)} | note |`)).toBeNull();
   });
 });
 
@@ -74,8 +76,9 @@ describe('rewriteSkipTableRow', () => {
 });
 
 describe('skipTableRows', () => {
-  it('collects exactly the skip rows a page carries, in order', () => {
+  it('collects exactly the skip rows a page carries, in order, and returns empty when none match', () => {
     expect(skipTableRows(PAGE).map((row) => row.path)).toEqual(['MODULES.md', 'docs/agent/MERGE_INTEGRITY.md']);
+    expect(skipTableRows('No table rows here.\n| `FREEBUFF.md` | Freebuff delta only | 7,279 |')).toEqual([]);
   });
 });
 
