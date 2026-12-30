@@ -31,10 +31,10 @@ import {
   Square,
   Trash2,
 } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { onBeforeUnload } from '@utils/browserUiHelpers';
 import { BackControl } from './BackControl';
-import { formatReadableDate, localDayIso, SpeciesProfile, todayDateIso } from '../domain/models';
+import { formatReadableDate, localDayIso, SpeciesProfile, todayDateIso, type FeedBatch } from '../domain/models';
 import {
   appendMemoTemplate,
   loadMemoPinPreference,
@@ -53,10 +53,23 @@ import {
   toggleMemoChecklistLine,
 } from '../domain/speciesMemo';
 
-const SHARED_CLASS_1 = 'min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1';
+const BORDER = 'border border-[var(--workspace-border)]';
+const SURFACE = 'bg-[var(--workspace-surface)]';
+const CANVAS = 'bg-[var(--workspace-canvas)]';
+const HOVER = 'hover:bg-[var(--workspace-subtle)]';
+const MUTED = 'text-[var(--workspace-muted)]';
+const INK = 'text-[var(--workspace-ink)]';
+const FOCUS_VISIBLE = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]';
+const SHARED_CLASS_1 = `min-h-[34px] px-2.5 py-1 rounded-lg ${BORDER} ${SURFACE} ${HOVER} text-xs font-medium inline-flex items-center gap-1`;
 const SHARED_CLASS_2 = 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]';
-const SHARED_CLASS_3 = 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]';
-const SHARED_CLASS_4 = 'text-xs text-[var(--workspace-muted)]';
+const SHARED_CLASS_3 = `${MUTED} hover:text-[var(--workspace-ink)]`;
+const SHARED_CLASS_4 = `text-xs ${MUTED}`;
+const ICON_SM_CLASS = 'w-3.5 h-3.5';
+const ICON_MD_CLASS = 'w-4 h-4';
+const HIDE_SM_CLASS = 'hidden sm:inline';
+const ROW_CLASS = 'flex items-center gap-2';
+const RUN_LIST_BUTTON_CLASS = `min-h-11 px-3 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]`;
+const FeedRunListSheet = lazy(() => import('./FeedRunListSheet'));
 
 function fieldLengthHint(value: string, max: number): string {
   const remaining = Math.max(0, max - value.length);
@@ -88,6 +101,8 @@ interface SpeciesMemoScreenProps {
   onSelectMemoScope?: (scope: 'all' | string) => void;
   allSpeciesMemoText?: string;
   allSpeciesMemoUpdatedAt?: string;
+  /** Feed batches for the active species, used by the feed-run list action. */
+  feedBatches?: readonly FeedBatch[];
   onUpdateSettings?: (
     patch: { allSpeciesMemoText: string; allSpeciesMemoUpdatedAt: string },
     options?: { silent?: boolean }
@@ -129,6 +144,7 @@ export function SpeciesMemoScreen({
   onSelectMemoScope,
   allSpeciesMemoText,
   allSpeciesMemoUpdatedAt,
+  feedBatches = [],
   onUpdateSettings,
 }: SpeciesMemoScreenProps) {
   const isAllSpecies = memoScope === 'all';
@@ -154,6 +170,7 @@ export function SpeciesMemoScreen({
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
   const [templateMenuOpen, setTemplateMenuOpen] = useState<boolean>(false);
   const [templateNotice, setTemplateNotice] = useState<string>('');
+  const [runListOpen, setRunListOpen] = useState<boolean>(false);
   const [pinToDashboard, setPinToDashboard] = useState<boolean>(() =>
     isAllSpecies ? false : loadMemoPinPreference(speciesProfile.name)
   );
@@ -392,7 +409,7 @@ export function SpeciesMemoScreen({
   return (
     <div className="space-y-4">
       {/* Page Header & Back Link */}
-      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 space-y-3">
+      <section className={`${SURFACE} ${BORDER} rounded-2xl p-4 sm:p-5 space-y-3`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <BackControl
@@ -416,7 +433,7 @@ export function SpeciesMemoScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 max-w-full">
-            <div className="flex items-center gap-2">
+            <div className={ROW_CLASS}>
               <label
                 htmlFor="memo-pad-scope"
                 className={SHARED_CLASS_4}
@@ -431,7 +448,7 @@ export function SpeciesMemoScreen({
                   const value = e.target.value;
                   onSelectMemoScope?.(value === ALL_SPECIES_MEMO_OPTION ? 'all' : value);
                 }}
-                className="min-h-[38px] min-w-0 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+                className={`min-h-[38px] min-w-0 px-3 py-1.5 rounded-lg ${CANVAS} ${BORDER} text-xs font-semibold`}
               >
                 {scopeOptions.map((sp) => (
                   <option key={sp.id} value={sp.name}>
@@ -444,7 +461,7 @@ export function SpeciesMemoScreen({
             <div
               role="group"
               aria-label="Memo view mode"
-              className="flex items-center gap-2 p-0.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+              className={`${ROW_CLASS} p-0.5 rounded-xl ${CANVAS} ${BORDER}`}
             >
               <button
                 type="button"
@@ -456,7 +473,7 @@ export function SpeciesMemoScreen({
                     : SHARED_CLASS_3
                 }`}
               >
-                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                <Pencil className={ICON_SM_CLASS} aria-hidden="true" />
                 Write
               </button>
               <button
@@ -469,7 +486,7 @@ export function SpeciesMemoScreen({
                     : SHARED_CLASS_3
                 }`}
               >
-                <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                <Eye className={ICON_SM_CLASS} aria-hidden="true" />
                 Formatted View
               </button>
             </div>
@@ -481,12 +498,12 @@ export function SpeciesMemoScreen({
             >
               {hasUnsavedChanges ? (
                 <>
-                  <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Save className={ICON_SM_CLASS} aria-hidden="true" />
                   Save Memo
                 </>
               ) : (
                 <>
-                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Check className={ICON_SM_CLASS} aria-hidden="true" />
                   Saved
                 </>
               )}
@@ -498,7 +515,7 @@ export function SpeciesMemoScreen({
                   void flushSaveNow(true);
                   onOpenJournal();
                 }}
-                className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                className={`min-h-[38px] px-3 py-1.5 rounded-xl ${BORDER} ${CANVAS} ${HOVER} text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap`}
               >
                 <BookOpen className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Personal Journal
@@ -515,7 +532,7 @@ export function SpeciesMemoScreen({
       )}
 
       {/* Formatting Bar + Emoji Strip + Scratchpad Surface */}
-      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
+      <section className={`${SURFACE} ${BORDER} rounded-2xl overflow-hidden`}>
         {/* Basic Formatting Toolbar */}
         <div
           role="toolbar"
@@ -529,20 +546,20 @@ export function SpeciesMemoScreen({
                 onClick={() => handleFormat({ type: 'bold' })}
                 title="Bold (**text**)"
                 aria-label="Bold"
-                className="min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1"
+                className={`min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg ${BORDER} ${SURFACE} ${HOVER} text-xs font-semibold inline-flex items-center gap-1`}
               >
-                <Bold className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Bold</span>
+                <Bold className={ICON_SM_CLASS} aria-hidden="true" />
+                <span className={HIDE_SM_CLASS}>Bold</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleFormat({ type: 'italic' })}
                 title="Italic (*text*)"
                 aria-label="Italic"
-                className="min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1"
+                className={`min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-lg ${BORDER} ${SURFACE} ${HOVER} text-xs font-medium inline-flex items-center gap-1`}
               >
-                <Italic className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Italic</span>
+                <Italic className={ICON_SM_CLASS} aria-hidden="true" />
+                <span className={HIDE_SM_CLASS}>Italic</span>
               </button>
               <button
                 type="button"
@@ -551,8 +568,8 @@ export function SpeciesMemoScreen({
                 aria-label="Heading"
                 className={SHARED_CLASS_1}
               >
-                <Heading2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Heading</span>
+                <Heading2 className={ICON_SM_CLASS} aria-hidden="true" />
+                <span className={HIDE_SM_CLASS}>Heading</span>
               </button>
               <button
                 type="button"
@@ -561,8 +578,8 @@ export function SpeciesMemoScreen({
                 aria-label="Bullet List"
                 className={SHARED_CLASS_1}
               >
-                <List className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">List</span>
+                <List className={ICON_SM_CLASS} aria-hidden="true" />
+                <span className={HIDE_SM_CLASS}>List</span>
               </button>
               <button
                 type="button"
@@ -571,8 +588,8 @@ export function SpeciesMemoScreen({
                 aria-label="Checklist Item"
                 className={SHARED_CLASS_1}
               >
-                <CheckSquare className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Checklist</span>
+                <CheckSquare className={ICON_SM_CLASS} aria-hidden="true" />
+                <span className={HIDE_SM_CLASS}>Checklist</span>
               </button>
               <button
                 type="button"
@@ -581,8 +598,8 @@ export function SpeciesMemoScreen({
                 aria-label="Insert Date"
                 className={SHARED_CLASS_1}
               >
-                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Date</span>
+                <Calendar className={ICON_SM_CLASS} aria-hidden="true" />
+                <span className={HIDE_SM_CLASS}>Date</span>
               </button>
               <button
                 type="button"
@@ -591,11 +608,11 @@ export function SpeciesMemoScreen({
                 aria-label="Toggle emoji buttons"
                 className={`min-h-[34px] px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1 transition-colors ${
                   showEmojiBar
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
-                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
+                    ? `border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] ${INK}`
+                    : `${BORDER} ${SURFACE} ${HOVER}`
                 }`}
               >
-                <Smile className="w-3.5 h-3.5" aria-hidden="true" />
+                <Smile className={ICON_SM_CLASS} aria-hidden="true" />
                 Emoji
               </button>
 
@@ -613,7 +630,7 @@ export function SpeciesMemoScreen({
                       templateButtonRef.current?.focus();
                     }
                   }}
-                  className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                  className={`min-h-11 min-w-11 px-3 py-1.5 rounded-lg ${BORDER} ${SURFACE} ${HOVER} text-xs font-semibold inline-flex items-center gap-1.5 ${FOCUS_VISIBLE}`}
                 >
                   <FilePlus2 className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                   <span>Insert Template</span>
@@ -630,7 +647,7 @@ export function SpeciesMemoScreen({
                         templateButtonRef.current?.focus();
                       }
                     }}
-                    className="absolute left-0 mt-1.5 z-20 w-60 max-w-[calc(100vw-3rem)] rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg p-1.5 space-y-1"
+                    className={`absolute left-0 mt-1.5 z-20 w-60 max-w-[calc(100vw-3rem)] rounded-xl ${BORDER} ${SURFACE} shadow-lg p-1.5 space-y-1`}
                   >
                     {MEMO_STARTER_TEMPLATES.map((template) => (
                       <button
@@ -638,7 +655,7 @@ export function SpeciesMemoScreen({
                         type="button"
                         role="menuitem"
                         onClick={() => handleInsertTemplate(template)}
-                        className="w-full min-h-11 px-3 py-2 rounded-lg text-left text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                        className={`w-full min-h-11 px-3 py-2 rounded-lg text-left text-sm font-medium ${INK} ${HOVER} ${FOCUS_VISIBLE}`}
                       >
                         {template.label}
                       </button>
@@ -647,16 +664,27 @@ export function SpeciesMemoScreen({
                 )}
               </div>
 
+              <button
+                type="button"
+                onClick={() => {
+                  setTemplateNotice('Feed run list opened.');
+                  setRunListOpen(true);
+                }}
+                className={RUN_LIST_BUTTON_CLASS}
+              >
+                Build Feed Run List
+              </button>
+
               {!isAllSpecies && (
                 <button
                   type="button"
                   role="switch"
                   aria-checked={pinToDashboard}
                   onClick={handleTogglePin}
-                  className={`min-h-11 min-w-11 px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                  className={`min-h-11 min-w-11 px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${FOCUS_VISIBLE} ${
                     pinToDashboard
-                      ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
-                      : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                      ? `border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] ${INK}`
+                      : `${BORDER} ${SURFACE} ${MUTED} hover:text-[var(--workspace-ink)] ${HOVER}`
                   }`}
                 >
                   <Pin className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -676,9 +704,9 @@ export function SpeciesMemoScreen({
                   wasConfirmClearRef.current = true;
                   setConfirmClear(true);
                 }}
-                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
+                className={`min-h-[34px] px-2.5 py-1 rounded-lg ${BORDER} text-xs ${MUTED} hover:text-[var(--workspace-danger)] ${HOVER} inline-flex items-center gap-1`}
               >
-                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <Trash2 className={ICON_SM_CLASS} aria-hidden="true" />
                 Clear Pad
               </button>
             )}
@@ -688,7 +716,7 @@ export function SpeciesMemoScreen({
             <div
               role="status"
               aria-live="polite"
-              className="px-3 py-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] text-xs font-medium text-[var(--workspace-ink)]"
+              className={`px-3 py-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] text-xs font-medium ${INK}`}
             >
               {templateNotice}
             </div>
@@ -706,7 +734,7 @@ export function SpeciesMemoScreen({
                   onClick={() => handleFormat({ type: 'emoji', emoji: item.emoji })}
                   title={`Insert ${item.label} emoji`}
                   aria-label={`Insert ${item.label} emoji`}
-                  className="min-h-[32px] min-w-[32px] px-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] text-base leading-none flex items-center justify-center transition-colors"
+                  className={`min-h-[32px] min-w-[32px] px-1.5 rounded-lg ${HOVER} text-base leading-none flex items-center justify-center transition-colors`}
                 >
                   {item.emoji}
                 </button>
@@ -725,12 +753,12 @@ export function SpeciesMemoScreen({
                 event.stopPropagation();
                 setConfirmClear(false);
               }}
-              className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs"
+              className={`p-2.5 rounded-xl ${SURFACE} border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs`}
             >
               <span className="text-[var(--workspace-ink)] font-medium">
                 Clear all entries in the {targetName} Memo Pad?
               </span>
-              <div className="flex items-center gap-2">
+              <div className={ROW_CLASS}>
                 <button
                   type="button"
                   onClick={handleClearMemo}
@@ -742,7 +770,7 @@ export function SpeciesMemoScreen({
                   autoFocus
                   type="button"
                   onClick={() => setConfirmClear(false)}
-                  className="min-h-[30px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)]"
+                  className={`min-h-[30px] px-2.5 py-1 rounded-lg ${BORDER}`}
                 >
                   Cancel
                 </button>
@@ -767,7 +795,7 @@ export function SpeciesMemoScreen({
               rows={14}
               maxLength={MAX_SPECIES_MEMO_CHARS}
               placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
-              className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
+              className={`w-full min-h-[320px] p-3.5 rounded-xl ${CANVAS} ${BORDER} focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y`}
             />
             <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
               {fieldLengthHint(draft, MAX_SPECIES_MEMO_CHARS)}
@@ -785,7 +813,7 @@ export function SpeciesMemoScreen({
                 Nothing written in {targetName} Memo Pad yet. Switch to Write to add an entry.
               </p>
             ) : (
-              <div className="space-y-2 text-sm leading-relaxed text-[var(--workspace-ink)] break-words">
+              <div className={`space-y-2 text-sm leading-relaxed ${INK} break-words`}>
                 {blocks.map((block) => {
                   if (block.type === 'blank') {
                     return <div key={block.lineIndex} className="h-2" aria-hidden="true" />;
@@ -794,7 +822,7 @@ export function SpeciesMemoScreen({
                     return (
                       <h2
                         key={block.lineIndex}
-                        className="font-display text-lg font-semibold pt-2 first:pt-0 text-[var(--workspace-ink)]"
+                        className={`font-display text-lg font-semibold pt-2 first:pt-0 ${INK}`}
                       >
                         {renderInlineTokens(block.tokens)}
                       </h2>
@@ -812,9 +840,9 @@ export function SpeciesMemoScreen({
                           className="mt-0.5 text-[var(--workspace-sage)] hover:opacity-80 shrink-0"
                         >
                           {block.checked ? (
-                            <CheckSquare className="w-4 h-4" />
+                            <CheckSquare className={ICON_MD_CLASS} />
                           ) : (
-                            <Square className="w-4 h-4" />
+                            <Square className={ICON_MD_CLASS} />
                           )}
                         </button>
                         <span
@@ -857,6 +885,18 @@ export function SpeciesMemoScreen({
           </span>
         </div>
       </section>
+
+      {runListOpen && (
+        <Suspense fallback={null}>
+          <FeedRunListSheet
+            speciesName={targetName}
+            feedBatches={feedBatches}
+            memoText={draft}
+            memoPinned={!isAllSpecies && pinToDashboard}
+            onClose={() => setRunListOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
