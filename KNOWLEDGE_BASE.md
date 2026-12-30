@@ -1470,13 +1470,13 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
 | `docs/agent/team/wire/terry.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
-| `docs/agent/rules/COVERAGE.md` | 176,368 | `rg` it for one test or area — never read the whole page |
-| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,219 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 113,150 | `rg` it for the component name |
 | `src/domain/README.md` | 49,786 | `rg` it for the module name |
 | `scripts/README.md` | 50,469 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 40,992 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,711 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
