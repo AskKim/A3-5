@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-30 06:43 CST — dana
+
+- Did: R10(b) split src/components/feed-ledger/FeedLedgerBatchModal.tsx (611 lines / 28,774 B) into host (197 lines / 8,559 B) plus new siblings in the same folder: FeedLedgerBatchModalOcrCapture.tsx (193 lines / 9,179 B) and FeedLedgerBatchModalFormSections.tsx (274 lines / 12,395 B: fields and quantities parts); total 664 lines / 30,133 B vs 30,213 B cap; every file under 300 lines, pure move with unchanged export, props, handlers and wording; raw Wt / Bag input kept in host for weightUnitSingleSource allowlist; existing files in the folder untouched. Checks: tsc PASS; feedLedger render/workflows/paths and weightUnitSingleSource 44 tests PASS; verify:fast PASS; verify:layers PASS; verify-bundle-budget PASS (dev preview precache 109 entries / 5018 KiB, keeper 99 entries / 4668 KiB). Split commit 93360535c; landing merge 20cfc909eb98603b4aafe217c15c23c613524f7e.
+- Ref: R10(b) FeedLedgerBatchModal split on A3-5 main; host plus new parts under src/components/feed-ledger/, every file under 300 lines, total at or under 30,213 B, tests unchanged.
+- Do not repeat: Do not re-add bodies to src/components/feed-ledger/FeedLedgerBatchModal.tsx or bypass the parts; keep the export path and props, keep every part under 300 lines, keep the folder total at or under 30,213 B, and leave chunk-budget.json untouched.
+
 ### 2026-12-29 13:34 CST — dana
 
 - Did: R10(b) split src/components/UnifiedBackupVaultPanel.tsx into a 31-line host plus 5 parts under src/components/unifiedBackupVault/ (shared constants/class shorthands/helpers/types, state-and-handler controller hook, backup/restore cards, vault list, compare-modal wiring); 900 lines / 48,662 B total vs 51,592 B cap (host 1,552 B; Cards 227 / 13,030 B; Compare 51 / 2,124 B; List 207 / 11,938 B; shared 93 / 4,668 B; controller 291 / 15,350 B); export name/props and importers/tests untouched, no behavior change. Checks: tsc PASS; 6 covering test files 96 tests PASS; verify:fast, verify:gates, verify:modules, verify:landing-tree, verify:human-register, verify:a11y-targets, verify:bundle-budget (dev preview 5022 KiB and keeper 4670 KiB under ceilings) PASS. Commit a20066b50; landing merge 7c669adfe; wire entry landed separately.
