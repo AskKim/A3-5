@@ -71,6 +71,14 @@ vi.mock('../SchedulerGantt', () => ({
   ),
 }));
 
+// The hub and its child blocks are decorated with lucide icons; the cases assert text, roles and
+// counts, never the SVG artwork. Stubbing the icon components keeps the same DOM labels and button
+// names without rebuilding icon trees on every hub render.
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
+
 // jsdom has no layout engine, so the highlight effect would throw on scrollIntoView.
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
@@ -167,6 +175,29 @@ const hubActiveData: ActiveSpeciesData = {
   ...baseActiveData,
   breedings: [breeding],
   tasks: hubTasks,
+};
+const noTasksActiveData: ActiveSpeciesData = { ...baseActiveData, tasks: [] };
+const weanedActiveData: ActiveSpeciesData = {
+  ...baseActiveData,
+  breedings: [weanedBreeding],
+  tasks: [weaningTask],
+};
+const emptyActiveData: ActiveSpeciesData = {
+  ...baseActiveData,
+  animals: [],
+  activeAnimals: [],
+  archivedAnimals: [],
+  herdById: new Map(),
+  breedings: [],
+  tasks: [],
+  totalRecordCount: 0,
+  nonTestingRecordCount: 0,
+};
+const storedOrderSettings: WorkspaceSnapshot['settings'] = {
+  ...snapshot.settings,
+  speciesHubBlockOrder: {
+    [speciesKey]: ['feed', 'shows', 'tasks', 'breedings', 'cages'],
+  },
 };
 
 function renderHub(options?: {
@@ -308,14 +339,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
   });
 
   it('renders blocks in the stored order and exposes the arrow reorder controls', () => {
-    const handlers = renderHub({
-      settings: {
-        ...snapshot.settings,
-        speciesHubBlockOrder: {
-          [speciesKey]: ['feed', 'shows', 'tasks', 'breedings', 'cages'],
-        },
-      },
-    });
+    const handlers = renderHub({ settings: storedOrderSettings });
 
     expect(reorderLabels()).toEqual([
       `Reorder ${species.name} Feed & Lot Ledger block`,
@@ -340,14 +364,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
   });
 
   it('reorders the blocks when one card is dropped on another', () => {
-    const handlers = renderHub({
-      settings: {
-        ...snapshot.settings,
-        speciesHubBlockOrder: {
-          [speciesKey]: ['feed', 'shows', 'tasks', 'breedings', 'cages'],
-        },
-      },
-    });
+    const handlers = renderHub({ settings: storedOrderSettings });
 
     const dataTransfer = { effectAllowed: '', setData: vi.fn() };
     const feedSection = blockSection(/Feed Inventory & Lot Ledger/);
@@ -388,7 +405,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
 
 describe('SpeciesDashboardScreen chore list', () => {
   it('names the Add Task next step when the Open chore list is empty', () => {
-    renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+    renderHub({ activeData: noTasksActiveData });
 
     expect(
       screen.getByText('All rabbit tasks are caught up. Press Add Task above to add one.')
@@ -396,7 +413,7 @@ describe('SpeciesDashboardScreen chore list', () => {
   });
 
   it('names the add-and-tick next step when the Done chore list is empty', () => {
-    renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+    renderHub({ activeData: noTasksActiveData });
 
     fireEvent.click(screen.getByRole('button', { name: 'Done (0)' }));
     expect(
@@ -574,7 +591,7 @@ describe('SpeciesDashboardScreen chore list', () => {
   });
 
   it('starts the next chore from the species dashboard with no linked animal and today as its due date', async () => {
-    const handlers = renderHub({ activeData: { ...baseActiveData, tasks: [] } });
+    const handlers = renderHub({ activeData: noTasksActiveData });
     const animal = baseActiveData.activeAnimals[0]!;
 
     fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
@@ -816,13 +833,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
   });
 
   it('asks for a weaning date and count and accepts zero weaned on purpose', async () => {
-    const handlers = renderHub({
-      activeData: {
-        ...baseActiveData,
-        breedings: [weanedBreeding],
-        tasks: [weaningTask],
-      },
-    });
+    const handlers = renderHub({ activeData: weanedActiveData });
     handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
 
     const weanRow = document.getElementById(`pedigree-task-${weaningTask.id}`);
@@ -863,13 +874,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
   });
 
   it('saves a positive weaned count with the chosen weaning date', async () => {
-    const handlers = renderHub({
-      activeData: {
-        ...baseActiveData,
-        breedings: [weanedBreeding],
-        tasks: [weaningTask],
-      },
-    });
+    const handlers = renderHub({ activeData: weanedActiveData });
     handlers.completeBreedingTaskWithOutcome.mockResolvedValue(true);
 
     const weanRow = document.getElementById(`pedigree-task-${weaningTask.id}`);
@@ -901,19 +906,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
 
 describe('SpeciesDashboardScreen empty species', () => {
   it('shows the ready-to-start hub and seeds testing records', () => {
-    const handlers = renderHub({
-      activeData: {
-        ...baseActiveData,
-        animals: [],
-        activeAnimals: [],
-        archivedAnimals: [],
-        herdById: new Map(),
-        breedings: [],
-        tasks: [],
-        totalRecordCount: 0,
-        nonTestingRecordCount: 0,
-      },
-    });
+    const handlers = renderHub({ activeData: emptyActiveData });
 
     expect(screen.getByText(`${species.name} Hub is Ready`)).toBeTruthy();
     expect(
@@ -939,19 +932,7 @@ describe('SpeciesDashboardScreen empty species', () => {
 
   it('asks the species dashboard for the add form before it opens the herd', () => {
     window.sessionStorage.clear();
-    const handlers = renderHub({
-      activeData: {
-        ...baseActiveData,
-        animals: [],
-        activeAnimals: [],
-        archivedAnimals: [],
-        herdById: new Map(),
-        breedings: [],
-        tasks: [],
-        totalRecordCount: 0,
-        nonTestingRecordCount: 0,
-      },
-    });
+    const handlers = renderHub({ activeData: emptyActiveData });
 
     fireEvent.click(
       screen.getByRole('button', { name: `Add ${species.name}` })
