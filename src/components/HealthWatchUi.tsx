@@ -202,9 +202,11 @@ export function WatchCloselyControl({
         </form>
       )}
 
-      <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
-        {announcement}
-      </p>
+      {announcement && (
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+          {announcement}
+        </p>
+      )}
     </section>
   );
 }
@@ -291,9 +293,11 @@ export function HealthWatchCard({
         </div>
       </div>
 
-      <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
-        {announcement}
-      </p>
+      {announcement && (
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+          {announcement}
+        </p>
+      )}
 
       <ul className="divide-y divide-[var(--workspace-border)]">
         {pins.map((pin) => {
