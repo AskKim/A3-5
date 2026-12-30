@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 08:47 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: R10(b) split src/components/JudgeNotebookScreen.tsx (927 lines / 32,792 B) into a 97-line / 7,415 B host plus new parts in src/components/judgeNotebook/: judgeNotebookFormAdapters.ts (35 / 4,290 B), useJudgeNotebookState.ts (55 / 7,579 B), useJudgeNotebookPanels.tsx (121 / 10,388 B) and JudgeNotebookDisabledGate.tsx (75 / 4,669 B); total 383 lines / 34,341 B vs 34,431 B cap, every file under 300 lines, pure move with unchanged export, props, handlers, copy, styling and flags. Checks: tsc PASS; judgeNotebook render + flows + assignment modal 31 tests PASS; verify:fast PASS (250 affected tests, gates green); verify:layers PASS (0 cycles); verify:landing-tree and preflight PASS; verify:bundle-budget PASS both directions (dev preview budget 115 chunks / 656 edges / 306 KiB largest / 109 entries / 5019 KiB, keeper 105 / 582 / 306 / 99 / 4668). Split commit d2acea7d9; landing merge 12c2f5e411f3329f4b5400a56d788a91fce508ae.
+- Ref: Split commit d2acea7d9 merged as 12c2f5e411f3329f4b5400a56d788a91fce508ae on origin/main; host plus parts under cap, no browser check owed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
 ### 2026-12-30 08:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: WO-93 Show-Day Packing Checklist & Truck-Load Card: pure helper src/domain/showPackingList.ts + 10 tests + ShowsScreen packing UI; merged origin/main fb30b7c2b9; regenerated knowledge pages and EXTRACTION_INVENTORY.md
