@@ -9,6 +9,8 @@
  * modal, print preview and lightbox in `./shows/ShowsScreenModals`.
  */
 import { ArrowLeft } from 'lucide-react';
+import { useState } from 'react';
+import { buildMileageDraftFromShow } from '../domain/favoriteTrips';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
 import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
 import { ShowsTransferCard } from './shows/ShowsTransferCard';
@@ -65,6 +67,20 @@ export function ShowsScreen({
     onSaveShow,
     onDeleteShow
   );
+
+  const [selectedShowId, setSelectedShowId] = useState<string>(shows[0]?.id ?? '');
+  const [mileageShortcutStatus, setMileageShortcutStatus] = useState<string>('');
+  const handleLogMileageForShow = () => {
+    const show = shows.find((s) => s.id === selectedShowId);
+    if (!show) {
+      setMileageShortcutStatus('Choose a show to log mileage for.');
+      return;
+    }
+    const draft = buildMileageDraftFromShow(show, { origin: '' });
+    setMileageShortcutStatus(
+      `Mileage draft ready for ${show.name}: ${draft.destination} on ${draft.dateIso}. Open Mileage & Tax to save.`
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -151,6 +167,40 @@ export function ShowsScreen({
           onOpenELegLightbox={state.setELegLightbox}
           onOpenAnimal={onOpenAnimal}
         />
+      </section>
+
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-3">
+        <h2 className="font-display text-base font-semibold">Log mileage for this show</h2>
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-col gap-1 min-w-0">
+            <label htmlFor="shows-log-mileage-select" className="text-xs font-medium text-[var(--workspace-muted)]">
+              Show
+            </label>
+            <select
+              id="shows-log-mileage-select"
+              value={selectedShowId}
+              onChange={(e) => setSelectedShowId(e.target.value)}
+              className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm min-w-0"
+            >
+              <option value="">Select a show</option>
+              {shows.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogMileageForShow}
+            className="min-h-11 px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95"
+          >
+            Log Mileage for This Show
+          </button>
+        </div>
+        <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-muted)]">
+          {mileageShortcutStatus || 'Choose a show to build a mileage draft.'}
+        </p>
       </section>
 
       <ShowDayPackingSection
