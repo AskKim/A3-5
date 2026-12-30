@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 17:58 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the backup-vault row on the dev preview with backup-vault hidden at 1280x900 and 390x844 with the sample rabbit herd: no Local Backups telemetry tile and no Local Backups panel, Save Local Backup Now, Open Backup Copy from Device, Test My Latest Backup, Compare or row Restore. Native Complete Backup (.ZIP), Timestamped Full Backup (.JSON), Database Only, Herd CSV, Photos Folder, Download Database, optional passphrase encryption, Restore / Replace (.JSON / .ZIP) and Replace Workspace (.SQLITE) stay. With the module active, the Local Backups (1) panel shows a rolling Backup Copy row with Compare and Restore. Two wrong claims fixed: 'encrypted' backup envelopes are checksummed only (engine portable vault says checksummed, not encrypted), so summary now says checksummed; hideNote claimed the panel is stubbed out of the hub chunk at the next build, but hiddenBuildStubs(['backup-vault']) is empty and MODULE_BUILD_STUBS/MODULE_MOUNTED_PANELS have no backup-vault row, so it now says the panel stays in the hub chunk. evidence stays tested (backupVault.test.ts drives envelopes, checksum, migration and cold-store restore) and hideEffect stays launcher. File 46,529 -> 46,500 B; verify:gates passed. No test, suite, gate, finding page, state page or screenshot added.
+- Ref: Land through the Merge Train; no suite or gate changed.
+- Do not repeat: Nothing needed from Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 17:19 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: AnimalPhotoGallery split: host 196 lines / 7,503 B, useAnimalPhotoGalleryState 259 / 8,816 B, useAnimalPhotoGalleryHydration 94 / 3,475 B, useAnimalPhotoGalleryHandlers 151 / 4,821 B (all under 300 lines and the 25,192 B cap). AnimalPhotoGallery.paths (29) and animalPhotoGalleryBacklog (23) tests pass unchanged; tsc, verify:layers, verify:gates --skip-build, verify:bundle-budget all green. Admin/Developer precache untouched; no new chunk; PhotoCompareDialog dynamic import kept.
