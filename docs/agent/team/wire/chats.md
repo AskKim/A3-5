@@ -55,6 +55,12 @@ marker, newest first.
 - Ref: Split commit d2acea7d9 merged as 12c2f5e411f3329f4b5400a56d788a91fce508ae on origin/main; host plus parts under cap, no browser check owed.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+### 2026-12-30 09:17 CST — chats (chat: R10(b) ShowsScreen split)
+
+- Did: R10(b) component split of src/components/ShowsScreen.tsx into src/components/shows/ parts (host 170 lines, 6 parts, hook 678 lines). Merge sha 8030743b09d2d4ea1e0d83d9d037684300e185a2.
+- Ref: Landed on origin/main at 8030743b0; all checks passed (tsc, 30 shows render tests, verify:fast, verify:layers, verify:bundle-budget).
+- Do not repeat: Nothing waits.
+- Chat: R10(b) ShowsScreen split
 
 ### 2026-12-30 08:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
