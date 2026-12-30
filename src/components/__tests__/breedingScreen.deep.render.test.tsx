@@ -31,6 +31,14 @@ import {
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
+// Every icon in the breeding screen and its child panels is decorative; the tests assert text,
+// roles and classes, never the SVG artwork. Stubbing the icon components keeps the same DOM hooks
+// while avoiding icon trees rebuilt on every render.
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 
 const profile = makeSpeciesProfile('Rabbit');
@@ -107,6 +115,16 @@ const staleWeaningTask: WorkspaceTask = {
   updatedAt: TS,
 };
 
+const defaultAnimals = [sire, dam, rivalBuck, rivalDoe];
+const defaultBreedings = [bredRecord, bornRecord, missedRecord];
+const defaultSnapshot = makeEmptySnapshot({
+  speciesProfiles: [profile],
+  animals: defaultAnimals,
+  breedings: defaultBreedings,
+  tasks: [],
+});
+const defaultActiveData = activeDataFrom(defaultSnapshot, profile.name);
+
 function makeActiveData(
   overrides: {
     animals?: Animal[];
@@ -114,15 +132,18 @@ function makeActiveData(
     tasks?: WorkspaceTask[];
   } = {}
 ): ActiveSpeciesData {
-  const animals = overrides.animals ?? [sire, dam, rivalBuck, rivalDoe];
-  const breedings = overrides.breedings ?? [bredRecord, bornRecord, missedRecord];
+  if (!overrides.animals && !overrides.breedings && !overrides.tasks) {
+    return defaultActiveData;
+  }
+  const animals = overrides.animals ?? defaultAnimals;
+  const breedings = overrides.breedings ?? defaultBreedings;
   return activeDataFrom(
-    makeEmptySnapshot({
-      speciesProfiles: [profile],
+    {
+      ...defaultSnapshot,
       animals,
       breedings,
       tasks: overrides.tasks ?? [],
-    }),
+    },
     profile.name
   );
 }
