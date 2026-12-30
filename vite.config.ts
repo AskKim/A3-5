@@ -865,6 +865,10 @@ export default defineConfig(() => {
             // precache: Tasks is a main-nav screen, and the Gantt toggle must open offline on a
             // fresh install without a prior online visit. It stays lazy-loaded; only its precache
             // came back.
+            // WO-85 printable Gantt wall sheet: the pure builder is reached only through dynamic
+            // `import()` when the Print Timeline button is pressed, so it stays out of the install
+            // precache and the new feature finds its own room.
+            'assets/ganttPrintSheet-*.js',
             // WO-72 Before & After photo compare: the dialog is reached only through a dynamic
             // `import()` when Compare 2 Photos is pressed, so it stays out of the precache and is
             // fetched on first use; the gallery shows a plain message if that first load is offline.
@@ -1185,6 +1189,7 @@ export default defineConfig(() => {
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
+
               {
                 name: 'BenchScreen',
                 test: /[\\/]src[\\/]domain[\\/]bench\.ts$/,
