@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: R10(b) correction: split useShowsScreen.ts from 679 lines to 300 by extracting showsScreenState.ts (113) and showsScreenHandlers.ts (403); all parts under 300 lines; checks tsc PASS, 30 shows render tests PASS, verify:fast PASS, verify:layers PASS (0 cycles), verify-bundle-budget PASS (dev preview 115 chunks / 656 edges / 306 KiB / 109 entries / 5019 KiB; keeper 105 / 582 / 306 / 99 / 4668). Landing merge 04fa7267f64bd73c37e04f53bae97a41385cb886 on origin/main.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 10:29 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: R10(b) SpeciesMemoScreen split on main 773ee35dd9: moved renderInlineTokens into src/components/speciesMemo/inlineTokens.tsx, class constants and fieldLengthHint into shared.ts, state/refs/handlers into useSpeciesMemoScreen.ts, and JSX into SpeciesMemoEditor.tsx and SpeciesMemoList.tsx; host keeps SpeciesMemoScreen and SpeciesMemoScreenProps, with parts grouped in vite.config.ts so chunks stay flat. Sizes: host 147 lines / 6,273 B; SpeciesMemoEditor 293 / 13,654 B; SpeciesMemoList 74 / 3,055 B; inlineTokens 27 / 860 B; shared 43 / 2,673 B; useSpeciesMemoScreen 248 / 10,906 B; total 832 / 37,421 B under 38,138 B cap, each file under 300 lines. Checks: tsc PASS; focused species memo 69 tests PASS; verify:fast PASS (1104 files / 11,377 tests + gates); verify:layers PASS; verify:landing-tree and preflight PASS; verify:bundle-budget PASS both directions (dev preview budget 115 chunks / 656 edges / 306 KiB largest / 109 entries / 5022 KiB, keeper 105 / 582 / 306 / 99 / 4668). Split commit c35beff11; merge-up 8bb6b8239; landing merge 4278424a5dab22fd401de639eb7557c5a873a060.
+- Ref: Split c35beff11 merged as 4278424a5dab22fd401de639eb7557c5a873a060 on origin/main; host and parts under cap; no ceiling raised; no browser check owed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
 
 ### 2026-12-30 08:47 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
 
