@@ -25,7 +25,7 @@ import {
 } from './carrierGenetics';
 import { formatGenotypeArray } from './geneticsEngine';
 import { buildSpeciesHerdMap, createSpeciesCoiEvaluator } from './pedigreeCalculator';
-import { computeAnimalShowSummary } from './showResults';
+import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import {
   CUSTOM_FIELD_CSV_PREFIX,

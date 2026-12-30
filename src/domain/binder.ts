@@ -40,7 +40,7 @@ import {
 } from './models';
 import { buildSpeciesHerdMap, createSpeciesCoiEvaluator } from './pedigreeCalculator';
 import { formatGrandChampionNumber } from './grandChampionLabel';
-import { formatLegCount, mergeEnteredAnimalIdsWithResults } from './showResults';
+import { formatLegCount, mergeEnteredAnimalIdsWithResults } from '@askkim/pedigree-shows/showResults';
 
 import { slugifySegment } from './inputSanitization';
 import { CustomThemeColors, DEFAULT_WARM_THEME_COLORS } from './themePalette';
@@ -54,7 +54,7 @@ import {
   P_ZINC700,
   P_ZINC800,
   P_ZINC900,
-} from './themePaletteBinder';
+} from '@askkim/binder/themePaletteBinder';
 import { ensurePrintInkHex } from './pedigreePrintStyles';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
@@ -78,6 +78,7 @@ export type {
   BinderColorMode,
   BinderOptions,
   BinderRelatedAnimalEntry,
+  BinderSectionContext,
   ResolvedBinderPalette,
 } from './binderSections';
 
@@ -577,3 +578,5 @@ export function generateSpeciesBinderHtml(
     }),
   });
 }
+
+export * from './fullBinderPack';

@@ -238,7 +238,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The rule is written down, the screens agree on who is GC Eligible, and every award code is named where a keeper reads it.
 - **note:** Raised by the 2026-12-15 Shows, awards and legs keeper walk.
 - **evidence:**
-  - `src/domain/showResults.ts` :: const isEligible = !isGrandChampion && effectiveLegs >= GC_LEG_TARGET;
+  - `src/components/eLegs/eLegsRows.ts` :: computeAnimalShowSummary(animal, shows, careLogs)
   - `docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md` :: decision-shows-gc-eligibility-and-copy
 
 ### Decide where the ARBA registration and Grand Champion numbers belong in the animal editor
@@ -299,7 +299,6 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **evidence:**
   - `src/domain/litterKitCount.ts` :: countValue(bornCount) - countValue(stillbornCount)
   - `src/components/breeding/BreedingLedgerSection.tsx` :: ${b.liveCount} live / ${b.stillbornCount} stillborn
-  - `src/domain/growthAnalytics/survival.ts` :: liveCount / totalBorn
 
 ### Decide whether a doe already in an open pairing gets a warning
 
@@ -464,7 +463,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** The Reports catalogue and its descriptions agree with the module switches, and the findings page records the policy.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/domain/reportCatalog.ts` :: buildReportCatalogForSpecies
+  - `src/components/reportsScreen/useReportsScreen.ts` :: buildReportCatalogForSpecies
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Reports catalogue hidden-module policy
 
 ### Decide how a failed Mileage tax export tells the keeper

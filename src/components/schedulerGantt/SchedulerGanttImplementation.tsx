@@ -35,7 +35,7 @@ import {
   resizeTaskStartDateByDays,
   shiftTaskDatesByDays,
 } from '../../domain/scheduler';
-import { formatSystemTaskTitle } from '../../domain/calendarExport';
+import { formatSystemTaskTitle } from '@askkim/pedigree-calendar/calendarExport';
 import {
   addDaysIso,
   Animal,

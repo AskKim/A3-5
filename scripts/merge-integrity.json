@@ -47,6 +47,7 @@
   "regeneratedPaths": [
     "^MODULES\\.md$",
     "^KNOWLEDGE_BASE\\.md$",
+    "^docs/knowledge/",
     "^EXTRACTION_INVENTORY\\.md$",
     "^GEMINI\\.md$",
     "^FREEBUFF\\.md$",

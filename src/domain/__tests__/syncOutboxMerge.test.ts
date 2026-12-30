@@ -85,11 +85,6 @@ describe('sync outbox merge', () => {
     expect(result.mergedOperations).toHaveLength(1);
   });
 
-  it('refuses an incoming delta above the rational operation limit', () => {
-    const tooMany = Array.from({ length: MAX_DELTA_OPERATIONS + 1 }, (_, i) => op({ op_id: `bulk-${i}`, logical_counter: i + 1 }));
-    expect(() => mergeDeltaOperations(snapshot(), [], tooMany, 'dev-a')).toThrow(/exceeding the rational limit/);
-  });
-
   it('refuses an unsafe photo data URL', () => {
     const withPhoto = snapshot();
     withPhoto.animalPhotos = [

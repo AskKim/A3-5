@@ -24,6 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { ROW_BETWEEN_CLASS } from './dashboardClasses';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   ALL_DASHBOARD_QUICK_ACTIONS,
@@ -135,7 +136,7 @@ export function QuickActionThumbBar({ onNavigate }: QuickActionThumbBarProps) {
       className="space-y-2"
       onKeyDown={customizing ? handlePickerKeyDown : undefined}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={ROW_BETWEEN_CLASS}>
         <span className="text-xs font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
           Quick Actions
         </span>
@@ -215,7 +216,7 @@ export function QuickActionThumbBar({ onNavigate }: QuickActionThumbBarProps) {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className={ROW_BETWEEN_CLASS}>
             <button
               type="button"
               onClick={handleResetDefaults}

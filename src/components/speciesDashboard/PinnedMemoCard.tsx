@@ -20,6 +20,7 @@ import {
 import type { SpeciesProfile } from '../../domain/models';
 import { parseMemoBlocks } from '../../domain/speciesMemo';
 import { renderInlineTokens } from '../SpeciesMemoScreen';
+import { CARD_TITLE_CLASS, ROW_BETWEEN_CLASS } from './dashboardClasses';
 
 interface PinnedMemoCardProps {
   speciesProfile: Pick<SpeciesProfile, 'name' | 'memoText'>;
@@ -68,10 +69,10 @@ export function PinnedMemoCard({ speciesProfile, onOpenMemo }: PinnedMemoCardPro
       aria-label={`Pinned ${speciesProfile.name} memo`}
       className="rounded-2xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-surface)] p-4 space-y-2.5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={ROW_BETWEEN_CLASS}>
         <div className="flex items-center gap-2 min-w-0">
           <Pin className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <h2 className="font-display text-base font-semibold text-[var(--workspace-ink)]">
+          <h2 className={CARD_TITLE_CLASS}>
             Pinned {speciesProfile.name} Memo
           </h2>
         </div>

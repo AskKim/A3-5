@@ -21,7 +21,7 @@ import {
   groupJournalEntriesByMonthAndDate,
   normalizeJournalTags,
   summarizeJournalStats,
-} from '../domain/journal';
+} from '@askkim/pedigree-journal/journal';
 import { todayDateIso } from '../domain/models';
 import type {
   JournalEntry,
@@ -48,6 +48,7 @@ import {
   type JournalEditorState,
 } from './journal/editorState';
 import { JournalHeaderSection } from './journal/JournalHeaderSection';
+import { JournalOnThisDayCard } from './journal/JournalOnThisDayCard';
 import { JournalSummaryStats } from './journal/JournalSummaryStats';
 import { JournalSearchFilterSection } from './journal/JournalSearchFilterSection';
 import { JournalEmptyState } from './journal/JournalEmptyState';
@@ -295,6 +296,8 @@ export function JournalScreen({
         journalEntries={journalEntries}
         stats={stats}
       />
+
+      <JournalOnThisDayCard entries={journalEntries} />
 
       {monthGroups.length === 0 ? (
         <JournalEmptyState

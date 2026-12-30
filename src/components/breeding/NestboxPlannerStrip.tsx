@@ -96,7 +96,7 @@ export function NestboxPlannerStrip({ breedings, speciesName, onLogBreeding }: N
           )}
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <label
               htmlFor={inputId}
               className="text-xs font-medium text-[var(--workspace-ink)] whitespace-nowrap"

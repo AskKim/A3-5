@@ -26,8 +26,8 @@ import {
   WeightUnit,
 } from './models';
 import type { PedigreeSlot } from './pedigreeCalculator';
-import { computeAnimalShowSummary, formatLegCount } from './showResults';
-import { AnimalWoolSummary, formatWoolWeightSummary } from './woolFiber';
+import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
+import { AnimalWoolSummary, formatWoolWeightSummary } from '@askkim/wool/woolFiber';
 
 type PedigreeAncestorCellStyle = 'formal' | 'binder' | 'batch';
 

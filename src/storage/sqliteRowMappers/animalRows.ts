@@ -26,7 +26,7 @@ import {
   normalizeUltrasoundResult,
   reconcileCarrierTraitLists,
 } from '../../domain/models';
-import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from '../../domain/showResults';
+import { mergeEnteredAnimalIdsWithResults, normalizeShowResults } from '@askkim/pedigree-shows/showResults';
 import { extractUnknownFields, isKnownAnimalField } from '../sqliteRowWriters';
 import {
   normalizeSqliteBreedingStatus,

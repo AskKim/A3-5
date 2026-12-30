@@ -8,7 +8,7 @@ import {
   normalizeJournalEntry,
   normalizeJournalTags,
   summarizeJournalStats,
-} from '../journal';
+} from '@askkim/pedigree-journal/journal';
 import { JournalEntry } from '../models';
 import { makeAnimal } from './testFixtures';
 

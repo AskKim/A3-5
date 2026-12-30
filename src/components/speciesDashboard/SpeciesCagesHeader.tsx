@@ -16,6 +16,7 @@ import { HubCardHeader } from '../HubCardHeader';
 import type { SpeciesProfile } from '../../domain/models';
 
 import type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
+import { MONO_META_CLASS } from './dashboardClasses';
 
 export type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
 
@@ -114,7 +115,7 @@ export function SpeciesCagesHeader({
         <h2 className="font-display text-lg font-semibold truncate">
           {speciesProfile.name} Cages &amp; Pens ({cageCount})
         </h2>
-        <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+        <span className={MONO_META_CLASS}>
           #{index + 1}
         </span>
       </div>

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import type { AppDeepLinkTarget } from '../../domain/qrCode';
+import type { AppDeepLinkTarget } from '@askkim/qr-codes/qrCode';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 

@@ -27,7 +27,7 @@
  *     preview for every housed animal.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
@@ -50,6 +50,33 @@ import {
   resetImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
+
+// The hub panels and their controls are decorated with lucide icons; these cases assert text,
+// roles and counts, never the SVG artwork. Stubbing the icons keeps the same DOM hooks while
+// avoiding rebuilt icon trees on every render.
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
+
+// Flush pending promises and React updates instead of polling with wall-clock timeouts. The first
+// pass is pure microtasks; a retry yields one macrotask so native async work can finish without
+// Testing Library's 50 ms poll interval.
+async function flushUi<T>(check: () => T): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 1000; attempt += 1) {
+    await act(async () => {
+      if (attempt > 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+    });
+    try {
+      return check();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
 
 // The binder is switched off in the shipped build, and the opener follows that switch. These cases
 // exercise the binder preview plumbing, so they keep the module on rather than losing their subject.
@@ -315,7 +342,7 @@ describe('SpeciesDashboardScreen cage assignment', () => {
     fireEvent.click(
       within(screen.getByRole('alert')).getByRole('button', { name: 'Assign Anyway' })
     );
-    await waitFor(() =>
+    await flushUi(() =>
       expect(onAssignAnimalToCage).toHaveBeenCalledWith(candidate.id, 'Cage A')
     );
   });
@@ -343,13 +370,13 @@ describe('SpeciesDashboardScreen cage assignment', () => {
     fireEvent.change(screen.getByLabelText('Assign animal to Cage B'), {
       target: { value: candidate.id },
     });
-    await waitFor(() =>
+    await flushUi(() =>
       expect(onAssignAnimalToCage).toHaveBeenCalledWith(candidate.id, 'Cage B')
     );
     expect(screen.queryByRole('alert')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove Barn Doe from Cage B' }));
-    await waitFor(() => expect(onAssignAnimalToCage).toHaveBeenCalledWith(occupant.id, ''));
+    await flushUi(() => expect(onAssignAnimalToCage).toHaveBeenCalledWith(occupant.id, ''));
   });
 });
 
@@ -400,7 +427,7 @@ describe('SpeciesDashboardScreen cage location editor', () => {
     if (!form) throw new Error('No location form rendered');
     fireEvent.submit(form);
 
-    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
     const draft = onSaveCage.mock.calls[0][0];
     expect(draft).toMatchObject({
       species: species.name,
@@ -418,7 +445,7 @@ describe('SpeciesDashboardScreen cage location editor', () => {
       maintenanceIntervalDays: 365,
     });
     expect(draft).not.toHaveProperty('id');
-    await waitFor(() => expect(screen.queryByLabelText('Cage or pen label')).toBeNull());
+    await flushUi(() => expect(screen.queryByLabelText('Cage or pen label')).toBeNull());
   });
 
   it('hides feedlot copy and fields while keeping maintenance when feed is hidden', () => {
@@ -448,7 +475,7 @@ describe('SpeciesDashboardScreen cage location editor', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save Location' }));
 
-    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
     expect((screen.getByLabelText('Cage or pen label') as HTMLInputElement).value).toBe(
       'Hutch Z-1'
     );
@@ -479,7 +506,7 @@ describe('SpeciesDashboardScreen cage location editor', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-    await waitFor(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onSaveCage).toHaveBeenCalledTimes(1));
     expect(onSaveCage.mock.calls[0][0]).toMatchObject({
       id: cage.id,
       species: species.name,
@@ -488,7 +515,7 @@ describe('SpeciesDashboardScreen cage location editor', () => {
       capacity: 4,
       notes: '',
     });
-    await waitFor(() =>
+    await flushUi(() =>
       expect(screen.queryByLabelText('Edit label for Cage C')).toBeNull()
     );
   });
@@ -735,13 +762,13 @@ describe('SpeciesDashboardScreen species settings section', () => {
     fireEvent.click(
       screen.getByRole('button', { name: `Printable ${species.name} Binder` })
     );
-    const dialog = await screen.findByRole('dialog', { name: `${species.name} Binder` });
-    await waitFor(() =>
+    const dialog = await flushUi(() => screen.getByRole('dialog', { name: `${species.name} Binder` }));
+    await flushUi(() =>
       expect(onHydrateSnapshotForExport).toHaveBeenCalledWith(snapshot, species.name)
     );
 
     fireEvent.click(within(dialog).getAllByRole('button', { name: 'Close preview' })[0]);
-    await waitFor(() =>
+    await flushUi(() =>
       expect(screen.queryByRole('dialog', { name: `${species.name} Binder` })).toBeNull()
     );
   });
@@ -768,7 +795,8 @@ describe('SpeciesDashboardScreen species settings section', () => {
 });
 
 describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
-  function housedData(): ActiveSpeciesData {
+  // Both cases read the same housed herd; build it once per file instead of in each test.
+  const housedActiveData: ActiveSpeciesData = (() => {
     const doe = animalFixture('animal-hutch-doe', 'Hutch Doe', 'Cage A');
     const buck = animalFixture('animal-hutch-buck', 'Hutch Buck', 'Cage A');
     return {
@@ -785,7 +813,7 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
       careLogs: [],
       shows: [],
     };
-  }
+  })();
 
   it('clears non-testing records only through the safety-backup panel', () => {
     const realDoe = animalFixture('animal-real-doe', 'Real Doe', '');
@@ -839,7 +867,7 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
   });
 
   it('expands the facility board full screen and closes it again', () => {
-    renderHub({ activeData: housedData(), settings: cagesFirstSettings });
+    renderHub({ activeData: housedActiveData, settings: cagesFirstSettings });
 
     fireEvent.click(screen.getByRole('button', { name: 'Expand' }));
     const board = screen.getByRole('dialog', {
@@ -861,7 +889,7 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
   });
 
   it('hides QR cage cards button when qr-codes module is hidden', () => {
-    renderHub({ activeData: housedData(), settings: cagesFirstSettings });
+    renderHub({ activeData: housedActiveData, settings: cagesFirstSettings });
 
     expect(screen.queryByRole('button', { name: 'QR Cards' })).toBeNull();
   });

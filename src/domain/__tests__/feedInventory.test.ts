@@ -10,7 +10,7 @@ import {
   purgeExpiredFeedTagPhotosPure,
   reverseFeedAllocationFromBatch,
   traceFeedLotToCagesAndLitters,
-} from '../feedInventory';
+} from '@askkim/pedigree-feed/feedInventory';
 import {
   FEED_MANUFACTURER_DIRECTORY,
   filterFeedManufacturerDirectory,

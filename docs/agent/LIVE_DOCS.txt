@@ -1,5 +1,4 @@
 # A3-5 docs pages that must stay
-docs/agent/rules/REPORTING_RULES.md — rule: rules:load (reporting rules) and scripts/agent-rules.ts RULES
 docs/agent/state/OWNER-CALLS-2026-12-23.md — live reader: dated owner-calls state page on fresh origin/main 626699ea8 that takes over from OWNER-CALLS-2026-12-21.md; every state page dated 2026-12-22 or 2026-12-23 worked against main; 65 open calls grouped by screen with shortest first, each with one-word question, raising page and line, file and line, cost of each answer and date; 12 raised items dropped with closing line naming what settled each; two calls listed once with the stale page named; docs only, no decision made; indexed in docs/README.md and docs/agent/README.md
 # One line each: docs/<path>.md — <why it stays>.
 # Keep this list short. A page with no reader and no line here fails verify:live-docs; the script was restored on 2026-12-26 as a manual check (not in verify:gates or CI).
@@ -82,6 +81,18 @@ docs/agent/state/REMAINING_WORK.md — no render: the plans live in `AskKim/stag
 docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
 docs/agent/state/DUPLICATE_HELPERS_TRIAGE.md — live reader: dated triage record for the `npm run scan:duplicate-helpers` groups from the 2026-12-28 sweep, one consolidated and 52 kept with the reason each stays split; docs/README.md and docs/agent/README.md list it
 docs/agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md — live reader: shape 26 findings page that records the Storage Stress photo-load fix and its checks, kept on main by its landing commit 7b80fa705
+docs/agent/findings/OFFLINE-SURFACE-1-2026-12-30.md — live reader: shape 14 findings page listing what works offline and the Species Hub and animal-profile failures caused by the unprecached HealthWatchUi lazy chunk
+docs/agent/findings/EMPTY-STATES-1-2026-12-30.md — live reader: shape 4 findings page listing every reachable keeper empty state, worst first, with the exact words the keeper sees (build 8ac9ec947)
+docs/agent/findings/ZOOM-REFLOW-1-2026-12-30.md — live reader: shape 2 reflow findings page for the 2026-12-30 walk at 200% and 400% zoom on changed keeper screens, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-1-2026-12-30.md — live reader: shape 67 findings page for the tasks module-chart row that fails because hiding tasks also removes Home task surfaces, the phone More Tasks entry, and the Settings task calendar export
+docs/agent/findings/MODULE-CHART-2-2026-12-30.md — live reader: shape 68 follow-chart findings page for the memo module-chart row that leaves a dead Memo button on the Home species card, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-SHOWS-2026-12-30.md — live reader: shape 69 module-chart findings page for the shows row that wrongly says the species hub card keeps its upcoming and recorded counts, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-E-LEGS-2026-12-30.md — live reader: module-chart findings page for the e-legs row that omits the animal-profile E-Leg certificate thumbnail and caption it hides, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-CALENDAR-2026-12-30.md — live reader: module-chart findings page for the calendar row that claims no door but hides the phone More Calendar entry, quick-action Calendar options, Quick-Jump Calendar result and Settings shortcut words, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-HEALTHREFERENCE-2026-12-30.md — live reader: module-chart findings page for the healthReference row that says the reminder engine stays but omits the vet PDF reminder banner, the Settings backup Health button and the Backup & Health Library heading words that leave, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-BINDER-2026-12-30.md — live reader: module-chart findings page for the binder row that says nothing is stubbed but stubs the shared print option bar, changes the Import/Export backup and exporter words, and omits the hub header button and backup label, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-QR-CODES-2026-12-30.md — live reader: module-chart findings page for the qr-codes row that omits the Herd and Bench Scan Card buttons, the & QR cage cards hub subtitle words, and the QR Profile Code checkbox and QR Barn Card preset in cage card previews, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-YOUTH-4H-BOOKS-2026-12-30.md — live reader: module-chart findings page for the youth-4h-books row that claims the Project Books tab and New Project Book button are gated and FFA is unaffected, but both stay under FFA while hub, Economics, modal, ledger and Reports wording loses 4-H /, docs/README.md lists it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
@@ -89,15 +100,15 @@ docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/HANDS_OFF.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/README.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/team/ask/INDEX.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/bea.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/bo.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/casey.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/dana.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/frank.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/jamie.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/nora.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/terry.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/INDEX.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bea.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bo.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/casey.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/dana.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/frank.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/jamie.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/nora.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/terry.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/wake/README.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wake/TEMPLATE.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wire/INDEX.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
@@ -127,6 +138,7 @@ docs/knowledge/07-engineering-system.md — check: verify:knowledge-base reads i
 docs/knowledge/08-history-and-hard-lessons.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
 docs/knowledge/09-evaluation-and-review.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
 docs/knowledge/10-live-and-dev-repositories.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/11-first-hour.md — rule: docs/README.md names it as the first-hour path for a newcomer's AI assistant
 docs/plans/README.md — rule: moved to AskKim/staging plans/README.md; plans stay read-only from A3-5, and an open plan is claimed on the wire
 docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims folder read by plan-claim and scripts/lib/plans-root.ts
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it

@@ -17,7 +17,7 @@ import type { CollectionActionsDeps } from './collectionActionDeps';
 
 import {
   normalizeJournalEntry,
-} from '../../domain/journal';
+} from '@askkim/pedigree-journal/journal';
 
 import {
   normalizeMileageLog,
@@ -30,7 +30,7 @@ import {
 
 import {
   normalizeWoolHarvest,
-} from '../../domain/woolFiber';
+} from '@askkim/wool/woolFiber';
 
 
 import {

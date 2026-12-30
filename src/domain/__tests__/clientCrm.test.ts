@@ -8,7 +8,7 @@ import {
   formatReservationsCsv,
   formatWaitlistCsv,
   generateSalesAgreementHtml,
-} from '../clientCrm';
+} from '@askkim/pedigree-crm/clientCrm';
 import { Animal, AnimalReservation, WorkspaceSettings, BreedingRecord, ClientContact, WaitlistEntry } from '../models';
 import { makeAnimal } from './testFixtures';
 

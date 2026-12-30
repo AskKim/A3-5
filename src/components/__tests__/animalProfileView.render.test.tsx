@@ -24,7 +24,7 @@ import type { ComponentProps } from 'react';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { lazyNamedRoute } from '@utils/lazyRoute';
-import { computeAnimalShowSummary } from '../../domain/showResults';
+import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 import {
   inferHiddenAlleles,
 } from '../../domain/genetics/alleleInference';

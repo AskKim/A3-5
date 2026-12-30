@@ -10,6 +10,7 @@
  * recorded in `AskKim/buffy` `agent/archive/state/species-age-bounds-1-2026-12-19.md`.
  */
 
+import { todayDateIso } from './helpers/dates';
 import { YMD_DATE } from './primitives';
 
 /** Species keys are lowercase letters only: 'Guinea Pig' -> 'guineapig', 'Swine / Pig' -> 'swinepig'. */
@@ -59,7 +60,7 @@ export function speciesAgeWarning(
   birthDateIso: string,
   speciesName: string,
   status?: string,
-  todayIso: string = new Date().toISOString().slice(0, 10)
+  todayIso: string = todayDateIso()
 ): string | null {
   if (!YMD_DATE.test(birthDateIso)) return null;
   const born = Date.parse(`${birthDateIso}T00:00:00Z`);

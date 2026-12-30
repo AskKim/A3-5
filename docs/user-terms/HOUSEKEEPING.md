@@ -21,7 +21,7 @@ After the work or at handoff, merge or delete temporary branches, remove worktre
 scratch files, temp files and claim files. Export or delete test data that can be shelved. Then
 report three things: what was removed, what was kept, and why.
 
-A chat removes any file it made that the job did not ask for: screenshots and images, findings and walk pages, dated report pages, one-job state pages, and pointer or index rows for them. The text-only rule is in [`docs/agent/rules/REPORTING_RULES.md`](../agent/rules/REPORTING_RULES.md).
+A chat removes any file it made that the job did not ask for: screenshots and images, findings and walk pages, dated report pages, one-job state pages, and pointer or index rows for them. The text-only rule is in [Freebuff reporting rules](../agent/platforms/freebuff.md#5-reporting-rules-what-a-work-chat-saves-and-reports).
 
 This pass runs at the end of every turn or work order. A chat whose only leftovers are optional
 improvements is housekept, closed and treated as done. A chat does not guess that the whole project
@@ -61,7 +61,7 @@ they cover.
   and `plans:sync` commands are retired, `AskKim/staging` `plans/README.md`, and the lifetimes are in
   [`docs/user-terms/WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md)); export or delete
   shelfable test data. Report what was removed, what was kept and why.
-- **Keep only what the job asked for:** a chat removes any file it made that the job did not ask for — screenshots and images, findings and walk pages, dated report pages, one-job state pages, and pointer or index rows for them. The text-only rule is in [`docs/agent/rules/REPORTING_RULES.md`](../agent/rules/REPORTING_RULES.md).
+- **Keep only what the job asked for:** a chat removes any file it made that the job did not ask for — screenshots and images, findings and walk pages, dated report pages, one-job state pages, and pointer or index rows for them. The text-only rule is in [Freebuff reporting rules](../agent/platforms/freebuff.md#5-reporting-rules-what-a-work-chat-saves-and-reports).
 - **Quarantined `failed-*` branch:** it is not dead. Compare the work against current `main`; find
   any part `main` still needs or that benefited from the landing but was left out; keep or resubmit
   that part on a fresh `queue-*` branch and land it, then delete your own `failed-*` branch. The

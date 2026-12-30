@@ -13,7 +13,7 @@ import { useMemo, type Dispatch, type ReactElement, type SetStateAction } from '
 import {
   evaluateLitterSurvivalAndMilestones,
   ParentSurvivalPerformanceSummary,
-} from '../../domain/growthAnalytics';
+} from '@askkim/pedigree-growth/growthAnalytics';
 import {
   chartXAt,
   formatWeight,

@@ -10,7 +10,7 @@
  */
 import type { MutableRefObject } from 'react';
 import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
-import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
+import type { PendingGoogleCalendarSync } from '@askkim/pedigree-calendar/calendarExport';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
 import type { EntityCrudPorts } from './entityCrudController';
 import type { SliceCorePorts } from './slicePorts';

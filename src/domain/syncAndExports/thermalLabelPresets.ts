@@ -7,7 +7,7 @@
  */
 
 import { defaultStorage } from '../models';
-import type { ThermalCageCardOptions } from './thermalCageCard';
+import type { ThermalCageCardOptions } from '@askkim/qr-codes/thermalCageCard';
 import type { ThermalLabelPresetId } from './thermalLabelPresetTypes';
 
 export type { ThermalLabelPresetId } from './thermalLabelPresetTypes';

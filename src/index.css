@@ -2155,6 +2155,16 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     padding-inline: 0.25rem;
     justify-content: center;
   }
+
+  /* Keep the fixed top Menu and the Bench sticky bar inside the 98 px page. */
+  #root [role='menu'] {
+    inset-inline: 2px;
+    width: auto;
+  }
+
+  #root [data-testid='bench-working-on'] {
+    margin: 0;
+  }
 }
 
 @media (prefers-reduced-transparency: reduce) {

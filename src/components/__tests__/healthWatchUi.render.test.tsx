@@ -29,6 +29,7 @@ describe('HealthWatchUi (WO-86)', () => {
   it('pins an animal from the profile control with a reason and duration', () => {
     render(<WatchCloselyControl animalId="a1" animalName="Mabel" species="Rabbit" />);
     expect(screen.queryByLabelText('Observation reason')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'Watch Closely' }));
     fireEvent.change(screen.getByLabelText('Observation reason'), {

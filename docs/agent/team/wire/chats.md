@@ -22,6 +22,74 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 08:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-93 Show-Day Packing Checklist & Truck-Load Card: pure helper src/domain/showPackingList.ts + 10 tests + ShowsScreen packing UI; merged origin/main fb30b7c2b9; regenerated knowledge pages and EXTRACTION_INVENTORY.md
+- Ref: Ref: Merge d5df13f915a37fc21ee4cdb7c2a33d9458328e67 on origin/main (queue-1798636198130-dd427f4). Preflight passed. Dev preview 5018 KiB <= 5022 KiB. Shows module stays hidden; packing UI 360/1280 px browser check still needed.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 07:54 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-111 Slice B journal UI: new src/components/journal/JournalOnThisDayCard.tsx shows same-day entries from earlier years above the timeline (newest year first, hidden when no earlier match), and new src/components/journal/JournalEntryPhotoControl.tsx adds, views and removes one photo per entry with a plain role=status notice when storage is blocked or full. Escape closes the photo dialog and restores focus; entry text is never touched. Added removeJournalPhotoAttachment to src/domain/journalOnThisDay.ts and 5 new jsdom tests in src/components/__tests__/journalOnThisDay.ui.test.tsx. JournalScreen grew by 3 lines; both new UI files are under 300 lines.
+- Ref: A3-5 commit 593ef1c61 merged on origin/main as c519849ed (full c519849ed6c3a66a153cc6118afdec72d934abc5). npx tsc --noEmit, journal and UI tests (domain 5/5, UI 5/5, related 317/317), verify:fast, verify:a11y-targets (1616 controls) and verify:bundle-budget both directions PASS; budget lines: dev preview 115 chunks / 656 edges / 109 entries / 5019 KiB, keeper 105 / 582 / 99 / 4668 KiB. No contentPluginManifest flag change, no schema change, no network call.
+- Do not repeat: 360 px and 1280 px browser check is still owed to the owner. Journal module stays hidden in contentPluginManifest.ts.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 06:34 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-111 Slice A On This Day (Past Years) helper: pure src/domain/journalOnThisDay.ts with buildJournalOnThisDay for same calendar day entries from earlier years (newest past year first, empty state safe), leap-day Feb 29 matching only earlier leap years, and guarded photo-attachment load/save helpers that return null/false on blocked, corrupt or full storage. Added 5 Vitest cases covering normal history, empty/single-year, leap day, blocked photo storage and invalid inputs. No UI card, photo attachment UI, schema change or module flag change; contentPluginManifest.ts untouched.
+- Ref: A3-5 commit dc3c2bedd merged on origin/main as 83afdfc30 (full 83afdfc302fa13a873cb8bc17e62e80523fc47e0). npx tsc --noEmit, new tests 5/5, verify:fast, and verify:bundle-budget both directions PASS (dev preview 115 chunks / 656 edges / 109 entries / 5022 KiB; keeper 105 / 582 / 99 / 4672 KiB); no cached bytes added. Also restored 4 EXTRACTION_INVENTORY rows dropped by the merge.
+- Do not repeat: Slice B UI card and photo attachment UI are still open for a later order. Owner deletes the WO-111 claim and plan from staging.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 03:33 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Split src/components/herd/HerdListCard.tsx (608 lines) into host + HerdListCardRow + HerdListCardRowDetails + herdListCardProps; pure move, no behavior change (row aria-label keeps Open name, ear number, row details)
+- Ref: Merge 58a73c51d7606a2435d8380918ab943690b7d545 on origin/main
+- Do not repeat: Nothing waits; owner may delete claim/plan from staging
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 02:45 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-119 Mill / Feed Store Shopping List: pure src/domain/feedShoppingList.ts helper and 4 Vitest cases, lazy FeedRunListSheet with big-print mode and printed sheet, and one-tap Build Feed Run List actions on Memo Pad and Feed Ledger. Feed lines name what to buy and how much, low stock first; pinned Memo items stay pinned and are never cleared or unpinned. The new sheet and helper fold into the existing excluded DailyBarnWrapUpSheet lazy chunk; repeated Memo screen class strings were deduped.
+- Ref: A3-5 commit 6cc6d048c merged on origin/main as adda0bc07. verify:gates, new and inventory tests 19/19, tsc, verify:a11y-targets (1613 controls), verify:reflow, verify:layers, verify:hidden-omission, npm run build, npx tsx scripts/verify-bundle-budget.ts (dev preview 115 chunks / 656 edges / 109 entries / 5022 KiB; keeper 105 / 582 / 99 / 4672 KiB), and verify:audit-budget --build (158 chunks, 5680 KiB) all pass. Browser checks at 360 px and 1280 px on Memo Pad and Feed Ledger: no console errors, no overflow, safe empty state, label and buttons at least 44 px, role=status aria-live=polite, pin preference stays true.
+- Do not repeat: Nothing until the owner enables the feed module in contentPluginManifest.ts; it stays hidden in the keeper build. Owner to delete the WO-119 claim and plan from staging after this wire entry lands.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 01:28 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-84 End-of-Day Barn Wrap-Up: pure src/domain/dailyBarnWrapUp.ts with its 5 tests, lazy DailyBarnWrapUpSheet kept out of the precache, the dashboard Today's Wrap-Up button, and Back Up Now wired to src/app/backupNowAction.ts; quiet days read Quiet day in the barn.
+- Ref: Merge 43ff41562 on origin/main (full sha 43ff4156231a6d986e1c72306e24c9f15d30717c; branch commit c28409961); budget: dev preview 109 entries / 5,141,653 B = 5022 KiB of 5022, keeper 4672 KiB of 4688, audit build 158 of 158.
+- Do not repeat: Docs only: no source or test change, no ceiling touched, no schema change. Nothing waits; owner already deleted the claim and plan from AskKim/staging.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+### 2026-12-30 01:40 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-109 printable blank barn intake sheet: added src/domain/blankIntakeSheet.ts pure helper + tests, wired button into PedigreeOcrScannerPanel and ReportsScreen
+- Ref: A3-5 landed on origin/main as merge 42b55177bdc123bbb50227b57a9dd84e885730a3 (queue branch queue-wo109-blank-intake)
+- Do not repeat: owner deletes claim and plan from staging
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 00:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-88 Show-Entry Preflight Check: pure helper src/domain/showEntryCheck.ts (226 lines) plus Vitest (11 tests) and ShowsScreen preflight panel with role=status aria-live polite; flags missing Ear #/Variety/Sex/recent weight and active withdrawal hold for entered animals before send. Verified tests pass on origin/main.
+- Ref: A3-5 commit 562f087b5 feat(shows): add WO-88; claim d7c463a9-5dc4-49f3-bf16-5515e7141ea3; plan plans/WO-88-show-entry-preflight-check.md.
+- Do not repeat: shows module stays hidden (no manifest flip); keep new bytes out of precached set (panel lives in hidden shows chunk); do not bypass check:schema-change-bump.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 00:12 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Restored src/domain/vetVisitPacket.ts (pure builder + safe HTML renderer, WO-66); 6 tests pass
+- Ref: tsc --noEmit clean (pre-existing submodule errors only); verify:fast, verify:a11y-targets, verify:reflow, verify:hidden-omission, verify:bundle-budget pass; landed 6f6c6692d on main
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-29 17:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Split src/components/PedigreeOcrScannerPanel.tsx (998 lines, 45099 B) into host plus src/components/pedigreeOcr/{usePedigreeOcrScanner, Part1-4, shared}: host 33 lines, parts 165/187/85/285 lines, shared 75 lines, total 1180 lines / 43688 B vs 47353 B cap. Exported PedigreeOcrScannerPanel and PedigreeOcrScannerPanelProps re-exported from original path. No behavior change.
+- Ref: Rebased onto origin/main; tsc --noEmit (except pre-existing eLegs submodule), pedigreeOcrScannerPanel.render (14), verify:modules, verify:gates, verify:chunks (0 cycles), verify:bundle-budget pass: dev preview 110 entries / 5013 KiB of 5022, keeper 100 / 4663 of 4688.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-29 16:04 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Split src/components/settings-sync/CalendarSection.tsx into host plus src/components/settings-sync/calendarSection/{Part1-4, shared}: host 187 lines / 7333 B (types extracted to shared leaf to break a verify:layers cycle), parts 68/272/272/259 lines, total 1058 lines / 43891 B vs 55101 B cap. Exported CalendarSection and CalendarSectionProps re-exported from the original path. No behavior change.

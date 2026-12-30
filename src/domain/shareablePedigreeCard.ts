@@ -39,8 +39,8 @@ import {
 } from './pedigreeCalculator';
 import { describeDocumentDepth, resolveDocumentPedigreeDepth } from './pedigreeDepthRules';
 import { resolvePedigreePrintTheme } from './pedigreePrintStyles';
-import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
-import { computeAnimalShowSummary, formatLegCount } from './showResults';
+import { buildAnimalProfileDeepLink, renderQrSvg } from '@askkim/qr-codes/qrCode';
+import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { ownershipLine as animalOwnershipLine } from './ownershipAttribution';
 import type { PedigreePrintOptions } from './syncAndExports';
@@ -49,7 +49,7 @@ import {
   buildWoolHarvestSummaryByAnimalId,
   formatWoolWeightSummary,
   summarizeAnimalWoolHarvests,
-} from './woolFiber';
+} from '@askkim/wool/woolFiber';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export interface ShareablePedigreeCardOptions extends PedigreePrintOptions {

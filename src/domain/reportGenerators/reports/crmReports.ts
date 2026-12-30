@@ -12,7 +12,7 @@
  */
 import { ReportRow } from '../reportTypes';
 import { formatCurrencyCents, formatReadableDate, isSameSpecies } from '../../models';
-import { evaluateReservationFinancials, formatPreferredContactLabel } from '../../clientCrm';
+import { evaluateReservationFinancials, formatPreferredContactLabel } from '@askkim/pedigree-crm/clientCrm';
 import { isIsoWithinRange } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 

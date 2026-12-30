@@ -10,7 +10,7 @@
 
 import React from 'react';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { ALLOWED_VET_DOCS_REMINDER_INTERVALS } from '../../domain/healthReference';
+import { ALLOWED_VET_DOCS_REMINDER_INTERVALS } from '@askkim/health-reference/healthReference';
 import type { useHealthReferencePanel } from './useHealthReferencePanel';
 
 type Ctx = ReturnType<typeof useHealthReferencePanel>;

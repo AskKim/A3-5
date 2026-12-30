@@ -38,7 +38,7 @@ import {
   WoolHarvest,
   YouthProjectBook,
 } from '../models';
-import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from '../showResults';
+import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from '@askkim/pedigree-shows/showResults';
 import { sanitizeSpeciesMemo } from '../speciesMemo';
 import {
   canonicalJsonValue,

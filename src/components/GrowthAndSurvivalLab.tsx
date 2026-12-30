@@ -23,7 +23,7 @@ import {
   buildComparativeGrowthChartModel,
   buildWorkspaceCohortBenchmarkCurve,
   GROWTH_CHART_COLORS,
-} from '../domain/growthAnalytics';
+} from '@askkim/pedigree-growth/growthAnalytics';
 import {
   addDaysIso,
   Animal,

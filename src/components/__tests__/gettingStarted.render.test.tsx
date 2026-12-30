@@ -600,6 +600,39 @@ describe('GettingStartedScreen', () => {
     );
   });
 
+  // SHAPE7-ACCEPT-DEFAULT-1: step 3's Finish with sample herd header shortcut was still shown
+  // after Add your first animal was chosen and loaded the sample herd instead of an empty workspace.
+  it('SHAPE7-ACCEPT-DEFAULT-1: hides the Finish with sample herd shortcut once Add your first animal is chosen', async () => {
+    const { onComplete } = renderScreen();
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    const heading = await screen.findByRole('heading', { name: 'Choose how to start' });
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: /^Finish setup$/ }) as HTMLButtonElement).disabled).toBe(false)
+    );
+    expect(screen.getByRole('button', { name: 'Finish with sample herd' })).toBeTruthy();
+    expect(heading.parentElement?.querySelector('[data-accept-default]')?.textContent).toBe(
+      'Finish with sample herd'
+    );
+
+    fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+
+    expect(screen.queryByRole('button', { name: 'Finish with sample herd' })).toBeNull();
+    expect(heading.parentElement?.querySelector('[data-accept-default]')).toBeNull();
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: /^Finish setup$/ }));
+    await waitFor(() =>
+      expect(onComplete).toHaveBeenCalledWith({
+        workspaceName: 'My Workspace',
+        speciesNames: ['Rabbit'],
+        mode: 'empty',
+      })
+    );
+    expect(onComplete).not.toHaveBeenCalledWith(expect.objectContaining({ mode: 'sample' }));
+  });
+
   it('keeps every optional choice on each card after its default is accepted', async () => {
     const { onComplete } = renderScreen();
     const profiles = buildEmptyShellSnapshot().speciesProfiles;

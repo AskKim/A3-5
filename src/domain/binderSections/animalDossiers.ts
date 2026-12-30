@@ -18,7 +18,7 @@ import { formatGrandChampionNumber } from '../grandChampionLabel';
 import { escapeSafeHtml as escapeHtml } from '../inputSanitization';
 import { formatReadableDate, formatSexForSpecies, formatWeight } from '../models';
 import { formatKeeperBreedingStatus } from '../pairingLabel';
-import { computeAnimalShowSummary, formatLegCount } from '../showResults';
+import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
 import { binderPhotoUrl, escapeMultilineHtml, renderPedigreeTableHtml } from './shared';
 import type { BinderRelatedAnimalEntry, BinderSectionContext } from './types';
 

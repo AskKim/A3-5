@@ -16,14 +16,21 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@t
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeneticsBreakdownSection } from '../breeding/GeneticsBreakdownSection';
 import { SpeciesPulseStrip } from '../speciesDashboard/SpeciesPulseStrip';
-import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
-import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
+import { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
+import { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';
 import { parseExternalImportOffThread } from '../../app/ports/offThreadWorkerClient';
 import type { GeneticsBreakdownSectionProps } from '../breeding/GeneticsBreakdownSection';
-import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  activeDataFrom,
+  makeBackupParams,
+  makeImporterProps,
+  makePedigreeProps,
+  makeSettingsProps,
+  mountSettings,
+} from './activeSpeciesDataFixture';
 import { CalendarSection } from '../settings-sync/CalendarSection';
 import { DEFAULT_CALENDAR_SYNC_SETTINGS } from '../../domain/models/settingsAndSpecies';
 import { useSettingsSyncBindings } from '../settings-sync/useSettingsSyncBindings';
@@ -39,7 +46,6 @@ import { usePedigreeScreenBindings } from '../pedigree/usePedigreeScreenBindings
 import { LitterOutcomeModal } from '../breeding/LitterOutcomeModal';
 import { MAX_SQLITE_DB_BYTES } from '../../domain/inputSanitization';
 import type { PedigreeScreenProps } from '../pedigree/pedigreeTypes';
-import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityTiers';
 import { resumePersistedDirectorySyncIfGranted, syncWithPickedDirectory } from '../../app/ports/localSyncChannels';
 import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
 import { simulatePairingGenetics } from '../../domain/genetics/pairingSimulation';
@@ -199,63 +205,6 @@ describe('SpeciesPulseStrip backlog arms', () => {
   });
 });
 
-function makeImporterProps(
-  over: Partial<ExternalImporterPanelProps> = {}
-): ExternalImporterPanelProps {
-  return {
-    snapshot: makeEmptySnapshot(),
-    activeSpeciesName: 'Rabbit',
-    onCommitImport: vi.fn(async () => undefined),
-    ...over,
-  };
-}
-
-function makeBackupParams(
-  over: Partial<useHubBackupActionsParams> = {}
-): useHubBackupActionsParams {
-  const lock = {
-    isSubmitting: false,
-    isLockedNow: () => false,
-    runLocked: async <T,>(fn: () => Promise<T> | T): Promise<{ skipped: boolean; value?: T }> => ({
-      skipped: false,
-      value: await fn(),
-    }),
-  };
-  return {
-    activeDeviceTier: 3,
-    activeTierPolicy: GENERIC_TIER_STORAGE_POLICIES[3],
-    allPhotos: [],
-    archiveExportLock: lock,
-    backupExportPassphrase: 'long-enough',
-    encryptBackupExport: false,
-    heavyZipGate: { requiresConfirmation: false, title: '', body: '', advice: '' },
-    includeBinders: false,
-    pendingRestoreInspection: null,
-    pendingRestorePassphrasePrompt: null,
-    restoreCommitLock: lock,
-    setBackupError: vi.fn(),
-    setBackupFeedback: vi.fn(),
-    setImportError: vi.fn(),
-    setImportFeedback: vi.fn(),
-    setPendingHeavyZipExport: vi.fn(),
-    setPendingLargeRestore: vi.fn(),
-    setPendingRestoreInspection: vi.fn(),
-    setPendingRestorePassphrasePrompt: vi.fn(),
-    setRestoreInspectBusy: vi.fn(),
-    setZipExportBusy: vi.fn(),
-    sqliteExportLock: lock,
-    onHydrateSnapshotForExport: async (target) => target ?? makeEmptySnapshot(),
-    onInspectSqliteRestoreBytes: undefined,
-    onImportBackupArchive: vi.fn(async () => undefined),
-    snapshot: makeEmptySnapshot(),
-    onImportSqliteBytes: vi.fn(async () => undefined),
-    onImportJson: vi.fn(async () => undefined),
-    onExportSqliteBytes: vi.fn(async () => new Uint8Array([1, 2, 3])),
-    recordBackupExport: vi.fn(),
-    ...over,
-  };
-}
-
 function makeBreedingProps(over: Partial<BreedingScreenProps> = {}): BreedingScreenProps {
   return {
     activeData: activeDataFrom(makeEmptySnapshot(), 'Rabbit'),
@@ -303,55 +252,6 @@ function makeHubImportParams(
     snapshot: makeEmptySnapshot(),
     ...over,
   };
-}
-
-function makePedigreeProps(over: Partial<PedigreeScreenProps> = {}): PedigreeScreenProps {
-  const snapshot = makeEmptySnapshot();
-  return {
-    activeData: activeDataFrom(snapshot, 'Rabbit'),
-    allAnimals: [],
-    speciesProfiles: snapshot.speciesProfiles,
-    settings: snapshot.settings,
-    selectedSubjectId: null,
-    generations: 3,
-    onSelectSubject: vi.fn(),
-    onChangeGenerations: vi.fn(),
-    onOpenAnimalInHerd: vi.fn(),
-    onToggleIncludePhotoOnPedigree: vi.fn(),
-    onSaveAnimal: vi.fn(),
-    onIgnoreConflicts: vi.fn(),
-    onRestoreConflictAlert: vi.fn(),
-    onLoadFullPhoto: vi.fn(async () => null),
-    onLoadFullPhotosBatch: vi.fn(async () => ({})),
-    onLoadPedigreeNeighborhood: vi.fn(async () => []),
-    onCheckPedigreeBranchesHaveAncestors: vi.fn(async () => ({})),
-    onUpdateBreederLogo: vi.fn(),
-    ...over,
-  };
-}
-
-function makeSettingsProps(
-  over: Partial<SettingsAndSyncScreenProps> = {}
-): SettingsAndSyncScreenProps {
-  return {
-    snapshot: makeEmptySnapshot(),
-    activeSpeciesName: 'Rabbit',
-    storageStatus: null,
-    backupStatus: null,
-    openAddSpeciesOnMount: false,
-    onConsumedOpenAddSpecies: vi.fn(),
-    onUpdateSettings: vi.fn(),
-    onSaveSpecies: vi.fn(),
-    onDeleteSpecies: vi.fn(),
-    onDownloadTimestampedSpeciesBackup: vi.fn(),
-    ...over,
-  };
-}
-
-/** `renderHook` re-runs this callback on every render, so the props object is built once. */
-function mountSettings(over: Partial<SettingsAndSyncScreenProps> = {}) {
-  const props = makeSettingsProps(over);
-  return { props, ...renderHook(() => useSettingsSyncBindings(props)) };
 }
 
 describe('useSettingsSyncBindings backlog arms', () => {

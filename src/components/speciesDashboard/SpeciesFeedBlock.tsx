@@ -14,7 +14,8 @@ import { HubCardHeader } from '../HubCardHeader';
 import type { FeedBatch } from '../../domain/models';
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/workspaceRoutes';
 import { formatReadableDate } from '../../domain/models';
-import { evaluateFeedInventorySummary, isFeedBatchLowStock } from '../../domain/feedInventory';
+import { evaluateFeedInventorySummary, isFeedBatchLowStock } from '@askkim/pedigree-feed/feedInventory';
+import { MONO_META_CLASS } from './dashboardClasses';
 
 interface SpeciesFeedBlockProps {
   feedBatches: FeedBatch[];
@@ -55,7 +56,7 @@ export function SpeciesFeedBlock({
                     <h2 className="font-display text-lg font-semibold truncate">
                       Feed Inventory &amp; Lot Ledger ({feedBatches.length})
                     </h2>
-                    <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+                    <span className={MONO_META_CLASS}>
                       #{index + 1}
                     </span>
                   </div>

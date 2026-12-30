@@ -7,7 +7,7 @@
  *
  * Summary stats section moved verbatim from `JournalScreen.tsx`.
  */
-import type { summarizeJournalStats } from '../../domain/journal';
+import type { summarizeJournalStats } from '@askkim/pedigree-journal/journal';
 
 interface JournalSummaryStatsProps {
   stats: ReturnType<typeof summarizeJournalStats>;

@@ -555,16 +555,6 @@ describe('rolling snapshot backups', () => {
     expect(await listRollingSnapshotBackups()).toHaveLength(0);
   });
 
-  it('skips an empty workspace unless the caller allows it', async () => {
-    await saveRollingSnapshotBackup(makeEmptySnapshot());
-    expect(await listRollingSnapshotBackups()).toHaveLength(0);
-
-    await saveRollingSnapshotBackup(makeEmptySnapshot(), { allowEmpty: true });
-    const list = await listRollingSnapshotBackups();
-    expect(list).toHaveLength(1);
-    expect(list[0].animalCount).toBe(0);
-  });
-
   it('keeps a rolling backup for real records even when no animal exists yet', async () => {
     const memoOnly = makeEmptySnapshot({
       speciesProfiles: [

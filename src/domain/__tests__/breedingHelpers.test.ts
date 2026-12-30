@@ -14,10 +14,10 @@ import {
   buildGoogleCalendarEventPayload,
   buildIcsCalendarForTasks,
   buildMultiSpeciesAgenda,
-} from '../calendarExport';
+} from '@askkim/pedigree-calendar/calendarExport';
 import { suggestShowClassLabel } from '../showDocuments';
-import { calendarMonthsBetweenIso } from '../woolFiber';
-import { buildReportCatalogForSpecies } from '../reportCatalog';
+import { calendarMonthsBetweenIso } from '@askkim/wool/woolFiber';
+import { buildReportCatalogForSpecies } from '@askkim/pedigree-reports/reportCatalog';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 import { makeBreeding } from '../../storage/__tests__/support/collectionFixtures';
 

@@ -19,7 +19,7 @@ Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; a row 
 
 | Command | What it does |
 | --- | --- |
-| `npm run rules:load` | Hashes the six binding rule files for the session receipt. At startup, read `prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full; open `docs/agent/rules/GUARDRAILS.md` now, `docs/user-terms/LANDING.md` before queuing, and `docs/agent/rules/REPORTING_RULES.md` before saving. Run it before reading code. |
+| `npm run rules:load` | Hashes the five startup rule files (`prompts/master_system_prompt.md`, `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md`, `docs/agent/rules/GUARDRAILS.md` and `docs/agent/rules/AGENT_READING_MAP.md`) for the session receipt. Run it before reading code. Before queuing, read `docs/user-terms/LANDING.md` and run `npm run rules:load -- --landing` for the separate landing receipt. Reporting rules live in `docs/agent/platforms/freebuff.md` (rendered into `FREEBUFF.md`). |
 | Claim an order (no command) | Write a claim file in `AskKim/staging` `claims/`. Retired `npm run plans:claim ...` is gone. |
 | `npm run verify` | Runs both gate halves. Add `npm run build` when the change touches UI, routes or the bundle. |
 | `npm run land` | Puts the commit on a `queue-*` branch. The Merge Train merges it to `main` and runs the gates again. |

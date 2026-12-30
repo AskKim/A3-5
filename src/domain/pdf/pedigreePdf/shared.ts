@@ -29,13 +29,13 @@ import {
 } from '../../pedigreePrintStyles';
 import {
   computeAnimalShowSummary,
-} from '../../showResults';
+} from '@askkim/pedigree-shows/showResults';
 import type {
   PedigreePrintOptions,
 } from '../../syncAndExports';
 import {
   AnimalWoolSummary,
-} from '../../woolFiber';
+} from '@askkim/wool/woolFiber';
 
 
 export * from '../../carrierGenetics';
@@ -48,9 +48,9 @@ export * from '../../pedigreeCalculator';
 export * from '../../pedigreeDepthRules';
 export * from '../../pedigreePrintStyles';
 export * from '../../grandChampionLabel';
-export * from '../../showResults';
+export * from '@askkim/pedigree-shows/showResults';
 export * from '../../syncAndExports';
-export * from '../../woolFiber';
+export * from '@askkim/wool/woolFiber';
 
 
 export interface PedigreeRenderContext {

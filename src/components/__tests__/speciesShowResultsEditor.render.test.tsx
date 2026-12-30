@@ -10,7 +10,7 @@
 import type { ComponentProps } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '../../domain/showResults';
+import { MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '@askkim/pedigree-shows/showResults';
 import type {
   Animal,
   ShowAnimalResult,

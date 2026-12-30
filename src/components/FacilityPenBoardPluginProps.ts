@@ -7,7 +7,7 @@
  * cross the boundary, so no host module is loaded at runtime.
  */
 
-import type { FacilityBoardModel } from '../domain/facilityBoard';
+import type { FacilityBoardModel } from '@askkim/cages/facilityBoard';
 import type {
   Animal,
   CageLocation,

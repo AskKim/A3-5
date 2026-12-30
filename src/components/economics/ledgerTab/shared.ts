@@ -18,7 +18,7 @@ import {
   computeAnimalProfitMargins,
   computeLitterProfitMargins,
   evaluateSpeciesEconomicsSummary,
-} from '../../../domain/economicsLedger';
+} from '@askkim/pedigree-economics/economicsLedger';
 
 type AnimalProfitMarginRow = ReturnType<typeof computeAnimalProfitMargins>[number];
 type LitterProfitMarginRow = ReturnType<typeof computeLitterProfitMargins>[number];

@@ -27,5 +27,5 @@ export {
 } from '../../domain/syncAndExports';
 export { resolveBatchPrintAnimals } from '../../domain/batchPrint';
 export { buildStockSheetPrintHtml } from '../../domain/stockSheetPrint';
-export { computeAnimalShowSummary } from '../../domain/showResults';
+export { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 export { NEW_BODY_CONDITION_SCALE } from '../../domain/bodyConditionScale';

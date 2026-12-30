@@ -37,7 +37,7 @@ import {
   VetDocsBackupReminderEvaluation,
   VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
-} from '../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import { SLUG_NON_ALNUM_PATTERN, sanitizeSingleLineText, validateUploadFileSize } from '../domain/inputSanitization';
 import { nowEpochMs } from '../domain/models';
 import {

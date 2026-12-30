@@ -16,7 +16,7 @@ import {
   formatRateOfGain,
   LitterSurvivalMetrics,
   ParentSurvivalPerformanceSummary,
-} from '../../domain/growthAnalytics';
+} from '@askkim/pedigree-growth/growthAnalytics';
 import { formatReadableDate, formatWeight } from '../../domain/models';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import { foldSearchText } from '../../domain/inputSanitization';
@@ -30,7 +30,7 @@ const MUTED_TEXT = 'text-[var(--workspace-muted)]';
 const MONO_MUTED_SMALL = 'font-mono text-[11px] text-[var(--workspace-muted)]';
 
 type GrowthSeries = ReturnType<
-  typeof import('../../domain/growthAnalytics').buildComparativeGrowthChartModel
+  typeof import('@askkim/pedigree-growth/growthAnalytics').buildComparativeGrowthChartModel
 >['series'][number] & { color: string };
 
 type WeightUnit = ReturnType<typeof import('../../domain/models').resolveSpeciesWeightUnit>;

@@ -4,7 +4,7 @@
 **Last-Edited Timestamp:** 2026-12-27
 
 <SYSTEM_RULES_DIRECTIVE>
-Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md` in full, plus `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md` and `npm run rules:load` when not in a lean AI Studio repo (`.ai-studio-slim-meta.json` absent). Follow every rule, token-spend limit and coding invariant in them.
+Before reading code, answering questions, or proposing edits, the runner loads this file. Read `prompts/master_system_prompt.md` in full, plus `docs/user-terms/USER_TERMS.md`, `docs/user-terms/HOUSEKEEPING.md`, `docs/agent/rules/GUARDRAILS.md` and `docs/agent/rules/AGENT_READING_MAP.md`, and run `npm run rules:load` when not in a lean AI Studio repo (`.ai-studio-slim-meta.json` absent). Before queuing or landing, read `docs/user-terms/LANDING.md` and run `npm run rules:load -- --landing`. Follow every rule, token-spend limit and coding invariant in them.
 </SYSTEM_RULES_DIRECTIVE>
 
 ---

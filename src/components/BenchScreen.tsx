@@ -3,14 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The fast entry screen for working down a row of cages: step through animals in order and log chores without leaving the screen.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * "Bench" Fast Sequential Batch Entry Screen (`src/components/BenchScreen.tsx`).
- *
- * Tap-friendly, cage-row-walkable chore sheet strictly isolated to the active species.
- * Lets breeders walk down a physical workspace row logging weights, body condition scores (BCS),
- * nail trims / hoof grooming, cage moves (with live capacity checks), and quick notes
- * with automatic advance and zero modal switching.
+ * PART 2 — FOR AI / DEVELOPERS: Bench screen host (`src/components/BenchScreen.tsx`); table mode lives in `./bench/BenchTableMode`.
  */
 
 import { type ComponentProps, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -26,7 +19,6 @@ import { UndoToastBanner } from './common/UndoToastBanner';
 import {
   clearBenchSession,
   computeWeightDeltaSummary,
-  describeRepeatLastTemplate,
   findPreviousWeightEntry,
   loadBenchSession,
   saveBenchSession,
@@ -73,10 +65,48 @@ import { renderBenchEmptyQueue } from './bench/BenchEmptyQueue';
 import { renderBenchEntryCard } from './bench/BenchEntryCard';
 import { renderBenchQueueList } from './bench/BenchQueueList';
 import { listHerdBreeds } from './herd/herdSelectors';
+import {
+  BenchTableMode,
+  BenchViewModeToggle,
+  useBenchTable,
+  useBenchViewMode,
+  type BenchTableWeightInputProps,
+} from './bench/BenchTableMode';
 
 const QrCardScannerModal = lazyNamedRoute<
   ComponentProps<typeof import('./common/QrCardScannerModal')['QrCardScannerModal']>
 >(() => import('./common/QrCardScannerModal'), 'QrCardScannerModal', 'QR Card Scanner');
+
+function BenchTableWeightInput({
+  row,
+  draft,
+  weightError,
+  placeholder,
+  className,
+  onDraftChange,
+  inputRef,
+  onEnter,
+}: BenchTableWeightInputProps) {
+  return (
+    <input
+      ref={inputRef}
+      type="text"
+      inputMode="text"
+      value={draft.weightInput}
+      aria-label={`New weight for ${row.name}`}
+      aria-invalid={weightError ? true : undefined}
+      placeholder={placeholder}
+      onChange={(e) => onDraftChange(row.animalId, 'weightInput', e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onEnter();
+        }
+      }}
+      className={className}
+    />
+  );
+}
 
 interface BenchScreenProps {
   activeData: ActiveSpeciesData;
@@ -116,8 +146,7 @@ export function BenchScreen({
   const undoToast = useUndoToast(8000);
   const activeSpeciesNameRef = useRef<string>(speciesProfile.name);
   activeSpeciesNameRef.current = speciesProfile.name;
-  // The Cages module owns the walkthrough's cage lane. Hidden, Bench runs its non-cage lane over
-  // the same animals and never reads or writes stored cage locations.
+  // The Cages module owns the cage lane; hidden, Bench never reads or writes stored cage locations.
   const cagesEnabled = isAppRouteEnabled('cages');
   const baseId = useId();
   const weightInputRef = useRef<HTMLInputElement | null>(null);
@@ -135,24 +164,20 @@ export function BenchScreen({
     [speciesProfile.name]
   );
 
-  // Queue filter & session preferences
   const [sectionFilter, setSectionFilter] = useState<string>(BENCH_SECTION_ALL);
   const [statusFilter, setStatusFilter] = useState<BenchStatusFilter>('housing');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  // The species' own breed cut, the same saved choice the Herd Registry uses. View only: it
-  // narrows the walkthrough queue and never touches an animal record or the herd boundary.
+  // View-only breed cut, the saved Herd Registry choice; never touches records or herd boundaries.
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
   const [breedFilter, setBreedFilter] = useState<string>('');
   const [focusMode, setFocusMode] = useState<BenchFocusMode>('all');
   const [autoAdvance, setAutoAdvance] = useState<boolean>(true);
   const [entryDateIso, setEntryDateIso] = useState<string | null>(null);
 
-  // Session progress & active bench cursor (persisted per species — WO-08)
   const [activeAnimalId, setActiveAnimalId] = useState<string | null>(null);
   const todayKey = useMemo(() => todayDateIso(), []);
   const initialBenchSession = useMemo(
     () => loadBenchSession(speciesProfile.name, todayKey),
-    // Only recompute on initial mount; species switches are handled explicitly below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
@@ -177,7 +202,6 @@ export function BenchScreen({
   const cancelClearSessionRef = useRef<HTMLButtonElement | null>(null);
   const [repeatAnnouncement, setRepeatAnnouncement] = useState<string>('');
 
-  // Per-animal bench input draft
   const [weightInput, setWeightInput] = useState<string>('');
   const [selectedBcs, setSelectedBcs] = useState<number | null>(null);
   const [customBcsInput, setCustomBcsInput] = useState<string>('');
@@ -187,13 +211,12 @@ export function BenchScreen({
   const [notesInput, setNotesInput] = useState<string>('');
   const [confirmOverCapacity, setConfirmOverCapacity] = useState<boolean>(false);
   const [quickAddOpen, setQuickAddOpen] = useState<boolean>(false);
+  const [viewMode, changeViewMode] = useBenchViewMode();
   const activeCardRef = useRef<HTMLElement | null>(null);
   const queueSectionRef = useRef<HTMLElement | null>(null);
-  // A queue tap asks for the entry panel to be brought to the keeper. A nonce makes a second tap
-  // on the same row scroll again, and the first render never scrolls the page.
+  // A nonce makes a repeat tap scroll again; the first render never scrolls.
   const [entryRevealNonce, setEntryRevealNonce] = useState(0);
 
-  // Focus Cancel and handle Escape when confirming Clear Session
   useEffect(() => {
     if (!confirmClearSession) return;
     cancelClearSessionRef.current?.focus();
@@ -207,7 +230,6 @@ export function BenchScreen({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [confirmClearSession]);
 
-  // Reset species-specific session filters and load that species' persisted session
   useSpeciesReset(speciesProfile.name, () => {
     setSectionFilter(BENCH_SECTION_ALL);
     setStatusFilter('housing');
@@ -266,8 +288,7 @@ export function BenchScreen({
     [careLogs, todayIso]
   );
 
-  // The rows the Bench can walk before the breed cut, so each breed chip counts what this
-  // screen's own row, herd-group and search filters can actually show.
+  // Pre-breed-cut rows, so breed chips count what the other filters show.
   const scopeRows = useMemo(
     () =>
       buildBenchQueue({
@@ -334,6 +355,19 @@ export function BenchScreen({
     [cagesEnabled, sortedCages.length, queue, unassignedCount]
   );
 
+  const table = useBenchTable({
+    queue,
+    hasCagesInUse,
+    weightUnit,
+    entryDateIso,
+    speciesName: speciesProfile.name,
+    lastEntryTemplate,
+    submitLock,
+    actionNotice,
+    onCommitEntry,
+    setLoggedSessionMap,
+  });
+
   const currentIndex = useMemo(() => {
     if (queue.length === 0) return 0;
     if (activeAnimalId) {
@@ -352,7 +386,6 @@ export function BenchScreen({
     }
   }, [activeAnimalId, queue]);
 
-  // Reset per-row draft whenever the active animal switches
   useEffect(() => {
     setWeightUnit(defaultWeightUnit);
     if (!activeRow) {
@@ -380,7 +413,6 @@ export function BenchScreen({
     setConfirmOverCapacity(false);
   }, [activeRow?.animal.id, defaultWeightUnit]);
 
-  // Reset over-capacity confirmation whenever target cage changes
   useEffect(() => {
     setConfirmOverCapacity(false);
   }, [targetCageLocation]);
@@ -490,9 +522,7 @@ export function BenchScreen({
     setEntryRevealNonce((n) => n + 1);
   };
 
-  // DEFECT BENCH-QUEUE-WORKFLOW-1: the queue sits at the bottom of Bench, so a tap used to leave
-  // the keeper at the bottom with the entry panel far above. Bring that rabbit's entry panel to
-  // them instead. `scroll-padding-top` in the shell keeps it clear of the sticky app header.
+  // DEFECT BENCH-QUEUE-WORKFLOW-1: the queue sits below the entry panel, so a tap scrolls it into view.
   useEffect(() => {
     if (entryRevealNonce === 0) return;
     activeCardRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
@@ -516,8 +546,7 @@ export function BenchScreen({
     const currentAnimalId = activeRow.animal.id;
     const currentAnimalName = activeRow.animal.name;
 
-    // Precompute next target animal BEFORE commit so a cage move re-sorting the queue
-    // still advances smoothly to the next expected animal in the workspace row.
+    // Precompute the next target before commit; a cage move can re-sort the queue.
     const projectedLoggedIds = new Set<string>(Object.keys(loggedSessionMap));
     projectedLoggedIds.add(currentAnimalId);
     const nextIndex = findNextBenchIndex({
@@ -615,8 +644,7 @@ export function BenchScreen({
             return nextMap;
           });
         } else {
-          // Keeper switched species during the 8s window: update the original species' persisted
-          // session directly so the newly active species' in-memory map is never overwritten.
+          // Species switched during the 8s undo window: update the original species' saved session.
           const originalSession = loadBenchSession(savedSpeciesName, nextDateKey);
           if (!originalSession.isPriorDayPrompt) {
             saveBenchSession({
@@ -648,7 +676,6 @@ export function BenchScreen({
         weightInputRef.current.focus();
       }
     } else {
-      // Clear active draft fields while remaining on the same animal
       setWeightInput('');
       setSelectedBcs(null);
       setCustomBcsInput('');
@@ -670,7 +697,6 @@ export function BenchScreen({
 
   return (
     <div className="space-y-5">
-      {/* Header & Session Progress */}
       {renderBenchHeaderSection([
         speciesProfile,
         onBackToHub,
@@ -723,7 +749,8 @@ export function BenchScreen({
         clearBenchSession,
       ])}
 
-      {/* Empty Queue State */}
+      {queue.length > 0 && <BenchViewModeToggle viewMode={viewMode} onChange={changeViewMode} />}
+
       {!activeRow || !activeAnimal ? (
         renderBenchEmptyQueue([
           speciesProfile,
@@ -737,7 +764,19 @@ export function BenchScreen({
           setBreedFilter,
         ])
       ) : (
-        /* Active Cage-Side Bench Card */
+        viewMode === 'table' ? (
+          <BenchTableMode
+            rows={table.rows}
+            drafts={table.drafts}
+            weightUnit={weightUnit}
+            evaluation={table.evaluation}
+            saving={submitLock.isSubmitting}
+            statusMessage={table.statusMessage}
+            onDraftChange={table.onDraftChange}
+            onSave={table.onSave}
+            WeightInput={BenchTableWeightInput}
+          />
+        ) : (
         renderBenchEntryCard([
           activeCardRef,
           queueSectionRef,
@@ -802,9 +841,9 @@ export function BenchScreen({
           repeatAnnouncement,
           setRepeatAnnouncement,
         ])
+        )
       )}
 
-      {/* Clickable Walkthrough Queue */}
       {queue.length > 0 && (
         renderBenchQueueList([
           queue,

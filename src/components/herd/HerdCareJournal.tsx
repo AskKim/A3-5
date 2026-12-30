@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Award, Edit3, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
-import { formatLegCount } from '../../domain/showResults';
+import { formatLegCount } from '@askkim/pedigree-shows/showResults';
 import { ActionNotice } from '../ActionNotice';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import {

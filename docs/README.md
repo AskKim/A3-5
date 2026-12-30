@@ -29,6 +29,18 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`AskKim/staging/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Read-only offline-switch network walk on fresh `origin/main` `f984f5928`: every outbound request with sender, trigger, switch check and no-network result; 9 named defects, 4 reachable in keeper V3 (`OFFLINE-SW-BROWSER-UPDATE-1`, `OFFLINE-GCAL-READ-1`, `OFFLINE-GCAL-TOKEN-1`, `OFFLINE-EXTERNAL-LINKS-1`) and 5 in dev/Admin/audit-only code; weather, cloud folder sync, installer builds and app-driven update checks are held; no app code changed. |
 | [`app/README.md`](./app/README.md) | Documents the app itself reads, with the admin ones under `admin/`; Kim's 2026-12-19 ruling: these pages are app requirements, so they stay in A3-5 while their reader needs them. |
 | [`agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md`](./agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md) | Storage Stress photos failed to load as images: cause, fix, checks and preview walk for STRESS-IMG-LOAD-ERROR-1. |
+| [`agent/findings/OFFLINE-SURFACE-1-2026-12-30.md`](./agent/findings/OFFLINE-SURFACE-1-2026-12-30.md) | Offline surface walk on the keeper build: what works with no network, and the two screens that fail because the HealthWatchUi lazy chunk is not precached. |
+| [`agent/findings/EMPTY-STATES-1-2026-12-30.md`](./agent/findings/EMPTY-STATES-1-2026-12-30.md) | Empty states a keeper can reach: every reachable keeper empty state, worst first, with the exact words the keeper sees (build `8ac9ec947`). |
+| [`agent/findings/ZOOM-REFLOW-1-2026-12-30.md`](./agent/findings/ZOOM-REFLOW-1-2026-12-30.md) | Reflow walk at 200% and 400% browser zoom on the changed screens shipped in keeper build `534e93eb`: clipped controls on Species Hub, Bench Mode, Breeding Record, Pedigree and the global Menu; Settings header known case cleared; hidden changed screens listed. |
+| [`agent/findings/MODULE-CHART-1-2026-12-30.md`](./agent/findings/MODULE-CHART-1-2026-12-30.md) | Shape 67 module-chart walk: the `tasks` row claims the calendar export keeps working, but hiding `tasks` also removes Home `Open Tasks 5`, the Week Ahead card with `Export .ICS (2)`, the task alert, the phone More `Tasks` entry, and Settings `Export 5 Open Tasks (.ICS)` plus task dispatch controls. |
+| [`agent/findings/MODULE-CHART-2-2026-12-30.md`](./agent/findings/MODULE-CHART-2-2026-12-30.md) | Shape 68 follow-chart walk: hiding `memo` leaves a dead `Memo` button on the All Species Home species card that opens nothing; `herd` and `breeding` dependents left cleanly. |
+| [`agent/findings/MODULE-CHART-SHOWS-2026-12-30.md`](./agent/findings/MODULE-CHART-SHOWS-2026-12-30.md) | Shape 69 module-chart walk: the `shows` row says the species hub card keeps its upcoming and recorded counts, but hiding `shows` removes the whole card, the Shows pulse tile, phone More Shows, the Show Season Kickoff pack, care-journal show-leg controls, the Show Legs Won field and Breeding Calendar show counts and events. |
+| [`agent/findings/MODULE-CHART-E-LEGS-2026-12-30.md`](./agent/findings/MODULE-CHART-E-LEGS-2026-12-30.md) | Module-chart walk: the `e-legs` row omits the animal-profile E-Leg certificate thumbnail and its caption that leave when `e-legs` is hidden, while the `E-Leg Certificates (1)` heading stays. |
+| [`agent/findings/MODULE-CHART-CALENDAR-2026-12-30.md`](./agent/findings/MODULE-CHART-CALENDAR-2026-12-30.md) | Module-chart walk: the `calendar` row says the screen has no door, but hiding `calendar` removes the phone More `Calendar` entry, the hub and bottom-bar quick-action `Calendar` options, the Quick-Jump `Calendar` result, and `calendar sync` from the Shortcuts Help Settings row. |
+| [`agent/findings/MODULE-CHART-HEALTHREFERENCE-2026-12-30.md`](./agent/findings/MODULE-CHART-HEALTHREFERENCE-2026-12-30.md) | Module-chart walk: the `healthReference` row says the reminder engine stays in the shell but omits the vet PDF backup reminder banner and its three buttons that leave, the Settings Backup-section `Health Wikis & Vet PDFs` button, and the `Backup & Health Library` → `Backup` heading change. |
+| [`agent/findings/MODULE-CHART-BINDER-2026-12-30.md`](./agent/findings/MODULE-CHART-BINDER-2026-12-30.md) | Module-chart walk: the `binder` row says nothing is stubbed but hiding it stubs the shared print option bar (`Ink-Saver (Black & White)` leaves Pedigree print previews) and changes Import/Export backup and exporter words, the hub header button and the backup label. |
+| [`agent/findings/MODULE-CHART-QR-CODES-2026-12-30.md`](./agent/findings/MODULE-CHART-QR-CODES-2026-12-30.md) | Module-chart walk: the `qr-codes` row omits the Herd and Bench `Scan Card` scanner buttons, the `& QR cage cards` hub subtitle words, and the `QR Profile Code` checkbox and `QR Barn Card` preset in single cage card previews. |
+| [`agent/findings/MODULE-CHART-YOUTH-4H-BOOKS-2026-12-30.md`](./agent/findings/MODULE-CHART-YOUTH-4H-BOOKS-2026-12-30.md) | Module-chart walk: the `youth-4h-books` row says the shared Project Books tab and New Project Book button are gated and FFA is unaffected, but both stay under FFA and the hub tile, Economics heading, tab, modal, ledger link field and Reports category and report title lose `4-H /` wording. |
 | [`repo/README.md`](./repo/README.md) | The repo-admin pages that cannot move: one line per load-bearing page, its reader and why it stays in A3-5, plus where docs pages sit. |
 | [`AskKim/staging/plans/two-device-handoff-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/plans/two-device-handoff-2026-12-19.md) | Moved to the staging plans home; work orders and handoffs live there. |
 
@@ -40,7 +52,6 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`WEEKLY_DOC_SWEEP.md`](./agent/rules/WEEKLY_DOC_SWEEP.md) | The weekly doc sweep rule: the workflow exists, what it checks each Sunday, the rolling issue labelled `weekly-doc-sweep`, that it only reports and never edits files or pushes `main`, and what to do when findings arrive. |
 | [`READING_CYCLE.md`](./agent/rules/READING_CYCLE.md) | The reading cycle: pointer passes over four groups in two days, with the pointer sheet on `AskKim/buffy` `agent/team/WARM_POINTERS.md`, every page's current path, the on-demand list, the daily awareness check, and the queue rule with the two Central slot times. |
 | [`POLL_LIST.md`](./agent/rules/POLL_LIST.md) | The poll read list from lesson 11: the pages read at the start of every poll or wake, the newest lines of your own wire file and `chats.md`, and the plain fact that no automated check enforces the list today. |
-| [`REPORTING_RULES.md`](./agent/rules/REPORTING_RULES.md) | The reporting rules Kim set on 2026-12-25: what a work chat saves and reports, loaded by `npm run rules:load` with the rest. |
 | [`app/admin/CALENDAR_BRED_DUE_2026-12-17.md`](./app/admin/CALENDAR_BRED_DUE_2026-12-17.md) | Defect CAL-BRED-DUE-1 on Kim’s real 469-event calendar: old-style `Dam - Bred (Sire)` and `Dam bred (Sire)` parsing, dam-first unprefixed titles with missing animals and fallback species, Bred + Due same-pairing dedupe, one-per-batch missing-animal creation, `?` parent skip, due-duplicate consumption after create, awaited 77-task bulk clear on Tasks screen, and the new Task List Spreadsheet (.CSV) exporter; 24-event real excerpt browser walk at 1280 × 900 and 390 × 844, 315 animals / 19 breedings / 103 chores, 77 overdue cleared with 24 open + 2 done left, CSV before/after check; real file not committed. |
 | [`app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md`](./app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md) | Inventory only, no file moved: every candidate for the move from `AskKim/A3-5` to `AskKim/buffy` under `WORKING_TOGETHER.md` rule 8 — team prose docs, old walk and audit reports (including archive reports and proof), and the five `AskKim/staging` staging folders — each with what it is, what names it, and a MOVE, STAY on dev or UNCLEAR call; MOVE batches grouped, check-read docs named, and the unclear calls listed for Kim. |
 
@@ -95,12 +106,12 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 
 ## Knowledge base
 
-[`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) is the whole-repository map, written for a person and an
-assistant at once. It is generated from the chapters below plus live facts, so edit the chapter —
-never the render — and run `npm run knowledge:write`; `npm run verify:knowledge-base` fails when the
-render is stale.
+[`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) is the link tree into the knowledge base, written for a
+person and an assistant at once. The prose lives in the chapters below, and each chapter carries its
+own generated facts, so edit the chapter — never the render — and run `npm run knowledge:write`;
+`npm run verify:knowledge-base` fails when the link tree or a generated block is stale.
 
-- [`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) — the single-document render (start here).
+- [`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) — the eleven-link index (start here).
 - [`knowledge/01-system-overview.md`](./knowledge/01-system-overview.md) — what the product is, the stack, the layers, the request path and the footprint.
 - [`knowledge/02-frontend.md`](./knowledge/02-frontend.md) — boot, routes, screens, the store contract, design tokens, accessibility and performance posture.
 - [`knowledge/03-data-and-storage.md`](./knowledge/03-data-and-storage.md) — the SQLite schema, persistence routing, OPFS, backups, restore order, sync and memory budgets.
@@ -111,6 +122,7 @@ render is stale.
 - [`knowledge/08-history-and-hard-lessons.md`](./knowledge/08-history-and-hard-lessons.md) — the past bugs that produced today's invariants.
 - [`knowledge/09-evaluation-and-review.md`](./knowledge/09-evaluation-and-review.md) — the dated evidence pass: what was run, what passed, what was found and what was not checked.
 - [`knowledge/10-live-and-dev-repositories.md`](./knowledge/10-live-and-dev-repositories.md) — the live repo versus this dev copy, which Pages site is the product, and who starts each deploy.
+- [`knowledge/11-first-hour.md`](./knowledge/11-first-hour.md) — the first-hour path for a newcomer's AI assistant: what to point at and in what order, the commands to build and check, the folders a newcomer may change, and the files that carry a promise.
 
 ## Working documents
 

@@ -185,7 +185,6 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:fixtures` | Reads the import-samples README table and folder | not a shipped fact | Fixture provenance only. |
 | `verify:active-adapter` | Comment-stripped `src/` and `scripts/` source scanned for import specifiers | text-with-a-reason | The one-adapter import boundary is a source rule; regex import scans can miss a re-export hop. |
 | `audit:docs -- --check` | Reads READMEs, docs rows, `package.json` scripts | not a shipped fact | Documentation audit; restored 2026-12-26 as a manual check, not in `verify:gates`. |
-| `verify:inventory` | Reads `EXTRACTION_INVENTORY.md` and `MODULES.md`, compares heading and `**Status:**` sentence counts with `moduleCatalog`, and checks the Status engine pin against the `packages/engine` submodule commit | not a shipped fact | Documentation counts. |
 | `verify:readmes` | Walks folders, reads README text | not a shipped fact | README coverage. |
 | `verify:structure` | Reads `.github/structure.txt` and lists `.github/**` | not a shipped fact | Repository map. |
 | `verify:layers` | Comment-stripped non-test `src/**` scanned for static/dynamic imports, aliases and DOM globals | text-with-a-reason | Layer and DOM boundaries are rules on shipped source; the regex import scan is static, not a build graph. |
@@ -217,7 +216,6 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:memory` | Imports policy modules, runs a real vitest adapter suite, `JSON.parse` of the budget; scans `sqliteSnapshotReaders.ts` for SQL markers | config-loaded + build-derived + text-with-a-reason | Step 5 checks the SQL projection text; step 6 proves the same cap by running the adapter. |
 | `verify:wire` | Reads and parses `docs/agent/team/wire/*.md` | not a shipped fact | Team log. |
 | `verify:wire-index` | Regenerates and compares the wire `INDEX.md` | not a shipped fact | Generated docs index. |
-| `verify:ask` | Reads and parses `docs/agent/team/ask/*.md` | not a shipped fact | Team questions. |
 | `verify:ask-index` | Regenerates and compares the ask `INDEX.md` | not a shipped fact | Generated docs index. |
 | `verify:agent-index` | Reads state pages, `docs/README.md` entries and rule pages | not a shipped fact | Documentation index. |
 | `verify:workflows-catalog` | Parses workflow YAML comment paragraphs and compares generated `src/app/adminWorkflows.ts` | text-with-a-reason | The workflow YAML comments are the source of the shipped Admin catalog text; there is no build-derived source for the prose. |

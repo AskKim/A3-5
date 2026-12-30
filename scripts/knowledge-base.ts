@@ -7,20 +7,21 @@
  *
  * Knowledge-base generator and freshness gate (`npm run knowledge:write` / `npm run verify:knowledge-base`).
  *
- * `KNOWLEDGE_BASE.md` is one document for two readers: a person who wants to understand the product
- * and an assistant that has to change it safely. The prose lives in `docs/knowledge/*.md`, one chapter
- * per subject, hand-written and reviewed; the facts that drift on their own — the dependency list, the
- * route table, the SQLite table list, the npm script inventory, the gate chain, the module split, the
- * newest ledger entries and the repository footprint — are generated from the live tree and spliced
- * into the chapters at `<!-- KB:GENERATED:NAME -->` markers.
+ * `KNOWLEDGE_BASE.md` is a short link tree: a reader opens it, sees eleven links in reading order,
+ * and opens the chapter they need. The prose lives in `docs/knowledge/*.md`, one chapter per subject,
+ * hand-written and reviewed; the facts that drift on their own — the dependency list, the route
+ * table, the SQLite table list, the npm script inventory, the gate chain, the module split, the
+ * newest ledger entries, the large-file table, the file-size table and the repository footprint —
+ * are generated from the live tree and spliced into the chapters at `<!-- KB:GENERATED:NAME -->`
+ * markers.
  *
  * Why a gate and not a wiki: a knowledge base written by hand is wrong within a week. The `--check`
- * mode re-renders the document in memory and fails when `KNOWLEDGE_BASE.md` differs, so any change
- * that adds a dependency, a route, a table, a script or a module fails `verify:gates` until the
- * document is regenerated. Two further checks make the *content* keep up rather than only the counts:
- * every declared dependency and every SQLite table must have a written purpose in the maps below, so a
- * new one fails with the row it needs, and every chapter listed here must exist and carry both
- * audience halves.
+ * mode re-renders the index and chapters in memory and fails when `KNOWLEDGE_BASE.md` or a chapter's
+ * generated block differs, so any change that adds a dependency, a route, a table, a script or a
+ * module fails `verify:gates` until the document is regenerated. Two further checks make the
+ * *content* keep up rather than only the counts: every declared dependency and every SQLite table
+ * must have a written purpose in the maps below, so a new one fails with the row it needs, and every
+ * chapter listed here must exist and carry both audience halves.
  *
  * The book is deliberately prose-plus-tables rather than a module dump: `MODULES.md` already lists
  * every source file, and duplicating it here would be a second thing to keep in sync for no reader.
@@ -580,6 +581,72 @@ function auditProseCounts(): void {
   }
 }
 
+/** The large files a reader should skip unless the job needs them, with the live size of each. */
+const LARGE_FILE_ROWS: readonly { path: string; advice: string; noSize?: boolean }[] = [
+  { path: 'EXTRACTION_INVENTORY.md', advice: 'grep the file path you care about' },
+  { path: 'MODULES.md', advice: '`npm run list:modules`' },
+  // Its size changes each time this block is rendered, so the row gives no byte count.
+  { path: 'KNOWLEDGE_BASE.md', advice: 'open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward', noSize: true },
+  { path: 'docs/decisions/decisions.json', advice: 'grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file' },
+  { path: 'HUMAN_QUEUE.md', advice: '`npm run owner:queue`' },
+  { path: 'docs/agent/team/wire/chats.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file' },
+  { path: 'docs/agent/team/wire/bea.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/bo.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/casey.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/dana.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/frank.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/jamie.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/nora.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/terry.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file' },
+  { path: 'docs/agent/rules/COVERAGE.md', advice: '`rg` it for one test or area — never read the whole page' },
+  { path: 'docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md', advice: '`rg` it for the finding or surface you care about' },
+  { path: 'docs/agent/rules/PLATFORM_RULES_FINDINGS.md', advice: '`rg` it for one platform or finding' },
+  { path: 'src/components/README.md', advice: '`rg` it for the component name' },
+  { path: 'src/domain/README.md', advice: '`rg` it for the module name' },
+  { path: 'scripts/README.md', advice: '`rg` it for the script or npm name' },
+  { path: 'scripts/SCRIPT_GATE_MAP.md', advice: '`rg` it for the gate name' },
+  { path: 'src/app/adminDocs/team/LANDED.md', advice: '`rg` it for the landing or topic you need' },
+];
+
+function generatedLargeFiles(): string {
+  const rows = LARGE_FILE_ROWS.filter((row) => fs.existsSync(path.join(ROOT, row.path))).map((row) => {
+    const bytes = row.noSize ? '—' : fs.statSync(path.join(ROOT, row.path)).size.toLocaleString('en-US');
+    return `| \`${row.path}\` | ${bytes} | ${row.advice} |`;
+  });
+  return [
+    'These files are large or generated. Read the smallest part you need, with the command beside it, instead of opening the whole file.',
+    '',
+    '| File | Bytes | Ask it this way instead |',
+    '| --- | --- | --- |',
+    ...rows,
+  ].join('\n');
+}
+
+function knowledgeChapterAndRuleFiles(): string[] {
+  const rulesDir = path.join(ROOT, 'docs', 'agent', 'rules');
+  const ruleFiles = fs
+    .readdirSync(rulesDir)
+    .filter((name) => name.endsWith('.md'))
+    .sort()
+    .map((name) => `docs/agent/rules/${name}`);
+  return [...CHAPTERS, ...ruleFiles];
+}
+
+/** Live byte sizes of every knowledge chapter and every rule file, read from the tree. */
+function generatedFileSizes(sizes?: ReadonlyMap<string, number>): string {
+  const rows = knowledgeChapterAndRuleFiles().map((relative) => {
+    const bytes = sizes?.get(relative) ?? fs.statSync(path.join(ROOT, relative)).size;
+    return `| \`${relative}\` | ${bytes.toLocaleString('en-US')} |`;
+  });
+  return [
+    'These are the live byte sizes of every knowledge chapter and every rule file in `docs/agent/rules/`, read from the tree.',
+    '',
+    '| File | Bytes |',
+    '| --- | --- |',
+    ...rows,
+  ].join('\n');
+}
+
 const GENERATORS: Readonly<Record<string, () => string>> = {
   INVENTORY: generatedInventory,
   ROUTES: generatedRoutes,
@@ -589,6 +656,8 @@ const GENERATORS: Readonly<Record<string, () => string>> = {
   GATES: generatedGates,
   LEDGER_RECENT: generatedLedgerRecent,
   MODULE_SPLIT: generatedModuleSplit,
+  LARGE_FILES: generatedLargeFiles,
+  FILE_SIZES: () => generatedFileSizes(),
 };
 
 /** Chapter title, used for the table of contents; the chapter's own `##` heading. */
@@ -598,24 +667,51 @@ function chapterHeading(text: string, relative: string): string {
   return heading;
 }
 
-/**
- * Lifts a chapter's relative links to the root the render is written at.
- *
- * DEFECT "KNOWLEDGE_BASE LINK": every chapter is authored beside its fellows in `docs/knowledge/`,
- * so a link such as `../agent/LIVE_HOSTING_AND_TOPOLOGY.md` resolves there — and resolved nowhere in
- * `KNOWLEDGE_BASE.md`, which is written at the repository root where `../agent/` leaves the repo. The
- * render now rewrites each relative link with the chapter's own depth, so one authored link resolves
- * in both places and neither file has to carry a second copy of the path.
- */
-function liftChapterLinks(text: string): string {
-  return text.replace(/\]\(\.\.\/[^)\s]+\)/g, (match) => match.replace('](../', '](docs/'));
+const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
+const READING_MAP_DESCRIPTION = 'which rules bind, where to start, and what to skip';
+const CLOSE_TOKEN = (name: string): string => `<!-- /KB:GENERATED:${name} -->`;
+
+/** Replace each generated marker's block with fresh output, keeping the marker for the next run. */
+function spliceChapter(relative: string, text: string, sizes?: ReadonlyMap<string, number>): string {
+  const tokens = [...text.matchAll(/<!-- KB:GENERATED:([A-Z_]+) -->/g)];
+  if (tokens.length === 0) return text;
+  let out = '';
+  let cursor = 0;
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    const name = token[1];
+    const start = token.index ?? 0;
+    const openEnd = start + token[0].length;
+    const nextStart = index + 1 < tokens.length ? (tokens[index + 1].index ?? text.length) : text.length;
+    let generated: string;
+    if (name === 'FILE_SIZES') {
+      generated = generatedFileSizes(sizes);
+    } else {
+      const generator = GENERATORS[name];
+      if (!generator) throw new Error(`Unknown knowledge-base token <!-- KB:GENERATED:${name} --> in ${relative}`);
+      generated = generator();
+    }
+    const closing = CLOSE_TOKEN(name);
+    const region = text.slice(openEnd, nextStart);
+    const closeIndex = region.indexOf(closing);
+    out += text.slice(cursor, openEnd);
+    out += `\n\n${generated}\n\n${closing}`;
+    cursor = closeIndex >= 0 ? openEnd + closeIndex + closing.length : openEnd;
+  }
+  out += text.slice(cursor);
+  return out;
 }
 
-function render(): string {
-  const problems: string[] = [];
-  const bodies: string[] = [];
-  const toc: string[] = [];
+interface KnowledgeOutputs {
+  index: string;
+  chapters: Map<string, string>;
+  headings: Map<string, string>;
+}
 
+function renderOutputs(): KnowledgeOutputs {
+  const problems: string[] = [];
+  const raw = new Map<string, string>();
+  const headings = new Map<string, string>();
   for (const relative of CHAPTERS) {
     const text = readIfExists(relative);
     if (!text) {
@@ -629,46 +725,72 @@ function render(): string {
     } else if (part1 > part2) {
       problems.push(`${relative} puts Part 2 above Part 1`);
     }
-    toc.push(`- ${chapterHeading(text, relative)}`);
-    bodies.push(liftChapterLinks(text.trim()));
+    raw.set(relative, text);
+    headings.set(relative, chapterHeading(text, relative));
   }
-
   if (problems.length > 0) {
     throw new Error(`Knowledge-base chapters are invalid:\n- ${problems.join('\n- ')}`);
   }
 
-  const rendered = bodies
-    .join('\n\n---\n\n')
-    .replace(TOKEN, (_match, name: string) => {
-      const generator = GENERATORS[name];
-      if (!generator) throw new Error(`Unknown knowledge-base token <!-- KB:GENERATED:${name} -->`);
-      return generator();
-    });
+  const chapters = new Map<string, string>();
+  const fileSizeChapters: string[] = [];
+  for (const relative of CHAPTERS) {
+    if (raw.get(relative)!.includes('KB:GENERATED:FILE_SIZES')) fileSizeChapters.push(relative);
+    else chapters.set(relative, spliceChapter(relative, raw.get(relative)!));
+  }
 
+  if (fileSizeChapters.length > 0) {
+    const sizes = new Map<string, number>(CHAPTERS.map((relative) => [
+      relative,
+      chapters.has(relative) ? Buffer.byteLength(chapters.get(relative)!, 'utf8') : fs.statSync(path.join(ROOT, relative)).size,
+    ]));
+    for (let pass = 0; pass < 20; pass += 1) {
+      let stable = true;
+      for (const relative of fileSizeChapters) {
+        const text = spliceChapter(relative, raw.get(relative)!, sizes);
+        const measured = Buffer.byteLength(text, 'utf8');
+        if (chapters.get(relative) !== text) {
+          chapters.set(relative, text);
+          stable = false;
+        }
+        if (sizes.get(relative) !== measured) {
+          sizes.set(relative, measured);
+          stable = false;
+        }
+      }
+      if (stable) {
+        auditCitedPaths([...chapters.values()].join('\n'));
+        auditProseCounts();
+        return { index: renderIndex(headings), chapters, headings };
+      }
+    }
+    throw new Error('the FILE_SIZES block did not settle; check for a size that changes on every write');
+  }
+
+  for (const relative of CHAPTERS) {
+    if (!chapters.has(relative)) chapters.set(relative, spliceChapter(relative, raw.get(relative)!));
+  }
+  const rendered = [...chapters.values()].join('\n');
   const leftOver = rendered.match(TOKEN);
   if (leftOver) throw new Error(`Unresolved knowledge-base token(s): ${leftOver.join(', ')}`);
-
   auditCitedPaths(rendered);
   auditProseCounts();
+  return { index: renderIndex(headings), chapters, headings };
+}
 
+function renderIndex(headings: ReadonlyMap<string, string>): string {
+  const toc = CHAPTERS.map((relative) => `- [${headings.get(relative)}](${relative})`);
+  toc.push(`- [Agent reading map](${READING_MAP_PATH}) — ${READING_MAP_DESCRIPTION}.`);
   return [
     '# The Free Pedigree Project — Knowledge Base',
     '',
     '<!-- GENERATED FILE: do not edit by hand. The prose lives in docs/knowledge/*.md and the facts are read from the tree. Regenerate with `npm run knowledge:write`; `npm run verify:knowledge-base` fails when this file is stale. -->',
     '',
-    'This file is the written map of the whole project. It holds what the product is, how each layer works, which dependencies and SQLite tables it uses, how the app is built and shipped, which gates protect it and which past bugs taught each lesson. It is organised as ten chapters in reading order; each chapter opens with a plain half for a person, then a technical half for an assistant. The contents list sits below, and the facts that change on their own — routes, dependencies, tables, scripts, gates, module split and recent decisions — are generated from the living tree. Open Chapter 01, The system at a glance, first; then read top to bottom once, and later use the contents and the generated tables as an index. The binding rules stay in `AGENTS.md`, and file-by-file detail is in `MODULES.md`.',
-    '',
-    `This is the single map of the repository at version \`${pkg.version}\`: what the product is, how every layer works, which dependencies it carries, how the offline build and the native shells are produced, which invariants the gates defend, and which bugs taught those lessons. It is written for two readers at once — a person new to the project and an assistant about to change it — and every chapter therefore opens with a plain-English half before the technical half.`,
-    '',
-    'Read it top to bottom once; afterwards use the table of contents and the generated tables as the index. Nothing here replaces the binding rule files (`AGENTS.md`, `prompts/master_system_prompt.md`, `GEMINI.md`), the folder READMEs, `MODULES.md` (every source file, classified) or `docs/decisions/decisions.json` (every settled decision). It is the explanation those documents assume you already have.',
+    'This file is the index of the knowledge base: the prose lives in `docs/knowledge/*.md`, and each link below opens one chapter in reading order.',
     '',
     '## Contents',
     '',
     ...toc,
-    '',
-    '---',
-    '',
-    rendered,
     '',
   ].join('\n');
 }
@@ -719,44 +841,46 @@ function auditCitedPaths(text: string): void {
  * so the ledger count and the changed generated blocks are named first.
  */
 function staleReason(onDisk: string): string {
-  const statement = /`docs\/decisions\/decisions\.json` holds (\d+) settled decisions/.exec(onDisk);
-  const stated = Number(statement?.[1] ?? NaN);
-  if (!Number.isNaN(stated) && stated !== countEntries()) {
-    return `the ledger now holds ${countEntries()} settled decisions and the file states ${stated}`;
-  }
-  const stale = Object.entries(GENERATORS)
-    .filter(([, generate]) => !onDisk.includes(generate()))
-    .map(([name]) => name);
-  if (stale.length > 0) {
-    return `the ${stale.join(', ')} generated block(s) changed`;
-  }
-  return 'the rendered text differs (a chapter, dependency, route, table, script or module count changed)';
+  const missing = CHAPTERS.filter((relative) => !onDisk.includes(`(${relative})`));
+  if (missing.length > 0) return `the contents list no longer links ${missing.join(', ')}`;
+  return 'the rendered link tree differs (a chapter heading, link or the header changed)';
 }
 
 function main(): void {
   const writeMode = process.argv.includes('--write');
-  let output: string;
+  let outputs: KnowledgeOutputs;
   try {
-    output = render();
+    outputs = renderOutputs();
   } catch (error) {
     console.error(`[knowledge-base] FAIL — ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
 
   if (writeMode) {
-    fs.writeFileSync(OUTPUT, output, 'utf8');
+    for (const relative of CHAPTERS) {
+      const expected = outputs.chapters.get(relative)!;
+      if (readIfExists(relative) !== expected) fs.writeFileSync(path.join(ROOT, relative), expected, 'utf8');
+    }
+    fs.writeFileSync(OUTPUT, outputs.index, 'utf8');
     console.log(
-      `[knowledge-base] Wrote KNOWLEDGE_BASE.md (${output.split('\n').length} lines, ${CHAPTERS.length} chapters, ${countEntries()} decisions).`
+      `[knowledge-base] Wrote KNOWLEDGE_BASE.md (${CHAPTERS.length + 1} links, ${countEntries()} decisions) and refreshed ${CHAPTERS.length} chapters.`
     );
     return;
   }
 
+  const changedChapters = CHAPTERS.filter((relative) => readIfExists(relative) !== outputs.chapters.get(relative));
+  if (changedChapters.length > 0) {
+    console.error(
+      `[knowledge-base] FAIL — the generated blocks or chapter render in ${changedChapters.join(', ')} are out of date with the code. Run \`npm run knowledge:write\` and commit the result.`
+    );
+    process.exit(1);
+  }
   if (!fs.existsSync(OUTPUT)) {
     console.error('[knowledge-base] FAIL — KNOWLEDGE_BASE.md does not exist. Run `npm run knowledge:write`.');
     process.exit(1);
   }
   const onDisk = fs.readFileSync(OUTPUT, 'utf8');
-  if (onDisk !== output) {
+  if (onDisk !== outputs.index) {
     console.error(`[knowledge-base] FAIL — KNOWLEDGE_BASE.md is out of date with the code: ${staleReason(onDisk)}. Run \`npm run knowledge:write\` and commit the result.`);
     process.exit(1);
   }

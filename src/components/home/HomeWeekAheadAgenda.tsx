@@ -11,7 +11,7 @@
 import { Baby, CalendarDays, ChevronDown, ChevronUp, Download } from 'lucide-react';
 import React, { useMemo } from 'react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { buildMultiSpeciesAgenda } from '../../domain/calendarExport';
+import { buildMultiSpeciesAgenda } from '@askkim/pedigree-calendar/calendarExport';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
