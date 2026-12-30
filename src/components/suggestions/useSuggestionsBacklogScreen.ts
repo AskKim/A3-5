@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: The Suggestions Backlog screen state hook: ideas, backlog markdown, filters, copy, download and delete actions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Owns the screen state and returns the model object its parts receive.
+ */
 
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { AdminSuggestionsServices } from '../../domain/adminPluginTypes';

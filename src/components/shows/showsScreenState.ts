@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Shared state types for the Shows screen parts.
+ *
+ * PART 1 — FOR HUMANS: Shared state types for the Shows screen parts, including the state object and handler context.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 import React from 'react';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';

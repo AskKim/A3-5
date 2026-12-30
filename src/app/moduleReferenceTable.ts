@@ -5,6 +5,11 @@
  * Raw Admin module reference data (`@app/moduleReferenceTable.ts`). Split from
  * `adminModuleReference.ts` so the chart helpers stay cheap to read. Keep values, ids, order and
  * types unchanged.
+ *
+ * PART 1 — FOR HUMANS: Raw Admin module reference data: each module's backing, evidence status, check author and hide effect, split from the module reference helper so chart helpers stay cheap to read.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import type { AppModuleId } from './ModuleHider';

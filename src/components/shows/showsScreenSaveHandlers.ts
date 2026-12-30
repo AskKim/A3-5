@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Show validation, save, submit and document-preview handlers for the Shows screen.
+ *
+ * PART 1 — FOR HUMANS: Show validation, save, submit and document-preview handlers for the Shows screen.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 import React from 'react';
 import { isImageFileLike } from '../../domain/inputSanitization';

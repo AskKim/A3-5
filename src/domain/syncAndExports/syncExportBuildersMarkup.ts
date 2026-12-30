@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Static HTML and CSS builders extracted from `syncExportBuilders.ts` so its logic stays small to read.
+ *
+ * PART 1 — FOR HUMANS: Static HTML and CSS builders extracted from syncExportBuilders.ts so its logic stays small to read.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import { formatPedigreeSheetNotice } from '../pedigreeCalculator';

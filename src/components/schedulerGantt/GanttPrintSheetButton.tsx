@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The on-demand Print Timeline button, building and printing the Gantt print sheet HTML from the given days and events.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 
 import React, { Suspense, lazy, useState } from 'react';

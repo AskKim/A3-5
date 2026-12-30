@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The three Getting Started steps: workspace name, species selection and start mode, including the install banner and finish controls.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 import { ArrowLeft, ArrowRight, Check, FolderInput } from 'lucide-react';
 import { type ComponentProps, type ComponentType, Suspense } from 'react';

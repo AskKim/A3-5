@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: Renders inline memo tokens such as species names, links and checkboxes for the memo preview.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
+ */
 import React from 'react';
 import type { MemoInlineToken } from '../../domain/speciesMemo';
 export function renderInlineTokens(tokens: MemoInlineToken[]) {

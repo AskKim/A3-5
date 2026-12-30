@@ -51,6 +51,8 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
 | `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. Loads `routeViews/SettingsRouteView` lazily, so the props builder stays out of the boot chunk. |
 | `routes/suggestions.tsx` | The Suggestions Backlog route, reached from Admin. |
+| `DailyBarnWrapUpSheet.tsx` | The calm "Today's Wrap-Up" sheet: what was logged today, what slipped to tomorrow, and one Back Up Now button. Opening it changes nothing. |
+| `FeedRunListSheet.tsx` | A big-print feed-run checklist built from low-stock feed batches and pinned Memo Pad barn supply items. Read it on a phone or print it for the mill. |
 
 ## Shell, onboarding and recovery
 
@@ -131,6 +133,15 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
 | `TopMenu.tsx` | The hamburger menu dropdown: Settings, Developer, Import/Export, Admin, Memo Pad, Refresh, Search and Documentation. Loaded only when the menu opens, so its items and icons stay out of the boot chunk. |
 | `DeveloperRescueLink.tsx` | The link from any rescue/recovery screen to the Developer page and Read-Only Safe Mode, so a recovery screen points at the help tools without reaching into routing. |
+| `shows/ShowDayPackingSection.tsx` | The show-day packing checklist and truck-load card: pick a show, tick off packed items, with active withdrawal holds flagged. |
+| `shows/ShowsScreenEditorModal.tsx` | The show editor modal (fields, results, withdrawal warning, footer). |
+| `shows/showsScreenFormHandlers.ts` | Show create and edit handlers and result and certificate upload handlers for the Shows screen. |
+| `shows/showsScreenHandlers.ts` | Show create, edit, delete, result, upload, validation and save handlers for the Shows screen. |
+| `shows/ShowsScreenModals.tsx` | The entry-form / remark-cards print preview and the E-Leg certificate lightbox. |
+| `shows/showsScreenSaveHandlers.ts` | Show validation, save, submit and document-preview handlers for the Shows screen. |
+| `shows/showsScreenState.ts` | Shared state types for the Shows screen parts, including the state object and handler context. |
+| `shows/showsShared.ts` | Shared class constants and small helpers for the Shows screen parts. |
+| `shows/useShowsScreen.ts` | All the state, memos and handlers for the Shows & Events screen. |
 
 ## Herd, animals and species
 
@@ -148,6 +159,9 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `herd/herdScreenView/HerdProfilePanel.tsx` | The selected animal's profile panel inside the herd screen. |
 | `herd/herdScreenView/HerdToolbarActions.tsx` | The herd screen's toolbar actions: add animal, quick add, batch tools and QR scan entries. |
 | `herd/herdScreenView/useHerdScreenView.ts` | The herd screen view's state hook, assembling the derived data, handlers and panel state. |
+| `herd/herdListCardProps.ts` | Shared props type for the herd list card and its row sub-components. |
+| `herd/HerdListCardRow.tsx` | one animal row in the herd list card (checkbox, photo, name, badges, weight). |
+| `herd/HerdListCardRowDetails.tsx` | the name, badges and subtitle column of one herd list row. |
 
 | `herd/herdSelectors.ts` | The herd list's derivation maths — filter-tab counts, the filter+sort pass, the virtual-window slice, the carrier-lineage maps and the COI map — as pure functions the screen memoises. |
 | `herd/useHerdFilterState.ts` | The herd list's state — search query, filter tab, sort order, carrier filters, ticked ids and the batch-delete flag — as one action-typed reducer with memoised setters that still accept a value or an updater. |
@@ -367,6 +381,14 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `tasks/TasksCsvImportCard.tsx` | Brings a Task List Spreadsheet back in, previews the rows first, and says what was imported, what was already here and which rows were refused. |
 | `WoolHarvestPanel.tsx` | Wool/fiber harvests scored on the IAGARB scale (lazy-loaded). |
 | `WoolHarvestPanelPluginProps.ts` | Standalone prop contract for the `wool` plugin package: the inputs the wool and fiber panel takes from the animal record, with only types crossing the boundary. |
+| `bench/BenchTableMode.tsx` | The Bench batch weight table, the Cards / Table view toggle, and their state hook. |
+| `feed-ledger/FeedLedgerBatchModalFormSections.tsx` | The feed batch form mill lot, brand, quantity, cost and notes fields. |
+| `feed-ledger/FeedLedgerBatchModalOcrCapture.tsx` | The feed batch modal tag-photo capture box, OCR progress bar, candidate lot chips, stored photo preview and raw OCR text. |
+| `feed-ledger/FeedLedgerBurnRateCard.tsx` | The feed burn-rate card: estimates how long feed batches last and the run-out forecast from allocations and animal count. |
+| `journal/JournalEntryPhotoControl.tsx` | Add, view and remove one optional photo on a journal entry. If photo storage is blocked or full, a plain notice says so and the entry text stays untouched. |
+| `journal/JournalOnThisDayCard.tsx` | A small card above the journal timeline that shows entries from this same calendar day in earlier years. It hides itself when no earlier year matches today. |
+| `speciesDashboard/dashboardClasses.ts` | Shared class strings for the species dashboard cards and buttons, kept in one place for the precached dashboard chunk. |
+| `speciesDashboard/TodaysWrapUpLauncher.tsx` | The calm "Today's Wrap-Up" button on the species dashboard. It opens the summary sheet only when the keeper presses it; nothing opens by itself. |
 
 ## Money, clients and shows
 
@@ -393,6 +415,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `mileageTax/useMileageTaxPanelState.ts` | The Mileage & Tax panel's state: form, filters, summary, filtered trips and report HTML. |
 | `JudgeNotebookScreen.tsx` | The optional show-judge workspace with printable contracts. |
 | `SuggestionsBacklogScreen.tsx` | Offline idea capture and review. |
+| `client-crm/BuyerMessagesPanel.tsx` | One-tap buyer messages. Pick a buyer record and a template, edit the wording if needed, then Copy the text or open an SMS or email draft. Nothing sends by itself. |
 
 ## Settings and developer tools
 
@@ -718,6 +741,32 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `storageStress/outsideTools.ts` | The outside storage tools row type and the parser that shows no rows for a broken content file; moved out of `StorageStressPage`. |
 | `storageStress/stressRows.ts` | Gather and merge the Storage Stress rows from the snapshot, the last fixed run and every growth batch; moved out of `StorageStressPage`. |
 | `storageStress/useStorageStressRun.ts` | The Storage Stress run hook — state, the fixed-size write and growing edge run loops, Clear, Export, timer and run record; moved out of `StorageStressPage`. |
+| `coatExplorer/SandboxGenotypeEditor.tsx` | The single-genotype editor for the Coat Explorer Sandbox: seed from the herd, load a variety preset, see the live coat prediction and pick locus alleles. |
+| `eLegs/ELegsLedgerAndVault.tsx` | The E-Legs ledger filters, rows, certificate upload panel and certificate lightbox, moved from ELegsScreen.tsx. |
+| `eLegs/ELegsLegRow.tsx` | One animal row in the E-Legs ledger, with leg counts and certificate actions; moved from ELegsScreen.tsx. |
+| `eLegs/eLegsRows.ts` | Certificate helpers and the E-Legs row builder, moved from ELegsScreen.tsx. |
+| `eLegs/useELegsScreen.ts` | E-Legs screen state, refs and handlers, moved from ELegsScreen.tsx. |
+| `gettingStarted/GettingStartedSampleEstimateForm.tsx` | The Getting Started start-mode form: choose an empty workspace, sample herd or import, with sample-size estimate and low-memory refusal. |
+| `gettingStarted/gettingStartedShared.ts` | Shared Getting Started class strings, choice and estimate types, step labels and first-run messages. |
+| `gettingStarted/GettingStartedSteps.tsx` | The three Getting Started steps: workspace name, species selection and start mode, including the install banner and finish controls. |
+| `gettingStarted/useGettingStartedScreen.ts` | Getting Started screen state, sample-size estimate loading, species selection and finish handlers. |
+| `judgeNotebook/JudgeNotebookDisabledGate.tsx` | The gate shown when the Judge Notebook is disabled for a species, with Back to Hub and Enable actions. |
+| `judgeNotebook/judgeNotebookFormAdapters.ts` | Form adapters for Judge Notebook assignments, clubs and expenses: defaults, cents and number parsing, and form to record conversions. |
+| `judgeNotebook/useJudgeNotebookPanels.tsx` | State hooks for the Judge Notebook assignment, club and expense panels, including their form drafts and save actions. |
+| `judgeNotebook/useJudgeNotebookState.ts` | The Judge Notebook screen state hook: assignments, clubs, expenses, filters, conflict detection and derived counts. |
+| `keeperHelpDocumentation.ts` | Drafted keeper help documents for the documentation module; the modal does not render them yet. |
+| `pedigreeOcr/PedigreeOcrScannerPanelPart1.tsx` | The Pedigree OCR scanner panel's first part: capture and page controls for source pages, scanning actions and status. |
+| `pedigreeOcr/PedigreeOcrScannerPanelPart2.tsx` | The Pedigree OCR scanner panel's second part: page review, page list, active page and raw OCR text controls. |
+| `pedigreeOcr/PedigreeOcrScannerPanelPart3.tsx` | The Pedigree OCR scanner panel's third part: generation groups, parent slot editor and parsed value controls. |
+| `pedigreeOcr/PedigreeOcrScannerPanelPart4.tsx` | The Pedigree OCR scanner panel's fourth part: slot confirmation, unknown-value and review controls. |
+| `pedigreeOcr/usePedigreeOcrScanner.ts` | Pedigree OCR scanner state and handlers: scan session, page navigation, slot drafts and import preview. |
+| `speciesMemo/inlineTokens.tsx` | Renders inline memo tokens such as species names, links and checkboxes for the memo preview. |
+| `speciesMemo/SpeciesMemoEditor.tsx` | The Species Memo editor: formatting toolbar, inline token preview, checklist blocks and save and pin controls. |
+| `speciesMemo/SpeciesMemoList.tsx` | The Species Memo list and preview: checklist blocks and inline token rendering. |
+| `speciesMemo/useSpeciesMemoScreen.ts` | The Species Memo screen state hook: species scope, draft, preview mode, save state and flush handling. |
+| `suggestions/BacklogSectionsView.tsx` | The Suggestions Backlog list view: section cards, severity descriptions and links to the backlog file. |
+| `suggestions/IdeaCaptureComposer.tsx` | The idea capture composer: draft input, validation, add and cancel actions and save status. |
+| `suggestions/useSuggestionsBacklogScreen.ts` | The Suggestions Backlog screen state hook: ideas, backlog markdown, filters, copy, download and delete actions. |
 
 - `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
 - `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.

@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * One animal row in the E-Legs ledger, moved from ELegsScreen.tsx.
+ *
+ * PART 1 — FOR HUMANS: One animal row in the E-Legs ledger, with leg counts and certificate actions; moved from ELegsScreen.tsx.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 
 import { Plus, Upload } from 'lucide-react';
