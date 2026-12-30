@@ -5,13 +5,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-1 — Tasks chart row claims calendar export keeps working
 
+**Status:** FIXED — commit `90a3cb062`, merged as `5d5bdfa8b` (2026-12-30).
+
 ## PART 1 — FOR HUMANS
 
 Shape 67 walk on the admin-on build from `origin/main` `40e6a142ad89e0f651776f2b0bae2e858580cbe5`. No app code, test, or gate changed.
 
-**Row tested, in Admin → Hide Module Helper → Module reference:**
+**Row tested, in Admin → Hide Module Helper → Module reference:** The old row said task records stay, so breeding check-offs and the calendar export keep working. The fixed row now reads:
 
-> `tasks` — `Hides the Tasks screen, its hub launcher and the hub task block; task records stay, so breeding check-offs and the calendar export keep working.`
+> `tasks` — `Hides the Tasks screen, its hub launcher and hub task block, the Home task count, task alert and Week Ahead card, the phone More entry, and the calendar export and task alarm controls in Settings; task records stay and nothing is deleted.`
 
 This row names screens, doors, and data rather than saying “nothing”, and a keeper can check it by eye.
 
@@ -54,4 +56,6 @@ But hiding `tasks` also removed things the row did not name, and it broke the cl
 
 ### Why the row fails
 
-The row names only the Tasks screen, its hub launcher, and the hub task block, and it says the calendar export keeps working because task records stay. In this build, hiding `tasks` removes the task surfaces from Home (`Open Tasks 5`, task alert and `Week Ahead` with export buttons), removes the phone More `Tasks` entry, and gates off the Settings task export and automatic task dispatch controls while leaving the rest of the calendar section active. The gates are visible in code: `src/components/HomeSpeciesScreen.tsx:301` and `:305` (`HomeSummaryStrip` and Week Ahead mounted only when `tasksEnabled`), `src/components/settings-sync/calendarSection/CalendarSectionPart3.tsx:181` (Task Naming Conventions) and `:259` (`Export ... Open Tasks (.ICS)`), `src/components/settings-sync/calendarSection/CalendarSectionPart4.tsx:30` (automatic task dispatch toggles), and `src/components/settings-sync/useSettingsSyncBindings.tsx:75` (`openDatedTasks` emptied when hidden). Hidden task records did survive the hide and return on restore; the chart row needs to name these extra removals or the gating needs to change so the calendar export claim is true.
+The old row named only the Tasks screen, its hub launcher, and the hub task block, and it said the calendar export keeps working because task records stay. In this build, hiding `tasks` removes the task surfaces from Home (`Open Tasks 5`, task alert and `Week Ahead` with export buttons), removes the phone More `Tasks` entry, and gates off the Settings task export and automatic task dispatch controls while leaving the rest of the calendar section active. The gates are visible in code: `src/components/HomeSpeciesScreen.tsx:301` and `:305` (`HomeSummaryStrip` and Week Ahead mounted only when `tasksEnabled`), `src/components/settings-sync/calendarSection/CalendarSectionPart3.tsx:181` (Task Naming Conventions) and `:259` (`Export ... Open Tasks (.ICS)`), `src/components/settings-sync/calendarSection/CalendarSectionPart4.tsx:30` (automatic task dispatch toggles), and `src/components/settings-sync/useSettingsSyncBindings.tsx:75` (`openDatedTasks` emptied when hidden). Hidden task records did survive the hide and return on restore.
+
+**Fix landed:** The row now names all these removals and says task records stay and nothing is deleted. App behaviour did not change. The row reads cleanly in the Module reference panel at 1280 × 900 and 390 × 844. No test, gate script, prompt, workflow, deploy file or engine pin changed.
