@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1525
+- **Total Non-Test Source Modules:** 1530
 - **Reusable Framework (non-content-specific):** 113 (7.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1412 (92.6%)
+- **Content-Specific Modules:** 1417 (92.6%)
   - Domain Engines (`src/domain/`): 366
   - App Composition & Configs (`src/app/`): 68
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 731
+  - UI Screens & Modals (`src/components/`): 736
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1412)
+## 2. Content-Specific Modules (1417)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (366)
 
@@ -869,7 +869,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (731)
+### Content-Specific UI Screens & Modals (`src/components/`) (736)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1482,7 +1482,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/settingsScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShellModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShortcutsHelpDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/shows/ShowDayPackingSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/shows/ShowsScreenEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/shows/ShowsScreenModals.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/shows/showsShared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/shows/ShowsTransferCard.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/shows/useShowsScreen.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShowsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SimulateErrorsPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/BackupDrillReminderStrip.tsx` | Content-specific React screen, panel, or modal component. |
