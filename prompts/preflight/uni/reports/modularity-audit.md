@@ -1,6 +1,6 @@
-# Modularity Audit — 2026-12-29 — freebuff — main @ 0.1.0-alpha.4 (234b35186)
+# Modularity Audit — 2026-12-30 — freebuff — main @ 0.1.0-alpha.4 (be91a4c9d)
 
-**Engine pin:** `packages/engine` submodule checked out at `5e0758a27`.
+**Engine pin:** `packages/engine` submodule gitlink at `5e0758a27fc38d2a75136370de479af44cd84169`.
 
 ## Verdict
 
@@ -13,10 +13,10 @@ SCORE: 96/100
 | Check | Exit | Result |
 | --- | ---: | --- |
 | `npm run lint` (`tsc --noEmit`) | 0 | PASS |
-| `npm run verify:layers` | 0 | PASS — 0 allowlisted, 0 new; 1,397 non-test files (src 1,296, engine 101); component→storage 0; 0 circular imports |
-| `npm run verify:engine` | 0 | PASS |
-| `npm run verify:extraction` | 0 | PASS — isolated engine/features/utils compiled with zero domain/app/storage files; 80 test files / 972 tests passed |
-| `npm run verify:static` | 0 | PASS — contrast 402 pairs, lowest 3.07:1; facades 584 component files |
+| `npm run -s verify:layers` | 0 | PASS — 0 allowlisted, 0 new; 1,537 non-test files (src 1,436, engine 101); 0 component→storage; 0 circular imports |
+| `npm run -s verify:engine` | 0 | PASS (no output) |
+| `npm run -s verify:extraction` | 0 | PASS — isolated engine/features/utils compiled with zero domain/app/storage files; 80 test files / 972 tests passed |
+| `npm run -s verify:static` | 0 | PASS — contrast 402 pairs, lowest 3.07:1; facades 710 component files |
 
 ## Unresolved
 
