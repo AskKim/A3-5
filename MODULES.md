@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1534
+- **Total Non-Test Source Modules:** 1536
 - **Reusable Framework (non-content-specific):** 113 (7.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1421 (92.6%)
-  - Domain Engines (`src/domain/`): 399
+- **Content-Specific Modules:** 1423 (92.6%)
+  - Domain Engines (`src/domain/`): 400
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 708
+  - UI Screens & Modals (`src/components/`): 709
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1421)
+## 2. Content-Specific Modules (1423)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (399)
+### Domain Engines & Compatibility Facades (`src/domain/`) (400)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -301,6 +301,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/exporters/registry/catalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/facilityBoard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/feedBurnRate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/feedInventory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/fosterPairing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -901,7 +902,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (708)
+### Content-Specific UI Screens & Modals (`src/components/`) (709)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1147,6 +1148,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/feed-ledger/FeedLedgerAllocationsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/feed-ledger/FeedLedgerBatchModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/feed-ledger/FeedLedgerBiosecurityTab.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/feed-ledger/FeedLedgerBurnRateCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/feed-ledger/feedLedgerDerived.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/feed-ledger/FeedLedgerHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/feed-ledger/FeedLedgerInventoryTab.tsx` | Content-specific React screen, panel, or modal component. |
