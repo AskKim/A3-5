@@ -7,14 +7,14 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1552
+- **Total Non-Test Source Modules:** 1553
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1439 (92.7%)
+- **Content-Specific Modules:** 1440 (92.7%)
   - Domain Engines (`src/domain/`): 368
-  - App Composition & Configs (`src/app/`): 68
+  - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1439)
+## 2. Content-Specific Modules (1440)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (368)
 
@@ -541,7 +541,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing/speciesProfiles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (68)
+### Application Composition & Configs (`src/app/`, `@app/*`) (69)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -613,6 +613,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/speciesDueCountsStore.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/storageStressRun.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/vetDocsReminderShell.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
 ### Content-Bound Storage Adapters & Workers (`src/storage/`) (108)
 

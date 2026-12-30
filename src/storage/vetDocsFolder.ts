@@ -38,6 +38,11 @@ import {
   VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
 } from '@askkim/health-reference/healthReference';
+export {
+  createDefaultVetDocsFolderMeta,
+  evaluateVetDocsBackupReminder,
+  normalizeVetDocsFolderMeta,
+};
 import { SLUG_NON_ALNUM_PATTERN, sanitizeSingleLineText, validateUploadFileSize } from '../domain/inputSanitization';
 import { nowEpochMs } from '../domain/models';
 import {
