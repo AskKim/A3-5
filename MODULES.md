@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1539
+- **Total Non-Test Source Modules:** 1541
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1426 (92.7%)
+- **Content-Specific Modules:** 1428 (92.7%)
   - Domain Engines (`src/domain/`): 366
   - App Composition & Configs (`src/app/`): 68
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 745
+  - UI Screens & Modals (`src/components/`): 747
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1426)
+## 2. Content-Specific Modules (1428)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (366)
 
@@ -869,7 +869,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (745)
+### Content-Specific UI Screens & Modals (`src/components/`) (747)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1484,7 +1484,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ShortcutsHelpDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/shows/ShowDayPackingSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/shows/ShowsScreenEditorModal.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/shows/showsScreenHandlers.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/shows/ShowsScreenModals.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/shows/showsScreenState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/shows/showsShared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/shows/ShowsTransferCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/shows/useShowsScreen.ts` | Content-specific React screen, panel, or modal component. |

@@ -9,7 +9,7 @@
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { CertificateLightbox } from '../speciesDashboard/CertificateLightbox';
 import { SHOW_FIELD_LABEL_CLASS, SHOW_INPUT_44_CLASS } from './showsShared';
-import type { ShowsScreenState } from './useShowsScreen';
+import type { ShowsScreenState } from './showsScreenState';
 
 export function ShowsScreenModals({ state }: { state: ShowsScreenState }) {
   const {
