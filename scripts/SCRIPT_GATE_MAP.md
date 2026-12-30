@@ -148,7 +148,6 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-hidden-omission.ts` | `npm run verify:hidden-omission` | A check that a switched-off screen is really gone from the built… |
 | `scripts/verify-human-register.ts` | `gates.json` (`verify:human-register`), `npm run verify:human-register` | Stops the owner's to-do page from going stale — if a plan… |
 | `scripts/verify-indexability.ts` | `npm run verify:indexability`, app `src/domain/__tests__/verifyIndexability.test.ts`, app `src/domain/humanAttentionRegister.ts` | Proves the built site is indexable before the owner spends a sitting… |
-| `scripts/verify-inventory.ts` | `gates.json` (`verify:inventory`), `npm run verify:inventory`, `scripts/pre-merge-check.ts`, app `src/domain/__tests__/mergeHookGuard.test.ts`, hook `scripts/post-git-merge.sh` | EXTRACTION_INVENTORY.md states how many files each section covers |
 | `scripts/verify-keep-off-modules.ts` | `gates.json` (`verify:keep-off`), `npm run verify:keep-off` | Some modules are switched off for a reason |
 | `scripts/verify-landing-merge.ts` | `gates.json` (`verify:landing-merge`), `npm run verify:landing-merge` | The fast landing-merge check reads only the landing merge commit and its two parents |
 | `scripts/verify-landing-tree.ts` | `gates.json` (`verify:landing-tree`), `npm run verify:landing-tree`, `scripts/land.ts`, `scripts/move-no-reader-docs.ts`, `scripts/verify-live-docs.ts` | A landing must not carry a file that a test or a… |
