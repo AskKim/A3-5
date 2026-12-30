@@ -494,7 +494,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s ruling (2026-12-13): Shows goes out of sight and returns later with legs and judges. Hides the Shows & Events screen and its screen chunk, the "Open Shows & Events" button on the species hub card (the card keeps its upcoming and recorded counts), and the show columns and metrics in the Male and Female reports; show records stay and the judge notebook in judge is unaffected.',
+      'Hidden by Kim’s ruling (2026-12-13): Shows goes out of sight and returns later with legs and judges. Hides the Shows & Events screen and its screen chunk, the whole Shows & Events card and its "Open Shows & Events" button on the species hub, the Shows tile in the hub pulse strip, the Shows entry in the phone More sheet, the Show Season Kickoff pack in Seasonal Checklists, Show Legs Won in the animal editor, the show parts of the care journal heading and its show entries, the show counts and show events in the Breeding Calendar, and the show columns and metrics in the Male and Female reports; show records stay on the animal and its Show Legs / GC honors block and awards line stay, and the judge notebook in judge is unaffected.',
   },
   'e-legs': {
     id: 'e-legs',
