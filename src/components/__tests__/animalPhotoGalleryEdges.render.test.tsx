@@ -165,6 +165,11 @@ describe('AnimalPhotoGallery — upload guards', () => {
     );
 
     expect(screen.getByText(`Add 1 or multiple photos for ${animal.name}`)).toBeTruthy();
+    expect(
+      screen.getByText(
+        `No photos yet. Press + Add Photos above to add photos of ${animal.name}.`
+      )
+    ).toBeTruthy();
     expect(screen.getByText('Animal Photos (0)')).toBeTruthy();
 
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
