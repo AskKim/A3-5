@@ -74,7 +74,7 @@ export interface AdminSuggestionsServices {
 }
 
 export type AdminModuleStatus = 'active' | 'hidden';
-export type AdminModuleHideEffect = 'screen' | 'launcher' | 'none';
+export type AdminModuleHideEffect = 'screen' | 'launcher' | 'controls' | 'none';
 export type AdminModuleEvidence = 'tested' | 'untested' | 'nothing';
 export type AdminModuleCheckAuthor = 'ai' | 'human';
 

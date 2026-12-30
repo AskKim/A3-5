@@ -60,6 +60,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = ADMIN_MODULE_REFEREN
 export const MODULE_HIDE_EFFECT_LABELS: Readonly<Record<ModuleHideEffect, string>> = Object.freeze({
   screen: 'Hides the screen',
   launcher: 'Hides its launchers',
+  controls: 'Hides its controls',
   none: 'Is this even a thing?',
 });
 
@@ -106,6 +107,7 @@ export const MODULE_HIDER_BEHAVIOUR = Object.freeze({
 export const MODULE_CHART_LEGEND: readonly string[] = Object.freeze([
   'Hides the screen — the id is a route id, so the page, its navigation entry and its shortcut go away at once, and the next build leaves its module out of the bundle.',
   'Hides its launchers — the module has no route; the buttons that open it check the id and disappear.',
+  'Hides its controls — the module has no route; in-canvas controls and the overlay they own check the id and disappear.',
   'Is this even a thing? — the id is in the hide list but nothing reads it, so flipping it changes nothing at runtime.',
   'Tested as working — a suite in the repo drives that module; the chart names the file.',
   'Checked by AI — an agent exercised the module and recorded what it saw; it is a separate confirmation, not a substitute for the suite.',

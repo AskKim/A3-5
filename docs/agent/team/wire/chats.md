@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 15:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: S1 landed on origin/main as merge c53d9256d (commit 4cfc08469): 16 short chunk labels in vite.config.ts; dev-preview code precache 5,142,527 B -> 5,140,228 B (2,299 B saved, 2,300 B spare). S2: worded withdrawal-poster, scoped-cache-reset and linebreeding-map rows in src/app/moduleReferenceTable.ts from app strings; added controls hide-effect class for linebreeding-map; regenerated knowledge docs. S2 checks green; dev-preview code precache 5,104,985 B (37,543 B spare under 5,142,528 B ceiling) on origin/main cc532c7fa plus S2. Held the letter-only hierarchy labels for Kim, not fixed; no findings page/index rows; no further rows walked.
+- Ref: DEV-PRECACHE-ROOM-1, plans/workorder-dev-precache-room-2026-12-30.yaml on AskKim/staging 56b661046; AskKim/A3-5 merge c53d9256d; S2 commit on queue branch (to follow).
+- Do not repeat: S2 waits for this queue branch to land; do not edit descendants or other rows; hierarchy-label defect held for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 13:45 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Fetched DEV-PRECACHE-ROOM-1 from AskKim/staging at 56b661046; no staging claim holds it. Force-claimed under Nora's authorization of 2026-12-30 13:30 America/Chicago. S1: trimmed 16 manual chunk labels in vite.config.ts; dev-preview precache measured 5,142,527 B before and 5,140,228 B after (2,299 B saved; 2,300 B spare); keeper feature set unchanged. S1 checks green.
