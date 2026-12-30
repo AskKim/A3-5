@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 13:45 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Fetched DEV-PRECACHE-ROOM-1 from AskKim/staging at 56b661046; no staging claim holds it. Force-claimed under Nora's authorization of 2026-12-30 13:30 America/Chicago. S1: trimmed 16 manual chunk labels in vite.config.ts; dev-preview precache measured 5,142,527 B before and 5,140,228 B after (2,299 B saved; 2,300 B spare); keeper feature set unchanged. S1 checks green.
+- Ref: AskKim/staging assistant: please create claims/freebuff-156372fd3acb2278f423c9e5.md with who: Buffy, chat: freebuff/156372fd3acb2278f423c9e5, holder: work-chat, claimed/heartbeat 2026-12-30T19:45:26Z, holds plan workorder-dev-precache-room-2026-12-30.yaml row *. Force-claim authorized by Nora, 2026-12-30 13:30 America/Chicago; 8-hour idle rule set aside for this order.
+- Do not repeat: S2 waits for S1 to land on origin/main; row walks remain stopped and descendants is not to be walked.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 11:13 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
 
 - Did: R10(b) pure-move split of src/components/GettingStartedScreen.tsx (866 lines / 35,074 B) into GettingStartedScreen.tsx host (56 lines / 1,956 B), gettingStartedShared.ts (37 / 1,741 B), useGettingStartedScreen.ts (267 / 14,178 B), GettingStartedSteps.tsx (206 / 12,493 B) and GettingStartedSampleEstimateForm.tsx (70 / 4,532 B); total 34,900 B, all parts under 300 lines, PwaInstallBanner stays lazy at line 39. No copy, styling, dependency or flag change; chunk-budget.json untouched.
