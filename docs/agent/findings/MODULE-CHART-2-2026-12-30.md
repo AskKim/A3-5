@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-2 — Memo row leaves a dead Memo button on All Species Home
 
+**Status:** FIXED — commit `32611fb15`, merged as `9252c03a0` (2026-12-30).
+
 ## PART 1 — FOR HUMANS
 
 Shape 68 follow-chart walk on the admin-on build from `origin/main` `adda0bc07d29f39ee50dfe4b4887c50afa4de8c3`. No app code, test, or gate changed.
