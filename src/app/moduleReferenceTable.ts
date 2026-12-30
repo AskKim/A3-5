@@ -516,7 +516,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Calendar stays off for now, and it has no door in the app, so switching it on alone opens a screen nobody can reach until that door is built. Hides the Calendar screen and its screen chunk; show, task and breeding records stay, and the breeding calendar in Breeding keeps its own month grid.',
+      'Hidden by Kim’s decision of 2026-12-14: Calendar stays off for now, and its doors leave with the module. Hides the Calendar screen and its screen chunk, the Calendar entry in the phone More sheet, the Calendar option in the phone Customize bar slots and the hub QUICK ACTIONS → Customize slots, the Calendar result in the Quick-Jump Finder, and the calendar sync words in the Shortcuts Help Settings row; show, task and breeding records stay, the breeding calendar in Breeding keeps its own month grid, and the screen returns when the door is built.',
   },
   healthReference: {
     id: 'healthReference',
