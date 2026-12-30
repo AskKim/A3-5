@@ -398,6 +398,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | --- | --- |
 | `SettingsAndSyncScreen.tsx` | Preferences, calendar setup, appearance and the tools launchers. |
 | `HealthReferencePanel.tsx` | Health links, the vet-PDF folder pointer and its backup reminder. |
+| `HealthWatchUi.tsx` | The lazy-loaded "Watch Closely" control for an animal page and the compact Health Watch card for the species dashboard: pins an animal for 3 or 7 days, then clears, extends or opens its care journal. |
 | `healthReference/HealthReferenceBackupReminder.tsx` | The reminder strip for backups of the external vet-PDF folder, with Mark Backed Up Today, Snooze and cadence controls. |
 | `healthReference/HealthReferencePdfFolder.tsx` | The local vet-PDF folder pointer: connect, re-authorize, refresh, disconnect, search and upload controls. |
 | `healthReference/HealthReferencePdfList.tsx` | The searchable list of local vet PDFs with preview and Save / Share Copy actions. |
