@@ -9,7 +9,7 @@
  * walkthrough queue's navigation.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearSandboxModuleOverrides,
@@ -26,6 +26,27 @@ import {
 } from '../../domain/__tests__/testFixtures';
 import type { CageLocation, CareLog, WorkspaceSnapshot } from '../../domain/models';
 
+// Decorative icons are not read by these assertions.
+vi.mock('lucide-react', () => {
+  const Icon = () => null;
+  const names = [
+    'AlertTriangle', 'Archive', 'Check', 'CheckCircle2', 'ChevronLeft', 'ChevronRight',
+    'ClipboardCheck', 'ExternalLink', 'GitFork', 'List', 'Loader2', 'MapPin', 'Plus', 'QrCode',
+    'RotateCcw', 'Scale', 'Scissors', 'Search', 'ShieldAlert', 'SkipForward', 'Sparkles', 'Undo2',
+    'X',
+  ];
+  return Object.fromEntries(names.map((name) => [name, Icon]));
+});
+
+// Flush pending promises and React updates instead of polling with wall-clock timeouts.
+async function flushUi<T>(check: () => T): Promise<T> {
+  await act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
+  return check();
+}
+
 const TS = '2026-01-10T09:00:00.000Z';
 
 function cage(id: string, label: string, capacity: number, section = 'Row A'): CageLocation {
@@ -41,13 +62,30 @@ function cage(id: string, label: string, capacity: number, section = 'Row A'): C
   };
 }
 
+const defaultAnimals = [
+  makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1' }),
+  makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2', status: 'Junior' }),
+  makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', status: 'Active' }),
+];
+const defaultCages = [cage('c1', 'R-1', 1), cage('c2', 'R-2', 1), cage('c3', 'R-3', 2)];
+const breedAnimals = [
+  makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', breed: 'New Zealand' }),
+  makeAnimal('a2', {
+    name: 'Juniper',
+    cageLocation: 'R-2',
+    status: 'Junior',
+    breed: 'Holland Lop',
+  }),
+  makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', breed: 'Holland Lop' }),
+];
+const birthDateAnimal = [
+  makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', birthDateIso: '2026-06-01' }),
+];
+const singleCage = [cage('c1', 'R-1', 1)];
+
 function benchData(
-  animals = [
-    makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1' }),
-    makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2', status: 'Junior' }),
-    makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', status: 'Active' }),
-  ],
-  cages = [cage('c1', 'R-1', 1), cage('c2', 'R-2', 1), cage('c3', 'R-3', 2)],
+  animals = defaultAnimals,
+  cages = defaultCages,
   careLogs: CareLog[] = []
 ) {
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
@@ -60,13 +98,18 @@ function benchData(
   return { snapshot, activeData: activeDataFrom(snapshot, 'Rabbit') };
 }
 
+const defaultBench = benchData();
+
 function renderBench(
   overrides: Partial<Parameters<typeof BenchScreen>[0]> = {},
   animals?: Parameters<typeof benchData>[0],
   cages?: Parameters<typeof benchData>[1],
   careLogs?: Parameters<typeof benchData>[2]
 ) {
-  const { snapshot, activeData } = benchData(animals, cages, careLogs);
+  const { snapshot, activeData } =
+    animals === undefined && cages === undefined && careLogs === undefined
+      ? defaultBench
+      : benchData(animals, cages, careLogs);
   const onCommitEntry = vi.fn(async (draft: { animalId: string }) => ({
     ok: true,
     animalId: draft.animalId,
@@ -152,20 +195,10 @@ describe('BenchScreen queue and filters', () => {
   });
 
   it('walks one breed at a time when the species herd view picks a breed', () => {
-    const animals = [
-      makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', breed: 'New Zealand' }),
-      makeAnimal('a2', {
-        name: 'Juniper',
-        cageLocation: 'R-2',
-        status: 'Junior',
-        breed: 'Holland Lop',
-      }),
-      makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', breed: 'Holland Lop' }),
-    ];
-    const { snapshot } = benchData(animals);
+    const { snapshot } = benchData(breedAnimals);
     renderBench(
       { settings: { ...snapshot.settings, speciesHerdView: { Rabbit: 'by-breed' } } },
-      animals
+      breedAnimals
     );
 
     const bar = screen.getByRole('group', { name: 'Bench breed filter' });
@@ -184,20 +217,10 @@ describe('BenchScreen queue and filters', () => {
   });
 
   it('counts the breeds the Bench filters can show and clears the pick on reset', () => {
-    const animals = [
-      makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', breed: 'New Zealand' }),
-      makeAnimal('a2', {
-        name: 'Juniper',
-        cageLocation: 'R-2',
-        status: 'Junior',
-        breed: 'Holland Lop',
-      }),
-      makeAnimal('a3', { name: 'Willow', cageLocation: 'R-3', breed: 'Holland Lop' }),
-    ];
-    const { snapshot } = benchData(animals);
+    const { snapshot } = benchData(breedAnimals);
     renderBench(
       { settings: { ...snapshot.settings, speciesHerdView: { Rabbit: 'by-breed' } } },
-      animals
+      breedAnimals
     );
 
     // The herd group keeps one animal of each breed, so the counts must follow it.
@@ -256,7 +279,7 @@ describe('BenchScreen entry drafts', () => {
     expect(input.placeholder).not.toContain('/');
     fireEvent.change(input, { target: { value: '10#8' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(
       (onCommitEntry.mock.calls[0][0] as unknown as { weightGrams?: number }).weightGrams
     ).toBe(4763);
@@ -267,7 +290,7 @@ describe('BenchScreen entry drafts', () => {
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '10#20' } });
     expect(screen.getByText(/15 or less/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
-    await waitFor(() => expect(onCommitEntry).not.toHaveBeenCalled());
+    await flushUi(() => expect(onCommitEntry).not.toHaveBeenCalled());
   });
 
   it('commits the weight and auto-advances to the next animal', async () => {
@@ -279,7 +302,7 @@ describe('BenchScreen entry drafts', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
 
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry).toHaveBeenCalledWith({
       animalId: 'a1',
       dateIso: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
@@ -289,7 +312,7 @@ describe('BenchScreen entry drafts', () => {
       targetCageLocation: undefined,
       notes: 'Bright eyes',
     });
-    await waitFor(() => expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0));
+    await flushUi(() => expect(screen.getAllByText('Juniper').length).toBeGreaterThan(0));
     const notice = screen.getByRole('status');
     expect(within(notice).getByText('Saved Maple. Next: Juniper.')).toBeTruthy();
     expect(notice.getAttribute('data-notice-tone')).toBe('success');
@@ -304,7 +327,7 @@ describe('BenchScreen entry drafts', () => {
     const { onCommitEntry } = renderBench();
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.4' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Reset Sheet/ }));
@@ -327,7 +350,7 @@ describe('BenchScreen entry drafts', () => {
     expect(screen.getByText(/Nail Trim \/ Grooming Done/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
 
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({
       animalId: 'a1',
       bodyConditionScore: 5,
@@ -427,7 +450,7 @@ describe('BenchScreen entry drafts', () => {
       target: { value: '7.25' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ bodyConditionScore: 7.3 });
   });
 
@@ -447,7 +470,7 @@ describe('BenchScreen entry drafts', () => {
     );
     expect(submit.disabled).toBe(false);
     fireEvent.click(submit);
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({
       animalId: 'a1',
       targetCageLocation: 'R-2',
@@ -462,7 +485,7 @@ describe('BenchScreen entry drafts', () => {
     expect(custom.tagName).toBe('INPUT');
     fireEvent.change(custom, { target: { value: 'Barn Row C' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({
       targetCageLocation: 'Barn Row C',
     });
@@ -474,7 +497,7 @@ describe('BenchScreen entry drafts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Type Custom Label' }));
     fireEvent.change(screen.getByLabelText('Cage / Pen Move'), { target: { value: '' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ targetCageLocation: '' });
   });
 
@@ -487,7 +510,7 @@ describe('BenchScreen entry drafts', () => {
 
     fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2026-02-03' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ dateIso: '2026-02-03' });
   });
 
@@ -532,7 +555,7 @@ describe('BenchScreen navigation and failures', () => {
       fireEvent.click(row!);
 
       // The entry panel for the tapped rabbit is the thing brought to the keeper, not the page top.
-      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      await flushUi(() => expect(scrollIntoView).toHaveBeenCalled());
       const entry = screen.getByRole('region', { name: 'Entry for Juniper' });
       expect(scrollIntoView.mock.instances[0]).toBe(entry);
       expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
@@ -553,18 +576,14 @@ describe('BenchScreen navigation and failures', () => {
     renderBench({ onCommitEntry });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
-    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole('status')).toBeNull();
     expect(document.body.textContent).toMatch(/0 \/ 3 logged this session/);
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
   });
 
   it('sets the Entry date minimum to the active animal birth date (PRE-BIRTH-DATE-CARE-1)', () => {
-    renderBench(
-      undefined,
-      [makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', birthDateIso: '2026-06-01' })],
-      [cage('c1', 'R-1', 1)]
-    );
+    renderBench(undefined, birthDateAnimal, singleCage);
 
     expect((screen.getByLabelText('Entry date') as HTMLInputElement).getAttribute('min')).toBe(
       '2026-06-01'
@@ -580,17 +599,13 @@ describe('BenchScreen navigation and failures', () => {
       summary: [],
       reason: refusal,
     }));
-    renderBench(
-      { onCommitEntry },
-      [makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', birthDateIso: '2026-06-01' })],
-      [cage('c1', 'R-1', 1)]
-    );
+    renderBench({ onCommitEntry }, birthDateAnimal, singleCage);
 
     fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2026-05-01' } });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
 
-    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    await flushUi(() => expect(screen.getByRole('alert')).toBeTruthy());
     expect(screen.getByRole('alert').textContent).toContain(refusal);
     expect(onCommitEntry).toHaveBeenCalledWith(expect.objectContaining({ dateIso: '2026-05-01' }));
     expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2026-05-01');
@@ -601,7 +616,7 @@ describe('BenchScreen navigation and failures', () => {
     renderBench();
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    await flushUi(() => expect(screen.getByRole('status')).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByRole('status')).toBeNull();
     expect(document.body.textContent).toMatch(/1 \/ 3 logged this session/);
@@ -625,7 +640,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
 
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    await flushUi(() => expect(screen.getByRole('status')).toBeTruthy());
     const notice = screen.getByRole('status');
     expect(within(notice).getByText('Saved Maple. Next: Juniper.')).toBeTruthy();
     expect(notice.getAttribute('data-notice-tone')).toBe('success');
@@ -643,14 +658,14 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
 
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
-    await waitFor(() =>
+    await flushUi(() =>
       expect(within(screen.getByRole('status')).getByText('Saved Maple. Next: Juniper.')).toBeTruthy()
     );
     await screen.findByRole('button', { name: /Save & Next Cage/ });
 
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.3' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
-    await waitFor(() =>
+    await flushUi(() =>
       expect(
         within(screen.getByRole('status')).getByText('Saved Juniper. Queue finished.')
       ).toBeTruthy()
@@ -669,7 +684,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
 
-    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    await flushUi(() => expect(screen.getByRole('alert')).toBeTruthy());
     const alert = screen.getByRole('alert');
     expect(
       within(alert).getByText(
@@ -694,7 +709,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     expect(form).toBeTruthy();
     fireEvent.submit(form!);
 
-    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+    await flushUi(() => expect(screen.getByRole('status')).toBeTruthy());
     const notice = screen.getByRole('status');
     expect(within(notice).getByText('Saved Maple. Next: Juniper.')).toBeTruthy();
     const nextSaveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
