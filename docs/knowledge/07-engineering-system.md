@@ -98,7 +98,7 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | Version strings agree across four files + Gradle + Fastlane | `verify:versions` |
 | Local chain, CI, the sweep table and the shipping workflows run the same gates | `verify:sweep-parity` |
 | Decision-ledger invariants hold and generated renders agree | `verify:decisions` |
-| The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
+| The module catalogue and MODULES.md agree | `verify:modules` |
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
 **Large files and how to read them (generated).**
