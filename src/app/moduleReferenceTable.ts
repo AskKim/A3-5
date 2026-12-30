@@ -527,7 +527,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the local health wiki and vet PDF library are not ready for keepers. No route: hiding it removes the Health Library button from Settings, the animal page and the species dashboard, and closes the Health Library modal. Its module is stubbed out of the build at the next build; the reminder engine stays in the shell.',
+      'Hidden because the local health wiki and vet PDF library are not ready for keepers. No route: hiding it removes the Home vet PDF backup reminder banner with its Mark Backed Up Today, Open Vet PDF Folder and Snooze 7d buttons; the Health Library button in Settings; the Health Wikis & Vet PDFs button in Settings → Backup, Install & Shortcuts (where the heading changes from Backup & Health Library to Backup); the Health Wikis & Vet PDFs buttons on the hub and the animal page; and the Health Library modal. The phone More sheet has no Health entry either way. Its module is stubbed out of the build at the next build; the vet PDF reminder leaves, while the reminder engine stays in the shell.',
   },
   binder: {
     id: 'binder',
@@ -538,7 +538,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the printable binder is not part of this release. No route: hiding it removes the Binder block from the species dashboard hub and closes its print modal, so a keeper can no longer open the printable per-species reference book from there. Nothing is stubbed — the print modal and the binder generator are shared with screens that stay, which `MODULE_SHARED_CODE` records.',
+      'Hidden because the printable binder is not part of this release. No route: hiding it removes the Printable Binder pulse card (Printable Binder / Print, PDF or .HTM book), the hub header button Printable Rabbit Binder, and changes the hub backup button from Backup Rabbit (.ZIP + Binder) to Backup Rabbit (.ZIP); closes the Rabbit Binder modal and its options with no opener left; the binder option bar leaves through the build stubs, so Ink-Saver (Black & White) leaves shared print previews such as Pedigree Export .HTM / Print PDF; in Import/Export the Complete Backup + Binders (.ZIP) button becomes Complete Backup (.ZIP), the Export Rabbit Printable Binder (.HTM) exporter and the Include archived / sold in Binder label leave, and the Include printable Binder pages in the complete backup checkbox stays visible as it is. The print modal and the binder generator are shared with screens that stay, as MODULE_SHARED_CODE records; nothing else is removed.',
   },
   'qr-codes': {
     id: 'qr-codes',
