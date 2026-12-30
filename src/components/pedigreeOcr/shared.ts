@@ -72,5 +72,6 @@ export interface H {
   resetOcrScanner: () => void;
   updateSlot: (slotKey: PedigreeOcrSlotKey, patch: Partial<PedigreeOcrSlotDraft>) => void;
   handleStageToImportQueue: () => void;
+  handlePrintBlankIntakeSheet: () => void;
   engineLabel: string;
 }
