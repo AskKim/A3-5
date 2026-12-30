@@ -145,6 +145,7 @@ export function HomeSpeciesScreen({
   const breedingEnabled = isAppRouteEnabled('breeding');
   const dashboardEnabled = isAppRouteEnabled('dashboard');
   const herdEnabled = isAppRouteEnabled('herd');
+  const memoEnabled = isAppRouteEnabled('memo');
 
   const totalWorkspaceRecords =
     snapshot.animals.length +
@@ -209,7 +210,7 @@ export function HomeSpeciesScreen({
         const memoAlertRaw = evaluateSpeciesMemoReminderAlert(sp, {
           dismissedSignature: snapshot.settings.dismissedMemoAlertSignatures?.[spKey],
         });
-        const memoAlert = isAppRouteEnabled('memo')
+        const memoAlert = memoEnabled
           ? memoAlertRaw
           : { ...memoAlertRaw, shouldShow: false };
         const cagesOccupancy = evaluateSpeciesCagesOccupancy(
@@ -436,6 +437,7 @@ export function HomeSpeciesScreen({
               dashboardEnabled,
               breedingEnabled,
               herdEnabled,
+              memoEnabled,
               snapshot,
               onOpenSpecies,
               onMoveSpeciesCard,
