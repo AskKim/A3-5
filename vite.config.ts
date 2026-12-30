@@ -1173,9 +1173,11 @@ export default defineConfig(() => {
               {
                 // WO-119 feed-run checklist rides in the existing WO-84 lazy sheet chunk, which is
                 // excluded from the service-worker precache; folding it here adds no chunk and no
-                // precache entry in any build direction.
+                // precache entry in any build direction. WO-85's zero-import printable Gantt wall
+                // sheet builder rides here too, so it adds no chunk, no static edge and no
+                // precache byte either.
                 name: 'DailyBarnWrapUpSheet',
-                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp|ganttPrintSheet)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },

@@ -378,7 +378,7 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 120,351 | grep the file path you care about |
+| `EXTRACTION_INVENTORY.md` | 123,668 | grep the file path you care about |
 | `MODULES.md` | 181,244 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
@@ -421,7 +421,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
-| `docs/agent/rules/AGENT_READING_MAP.md` | 6,270 |
+| `docs/agent/rules/AGENT_READING_MAP.md` | 6,271 |
 | `docs/agent/rules/AI_STUDIO_FAST_BOOT.md` | 3,969 |
 | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,364 |
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |

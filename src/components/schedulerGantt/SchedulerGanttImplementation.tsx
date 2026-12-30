@@ -65,7 +65,6 @@ import {
   supportsLanWebRtcP2p,
 } from '../../app/ports/p2pLanChannel';
 import { copyTextWithFallback } from '@utils/webFileActions';
-import { buildGanttPrintSheetHtml } from '../../domain/ganttPrintSheet';
 import type { GanttPrintDays, GanttPrintEvent } from '../../domain/ganttPrintSheet';
 import {
   SHARED_CLASS_1,
@@ -157,8 +156,7 @@ export function SchedulerGantt({
     title: string;
     filename: string;
   } | null>(null);
-  const [printSheetBusy, setPrintSheetBusy] = useState(false);
-  const [printSheetError, setPrintSheetError] = useState<string | null>(null);
+
 
   // Drag-and-drop state
   const [dragState, setDragState] = useState<ActiveDragState | null>(null);
@@ -218,28 +216,23 @@ export function SchedulerGantt({
     [animals, breedings, speciesProfile]
   );
 
-  const printEvents = useMemo<GanttPrintEvent[]>(() => {
-    const out: GanttPrintEvent[] = [];
-    for (const lane of timeline.lanes) {
-      for (const bar of lane.bars) {
-        out.push({
-          id: `${lane.laneId}:${bar.task.id}`,
-          label: formatSystemTaskTitle(bar.task, settings.calendarSync, taskTitleContext),
-          startIso: bar.effectiveStartIso,
-          endIso: bar.effectiveDueIso,
-        });
-      }
-    }
-    return out;
-  }, [timeline.lanes, settings.calendarSync, taskTitleContext]);
-
   const buildPrintSheet = useCallback(
-    (days: GanttPrintDays) => {
-      setPrintSheetBusy(true);
-      setPrintSheetError(null);
+    async (days: GanttPrintDays) => {
       try {
+        const { buildGanttPrintSheetHtml } = await import('../../domain/ganttPrintSheet');
+        const events: GanttPrintEvent[] = [];
+        for (const lane of timeline.lanes) {
+          for (const bar of lane.bars) {
+            events.push({
+              id: `${lane.laneId}:${bar.task.id}`,
+              label: formatSystemTaskTitle(bar.task, settings.calendarSync, taskTitleContext),
+              startIso: bar.effectiveStartIso,
+              endIso: bar.effectiveDueIso,
+            });
+          }
+        }
         const doc = buildGanttPrintSheetHtml({
-          events: printEvents,
+          events,
           startIso: today,
           days,
           speciesName: speciesProfile.name,
@@ -247,20 +240,19 @@ export function SchedulerGantt({
         });
         setPrintSheet({ html: doc.html, title: doc.title, filename: doc.filename });
       } catch {
-        // Surfaced to the keeper through the status line below the toolbar button.
+        // The print sheet chunk is fetched on demand; if it cannot load, close any open sheet.
         setPrintSheet(null);
-        setPrintSheetError('Could not open the print sheet. Try again.');
-      } finally {
-        setPrintSheetBusy(false);
       }
     },
-    [printEvents, today, speciesProfile.name, settings.workspaceName]
+    [
+      timeline.lanes,
+      today,
+      speciesProfile.name,
+      settings.calendarSync,
+      settings.workspaceName,
+      taskTitleContext,
+    ]
   );
-
-  const handlePrintDaysChange = (nextDays: GanttPrintDays) => {
-    setPrintDays(nextDays);
-    if (printSheet) buildPrintSheet(nextDays);
-  };
 
   const escalatedBars = useMemo(() => {
     const out: GanttBarItem[] = [];
@@ -723,19 +715,12 @@ export function SchedulerGantt({
 
           <button
             type="button"
-            onClick={() => buildPrintSheet(printDays)}
-            aria-haspopup="dialog"
-            disabled={printSheetBusy}
-            className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-60"
+            onClick={() => void buildPrintSheet(printDays)}
+            className="min-h-11 px-2.5 py-1 border inline-flex items-center gap-1.5"
           >
-            <Printer className={SHARED_CLASS_8} aria-hidden="true" />
+            <Printer className={SHARED_CLASS_8} />
             Print Timeline
           </button>
-          {printSheetError && (
-            <span role="status" className="text-[11px] text-[var(--workspace-danger)]">
-              {printSheetError}
-            </span>
-          )}
         </div>
 
         {p2pSyncEnabled && (
@@ -824,25 +809,24 @@ export function SchedulerGantt({
               filename={printSheet.filename}
               htmlContent={printSheet.html}
               extraToolbarContent={
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <label
-                    htmlFor={`${baseId}-print-range`}
-                    className="font-medium text-[var(--workspace-ink)]"
-                  >
+                <>
+                  <label htmlFor={`${baseId}-print-range`} className="mr-2">
                     Print range
                   </label>
                   <select
                     id={`${baseId}-print-range`}
                     value={printDays}
-                    onChange={(e) =>
-                      handlePrintDaysChange(Number(e.target.value) === 30 ? 30 : 14)
-                    }
-                    className="min-h-11 min-w-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2.5 py-1 text-xs text-[var(--workspace-ink)]"
+                    onChange={(e) => {
+                      const next: GanttPrintDays = e.target.value === '30' ? 30 : 14;
+                      setPrintDays(next);
+                      if (printSheet) void buildPrintSheet(next);
+                    }}
+                    className="min-h-11 border px-2 py-1 text-xs"
                   >
-                    <option value={14}>2-Week (14 days)</option>
-                    <option value={30}>30-Day (30 days)</option>
+                    <option value={14}>2-Week</option>
+                    <option value={30}>30-Day</option>
                   </select>
-                </div>
+                </>
               }
               onClose={() => setPrintSheet(null)}
             />
