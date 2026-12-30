@@ -30,6 +30,7 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`app/README.md`](./app/README.md) | Documents the app itself reads, with the admin ones under `admin/`; Kim's 2026-12-19 ruling: these pages are app requirements, so they stay in A3-5 while their reader needs them. |
 | [`agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md`](./agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md) | Storage Stress photos failed to load as images: cause, fix, checks and preview walk for STRESS-IMG-LOAD-ERROR-1. |
 | [`agent/findings/OFFLINE-SURFACE-1-2026-12-30.md`](./agent/findings/OFFLINE-SURFACE-1-2026-12-30.md) | Offline surface walk on the keeper build: what works with no network, and the two screens that fail because the HealthWatchUi lazy chunk is not precached. |
+| [`agent/findings/EMPTY-STATES-1-2026-12-30.md`](./agent/findings/EMPTY-STATES-1-2026-12-30.md) | Empty states a keeper can reach: every reachable keeper empty state, worst first, with the exact words the keeper sees (build `8ac9ec947`). |
 | [`repo/README.md`](./repo/README.md) | The repo-admin pages that cannot move: one line per load-bearing page, its reader and why it stays in A3-5, plus where docs pages sit. |
 | [`AskKim/staging/plans/two-device-handoff-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/plans/two-device-handoff-2026-12-19.md) | Moved to the staging plans home; work orders and handoffs live there. |
 
