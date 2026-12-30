@@ -505,6 +505,7 @@ export function AnimalPhotoGallery({
         optimizeStatus={optimizeStatus}
         preset={preset}
         photos={photos}
+        animalName={animal.name}
         totalStoredBytes={totalStoredBytes}
         totalSavingsPct={totalSavingsPct}
         totalOrigBytes={totalOrigBytes}
