@@ -101,11 +101,17 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
+**Large files and how to read them (generated).**
+
+<!-- KB:GENERATED:LARGE_FILES -->
+
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
 `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
 (`npm run knowledge:write`). The human queue is the opposite: `src/domain/humanAttentionRegister.ts`
 is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
+
+**Rule load receipts.** A chat runs `npm run rules:load` for the five startup rule files and gets a startup receipt outside the tree. Only a chat about to land runs `npm run rules:load -- --landing` for `docs/user-terms/LANDING.md`, which writes a separate landing receipt. `npm run land` requires both receipts fresh. Reporting rules live in the Freebuff platform page, rendered into `FREEBUFF.md`.
 
 **Plans, claims and landing.** Work that spans runs is a `workorder-<topic>.yaml` (or legacy
 `handoff-<topic>.yaml`) in `AskKim/staging` `plans/` with a `status:` checklist. A3-5 reads that

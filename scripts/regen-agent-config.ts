@@ -21,9 +21,9 @@
  * primer sits at a different depth (`GEMINI.md` at the root, `.roo/rules/project.md` two down), so
  * `relink` resolves every embedded link against the source folder and re-expresses it against the
  * primer's. Source pages link correctly on GitHub, primers link correctly where they are read.
- * It also re-measures every skip-table figure `docs/agent/rules/AGENT_READING_MAP.md` carries, writes
- * the row a listed ledger lacks and drops the stale row a renamed one leaves,
- * re-measures every file size in `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
+ * It leaves the reading map as routing text only; live byte sizes of large files belong to the
+ * generated `LARGE_FILES` block in the knowledge base. It re-measures every file size in
+ * `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` (its two tables, the totals
  * and the route sentences, writing the row for a scoped rule file the page lacks and dropping the
  * stale row a renamed one leaves), and fails when
  * `AGENTS.md` exceeds 24,000 B, the engine digest enters the
@@ -34,7 +34,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseSkipTableRow, rewriteSkipTableRow } from './lib/skip-table';
 
 /** Antigravity truncates an auto-loaded rule file at this many raw UTF-8 bytes. */
 export const AGENTS_CAP_BYTES = 24_000;
@@ -64,23 +63,6 @@ export const DIGEST_PRIMER_CAP_BYTES = 6_000;
 export const DIGEST_PRIMER_HEADROOM_BYTES = 1_024;
 
 export const DIGEST_PATH = 'docs/agent/rules/ENGINE_DIGEST.md';
-const READING_MAP_PATH = 'docs/agent/rules/AGENT_READING_MAP.md';
-
-/**
- * The reading map's skip table budgets these three renders by their byte size. `post-git-merge.sh`
- * rebuilds all three, so their figures are the first thing a merge moves; `verify:agent-config`
- * checks exactly these rows. The render is not limited to them — `rewriteSkipRows` measures every row
- * the page resolves and writes the row, with the advice beside it, for one of these the page does not
- * list, so adding or renaming a ledger here is the one edit its row needs.
- */
-const SKIP_TABLE_LEDGERS: readonly { path: string; advice: string }[] = [
-  { path: 'MODULES.md', advice: '`npm run list:modules`' },
-  { path: 'EXTRACTION_INVENTORY.md', advice: 'grep the file path you care about' },
-  {
-    path: 'KNOWLEDGE_BASE.md',
-    advice: '`rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward',
-  },
-];
 
 /** The survey page whose two size tables, totals and route sentences are measured, not remembered. */
 export const FINDINGS_PATH = 'docs/agent/rules/PLATFORM_RULES_FINDINGS.md';
@@ -301,74 +283,6 @@ function measuredSize(
   if (rendered !== undefined) return byteLength(rendered);
   const text = readCached(root, rel, cache);
   return text === undefined ? undefined : byteLength(text);
-}
-
-/**
- * Re-measure every skip-table figure the page can resolve, not only the ledger names it lists today.
- * Each row keeps its prose and gets the measured byte count from the render this pass is holding
- * (`files`) or, for a file this run does not write, from disk — so a ledger added to the table later,
- * or a page renamed and re-pointed, is measured by the same pass instead of going stale until a gate
- * refuses the next landing. A ledger in `SKIP_TABLE_LEDGERS` with no row gets one written, measured,
- * with that spec's advice as its last cell, so adding a ledger stays a one-edit change; a skip row
- * whose path is neither rendered nor on disk is dropped, so renaming one there takes its old row
- * with it instead of leaving a pointer at a file that no longer exists. Every row that still
- * resolves is kept exactly as it was. A sizes-table row such as
- * `| \`FREEBUFF.md\` | Freebuff delta only | 7,279 |` has prose in the figure's column, so it never
- * matches and its own render keeps ownership of that table.
- */
-export function rewriteSkipRows(
-  map: string,
-  root: string,
-  files: Map<string, string>,
-  ledgers: readonly { path: string; advice: string }[] = SKIP_TABLE_LEDGERS,
-  cache?: FileTextCache
-): { text: string; problems: string[] } {
-  const problems: string[] = [];
-  let text = map
-    .split('\n')
-    .map((line) => {
-      const row = parseSkipTableRow(line);
-      if (row === null) return line;
-      const bytes = measuredSize(root, files, row.path, cache);
-      return bytes === undefined ? line : rewriteSkipTableRow(line, bytes);
-    })
-    .join('\n');
-
-  // A skip row whose file is neither on disk nor in this pass's renders is a stale pointer — the old
-  // row of a ledger renamed in `SKIP_TABLE_LEDGERS` is exactly that. Drop it, so the rename is one
-  // edit; a row whose path still resolves is left exactly as it was.
-  text = text
-    .split('\n')
-    .filter((line) => {
-      const row = parseSkipTableRow(line);
-      return row === null || measuredSize(root, files, row.path, cache) !== undefined;
-    })
-    .join('\n');
-
-  // A required ledger the page does not name gets its row written from the spec, not refused: the
-  // spec is the one edit, and the row arrives measured beside the others.
-  const hasRow = (rel: string): boolean =>
-    text.split('\n').some((line) => parseSkipTableRow(line)?.path === rel);
-  const added: string[] = [];
-  for (const ledger of ledgers) {
-    if (hasRow(ledger.path)) continue;
-    const bytes = measuredSize(root, files, ledger.path, cache);
-    if (bytes === undefined) continue;
-    added.push(`| \`${ledger.path}\` | ${fmt(bytes)} | ${ledger.advice} |`);
-  }
-  if (added.length > 0) {
-    const lines = text.split('\n');
-    const headerAt = lines.indexOf('| File | Bytes | Ask it this way instead |');
-    if (headerAt === -1) {
-      problems.push(`${READING_MAP_PATH} — the skip table header is gone, so a missing ledger row cannot be written`);
-    } else {
-      let lastRow = headerAt + 1;
-      while (lines[lastRow + 1]?.startsWith('|')) lastRow += 1;
-      lines.splice(lastRow + 1, 0, ...added);
-      text = lines.join('\n');
-    }
-  }
-  return { text, problems };
 }
 
 /**
@@ -607,13 +521,6 @@ export function renderAll(root: string, cache: FileTextCache = new Map()): Rende
         );
       }
     }
-  }
-
-  const map = readCached(root, READING_MAP_PATH, cache);
-  if (map !== undefined) {
-    const rewrittenMap = rewriteSkipRows(map, root, files, SKIP_TABLE_LEDGERS, cache);
-    problems.push(...rewrittenMap.problems);
-    files.set(READING_MAP_PATH, rewrittenMap.text);
   }
 
   const findings = readCached(root, FINDINGS_PATH, cache);

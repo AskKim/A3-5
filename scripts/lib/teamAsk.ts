@@ -31,8 +31,8 @@
  * own words, unchanged.
  *
  * This module is pure with respect to its input: every function takes `root`, returns its problems and
- * writes nothing except `appendAskEntry` and `writeAskIndex`. `scripts/verify-ask.ts` judges the
- * entries, `scripts/verify-ask-index.ts` judges this index against the files, and
+ * writes nothing except `appendAskEntry` and `writeAskIndex`. `scripts/verify-ask-index.ts`
+ * judges this index against the files, and
  * `scripts/ask-append.ts` is the one command an author runs.
  */
 import fs from 'node:fs';
