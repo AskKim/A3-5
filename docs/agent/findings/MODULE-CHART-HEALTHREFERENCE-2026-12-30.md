@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-HEALTHREFERENCE — Health Reference row says the reminder engine stays but omits the vet PDF reminder banner and the Settings Backup-section words it hides
 
-**Status:** Open, not fixed.
+**Status:** FIXED — row words corrected in commit `f4289b8c7`, merged as `9d8166fb0` (2026-12-30). Only the row words were fixed; the app itself was not changed.
 
 ## PART 1 — FOR HUMANS
 
