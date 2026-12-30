@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-YOUTH-4H-BOOKS — 4-H project books row misstates the tab and New Project Book gate and omits hub, ledger and report wording changes
 
-**Status:** Open, not fixed.
+**Status:** FIXED — row words corrected in commit `4b3888529`, merged as `0a1fb0779` (2026-12-30). Only the row words were fixed; the app itself was not changed.
 
 ## PART 1 — FOR HUMANS
 
