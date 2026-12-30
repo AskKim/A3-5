@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1521
+- **Total Non-Test Source Modules:** 1525
 - **Reusable Framework (non-content-specific):** 113 (7.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1408 (92.6%)
+- **Content-Specific Modules:** 1412 (92.6%)
   - Domain Engines (`src/domain/`): 366
   - App Composition & Configs (`src/app/`): 68
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 727
+  - UI Screens & Modals (`src/components/`): 731
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1408)
+## 2. Content-Specific Modules (1412)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (366)
 
@@ -869,7 +869,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (727)
+### Content-Specific UI Screens & Modals (`src/components/`) (731)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1563,6 +1563,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/storageStress/WriteSetPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/StorageStressPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/StorageWarningBanner.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/suggestions/BacklogSectionsView.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/suggestions/IdeaCaptureComposer.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/suggestions/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/suggestions/useSuggestionsBacklogScreen.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SuggestionsBacklogScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SyncConflictHarnessPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasks/TasksCsvImportCard.tsx` | Content-specific React screen, panel, or modal component. |
