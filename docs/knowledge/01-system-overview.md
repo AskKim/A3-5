@@ -101,15 +101,15 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1453 TypeScript/TSX/CSS files, 313,620 lines.
+- **Source files:** 1454 TypeScript/TSX/CSS files, 313,744 lines.
 - **Tests:** 1099 test files, 321,855 lines, run by Vitest.
-- **Module split:** 1552 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1439 content-specific modules.
+- **Module split:** 1553 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1440 content-specific modules.
 - **npm scripts:** 110 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 756 | 153,447 |
-| `src/domain/` | 368 | 91,107 |
+| `src/domain/` | 369 | 91,231 |
 | `src/storage/` | 108 | 26,840 |
 | `src/hooks/` | 130 | 23,316 |
 | `src/app/` | 68 | 9,755 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.0% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 1.9% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 368 | 23.7% |
+| Domain engines (`src/domain/`) | 369 | 23.8% |
 | App composition (`src/app/`) | 68 | 4.4% |
 | Storage adapters (`src/storage/`) | 108 | 7.0% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 130 | 8.4% |
 | UI screens (`src/components/`) | 756 | 48.7% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1552 | 100% |
+| **Total** | 1553 | 100% |
 
 <!-- /KB:GENERATED:MODULE_SPLIT -->
 
