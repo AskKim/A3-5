@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 17:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchScreen split: host 296 lines / 7,? B, useBenchScreenCoreState 299 / ?, useBenchScreenDraftState 204, useBenchScreenHandlers 194, useBenchScreenState 16, plus benchScreenTypes leaf. All under 300 lines and the 31,188 B cap. BenchScreen.paths (5), benchQuickAddModal, benchScreenActions, benchScreenFlows (33), benchTableMode, reportsJournalBench all pass unchanged (90 tests). tsc, verify:layers, verify:gates --skip-build, verify:bundle-budget green.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,115,927 B before -> 5,121,814 B after (108 entries, +5,887 B); spare room 20,714 B under the 5,142,528 B ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 17:19 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: AnimalPhotoGallery split: host 196 lines / 7,503 B, useAnimalPhotoGalleryState 259 / 8,816 B, useAnimalPhotoGalleryHydration 94 / 3,475 B, useAnimalPhotoGalleryHandlers 151 / 4,821 B (all under 300 lines and the 25,192 B cap). AnimalPhotoGallery.paths (29) and animalPhotoGalleryBacklog (23) tests pass unchanged; tsc, verify:layers, verify:gates --skip-build, verify:bundle-budget all green. Admin/Developer precache untouched; no new chunk; PhotoCompareDialog dynamic import kept.
