@@ -38,7 +38,7 @@ import type { PedigreePrintOptions } from '../../domain/syncAndExports';
 import { buildEffectivePedigreePrintOptions } from '../../domain/syncAndExports';
 import type { ShareablePedigreeCardOptions } from '../../domain/shareablePedigreeCard';
 import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
-import type { ThermalCageCardOptions } from '../../domain/syncAndExports/thermalCageCard';
+import type { ThermalCageCardOptions } from '@askkim/qr-codes/thermalCageCard';
 import { generatePetBirthCertificateHtml } from '../../domain/alternativeCertificates';
 import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 

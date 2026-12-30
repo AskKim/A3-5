@@ -20,7 +20,7 @@ import {
   getPedigreeCompletenessSummary,
 } from '../pedigreeCalculator';
 import type { CoiAnalysis, PedigreeSlot } from '../pedigreeCalculator';
-import { formatLegCount } from '../showResults';
+import { formatLegCount } from '@askkim/pedigree-shows/showResults';
 import type { ResolvedBinderPalette } from './types';
 
 /** The photo payload a binder page embeds, honouring the thumbnail choice. */

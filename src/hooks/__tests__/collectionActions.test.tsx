@@ -24,7 +24,7 @@ import { mergePhotosOnlyIntoSnapshot } from '../../domain/backupArchive';
 import { parseWorkspaceBackupJsonWithStamp } from '../../domain/syncAndExports';
 import { installImportedSnapshot } from '../workspaceStore/backupImportController';
 import { describe, expect, it, vi } from 'vitest';
-import type { CrmFollowUpReminder } from '../../domain/clientCrm';
+import type { CrmFollowUpReminder } from '@askkim/pedigree-crm/clientCrm';
 import type {
   AnimalReservation,
   ClientContact,

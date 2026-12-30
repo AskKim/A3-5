@@ -34,7 +34,7 @@ import type { SpeciesMigrationOptions } from '../../domain/speciesMigration';
 import type { ImportExportHubSection } from '../ImportExportHubScreen';
 import type { CalendarImportSettings } from '../../domain/calendarImportSettings';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
-import type { buildFacilityBoardModel } from '../../domain/facilityBoard';
+import type { buildFacilityBoardModel } from '@askkim/cages/facilityBoard';
 import type { todayDateIso } from '../../domain/models';
 
 /** The cage-card preview held while its print dialog is open. */

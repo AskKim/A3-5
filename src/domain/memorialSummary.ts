@@ -19,7 +19,7 @@ import {
   type Animal,
 } from './models';
 import { formatGrandChampionNumber } from './grandChampionLabel';
-import type { computeAnimalShowSummary } from './showResults';
+import type { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 
 export type MemorialKind = 'deceased' | 'retired' | 'archived';
 

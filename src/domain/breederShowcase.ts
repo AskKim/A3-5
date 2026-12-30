@@ -63,10 +63,10 @@ import {
   PedigreeColorPresetId,
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
-import { renderQrSvg } from './qrCode';
-import { computeAnimalShowSummary, formatLegCount } from './showResults';
-import { buildWoolHarvestSummaryByAnimalId, formatWoolWeightSummary } from './woolFiber';
-import type { AnimalWoolSummary } from './woolFiber';
+import { renderQrSvg } from '@askkim/qr-codes/qrCode';
+import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
+import { buildWoolHarvestSummaryByAnimalId, formatWoolWeightSummary } from '@askkim/wool/woolFiber';
+import type { AnimalWoolSummary } from '@askkim/wool/woolFiber';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type BreederShowcaseLayoutMode = 'showcase_and_sheet' | 'stock_sheet_only';

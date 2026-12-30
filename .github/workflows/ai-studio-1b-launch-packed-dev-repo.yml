@@ -1,0 +1,473 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Part 1-B companion to AI Studio (1/2). Builds a packed lean snapshot
+#   (<900 files) so AI Studio can import, run, and assess every keeper-facing screen while the
+#   existing Part 1 workflow stays untouched. Packs domain, hooks, and storage into one local
+#   `.ai-studio-internals.tgz` package that `npm install` unpacks into `node_modules/`.
+# PART 2 — FOR AI / DEVELOPERS: Strips tests/docs/wrappers, packs non-UI internals (`src/domain/`,
+#   `src/hooks/`, `src/storage/` minus the 6 `vite.config.ts` build-time domain files) into
+#   `.ai-studio-internals.tgz`, wires `rootDirs` + `@pedigree/lean-internals`, runs `npm ci`,
+#   `tsc --noEmit`, and `vite build`, and force-pushes an orphan commit to the dev repo.
+#   Compatible with `ai-studio-2-sync-back-pr.yml` without modifying Part 2.
+
+name: AI Studio (1B/2) — Build & Push Packed Lean Dev Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      dev_repo:
+        description: "Dev repo to write to, 'owner/repo' or 'RepoName'. Blank uses the AI_STUDIO_DEV_REPO variable. It must exist and the token must write to it."
+        required: false
+        default: ""
+      target_branch:
+        description: "Branch to replace in the dev repo. It is force-pushed, so use a branch you can lose."
+        required: false
+        default: "main"
+      include_rules:
+        description: "Keep AGENTS.md, GEMINI.md, and prompts/master_system_prompt.md"
+        type: boolean
+        required: false
+        default: true
+      include_modules_doc:
+        description: "Keep MODULES.md (1 file) so AI Studio can see all keeper-facing offerings including @askkim/* npm packages"
+        type: boolean
+        required: false
+        default: true
+      verify_build:
+        description: "Run tsc --noEmit and vite build on the packed lean tree before pushing"
+        type: boolean
+        required: false
+        default: true
+      dry_run:
+        description: "Preview only: build and check the packed lean tree, no push. No token and no dev repo are needed while this is on."
+        type: boolean
+        required: false
+        default: true
+
+# ==============================================================================
+# ADJUSTABLE WORKFLOW CONFIGURATION
+# ==============================================================================
+env:
+  PROTECTED_REPOS: AskKim/Pedigree
+  PROTECTED_BRANCHES: release,gh-pages,live
+  # AI Studio's own hard cap is 1,000 files; owner headroom line is under 950. Warn at 925.
+  MAX_FILES: "950"
+  WARN_FILES: "925"
+  KEEP_RULE_PROMPT: prompts/master_system_prompt.md
+  # `aistudio-io/` is intentionally NOT in STRIP_DIRS: it is the two-way handoff folder for AI Studio.
+  STRIP_DIRS: ".cursor .githooks .github .roo android-wrapper apple-wrapper artifacts checks desktop-wrapper docs export fastlane import ios-wrapper old proof scripts sites upload"
+  # vite.config.ts imports these from scripts/ (transitively), and package.json runs install-git-hooks.mjs.
+  KEEP_SCRIPTS_FILES: "assert-dev-pages-repo.ts,buildIdentity.ts,buildTargets.ts,hidden-omission-plan.ts,install-git-hooks.mjs,keeper-css-sources.ts,prerender.ts,siteIdentity.ts,vite-plugin-boot-map.ts,vite-plugin-csp.ts,vite-plugin-keeper-css-sources.ts,vite-plugin-lean-internals.ts,vite-plugin-llms-alternate.ts,vite-plugin-minify-boot-assets.ts,vite-plugin-omit-hidden-payloads.ts,vite-plugin-omit-hidden-screens.ts,vite-plugin-prompts-prose.ts,vite-plugin-runtime-cache-manifest.ts,vite-plugin-shared-archive-worker.ts,vite-plugin-shared-map-deps.ts,vite-plugin-teamwork-docs.ts"
+  # vite.config.ts imports the first 6 at Node config load time; omit-hidden-screens checks the
+  # last 5 on disk (MODULE_BUILD_STUBS), so all 11 stay raw in src/domain/.
+  KEEP_DOMAIN_FILES: "deepLinkRoutes.ts,humanAttentionRegister.data.json,humanAttentionRegister.ts,promptsCatalog.ts,routePaths.ts,runtimeCachePrune.ts,importers/herdBossImporter.ts,importers/evans/evansImporter.ts,importers/evans/evansWriter.ts,importers/csvPedigreeImporter.ts,ownershipAttribution.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-studio-launch-packed-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-push-packed-lean:
+    name: Build & Push Packed Lean Dev Repo (<900 files)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve and validate target dev repository
+        id: target
+        shell: bash
+        env:
+          INPUT_REPO: ${{ inputs.dev_repo }}
+          VAR_DEV_REPO: ${{ vars.AI_STUDIO_DEV_REPO }}
+          DEFAULT_REPO: ${{ secrets.AI_STUDIO_DEV_REPO }}
+          EXTRA_PROTECTED_REPOS: ${{ vars.PROTECTED_REPOS }}
+          OWNER: ${{ github.repository_owner }}
+          THIS_REPO: ${{ github.repository }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          RAW_REPO="${INPUT_REPO:-${VAR_DEV_REPO:-$DEFAULT_REPO}}"
+          RAW_REPO="$(printf '%s' "$RAW_REPO" | xargs)"
+          if [ -z "$RAW_REPO" ]; then
+            if [ "$DRY_RUN" = "true" ]; then
+              RAW_REPO="dry-run-preview"
+            else
+              echo "::error::No dev repo set, so there is nowhere to push. Type the dev repo in the 'dev_repo' box, or add repository variable AI_STUDIO_DEV_REPO (Settings -> Secrets and variables -> Actions -> Variables). The repo must exist, and secret DEV_REPO_PUSH_TOKEN must have 'Contents: Read and write' on it."
+              exit 1
+            fi
+          fi
+
+          if [[ "$RAW_REPO" != */* ]]; then
+            FULL_REPO="${OWNER}/${RAW_REPO}"
+          else
+            FULL_REPO="$RAW_REPO"
+          fi
+
+          if ! [[ "$FULL_REPO" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ ]]; then
+            echo "::error::Invalid dev_repo '${RAW_REPO}'. Use 'RepoName' or 'owner/repo' (not a URL)."
+            exit 1
+          fi
+
+          FULL_LOWER="${FULL_REPO,,}"
+          THIS_LOWER="${THIS_REPO,,}"
+          ALL_PROTECTED="${PROTECTED_REPOS}${EXTRA_PROTECTED_REPOS:+,${EXTRA_PROTECTED_REPOS}}"
+          PROTECTED_LOWER=",${ALL_PROTECTED// /},"
+          PROTECTED_LOWER="${PROTECTED_LOWER,,}"
+          if [ "$FULL_LOWER" = "$THIS_LOWER" ] || [[ "$PROTECTED_LOWER" == *",${FULL_LOWER},"* ]]; then
+            echo "::error::Refusing to push to '$FULL_REPO' — target must be a separate reusable dev repository."
+            exit 1
+          fi
+          if [[ ",${PROTECTED_BRANCHES}," == *",${TARGET_BRANCH},"* ]]; then
+            echo "::error::Refusing to push to protected '${TARGET_BRANCH}' branch."
+            exit 1
+          fi
+
+          SET_REPO="Add repository variable AI_STUDIO_DEV_REPO (Settings -> Secrets and variables -> Actions -> Variables) with the dev repo name, or type the name in the 'dev_repo' box."
+          SET_TOKEN="Add repository secret DEV_REPO_PUSH_TOKEN: a fine-grained token with 'Contents: Read and write' on ${FULL_REPO} (Settings -> Secrets and variables -> Actions -> Secrets)."
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "Dry run: this build makes no push, so no token and no dev repo are needed yet. Uncheck dry_run to push."
+          else
+            if [ -z "$DEV_TOKEN" ]; then
+              echo "::error::This repo has no dev repo token, so nothing can be pushed. ${SET_TOKEN}"
+              exit 1
+            fi
+
+            REPO_CODE="$(curl -sS -o /tmp/launch-dev-repo.json -w '%{http_code}' \
+              -H "Authorization: Bearer ${DEV_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${FULL_REPO}" || printf '000')"
+            case "$REPO_CODE" in
+              200)
+                if [ "$(jq -r '.permissions.push // false' /tmp/launch-dev-repo.json)" != "true" ]; then
+                  echo "::error::The token can read dev repo '${FULL_REPO}' but cannot write to it. ${SET_TOKEN}"
+                  exit 1
+                fi
+                echo "Dev repo ${FULL_REPO} exists and the token can write to it."
+                ;;
+              404)
+                echo "::error::GitHub cannot see dev repo '${FULL_REPO}' (HTTP 404). Either the repo does not exist, or the token has no access to it. This workflow never creates a repo, so make an empty repo in GitHub first. ${SET_REPO} ${SET_TOKEN}"
+                exit 1
+                ;;
+              401|403)
+                echo "::error::The token cannot read dev repo '${FULL_REPO}' (HTTP ${REPO_CODE}). ${SET_TOKEN}"
+                exit 1
+                ;;
+              *)
+                echo "::error::The check on dev repo '${FULL_REPO}' failed (HTTP ${REPO_CODE}). Check githubstatus.com, then run again."
+                exit 1
+                ;;
+            esac
+          fi
+
+          echo "repo=${FULL_REPO}" >> "$GITHUB_OUTPUT"
+          echo "Target dev repo: ${FULL_REPO} (branch: ${TARGET_BRANCH})"
+
+      - name: Checkout source ref
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Strip non-runtime files and pack internals
+        id: strip
+        shell: bash
+        env:
+          INCLUDE_RULES: ${{ inputs.include_rules }}
+          INCLUDE_MODULES_DOC: ${{ inputs.include_modules_doc }}
+        run: |
+          set -euo pipefail
+
+          KEEP_DIR="${RUNNER_TEMP}/keep-scripts"
+          rm -rf "$KEEP_DIR"
+          mkdir -p "$KEEP_DIR"
+          for name in ${KEEP_SCRIPTS_FILES//,/ }; do
+            if [ ! -f "scripts/$name" ]; then
+              echo "::error::scripts/$name is missing; vite.config.ts imports it."
+              exit 1
+            fi
+            cp "scripts/$name" "$KEEP_DIR/$name"
+          done
+
+          KEEP_FAST_BOOT=""
+          if [ "$INCLUDE_RULES" = "true" ] && [ -f "docs/agent/rules/AI_STUDIO_FAST_BOOT.md" ]; then
+            KEEP_FAST_BOOT="${RUNNER_TEMP}/AI_STUDIO_FAST_BOOT.md"
+            cp "docs/agent/rules/AI_STUDIO_FAST_BOOT.md" "$KEEP_FAST_BOOT"
+          fi
+
+          read -r -a strip_list <<< "$STRIP_DIRS"
+          rm -rf "${strip_list[@]}"
+
+          mkdir -p scripts
+          cp -R "$KEEP_DIR"/. scripts/
+
+          if [ -n "$KEEP_FAST_BOOT" ]; then
+            mkdir -p docs/agent/rules
+            cp "$KEEP_FAST_BOOT" docs/agent/rules/AI_STUDIO_FAST_BOOT.md
+          fi
+
+          if [ "$INCLUDE_RULES" = "true" ]; then
+            find prompts -mindepth 1 ! -path "$KEEP_RULE_PROMPT" -delete 2>/dev/null || true
+            find prompts -type d -empty -delete 2>/dev/null || true
+          else
+            rm -rf prompts AGENTS.md GEMINI.md
+          fi
+
+          rm -f \
+            .aider.conf.yml .clinerules .env.example .freebuffignore .nojekyll .nvmrc .oxlintrc.json .roorules .windsurfrules \
+            ARCHITECTURE.md bun.lock CHANGELOG.md CLAUDE.md CONTRIBUTING.md DCO EXTRACTION_INVENTORY.md \
+            FREEBUFF.md HUMAN_QUEUE.md KNOWLEDGE_BASE.md LICENSE LICENSE-APACHE NOTICE README.md ROADMAP.md \
+            SECURITY.md THIRD_PARTY_NOTICES.md tsconfig.engine.json vitest.config.ts vitest.engine.config.ts \
+            vitest.setup.jsdom.ts
+
+          if [ "$INCLUDE_MODULES_DOC" != "true" ]; then
+            rm -f MODULES.md
+          fi
+
+          rm -rf public/splash public/screenshots
+          rm -f public/desktop-print.html public/desktop-print.js public/desktop-sandbox-chooser.html public/desktop-sandbox-chooser.js
+          rm -rf packages .gitmodules
+
+          find src -type d -name '__tests__' -prune -exec rm -rf {} + 2>/dev/null || true
+          find src -type f \( -name '*.test.ts' -o -name '*.test.tsx' -o -name '*.spec.ts' -o -name '*.spec.tsx' -o -name 'README.md' \) -delete 2>/dev/null || true
+
+          rm -rf src/app/adminDocs/team
+          rm -f \
+            src/app/adminDocs/storageStressSites.json \
+            src/domain/arbaIdentity.ts src/domain/engineNamePolicy.ts src/domain/moduleCatalog.ts \
+            src/domain/namingPolicy.ts src/domain/releaseCopyAudit.ts
+
+          # Pack src/domain/ (minus KEEP_DOMAIN_FILES), src/hooks/, and src/storage/ into a single
+          # local npm tarball (.ai-studio-internals.tgz). npm install / npm ci unpacks it into
+          # node_modules/@pedigree/lean-internals/src/, keeping src/components/ and src/app/ 100% raw.
+          PACK_STAGE="${RUNNER_TEMP}/lean-internals"
+          rm -rf "$PACK_STAGE"
+          mkdir -p "$PACK_STAGE/package/src"
+
+          KEEP_DOMAIN_DIR="${RUNNER_TEMP}/keep-domain"
+          rm -rf "$KEEP_DOMAIN_DIR"
+          mkdir -p "$KEEP_DOMAIN_DIR"
+          for name in ${KEEP_DOMAIN_FILES//,/ }; do
+            if [ -f "src/domain/$name" ]; then
+              mkdir -p "$KEEP_DOMAIN_DIR/$(dirname "$name")"
+              cp "src/domain/$name" "$KEEP_DOMAIN_DIR/$name"
+              rm -f "src/domain/$name"
+            fi
+          done
+
+          mv src/domain "$PACK_STAGE/package/src/domain"
+          mv src/hooks "$PACK_STAGE/package/src/hooks"
+          mv src/storage "$PACK_STAGE/package/src/storage"
+
+          mkdir -p src/domain
+          cp -R "$KEEP_DOMAIN_DIR"/. src/domain/
+
+          PACKED_COUNT=$({ find "$PACK_STAGE/package/src" -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          cat <<'EOF' > "$PACK_STAGE/package/package.json"
+          {
+            "name": "@pedigree/lean-internals",
+            "version": "0.0.0-lean",
+            "private": true,
+            "type": "module"
+          }
+          EOF
+
+          tar -czf .ai-studio-internals.tgz -C "$PACK_STAGE" package
+
+          # Wire @pedigree/lean-internals into package.json and tsconfig.json (rootDirs + @domain fallback).
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            pkg.dependencies = pkg.dependencies || {};
+            pkg.dependencies["@pedigree/lean-internals"] = "file:./.ai-studio-internals.tgz";
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
+
+            const tsc = JSON.parse(fs.readFileSync("tsconfig.json", "utf8"));
+            tsc.compilerOptions = tsc.compilerOptions || {};
+            tsc.compilerOptions.rootDirs = [".", "./node_modules/@pedigree/lean-internals"];
+            tsc.compilerOptions.paths = tsc.compilerOptions.paths || {};
+            tsc.compilerOptions.paths["@domain/*"] = [
+              "./src/domain/*",
+              "./node_modules/@pedigree/lean-internals/src/domain/*"
+            ];
+            tsc.compilerOptions.paths["@domain"] = [
+              "./src/domain",
+              "./node_modules/@pedigree/lean-internals/src/domain"
+            ];
+            if (tsc.compilerOptions.paths["@askkim/pedigree-host/domain/*"]) {
+              tsc.compilerOptions.paths["@askkim/pedigree-host/domain/*"] = [
+                "./src/domain/*",
+                "./node_modules/@pedigree/lean-internals/src/domain/*"
+              ];
+            }
+            fs.writeFileSync("tsconfig.json", JSON.stringify(tsc, null, 2) + "\n");
+          '
+
+          # Refresh package-lock.json so `npm ci` installs @pedigree/lean-internals cleanly.
+          npm install --package-lock-only --legacy-peer-deps --no-audit --no-fund
+
+          IO_FILES=$({ find aistudio-io -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          FILE_COUNT=$({ find . -maxdepth 10 -not -path './.git/*' -not -path './.git' -not -type d 2>/dev/null || true; } | wc -l | tr -d ' ')
+          # +2 accounts for .ai-studio-slim-meta.json and pre-seeded .ai-studio-commit-count.json.
+          EXPECTED_SNAPSHOT_COUNT=$((FILE_COUNT + 2))
+          AREA_SRC=$({ find src -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_PUBLIC=$({ find public -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_SCRIPTS=$({ find scripts -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          AREA_ROOT=$({ find . -maxdepth 1 -type f 2>/dev/null || true; } | wc -l | tr -d ' ')
+          echo "packed_files=${PACKED_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "io_files=${IO_FILES}" >> "$GITHUB_OUTPUT"
+          echo "lean_tree_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "expected_snapshot_files=${EXPECTED_SNAPSHOT_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "area_src_files=${AREA_SRC}" >> "$GITHUB_OUTPUT"
+          echo "area_public_files=${AREA_PUBLIC}" >> "$GITHUB_OUTPUT"
+          echo "area_scripts_files=${AREA_SCRIPTS}" >> "$GITHUB_OUTPUT"
+          echo "area_root_files=${AREA_ROOT}" >> "$GITHUB_OUTPUT"
+          echo "Packed ${PACKED_COUNT} files into .ai-studio-internals.tgz."
+          echo "Lean tree file count: ${FILE_COUNT} (aistudio-io/: ${IO_FILES}); expected snapshot file count: ${EXPECTED_SNAPSHOT_COUNT} (Kim's line: under ${MAX_FILES}; AI Studio cap: 1,000)"
+          echo "Lean tree by area: src=${AREA_SRC}, public=${AREA_PUBLIC}, scripts=${AREA_SCRIPTS}, aistudio-io=${IO_FILES}, root files=${AREA_ROOT}"
+          if [ "$EXPECTED_SNAPSHOT_COUNT" -ge "$WARN_FILES" ]; then
+            echo "::warning::Expected packed lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files (warning line: ${WARN_FILES}; limit: ${MAX_FILES}; AI Studio cap: 1,000)."
+          fi
+          if [ "$EXPECTED_SNAPSHOT_COUNT" -ge "$MAX_FILES" ]; then
+            echo "::error::Expected packed lean snapshot has ${EXPECTED_SNAPSHOT_COUNT} files (must be under Kim's ${MAX_FILES}-file line; AI Studio cap: 1,000)."
+            exit 1
+          fi
+
+      - name: Verify TypeScript & Vite build on packed lean tree
+        id: build
+        if: ${{ inputs.verify_build }}
+        run: |
+          set -euo pipefail
+          npm ci --legacy-peer-deps --no-audit --no-fund
+          npx tsc --noEmit
+          npm run build
+          rm -rf node_modules dist
+
+      - name: Commit orphan packed lean snapshot and force-push to reusable dev repo
+        id: snapshot
+        shell: bash
+        env:
+          TARGET_REPO: ${{ steps.target.outputs.repo }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          DEV_TOKEN: ${{ secrets.DEV_REPO_PUSH_TOKEN || secrets.PEDIGREE_PROMOTE_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          cat <<EOF > .ai-studio-slim-meta.json
+          {
+            "sourceRepo": "${GITHUB_REPOSITORY}",
+            "sourceRef": "${SOURCE_REF}",
+            "sourceSha": "${SOURCE_SHA}",
+            "packedInternals": true,
+            "generatedAtUtc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+          cat <<EOF > .ai-studio-commit-count.json
+          {
+            "sourceSha": "${SOURCE_SHA}",
+            "count": 0
+          }
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan "lean-tmp"
+          git add -A
+
+          FILE_COUNT=$(git ls-files | wc -l | tr -d ' ')
+          echo "tracked_files=${FILE_COUNT}" >> "$GITHUB_OUTPUT"
+          echo "Tracked git files in packed lean snapshot: ${FILE_COUNT} (Kim's line: under ${MAX_FILES}; AI Studio cap: 1,000)"
+          if [ "$FILE_COUNT" -ge "$WARN_FILES" ]; then
+            echo "::warning::Tracked file count is ${FILE_COUNT} (warning line: ${WARN_FILES}; limit: ${MAX_FILES}; AI Studio cap: 1,000)."
+          fi
+          if [ "$FILE_COUNT" -ge "$MAX_FILES" ]; then
+            echo "::error::Tracked file count is ${FILE_COUNT} (must be under Kim's ${MAX_FILES}-file line; AI Studio cap: 1,000)."
+            exit 1
+          fi
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "DRY RUN ONLY — verified ${FILE_COUNT} tracked files (limit < ${MAX_FILES}); skipping push to ${TARGET_REPO}@${TARGET_BRANCH}."
+            exit 0
+          fi
+
+          ASKPASS_SCRIPT="$(mktemp)"
+          trap 'rm -f "$ASKPASS_SCRIPT"' EXIT
+          cat <<'EOF' > "$ASKPASS_SCRIPT"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "x-access-token" ;;
+            *Password*) printf '%s\n' "$DEV_TOKEN" ;;
+            *) printf '%s\n' "" ;;
+          esac
+          EOF
+          chmod 700 "$ASKPASS_SCRIPT"
+          export GIT_ASKPASS="$ASKPASS_SCRIPT"
+          export GIT_TERMINAL_PROMPT=0
+
+          git commit -m "chore(ai-studio): lean snapshot (packed) from ${SOURCE_SHA:0:7} (${FILE_COUNT} files)"
+          if ! git -c http.https://github.com/.extraheader= push "https://github.com/${TARGET_REPO}.git" "HEAD:refs/heads/${TARGET_BRANCH}" --force; then
+            echo "::error::Could not push to https://github.com/${TARGET_REPO}.git (branch ${TARGET_BRANCH}). The dev repo must exist, and secret DEV_REPO_PUSH_TOKEN must have 'Contents: Read and write' on it."
+            exit 1
+          fi
+          echo "Pushed ${FILE_COUNT} files to ${TARGET_REPO}@${TARGET_BRANCH}."
+
+      - name: Write GitHub results summary
+        if: always()
+        shell: bash
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          VERIFY_BUILD: ${{ inputs.verify_build }}
+          TARGET_REPO: ${{ steps.target.outputs.repo }}
+          TARGET_BRANCH: ${{ inputs.target_branch }}
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ github.sha }}
+          PACKED_FILES: ${{ steps.strip.outputs.packed_files }}
+          LEAN_TREE_FILES: ${{ steps.strip.outputs.lean_tree_files }}
+          IO_FILES: ${{ steps.strip.outputs.io_files }}
+          AREA_SRC_FILES: ${{ steps.strip.outputs.area_src_files }}
+          AREA_PUBLIC_FILES: ${{ steps.strip.outputs.area_public_files }}
+          AREA_SCRIPTS_FILES: ${{ steps.strip.outputs.area_scripts_files }}
+          AREA_ROOT_FILES: ${{ steps.strip.outputs.area_root_files }}
+          EXPECTED_SNAPSHOT_FILES: ${{ steps.strip.outputs.expected_snapshot_files }}
+          TRACKED_FILES: ${{ steps.snapshot.outputs.tracked_files }}
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+          SNAPSHOT_OUTCOME: ${{ steps.snapshot.outcome }}
+        run: |
+          set -euo pipefail
+          MODE_LABEL="Live Push"
+          if [ "$DRY_RUN" = "true" ]; then
+            MODE_LABEL="Dry Run (no push)"
+          fi
+          RESULT_COUNT="${TRACKED_FILES:-${EXPECTED_SNAPSHOT_FILES:-unknown}}"
+
+          {
+            echo "## AI Studio (1B/2) — Packed Lean Snapshot Results"
+            echo ""
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Mode | ${MODE_LABEL} |"
+            echo "| Source | \`${SOURCE_REPO}@${SOURCE_REF}\` (\`${SOURCE_SHA:0:7}\`) |"
+            echo "| Target | \`${TARGET_REPO:-unresolved}@${TARGET_BRANCH}\` |"
+            echo "| Resulting File Count | **${RESULT_COUNT} / ${MAX_FILES}** (Packed into \`.ai-studio-internals.tgz\`: ${PACKED_FILES:-unknown} files; AI Studio cap: 1,000) |"
+            echo "| Build Verification (\`verify_build=${VERIFY_BUILD}\`) | ${BUILD_OUTCOME:-skipped} |"
+            echo "| Snapshot Step | ${SNAPSHOT_OUTCOME:-skipped} |"
+            echo ""
+            echo "**Lean tree by area (before metadata):** src: ${AREA_SRC_FILES:-unknown}, public: ${AREA_PUBLIC_FILES:-unknown}, scripts: ${AREA_SCRIPTS_FILES:-unknown}, aistudio-io: ${IO_FILES:-unknown}, root files: ${AREA_ROOT_FILES:-unknown}."
+          } >> "$GITHUB_STEP_SUMMARY"

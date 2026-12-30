@@ -16,7 +16,7 @@ import {
   formatEconomicsLedgerCsv,
   formatProcessingLogsCsv,
   generateYouthProjectReportHtml,
-} from '../economicsLedger';
+} from '@askkim/pedigree-economics/economicsLedger';
 import {
   BreedingRecord,
   FeedAllocation,

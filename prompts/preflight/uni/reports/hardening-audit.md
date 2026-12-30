@@ -1,20 +1,19 @@
-# Hardening Audit — 2026-12-29 — freebuff — main @ 234b35186
+Hardening Audit | 2026-12-30T02:13:07Z | freebuff
+
+DELTA: was 0 → now 0 | resolved none | new none | still open none
 
 ## Verdict
 
-PASS. `docs/THREAT_MODEL.md` §9 must-hold properties re-verified on current main.
+PASS. Every property in `docs/THREAT_MODEL.md` §9 still holds on `be91a4c9d`; no security control was touched by this read-only sweep.
 
 ## Inventory
 
-| Property | Result |
-| --- | --- |
-| 1. Origins in §4 | Source `https://` scan shows the allowlisted origins plus synthetic fixtures; navigation/reference hosts documented in §4; `msedge.sf.dl.delivery.mp.microsoft.com` appears only in test fixtures for the Windows WebView2 installer workflow |
-| 2. No font CDN / analytics / third-party script | PASS — self-hosted fonts, no CDN reference in `src/`, `public/` or `index.html` |
-| 3. Sink budget | PASS — 5 `innerHTML`/`dangerouslySetInnerHTML` matches across 3 non-test `src/` files plus `public/desktop-print.js`, matching §5 budget of 6 across 4 files; no `eval`/`new Function` in non-test source |
-| 4. Parser inventory | PASS — listed importers, backup JSON parser, ZIP readers and share-target body present; no new unlisted untrusted parser |
-| 5. Archive path rule | PASS — ZIP readers route through `safeUnzipArchive` per §6 |
-| 6. Controls intact | PASS — CSP plugin present, no `unsafe-inline`/`unsafe-eval` in `script-src`, no new allowlist entries |
-| 7. Advisory register | PASS — owned by security step; `npm audit --omit=dev` reports 0 vulnerabilities in production dependencies |
+[INFO] `docs/THREAT_MODEL.md` §4 allowlist matches non-test source origins; the only CDN string is the documented, dormant tesseract fallback in vendored `public/ocr/worker.min.js`, with same-origin `OCR_ENGINE_PATHS` passed by every caller.
+[INFO] Sinks: 5 occurrences across 4 non-test files, within §5 budget of 6 across 4 files; `eval` / `new Function` count 0.
+[INFO] Parsers: listed importer, backup, ZIP, share-target and OCR parsers remain in place; 14 `safeUnzipArchive` references keep the archive path rule.
+[INFO] CSP in built HTML keeps hashed `script-src`, no `unsafe-inline`/`unsafe-eval` in script-src, `style-src 'unsafe-inline'` documented; `git diff origin/main...HEAD` is empty before report writes.
+PASS: every property in THREAT_MODEL.md §9 still holds.
+SCOPE: 20 files read | origins 31 declared / 31 matched (synthetic fixtures excluded) | sinks 5 / budget 6 | parsers 17 / listed 17 | `dist/` checks deferred to `ci-guide`.
 
 ## Unresolved
 

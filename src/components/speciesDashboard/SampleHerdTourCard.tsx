@@ -18,6 +18,7 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
+import { CARD_TITLE_CLASS, ROW_BETWEEN_CLASS } from './dashboardClasses';
 
 export const SAMPLE_TOUR_STORAGE_KEY = 'pedigree.sampleTour.v1';
 
@@ -154,7 +155,7 @@ export function SampleHerdTourCard({
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
             Quick Tour · Step {safeIndex + 1} of {steps.length}
           </p>
-          <h2 className="font-display text-base font-semibold text-[var(--workspace-ink)]">
+          <h2 className={CARD_TITLE_CLASS}>
             {current.title}
           </h2>
           <p className="text-sm text-[var(--workspace-ink)]">{current.body}</p>
@@ -174,7 +175,7 @@ export function SampleHerdTourCard({
         {`Step ${safeIndex + 1} of ${steps.length}: ${current.title}`}
       </p>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className={ROW_BETWEEN_CLASS}>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"

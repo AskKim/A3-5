@@ -190,7 +190,7 @@ export function bindSpeciesDashboardActions(
       void store.reorderSpeciesHubBlocks(activeSpeciesName, orderedIds);
     },
     onExportTaskToCalendar: (task: WorkspaceTask) => {
-      void import('../domain/calendarExport').then((calendarExport) =>
+      void import('@askkim/pedigree-calendar/calendarExport').then((calendarExport) =>
         store.exportTasksToCalendar(
           [task],
           calendarExport.formatSystemTaskTitle(task, snapshot.settings.calendarSync, snapshot)

@@ -402,7 +402,7 @@ export function renderSchedulerGanttP2pDrawer(p: SchedulerGanttP2pDrawerProps): 
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { formatSystemTaskTitle } from '../../domain/calendarExport';
+import { formatSystemTaskTitle } from '@askkim/pedigree-calendar/calendarExport';
 import { buildGanttTimeline } from '../../domain/scheduler';
 import type { GanttWindowDays } from '../../domain/scheduler';
 import type { Animal, WorkspaceSettings, WorkspaceTask, SpeciesProfile } from '../../domain/models';

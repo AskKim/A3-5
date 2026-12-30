@@ -15,7 +15,7 @@ import {
 } from '../../binder';
 import { buildBreederShowcaseResult } from '../../breederShowcase';
 import { slugifySegment as sanitizeFileSlug } from '../../inputSanitization';
-import { buildIcsCalendarForTasks } from '../../calendarExport';
+import { buildIcsCalendarForTasks } from '@askkim/pedigree-calendar/calendarExport';
 import {
   analyzeAnimalCarrierLineage,
   formatClearedProofBadge,

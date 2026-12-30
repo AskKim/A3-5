@@ -7,7 +7,7 @@ import {
   normalizeAppBaseUrl,
   parseAppDeepLinkParams,
   renderQrSvg,
-} from '../qrCode';
+} from '@askkim/qr-codes/qrCode';
 import {
   exportWorkspaceBackupJson,
   generateThermalCageCardHtml,

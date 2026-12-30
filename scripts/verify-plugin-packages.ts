@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Checks that all 35 extracted plugin npm packages are pinned to exact versions
+ * PART 1 — FOR HUMANS: Checks that all 36 extracted plugin npm packages are pinned to exact versions
  * and match their compiled manifests inside `node_modules/@askkim/*`.
  * PART 2 — FOR AI / DEVELOPERS: Staged companion gate to `scripts/verify-framework-manifest.ts`.
  */
@@ -32,6 +32,7 @@ const EXPECTED_PLUGINS: ReadonlyArray<{ packageName: string; moduleId: string }>
   { packageName: '@askkim/pedigree-feed', moduleId: 'feed' },
   { packageName: '@askkim/pedigree-genetics', moduleId: 'genetics' },
   { packageName: '@askkim/pedigree-growth', moduleId: 'growth' },
+  { packageName: '@askkim/pedigree-herdboss', moduleId: 'herdboss' },
   { packageName: '@askkim/pedigree-journal', moduleId: 'journal' },
   { packageName: '@askkim/pedigree-judge', moduleId: 'judge' },
   { packageName: '@askkim/pedigree-reports', moduleId: 'reports' },
@@ -39,6 +40,7 @@ const EXPECTED_PLUGINS: ReadonlyArray<{ packageName: string; moduleId: string }>
   { packageName: '@askkim/pedigree-bench', moduleId: 'bench' },
   { packageName: '@askkim/pedigree-cage-cards', moduleId: 'cage-cards' },
   { packageName: '@askkim/pedigree-cards', moduleId: 'pedigree-cards' },
+  { packageName: '@askkim/pedigree-docs', moduleId: 'documentation' },
   { packageName: '@askkim/pedigree-herdboss', moduleId: 'herdboss' },
   { packageName: '@askkim/pedigree-memo', moduleId: 'memo' },
   { packageName: '@askkim/pedigree-ownership', moduleId: 'ownership' },

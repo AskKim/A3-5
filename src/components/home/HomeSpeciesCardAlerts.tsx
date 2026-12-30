@@ -11,7 +11,7 @@
 import { AlertCircle, AlertTriangle, Baby, ShieldAlert, X } from 'lucide-react';
 import React from 'react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
-import { formatSystemTaskTitle } from '../../domain/calendarExport';
+import { formatSystemTaskTitle } from '@askkim/pedigree-calendar/calendarExport';
 import { formatReadableDate, linkedAnimalStatusLabel, pluralizeSpeciesLabel, type SpeciesProfile, type WorkspaceSnapshot, type WorkspaceTask } from '../../domain/models';
 import { evaluateSpeciesArrivingBabiesAlert, evaluateSpeciesActiveWithdrawalsAlert, evaluateSpeciesCagesOccupancy, evaluateSpeciesDueTasksAlert, evaluateSpeciesMemoReminderAlert, evaluateSpeciesNeedsAttentionAlert } from '../../domain/alerts';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';

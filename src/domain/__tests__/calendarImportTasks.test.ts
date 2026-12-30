@@ -12,11 +12,12 @@
  * one (animal link, animal name in the title, same title).
  */
 import { describe, expect, it } from 'vitest';
-import type { BreedingRecord, WorkspaceTask } from '../models';
+import type { BreedingRecord, SpeciesProfile, WorkspaceTask } from '../models';
 import { addDaysIso } from '../models';
 import { findCoveringTask } from '../taskMaster';
 import { planCalendarImportTasks, selectOutdatedTasks } from '../calendarImportTasks';
-import { makeSpeciesProfile } from './testFixtures';
+import { buildCalendarImportTaskPlans } from '../../components/calendarImport/tasks';
+import { makeAnimal, makeSpeciesProfile } from './testFixtures';
 
 const profile = makeSpeciesProfile('Rabbit');
 
@@ -91,6 +92,39 @@ describe('planCalendarImportTasks', () => {
       existingTasks: [chore({ dueDateIso: '2027-06-01' })],
     });
     expect(plan.linked).toHaveLength(0);
+  });
+});
+
+describe('buildCalendarImportTaskPlans', () => {
+  it('uses the dam-first breed profile for the review chores, the same profile the save uses', () => {
+    const baseProfile: SpeciesProfile = {
+      ...makeSpeciesProfile('Rabbit'),
+      gestationDays: 31,
+      breedOverrides: [{ breed: 'Holland Lop', gestationDays: 28 }],
+    };
+    const dam = makeAnimal('a-doe', { name: 'Daisy', species: 'Rabbit', sex: 'Female', breed: 'Holland Lop' });
+    const sire = makeAnimal('a-buck', { name: 'Copper Creek Buck', species: 'Rabbit', sex: 'Male' });
+    const plan = {
+      pairings: [
+        {
+          eventId: 'e-1',
+          speciesName: 'Rabbit',
+          entryDateIso: '2026-12-03',
+          dateKind: 'bred' as const,
+          bredDateIso: '2026-12-03',
+          status: 'Bred' as const,
+          sire: { animalId: sire.id, name: sire.name, create: false },
+          dam: { animalId: dam.id, name: dam.name, create: false },
+        },
+      ],
+      skipped: [],
+    };
+    const taskPlans = buildCalendarImportTaskPlans(plan, [baseProfile], [], [dam, sire]);
+    const due = '2026-12-31';
+    expect(addDaysIso('2026-12-03', 28)).toBe(due);
+    const dates = taskPlans.get('e-1')!.create.map((task) => task.dueDateIso);
+    expect(dates).toContain(due);
+    expect(dates).not.toContain(addDaysIso('2026-12-03', 31));
   });
 });
 

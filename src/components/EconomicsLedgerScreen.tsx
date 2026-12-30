@@ -29,7 +29,7 @@ import {
   formatEconomicsLedgerCsv,
   formatProcessingLogsCsv,
   getLedgerCategoryLabel,
-} from '../domain/economicsLedger';
+} from '@askkim/pedigree-economics/economicsLedger';
 
 import { SLUG_NON_ALNUM_PATTERN, foldSearchText, isImageFileLike, sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {

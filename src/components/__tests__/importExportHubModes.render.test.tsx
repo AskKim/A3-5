@@ -64,6 +64,41 @@ import type { ColdStoreIndexEntry } from '../../domain/backupVault';
 import type { IPlatformBridge } from '@engine/bridge/index';
 import { ImportExportHubScreen } from '../ImportExportHubScreen';
 
+// Every icon in the hub and its child panels is decorative and the cases assert text, roles,
+// filenames and counts, never the SVG artwork. Stubbing the icon components keeps the same DOM
+// hooks while avoiding icon trees rebuilt on every hub render.
+vi.mock('lucide-react', () => {
+  const Icon = () => null;
+  const names = [
+    'Activity', 'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDown',
+    'ArrowDownUp', 'ArrowLeft', 'ArrowLeftRight', 'ArrowRight', 'ArrowRightLeft', 'ArrowUp',
+    'ArrowUpRight', 'ArrowUpToLine', 'Award', 'Baby', 'BarChart3', 'Bell', 'BellRing', 'Bold',
+    'BookOpen', 'Bug', 'Building2', 'Calculator', 'Calendar', 'CalendarCheck', 'CalendarClock',
+    'CalendarDays', 'CalendarPlus', 'Camera', 'Car', 'Check', 'CheckCircle2', 'CheckSquare',
+    'ChevronDown', 'ChevronLeft', 'ChevronRight', 'ChevronUp', 'Circle', 'ClipboardCheck',
+    'ClipboardList', 'Clock', 'Cloud', 'CloudOff', 'CloudSun', 'Code2', 'Columns2', 'Compass',
+    'Copy', 'CornerDownLeft', 'Cpu', 'Database', 'Dna', 'DollarSign', 'Download', 'Edit3',
+    'ExternalLink', 'Eye', 'EyeOff', 'FileArchive', 'FileBarChart2', 'FileCode2', 'FileDown',
+    'FileJson2', 'FilePlus2', 'FileSpreadsheet', 'FileText', 'FileUp', 'Flag', 'FolderInput',
+    'FolderOpen', 'FolderSearch', 'FolderSync', 'FolderUp', 'GanttChart', 'Gavel', 'GitBranch',
+    'GitFork', 'Globe', 'GraduationCap', 'GripVertical', 'HardDrive', 'Hash', 'Heading2', 'Heart',
+    'HeartPulse', 'HelpCircle', 'Home', 'Image', 'ImageOff', 'Images', 'Info', 'Italic',
+    'KeyRound', 'Keyboard', 'Layers', 'LayoutGrid', 'Lightbulb', 'Link2', 'List', 'ListChecks',
+    'ListFilter', 'ListOrdered', 'Loader2', 'Lock', 'LogOut', 'Mail', 'MapPin', 'Maximize2',
+    'Menu', 'Monitor', 'Moon', 'Package', 'Palette', 'PawPrint', 'Pencil', 'Phone', 'Pin', 'Plus',
+    'Printer', 'QrCode', 'Radio', 'Receipt', 'RefreshCw', 'RotateCcw', 'Save', 'Scale', 'ScanText',
+    'Scissors', 'Search', 'Send', 'Settings', 'Share2', 'ShieldAlert', 'ShieldBan', 'ShieldCheck',
+    'SkipForward', 'Sliders', 'SlidersHorizontal', 'Smartphone', 'Smile', 'Sparkles', 'Sprout',
+    'Square', 'Star', 'Stethoscope', 'StickyNote', 'Sun', 'Tablet', 'Tag', 'Terminal', 'Trash2',
+    'TrendingDown', 'TrendingUp', 'Trophy', 'Undo2', 'Unlock', 'Upload', 'UserPlus', 'Users',
+    'Wifi', 'WifiOff', 'Wrench', 'X', 'Zap', 'ZoomIn', 'ZoomOut',
+  ];
+  return Object.fromEntries(names.map((name) => [name, Icon]));
+});
+
+// The compact sample snapshot is only read by the hub; build it once for all cases in this file.
+const sharedSnapshot = makeCompactSampleSnapshot();
+
 const downloads = {
   binary: [] as unknown[],
   temp: [] as unknown[],
@@ -372,7 +407,7 @@ function renderHub(
   } = {}
 ): ReturnType<typeof render> {
   installLocalStorageShim();
-  const snapshot = makeCompactSampleSnapshot();
+  const snapshot = sharedSnapshot;
   return render(
     <SyncConflictSliceProvider
       syncConflicts={slices.conflicts ?? []}
@@ -428,7 +463,7 @@ function renderHub(
 
 function snapshotWithPhoto() {
   return {
-    ...makeCompactSampleSnapshot(),
+    ...sharedSnapshot,
     animalPhotos: [
       {
         id: 'photo-1',
@@ -833,7 +868,7 @@ describe('encrypted export guards', () => {
 });
 
 describe('empty-hydration export blocks', () => {
-  const emptySnapshot = () => ({ ...makeCompactSampleSnapshot(), animals: [] });
+  const emptySnapshot = () => ({ ...sharedSnapshot, animals: [] });
 
   it('blocks each export when hydration comes back with no animals', async () => {
     renderHub({ onHydrateSnapshotForExport: async () => emptySnapshot() });
@@ -999,7 +1034,7 @@ describe('manual vault snapshot', () => {
             onRestoreRollingBackup={async () => undefined}
           >
             <ImportExportHubScreen
-              snapshot={makeCompactSampleSnapshot()}
+              snapshot={sharedSnapshot}
               engineName="SQLite WASM + IndexedDB"
               activeSpeciesName="Rabbit"
               deviceId="coverage-device"
@@ -1054,7 +1089,7 @@ describe('archived herd restore modes', () => {
 
 describe('exporter hydration', () => {
   it('hydrates the snapshot before a photo-bearing pedigree document export', async () => {
-    const onHydrateSnapshotForExport = vi.fn(async () => makeCompactSampleSnapshot());
+    const onHydrateSnapshotForExport = vi.fn(async () => sharedSnapshot);
     renderHub({ initialSection: 'exporters', onHydrateSnapshotForExport });
 
     fireEvent.click(

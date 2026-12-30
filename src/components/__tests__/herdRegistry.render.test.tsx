@@ -61,22 +61,9 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
 // Every icon in the herd screen and its child panels is decorative; the tests assert text, roles
 // and classes, never the SVG artwork. Stubbing the icon components keeps the same DOM hooks while
 // avoiding icon trees rebuilt on every one of the 58 renders.
-vi.mock('lucide-react', () => {
-  const Icon = () => null;
-  const icons = [
-    'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDownUp', 'ArrowLeft',
-    'ArrowLeftRight', 'ArrowRightLeft', 'Award', 'Calendar', 'CalendarClock', 'CalendarDays',
-    'Camera', 'Check', 'CheckCircle2', 'ChevronDown', 'ChevronLeft', 'ChevronRight',
-    'ChevronUp', 'ClipboardCheck', 'Clock', 'Cloud', 'CloudOff', 'Columns2', 'Copy',
-    'Database', 'Download', 'Edit3', 'Eye', 'EyeOff', 'FileArchive', 'FileCode2', 'FileDown',
-    'FileJson2', 'FileSpreadsheet', 'FileText', 'FileUp', 'FolderSync', 'FolderUp', 'GitFork',
-    'HardDrive', 'Hash', 'Heart', 'HeartPulse', 'HelpCircle', 'ImageOff', 'Images', 'Info',
-    'KeyRound', 'Keyboard', 'Layers', 'Loader2', 'Lock', 'Mail', 'Maximize2', 'Pencil', 'Plus',
-    'Printer', 'QrCode', 'RefreshCw', 'RotateCcw', 'ScanText', 'Scissors', 'Search', 'Share2',
-    'ShieldAlert', 'ShieldCheck', 'SlidersHorizontal', 'Sparkles', 'Star', 'Tag', 'Trash2',
-    'TrendingUp', 'Undo2', 'Upload', 'X', 'ZoomIn', 'ZoomOut',
-  ];
-  return Object.fromEntries(icons.map((name) => [name, Icon]));
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
 });
 
 const TS = '2026-01-15T12:00:00.000Z';

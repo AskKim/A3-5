@@ -31,7 +31,7 @@ import {
 } from '@engine/primitives/weightUnits';
 import { formatPedigreeWeight, formatWeight } from '../models';
 import { parseWeightInputToGrams } from '../models/weightInput';
-import { formatCompactWeightAxisTick, gramsToAxisNumeric } from '../growthAnalytics';
+import { formatCompactWeightAxisTick, gramsToAxisNumeric } from '@askkim/pedigree-growth/growthAnalytics';
 import { formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
 import { parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
 
@@ -70,6 +70,11 @@ describe('one pound, one rounding rule', () => {
   it('keeps a pound-per-day rate at three decimals, on the shared constant', () => {
     expect(formatWeightRatePerDay(453.59237, 'lbs')).toBe('1.000 lb/day (453.6 g/day)');
   });
+
+  it('shows ounces per day in pounds-and-ounces mode, like the Growth lab', () => {
+    expect(formatWeightRatePerDay(28.349523125, 'lbs_oz')).toBe('1.00 oz/day (28.3 g/day)');
+    expect(formatWeightRatePerDay(-28.349523125, 'lbs_oz_hash')).toBe('-1.00 oz/day (-28.3 g/day)');
+  });
 });
 
 /** Walk `src/` and return every file outside the owner that still carries a conversion constant. */
@@ -103,7 +108,7 @@ describe('one constant, not six', () => {
  */
 const RAW_WEIGHT_INPUT_ALLOWED: Record<string, string> = {
   'src/components/feed-ledger/FeedLedgerBatchModal.tsx': 'Wt / Bag',
-  'src/components/PedigreeOcrScannerPanel.tsx': 'Weight',
+  'src/components/pedigreeOcr/PedigreeOcrScannerPanelPart4.tsx': 'Weight',
   'src/components/BenchScreen.tsx': 'New weight for',
 };
 

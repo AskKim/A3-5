@@ -37,12 +37,7 @@ import { MobileBottomNav } from "./components/MobileBottomNav";
 import { RouteHeading } from "./components/RouteHeading";
 import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
 import { routeHrefFor, staticFileHrefFor } from "./domain/routePaths";
-import {
-  createDefaultVetDocsFolderMeta,
-  normalizeVetDocsFolderMeta,
-} from "./domain/healthReferenceConcerns/vetDocsFolder";
-import { evaluateVetDocsBackupReminder } from "./domain/healthReferenceConcerns/vetDocsReminder";
-import type { VetDocsFolderMeta } from "./domain/healthReferenceConcerns/shared";
+import { useVetDocsReminderShell } from "./app/vetDocsReminderShell";
 import { isSameSpecies } from "./domain/models";
 import { useWorkspaceStore, WorkspaceRoute } from "./hooks/useWorkspaceStore";
 import { useKeyboardInset } from "./hooks/useKeyboardInset";
@@ -58,7 +53,6 @@ import {
 } from "./storage/storageProtection";
 import { markCleanSessionExit } from "./storage/crashLogger";
 import { isDatabaseWritePending, subscribeDatabaseWriteState } from "./storage/databaseChange";
-import { getSafeLocalStorage } from "./storage/storageProbes";
 import { InlineChunkBoundary, RouteErrorBoundary, RouteLoadingFallback } from "./utils/lazyRoute";
 import { GettingStartedView } from "./components/routes/home";
 import { evaluateSetupState } from "./domain/onboarding";
@@ -191,80 +185,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const [healthReferenceSection, setHealthReferenceSection] = useState<
     "all" | "wikis" | "pdfs" | null
   >(null);
-  const [vetDocsActionBusy, setVetDocsActionBusy] = useState<
-    "mark" | "snooze" | null
-  >(null);
-  const [vetErr, setVetErr] = useState<string | null>(null);
-  const [vetDocsMeta, setVetDocsMeta] = useState<VetDocsFolderMeta>(() => {
-    const ls = getSafeLocalStorage();
-    if (!ls) return createDefaultVetDocsFolderMeta();
-    try {
-      const raw = ls.getItem("pedigree.vetDocsMeta.v1");
-      return raw
-        ? normalizeVetDocsFolderMeta(JSON.parse(raw))
-        : createDefaultVetDocsFolderMeta();
-    } catch {
-      // Malformed stored metadata: fall back to the default folder meta.
-      return createDefaultVetDocsFolderMeta();
-    }
-  });
   const [shortcutToast, setShortcutToast] = useState<{
     key: string;
     label: string;
   } | null>(null);
   const vaultBannerLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
   const reconnectDbLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const onCustomMeta = (ev: Event) => {
-      const customEv = ev as CustomEvent<VetDocsFolderMeta>;
-      if (customEv.detail) {
-        setVetDocsMeta(normalizeVetDocsFolderMeta(customEv.detail));
-      }
-    };
-    const onStorageMeta = (ev: StorageEvent) => {
-      if (ev.key !== "pedigree.vetDocsMeta.v1") return;
-      try {
-        setVetDocsMeta(
-          ev.newValue
-            ? normalizeVetDocsFolderMeta(JSON.parse(ev.newValue))
-            : createDefaultVetDocsFolderMeta(),
-        );
-      } catch {
-        // Malformed stored metadata: fall back to the default folder meta.
-        setVetDocsMeta(createDefaultVetDocsFolderMeta());
-      }
-    };
-    window.addEventListener("pedigree:vet-docs-meta-changed", onCustomMeta);
-    window.addEventListener("storage", onStorageMeta);
-    return () => {
-      window.removeEventListener(
-        "pedigree:vet-docs-meta-changed",
-        onCustomMeta,
-      );
-      window.removeEventListener("storage", onStorageMeta);
-    };
-  }, []);
-
-  const vetDocsReminder = evaluateVetDocsBackupReminder(vetDocsMeta);
-
-  const runVetDocsReminderAction = async (kind: "mark" | "snooze") => {
-    if (vetDocsActionBusy) return;
-    setVetDocsActionBusy(kind);
-    setVetErr(null);
-    try {
-      await import("./storage/vetDocsFolder").then((mod) => {
-        if (kind === "mark") mod.markVetDocsBackedUpNow();
-        else mod.snoozeVetDocsBackupReminder(7);
-      });
-    } catch {
-      // The banner below reports the failed update.
-      setVetErr("Could not update the vet PDF reminder. Try again.");
-    } finally {
-      setVetDocsActionBusy(null);
-    }
-  };
+  const {
+    reminder: vetDocsReminder,
+    actionBusy: vetDocsActionBusy,
+    error: vetErr,
+    runAction: runVetDocsReminderAction,
+  } = useVetDocsReminderShell(isAppRouteEnabled("healthReference"));
 
   const openImportExportHub = useCallback(
     (section: ImportExportHubSection = "all") => {

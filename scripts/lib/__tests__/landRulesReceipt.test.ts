@@ -3,11 +3,12 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Proves `npm run land` refuses a land without a fresh rules receipt even when
- * `CI` is set, and passes after `npm run rules:load` in the same checkout.
+ * PART 1 — FOR HUMANS: Proves `npm run land` refuses a land without fresh startup and landing rules
+ * receipts even when `CI` is set, and passes after both `npm run rules:load` and
+ * `npm run rules:load -- --landing` in the same checkout. A startup load works without LANDING.md.
  * PART 2 — FOR AI / DEVELOPERS: Builds a throwaway git repo with the rule files and the land
- * scripts, writes the session receipt under a temp `PF_RULES_RECEIPT_DIR`, and runs `--dry-run`
- * with `CI=1` before and after `agent-rules.ts --load`. No remote push happens.
+ * scripts, writes the session receipts under a temp `PF_RULES_RECEIPT_DIR`, and runs `--dry-run`
+ * with `CI=1` before and after each load. No remote push happens.
  */
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -18,14 +19,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const ROOT = process.cwd();
 const TSX = path.join(ROOT, 'node_modules', '.bin', process.platform === 'win32' ? 'tsx.cmd' : 'tsx');
 
-const RULE_FILES = [
+const STARTUP_RULE_FILES = [
   'prompts/master_system_prompt.md',
   'docs/user-terms/USER_TERMS.md',
   'docs/user-terms/HOUSEKEEPING.md',
-  'docs/user-terms/LANDING.md',
-  'docs/agent/rules/REPORTING_RULES.md',
   'docs/agent/rules/GUARDRAILS.md',
+  'docs/agent/rules/AGENT_READING_MAP.md',
 ];
+
+const LANDING_RULE_FILES = ['docs/user-terms/LANDING.md'];
 
 const SCRIPT_FILES = [
   'scripts/agent-rules.ts',
@@ -63,14 +65,17 @@ function git(dir: string, args: string[]): string {
   return (run.stdout ?? '').trim();
 }
 
-function buildCheckout(): { repo: string; receiptDir: string } {
+function buildCheckout(includeLanding = true): { repo: string; receiptDir: string } {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'land-rules-receipt-'));
   tempDirs.push(base);
   const repo = path.join(base, 'repo');
   const receiptDir = path.join(base, 'receipts');
   fs.mkdirSync(receiptDir, { recursive: true });
 
-  for (const rel of [...RULE_FILES, ...SCRIPT_FILES]) {
+  const ruleFiles = includeLanding
+    ? [...STARTUP_RULE_FILES, ...LANDING_RULE_FILES]
+    : STARTUP_RULE_FILES;
+  for (const rel of [...ruleFiles, ...SCRIPT_FILES]) {
     const dest = path.join(repo, rel);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.copyFileSync(path.join(ROOT, rel), dest);
@@ -113,7 +118,7 @@ function runTsx(
 }
 
 describe('npm run land rules receipt gate', () => {
-  it('refuses a land without a receipt even when CI is set, and passes after rules:load', () => {
+  it('refuses a land without receipts even when CI is set, and passes only after startup and landing loads', () => {
     const { repo, receiptDir } = buildCheckout();
     const landArgs = ['--dry-run', '--repo', 'AskKim/A3-5'];
 
@@ -121,11 +126,49 @@ describe('npm run land rules receipt gate', () => {
     expect(before.status).toBe(1);
     expect(`${before.stdout}\n${before.stderr}`).toContain('npm run rules:load');
 
-    const load = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']);
-    expect(load.status).toBe(0);
+    const startup = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']);
+    expect(startup.status).toBe(0);
 
-    const after = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
-    expect(after.status).toBe(0);
-    expect(after.stdout).toContain('dry run');
-  });
+    const afterStartup = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
+    expect(afterStartup.status).toBe(1);
+    expect(`${afterStartup.stdout}\n${afterStartup.stderr}`).toContain('rules:load -- --landing');
+
+    const landing = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']);
+    expect(landing.status).toBe(0);
+
+    const afterBoth = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
+    expect(afterBoth.status).toBe(0);
+    expect(afterBoth.stdout).toContain('dry run');
+  }, 120_000);
+
+  it('refuses a stale landing receipt while the startup receipt stays valid', () => {
+    const { repo, receiptDir } = buildCheckout();
+    const landArgs = ['--dry-run', '--repo', 'AskKim/A3-5'];
+    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']).status).toBe(0);
+    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']).status).toBe(0);
+    expect(runTsx(repo, receiptDir, 'scripts/land.ts', landArgs).status).toBe(0);
+
+    fs.appendFileSync(path.join(repo, 'docs/user-terms/LANDING.md'), '\nchanged after load\n');
+    git(repo, ['add', 'docs/user-terms/LANDING.md']);
+    git(repo, ['commit', '-qm', 'change landing rule']);
+    const stale = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
+    expect(stale.status).toBe(1);
+    expect(`${stale.stdout}\n${stale.stderr}`).toContain('docs/user-terms/LANDING.md — changed after this session loaded the rules');
+    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--check', '--require']).status).toBe(0);
+  }, 120_000);
+
+  it('lets a chat load startup rules without LANDING.md in the tree', () => {
+    const { repo, receiptDir } = buildCheckout(false);
+    const startup = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']);
+    expect(startup.status).toBe(0);
+    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--check', '--require']).status).toBe(0);
+
+    const landing = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']);
+    expect(landing.status).toBe(1);
+    expect(`${landing.stdout}\n${landing.stderr}`).toContain('docs/user-terms/LANDING.md is missing');
+
+    const land = runTsx(repo, receiptDir, 'scripts/land.ts', ['--dry-run', '--repo', 'AskKim/A3-5']);
+    expect(land.status).toBe(1);
+    expect(`${land.stdout}\n${land.stderr}`).toContain('no landing receipt');
+  }, 120_000);
 });

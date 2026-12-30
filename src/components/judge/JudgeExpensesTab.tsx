@@ -14,7 +14,7 @@ import { Car, Plus, Search, Trash2 } from 'lucide-react';
 import { formatCurrencyCents, JUDGE_EXPENSE_CATEGORIES, JudgeAssignment, JudgeExpense, JudgeExpenseCategory } from '../../domain/models';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import type { JudgeTabId } from './judgeNotebookTypes';
-import type { JudgeNotebookSummary } from '../../domain/judgeNotebook';
+import type { JudgeNotebookSummary } from '@askkim/pedigree-judge/judgeNotebook';
 import type { Dispatch, SetStateAction } from 'react';
 import type { MileageLog } from '../../domain/models';
 

@@ -28,7 +28,7 @@ import type { AnimalWithdrawalEvaluation } from '../../../domain/alerts';
 import type { AnimalAlleleProvenanceResult, inferHiddenAlleles } from '../../../domain/genetics/alleleInference';
 import type { SpeciesGeneticsSpec } from '../../../domain/geneticsEngine';
 import type { CoiAnalysis } from '../../../domain/pedigreeCalculator';
-import type { computeAnimalShowSummary } from '../../../domain/showResults';
+import type { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 import type { AnimalSaveDraft } from '../../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../../herdScreenStoreProps';

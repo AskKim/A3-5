@@ -51,8 +51,8 @@ export function useSpeciesDashboardState(
   store: SpeciesDashboardStoreProps['store'],
   snapshot: SpeciesDashboardStoreProps['snapshot'],
   activeData: SpeciesDashboardStoreProps['activeData'],
-  evaluateCrmFollowUpReminders: typeof import('../../domain/clientCrm')['evaluateCrmFollowUpReminders'],
-  evaluateFeedInventorySummary: typeof import('../../domain/feedInventory')['evaluateFeedInventorySummary']
+  evaluateCrmFollowUpReminders: typeof import('@askkim/pedigree-crm/clientCrm')['evaluateCrmFollowUpReminders'],
+  evaluateFeedInventorySummary: typeof import('@askkim/pedigree-feed/feedInventory')['evaluateFeedInventorySummary']
 ) {
   const {
     onMigrateAnimalsSpecies,

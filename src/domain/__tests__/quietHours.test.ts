@@ -19,7 +19,7 @@ import {
   buildExternalCalendarWebUrls,
   buildGoogleCalendarEventPayload,
   buildIcsCalendarForTasks,
-} from '../calendarExport';
+} from '@askkim/pedigree-calendar/calendarExport';
 import type { WorkspaceTask } from '../models';
 
 describe('quietHours (WO-23)', () => {

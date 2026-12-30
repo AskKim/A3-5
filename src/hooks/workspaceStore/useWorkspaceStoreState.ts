@@ -33,7 +33,7 @@ import type {
 } from '../../domain/backupVault';
 import { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
-import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
+import type { PendingGoogleCalendarSync } from '@askkim/pedigree-calendar/calendarExport';
 import {
   BackupSyncStatus,
   getOrCreateLocalDeviceId,

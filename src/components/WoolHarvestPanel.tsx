@@ -25,6 +25,7 @@ import {
   type WeightUnit,
 } from '../domain/models';
 import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
+import { computeShearDueBadge } from '../domain/woolLeaderboard';
 import {
   compute90DayEquivalentGrams,
   computeDaysBetweenDateIso,
@@ -32,7 +33,7 @@ import {
   evaluateIagarbEligibility,
   IAGARB_JUDGING_POSITIONS,
   summarizeAnimalWoolHarvests,
-} from '../domain/woolFiber';
+} from '@askkim/wool/woolFiber';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
 
@@ -66,6 +67,17 @@ export function WoolHarvestPanel({
     () => summarizeAnimalWoolHarvests(animalWoolHarvests, animalId),
     [animalWoolHarvests, animalId]
   );
+
+  const shearDueBadge = useMemo(() => {
+    const latest = animalWoolHarvests && animalWoolHarvests.length > 0 ? animalWoolHarvests[0] : null;
+    return computeShearDueBadge(
+      latest ? latest.harvestDateIso : null,
+      latest ? latest.shearingIntervalDays ?? null : null,
+      undefined,
+      14,
+      90
+    );
+  }, [animalWoolHarvests]);
 
   const [showWoolForm, setShowWoolForm] = useState(false);
   const [woolDateIso, setWoolDateIso] = useState<string | null>(null);
@@ -209,6 +221,22 @@ export function WoolHarvestPanel({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {woolSummary.harvestCount > 0 && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs min-h-[44px]"
+        >
+          <label htmlFor="wool-shear-due-status" className="text-[11px] text-[var(--workspace-muted)]">
+            Shear due status
+          </label>
+          <span id="wool-shear-due-status" className="font-medium">
+            {shearDueBadge.label}
+            {shearDueBadge.dueDateIso ? ` (due ${shearDueBadge.dueDateIso})` : ''}
+          </span>
         </div>
       )}
 

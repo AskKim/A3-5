@@ -18,7 +18,7 @@ import {
   formatCalendarAlarmSummary,
   formatExternalCalendarTaskSummary,
   type PendingGoogleCalendarSync,
-} from '../domain/calendarExport';
+} from '@askkim/pedigree-calendar/calendarExport';
 import { CalendarSyncSettings, YMD_DATE, formatReadableDate } from '../domain/models';
 import { loadQuietHoursPrefs, resolveEffectiveReminderTime } from '../domain/quietHours';
 import { P_GOOGLE_BLUE, P_GOOGLE_GREEN, P_GOOGLE_RED, P_GOOGLE_YELLOW } from '../domain/themePaletteGoogle';

@@ -9,7 +9,7 @@
  */
 import { Pin, Search, X } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
-import { formatJournalMonthLabel, type summarizeJournalStats } from '../../domain/journal';
+import { formatJournalMonthLabel, type summarizeJournalStats } from '@askkim/pedigree-journal/journal';
 import {
   JOURNAL_COLOR_CATEGORIES,
   type JournalColorCategory,

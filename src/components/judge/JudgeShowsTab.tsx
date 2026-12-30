@@ -16,7 +16,7 @@ import {
   evaluateJudgeAssignmentFinancials,
   type JudgeNotebookSummary,
   type JudgeQuickFilterMode,
-} from '../../domain/judgeNotebook';
+} from '@askkim/pedigree-judge/judgeNotebook';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { formatCurrencyCents, formatReadableDate, JUDGE_BID_STATUSES, JUDGE_CONTRACT_STATUSES, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, todayDateIso } from '../../domain/models';
 import type { JudgeTabId } from './judgeNotebookTypes';

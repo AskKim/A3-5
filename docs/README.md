@@ -28,7 +28,6 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`AskKim/staging/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Keeper error and warning message walk on fresh `origin/main` `06734cdb9`: 64 message families that already tell the keeper the next step and 36 named dead ends (`ERR-DEADEND-*`) that do not (1 common, 25 uncommon, 10 only when something is broken), each with screen, action, cause and a plain sentence to add; Admin, Developer, dev preview and hidden modules excluded; report-only, no app code changed. |
 | [`AskKim/staging/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Read-only offline-switch network walk on fresh `origin/main` `f984f5928`: every outbound request with sender, trigger, switch check and no-network result; 9 named defects, 4 reachable in keeper V3 (`OFFLINE-SW-BROWSER-UPDATE-1`, `OFFLINE-GCAL-READ-1`, `OFFLINE-GCAL-TOKEN-1`, `OFFLINE-EXTERNAL-LINKS-1`) and 5 in dev/Admin/audit-only code; weather, cloud folder sync, installer builds and app-driven update checks are held; no app code changed. |
 | [`app/README.md`](./app/README.md) | Documents the app itself reads, with the admin ones under `admin/`; Kim's 2026-12-19 ruling: these pages are app requirements, so they stay in A3-5 while their reader needs them. |
-| [`agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md`](./agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md) | Storage Stress photos failed to load as images: cause, fix, checks and preview walk for STRESS-IMG-LOAD-ERROR-1. |
 | [`repo/README.md`](./repo/README.md) | The repo-admin pages that cannot move: one line per load-bearing page, its reader and why it stays in A3-5, plus where docs pages sit. |
 | [`AskKim/staging/plans/two-device-handoff-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/plans/two-device-handoff-2026-12-19.md) | Moved to the staging plans home; work orders and handoffs live there. |
 
@@ -40,7 +39,6 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`WEEKLY_DOC_SWEEP.md`](./agent/rules/WEEKLY_DOC_SWEEP.md) | The weekly doc sweep rule: the workflow exists, what it checks each Sunday, the rolling issue labelled `weekly-doc-sweep`, that it only reports and never edits files or pushes `main`, and what to do when findings arrive. |
 | [`READING_CYCLE.md`](./agent/rules/READING_CYCLE.md) | The reading cycle: pointer passes over four groups in two days, with the pointer sheet on `AskKim/buffy` `agent/team/WARM_POINTERS.md`, every page's current path, the on-demand list, the daily awareness check, and the queue rule with the two Central slot times. |
 | [`POLL_LIST.md`](./agent/rules/POLL_LIST.md) | The poll read list from lesson 11: the pages read at the start of every poll or wake, the newest lines of your own wire file and `chats.md`, and the plain fact that no automated check enforces the list today. |
-| [`REPORTING_RULES.md`](./agent/rules/REPORTING_RULES.md) | The reporting rules Kim set on 2026-12-25: what a work chat saves and reports, loaded by `npm run rules:load` with the rest. |
 | [`app/admin/CALENDAR_BRED_DUE_2026-12-17.md`](./app/admin/CALENDAR_BRED_DUE_2026-12-17.md) | Defect CAL-BRED-DUE-1 on Kim’s real 469-event calendar: old-style `Dam - Bred (Sire)` and `Dam bred (Sire)` parsing, dam-first unprefixed titles with missing animals and fallback species, Bred + Due same-pairing dedupe, one-per-batch missing-animal creation, `?` parent skip, due-duplicate consumption after create, awaited 77-task bulk clear on Tasks screen, and the new Task List Spreadsheet (.CSV) exporter; 24-event real excerpt browser walk at 1280 × 900 and 390 × 844, 315 animals / 19 breedings / 103 chores, 77 overdue cleared with 24 open + 2 done left, CSV before/after check; real file not committed. |
 | [`app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md`](./app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md) | Inventory only, no file moved: every candidate for the move from `AskKim/A3-5` to `AskKim/buffy` under `WORKING_TOGETHER.md` rule 8 — team prose docs, old walk and audit reports (including archive reports and proof), and the five `AskKim/staging` staging folders — each with what it is, what names it, and a MOVE, STAY on dev or UNCLEAR call; MOVE batches grouped, check-read docs named, and the unclear calls listed for Kim. |
 
@@ -95,12 +93,12 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 
 ## Knowledge base
 
-[`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) is the whole-repository map, written for a person and an
-assistant at once. It is generated from the chapters below plus live facts, so edit the chapter —
-never the render — and run `npm run knowledge:write`; `npm run verify:knowledge-base` fails when the
-render is stale.
+[`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) is the link tree into the knowledge base, written for a
+person and an assistant at once. The prose lives in the chapters below, and each chapter carries its
+own generated facts, so edit the chapter — never the render — and run `npm run knowledge:write`;
+`npm run verify:knowledge-base` fails when the link tree or a generated block is stale.
 
-- [`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) — the single-document render (start here).
+- [`../KNOWLEDGE_BASE.md`](../KNOWLEDGE_BASE.md) — the eleven-link index (start here).
 - [`knowledge/01-system-overview.md`](./knowledge/01-system-overview.md) — what the product is, the stack, the layers, the request path and the footprint.
 - [`knowledge/02-frontend.md`](./knowledge/02-frontend.md) — boot, routes, screens, the store contract, design tokens, accessibility and performance posture.
 - [`knowledge/03-data-and-storage.md`](./knowledge/03-data-and-storage.md) — the SQLite schema, persistence routing, OPFS, backups, restore order, sync and memory budgets.
@@ -111,6 +109,7 @@ render is stale.
 - [`knowledge/08-history-and-hard-lessons.md`](./knowledge/08-history-and-hard-lessons.md) — the past bugs that produced today's invariants.
 - [`knowledge/09-evaluation-and-review.md`](./knowledge/09-evaluation-and-review.md) — the dated evidence pass: what was run, what passed, what was found and what was not checked.
 - [`knowledge/10-live-and-dev-repositories.md`](./knowledge/10-live-and-dev-repositories.md) — the live repo versus this dev copy, which Pages site is the product, and who starts each deploy.
+- [`knowledge/11-first-hour.md`](./knowledge/11-first-hour.md) — the first-hour path for a newcomer's AI assistant: what to point at and in what order, the commands to build and check, the folders a newcomer may change, and the files that carry a promise.
 
 ## Working documents
 

@@ -3,7 +3,7 @@ import {
   buildDescendantPosterDocument,
   buildDescendantTree,
   type DescendantNode,
-} from '../descendantTree';
+} from '@askkim/pedigree-charts/descendantTree';
 import type { Animal } from '../models';
 
 function animal(

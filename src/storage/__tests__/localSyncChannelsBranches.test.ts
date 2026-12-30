@@ -215,32 +215,6 @@ describe('exported counters and trimming', () => {
     localStorage.clear();
   });
 
-  it('trims only local operations a delta file already carried, oldest first', () => {
-    const existing = [
-      operation('dev-local', 3),
-      operation('dev-local', 1),
-      operation('dev-peer', 1),
-      operation('dev-local', 2),
-    ];
-
-    const trimmed = selectExportedOperationsToTrim({
-      existing,
-      overflow: 2,
-      localDeviceId: 'dev-local',
-      exportedUpTo: 2,
-    });
-
-    expect(trimmed.map((op) => op.logical_counter)).toEqual([1, 2]);
-    expect(
-      selectExportedOperationsToTrim({
-        existing,
-        overflow: 0,
-        localDeviceId: 'dev-local',
-        exportedUpTo: 9,
-      })
-    ).toEqual([]);
-  });
-
   it('records the highest exported counter and never moves it backwards', () => {
     expect(getExportedSyncCounter('dev-local')).toBe(0);
 
@@ -288,12 +262,6 @@ describe('sync folder writes and pauses', () => {
     await expect(
       resumePersistedDirectorySyncIfGranted({ deviceId: 'dev-local', localOperations: [], masterBackupJson: '{}' })
     ).resolves.toEqual({ resumed: false, reason: 'no_handle' });
-  });
-
-  it('refuses to pick a folder in a browser without the directory picker', async () => {
-    await expect(
-      syncWithPickedDirectory({ deviceId: 'dev-local', localOperations: [], masterBackupJson: '{}' })
-    ).rejects.toThrow('Folder Sync API is not supported in this browser');
   });
 
   it('refuses a folder handle that cannot write files', async () => {

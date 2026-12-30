@@ -1,5 +1,4 @@
 # A3-5 docs pages that must stay
-docs/agent/rules/REPORTING_RULES.md — rule: rules:load (reporting rules) and scripts/agent-rules.ts RULES
 docs/agent/state/OWNER-CALLS-2026-12-23.md — live reader: dated owner-calls state page on fresh origin/main 626699ea8 that takes over from OWNER-CALLS-2026-12-21.md; every state page dated 2026-12-22 or 2026-12-23 worked against main; 65 open calls grouped by screen with shortest first, each with one-word question, raising page and line, file and line, cost of each answer and date; 12 raised items dropped with closing line naming what settled each; two calls listed once with the stale page named; docs only, no decision made; indexed in docs/README.md and docs/agent/README.md
 # One line each: docs/<path>.md — <why it stays>.
 # Keep this list short. A page with no reader and no line here fails verify:live-docs; the script was restored on 2026-12-26 as a manual check (not in verify:gates or CI).
@@ -81,7 +80,6 @@ docs/agent/state/MODULE_KEEP_OFF.md — check: verify:keep-off-modules and src/a
 docs/agent/state/REMAINING_WORK.md — no render: the plans live in `AskKim/staging`, so the page reads 0 (`PLANS-RUN-DROP-1`, 2026-12-19)
 docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
 docs/agent/state/DUPLICATE_HELPERS_TRIAGE.md — live reader: dated triage record for the `npm run scan:duplicate-helpers` groups from the 2026-12-28 sweep, one consolidated and 52 kept with the reason each stays split; docs/README.md and docs/agent/README.md list it
-docs/agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md — live reader: shape 26 findings page that records the Storage Stress photo-load fix and its checks, kept on main by its landing commit 7b80fa705
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
@@ -89,15 +87,15 @@ docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/HANDS_OFF.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/README.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/team/ask/INDEX.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/bea.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/bo.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/casey.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/dana.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/frank.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/jamie.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/nora.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/terry.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/INDEX.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bea.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bo.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/casey.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/dana.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/frank.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/jamie.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/nora.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/terry.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/wake/README.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wake/TEMPLATE.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wire/INDEX.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
@@ -127,6 +125,7 @@ docs/knowledge/07-engineering-system.md — check: verify:knowledge-base reads i
 docs/knowledge/08-history-and-hard-lessons.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
 docs/knowledge/09-evaluation-and-review.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
 docs/knowledge/10-live-and-dev-repositories.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/11-first-hour.md — rule: docs/README.md names it as the first-hour path for a newcomer's AI assistant
 docs/plans/README.md — rule: moved to AskKim/staging plans/README.md; plans stay read-only from A3-5, and an open plan is claimed on the wire
 docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims folder read by plan-claim and scripts/lib/plans-root.ts
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it

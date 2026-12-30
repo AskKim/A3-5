@@ -4,7 +4,7 @@ import {
   buildRecallExposurePrintHtml,
   formatRecallExposureText,
 } from '@askkim/pedigree-feed/feedRecallImpact';
-import { traceFeedLotToCagesAndLitters } from '../feedInventory';
+import { traceFeedLotToCagesAndLitters } from '@askkim/pedigree-feed/feedInventory';
 import type { Animal, BreedingRecord, CageLocation, FeedAllocation, FeedBatch } from '../models';
 
 const baseBatch: FeedBatch = {

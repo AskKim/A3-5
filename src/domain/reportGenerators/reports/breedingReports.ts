@@ -14,7 +14,7 @@ import { ReportRow } from '../reportTypes';
 import { AnimalCarrierLineageAnalysis, analyzeAnimalCarrierLineage, analyzePairingCarrierRisksFromAnalyses } from '../../carrierGenetics';
 import { Animal, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalAvailableForBreeding } from '../../models';
 import { formatKeeperBreedingStatus } from '../../pairingLabel';
-import { evaluateLitterSurvivalAndMilestones } from '../../growthAnalytics';
+import { evaluateLitterSurvivalAndMilestones } from '@askkim/pedigree-growth/growthAnalytics';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
 import { isIsoWithinRange, formatAnimalRef, formatWeightRatePerDay } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';

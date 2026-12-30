@@ -11,7 +11,7 @@
 
 import { useRef } from 'react';
 import { Camera, Loader2, X } from 'lucide-react';
-import { formatLegCount, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '../../domain/showResults';
+import { formatLegCount, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '@askkim/pedigree-shows/showResults';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { Animal, ShowAnimalResult, ShowAwardCode } from '../../domain/models';
 import { SHOW_AWARD_OPTIONS } from '../../domain/models';

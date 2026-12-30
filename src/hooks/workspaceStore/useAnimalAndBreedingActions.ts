@@ -11,7 +11,7 @@
  */
 import type { MutableRefObject } from 'react';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import type { PendingGoogleCalendarSync } from '../../domain/calendarExport';
+import type { PendingGoogleCalendarSync } from '@askkim/pedigree-calendar/calendarExport';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import type { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import { getEffectiveOnlineStatus } from '../../storage/storageProtection';

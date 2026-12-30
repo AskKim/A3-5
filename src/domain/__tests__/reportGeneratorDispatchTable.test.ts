@@ -62,7 +62,7 @@ vi.mock('../reportGenerators/reports/crmReports', () => ({
   crmReservationsDepositsReport: () => marker('crmReservationsDepositsReport'),
 }));
 
-import { buildReportCatalogForSpecies } from '../reportCatalog';
+import { buildReportCatalogForSpecies } from '@askkim/pedigree-reports/reportCatalog';
 import { generateSpeciesReport } from '../reportGenerators';
 
 const handlerByReportId: Record<string, string> = {

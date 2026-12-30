@@ -12,7 +12,7 @@ import type { LedgerTabProps } from './shared';
 import { Edit3, ExternalLink, Plus, Receipt, Trash2 } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../../ConfirmDeletePrompt';
 import { sanitizeSafeRasterImageDataUrl } from '../../../domain/inputSanitization';
-import { getLedgerCategoryLabel } from '../../../domain/economicsLedger';
+import { getLedgerCategoryLabel } from '@askkim/pedigree-economics/economicsLedger';
 import { formatCurrencyCents, formatReadableDate } from '../../../domain/models';
 import { ledgerToDraft, makeEmptyLedgerDraft } from '../ledgerDrafts';
 import { SampleDataModuleNote } from '../../SampleDataModuleNote';

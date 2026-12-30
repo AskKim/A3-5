@@ -30,7 +30,7 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
 
 ### 2. Before you queue (hygiene & pre-flight)
 
-`npm run land` refuses a dirty tree, conflict markers (`<<<<<<<`), stray artifacts (`verify:landing-tree`), and a missing or stale `npm run rules:load` receipt (covering all six binding rule files, including this page). Do these five things before queuing so your branch lands cleanly instead of bouncing to `failed-*`:
+`npm run land` refuses a dirty tree, conflict markers (`<<<<<<<`), stray artifacts (`verify:landing-tree`), a missing or stale startup `npm run rules:load` receipt, and a missing or stale separate landing receipt from `npm run rules:load -- --landing` (covering this page). Do these five things before queuing so your branch lands cleanly instead of bouncing to `failed-*`:
 
 1. **Keep the tree clean:** Keep scratch/temp files in `/tmp`, never inside the repo. Delete any stray downloads, screenshots, demo ZIPs, exported backups, temporary worktrees, or background dev servers before committing (`git status` must be clean).
 2. **Confirm prior landings & sync with `origin/main`:** Confirm your previous commit is on `origin/main` before starting new work. Before queuing, run `git fetch origin main && git merge origin/main`, resolve conflicts per file (never `-s ours` or `git checkout --ours .`), and commit the regenerated files that `scripts/post-git-merge.sh` rebuilds.
@@ -38,6 +38,8 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
 4. **Inspect UI changes first:** If your branch changes what users see, load the changed route in a browser (phone + desktop widths, console open) before queuing (`AGENTS.md` §5.3).
 5. **Run the pre-queue checks (especially what local habits miss):**
    ```bash
+   npm run rules:load
+   npm run rules:load -- --landing
    npm run verify:landing-tree
    node prompts/preflight/uni/scripts/gen-preflight.mjs --check
    npm run verify:gates -- --skip-build   # add --docs-only for strictly non-bundled docs
