@@ -1215,7 +1215,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'SpeciesDashboardScreen',
-                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|components[\\/](?:speciesMigration)[\\/][A-Za-z0-9]+(?:\.ts|\.tsx)|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))|[\\/]node_modules[\\/]@askkim[\\/](?:cages[\\/]src[\\/]facilityBoard\.ts|pedigree-feed[\\/]src[\\/]feedInventory\.ts|pedigree-crm[\\/]src[\\/]clientCrm(?:\.ts|[\\/].*))$/,
+                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|components[\\/](?:speciesMigration|speciesMemo)[\\/][A-Za-z0-9]+(?:\.ts|\.tsx)|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))|[\\/]node_modules[\\/]@askkim[\\/](?:cages[\\/]src[\\/]facilityBoard\.ts|pedigree-feed[\\/]src[\\/]feedInventory\.ts|pedigree-crm[\\/]src[\\/]clientCrm(?:\.ts|[\\/].*))$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
