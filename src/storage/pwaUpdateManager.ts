@@ -2,14 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Decides when an app update is applied, and checks the published version file without any cache.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Manual Service Worker Update Governor (`auto` / `notify` / `pinned`),
- * Uncached `version.json` / `status.json` Upgrade Gate & controllerchange Single-Reload Handshake.
- *
- * Replaces blind `autoUpdate` reloads so cached PWA updates never swap chunks under
- * an open editing modal, never install revoked releases, and respect pinned hold policies.
+ * Manual service-worker update governor (auto / notify / pinned), uncached
+ * version/status gate and controllerchange single-reload handshake.
+ * Replaces blind autoUpdate reloads so updates never swap chunks mid-edit or install revoked releases.
  */
 
 import { useEffect, useState } from 'react';
@@ -63,19 +58,12 @@ export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
 
 const PWA_UPDATE_POLICY_KEY = scopeStorageKey('pedigree_pwa_update_policy_v1');
 
-/**
- * How long a dismissed "update ready" notice stays quiet.
- *
- * `dismissed` used to be permanent: a keeper who tapped "Later" on a train never heard about that
- * waiting worker again, because only `onNeedRefresh` sets and only a reload clears the flag. The
- * update then arrived silently at some later launch with nothing saying so. Six hours keeps the
- * dismissal meaningful without letting the notice disappear for good.
- */
+/** How long a dismissed update notice stays quiet; six hours keeps "Later" meaningful. */
 export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
 const UPDATE_CHECK_TIMEOUT_MS = 8_000;
-/** How often an open page asks the served build manifest whether a newer build is deployed. */
+/** Poll interval for the served build manifest. */
 const DEPLOYED_BUILD_CHECK_INTERVAL_MS = 15_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
@@ -406,10 +394,7 @@ export function attachControllerChangeReloadGuard(
 ): void {
   if (!swContainer || controllerChangeAttached) return;
   controllerChangeAttached = true;
-  // IMP-618 D: only a takeover that replaces a worker has something newer behind it. A first
-  // install claiming an uncontrolled page — a first visit, or site data just cleared — leaves
-  // nothing newer behind, so reloading there is a flash with no update and no log line. Once the
-  // page has a controller, a later waiting-worker takeover replaces build A (NETWORK-GAIN-LOSS-1-H).
+  // Only a takeover that replaces a worker has something newer; a first install has nothing to reload for.
   let hasController = Boolean(swContainer.controller);
   swContainer.addEventListener('controllerchange', () => {
     if (!hasController) {
@@ -417,9 +402,7 @@ export function attachControllerChangeReloadGuard(
       return;
     }
     if (refreshing) return;
-    // A new worker can take over from another tab or the automatic path, so this tab's own
-    // apply flag may be false. Defer the reload in every tab while a write, dialog or editor is
-    // open; otherwise an old tab reloads mid-edit and drops the keeper's unsaved typing.
+    // Defer reload in every tab while a write, dialog or editor is open so an old tab never drops unsaved typing.
     if (!isAutoUpdateIdle()) {
       deferredReloadFn = reloadFn;
       scheduleAutoApplyRetry();
@@ -430,14 +413,7 @@ export function attachControllerChangeReloadGuard(
   });
 }
 
-/**
- * Asks the worker to drop the precache this shell answers from, then refills it from the origin.
- *
- * IMP-618 A: the page calls this when a route chunk the deploy removed has proved the shell stale.
- * The worker deletes its Workbox caches and updates its registration (the new build installs and
- * precaches again); this side purges too, in case the worker is missing or does not answer. The
- * keeper's rows are never in Cache Storage, so nothing here can touch them.
- */
+/** IMP-618 A: stale route chunk recovery. Ask the worker to refill its precache, then purge here too if needed. Keeper rows are never in Cache Storage. */
 export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Promise<number> {
   if (waitingRegistration?.waiting) {
     if (!triggerSwUpdate) return 0;
@@ -487,27 +463,18 @@ export async function refreshPrecacheThroughServiceWorker(timeoutMs = 1_500): Pr
   });
 
   let cleared = await clearAsk;
-  // ADMIN-DEV-BULLETPROOF-1 option 4: never purge here as a fallback. When the device reports
-  // online but the network is unreachable, the old precache is the only app copy; the worker keeps
-  // it until a fresh worker installs and fills the new precache. A missing worker or a timed-out
-  // answer leaves the cache untouched; the `?fresh` navigation still asks the origin first.
+  // ADMIN-DEV-BULLETPROOF-1: never purge here as a fallback; when "online" but unreachable, the old precache is the only app copy.
   if (cleared < 0) cleared = 0;
   try {
     if (triggerSwUpdate) await triggerSwUpdate(true);
   } catch {
-    // A worker that cannot update is covered by the network-first navigation; the old precache
-    // stays, and -1 says the update was not proven.
+    // A worker that cannot update is covered by network-first navigation; the old precache stays and -1 means not proven.
     return cleared > 0 ? cleared : -1;
   }
   return cleared;
 }
 
-/**
- * Where the two published manifests live: beside `index.html` at the build root, never beside the
- * page being read. `fetch('./version.json')` on `/herd/` asks for `/herd/version.json`, gets a 404
- * and the gate answers "unavailable", so a keeper who never sits on the root never hears about an
- * update. `BASE_URL` is the deployment base (`/`, `/Pedigree/`, `/A3-5/`) and ends with a slash.
- */
+/** Published manifests live beside index.html at the build root; a nested route fetch would 404. BASE_URL ends with a slash. */
 function manifestUrl(file: 'version.json' | 'status.json'): string {
   const base = import.meta.env.BASE_URL || '/';
   return `${base.endsWith('/') ? base : `${base}/`}${file}`;
@@ -520,10 +487,7 @@ function clearNetworkRecoveryTimer(): void {
   }
 }
 
-/**
- * While a failed manifest poll has marked the app unreachable, keep asking on a short timer so a
- * real network recovery clears the unreachable mark without a keeper probe or reload.
- */
+/** Short retry timer while a failed manifest poll has marked the app unreachable, so recovery clears it without a reload. */
 function scheduleNetworkRecoveryRecheck(fetchFn: typeof fetch): void {
   if (networkRecoveryTimer) return;
   networkRecoveryTimer = setTimeout(() => {
@@ -559,8 +523,7 @@ async function fetchJsonNoStore(
         await new Promise<void>((resolve) => setTimeout(resolve, AUTO_APPLY_RETRY_MS));
         continue;
       }
-      // One failed poll is not enough: only a failed request and a failed retry mark the app
-      // unreachable, so saves say the work stays on this device and the offline banner can show.
+      // One failed poll is not enough: only a failed request and retry mark the app unreachable.
       markNetworkUnreachable();
       scheduleNetworkRecoveryRecheck(fetchFn);
       return null;
@@ -685,8 +648,7 @@ export async function checkForPwaUpdateNow(options?: {
       scheduleAutoApplyCheck();
       return 'checked';
     }
-    // A failed manifest read returned the cached decision. Report that the server was not
-    // reached instead of letting the panel print the remote verification sentence.
+    // A failed manifest read returned the cached decision; report the server as unreachable.
     if (!manifestsRead) {
       return decision ? 'unreachable' : 'unavailable';
     }
@@ -699,25 +661,12 @@ export async function checkForPwaUpdateNow(options?: {
   }
 }
 
-/**
- * Unregister this deployment's service worker and delete its precaches, so the next reload asks
- * the network for the new build. A sibling deployment on the same origin is left alone
- * (audit #1 finding 5). Best-effort: the caller decides how to report a blocked browser.
- */
+/** Unregister this deployment's worker and delete its precaches; sibling deployments stay. Best-effort. */
 export async function unregisterServiceWorkersAndClearCaches(): Promise<void> {
   await clearDeploymentWorkerAndCaches(true, true);
 }
 
-/**
- * Drop this deployment's Workbox precache and runtime-cache entries, returning how many caches
- * were removed. The worker stays registered; only its build output goes.
- *
- * A chunk that has vanished means the page is running a build the origin replaced. Reloading is not
- * enough on its own when the replacement service worker also failed to install (its precache fetch
- * hit those same missing assets mid-deploy, so the install was rejected): the old worker keeps its
- * old precache, serves the old entry from it, and every reload lands on the same broken build. These
- * caches hold build output only — keeper data lives in SQLite/IndexedDB — so clearing them is safe.
- */
+/** Drop this deployment's Workbox precaches; the worker stays registered. Stale missing chunks can leave the old worker serving old assets forever, and these caches hold no keeper data. */
 export async function purgePrecacheCaches(): Promise<number> {
   return (await clearDeploymentWorkerAndCaches(false, true))[0];
 }
@@ -726,9 +675,7 @@ export function initPwaUpdater(registerSWImpl: RegisterSwFn): void {
   if (initialized) return;
   initialized = true;
 
-  // The Windows Tauri shell serves its embedded dist/ from the shell's own protocol, where a
-  // service worker cannot own the shell's assets. Do not register the worker there: the shell's
-  // own updater is the update path in that build. Browser builds keep the worker path unchanged.
+  // Tauri shell serves embedded dist/ from its own protocol, so no service worker there; the shell updater handles updates.
   if (isDesktopTauriShell()) {
     triggerSwUpdate = null;
     waitingRegistration = null;
@@ -782,13 +729,7 @@ function markOfflineHelperStateDownloaded(): void {
   setState({ offlineHelperDownloaded: true });
 }
 
-/**
- * OFFLINE-SW-BROWSER-UPDATE-1: with Manual Offline Mode on the browser still checks `/sw.js` for the
- * existing registration. `initPwaUpdater` does not register the worker then, so nothing watched that
- * registration. The worker records a marker in its small cache before the deferred install throws;
- * this side reads the marker and also watches the existing registration, so a download seen before
- * or after the page booted sets the keeper sentence.
- */
+/** OFFLINE-SW-BROWSER-UPDATE-1: with Manual Offline Mode the worker is not registered, so read the worker marker and watch the existing registration for downloads. */
 function watchOfflineHelperDownload(): void {
   const markerKey = () =>
     new URL(
@@ -915,13 +856,7 @@ export function dismissPwaUpdateBanner(): void {
   setState({ dismissed: true, applyError: null });
 }
 
-/**
- * Brings a dismissed notice back once the quiet window has passed and the worker is still waiting.
- *
- * Called from the same focus/visibility hook that re-checks for updates, so the notice returns the
- * next time the keeper looks at the app rather than never. Returns whether it re-armed, which the
- * tests use to pin the boundary; it is not a state read.
- */
+/** Bring a dismissed notice back after the quiet window while the worker still waits. */
 export function rearmDismissedUpdateNotice(nowMs: number = Date.now()): boolean {
   if (!currentState.dismissed || !currentState.updateAvailable) return false;
   if (nowMs - dismissedAtMs < UPDATE_NOTICE_REARM_MS) return false;
@@ -937,27 +872,17 @@ export function hasBlockingModalOpen(): boolean {
 
 interface ApplyPwaUpdateOptions {
   fetchImpl?: typeof fetch;
-  /** Seam for tests: the precache purge. Defaults to `purgePrecacheCaches`. */
+  /** Test seam for precache purge. */
   purgeImpl?: () => Promise<number>;
-  /**
-   * Seam for tests: called once the new worker has been asked to take over, so a test can look at
-   * the shell on the far side of the reload. Production passes nothing — the controllerchange
-   * handshake attached in `initPwaUpdater` is what reloads a keeper's page.
-   */
+  /** Test seam called after the new worker is asked to take over; production reloads through the controllerchange handshake. */
   reloadImpl?: () => void;
-  /** Seam for tests: unregistering a stuck worker. Defaults to the browser registration list. */
+  /** Test seam for unregistering a stuck worker. */
   unregisterImpl?: () => Promise<number>;
   /** Internal automatic path: refuse to swap while a database write or dialog is open. */
   requireIdle?: boolean;
 }
 
-/**
- * Drops the build caches and the worker, then reloads — the last resort when nothing is waiting.
- *
- * `purgePrecacheCaches` removes build output only (Workbox / precache caches); the keeper's rows live
- * in SQLite / IndexedDB and are not in Cache Storage at all. A reload with the old worker still in
- * charge would land on the same stale shell, which is why the registration goes too.
- */
+/** Last resort with nothing waiting: drop build caches and the worker, then reload. Keeper rows are not in Cache Storage; keeping the old worker would reload the same stale shell. */
 async function reloadOntoFreshShell(options?: ApplyPwaUpdateOptions): Promise<boolean> {
   const unregister =
     options?.unregisterImpl ??
@@ -992,8 +917,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
   applyTimeoutTimer = setTimeout(() => {
     timedOut = true;
     applyTimeoutTimer = null;
-    // A worker activating after the timeout still reloads only through the
-    // controllerchange idle guard, never mid-edit (Helium 7-4).
+    // A worker activating after the timeout reloads only through the controllerchange idle guard, never mid-edit.
     setState({ applying: false, applyError: APPLY_UPDATE_FAILED_MESSAGE });
   }, APPLY_UPDATE_TIMEOUT_MS);
   setState({ applying: true, applyError: null });
@@ -1033,8 +957,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
 
     const waiting = waitingRegistration?.waiting ?? null;
 
-    // IMP-618 / UPDATE-PRECACHE-EMPTY-1: a waiting worker already installed its precache for the
-    // new build. Purging here deleted that fresh copy, leaving the reload online-only. Keep it.
+    // IMP-618 / UPDATE-PRECACHE-EMPTY-1: keep a waiting worker's fresh precache; purging it made the reload online-only.
     if (waiting) {
       waiting.postMessage({ type: 'SKIP_WAITING' });
       return finishSwap();
@@ -1043,9 +966,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
       await triggerSwUpdate(true);
       return finishSwap();
     }
-    // Only the destructive path waits for evidence: with an update flagged and nothing waiting, a
-    // stuck worker has to go, or the reload answers from its old precache. With no update at all,
-    // tearing the worker down would make the app online-only for a press that had nothing to apply.
+    // Destructive path waits for evidence: remove a stuck worker only when an update is flagged; with no update, tearing it down would leave the app online-only.
     if (currentState.updateAvailable) {
       if (requireIdle) {
         // The automatic path never tears down a worker without a waiting one; leave it for Apply.
