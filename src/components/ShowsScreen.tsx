@@ -56,6 +56,7 @@ import {
   normalizeShowResults,
   showResultsAfterTodayMessage,
 } from '../domain/showResults';
+import { evaluateShowEntryPreflight } from '../domain/showEntryCheck';
 import {
   buildShowDocumentFileName,
   buildShowEntryMailtoUrl,
@@ -248,6 +249,28 @@ export function ShowsScreen({
         ? buildWithdrawalByAnimalMap(careLogs, { todayIso: showDateIso })
         : EMPTY_WITHDRAWAL_MAP,
     [showEditorOpen, showDateIso, careLogs]
+  );
+
+  const showEntryPreflightByShow = useMemo(
+    () =>
+      shows.map((show) => ({
+        show,
+        result: evaluateShowEntryPreflight({
+          animals,
+          enteredAnimalIds: mergeEnteredAnimalIdsWithResults(
+            show.enteredAnimalIds ?? [],
+            show.results
+          ),
+          careLogs,
+          todayIso: today,
+          showDateIso: show.eventDateIso,
+        }),
+      })),
+    [shows, animals, careLogs, today]
+  );
+  const showEntryPreflightBlockerCount = showEntryPreflightByShow.reduce(
+    (n, entry) => n + entry.result.blockers.length,
+    0
   );
 
 
@@ -554,6 +577,41 @@ export function ShowsScreen({
         today={today}
         onSaveShow={onSaveShow}
       />
+
+      <section
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-3"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="font-display text-base font-semibold">Entry preflight check</h2>
+          <span className="text-base text-[var(--workspace-muted)]">
+            {showEntryPreflightBlockerCount === 0
+              ? 'No blockers'
+              : `${showEntryPreflightBlockerCount} blocker${showEntryPreflightBlockerCount === 1 ? '' : 's'}`}
+          </span>
+        </div>
+        {showEntryPreflightBlockerCount === 0 ? (
+          <p className="text-base text-[var(--workspace-muted)]">
+            Every entered animal passes the ear #, variety, sex, recent weight and withdrawal checks.
+          </p>
+        ) : (
+          <ul className="space-y-1.5">
+            {showEntryPreflightByShow.map(({ show, result }) =>
+              result.blockers.length === 0
+                ? null
+                : result.blockers.map((blocker, idx) => (
+                    <li
+                      key={`${show.id}-${blocker.animalId}-${blocker.reason}-${idx}`}
+                      className="text-base text-[var(--workspace-danger)]"
+                    >
+                      <span className="font-semibold">{show.name}:</span> {blocker.message}
+                    </li>
+                  ))
+            )}
+          </ul>
+        )}
+      </section>
 
       <section className="shw bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
         <SpeciesShowsHeader
