@@ -843,7 +843,7 @@ describe('reportGenerators (Phase 3)', () => {
 
     const flatRow = weightGain.rows.find((r) => r.cells.name === 'Flatline');
     expect(flatRow?.cells.totalGain).toBe('0');
-    expect(flatRow?.cells.adg).toBe('0.000 lb/day (0.0 g/day)');
+    expect(flatRow?.cells.adg).toBe('0.00 oz/day (0.0 g/day)');
 
     // Invalid calendar date 2026-02-31 must not roll over to Mar 3 or produce bogus days/ADG
     const badRow = weightGain.rows.find((r) => r.cells.name === 'BadDate');

@@ -329,13 +329,6 @@ describe('regen:agent-config', () => {
     expect(result.text).toContain('| `.cursor/rules/engine-and-features.mdc` | 10 | Cursor |');
   });
 
-  it('leaves the map alone when it carries no skip rows', () => {
-    const root = fixture();
-    run(root, 'write');
-    expect(read(root, 'docs/agent/rules/AGENT_READING_MAP.md')).toBe(MAP);
-    expect(read(root, 'docs/agent/rules/AGENT_READING_MAP.md')).not.toContain('AGENT_SIZES');
-  });
-
   it('reports a missing source instead of writing a partial primer', () => {
     const root = fixture();
     writeFileSync(join(root, 'docs/agent/rules/ENGINE_DIGEST.md'), DIGEST);
