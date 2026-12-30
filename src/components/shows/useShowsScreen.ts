@@ -42,9 +42,9 @@ import { randomHexToken } from '@engine/primitives/randomToken';
 import { nowEpochMs } from '../../domain/models/helpers';
 import type { SpeciesDashboardStore } from '../speciesDashboardStoreProps';
 import { buildWithdrawalByAnimalMap, AnimalWithdrawalEvaluation } from '../../domain/alerts';
-import { useShowsScreenHandlers, ShowsScreenHandlerCtx } from './showsScreenHandlers';
+import { useShowsScreenHandlers } from './showsScreenHandlers';
+import type { ShowsScreenHandlerCtx } from './showsScreenState';
 import { ShowsScreenState, ShowsScreenStateDocPreview } from './showsScreenState';
-
 const SHOW_SANCTIONS_ARR = SHOW_SANCTIONS;
 
 export function useShowsScreen(
