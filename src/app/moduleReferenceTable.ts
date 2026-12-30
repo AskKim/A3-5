@@ -549,7 +549,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: species hub and facility board lose QR buttons — hub QR Cards, herd toolbar and Bench header Scan Card, facility board Print All QR Cards and Print Row QR Cards (N). Cages subtitle Visual hutch-row board & QR cage cards → Visual hutch-row board. Batch print loses QR Cards (8-Up) layout and QR Profile Codes checkbox; QR Cage Cards — Rabbit Facility (11) preview and phone-scan note leave; single cage card preview loses QR Profile Code checkbox and QR Barn Card label preset, so printed cage card has no QR block. Cards, QR codec and deep-link payload stay. OPEN — no decision today: share card QR decodes to local address with no pedigree and opens nothing on buyer’s phone (card words fixed in 7c470ae21); qr-codes not in V3 tag. Three questions for Kim when next worked: keep share card QR, apply or retire PEDIGREE_QR_GENERATIONS = 3, whether pedigree QR is reachable in keeper build.',
+      'No route: QR buttons leave species hub, facility board — hub QR Cards, herd toolbar and Bench header Scan Card, facility Print All QR Cards, Print Row QR Cards (N). Cages subtitle Visual hutch-row board & QR cage cards → Visual hutch-row board. Batch print loses QR Cards (8-Up) layout and QR Profile Codes checkbox; QR Cage Cards — Rabbit Facility (11) preview and phone-scan note leave; single cage card preview loses QR Profile Code checkbox and QR Barn Card label preset; printed cage card has no QR block. Cards, QR codec, deep-link payload stay. OPEN: share card QR decodes to local address, no pedigree, opens nothing on buyer’s phone (card words fixed 7c470ae21); qr-codes not in V3 tag. 3 questions for Kim next worked: keep share card QR; apply/retire PEDIGREE_QR_GENERATIONS = 3; is pedigree QR reachable in keeper build?',
   },
   'youth-4h-books': {
     id: 'youth-4h-books',
@@ -560,7 +560,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden with Economics ledger; no route. 4-H · 2026 Active Walk 4-H Book card leaves Economics project list; 4-H Youth Project option leaves project book modal; 4-H — Walk 4-H Book (2026) option leaves ledger link select; no 4-H book can be listed or created; FFA books unaffected. New Project Book stays: opens Create FFA Project Book, loses 4-H Youth Project; Club / FFA Chapter → FFA Chapter. Shared tab → FFA Project Books (1). FFA · 2026 Active Walk FFA Book card stays; FFA creation works; Link FFA Project Book (optional) keeps FFA option. Hub tile → Economics & FFA Ledger, 0 ledger · 0 yield · 1 FFA; heading → Rabbit Economics, Yields & FFA Books; subtitle loses 4-H / FFA; empty state → No FFA Project Record Books Yet / Create FFA Project Book. Ledger link field → Link FFA Project Book (optional); Reports → Youth / FFA and FFA Youth Project Books (Rabbit), 28 reports.',
+      'Hidden with Economics ledger; no route. 4-H · 2026 Active Walk 4-H Book card leaves Economics project list; 4-H Youth Project leaves project book modal; 4-H — Walk 4-H Book (2026) leaves ledger link select; no 4-H book listed/created; FFA books unaffected. New Project Book stays: opens Create FFA Project Book, loses 4-H Youth Project; Club / FFA Chapter → FFA Chapter. Shared tab → FFA Project Books (1). FFA · 2026 Active Walk FFA Book card stays; FFA creation works; Link FFA Project Book (optional) keeps FFA option. Hub tile → Economics & FFA Ledger, 0 ledger · 0 yield · 1 FFA; heading → Rabbit Economics, Yields & FFA Books; subtitle loses 4-H / FFA; empty state → No FFA Project Record Books Yet / Create FFA Project Book. Ledger link field → Link FFA Project Book (optional); Reports → Youth / FFA, FFA Youth Project Books (Rabbit), 28 reports.',
   },
   'youth-ffa-books': {
     id: 'youth-ffa-books',
@@ -571,7 +571,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'FFA · 2026 Active Walk FFA Book card leaves Economics project list; FFA SAE / Project leaves project book modal; FFA — Walk FFA Book (2026) leaves ledger link select; no FFA book can be created. New Project Book stays, opens Create 4-H Project Book with only 4-H Youth Project option; Club / FFA Chapter → Club / Chapter. Shared tab stays 4-H Project Books (1). 4-H · 2026 Active Walk 4-H Book card and 4-H creation stay; Link 4-H Project Book (optional) keeps 4-H option. Hub tile → Economics & 4-H Ledger, 0 ledger · 0 yield · 1 4-H; heading → Rabbit Economics, Yields & 4-H Books, subtitle loses / FFA; empty state → No 4-H Project Record Books Yet / Create 4-H Project Book. Reports category Youth / 4-H; report 4-H Youth Project Books (Rabbit); 28 reports.',
+      'FFA · 2026 Active Walk FFA Book card leaves Economics project list; FFA SAE / Project leaves project book modal; FFA — Walk FFA Book (2026) leaves ledger link select; no FFA book created. New Project Book stays: Create 4-H Project Book, 4-H Youth Project only; Club / FFA Chapter → Club / Chapter. Shared tab stays 4-H Project Books (1). 4-H · 2026 Active Walk 4-H Book card, 4-H creation stay; Link 4-H Project Book (optional) keeps 4-H option. Hub tile → Economics & 4-H Ledger, 0 ledger · 0 yield · 1 4-H; heading → Rabbit Economics, Yields & 4-H Books, subtitle loses / FFA; empty state → No 4-H Project Record Books Yet / Create 4-H Project Book. Reports: Youth / 4-H; 4-H Youth Project Books (Rabbit); 28 reports.',
   },
   cages: {
     id: 'cages',
@@ -604,7 +604,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Settings Storage section omits the card and the card module is stubbed out of the keeper build. Nothing is deleted automatically, and stored sample history stays in localStorage untouched.',
+      'Hidden by Kim’s 2026-12-27 rule for a new feature beyond a small quality-of-life item. No route: hidden omits the Settings Storage card and stubs its module from keeper build. Card shows Storage Forecast, used/free, growth estimate sentence or Not enough growth history yet, top space contributors with record and photo counts, Backup Copies, Photo Management; nothing is deleted automatically. Stored localStorage history stays untouched.',
   },
   'rescue-bundle': {
     id: 'rescue-bundle',
