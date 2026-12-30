@@ -610,12 +610,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'rescue-bundle',
     title: 'Rescue Bundle',
     summary:
-      'A one-tap Download Rescue Bundle button on the Developer page and a quiet link in Backup Copies that packs the database image, JSON mirror, rolling safety copies, diagnostics, recent error log and storage lane summary into one zip with an honest MANIFEST.txt.',
+      'A one-tap Download Rescue Bundle button on the Developer page and a quiet link in Backup Copies pack the database image, JSON mirror, rolling safety copies, diagnostics, recent error log and storage lane summary in a zip with an honest MANIFEST.txt. Home footer points to Developer.',
     suite: 'src/domain/__tests__/rescueBundleManifest.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page omits the Rescue Bundle card, Backup Copies omits the quiet link, and both exports are stubbed out of the keeper build. Assembly is read-only and never writes or deletes stored data.',
+      'Hidden by Kim’s 2026-12-27 rule for a new feature beyond small quality-of-life work. No route: when hidden, Developer omits the Rescue Bundle card; Backup Copies omits the quiet link; both exports are stubbed out of keeper build. Home footer stays. Assembly is read-only and never writes or deletes stored data.',
   },
   'withdrawal-poster': {
     id: 'withdrawal-poster',
