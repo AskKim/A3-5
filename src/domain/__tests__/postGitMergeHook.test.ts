@@ -81,8 +81,8 @@ function stubNpx(dir: string, body: string): string {
 }
 
 describe('post-merge renderer', () => {
-  it('fails loudly when node_modules is missing instead of warning and exiting 0', () => {
-    const result = run(fixture());
+  it('fails loudly when node_modules is missing, including on a --stage commit', () => {
+    const result = run(fixture(), ['--stage']);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('STALE RENDERS');
     expect(result.stderr).toContain('node_modules is missing');
@@ -98,22 +98,7 @@ describe('post-merge renderer', () => {
     expect(result.stderr).toContain("the step 'module list' failed");
   });
 
-  it('stages the fresh renders with --stage so the commit cannot carry the old ones', () => {
-    const dir = fixture();
-    mkdirSync(join(dir, 'node_modules'));
-    writeRenders(dir, '# fresh render\n');
-    const bin = stubBin(dir, 'npm', 'exit 0');
-    const node = stubBin(dir, 'node', 'exit 0');
-    const result = run(dir, ['--stage'], `${bin}:${node}:${stubNpx(dir, 'exit 0')}`);
-    expect(result.status, result.stderr).toBe(0);
-    const staged = spawnSync('git', ['diff', '--cached', '--name-only'], {
-      cwd: dir,
-      encoding: 'utf8',
-    });
-    expect(staged.stdout).toContain('MODULES.md');
-  });
-
-  it('rebuilds the knowledge base, so a merge cannot land it stale', () => {
+  it('rebuilds the knowledge base and stages every fresh render, so a merge cannot land it stale', () => {
     const dir = fixture();
     mkdirSync(join(dir, 'node_modules'));
     writeRenders(dir, '# stale render\n');
@@ -141,15 +126,10 @@ describe('post-merge renderer', () => {
     expect(logText, 'the merge renderer never rebuilt the agent primers').toContain('regen:agent-config');
     expect(existsSync(join(dir, 'KNOWLEDGE_BASE.md'))).toBe(true);
     const staged = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: dir, encoding: 'utf8' });
+    expect(staged.stdout).toContain('MODULES.md');
     expect(staged.stdout).toContain('KNOWLEDGE_BASE.md');
     expect(staged.stdout).toContain('CLAUDE.md');
     expect(staged.stdout).toContain('.roo/rules/project.md');
     expect(staged.stdout).toContain('docs/agent/rules/AGENT_READING_MAP.md');
-  });
-
-  it('refuses the commit when --stage cannot render (pre-commit teeth)', () => {
-    const result = run(fixture(), ['--stage']);
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('STALE RENDERS');
   });
 });

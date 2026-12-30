@@ -15,7 +15,7 @@ when you need them, the pages you can skip, and where each rule lives.
 The runner loads `AGENTS.md` on its own. At startup, read `prompts/master_system_prompt.md`,
 `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, and open
 `docs/agent/rules/GUARDRAILS.md` now; read `docs/user-terms/LANDING.md` before queuing and
-`docs/agent/rules/REPORTING_RULES.md` before saving. Run `npm run rules:load` once per session: it
+`docs/agent/platforms/freebuff.md` §5 before saving. Run `npm run rules:load` once per session: it
 hashes all six files and writes a receipt. Do not open a file again once read.
 A Gemini session opens `GEMINI.md` directly. Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
 
@@ -35,11 +35,11 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 121,021 | grep the file path you care about |
-| `MODULES.md` | 176,663 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 155,252 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
-| `docs/decisions/decisions.json` | 147,458 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 124,631 | `npm run owner:queue` |
+| `EXTRACTION_INVENTORY.md` | 121,163 | grep the file path you care about |
+| `MODULES.md` | 181,539 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 155,242 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `docs/decisions/decisions.json` | 147,451 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `HUMAN_QUEUE.md` | 124,696 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,032,193 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 455,517 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |

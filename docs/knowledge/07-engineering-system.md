@@ -36,13 +36,282 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 <!-- KB:GENERATED:GATES -->
 
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 35 commands:
+
+- `npm run lint`
+- `npm run lint:code`
+- `npm run verify:naming`
+- `npm run verify:modules`
+- `npm run verify:module-hidability`
+- `npm run verify:keep-off`
+- `npm run verify:fixtures`
+- `npm run verify:active-adapter`
+- `npm run verify:docs`
+- `npm run verify:knowledge-base`
+- `npm run verify:agent-config`
+- `npm run verify:layers`
+- `npm run verify:engine`
+- `npm run verify:boot-shims`
+- `npm run verify:framework-manifest`
+- `npm run verify:extraction`
+- `npm run verify:android`
+- `npm run verify:windows-installer`
+- `npm run verify:versions`
+- `npm run verify:static`
+- `npm run verify:a11y-keyboard`
+- `npm run verify:a11y-targets`
+- `npm run verify:browser-floor`
+- `npm run verify:syntax-floor`
+- `npm run verify:reflow`
+- `npm run verify:human-register`
+- `npm run verify:silent-catches`
+- `npm run verify:landing-merge`
+- `npm run verify:memory`
+- `npm run verify:team-copy-drift`
+- `npm run verify:landing-tree`
+- `npm run verify:secret-scan`
+- `npm run verify:pages-publication`
+- `npm run verify:decisions`
+- `npm run verify:audit-budget`
+
+Build-dependent gates deliberately sit outside that chain because they read `dist/`: `npm run build`, `verify:chunks`, `verify:hidden-omission`, `verify:reflow-browser`, `verify:indexability` and the subpath `verify:site-identity` run. CI runs the same list as separate steps; `verify:sweep-parity` fails when the local chain, CI and the full-sweep table disagree.
+
+<!-- /KB:GENERATED:GATES -->
+
 **All npm scripts (generated).**
 
 <!-- KB:GENERATED:SCRIPTS -->
 
+110 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+
+
+
+**Verification gates (54)**
+
+| Script | Command |
+| --- | --- |
+| `npm run verify:engine` | `tsx scripts/verify-engine.ts` |
+| `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
+| `npm run verify:framework-manifest` | `tsx scripts/verify-framework-manifest.ts` |
+| `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
+| `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
+| `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
+| `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
+| `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
+| `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check` |
+| `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
+| `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
+| `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
+| `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
+| `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
+| `npm run verify:android` | `tsx scripts/verify-android.ts` |
+| `npm run verify:windows-installer` | `tsx scripts/verify-windows-installer.ts` |
+| `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
+| `npm run verify:naming` | `tsx scripts/verify-naming.ts && tsx scripts/verify-cold-store.ts && tsx scripts/verify-engine-name.ts` |
+| `npm run audit:long-functions` | `tsx scripts/count-long-functions.ts` |
+| `npm run verify:gates` | `tsx scripts/run-gates.ts` |
+| `npm run verify:test-baseline` | `tsx scripts/verify-test-baseline.ts` |
+| `npm run verify:fast` | `tsc --noEmit && vitest run --changed --passWithNoTests && npm run verify:gates` |
+| `npm run verify:chunks` | `tsx scripts/verify-chunk-graph.ts` |
+| `npm run verify:bundle-budget` | `tsx scripts/verify-bundle-budget.ts` |
+| `npm run verify:hidden-omission` | `tsx scripts/verify-hidden-omission.ts` |
+| `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
+| `npm run verify:hidden-builds` | `tsx scripts/verify-hidden-builds.ts` |
+| `npm run verify:decisions` | `tsx scripts/verify-decisions.ts` |
+| `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
+| `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
+| `npm run verify:static` | `tsx scripts/verify-contrast.ts && tsx scripts/verify-facades.ts` |
+| `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
+| `npm run verify:syntax-floor` | `tsx scripts/verify-syntax-floor.ts` |
+| `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
+| `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
+| `npm run verify:print-pages` | `tsx scripts/verify-blank-print-pages.ts && tsx scripts/verify-task-list-print-pages.ts` |
+| `npm run verify:click-through` | `tsx scripts/click-through-browser.ts` |
+| `npm run verify:pages-publication` | `tsx scripts/verify-pages-publication.ts` |
+| `npm run verify:dev-preview-admin` | `tsx scripts/verify-dev-preview-admin.ts` |
+| `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
+| `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
+| `npm run verify:landing-tree` | `tsx scripts/verify-landing-tree.ts` |
+| `npm run verify:secret-scan` | `tsx scripts/verify-secret-scan.ts` |
+| `npm run verify:coverage` | `tsx scripts/coverage-scope.ts` |
+| `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
+| `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
+| `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
+| `npm run verify:live-docs` | `tsx scripts/verify-live-docs.ts` |
+| `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
+| `npm run verify:landing-merge` | `tsx scripts/verify-landing-merge.ts` |
+| `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
+| `npm run verify:hidden-boot` | `tsx scripts/verify-hidden-boot.ts` |
+| `npm run verify:plugin-packages` | `tsx scripts/verify-plugin-packages.ts` |
+
+**Generators and registries (5)**
+
+| Script | Command |
+| --- | --- |
+| `npm run sites:stage` | `node scripts/sites-stage.mjs` |
+| `npm run relock:boot` | `tsx scripts/relock-boot.ts` |
+| `npm run list:modules` | `tsx scripts/list-modules.ts` |
+| `npm run knowledge:write` | `tsx scripts/knowledge-base.ts --write` |
+| `npm run regen:agent-config` | `tsx scripts/regen-agent-config.ts --write` |
+
+**Plans, handoffs and release context (6)**
+
+| Script | Command |
+| --- | --- |
+| `npm run preflight` | `node prompts/preflight/uni/scripts/preflight-run-context.mjs` |
+| `npm run preflight:gen` | `node prompts/preflight/uni/scripts/gen-preflight.mjs` |
+| `npm run preflight:lint` | `node prompts/preflight/uni/scripts/preflight-lint.mjs` |
+| `npm run preflight:report` | `node prompts/preflight/uni/scripts/preflight-final-report.mjs` |
+| `npm run rules:load` | `tsx scripts/agent-rules.ts --load` |
+| `npm run pre-merge:check` | `tsx scripts/pre-merge-check.ts` |
+
+**App lifecycle (9)**
+
+| Script | Command |
+| --- | --- |
+| `npm run dev` | `vite` |
+| `npm run build` | `vite build` |
+| `npm run preview` | `vite preview` |
+| `npm run prepare` | `node scripts/install-git-hooks.mjs` |
+| `npm run clean` | `rm -rf dist server.js` |
+| `npm run lint` | `tsc --noEmit` |
+| `npm run test` | `vitest run` |
+| `npm run indexnow` | `node scripts/indexnow.mjs` |
+| `npm run owner:queue` | `tsx scripts/print-owner-queue.ts` |
+
+**Coverage shards (8)**
+
+| Script | Command |
+| --- | --- |
+| `npm run coverage:area` | `node scripts/coverage-area.mjs` |
+| `npm run coverage:domain` | `COVERAGE_AREA=domain vitest run src/domain --coverage && node -e "console.log('[coverage:domain] the domain shard is green: its tests pass and its coverage is in coverage/shards/domain/ — reported, not enforced, because ` |
+| `npm run coverage:components` | `COVERAGE_AREA=components vitest run src/components --coverage && node -e "console.log('[coverage:components] the components shard is green: its tests pass and its coverage is in coverage/shards/components/ — reported, no` |
+| `npm run coverage:storage` | `COVERAGE_AREA=storage vitest run src/storage --coverage && node -e "console.log('[coverage:storage] the storage shard is green: its tests pass and its coverage is in coverage/shards/storage/ — reported, not enforced, bec` |
+| `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
+| `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
+| `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
+| `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
+
+**Other (28)**
+
+| Script | Command |
+| --- | --- |
+| `npm run build:audit` | `tsx scripts/build-audit.ts` |
+| `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
+| `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
+| `npm run test:changed` | `vitest related --run` |
+| `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
+| `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
+| `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
+| `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts checks` |
+| `npm run scan:duplicate-helpers` | `tsx scripts/scan-duplicate-helpers.ts` |
+| `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
+| `npm run measure` | `tsx scripts/measure.ts` |
+| `npm run guard` | `node scripts/repo-guard.mjs` |
+| `npm run land` | `tsx scripts/land.ts` |
+| `npm run land:batch` | `tsx scripts/land.ts --batch` |
+| `npm run start:here` | `tsx scripts/start-here.ts` |
+| `npm run proof:factory-reset` | `tsx scripts/proof-factory-reset-browser.ts` |
+| `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
+| `npm run check:captive-portal-deep-link` | `tsx scripts/check-captive-portal-deep-link.ts` |
+| `npm run check:generated-files` | `tsx scripts/check-generated-files.ts` |
+| `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
+| `npm run check:clock-skew-offline` | `vitest run --config checks/clock-skew-offline/vitest.config.ts` |
+| `npm run check:schema-change-bump` | `vitest run --config checks/schema-change-bump/vitest.config.ts` |
+| `npm run check:boot-entry-lock` | `vitest run --config checks/boot-entry-lock/vitest.config.ts` |
+| `npm run ask:index` | `tsx scripts/ask-index.ts` |
+| `npm run ask:append` | `tsx scripts/ask-append.ts` |
+| `npm run wire:index` | `tsx scripts/wire-index.ts` |
+| `npm run wire:append` | `tsx scripts/wire-append.ts` |
+| `npm run screens:walk` | `node scripts/screens-walk.mjs` |
+
+<!-- /KB:GENERATED:SCRIPTS -->
+
 **Dependencies (generated).**
 
 <!-- KB:GENERATED:DEPENDENCIES -->
+
+Every package in `package.json` is listed below with the reason it is there and the number of source files that name it. The install is `npm ci` from the committed lockfile; `.npmrc` sets `legacy-peer-deps=true`, `audit=false` and `fund=false`. The `workbox-build` override pins its `glob` dependency.
+
+### Runtime dependencies (35)
+
+| Package | Declared | Files naming it | Why it is here |
+| --- | --- | --- | --- |
+| `@askkim/binder` | `0.1.0-alpha.4` | 5 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
+| `@askkim/cages` | `0.1.0-alpha.4` | 9 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
+| `@askkim/care-log` | `0.1.0-alpha.7` | 5 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
+| `@askkim/health-reference` | `0.1.0-alpha.4` | 13 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
+| `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
+| `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
+| `@askkim/pedigree-calendar` | `0.1.0-alpha.2` | 20 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
+| `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
+| `@askkim/pedigree-crm` | `0.1.0-alpha.3` | 14 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
+| `@askkim/pedigree-economics` | `0.1.0-alpha.2` | 11 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
+| `@askkim/pedigree-elegs` | `0.1.0-alpha.2` | 4 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
+| `@askkim/pedigree-evans` | `0.1.0-alpha.1` | 3 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
+| `@askkim/pedigree-feed` | `0.1.0-alpha.3` | 16 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
+| `@askkim/pedigree-genetics` | `0.1.0-alpha.2` | 4 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
+| `@askkim/pedigree-growth` | `0.1.0-alpha.2` | 10 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.7` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
+| `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
+| `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 13 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
+| `@askkim/pedigree-reports` | `0.1.0-alpha.2` | 7 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
+| `@askkim/pedigree-shows` | `0.1.0-alpha.2` | 36 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
+| `@askkim/pwa-diagnostics` | `0.1.0-alpha.3` | 3 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
+| `@askkim/pwa-import-export` | `0.1.0-alpha.2` | 3 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
+| `@askkim/qr-codes` | `0.1.0-alpha.5` | 11 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
+| `@askkim/wool` | `0.1.0-alpha.4` | 14 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
+| `@askkim/youth-4h-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
+| `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
+| `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
+| `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `lucide-react` | `1.96.0` | 323 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 509 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
+| `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
+| `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
+| `workbox-precaching` | `7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
+| `workbox-routing` | `7.4.1` | 2 | Runtime route registration for the navigation fallback and the two cache-first routes. |
+
+### Development dependencies (20)
+
+| Package | Declared | Files naming it | Why it is here |
+| --- | --- | --- | --- |
+| `@tailwindcss/vite` | `^4.3.5` | 2 | Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain. |
+| `@testing-library/dom` | `^10.4.2` | 1 | DOM queries for the component test suite. |
+| `@testing-library/react` | `^16.3.3` | 2 | Renders real components under Vitest/jsdom. |
+| `@types/node` | `^22.20.8` | 1 | Node types for the build config and the `scripts/` gates. |
+| `@types/react` | `^19.3.4` | 1 | React type definitions. |
+| `@types/react-dom` | `^19.3.0` | 1 | React DOM type definitions. |
+| `@types/sql.js` | `^1.16.1` | 1 | Type definitions for the `sql.js` WASM API. |
+| `@vitejs/plugin-react` | `^6.4.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
+| `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
+| `es-check` | `^9.9.2` | 2 | Checks built eager chunks against the ES2018 syntax floor (`npm run verify:syntax-floor`), so a dependency cannot slip modern syntax past the build target. |
+| `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
+| `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
+| `oxlint` | `^1.99.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
+| `playwright` | `^1.66.1` | 14 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
+| `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
+| `tsx` | `^4.23.16` | 6 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `vite` | `^8.4.6` | 18 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
+| `vitest` | `^5.1.0` | 13 | The test runner for the suite under `src/**/__tests__`. |
+
+`tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
+
+### Vendored payloads owned by a hidden module (3)
+
+`MODULE_BUILD_PAYLOADS` names the `public/` folder each hidden module owns; the build deletes that folder from `dist/` while the module is off, so it never enters the bundle or npm's dependency review. The bytes and their origin are still reviewable: `scripts/hidden-payload-manifest.json` records each file's owner, upstream package and version, size and SHA-256, and `verify:module-hidability` fails when the tree, the manifest, the `PAYLOAD_UPSTREAM` table or `THIRD_PARTY_NOTICES.md` disagree.
+
+| File | Upstream | Owner module | Bytes | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `public/ocr/eng.traineddata.gz` | @tesseract.js-data/eng 4.0.0_best_int | `ocr-parser` | 2952873 | `45b4cb346724ac17…` |
+| `public/ocr/tesseract-core-simd-lstm.wasm.js` | tesseract.js-core 7.0.0 | `ocr-parser` | 3899472 | `c58b46a4c796c0b8…` |
+| `public/ocr/worker.min.js` | tesseract.js 7.0.0 | `ocr-parser` | 111307 | `576b7df7e3393e13…` |
+
+<!-- /KB:GENERATED:DEPENDENCIES -->
 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
@@ -105,9 +374,95 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 
 <!-- KB:GENERATED:LARGE_FILES -->
 
+These files are large or generated. Read the smallest part you need, with the command beside it, instead of opening the whole file.
+
+| File | Bytes | Ask it this way instead |
+| --- | --- | --- |
+| `EXTRACTION_INVENTORY.md` | 121,338 | grep the file path you care about |
+| `MODULES.md` | 176,441 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `HUMAN_QUEUE.md` | 124,631 | `npm run owner:queue` |
+| `docs/agent/team/wire/chats.md` | 1,032,193 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
+| `docs/agent/team/wire/bo.md` | 455,517 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
+| `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 283,838 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
+| `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
+| `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
+| `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
+| `docs/agent/team/wire/terry.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
+| `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
+| `src/components/README.md` | 113,150 | `rg` it for the component name |
+| `src/domain/README.md` | 49,786 | `rg` it for the module name |
+| `scripts/README.md` | 50,632 | `rg` it for the script or npm name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,292 | `rg` it for the gate name |
+| `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
+
+<!-- /KB:GENERATED:LARGE_FILES -->
+
+**File sizes (generated).**
+
+<!-- KB:GENERATED:FILE_SIZES -->
+
+These are the live byte sizes of every knowledge chapter and every rule file in `docs/agent/rules/`, read from the tree.
+
+| File | Bytes |
+| --- | --- |
+| `docs/knowledge/01-system-overview.md` | 10,891 |
+| `docs/knowledge/02-frontend.md` | 18,057 |
+| `docs/knowledge/03-data-and-storage.md` | 11,277 |
+| `docs/knowledge/04-domain-engines.md` | 13,864 |
+| `docs/knowledge/05-engine-features-app.md` | 15,640 |
+| `docs/knowledge/06-platform-build-release.md` | 16,022 |
+| `docs/knowledge/07-engineering-system.md` | 42,970 |
+| `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
+| `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
+| `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
+| `docs/agent/rules/AGENT_READING_MAP.md` | 6,271 |
+| `docs/agent/rules/AI_STUDIO_FAST_BOOT.md` | 3,969 |
+| `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,364 |
+| `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
+| `docs/agent/rules/ASSISTANT_ROUND.md` | 3,824 |
+| `docs/agent/rules/BROWSER_EVIDENCE.md` | 24,932 |
+| `docs/agent/rules/COVERAGE.md` | 176,348 |
+| `docs/agent/rules/DOC_CLAIMS.md` | 5,839 |
+| `docs/agent/rules/DOC_INDEX_ROWS.md` | 4,587 |
+| `docs/agent/rules/ENGINE_DIGEST.md` | 1,971 |
+| `docs/agent/rules/ENGINE_REPO_SETUP.md` | 6,257 |
+| `docs/agent/rules/FRIEND_TEST_KIT.md` | 12,699 |
+| `docs/agent/rules/GUARDRAILS.md` | 3,286 |
+| `docs/agent/rules/HIDE_MODULE.md` | 6,693 |
+| `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,099 |
+| `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,068 |
+| `docs/agent/rules/MEASURING.md` | 23,851 |
+| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 9,319 |
+| `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
+| `docs/agent/rules/NIGHTLY_UPKEEP.md` | 2,423 |
+| `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,717 |
+| `docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md` | 16,443 |
+| `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md` | 3,598 |
+| `docs/agent/rules/OWNER_QUEUE_DIGEST.md` | 3,969 |
+| `docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md` | 3,068 |
+| `docs/agent/rules/PEDIGREE_FROM_BACKUP.md` | 2,741 |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 |
+| `docs/agent/rules/PLATFORM_SHELLS.md` | 3,189 |
+| `docs/agent/rules/POLL_LIST.md` | 1,907 |
+| `docs/agent/rules/READING_CYCLE.md` | 6,342 |
+| `docs/agent/rules/RULE_DETAILS.md` | 10,683 |
+| `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,837 |
+| `docs/agent/rules/SILENT_CATCH_REASONS.md` | 12,050 |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 |
+| `docs/agent/rules/WEEKLY_DOC_SWEEP.md` | 2,742 |
+| `docs/agent/rules/WORKER_UPDATE.md` | 3,744 |
+
+<!-- /KB:GENERATED:FILE_SIZES -->
+
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
-`dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
-(`npm run knowledge:write`). The human queue is the opposite: `src/domain/humanAttentionRegister.ts`
+`dist/*` (`npm run build`), and the `KNOWLEDGE_BASE.md` link tree plus the generated blocks inside
+`docs/knowledge/*.md` (`npm run knowledge:write`). The human queue is the opposite: `src/domain/humanAttentionRegister.ts`
 is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
@@ -140,8 +495,9 @@ gate is being loosened.
 | A gate | `scripts/verify-*.ts` with the dual header, the npm script, `verify:gates` **and** a `ci.yml` step, `scripts/README.md` | `npm run audit:docs -- --check` (manual) |
 | A settled decision | a `soft`/`rule`/`gated` row in `docs/decisions/decisions.json`, with `where`, `gate` and `invariants` on a gated row | `verify:decisions` |
 
-**The self-updating knowledge base.** `KNOWLEDGE_BASE.md` is rendered from `docs/knowledge/*.md` plus
-live facts. The loop is: change code → `npm run knowledge:write` → commit the regenerated document with
-the change. `verify:knowledge-base` runs inside `verify:gates`, so a forgotten regeneration fails the
-same way a broken layer rule does. Facts regenerate themselves; the prose is curated, and the gate
-refuses a dependency or table with no written purpose.
+**The self-updating knowledge base.** `KNOWLEDGE_BASE.md` is a short link tree into the chapters in
+`docs/knowledge/*.md`; each chapter carries its own generated blocks from live facts. The loop is:
+change code → `npm run knowledge:write` → commit the regenerated index and chapters with the change.
+`verify:knowledge-base` runs inside `verify:gates`, so a forgotten regeneration fails the same way a
+broken layer rule does. Facts regenerate themselves; the prose is curated, and the gate refuses a
+dependency or table with no written purpose.

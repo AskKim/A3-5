@@ -52,6 +52,13 @@ pre-upgrade backup path.
 
 <!-- KB:GENERATED:SCHEMA -->
 
+0 tables are created by `PEDIGREE_SQLITE_SCHEMA` in `src/storage/sqliteSchema.ts`. The same DDL runs in the browser (sql.js), Android SQLite and the Apple/desktop native containers, so a column added here is a cross-platform migration.
+
+| Table | What it holds |
+| --- | --- |
+
+<!-- /KB:GENERATED:SCHEMA -->
+
 **The adapter.** `webSqliteAdapter.ts` is the primary store. It loads `sql.js`, runs
 `PEDIGREE_SQLITE_SCHEMA`, keeps the database in WASM memory, and persists the exported bytes. The
 adapter is split by concern so each part is testable: `sqliteIdbPersistence.ts` (image persistence,

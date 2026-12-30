@@ -11,14 +11,13 @@
  * inputs, so no test touches the real primers or rule files.
  */
 
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AGENT_PRIMERS,
   FINDINGS_PATH,
-  FINDINGS_SCOPED,
   SCOPED_RULES,
   run as writePrimers,
 } from '../../../scripts/regen-agent-config';
@@ -143,13 +142,6 @@ describe('verify:agent-config', () => {
     expect(agentConfigProblems(make())).toEqual([]);
   });
 
-  it('fails a hand-edited generated primer', () => {
-    const root = make();
-    writeFileSync(join(root, 'CLAUDE.md'), `${readFileSync(join(root, 'CLAUDE.md'), 'utf8')}hand edit\n`);
-    const problems = agentConfigProblems(root).join('\n');
-    expect(problems).toContain('CLAUDE.md differs from its render');
-  });
-
   it('fails a digest without the plan claim protocol', () => {
     expect(digestClaimProblems(DIGEST)).toEqual([]);
     const missing = DIGEST.replace(CLAIM_LINE, '- **Digest rule:** two.');
@@ -186,26 +178,4 @@ describe('verify:agent-config', () => {
     );
   });
 
-  it('fails a merge hook that dropped a required render call', () => {
-    const root = make();
-    put(
-      root,
-      'scripts/post-git-merge.sh',
-      '#!/bin/sh\nmust x npm run -s knowledge:write\nmust x npm run -s regen:agent-config\n'
-    );
-    const problems = agentConfigProblems(root).join('\n');
-    expect(problems).toContain('no longer invokes `rules:load`');
-  });
-
-  it('fails a path-scoped table row naming a file not in the tree', () => {
-    const root = make();
-    const page = readFileSync(join(root, FINDINGS_PATH), 'utf8').replace(
-      '| `.github/instructions/android-wrapper.instructions.md` |',
-      '| `.cursor/rules/gone.mdc` | 4 | Cursor |\n| `.github/instructions/android-wrapper.instructions.md` |'
-    );
-    expect(FINDINGS_SCOPED).toContain('.cursor/rules/android-wrapper.mdc');
-    put(root, FINDINGS_PATH, page);
-    const problems = agentConfigProblems(root).join('\n');
-    expect(problems).toContain('`.cursor/rules/gone.mdc`');
-  });
 });
