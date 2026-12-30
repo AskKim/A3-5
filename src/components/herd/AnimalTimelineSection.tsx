@@ -159,7 +159,7 @@ export function AnimalTimelineSection({
       {filteredEvents.length === 0 ? (
         <p className="text-xs text-[var(--workspace-muted)] py-2">
           {events.length === 0
-            ? 'No dated milestones recorded yet.'
+            ? 'No dated milestones recorded yet. Add a birth date in Edit Details, log weight or care, or start a breeding to add the first one.'
             : `No ${CATEGORY_LABELS[selectedCategory].toLowerCase()} milestones recorded yet.`}
         </p>
       ) : (
