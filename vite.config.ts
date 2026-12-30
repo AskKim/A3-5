@@ -1145,7 +1145,7 @@ export default defineConfig(() => {
           codeSplitting: {
             groups: [
               {
-                name: 'ImportExportHubScreen',
+                name: 'ih',
                 test: /[\\/]src[\\/](?:components[\\/]ColdStoreModal\.tsx|domain[\\/]coldStorePeek\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
@@ -1160,13 +1160,13 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
-                name: 'SettingsRouteView',
+                name: 'sv',
                 test: /[\\/]src[\\/]app[\\/]pedigreeCalendarClient\.ts$|[\\/]src[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]features[\\/]google-calendar[\\/]googleCalendarTransport\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
               {
-                name: 'BreedingScreen',
+                name: 'br',
                 test: /[\\/]src[\\/](?:domain[\\/](?:breedingCalendar|litterKitCount)\.ts|storage[\\/]weatherForecast\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
@@ -1192,7 +1192,7 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
-                name: 'SchedulerGantt',
+                name: 'sg',
                 test: /[\\/]src[\\/]domain[\\/](?:scheduler|p2pSyncProtocol)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
@@ -1206,25 +1206,25 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
-                name: 'archiveInspector',
+                name: 'ai',
                 test: /[\\/]src[\\/]domain[\\/]importedAnimalCompleteness\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
               {
-                name: 'shareablePedigreeCard',
+                name: 'sc',
                 test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket)\.ts|hidden-screen:ownershipLine)$/,
                 includeDependenciesRecursively: false,
                 priority: 43,
               },
               {
-                name: 'carrierGenetics',
+                name: 'cg',
                 test: /[\\/]src[\\/]domain[\\/](?:carrierGenetics(?:\.ts|[\\/].*)|genetics[\\/](?:alleleInference|genotypeParsing|speciesSpecs)\.ts|geneticsEngine\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 43,
               },
               {
-                name: 'SpeciesDashboardScreen',
+                name: 'sd',
                 test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|components[\\/](?:speciesMigration|speciesMemo)[\\/][A-Za-z0-9]+(?:\.ts|\.tsx)|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))|[\\/]node_modules[\\/]@askkim[\\/](?:cages[\\/]src[\\/]facilityBoard\.ts|pedigree-feed[\\/]src[\\/]feedInventory\.ts|pedigree-crm[\\/]src[\\/]clientCrm(?:\.ts|[\\/].*))$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
@@ -1246,7 +1246,7 @@ export default defineConfig(() => {
                 // tidy panel and its workspace tidy helper ride here too: their only static
                 // dependencies are this chunk and `offThreadWorkerClient`, so they trim
                 // ImportExportHubScreen with no new chunk, static edge or precache KiB.
-                name: 'aiStudioShared',
+                name: 'ui',
                 test: /[\\/]src[\\/](?:utils[\\/]webFileActions\.ts|components[\\/]schedulerGantt[\\/]ganttPrintLazy\.ts|app[\\/]ports[\\/]incomingFile\.tsx|components[\\/](?:importExport[\\/]ExportersSection\.tsx|hub[\\/](?:hubClasses\.ts|TidyPanel\.tsx))|domain[\\/]exporters[\\/]exporterLabels\.ts|app[\\/](?:adminQuickAddPack|ports[\\/](?:storageStress|pwaUpdateManager))\.ts|components[\\/](?:ModuleOwned|DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:workspaceTidy|arbaBreeds|mobileNavPrefs|displayPrefs|shareTargetInbox|shareTargetIntake|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/](?:useSpeciesReset\.ts|workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts)|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx)|(?:node_modules[\\/](?:@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))|qr-codes[\\/]src[\\/]qrCardDeepLink)\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
                 includeDependenciesRecursively: false,
                 priority: 40,
@@ -1299,7 +1299,7 @@ export default defineConfig(() => {
                 // over its ceiling in `verify:hidden-builds` (the all-content scenario) while the
                 // shipped build stayed under it. A hidden build must not be the one that decides
                 // where shared code lives, and textFormats rides along so the split costs no chunk.
-                name: 'calendarExport',
+                name: 'ce',
                 test: /[\\/]src[\\/]domain[\\/]calendarExport(?:[\\/][A-Za-z]+)?\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-calendar[\\/]src[\\/]calendarExport(?:[\\/][A-Za-z]+)?\.ts$|[\\/]src[\\/]engine[\\/]codecs[\\/]textFormats\.ts$|[\\/]src[\\/]components[\\/]ImageCompressionNotice\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 28,
@@ -1355,7 +1355,7 @@ export default defineConfig(() => {
                 // a file unless an older build left bundles behind. The half-write notice core rides
                 // here too, so the notice adds no chunk, precache entry or edge. The three sentences
                 // live in `domain-foundations` because the shell's Dismiss-only guard checks them.
-                name: 'speciesMigration',
+                name: 'sm',
                 // PRECACHE-DEDUP-1: the page-only SQLite backup transfer unit imports the workspace
                 // store entry chunk, so it cannot ride in `domain-backups` once the shared archive
                 // worker imports that chunk. It parks in this lazy chunk, which is loaded at startup
@@ -1413,7 +1413,7 @@ export default defineConfig(() => {
                 // Peer-delta merge and destructive-restore checksum are action-only: keep them
                 // together with the lazy archive chunk instead of every screen's backup/export
                 // chunk, so their imports reuse the archive chunk's existing edges.
-                name: 'backupArchive',
+                name: 'ba',
                 test: /[\\/]src[\\/](?:domain[\\/](?:backupArchive(?:\.ts|[\\/][A-Za-z0-9]+\.ts)|syncOutbox[\\/]merge\.ts|snapshotChecksum\.ts)|storage[\\/]opfs[\\/](?:rawDump|inspection)\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
@@ -1424,13 +1424,13 @@ export default defineConfig(() => {
                 // there too: a keeper opens them only after pressing Compare or Test, so they
                 // leave the Import/Export hub chunk while reusing this chunk's existing edges to
                 // the icons and shared foundations chunks.
-                name: 'ImportReviewSection',
+                name: 'ir',
                 test: /[\\/]src[\\/](?:components[\\/](?:external-importer[\\/](?:ImportReviewSection|ImportMappingSection)\.tsx|backup[\\/]BackupCompareModal\.tsx)|domain[\\/](?:importers[\\/]csvMappingRecipes\.ts|snapshotCompare\.ts))$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
               {
-                name: 'domain-backups',
+                name: 'bk',
                 // The backup parser joins this chunk: the Shows transfer planner reads shows through
                 // the same parser, and left alone that second importer split the parser into an
                 // extra chunk.
@@ -1453,7 +1453,7 @@ export default defineConfig(() => {
               {
                 // Restore inspection calls only `analyzeWorkspaceDataHealth`; it rides with the lazy
                 // `archiveInspector` chunk instead of the sample herd and purge modules.
-                name: 'archiveInspector',
+                name: 'ai',
                 test: /[\\/]src[\\/]domain[\\/](?:archiveInspector|dataHealthCheck)(?:\.ts|[\\/].*)$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
@@ -1461,7 +1461,7 @@ export default defineConfig(() => {
               {
                 // The support bundle builder, its text half and the tiny timestamp slug ride in one
                 // lazy chunk, so a bundle with no data loads neither backup chunk.
-                name: 'supportBundle',
+                name: 'sb',
                 test: /[\\/]src[\\/]domain[\\/](?:supportBundle|supportBundleText|backupTimestampSlug)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
@@ -1548,7 +1548,7 @@ export default defineConfig(() => {
                 // `qrCode` chunk, so grouping it here removes it from boot with no new chunk or
                 // static edge (audit 310). The other modules are the print/share primitives the
                 // automatic chunker already put in `qrCode`; listing them keeps that one chunk.
-                name: 'qrCode',
+                name: 'qr',
                 test: /[\\/]src[\\/]domain[\\/](?:styleTokens|qrCode|pairingLabel|pedigreeAncestorCell|pedigreePrintStyles|printPageBox|themePalettePrint)\.ts$|(?:[\\/]node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/]primitives[\\/]qrCodec\.ts$|[\\/]node_modules[\\/]@askkim[\\/]qr-codes[\\/]src[\\/]qrCode\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
