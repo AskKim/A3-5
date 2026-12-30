@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: The Suggestions Backlog list view: section cards, severity descriptions and links to the backlog file.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
+ */
 
 import { memo } from 'react';
 import { type BacklogSection, SUGGESTIONS_BACKLOG_PATH } from '../../domain/suggestionsBacklog';

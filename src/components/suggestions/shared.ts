@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: Shared class strings and field length helper for the Suggestions Backlog screen and its parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
+ */
 
 // Short keys a..o hold SHARED_CLASS_1..SHARED_CLASS_15, in order, so the minifier keeps one copy of each string.
 

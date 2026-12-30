@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared Getting Started class strings, choice and estimate types, step labels and first-run messages.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 import type { WorkspaceSnapshot } from '../../domain/models';
 export const CLASSES = {

@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Spreadsheet and JSON pedigree reader. Pure TypeScript, zero DOM dependencies.
+ *
+ * PART 1 — FOR HUMANS: Spreadsheet and JSON pedigree importer: reads multi-generation rows and cell values into animal records, pure TypeScript.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import {

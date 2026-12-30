@@ -4,6 +4,11 @@
  *
  * Shared class strings for the species dashboard cards and buttons. Keeping the repeated strings
  * here keeps the precached dashboard chunk inside its byte budget without changing any markup.
+ *
+ * PART 1 — FOR HUMANS: Shared class strings for the species dashboard cards and buttons, kept in one place for the precached dashboard chunk.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 export const CARD_TITLE_CLASS = 'font-display text-base font-semibold text-[var(--workspace-ink)]';
 export const CARD_FRAME_CLASS =

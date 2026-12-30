@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Form adapters for Judge Notebook assignments, clubs and expenses: defaults, cents and number parsing, and form to record conversions.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 import { createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft } from '@askkim/pedigree-judge/judgeNotebook';
 import { DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeClubContact, JudgeExpense } from '../../domain/models';

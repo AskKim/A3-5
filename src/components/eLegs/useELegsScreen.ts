@@ -1,5 +1,10 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later
  * E-Legs screen state, refs and handlers, moved from ELegsScreen.tsx.
+ *
+ * PART 1 — FOR HUMANS: E-Legs screen state, refs and handlers, moved from ELegsScreen.tsx.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Owns the screen state and returns the model object its parts receive.
  */
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';

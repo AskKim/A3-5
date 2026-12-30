@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Shared props type for the herd list card and its row sub-components.
+ *
+ * PART 1 — FOR HUMANS: Shared props type for the herd list card and its row sub-components.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 import type * as React from 'react';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';

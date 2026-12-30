@@ -6,6 +6,11 @@
  * empty workspace, sample herd or import. Pure presentation; `completeGettingStarted`
  * owns the write and optional sample seed. Sample counts load lazily and the tier budget
  * comes from the device-capability controller.
+ *
+ * PART 1 — FOR HUMANS: Three-step Getting Started screen: name the workspace, pick species, then choose an empty workspace, sample herd or import; pure presentation.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 
 import { type ComponentProps } from 'react';

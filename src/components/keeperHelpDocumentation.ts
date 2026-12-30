@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Drafted keeper help docs for the `documentation` module. The modal does not render them yet.
+ *
+ * PART 1 — FOR HUMANS: Drafted keeper help documents for the documentation module; the modal does not render them yet.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import { localSaveNoticeStates } from '../app/localSaveNotice';

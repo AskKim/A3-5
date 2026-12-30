@@ -50,7 +50,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `pedigreeCalculator/pedigreeSlotsAndSheet.ts` | Pedigree slot building, branch viewport, print-sheet plan and sheet notices. |
 | `pedigreeCalculator/speciesCoiEvaluator.ts` | Memoized species COI evaluators and pairing and animal COI helpers. |
 | `pedigreeAnalysis.ts` | Linebreeding checks and breed registration rules. |
-| `descendantTree.ts` | Builds a cycle-safe descendant chart from one foundation animal down through sons and daughters, and formats it as a printable poster. |
 | `pedigreeGapFinder.ts` | Ranks active animals closest to a full 3-generation pedigree and names only the highest-level missing ancestors, so the keeper knows which paper pedigrees unlock the most lineage. |
 | `pedigreeAnalytics.ts` | Founder contribution and trait heritability. |
 | `carrierGenetics.ts` | Which carrier traits an animal has and how they pass down. |
@@ -72,7 +71,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `rebreedPrefill.ts` | Checks whether both parents from a past litter are still available to breed again and lists helpful heads-ups (archived, sample, already pending, or rest window); never auto-saves a breeding. |
 | `pairingLabel.ts` | One "Dam × Sire" name for every screen that prints a pairing, with "Unknown Sire" when the father was never recorded. |
 | `fosterPairing.ts` | Foster-kit pairing between two litters born close together: lists eligible same-species dams within ±10 days and reads/writes the plain-English summary note line. |
-| `calendarExport.ts` | RFC 5545 calendar export of tasks and breeding dates. |
 | `calendarExport/genericIcs.ts` | Generic RFC 5545 ICS builder with escaped text, folded lines, deterministic UID and output metadata. |
 | `calendarExport/googleCalendar.ts` | Deterministic Google Calendar event ids, event payloads and external calendar web URLs. |
 | `calendarExport/multiSpeciesAgenda.ts` | Multi-species agenda builder returning sorted task and birth items with overdue flags. |
@@ -108,14 +106,13 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `speciesMigration.ts` | Moving animals and linked records between species. |
 | `speciesMemo.ts` | Per-species scratch-pad tidying and formatting. |
 | `memoTemplates.ts` | Ready-made plain-text templates for each species memo pad, plus the helper that pins a short safe preview to that species' dashboard. |
+| `lossTrendSummary.ts` | Groups exit and loss records by season, age group (kit / junior / senior), and cage zone, with optional cause/loss tags, so recurring health patterns are visible. Blank tags, ages or zones are grouped as "Unspecified"; nothing is guessed. |
 
 ## Herd, housing and daily work
 
 | File | Owns |
 | --- | --- |
-| `facilityBoard.ts` | Cages, hutches and pastures grouped by barn row, with occupancy. |
 | `growoutSpaceCalc.ts` | Calculates separate male, female and unknown-sex growout pen counts so known males and females are never planned in the same pen. |
-| `journal.ts` | Private, date-organised journal entries. |
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
 | `speciesDueCounts.ts` | Counts overdue and due-today chores for each species so the species switcher shows which barn needs attention first, with no clutter when nothing is due. |
 | `seasonalTaskPacks.ts` | Ready-made seasonal barn-prep chore packs (Winter Freeze, Summer Heat, Show Season Kickoff, Spring Sanitize) that preview before adding and skip open duplicates. |
@@ -132,22 +129,24 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `compareTwoAnimals.ts` | Builds the side-by-side comparison rows for two selected animals, marks differences case-insensitively and uses '—' for missing or blank values. |
 | `savedViews.ts` | Remembers the last list filter and saves named 1-tap views (like "For Sale" or "Active Withdrawal") per species, keeping sample herd views separate. |
 | `sequentialTattooId.ts` | Remembers an optional per-species tattoo or ear-tag pattern (like WC26-01) and suggests the first unused number in that species. |
-| `reportCatalog.ts` | The report list per species, with titles and descriptions. |
 | `reportGenerators.ts` | Building each species report from stored records. |
 | `binder.ts` | A printable herd binder for one species; `binderSections.ts` holds its page sections — the cage capacity table, show placements, judge notes and E-Leg pages — which `binder.ts` assembles into one printable document. |
-| `growthAnalytics.ts` | Weight gain, comparative weights and litter survival. |
 | `growthAnalytics/chartModel.ts` | Comparative growth chart model and shared chart colours. |
 | `growthAnalytics/dayMath.ts` | Signed and non-negative day differences and meteorological season resolution. |
 | `growthAnalytics/growthSeries.ts` | Target-weight interpolation, per-animal growth series and the workspace cohort benchmark curve. |
-| `feedInventory.ts` | Feed stock, lot numbers read from a tag photo, expiry clearing. |
-| `healthReference.ts` | Health reading links, the vet-PDF folder pointer and its backup reminder. |
-| `healthReferenceConcerns/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of `healthReference.ts`. |
-| `healthReferenceConcerns/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of `healthReference.ts`. |
-| `healthReferenceConcerns/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of `healthReference.ts`. |
-| `healthReferenceConcerns/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of `healthReference.ts`. |
+| `healthReferenceConcerns/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of the former module. |
+| `healthReferenceConcerns/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of the former module. |
+| `healthReferenceConcerns/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of the former module. |
+| `healthReferenceConcerns/wikiSources.ts` | Built-in health wiki source policy — restricted and preferred source catalogs, plus the domain, URL and language rules that match them; moved out of the former module. |
 | `treatmentPresets.ts` | Saved treatment presets (medication name, dose note, route, withdrawal days) that a keeper reuses for routine preventative care, stored per species on this device only. |
 | `healthWatchPins.ts` | Short "Watch Closely" pins for one animal (3 or 7 days, with a reason), UTC check-in due math, and safe species-scoped storage capped at 50 active pins. |
 | `weightRangeCheck.ts` | Compares an animal's weight with a breed's optional min/max weight bounds and stores the keeper's own bounds per breed on this device. |
+| `barnSitterSheet.ts` | A stripped-down care sheet for a helper or family member: animal photo and name, feed scoop amount, water and diet notes, active medications with dosing times, and emergency contacts, ordered by cage row. No money, CRM, buyer or genetics data appears on it. |
+| `dailyBarnWrapUp.ts` | Builds the calm "Today's Wrap-Up" summary: what was logged today (weights, completed tasks, breedings and births, treatments) and which open tasks slipped past today. |
+| `feedBurnRate.ts` | Estimates how much feed is used per day from logged feed batches and intake allocations, then works out how many days of feed are left, the projected run-out date, and the cost per animal per day. Shows "Not enough usage data yet" when there is no allocation history instead of inventing a rate. |
+| `feedShoppingList.ts` | Builds one feed-run checklist from low-stock feed batches and pinned Memo Pad barn supply items. Feed lines say what to buy and how much, lowest stock first. |
+| `journalOnThisDay.ts` | Finds journal entries from the same calendar day in earlier years, so a keeper can compare last year's lambing, feeding or health notes with today. It also keeps one optional barn or weather photo per journal entry in safe storage that never crashes when blocked. |
+| `quarantineTimer.ts` | Works out when a quarantined animal's isolation ends, how many days are left, and the gentle biosecurity reminder to keep it out of breeding pens until then. |
 
 ## Backups, sync and storage policy
 
@@ -212,6 +211,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `photoMaintenance.ts` | Photo footprint measurement and orphan detection. |
 | `photoCompare.ts` | Pure helpers behind the Before & After photo compare view — oldest-to-newest photo order, the UTC day gap and honest labels when a date is missing. |
 | `deviceCapability.ts` | How much this device can hold, from what it reports. |
+| `syncAndExports/syncExportBuildersMarkup.ts` | Static HTML and CSS builders extracted from syncExportBuilders.ts so its logic stays small to read. |
 
 ## Printing, shows and documents
 
@@ -230,19 +230,15 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `batchPrint/fileName.ts` | The batch-print download file name — workspace, species, layout, animal count and date stamp. |
 | `batchPrint/layouts.ts` | The batch-print layout ids and their specs — page counts, supported options and labels. |
 | `batchPrint/options.ts` | Batch-print options — defaults from settings, page count and species-scoped animal selection. |
-| `binderDividerTabs.ts` | Groups animals by breed, sex or cage section into printable binder divider tabs (blanks under `Unspecified`, sorted deterministically) and builds the black-on-white divider pages. |
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
 | `stockSheetPrint.ts` | The tick sheet for the animals a keeper ticks in the herd: one portrait Letter page, twelve animals, each line a tick box, the animal as the keeper's naming setting shows it, its number, its birth date, a twelve-character show-class blank and one short note rule. A larger selection prints the first twelve and says so. The field list is one constant, ready for a later "choose which fields show". |
-| `withdrawalHoldPoster.ts` | The large-print black-and-white barn poster of active medication withdrawal holds: animal, tattoo, cage, medication, text HOLD status and bold CLEAR ON date. Expired holds drop off, a hold clearing today stays, and a missing clear date is pinned first with CLEAR DATE MISSING — HOLD in bold. Empty state names the as-of date. |
 | `breedingTickSheetPrint.ts` | The tick sheet of recent breedings for the Tasks screen: one portrait Letter page, one line per breeding from the last 35 or 60 days, each a tick box, the sire, the dam, the bred date and the due date. Row height is one rule: a full page of rows reaches the bottom of the page, a short list keeps a comfortable height and stops, and a long list never squeezes below the minimum. |
 | `tasksScreenPrint.ts` | The paper copy of the tasks the Tasks screen is showing: the same filtered and sorted rows, in order, each a tick box, title, due date, category, priority and linked animal. Letter portrait, black ink on white; rows never split across a page and the table header repeats on each printed page. |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
 | `memorialKeepsakeDocument.ts` | Builds the printable Memorial Keepsake card HTML for the print preview. |
 | `memorialSummary.ts` | The facts behind a deceased, retired or archived animal's memorial keepsake: lifespan, offspring counts and show honors. |
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
-| `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |
 | `deepLinkRoutes.ts` | Which workspaces an outside `?route=` link may open, for QR links, app shortcuts and the Android shell. |
-| `qrCardDeepLink.ts` | Checks that a scanned cage-card QR code points to an animal or cage inside this app, and blocks unsafe or outside links. |
 | `routePaths.ts` | The path each deep-linkable screen is prerendered at, and the reverse lookup the boot resolver and the offline worker share. |
 | `swNavigationPlan.ts` | What the offline worker answers for a path: the landing page, a screen this build emits, or the not-found page. |
 | `shareTargetInbox.ts` | The cache layout where a share-sheet POST parks a file until the import hub collects it. |
@@ -250,21 +246,25 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
 | `saleSheetExport.ts` | Builds one stand-alone "Available Animals" page for 2 to 8 ticked animals, offline and with no scripts, sharing the herd's COI and pedigree helpers with `breederShowcase.ts`. |
 | `showDocuments.ts` | Show entry forms and remark cards. |
-| `showResults.ts` | Show results, awards and grand-championship progress. |
 | `showsTransfer.ts` | Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added through the shared backup show parser. |
 | `syncAndExports/thermalLabelPresetTypes.ts` | The names of the ready-made thermal cage card presets, shared so the card builder and the preset list do not import each other. |
 | `syncAndExports/thermalLabelPresets.ts` | Ready-made layout presets for thermal cage cards — big print for quick barn reads, QR barn cards and show carrier tags. |
+| `batchPrint/batchPrintMarkup.ts` | Static HTML and CSS templates and the compact three-generation table builder extracted from batch print documents. |
+| `blankIntakeSheet.ts` | A printable blank Buy / Intake Card for a show or auction: clean boxes for Name, Ear #, Breed, Variety, Sex, DOB, Price, Sire/Dam and Breeder Contact, filled in by pen and scanned back into the app later. Black ink on pure white only, so it scans cleanly. |
+| `fullBinderPack.ts` | One click builds the whole herd binder: cover sheet, table of contents, active roster, active withdrawal holds, cage layout, and optional 3-gen pedigrees, in a single printable document. |
+| `importers/csvPedigreeRowReader.ts` | Multi-generation CSV row reader and its cell parsers for csvPedigreeImporter.ts. |
+| `showEntryCheck.ts` | Pre-flight entry checklist for a show string: flags every entered animal that is missing an Ear #, Variety or Sex, has no recent Weight, or carries an active medication withdrawal hold, before the keeper mails or emails entries. |
+| `showPackingList.ts` | Builds the show-day packing checklist from show entries, care logs, active withdrawal holds and animal needs. |
+| `vetVisitPacket.ts` | Builds a one-page Veterinary Visit Packet from records the app already holds: signalment, age, body condition score, up to six recent weights, every active medication withdrawal (even when the log is older than 14 days) and the last 14 days of care notes. Missing fields print "Not recorded". All user text is escaped before it reaches the print HTML. |
 
 ## Money, people and fiber
 
 | File | Owns |
 | --- | --- |
-| `economicsLedger.ts` | Costs, income, meat/pelt yields and 4-H record-book figures. |
-| `economicsLedger/margins.ts` | Per-animal and per-litter profit margins; moved out of `economicsLedger.ts`. |
-| `economicsLedger/output.ts` | CSV and HTML output formatters for the economics ledger, processing logs and youth-project report; moved out of `economicsLedger.ts`. |
+| `economicsLedger/margins.ts` | Per-animal and per-litter profit margins; moved out of the former module. |
+| `economicsLedger/output.ts` | CSV and HTML output formatters for the economics ledger, processing logs and youth-project report; moved out of the former module. |
 | `lostAndFound.ts` | The Admin Lost & Found list as data: each row's door (a route, the 404 document, or a panel demo), the 30-day window arithmetic, and the rule that shows the newer of the committed log and the browser's own. |
 | `mileageTaxLog.ts` | Business mileage and the tax-ready report. |
-| `clientCrm.ts` | Buyers, waitlists, reservations and sales agreements. |
 | `clientCrm/agreement.ts` | Generates the escaped HTML sales agreement from reservation and animal data. |
 | `clientCrm/csv.ts` | CSV formatters for clients, waitlist entries and reservations. |
 | `clientCrm/reminders.ts` | Evaluates CRM follow-up and deposit reminders and the dashboard summary. |
@@ -272,8 +272,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `clientCrm/shared.ts` | CRM interfaces, status sets, labels and re-exported shared helpers. |
 | `clientCrm/waitlist.ts` | Matches waitlist entries to available animals that fit the request. |
 | `sourceBreederDirectory.ts` | Read-only directory built from `Animal.breederName`, without creating CRM contacts or mixing in owner or buyer names. |
-| `judgeNotebook.ts` | Judge assignments, contacts, travel, expenses, bids and printable forms. |
-| `woolFiber.ts` | Wool/fiber harvest figures and the German Angora judging scale. |
+| `buyerMessageTemplates.ts` | Ready-to-edit buyer messages for waitlist matches, deposits, pickups and post-sale check-ins. Each message fills in the buyer name, animal name or tattoo, balance due and pickup date. Nothing is sent automatically; the keeper copies the text or taps a link. |
 
 ## App metadata, governance and registries
 
@@ -286,7 +285,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `supportBundle.ts` | Packing logs (and optionally data) into one support file. |
 | `supportBundleText.ts` | Pure text, JSON, e-mail and build-stamp strings for the support report; keeps the backup archive import off the Developer route. |
 | `themePalette.ts` | The colour palette and custom-colour maths. |
-| `themePaletteBinder.ts` | Fixed binder print colours. |
 | `themePaletteGoogle.ts` | Google sign-in mark colours. |
 | `themePalettePrint.ts` | Fixed pedigree print preset colours. |
 | `styleTokens.ts` | Shared pixel breakpoints and media-query strings for the app and generated pages (audit 93). |
