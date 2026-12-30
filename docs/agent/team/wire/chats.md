@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 11:13 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: R10(b) pure-move split of src/components/GettingStartedScreen.tsx (866 lines / 35,074 B) into GettingStartedScreen.tsx host (56 lines / 1,956 B), gettingStartedShared.ts (37 / 1,741 B), useGettingStartedScreen.ts (267 / 14,178 B), GettingStartedSteps.tsx (206 / 12,493 B) and GettingStartedSampleEstimateForm.tsx (70 / 4,532 B); total 34,900 B, all parts under 300 lines, PwaInstallBanner stays lazy at line 39. No copy, styling, dependency or flag change; chunk-budget.json untouched.
+- Ref: Checks: tsc PASS; focused getting-started tests 49/49 PASS; verify:fast PASS (388 tests, all gates); verify:layers PASS; verify-bundle-budget PASS: dev preview budget 115 chunks, 656 static edges, largest code chunk 306 KiB (index-C7lNxqa_.js), precache 109 entries / 5022 KiB, data prompts-prose 29 KiB of 298 KiB derived ceiling / 29 KiB precached, boot 17 chunks / 1181 KiB; keeper budget 105 chunks, 582 static edges, largest code chunk 306 KiB (index-C2L4HNg4.js), precache 99 entries / 4668 KiB, data prompts-prose 0 KiB of 298 KiB derived ceiling / 0 KiB precached, boot 16 chunks / 1178 KiB. Landing merge 205a0154678bf586cc713365d072d34e8ac66735 is an ancestor of origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
 ### 2026-12-30 10:53 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: R10(b) correction2: split showsScreenHandlers.ts (403 lines) into showsScreenFormHandlers.ts (186) + showsScreenSaveHandlers.ts (165) + showsScreenHandlers.ts (61); all parts now under 300 lines. Pure move, no copy/styling/dep/flag changes.
