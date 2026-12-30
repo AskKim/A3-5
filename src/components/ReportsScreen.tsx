@@ -20,7 +20,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
 import { ReportsDirectory } from './reportsScreen/ReportsDirectory';
 import { buildLossTrendSummary } from '../domain/lossTrendSummary';
-import { buildBarnSitterSheetHtml } from '../domain/models';
+import { buildBarnSitterSheetHtml, buildFullBinderPack } from '../domain/models';
 import { isSameSpecies } from '../domain/models/helpers/displayText';
 import { ReportsPreview } from './reportsScreen/ReportsPreview';
 import { NoSpeciesReports } from './reportsScreen/EmptyStates';
@@ -363,6 +363,33 @@ export function ReportsScreen(props: ReportsScreenProps) {
           htmlContent={state.printPreview.html}
           onClose={() => state.setPrintPreview(null)}
         />
+      )}
+
+      {state.selectedSpeciesProfile && (
+        <div className="flex flex-wrap justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const speciesName = state.selectedSpeciesProfile!.name;
+              const doc = buildFullBinderPack({
+                animals: props.snapshot.animals,
+                careLogs: props.snapshot.careLogs,
+                cages: props.snapshot.cages,
+                speciesName,
+                workspaceName: props.snapshot.settings.workspaceName,
+                settings: props.snapshot.settings,
+              });
+              state.setPrintPreview({
+                title: doc.title,
+                filename: doc.filename,
+                html: doc.html,
+              });
+            }}
+            className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+          >
+            Build Full Binder
+          </button>
+        </div>
       )}
     </div>
   );
