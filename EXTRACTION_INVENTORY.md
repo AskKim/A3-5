@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (317 Non-Test Files: 62 in `src/engine/`, 255 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (318 Non-Test Files: 62 in `src/engine/`, 256 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -177,6 +177,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/bodyConditionScale.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/bootEntryLocks.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/breederShowcaseContent.ts` — `pedigree-domain` — Static HTML and CSS templates for the breeder showcase exporter, split from `breederShowcase.ts` so the logic file stays small.
 - `src/domain/breedingCalendar.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingPairingEdit.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingTickSheetPrint.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
