@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 08:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-93 Show-Day Packing Checklist & Truck-Load Card: pure helper src/domain/showPackingList.ts + 10 tests + ShowsScreen packing UI; merged origin/main fb30b7c2b9; regenerated knowledge pages and EXTRACTION_INVENTORY.md
+- Ref: Ref: Merge d5df13f915a37fc21ee4cdb7c2a33d9458328e67 on origin/main (queue-1798636198130-dd427f4). Preflight passed. Dev preview 5018 KiB <= 5022 KiB. Shows module stays hidden; packing UI 360/1280 px browser check still needed.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 ### 2026-12-30 07:54 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
 
 - Did: Landed WO-111 Slice B journal UI: new src/components/journal/JournalOnThisDayCard.tsx shows same-day entries from earlier years above the timeline (newest year first, hidden when no earlier match), and new src/components/journal/JournalEntryPhotoControl.tsx adds, views and removes one photo per entry with a plain role=status notice when storage is blocked or full. Escape closes the photo dialog and restores focus; entry text is never touched. Added removeJournalPhotoAttachment to src/domain/journalOnThisDay.ts and 5 new jsdom tests in src/components/__tests__/journalOnThisDay.ui.test.tsx. JournalScreen grew by 3 lines; both new UI files are under 300 lines.
