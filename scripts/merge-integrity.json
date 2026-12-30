@@ -140,6 +140,16 @@
         "src/components/README.md"
       ],
       "reason": "The breeding bindings split pushed the keeper precache over its ceiling; this merge folds the single-use hook wrappers back into useBreedingBindings.tsx and drops the README rows that named the deleted modules. The 11 module deletions and the README rollback are the intended trim, not lost edits."
+    },
+    {
+      "merge": "96bcdcc7a278f827ec0ab83b7fef16b2745031fc",
+      "paths": [
+        "docs/agent/findings/MODULE-CHART-CAGES-2026-12-30.md",
+        "docs/agent/findings/MODULE-CHART-STORAGE-FORECAST-2026-12-30.md",
+        "docs/agent/findings/MODULE-CHART-WOOL-2026-12-30.md",
+        "docs/agent/findings/MODULE-CHART-YOUTH-FFA-BOOKS-2026-12-30.md"
+      ],
+      "reason": "Daily retired-docs sweep: this merge brings origin/main into queue/sweep-retired-docs-2026-12-30 and intentionally drops the four findings pages main added after the fork, so the whole docs/agent/findings/ folder is deleted as the work order asks."
     }
   ]
 }

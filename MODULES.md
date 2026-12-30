@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1543
+- **Total Non-Test Source Modules:** 1552
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1430 (92.7%)
-  - Domain Engines (`src/domain/`): 366
+- **Content-Specific Modules:** 1439 (92.7%)
+  - Domain Engines (`src/domain/`): 368
   - App Composition & Configs (`src/app/`): 68
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 749
+  - UI Screens & Modals (`src/components/`): 756
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1430)
+## 2. Content-Specific Modules (1439)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (366)
+### Domain Engines & Compatibility Facades (`src/domain/`) (368)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -238,6 +238,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/breedingTickSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedSpelling.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bulkHerdUpdates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/buyerMessageTemplates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarFilters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportApply.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportMatching.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -289,6 +290,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/fosterPairing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/freshShellReloadKeys.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/fullBinderPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/ganttPrintSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/geneticGoalFinder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/alleleInference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/genotypeParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -869,7 +871,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (749)
+### Content-Specific UI Screens & Modals (`src/components/`) (756)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -993,6 +995,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/calendarScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendarScreen/useCalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/BuyerMessagesPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientsTab.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1136,6 +1139,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/FeedRunListSheet.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FounderAndHeritabilityPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GeneticsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/gettingStarted/GettingStartedSampleEstimateForm.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/gettingStarted/gettingStartedShared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/gettingStarted/GettingStartedSteps.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/gettingStarted/useGettingStartedScreen.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/GettingStartedScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalScreen.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1445,6 +1452,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/SaveFailureNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/saveFailureScope.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/SchedulerGantt.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/ganttPrintLazy.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/schedulerGantt/GanttPrintSheetButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/schedulerGantt/SchedulerGanttChart.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/schedulerGantt/SchedulerGanttImplementation.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/schedulerGantt/SchedulerGanttP2pDrawer.tsx` | Content-specific React screen, panel, or modal component. |

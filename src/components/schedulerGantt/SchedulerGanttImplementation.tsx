@@ -81,6 +81,8 @@ const SHARED_CLASS_2 = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(-
 const SHARED_CLASS_5 = 'min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
 import { renderSchedulerGanttChart } from './SchedulerGanttChart';
 
+import { P as GanttPrintSheetButton } from './ganttPrintLazy';
+
 
 interface SchedulerGanttProps {
   speciesProfile: SpeciesProfile;
@@ -144,6 +146,7 @@ export function SchedulerGantt({
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [escalatingBusy, setEscalatingBusy] = useState(false);
   const [rescheduleBusyId, setRescheduleBusyId] = useState<string | null>(null);
+
 
   // Drag-and-drop state
   const [dragState, setDragState] = useState<ActiveDragState | null>(null);
@@ -661,6 +664,10 @@ export function SchedulerGantt({
             />
             Show Done
           </label>
+
+          <React.Suspense>
+            <GanttPrintSheetButton a={timeline} b={settings} c={taskTitleContext} d={formatSystemTaskTitle} />
+          </React.Suspense>
         </div>
 
         {p2pSyncEnabled && (
