@@ -669,12 +669,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   ownership: {
     id: 'ownership',
-    title: 'Ownership',
-    summary: 'Lease and co-ownership.',
+    title: 'Co-Ownership / Lease',
+    summary:
+      'In Edit on an animal only, with no launcher, route or Quick-Jump entry. An optional “Co-Ownership / Lease (optional)” fold holds “Arrangement” (“Sole owner”, “Co-owned”, “On lease”, “Stud service”), “Partner farm or person (optional)”, “Lease return date (optional)” and “Custom pedigree line (optional)” (placeholder “Owned by Farm A / Leased to Farm B”). The fold opens by itself when an arrangement, partner, date or custom line is saved. When the Shareable Pedigree Card is on, it prints “Owned by <owner> / Co-owned with <partner>”, “Owned by <owner> / Leased to <partner>” or “Owned by <owner> / Stud service: <partner>”; a custom line wins, and a plain Sole owner adds no line.',
     suite: 'src/domain/__tests__/ownershipAttribution.test.ts',
     evidence: 'tested',
-    hideEffect: 'launcher',
-    hideNote: 'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. Set `ownership` ACTIVE in src/app/moduleHiderIds.ts.',
+    hideEffect: 'controls',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `ownership` ACTIVE in src/app/moduleHiderIds.ts. While hidden the animal editor omits the Co-Ownership / Lease (optional) fold; the Owner field, the More details (optional) folds and the rest of the editor stay. The keeper build stubs out the fold, its save helper and the Shareable Pedigree Card attribution line.',
   },
   'vet-visit-packet': {
     id: 'vet-visit-packet',

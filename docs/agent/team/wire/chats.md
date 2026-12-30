@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 16:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the ownership row on the dev preview at 390x844 with the sample rabbit herd: no launcher, route or Quick-Jump entry; reached from Edit on an animal. The Co-Ownership / Lease (optional) fold has Arrangement (Sole owner, Co-owned, On lease, Stud service), Partner farm or person (optional), Lease return date (optional) and Custom pedigree line (optional). When the Shareable Pedigree Card is on, it prints the ownership line; custom line wins; plain Sole owner adds no line. Hidden omits the fold; Owner field, More details folds and rest of editor stay; keeper stubs fold, save helper and attribution line. Reworded the one row, title Co-Ownership / Lease, set hideEffect controls; no new class; no trim; no findings page or index rows; Pedigree letter-label defect left for Kim; vet-visit-packet untouched.
+- Ref: ownership row in src/app/moduleReferenceTable.ts; main 6f1676404; walk in dev preview at 390x844; queue branch to follow.
+- Do not repeat: Land through the Merge Train; vet-visit-packet and later rows wait.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 15:43 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the descendants row on the dev preview at 390x844 with the sample rabbit herd: Pedigree-only, no launcher, route or Quick-Jump entry; controls are the Kit (1): offspring strip, counts status, Descendant Poster button and Active only checkbox. Reworded the one row from the walk, set hideEffect controls, and named what stays while hidden (Pedigree Kit (1): chips and other Pedigree actions; module stubbed in keeper). No new hide-effect class needed; no trim; no findings page or index rows; Pedigree letter-label defect left for Kim; ownership and other rows untouched.
