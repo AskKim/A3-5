@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: ownership row in src/app/moduleReferenceTable.ts; main 6f1676404; walk in dev preview at 390x844; queue branch to follow.
 - Do not repeat: Land through the Merge Train; vet-visit-packet and later rows wait.
 - Chat: freebuff/156372fd3acb2278f423c9e5
+### 2026-12-30 16:58 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: DEV-PRECACHE-ROOM-1 follow-up: landed the parked DevelopmentScreen split (host 238 lines / 11,481 B, useDevelopmentScreenState 214 / 10,673 B, useDevelopmentScreenHandlers 260 / 11,374 B; total 712 lines / 33,528 B against the 842-line / 32,499 B main file; per-file byte cap +5% = 34,124 B holds for all three). tsc, focused development screen tests (30 pass), verify:layers, verify:bundle-budget all green; Admin and Developer remain precached; no budget file, ceiling, floor or gate pin touched; no further chunk moved out of precache.
+- Ref: Split landed on origin/main at SHA (read back after land); dev preview code precache 5,107,606 B before -> 5,110,939 B after (108 entries, +3,333 B); keeper unchanged; spare room under 5,142,528 B ceiling = 31,589 B.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-30 15:43 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
