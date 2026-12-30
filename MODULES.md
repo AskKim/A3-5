@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1511
+- **Total Non-Test Source Modules:** 1512
 - **Reusable Framework (non-content-specific):** 113 (7.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1398 (92.5%)
-  - Domain Engines (`src/domain/`): 364
+- **Content-Specific Modules:** 1399 (92.5%)
+  - Domain Engines (`src/domain/`): 365
   - App Composition & Configs (`src/app/`): 68
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1398)
+## 2. Content-Specific Modules (1399)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (364)
+### Domain Engines & Compatibility Facades (`src/domain/`) (365)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -343,6 +343,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/universalPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/interruptedActionNotice.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/journalOnThisDay.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/litterKitCount.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/litterNameThemes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/lossTrendSummary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
