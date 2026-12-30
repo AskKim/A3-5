@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * The E-Legs ledger filters, rows, certificate upload panel and certificate lightbox, moved from ELegsScreen.tsx.
+ *
+ * PART 1 — FOR HUMANS: The E-Legs ledger filters, rows, certificate upload panel and certificate lightbox, moved from ELegsScreen.tsx.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 
 import { Check, Loader2 } from 'lucide-react';

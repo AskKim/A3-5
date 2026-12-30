@@ -55,6 +55,7 @@ folder's own rules below say what may import what.
 | `pedigreeOcrSummary.ts` | The pedigree card's six OCR fields — name, tattoo, birth date, registration number, breed, weight — as rules over the generic extractor in `@features/ocr-parser`. Its own module so the boot wiring does not import the hidden OCR module: load it at the click that runs a scan. |
 | `animalProfileSchema.ts` | The animal record schema: required fields, validation and the serialized profile shape. |
 | `PlatformBridgeContext.tsx` | React context that gives every screen the platform bridge without threading it through props. |
+| `moduleReferenceTable.ts` | Raw Admin module reference data: each module's backing, evidence status, check author and hide effect, split from the module reference helper so chart helpers stay cheap to read. |
 
 `ports/` is the boundary components are allowed to use for store and platform access, so a screen can
 read what it needs without importing `src/storage` or `src/hooks/workspaceStore` internals. Each port is

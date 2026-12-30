@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Certificate helpers and the E-Legs row builder, moved from ELegsScreen.tsx.
+ *
+ * PART 1 — FOR HUMANS: Certificate helpers and the E-Legs row builder, moved from ELegsScreen.tsx.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import { computeAnimalShowSummary, type AnimalELegVaultItem } from '@askkim/pedigree-shows/showResults';

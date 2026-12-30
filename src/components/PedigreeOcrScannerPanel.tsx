@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Host for the Pedigree OCR scanner panel: composes its four part components and the scanner state hook.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 
 import { PedigreeOcrScannerPanelPart1 } from './pedigreeOcr/PedigreeOcrScannerPanelPart1';

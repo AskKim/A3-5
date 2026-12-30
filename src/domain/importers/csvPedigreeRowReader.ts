@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * Multi-generation CSV row reader and its cell parsers for `csvPedigreeImporter.ts`.
+ *
+ * PART 1 — FOR HUMANS: Multi-generation CSV row reader and its cell parsers for csvPedigreeImporter.ts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import { sanitizePlainText, sanitizeSingleLineText } from '../inputSanitization';

@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Builds formal and blank pedigree HTML exports, print options, file names and the certificate footer from the sync and export markup helpers.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';

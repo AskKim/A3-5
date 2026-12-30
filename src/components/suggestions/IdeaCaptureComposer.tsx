@@ -1,4 +1,11 @@
 /** @license SPDX-License-Identifier: AGPL-3.0-or-later */
+/**
+ *
+ * PART 1 — FOR HUMANS: The idea capture composer: draft input, validation, add and cancel actions and save status.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
+ */
 
 import { Check, Lightbulb, X } from 'lucide-react';
 import React, { memo, useEffect, useId, useRef, useState } from 'react';
