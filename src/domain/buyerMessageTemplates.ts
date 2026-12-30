@@ -269,6 +269,7 @@ export function readBuyerMessageTemplates(): BuyerMessageTemplate[] {
     const parsed: unknown = JSON.parse(raw);
     return normalizeBuyerMessageTemplates(parsed);
   } catch {
+    // Blocked storage or corrupt JSON: fall back to the built-in default templates.
     return normalizeBuyerMessageTemplates(null);
   }
 }

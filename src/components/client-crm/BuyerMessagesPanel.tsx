@@ -197,6 +197,7 @@ export function BuyerMessagesPanel({
       await navigator.clipboard.writeText(rendered.body);
       setStatusMessage('Message copied. Paste it into your messages app.');
     } catch {
+      // Clipboard permission can be denied on some hosts; show the manual-copy hint instead.
       setStatusMessage('Could not copy. Select the preview text and copy it yourself.');
     }
   };
