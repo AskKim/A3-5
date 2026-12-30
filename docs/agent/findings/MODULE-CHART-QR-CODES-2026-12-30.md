@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-QR-CODES — QR codes row omits the Herd and Bench Scan Card buttons, the hub subtitle words, and the cage card QR controls
 
-**Status:** Open, not fixed.
+**Status:** FIXED — row words corrected in commit `ef74bde3d`, merged as `a059403c2` (2026-12-30). Only the row words were fixed; the app itself was not changed.
 
 ## PART 1 — FOR HUMANS
 
