@@ -15,6 +15,8 @@
 
 import { Package, Plus, Printer, QrCode, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { PrintPreviewModal } from './PrintPreviewModal';
+import { buildBarnSitterSheetHtml } from '../domain/barnSitterSheet';
 import {
   evaluateCageAssignmentCapacityWarning,
 } from '../domain/alerts';
@@ -86,6 +88,11 @@ export function FacilityPenBoard({
   const [scheduleNextTaskOnMaint, setScheduleNextTaskOnMaint] = useState(true);
   const [pendingCageAssignConfirm, setPendingCageAssignConfirm] =
     useState<PendingCageAssignConfirm | null>(null);
+  const [careSheetPreview, setCareSheetPreview] = useState<{
+    title: string;
+    filename: string;
+    html: string;
+  } | null>(null);
 
   const actionLock = useAsyncKeyedLock();
   const highlightScrolledRef = useRef<string | null>(null);
@@ -416,6 +423,28 @@ export function FacilityPenBoard({
               Print All QR Cards
             </button>
           )}
+
+          {allOccupiedAnimals.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                const doc = buildBarnSitterSheetHtml({
+                  animals: allOccupiedAnimals,
+                  cages,
+                  speciesName: speciesProfile.name,
+                });
+                setCareSheetPreview({
+                  title: doc.title,
+                  filename: doc.filename,
+                  html: doc.html,
+                });
+              }}
+              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+              Print Care Sheet
+            </button>
+          )}
         </div>
       </div>
 
@@ -622,10 +651,23 @@ export function FacilityPenBoard({
   );
 
   if (!fullScreen) {
-    return boardContent;
+    return (
+      <>
+        {boardContent}
+        {careSheetPreview && (
+          <PrintPreviewModal
+            title={careSheetPreview.title}
+            filename={careSheetPreview.filename}
+            htmlContent={careSheetPreview.html}
+            onClose={() => setCareSheetPreview(null)}
+          />
+        )}
+      </>
+    );
   }
 
   return (
+    <>
     <FullScreenFacilityBoardShell
       title={`${speciesProfile.name} Facility Pen & Hutch-Row Board`}
       subtitle={`${boardModel.totals.totalPens} pens across ${boardModel.sections.length} section${
@@ -635,6 +677,15 @@ export function FacilityPenBoard({
     >
       {boardContent}
     </FullScreenFacilityBoardShell>
+    {careSheetPreview && (
+      <PrintPreviewModal
+        title={careSheetPreview.title}
+        filename={careSheetPreview.filename}
+        htmlContent={careSheetPreview.html}
+        onClose={() => setCareSheetPreview(null)}
+      />
+    )}
+    </>
   );
 }
 
