@@ -11,7 +11,7 @@
  * beside it. `recordDevPreviewBudget` is the only writer of that block,
  * and it refuses every way it could touch a keeper number.
  * PART 2 — FOR AI / DEVELOPERS: Pure, no file system. `verify-chunk-graph.ts` calls both functions;
- * `src/app/__tests__/chunkBudgetDevPreview.test.ts` proves the refusals and the isolation.
+ * `scripts/lib/__tests__/chunkBudgetDevPreview.test.ts` proves the refusals and the isolation.
  */
 
 /** The five totals a dev preview build re-measures. Nothing else in the block is machine-written. */

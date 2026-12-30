@@ -87,6 +87,28 @@ describe('BinderOptionsPanel', () => {
     expect(container.innerHTML).toBe('');
   });
 
+  it('names the cages section only when cages are on, hides the note field without the cover, and marks the chosen ink mode pressed', () => {
+    const onChange = vi.fn();
+    const { container, rerender } = render(
+      <BinderOptionsPanel
+        binderPrintOptions={{ ...base, colorMode: 'ink_saver', generations: 6 }}
+        onChangeBinderPrintOptions={onChange}
+      />
+    );
+    expect(screen.queryByLabelText('Optional breeder contact or sale transfer note')).toBeNull();
+    expect(screen.getByText('Index, Schedule & Memo')).toBeTruthy();
+    expect(container.querySelector('[aria-pressed="true"]')).toBeTruthy();
+
+    rerender(
+      <BinderOptionsPanel
+        binderPrintOptions={base}
+        cagesEnabled
+        onChangeBinderPrintOptions={onChange}
+      />
+    );
+    expect(screen.getByText('Index, Schedule, Cages & Memo')).toBeTruthy();
+  });
+
   it('is module-gated and returns when the binder override is active', () => {
     setSandboxModuleOverride('binder', null);
     resetSandboxModuleOverridesCache();
@@ -174,6 +196,15 @@ describe('Tabs', () => {
 
     fireEvent.click(screen.getByLabelText('Print Divider Tabs'));
     expect(onHtml.mock.calls.at(-1)?.[0]).toBe('');
+  });
+
+  it('offers a cage-section group only when the cages route is enabled', () => {
+    render(<Tabs animals={animals} base="" onHtml={vi.fn()} />);
+    expect(screen.queryByRole('option', { name: 'Cage section' })).toBeNull();
+    cleanup();
+
+    render(<Tabs animals={animals} base="" onHtml={vi.fn()} cagesEnabled />);
+    expect(screen.getByRole('option', { name: 'Cage section' })).toBeTruthy();
   });
 
   it('handles a single animal and no animals status wording', () => {

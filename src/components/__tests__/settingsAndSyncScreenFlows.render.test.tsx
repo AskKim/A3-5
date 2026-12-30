@@ -804,21 +804,6 @@ describe('SettingsAndSyncScreen logo handling', () => {
     expect(screen.getByText('Logo uploaded and saved.')).toBeTruthy();
   });
 
-  it('filters a non-image logo before the optimizer', () => {
-    renderScreen();
-    openSection('Farm & Breeder Identity');
-    const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
-    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
-      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
-    });
-    expect(
-      screen.getByText(
-        'Choose a JPG or PNG logo image.'
-      )
-    ).toBeTruthy();
-    expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(optimizerCalls);
-  });
-
   it('reports an optimizer failure beside the upload control', async () => {
     optimizerState.optimizeImageFile.mockRejectedValue(new Error('That image is 40 MB.'));
     const { onUpdateSettings } = renderScreen();

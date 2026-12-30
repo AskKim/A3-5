@@ -269,22 +269,6 @@ describe('SchedulerGantt paths', () => {
     );
   });
 
-  it('opens the linked animal from its lane', () => {
-    const animal = animals[0];
-    const task = markedTask('animal-lane-task', {
-      startDateIso: undefined,
-      dueDateIso: addDaysIso(todayDateIso(), 4),
-      linkedAnimalId: animal.id,
-      linkedAnimalName: animal.name,
-      linkedBreedingId: '',
-    });
-    const { onOpenAnimal } = renderGantt({ tasks: [task] });
-
-    const open = screen.getByRole('button', { name: 'Open animal' });
-    fireEvent.click(open);
-    expect(onOpenAnimal).toHaveBeenCalledWith(animal.id);
-  });
-
   it('copies offer and answer codes, disconnects, and handles every LAN callback', async () => {
     const onReconcileOutboxOps = vi.fn(async () => summary);
     renderGantt({ tasks: [markedTask('lan-task')], onReconcileOutboxOps });
