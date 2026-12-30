@@ -33,6 +33,7 @@ import { sharedArchiveWorkerPlugin } from './scripts/vite-plugin-shared-archive-
 import { sharedMapDepsPlugin } from './scripts/vite-plugin-shared-map-deps.ts';
 import { runtimeCacheManifestPlugin } from './scripts/vite-plugin-runtime-cache-manifest.ts';
 import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
+import { leanInternalsPlugin } from './scripts/vite-plugin-lean-internals.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -719,6 +720,7 @@ export default defineConfig(() => {
       __PEDIGREE_ADMIN_STATUS__: JSON.stringify(devPreview ? 'active' : 'hidden'),
     },
     plugins: [
+      leanInternalsPlugin(),
       devBuildManifestPlugin(identity),
       devLucideDirectImportPlugin(),
       devInlineSourcemapStripPlugin(),
@@ -766,6 +768,9 @@ export default defineConfig(() => {
         filename: 'sw.ts',
         injectManifest: {
           rollupFormat: 'iife',
+          buildPlugins: {
+            vite: [leanInternalsPlugin()],
+          },
           // The worker reads `runtime-cache-names.json` from the precache at activate so the prune
           // works offline; one tiny entry buys per-entry retention of the visit caches.
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
@@ -1630,7 +1635,10 @@ export default defineConfig(() => {
       // Vite gives a worker build only the plugins declared here, never the app's own list, so the
       // hidden-module redirects need a second instance: without it the archive/import worker keeps
       // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.
-      plugins: () => [omitHiddenScreensPlugin({ devPreview })],
+      plugins: () => [
+        leanInternalsPlugin(),
+        omitHiddenScreensPlugin({ devPreview }),
+      ],
     },
     server: {
       host: '0.0.0.0',
