@@ -10,7 +10,7 @@
 import { Edit3, Pin, Star } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
-import { getJournalCategoryMeta } from '../../domain/journal';
+import { getJournalCategoryMeta } from '@askkim/pedigree-journal/journal';
 import type { JournalEntry } from '../../domain/models';
 import { toggleMemoChecklistLine } from '../../domain/speciesMemo';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';

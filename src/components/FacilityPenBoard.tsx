@@ -26,7 +26,7 @@ import {
   type FacilityBoardModel,
   type FacilityPenCardModel,
   matchesFacilityBoardFilter,
-} from '../domain/facilityBoard';
+} from '@askkim/cages/facilityBoard';
 import {
   type Animal,
   type WorkspaceTask,

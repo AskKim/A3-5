@@ -26,7 +26,7 @@ import {
   SpeciesProfile,
   YMD_DATE,
 } from './models';
-import { calendarMonthsBetweenIso } from './woolFiber';
+import { calendarMonthsBetweenIso } from '@askkim/wool/woolFiber';
 import { showClassCountForBreed } from './arbaBreeds';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 

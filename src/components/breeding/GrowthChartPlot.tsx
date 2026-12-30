@@ -14,7 +14,7 @@ import {
   buildComparativeGrowthChartModel,
   formatCompactWeightAxisTick,
   formatRateOfGain,
-} from '../../domain/growthAnalytics';
+} from '@askkim/pedigree-growth/growthAnalytics';
 import { formatReadableDate, formatWeight, type SpeciesProfile, type WeightUnit } from '../../domain/models';
 import { P_GROWTH_TERRA } from '../../domain/themePalette';
 import { nearestChartHit } from './growthChartHits';

@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { buildEmptyFallbackSettings, type Animal, type SpeciesProfile } from '../models';
-import { generateThermalCageCardHtml } from '../syncAndExports/thermalCageCard';
+import { generateThermalCageCardHtml } from '@askkim/qr-codes/thermalCageCard';
 import {
   THERMAL_LABEL_PRESETS,
   THERMAL_LABEL_PRESET_STORAGE_KEY,

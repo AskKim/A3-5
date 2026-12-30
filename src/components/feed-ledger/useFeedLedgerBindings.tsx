@@ -20,7 +20,7 @@
  */
 
 import { ChangeEvent, FormEvent, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
+import { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 import {
   FeedAllocationTargetType,
   FeedBatch,

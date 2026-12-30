@@ -8,7 +8,7 @@ import {
   evaluateCageMaintenanceStatus,
   inferHousingUnitType,
   matchesFacilityBoardFilter,
-} from '../facilityBoard';
+} from '@askkim/cages/facilityBoard';
 import { WorkspaceTask, CageLocation } from '../models';
 import { makeAnimal } from './testFixtures';
 

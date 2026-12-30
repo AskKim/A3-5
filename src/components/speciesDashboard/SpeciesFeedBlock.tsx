@@ -14,7 +14,7 @@ import { HubCardHeader } from '../HubCardHeader';
 import type { FeedBatch } from '../../domain/models';
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/workspaceRoutes';
 import { formatReadableDate } from '../../domain/models';
-import { evaluateFeedInventorySummary, isFeedBatchLowStock } from '../../domain/feedInventory';
+import { evaluateFeedInventorySummary, isFeedBatchLowStock } from '@askkim/pedigree-feed/feedInventory';
 
 interface SpeciesFeedBlockProps {
   feedBatches: FeedBatch[];

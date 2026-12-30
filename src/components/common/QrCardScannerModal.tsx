@@ -14,7 +14,7 @@
 import { Camera, Keyboard, X } from 'lucide-react';
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import { parseAppQrDeepLink } from '../../domain/qrCardDeepLink';
+import { parseAppQrDeepLink } from '@askkim/qr-codes/qrCardDeepLink';
 import type { Animal, CageLocation } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
 

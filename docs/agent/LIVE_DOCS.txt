@@ -1,5 +1,4 @@
 # A3-5 docs pages that must stay
-docs/agent/rules/REPORTING_RULES.md — rule: rules:load (reporting rules) and scripts/agent-rules.ts RULES
 docs/agent/state/OWNER-CALLS-2026-12-23.md — live reader: dated owner-calls state page on fresh origin/main 626699ea8 that takes over from OWNER-CALLS-2026-12-21.md; every state page dated 2026-12-22 or 2026-12-23 worked against main; 65 open calls grouped by screen with shortest first, each with one-word question, raising page and line, file and line, cost of each answer and date; 12 raised items dropped with closing line naming what settled each; two calls listed once with the stale page named; docs only, no decision made; indexed in docs/README.md and docs/agent/README.md
 # One line each: docs/<path>.md — <why it stays>.
 # Keep this list short. A page with no reader and no line here fails verify:live-docs; the script was restored on 2026-12-26 as a manual check (not in verify:gates or CI).
@@ -89,15 +88,15 @@ docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/HANDS_OFF.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/README.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/team/ask/INDEX.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/bea.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/bo.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/casey.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/dana.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/frank.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/jamie.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/nora.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
-docs/agent/team/ask/terry.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/INDEX.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bea.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bo.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/casey.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/dana.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/frank.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/jamie.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/nora.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/terry.md — check: verify:ask-index reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/wake/README.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wake/TEMPLATE.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wire/INDEX.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)

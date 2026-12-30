@@ -21,7 +21,7 @@ import {
   groupJournalEntriesByMonthAndDate,
   normalizeJournalTags,
   summarizeJournalStats,
-} from '../domain/journal';
+} from '@askkim/pedigree-journal/journal';
 import { todayDateIso } from '../domain/models';
 import type {
   JournalEntry,

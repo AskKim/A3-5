@@ -14,13 +14,13 @@ import { isAppRouteEnabled } from '../../../app/ModuleHider';
 import { formatGrandChampionNumber } from '../../../domain/grandChampionLabel';
 import { getPedigreeCompletenessSummary } from '../../../domain/pedigreeCalculator';
 import { buildBreederShowcaseFileName } from '../../../domain/breederShowcase';
-import { generateThermalCageCardHtml } from '../../../domain/syncAndExports/thermalCageCard';
+import { generateThermalCageCardHtml } from '@askkim/qr-codes/thermalCageCard';
 import {
   loadThermalLabelPreset,
   resolveThermalPresetOptions,
 } from '../../../domain/syncAndExports/thermalLabelPresets';
-import { computeAnimalShowSummary } from '../../../domain/showResults';
-import { formatLegCount } from '../../../domain/showResults';
+import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
+import { formatLegCount } from '@askkim/pedigree-shows/showResults';
 import { formatBreedVariety, formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalAvailableForSale, isAnimalArchived, isAnimalCullPending, normalizeOwnershipType, speciesAgeWarning, todayDateIso } from '../../../domain/models';
 import { VetPacketButton } from '../../VetPacketButton';
 import type { AnimalProfileViewDeps } from './types';

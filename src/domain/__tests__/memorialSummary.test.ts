@@ -5,7 +5,7 @@ import {
   isMemorialAnimal,
   memorialLifespanText,
 } from '../memorialSummary';
-import { computeAnimalShowSummary } from '../showResults';
+import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 import type { Animal, ShowEvent } from '../models';
 import { makeAnimal, makeShow } from './testFixtures';
 

@@ -14,7 +14,7 @@ import {
   normalizeShowResults,
   sanitizeShowELegAttachment,
   showResultsAfterTodayMessage,
-} from '../showResults';
+} from '@askkim/pedigree-shows/showResults';
 import { migrateAnimalsToSpecies } from '../speciesMigration';
 import {
   exportWorkspaceBackupJson,

@@ -10,7 +10,7 @@
  */
 import { buildEmptyFallbackSettings, isSameSpecies, nowIsoUtc, type Animal, type ShowEvent, SHOW_AWARD_OPTIONS } from './models';
 import { slugifySegment } from './inputSanitization';
-import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from './showResults';
+import { normalizeShowResults, mergeEnteredAnimalIdsWithResults } from '@askkim/pedigree-shows/showResults';
 import { parseWorkspaceBackupHerdRecords } from './workspaceBackupParsing';
 import { todayDateIso } from './models';
 

@@ -13,7 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
-import { formatClientKindLabel, formatPreferredContactLabel } from '../../domain/clientCrm';
+import { formatClientKindLabel, formatPreferredContactLabel } from '@askkim/pedigree-crm/clientCrm';
 import { Edit3, Mail, MapPin, Phone, Trash2, UserPlus, Users } from 'lucide-react';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
 

@@ -580,6 +580,47 @@ function auditProseCounts(): void {
   }
 }
 
+/** The large files a reader should skip unless the job needs them, with the live size of each. */
+const LARGE_FILE_ROWS: readonly { path: string; advice: string; noSize?: boolean }[] = [
+  { path: 'EXTRACTION_INVENTORY.md', advice: 'grep the file path you care about' },
+  { path: 'MODULES.md', advice: '`npm run list:modules`' },
+  // Its size changes each time this block is rendered, so the row gives no byte count.
+  { path: 'KNOWLEDGE_BASE.md', advice: '`rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward', noSize: true },
+  { path: 'docs/decisions/decisions.json', advice: 'grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file' },
+  { path: 'HUMAN_QUEUE.md', advice: '`npm run owner:queue`' },
+  { path: 'docs/agent/team/wire/chats.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file' },
+  { path: 'docs/agent/team/wire/bea.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/bo.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/casey.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/dana.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/frank.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/jamie.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/nora.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file' },
+  { path: 'docs/agent/team/wire/terry.md', advice: 'read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file' },
+  { path: 'docs/agent/rules/COVERAGE.md', advice: '`rg` it for one test or area — never read the whole page' },
+  { path: 'docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md', advice: '`rg` it for the finding or surface you care about' },
+  { path: 'docs/agent/rules/PLATFORM_RULES_FINDINGS.md', advice: '`rg` it for one platform or finding' },
+  { path: 'src/components/README.md', advice: '`rg` it for the component name' },
+  { path: 'src/domain/README.md', advice: '`rg` it for the module name' },
+  { path: 'scripts/README.md', advice: '`rg` it for the script or npm name' },
+  { path: 'scripts/SCRIPT_GATE_MAP.md', advice: '`rg` it for the gate name' },
+  { path: 'src/app/adminDocs/team/LANDED.md', advice: '`rg` it for the landing or topic you need' },
+];
+
+function generatedLargeFiles(): string {
+  const rows = LARGE_FILE_ROWS.filter((row) => fs.existsSync(path.join(ROOT, row.path))).map((row) => {
+    const bytes = row.noSize ? '—' : fs.statSync(path.join(ROOT, row.path)).size.toLocaleString('en-US');
+    return `| \`${row.path}\` | ${bytes} | ${row.advice} |`;
+  });
+  return [
+    'These files are large or generated. Read the smallest part you need, with the command beside it, instead of opening the whole file.',
+    '',
+    '| File | Bytes | Ask it this way instead |',
+    '| --- | --- | --- |',
+    ...rows,
+  ].join('\n');
+}
+
 const GENERATORS: Readonly<Record<string, () => string>> = {
   INVENTORY: generatedInventory,
   ROUTES: generatedRoutes,
@@ -589,6 +630,7 @@ const GENERATORS: Readonly<Record<string, () => string>> = {
   GATES: generatedGates,
   LEDGER_RECENT: generatedLedgerRecent,
   MODULE_SPLIT: generatedModuleSplit,
+  LARGE_FILES: generatedLargeFiles,
 };
 
 /** Chapter title, used for the table of contents; the chapter's own `##` heading. */
@@ -665,6 +707,10 @@ function render(): string {
     '## Contents',
     '',
     ...toc,
+    '',
+    '## Current originals',
+    '',
+    '- [Agent reading map](docs/agent/rules/AGENT_READING_MAP.md) — which rules bind, where to start, and what to skip.',
     '',
     '---',
     '',

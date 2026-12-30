@@ -20,7 +20,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
-import type { AppDeepLinkTarget } from '../../domain/qrCode';
+import type { AppDeepLinkTarget } from '@askkim/qr-codes/qrCode';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { resolveStartupLanding, useStartupHydration } from '../workspaceStore/useStartupHydration';
 

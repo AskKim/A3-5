@@ -32,7 +32,6 @@ import {
   partTwo,
   renderAll,
   rewriteFindingsSizes,
-  rewriteSkipRows,
   run,
 } from '../../../scripts/regen-agent-config';
 
@@ -240,24 +239,12 @@ describe('regen:agent-config', () => {
     expect(renderAll(outside).problems).toEqual([]);
   });
 
-  it('re-measures the skip-table figures from the ledgers on disk', () => {
+  it('leaves the reading map as routing text, without rewriting byte figures', () => {
     const root = fixture();
-    put(root, 'MODULES.md', 'm'.repeat(70_000));
-    put(root, 'EXTRACTION_INVENTORY.md', 'e'.repeat(101_000));
-    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_000));
-    put(
-      root,
-      'docs/agent/rules/AGENT_READING_MAP.md',
-      `${MAP}\n| \`MODULES.md\` | 1 | \`npm run list:modules\` |\n| \`EXTRACTION_INVENTORY.md\` | 2 | grep it |\n| \`KNOWLEDGE_BASE.md\` | 3 | \`rg\` it |\n`
-    );
-    // The stale figures are what check mode refuses before any render is written.
-    expect(run(root, 'check')).toBe(1);
-    const map = renderAll(root).files.get('docs/agent/rules/AGENT_READING_MAP.md') ?? '';
-    expect(map).toContain('| `MODULES.md` | 70,000 | `npm run list:modules` |');
-    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,000 | grep it |');
-    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,000 | `rg` it |');
-    run(root, 'write');
-    expect(run(root, 'check')).toBe(0);
+    const mapWithBytes = `${MAP}\n| \`MODULES.md\` | 1 | \`npm run list:modules\` |\n`;
+    put(root, 'docs/agent/rules/AGENT_READING_MAP.md', mapWithBytes);
+    expect(renderAll(root).files.has('docs/agent/rules/AGENT_READING_MAP.md')).toBe(false);
+    expect(read(root, 'docs/agent/rules/AGENT_READING_MAP.md')).toBe(mapWithBytes);
   });
 
   it('re-measures the survey page tables, totals and every current-size sentence', () => {
@@ -366,113 +353,3 @@ describe('regen:agent-config', () => {
   });
 });
 
-describe('regen:agent-config reading-map figures', () => {
-  beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  });
-  afterEach(() => vi.restoreAllMocks());
-
-  const SKIP_MAP = [
-    '# Map',
-    '',
-    '| File | Bytes | Ask it this way instead |',
-    '| --- | --- | --- |',
-    '| `MODULES.md` | 1 | `npm run list:modules` |',
-    '| `EXTRACTION_INVENTORY.md` | 2 | grep |',
-    '| `KNOWLEDGE_BASE.md` | 3 | rg |',
-    '| `OTHER.md` | 4 | read it |',
-    '',
-  ].join('\n');
-
-  it('rewrites every ledger figure and leaves other rows alone', () => {
-    const root = fixture();
-    put(root, 'MODULES.md', 'm'.repeat(1234));
-    put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(1234));
-    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(1234));
-    put(root, 'OTHER.md', 'o'.repeat(4));
-    const map = rewriteSkipRows(SKIP_MAP, root, new Map()).text;
-    expect(map).toContain('| `MODULES.md` | 1,234 |');
-    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 1,234 |');
-    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 1,234 |');
-    expect(map).toContain('| `OTHER.md` | 4 |');
-  });
-
-  it('measures a row that is not one of the named ledgers, so a ledger added later cannot go stale', () => {
-    const root = fixture();
-    put(root, 'IMPROVEMENTS_LEDGER.md', 'n'.repeat(4_321));
-    const map = rewriteSkipRows(`${SKIP_MAP}| \`IMPROVEMENTS_LEDGER.md\` | 9 | \`rg\` it |\n`, root, new Map()).text;
-    expect(map).toContain('| `IMPROVEMENTS_LEDGER.md` | 4,321 |');
-  });
-
-  it('measures a row from the render this pass holds, for a page it writes and disk does not', () => {
-    const root = fixture();
-    const rendered = new Map([['RENDERED_LEDGER.md', 'r'.repeat(77)]]);
-    const map = rewriteSkipRows(`${SKIP_MAP}| \`RENDERED_LEDGER.md\` | 1 | see it |\n`, root, rendered).text;
-    expect(map).toContain('| `RENDERED_LEDGER.md` | 77 |');
-  });
-
-  it('leaves a sizes-table row alone, whose figure sits in a later column than the prose', () => {
-    const root = fixture();
-    const sizes = '| `FREEBUFF.md` | Freebuff delta only | 7,279 |';
-    expect(rewriteSkipRows(`${SKIP_MAP}${sizes}\n`, root, new Map()).text).toContain(sizes);
-  });
-
-  it('drops the stale row a renamed ledger leaves, keeping rows that still resolve', () => {
-    const root = fixture();
-    put(root, 'LEDGER_NEW.md', 'n'.repeat(1_500));
-    put(root, 'OTHER.md', 'o'.repeat(4));
-    const page = [
-      '| File | Bytes | Ask it this way instead |',
-      '| --- | --- | --- |',
-      '| `LEDGER_OLD.md` | 9 | `rg` it |',
-      '| `OTHER.md` | 4 | read it |',
-      '',
-    ].join('\n');
-    const { text, problems } = rewriteSkipRows(page, root, new Map(), [
-      { path: 'LEDGER_NEW.md', advice: '`rg` it' },
-    ]);
-    expect(problems).toEqual([]);
-    expect(text).not.toContain('LEDGER_OLD.md');
-    expect(text).toContain('| `LEDGER_NEW.md` | 1,500 | `rg` it |');
-    expect(text).toContain('| `OTHER.md` | 4 |');
-  });
-
-  it('drops a skip row whose file is neither on disk nor in this pass', () => {
-    const root = fixture();
-    const page = '| File | Bytes | Ask it this way instead |\n| --- | --- | --- |\n| `GONE.md` | 9 | read it |\n';
-    expect(rewriteSkipRows(page, root, new Map()).text).not.toContain('GONE.md');
-  });
-
-  it('writes a row for a listed ledger the page does not name, and invents none for a missing file', () => {
-    const root = fixture();
-    put(root, 'MODULES.md', 'm'.repeat(2_345));
-    const withoutModules = SKIP_MAP.replace('| `MODULES.md` | 1 | `npm run list:modules` |\n', '');
-    const added = rewriteSkipRows(withoutModules, root, new Map());
-    expect(added.text).toContain('| `MODULES.md` | 2,345 | `npm run list:modules` |');
-    expect(added.problems).toEqual([]);
-    expect(rewriteSkipRows(SKIP_MAP, root, new Map()).text.match(/\| `MODULES\.md` \|/g)).toHaveLength(1);
-
-    const unmeasurable = rewriteSkipRows(
-      SKIP_MAP.replace('| `EXTRACTION_INVENTORY.md` | 2 | grep |\n', ''),
-      root,
-      new Map()
-    );
-    expect(unmeasurable.text).not.toContain('EXTRACTION_INVENTORY.md');
-    expect(unmeasurable.problems).toEqual([]);
-  });
-
-  it('measures the ledgers in renderAll, so a stale figure cannot land', () => {
-    const root = fixture();
-    put(root, 'MODULES.md', 'm'.repeat(70_679));
-    put(root, 'EXTRACTION_INVENTORY.md', 'i'.repeat(101_815));
-    put(root, 'KNOWLEDGE_BASE.md', 'k'.repeat(124_958));
-    put(root, 'OTHER.md', 'o'.repeat(4));
-    put(root, 'docs/agent/rules/AGENT_READING_MAP.md', SKIP_MAP);
-    const map = renderAll(root).files.get('docs/agent/rules/AGENT_READING_MAP.md') ?? '';
-    expect(map).toContain('| `MODULES.md` | 70,679 |');
-    expect(map).toContain('| `EXTRACTION_INVENTORY.md` | 101,815 |');
-    expect(map).toContain('| `KNOWLEDGE_BASE.md` | 124,958 |');
-    expect(map).toContain('| `OTHER.md` | 4 |');
-  });
-});

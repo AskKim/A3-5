@@ -37,7 +37,7 @@ import {
   type WorkspaceSnapshot,
 } from './models';
 import { buildPedigreeSlots, buildSpeciesHerdMap } from './pedigreeCalculator';
-import { formatLegCount } from './showResults';
+import { formatLegCount } from '@askkim/pedigree-shows/showResults';
 
 export const TRANSFER_PACKET_FORMAT = 'free-pedigree-transfer' as const;
 export const TRANSFER_PACKET_VERSION = 1 as const;

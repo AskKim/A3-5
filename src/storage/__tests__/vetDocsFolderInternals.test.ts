@@ -25,7 +25,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PREFERRED_WIKI_SOURCES } from '../../domain/healthReference';
+import { DEFAULT_PREFERRED_WIKI_SOURCES } from '@askkim/health-reference/healthReference';
 import type { SyncDirectoryHandleLike, SyncFileHandleLike } from '../localSyncChannels';
 import {
   addCustomPreferredWikiSource,

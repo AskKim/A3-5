@@ -1,6 +1,6 @@
 # The ask line
 
-1. Ask one question per entry. The helper and `npm run verify:ask` do not enforce this yet: an entry
+1. Ask one question per entry. The helper and `npm run verify:ask-index` do not enforce this yet: an entry
    may carry several questions, and the index counts one open question per entry — a script gap.
 2. Never edit somebody else's question.
 3. The answer names its question, and the answerer writes what they checked, not what they think.
@@ -36,6 +36,5 @@ is the signpost now; nothing is appended here.
 - Folder: `docs/agent/team/ask/` — one file per author, plus the generated `INDEX.md`.
 - Ask: `npm run ask:append -- --author <me> --question "…"`.
 - Answer: `npm run ask:append -- --author <me> --answer "…" --answered "commit, number or command" --answers "<their>.md YYYY-MM-DD HH:MM CST|CDT"`.
-- Gates: `npm run verify:ask` (entry shape, one writer per file, plain text) and
-  `npm run verify:ask-index` (the index matches the files). Both ride `verify:gates` and CI.
+- Gate: `npm run verify:ask-index` (the index matches the files). It rides `verify:gates` and CI.
 - Legacy names: `Buffy A` resolves to `bea`, `Buffy B` to `bo`; new entries always use the short name.

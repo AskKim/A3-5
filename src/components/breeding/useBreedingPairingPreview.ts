@@ -31,7 +31,7 @@ import {
   generateCascadedTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
-import { formatSystemTaskTitle } from '../../domain/calendarExport';
+import { formatSystemTaskTitle } from '@askkim/pedigree-calendar/calendarExport';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 
 export function useBreedingPairingPreview(

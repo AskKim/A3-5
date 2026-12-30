@@ -7,12 +7,12 @@
  *
  * Operations reader moved verbatim out of `src/domain/workspaceBackupParsing.ts` (R10(a)); the barrel re-exports it.
  */
-import { normalizeJournalEntry } from '../journal';
+import { normalizeJournalEntry } from '@askkim/pedigree-journal/journal';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
   normalizeJudgeExpense,
-} from '../judgeNotebook';
+} from '@askkim/pedigree-judge/judgeNotebook';
 import { normalizeMileageLog } from '../mileageTaxLog';
 import {
   FeedAllocation,
@@ -37,7 +37,7 @@ import {
   normalizeYouthProjectFeedLogs,
   todayDateIso,
 } from '../models';
-import { normalizeWoolHarvest } from '../woolFiber';
+import { normalizeWoolHarvest } from '@askkim/wool/woolFiber';
 import {
   isSafeRecordKey,
   sanitizePlainText,

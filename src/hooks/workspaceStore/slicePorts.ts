@@ -77,7 +77,7 @@ export function loadDataHealthCheck() {
 export function loadPedigreeCalendarClient() {
   return import('../../app/pedigreeCalendarClient');
 }
-export const loadCalendarExport = () => import('../../domain/calendarExport');
+export const loadCalendarExport = () => import('@askkim/pedigree-calendar/calendarExport');
 export function loadBackupVault() {
   return import('../../domain/backupVault');
 }

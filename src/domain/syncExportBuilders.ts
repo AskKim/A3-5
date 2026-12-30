@@ -57,7 +57,7 @@ import {
   resolvePedigreePrintTheme,
 } from './pedigreePrintStyles';
 import { buildShowHonorParts } from './grandChampionLabel';
-import { computeAnimalShowSummary, formatLegCount } from './showResults';
+import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
 import {
   AnimalWoolSummary,
   buildWoolHarvestSummaryByAnimalId,
@@ -66,7 +66,7 @@ import {
   IAGARB_MIN_90_DAY_WOOL_GRAMS,
   IAGARB_REGISTRATION_MIN_POINTS,
   summarizeAnimalWoolHarvests,
-} from './woolFiber';
+} from '@askkim/wool/woolFiber';
 
 /** Paper orientation for a printed pedigree. */
 export type PedigreePrintOrientation = 'landscape' | 'portrait';

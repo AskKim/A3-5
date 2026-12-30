@@ -23,7 +23,7 @@ import { useState } from 'react';
 import { Edit3, FileText, Printer, Trash2 } from 'lucide-react';
 import type { Animal, CareLog, ShowEvent } from '../../domain/models';
 import { formatReadableDate } from '../../domain/models';
-import { computeAnimalShowSummary, formatLegCount, mergeEnteredAnimalIdsWithResults } from '../../domain/showResults';
+import { computeAnimalShowSummary, formatLegCount, mergeEnteredAnimalIdsWithResults } from '@askkim/pedigree-shows/showResults';
 
 /** One plain sentence naming every typed record a show delete would lose, or null when it holds none. */
 function showDeleteLossMessage(show: ShowEvent): string | null {

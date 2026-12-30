@@ -40,7 +40,7 @@ import {
   WoolHarvest,
   YouthProjectBook,
 } from '../domain/models';
-import { normalizeShowResults } from '../domain/showResults';
+import { normalizeShowResults } from '@askkim/pedigree-shows/showResults';
 import {
   upsertAnimalPhotoRow,
   upsertAnimalReservationRow,

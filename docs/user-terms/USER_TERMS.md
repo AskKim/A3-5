@@ -11,7 +11,6 @@ These are the owner's words for how work runs here. Read this page before your f
 | --- | --- |
 | **Work order** | [WORK_ORDER_PROTOCOL.md](./WORK_ORDER_PROTOCOL.md) |
 | **Full sweep** | [FULL_SWEEP_RUNBOOK.md](./FULL_SWEEP_RUNBOOK.md) |
-| **Merge Train** | [LANDING.md](./LANDING.md) |
 | **Housekeeping** | [HOUSEKEEPING.md](./HOUSEKEEPING.md) |
 
 ## PART 2 — FOR AI / DEVELOPERS

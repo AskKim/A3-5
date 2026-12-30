@@ -12,7 +12,7 @@ import { buildSampleDataForSpecies } from '../sampleData';
 import {
   buildPdfReadyWorkspaceSnapshot,
   generateThermalCageCardHtml,
-} from '../syncAndExports/thermalCageCard';
+} from '@askkim/qr-codes/thermalCageCard';
 import { makeCompactSampleSnapshot } from './testFixtures';
 import { buildShowHonorParts, formatGrandChampionNumber } from '../grandChampionLabel';
 import { formatPairingLabel, UNKNOWN_DAM_LABEL, UNKNOWN_SIRE_LABEL } from '../pairingLabel';

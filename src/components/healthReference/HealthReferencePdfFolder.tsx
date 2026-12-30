@@ -12,7 +12,7 @@ import React from 'react';
 import { AlertTriangle, CheckCircle2, Download, FileText, FolderOpen, RefreshCw, Search, Trash2, Upload, X } from 'lucide-react';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { formatIsoDateForDisplay } from '../../domain/models';
-import { evaluateVetDocsBackupReminder } from '../../domain/healthReference';
+import { evaluateVetDocsBackupReminder } from '@askkim/health-reference/healthReference';
 import { DialogShell } from '../DialogShell';
 import type { useHealthReferencePanel } from './useHealthReferencePanel';
 import { fieldLengthHint } from './shared';

@@ -16,7 +16,7 @@ import { isModulePanelOn } from '../app/moduleHiderIds';
 import {
   buildDescendantPosterDocument,
   buildDescendantTree,
-} from '../domain/descendantTree';
+} from '@askkim/pedigree-charts/descendantTree';
 import type { Animal, SpeciesProfile } from '../domain/models';
 import { PrintPreviewModal } from './PrintPreviewModal';
 
