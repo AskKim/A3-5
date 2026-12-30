@@ -124,14 +124,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1438 TypeScript/TSX/CSS files, 321,783 lines.
-- **Tests:** 1094 test files, 321,624 lines, run by Vitest.
+- **Source files:** 1438 TypeScript/TSX/CSS files, 321,996 lines.
+- **Tests:** 1094 test files, 321,625 lines, run by Vitest.
 - **Module split:** 1537 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1424 content-specific modules.
 - **npm scripts:** 109 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 709 | 151,632 |
+| `src/components/` | 709 | 151,845 |
 | `src/domain/` | 401 | 100,795 |
 | `src/storage/` | 108 | 26,919 |
 | `src/hooks/` | 130 | 23,316 |
@@ -1343,7 +1343,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 323 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 508 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 509 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

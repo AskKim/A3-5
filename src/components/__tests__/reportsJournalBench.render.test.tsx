@@ -254,7 +254,8 @@ describe('ReportsScreen', () => {
     fireEvent.change(screen.getByLabelText('From Date'), { target: { value: '2026-06-01' } });
     fireEvent.change(screen.getByLabelText('To Date'), { target: { value: '2026-01-01' } });
 
-    expect(screen.getByRole('status').textContent).toContain('is after');
+    const statusNodes = screen.getAllByRole('status');
+    expect(statusNodes.some((node) => (node.textContent || '').includes('is after'))).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Swap Dates' }));
     expect(screen.queryByText(/is after/)).toBeNull();
     expect((screen.getByLabelText('From Date') as HTMLInputElement).value).toBe('2026-01-01');
