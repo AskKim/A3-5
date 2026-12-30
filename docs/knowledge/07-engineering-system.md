@@ -378,8 +378,8 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 123,490 | grep the file path you care about |
-| `MODULES.md` | 181,132 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 120,351 | grep the file path you care about |
+| `MODULES.md` | 181,244 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 124,634 | `npm run owner:queue` |
@@ -396,7 +396,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 113,150 | `rg` it for the component name |
-| `src/domain/README.md` | 49,786 | `rg` it for the module name |
+| `src/domain/README.md` | 50,008 | `rg` it for the module name |
 | `scripts/README.md` | 50,632 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 40,237 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
@@ -421,7 +421,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
-| `docs/agent/rules/AGENT_READING_MAP.md` | 6,271 |
+| `docs/agent/rules/AGENT_READING_MAP.md` | 6,270 |
 | `docs/agent/rules/AI_STUDIO_FAST_BOOT.md` | 3,969 |
 | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,364 |
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
