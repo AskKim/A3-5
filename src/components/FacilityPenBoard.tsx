@@ -16,8 +16,7 @@
 import { Package, Plus, Printer, QrCode, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PrintPreviewModal } from './PrintPreviewModal';
-import { buildBarnSitterSheetHtml } from '../domain/barnSitterSheet';
-import {
+ import {
   evaluateCageAssignmentCapacityWarning,
 } from '../domain/alerts';
 import {
@@ -34,6 +33,7 @@ import {
   type FeedBatch,
   type SpeciesProfile,
   todayDateIso,
+  buildBarnSitterSheetHtml,
 } from '../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';

@@ -20,7 +20,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
 import { ReportsDirectory } from './reportsScreen/ReportsDirectory';
 import { buildLossTrendSummary } from '../domain/lossTrendSummary';
-import { buildBarnSitterSheetHtml } from '../domain/barnSitterSheet';
+import { buildBarnSitterSheetHtml } from '../domain/models';
 import { isSameSpecies } from '../domain/models/helpers/displayText';
 import { ReportsPreview } from './reportsScreen/ReportsPreview';
 import { NoSpeciesReports } from './reportsScreen/EmptyStates';

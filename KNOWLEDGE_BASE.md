@@ -21,6 +21,10 @@ Read it top to bottom once; afterwards use the table of contents and the generat
 - 09 — Evaluation and review
 - 10 — The live repository and the dev repository
 
+## Current originals
+
+- [Agent reading map](docs/agent/rules/AGENT_READING_MAP.md) — which rules bind, where to start, and what to skip.
+
 ---
 
 ## 01 — The system at a glance
@@ -124,18 +128,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1439 TypeScript/TSX/CSS files, 322,657 lines.
-- **Tests:** 1095 test files, 321,677 lines, run by Vitest.
-- **Module split:** 1538 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1425 content-specific modules.
-- **npm scripts:** 109 declared in `package.json`.
+- **Source files:** 1398 TypeScript/TSX/CSS files, 312,442 lines.
+- **Tests:** 1095 test files, 321,565 lines, run by Vitest.
+- **Module split:** 1497 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1384 content-specific modules.
+- **npm scripts:** 110 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
 | `src/components/` | 709 | 151,935 |
-| `src/domain/` | 402 | 101,366 |
+| `src/domain/` | 361 | 91,152 |
 | `src/storage/` | 108 | 26,919 |
 | `src/hooks/` | 130 | 23,316 |
-| `src/app/` | 67 | 9,976 |
+| `src/app/` | 67 | 9,975 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,336 |
 | `src/App.tsx/` | 1 | 1,728 |
@@ -150,17 +154,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.0% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.1% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 402 | 26.1% |
-| App composition (`src/app/`) | 67 | 4.4% |
-| Storage adapters (`src/storage/`) | 108 | 7.0% |
+| Domain engines (`src/domain/`) | 361 | 24.1% |
+| App composition (`src/app/`) | 67 | 4.5% |
+| Storage adapters (`src/storage/`) | 108 | 7.2% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
-| State hooks (`src/hooks/`) | 130 | 8.5% |
-| UI screens (`src/components/`) | 709 | 46.1% |
+| State hooks (`src/hooks/`) | 130 | 8.7% |
+| UI screens (`src/components/`) | 709 | 47.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1538 | 100% |
+| **Total** | 1497 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1122,7 +1126,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 34 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 35 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1133,6 +1137,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:fixtures`
 - `npm run verify:active-adapter`
 - `npm run verify:docs`
+- `npm run verify:knowledge-base`
 - `npm run verify:agent-config`
 - `npm run verify:layers`
 - `npm run verify:engine`
@@ -1163,17 +1168,18 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-109 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+110 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (53)**
+**Verification gates (54)**
 
 | Script | Command |
 | --- | --- |
 | `npm run verify:engine` | `tsx scripts/verify-engine.ts` |
 | `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
 | `npm run verify:framework-manifest` | `tsx scripts/verify-framework-manifest.ts` |
+| `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
 | `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
@@ -1314,30 +1320,30 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `@askkim/binder` | `0.1.0-alpha.1` | 3 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
-| `@askkim/cages` | `0.1.0-alpha.1` | 3 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
-| `@askkim/care-log` | `0.1.0-alpha.5` | 4 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
-| `@askkim/health-reference` | `0.1.0-alpha.1` | 3 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
+| `@askkim/binder` | `0.1.0-alpha.4` | 5 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
+| `@askkim/cages` | `0.1.0-alpha.4` | 9 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
+| `@askkim/care-log` | `0.1.0-alpha.7` | 5 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
+| `@askkim/health-reference` | `0.1.0-alpha.4` | 12 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
-| `@askkim/pedigree-calendar` | `0.1.0-alpha.1` | 3 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
-| `@askkim/pedigree-charts` | `0.1.0-alpha.2` | 4 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
-| `@askkim/pedigree-crm` | `0.1.0-alpha.1` | 3 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
-| `@askkim/pedigree-economics` | `0.1.0-alpha.1` | 3 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
+| `@askkim/pedigree-calendar` | `0.1.0-alpha.2` | 20 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
+| `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
+| `@askkim/pedigree-crm` | `0.1.0-alpha.3` | 14 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
+| `@askkim/pedigree-economics` | `0.1.0-alpha.2` | 11 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.2` | 4 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
 | `@askkim/pedigree-evans` | `0.1.0-alpha.1` | 3 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
-| `@askkim/pedigree-feed` | `0.1.0-alpha.2` | 8 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
+| `@askkim/pedigree-feed` | `0.1.0-alpha.3` | 16 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
 | `@askkim/pedigree-genetics` | `0.1.0-alpha.2` | 4 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
-| `@askkim/pedigree-growth` | `0.1.0-alpha.1` | 3 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
-| `@askkim/pedigree-host` | `0.1.0-alpha.3` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
-| `@askkim/pedigree-journal` | `0.1.0-alpha.1` | 3 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
-| `@askkim/pedigree-judge` | `0.1.0-alpha.1` | 3 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
-| `@askkim/pedigree-reports` | `0.1.0-alpha.1` | 3 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
-| `@askkim/pedigree-shows` | `0.1.0-alpha.1` | 3 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
+| `@askkim/pedigree-growth` | `0.1.0-alpha.2` | 10 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.7` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
+| `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
+| `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 13 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
+| `@askkim/pedigree-reports` | `0.1.0-alpha.2` | 7 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
+| `@askkim/pedigree-shows` | `0.1.0-alpha.2` | 36 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
 | `@askkim/pwa-diagnostics` | `0.1.0-alpha.3` | 3 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
 | `@askkim/pwa-import-export` | `0.1.0-alpha.2` | 3 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
-| `@askkim/qr-codes` | `0.1.0-alpha.1` | 3 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
-| `@askkim/wool` | `0.1.0-alpha.1` | 3 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
+| `@askkim/qr-codes` | `0.1.0-alpha.5` | 11 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
+| `@askkim/wool` | `0.1.0-alpha.4` | 14 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
 | `@askkim/youth-4h-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
 | `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
@@ -1444,11 +1450,42 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 | The module catalogue, extraction inventory and MODULES.md agree | `verify:modules`, `verify:inventory` |
 | **The knowledge base agrees with the code** | `verify:knowledge-base` |
 
+**Large files and how to read them (generated).**
+
+These files are large or generated. Read the smallest part you need, with the command beside it, instead of opening the whole file.
+
+| File | Bytes | Ask it this way instead |
+| --- | --- | --- |
+| `EXTRACTION_INVENTORY.md` | 121,163 | grep the file path you care about |
+| `MODULES.md` | 176,775 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | — | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `HUMAN_QUEUE.md` | 124,631 | `npm run owner:queue` |
+| `docs/agent/team/wire/chats.md` | 1,032,193 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
+| `docs/agent/team/wire/bo.md` | 455,517 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
+| `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 283,838 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
+| `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
+| `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
+| `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
+| `docs/agent/team/wire/terry.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
+| `docs/agent/rules/COVERAGE.md` | 176,368 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,219 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
+| `src/components/README.md` | 113,150 | `rg` it for the component name |
+| `src/domain/README.md` | 49,786 | `rg` it for the module name |
+| `scripts/README.md` | 50,469 | `rg` it for the script or npm name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,992 | `rg` it for the gate name |
+| `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
+
 **Generated files — never hand-edit.** `MODULES.md` (`npx tsx scripts/list-modules.ts --write`),
 `dist/*` (`npm run build`) and `KNOWLEDGE_BASE.md`
 (`npm run knowledge:write`). The human queue is the opposite: `src/domain/humanAttentionRegister.ts`
 is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
+
+**Rule load receipts.** A chat runs `npm run rules:load` for the five startup rule files and gets a startup receipt outside the tree. Only a chat about to land runs `npm run rules:load -- --landing` for `docs/user-terms/LANDING.md`, which writes a separate landing receipt. `npm run land` requires both receipts fresh. Reporting rules live in the Freebuff platform page, rendered into `FREEBUFF.md`.
 
 **Plans, claims and landing.** Work that spans runs is a `workorder-<topic>.yaml` (or legacy
 `handoff-<topic>.yaml`) in `AskKim/staging` `plans/` with a `status:` checklist. A3-5 reads that
@@ -1551,7 +1588,7 @@ usually a scar.
 | 2026-12-29 | The leaked Google API key stays in the repo and in the owner row `settings-rotate-leaked-key`. We do not rotate or remove it, because Google does not let the owner delete that key ID directly and the Google Cloud project that owns the key is scheduled for deletion in a few days, which removes the key with it. |
 | 2026-12-27 | We never drop the ball on the keeper. Always tell the keeper first, and always enable an informed decision: when something can harm their records, the app says so plainly and up front, protects them from bad choices as far as it can (safety copies, confirmation, clear limits), and still lets the keeper take that choice if they really want to. A silent risk with no warning is a bug, and so is a quiet fallback that hides one. This is an overarching rule over every screen, warning, fallback and error path, not one feature. It builds on 2026-12-24-never-cause-them-data-loss and 2026-12-24-hand-the-user-their-choices. |
 | 2026-12-26 | On the new homepage, the up-down arrow controls stay small tap targets. This is an accepted accessibility override: the owner weighed keeping the arrows small against removing them and chose to keep them. Scorecards, keeper walks and tap-target checks must not raise these arrows as a defect. |
-| 2026-12-25 | Retired docs stay retired. AskKim/A3-5 keeps no walk pages, no findings pages, no evidence images, no dated report pages, no archive copies and no one-job state pages. A work chat or walk reports as text in its chat only. Images or screenshots go back only when Kim asks, and then to `AskKim/staging` under `workchat/<NAME>-<DATE>/`. `docs/agent/state/` keeps only the standing pages a real gate or rule reads. Do not re-add these folders or pages on a later job, and do not add a check or test that only guards report pages, screenshots or index rows. Git tags keep old copies; a pointer page earns nothing. The rule page is `docs/agent/rules/REPORTING_RULES.md`. All items that need human attention go into the human queue only. No other page holds an owner row. In pages a person reads, call it the human queue; do not call it the human register there. The one owner queue in code is `src/domain/humanAttentionRegister.ts`. |
+| 2026-12-25 | Retired docs stay retired. AskKim/A3-5 keeps no walk pages, no findings pages, no evidence images, no dated report pages, no archive copies and no one-job state pages. A work chat or walk reports as text in its chat only. Images or screenshots go back only when Kim asks, and then to `AskKim/staging` under `workchat/<NAME>-<DATE>/`. `docs/agent/state/` keeps only the standing pages a real gate or rule reads. Do not re-add these folders or pages on a later job, and do not add a check or test that only guards report pages, screenshots or index rows. Git tags keep old copies; a pointer page earns nothing. The rule page is `docs/agent/platforms/freebuff.md` (rendered into `FREEBUFF.md`). All items that need human attention go into the human queue only. No other page holds an owner row. In pages a person reads, call it the human queue; do not call it the human register there. The one owner queue in code is `src/domain/humanAttentionRegister.ts`. |
 | 2026-12-24 | Never cause them data loss: destructive actions need safety copies and/or confirmation before they run, and an action that silently fails while reporting success is a bug, not a completed action. This builds on `2026-11-27-single-restore-orchestrator` and `2026-12-05-product-charter-and-data-ownership`. |
 | 2026-12-24 | Hand the user their choices: when data is ambiguous — for example a legacy weight notation that could be read more than one way — the app flags it and lets the keeper decide; the software does not silently guess. This builds on `2026-12-21-csv-dot-date-reading` and `2026-12-21-messy-import-weight-name-reader`. |
 | 2026-12-24 | Easy in, easy out: the user's data is always theirs and is never locked behind anything — no account, subscription, paywall or format trap stands between a keeper and their own records. The goal is as many import formats and exit points as possible, and everything the app learns to import it eventually aims to export in a matching package, so keepers can take their work back to their preferred software. This builds on `2026-12-04-offline-first-no-accounts`, `2026-12-05-product-charter-and-data-ownership` and `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`. |

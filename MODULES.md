@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1538
-- **Reusable Framework (non-content-specific):** 113 (7.3%)
+- **Total Non-Test Source Modules:** 1497
+- **Reusable Framework (non-content-specific):** 113 (7.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1425 (92.7%)
-  - Domain Engines (`src/domain/`): 402
+- **Content-Specific Modules:** 1384 (92.5%)
+  - Domain Engines (`src/domain/`): 361
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1425)
+## 2. Content-Specific Modules (1384)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (402)
+### Domain Engines & Compatibility Facades (`src/domain/`) (361)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -220,7 +220,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/bench.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/benchSession.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/binderDividerTabs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binderSections.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binderSections/animalDossiers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binderSections/coverPage.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -237,12 +236,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/breedingTickSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedSpelling.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bulkHerdUpdates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/calendarExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/calendarExport/genericIcs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/calendarExport/googleCalendar.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/calendarExport/multiSpeciesAgenda.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/calendarExport/taskIcsBuilder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/calendarExport/taskTitlesAndDeepLinks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarFilters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportApply.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportMatching.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -257,13 +250,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/carrierGenetics/pairingRisk.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/carrierGenetics/pedigreeSubjectGenetics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/carrierGenetics/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/clientCrm.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/clientCrm/agreement.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/clientCrm/csv.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/clientCrm/reminders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/clientCrm/reservations.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/clientCrm/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/clientCrm/waitlist.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/cloneLittermateDraft.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/cloudAppFolderSync.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/coldStoreGlossary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -282,17 +268,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/dataHealthCheck/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthFixers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deepLinkRoutes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/descendantTree.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/developmentGuardrails.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deviceCapability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/displayPrefs.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/duplicateAnimalHint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/economicsLedger.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/economicsLedger/feed.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/economicsLedger/margins.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/economicsLedger/output.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/economicsLedger/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/economicsLedger/summaries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/encryptedExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/engineNamePolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/exporterLabels.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -301,9 +280,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/exporters/registry/builtinExporters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/catalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/facilityBoard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/feedBurnRate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/feedInventory.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/fosterPairing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/freshShellReloadKeys.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -315,15 +292,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/geneticsEngine.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/grandChampionLabel.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/growoutSpaceCalc.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/growthAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/growthAnalytics/chartModel.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/growthAnalytics/dayMath.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/growthAnalytics/formatting.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/growthAnalytics/growthSeries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/growthAnalytics/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/growthAnalytics/survival.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/handoverPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReferenceConcerns/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReferenceConcerns/vetDocsFolder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthReferenceConcerns/vetDocsReminder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -373,8 +342,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/universalPedigreeImporter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/interruptedActionNotice.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/journal.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/judgeNotebook.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/litterKitCount.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/litterNameThemes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/lossTrendSummary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -457,8 +424,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/printCardTranslations.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/printPageBox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/promptsCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/qrCardDeepLink.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quarantineSummary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quarantineTimer.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/quickJumpIndex.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -468,7 +433,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/rebreedPrefill.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/recurringChore.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/releaseCopyAudit.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/reportCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators/exportFormats.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/reportGenerators/reportContext.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -508,7 +472,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/shareTargetIntake.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showDocuments.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showEntryCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/showResults.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showsTransfer.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/snapshotChecksum.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/snapshotCompare.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -535,7 +498,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncAndExports/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/singleAnimalTransfer.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/speciesBackup.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/syncAndExports/thermalCageCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/thermalLabelPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncAndExports/thermalLabelPresetTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/syncConflictExpiry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -552,7 +514,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/tasksScreenPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskZoneFilter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalette.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/themePaletteBinder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePaletteGoogle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalettePrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/transferPacket.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -562,8 +523,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/vaultKindLabels.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/weanSplitPlan.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/weightRangeCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/withdrawalHoldPoster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupHeader.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing/animals.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

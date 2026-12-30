@@ -14,18 +14,10 @@
 
 import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
-import {
-  type Animal,
-  type AnimalPhoto,
-  type CageLocation,
-  type CareLog,
-  type WorkspaceSettings,
-  formatReadableDate,
-  isSameSpecies,
-  parseIsoUtcMs,
-  todayDateIso,
-  type SpeciesProfile,
-} from './models';
+import { type Animal, type AnimalPhoto, type CageLocation, type CareLog } from './models/herdRecords';
+import { type WorkspaceSettings, type SpeciesProfile } from './models/settingsAndSpecies';
+import { formatReadableDate, isSameSpecies } from './models/helpers/displayText';
+import { parseIsoUtcMs, todayDateIso } from './models/helpers/dates';
 
 export interface BarnSitterEmergencyContact {
   readonly name?: string;
