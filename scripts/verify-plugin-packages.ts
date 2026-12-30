@@ -32,6 +32,7 @@ const EXPECTED_PLUGINS: ReadonlyArray<{ packageName: string; moduleId: string }>
   { packageName: '@askkim/pedigree-feed', moduleId: 'feed' },
   { packageName: '@askkim/pedigree-genetics', moduleId: 'genetics' },
   { packageName: '@askkim/pedigree-growth', moduleId: 'growth' },
+  { packageName: '@askkim/pedigree-herdboss', moduleId: 'herdboss' },
   { packageName: '@askkim/pedigree-journal', moduleId: 'journal' },
   { packageName: '@askkim/pedigree-judge', moduleId: 'judge' },
   { packageName: '@askkim/pedigree-reports', moduleId: 'reports' },

@@ -91,6 +91,7 @@ const DEPENDENCY_PURPOSE: Readonly<Record<string, string>> = {
   '@askkim/pedigree-reports': 'Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm.',
   '@askkim/pedigree-calendar': 'Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm.',
   '@askkim/pedigree-evans': 'Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm.',
+  '@askkim/pedigree-herdboss': 'Extracted `herdboss` plugin package (HerdBoss table reader, normalizer, secondary/photo importer, and run state; stays hidden on MODULE_KEEP_OFF), pinned exact on npm.',
   '@tailwindcss/vite': 'Tailwind CSS v4 as a Vite plugin: the utility classes every screen uses, with no PostCSS config to maintain.',
   '@vitejs/plugin-react': 'JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform.',
   oxlint: 'Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API.',

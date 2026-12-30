@@ -28,6 +28,7 @@ under its own licence; nothing here relicenses it.
 | @askkim/pedigree-feed | 0.1.0-alpha.3 | AGPL-3.0-or-later |
 | @askkim/pedigree-genetics | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-growth | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pedigree-herdboss | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pedigree-host | 0.1.0-alpha.7 | AGPL-3.0-or-later |
 | @askkim/pedigree-journal | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-judge | 0.1.0-alpha.2 | AGPL-3.0-or-later |
