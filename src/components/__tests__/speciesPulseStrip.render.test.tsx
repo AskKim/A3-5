@@ -11,8 +11,8 @@ import type { ComponentProps } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesPulseStrip } from '../speciesDashboard/SpeciesPulseStrip';
-import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
-import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
+import { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
+import { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
 import type {
   AnimalReservation,
   FeedBatch,

@@ -21,7 +21,7 @@ export {
   missingIdentityMessage,
   showLegsEntryMessage,
 } from '../domain/models/animalEditorGuards';
-export { hasShowWithJudgeResult } from '../domain/showResults';
+export { hasShowWithJudgeResult } from '@askkim/pedigree-shows/showResults';
 export { ConcurrentEditConflictError } from '../domain/animalConflicts';
 export type { AnimalSaveDraft } from '../domain/animalConflicts';
 export { evaluateWithdrawalDispositionWarning } from '../domain/alerts';

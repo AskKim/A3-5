@@ -26,7 +26,7 @@ import {
   HealthWikiReference,
   PreferredWikiSource,
   RestrictedWikiSource,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import { APP_LOCALE } from '../../domain/models';
 
 interface HealthWikiCardsSectionProps {

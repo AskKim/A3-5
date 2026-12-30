@@ -34,7 +34,7 @@ import {
   normalizeVetDocsFolderMeta,
   sortHealthWikiReferencesWithPreferred,
   VetDocFileEntry,
-} from '../healthReference';
+} from '@askkim/health-reference/healthReference';
 import { sanitizeSafeExternalHttpUrl } from '../inputSanitization';
 import { getGeneticsSpecForSpecies } from '../genetics/speciesSpecs';
 import {

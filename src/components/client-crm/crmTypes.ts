@@ -13,8 +13,8 @@
  */
 
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
-import type { CrmFollowUpReminder, WaitlistMatchCandidate } from '../../domain/clientCrm';
-import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
+import type { CrmFollowUpReminder, WaitlistMatchCandidate } from '@askkim/pedigree-crm/clientCrm';
+import { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
 import { parseDollarsToCents } from '../../domain/models';
 import type {
   AnimalReservation,

@@ -13,7 +13,7 @@ import {
   formatFeedLedgerCsv,
   isFeedBatchLowStock,
   traceFeedLotToCagesAndLitters,
-} from '../../domain/feedInventory';
+} from '@askkim/pedigree-feed/feedInventory';
 import {
   type FeedDirectoryCategory,
   filterFeedManufacturerDirectory,

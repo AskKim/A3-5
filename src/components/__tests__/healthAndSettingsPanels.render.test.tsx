@@ -20,7 +20,7 @@ import {
   DEFAULT_PREFERRED_WIKI_SOURCES,
   DEFAULT_RESTRICTED_WIKI_SOURCES,
   evaluateVetDocsBackupReminder,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { StorageProtectionStatus } from '../../storage/storageProtection';
 import {

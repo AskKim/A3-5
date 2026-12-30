@@ -10,7 +10,7 @@
 import { Calendar } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
-import type { groupJournalEntriesByMonthAndDate } from '../../domain/journal';
+import type { groupJournalEntriesByMonthAndDate } from '@askkim/pedigree-journal/journal';
 import type { JournalEntry } from '../../domain/models';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { JournalEntryCard } from './JournalEntryCard';

@@ -55,7 +55,7 @@ import {
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
   showResultsAfterTodayMessage,
-} from '../domain/showResults';
+} from '@askkim/pedigree-shows/showResults';
 import { evaluateShowEntryPreflight } from '../domain/showEntryCheck';
 import {
   buildShowDocumentFileName,

@@ -19,7 +19,7 @@ import {
   DEFAULT_CALENDAR_SYNC_SETTINGS,
   type WorkspaceTask,
 } from '../../domain/models';
-import type { CalendarExportContext, PendingGoogleCalendarSync } from '../../domain/calendarExport';
+import type { CalendarExportContext, PendingGoogleCalendarSync } from '@askkim/pedigree-calendar/calendarExport';
 
 const TS = '2026-06-01T12:00:00.000Z';
 

@@ -15,7 +15,7 @@ import {
   evaluateSpeciesNeedsAttentionAlert,
   isCageOccupyingAnimal,
 } from '../../domain/alerts';
-import { buildFacilityBoardModel } from '../../domain/facilityBoard';
+import { buildFacilityBoardModel } from '@askkim/cages/facilityBoard';
 import {
   ACTIVE_PREBIRTH_AND_BORN_STATUSES,
   countOpenTasks,

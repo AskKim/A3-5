@@ -18,7 +18,7 @@ import type {
   WorkspaceSnapshot,
   WeightUnit,
 } from '../models';
-import type { ReportCatalogEntrySpec } from '../reportCatalog';
+import type { ReportCatalogEntrySpec } from '@askkim/pedigree-reports/reportCatalog';
 import type {
   ReportAudienceFilter,
   ReportColumn,

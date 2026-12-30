@@ -19,7 +19,7 @@ import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
   normalizeJudgeExpense,
-} from '../../domain/judgeNotebook';
+} from '@askkim/pedigree-judge/judgeNotebook';
 
 import {
   JudgeAssignment,

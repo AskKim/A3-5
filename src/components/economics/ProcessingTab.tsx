@@ -21,7 +21,7 @@ import {
 import {
   calculateDressOutPercent,
   evaluateProcessingSummary,
-} from '../../domain/economicsLedger';
+} from '@askkim/pedigree-economics/economicsLedger';
 
 
 import {

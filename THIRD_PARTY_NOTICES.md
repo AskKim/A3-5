@@ -6,14 +6,39 @@ AGPL requires that its complete corresponding source be offered to every user of
 service: <https://github.com/AskKim/Pedigree>.
 
 This file lists the packages in the production dependency tree resolved from `package-lock.json`
-(25 packages on 2026-12-27) and the runtime assets distributed outside npm. Each component remains
+(50 packages on 2026-12-30) and the runtime assets distributed outside npm. Each component remains
 under its own licence; nothing here relicenses it.
 
 ## Third-Party Components
 
 | Package | Version | Licence |
 | --- | --- | --- |
+| @askkim/binder | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/cages | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/care-log | 0.1.0-alpha.5 | AGPL-3.0-or-later |
+| @askkim/health-reference | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/offline-pwa-engine | 0.1.0-alpha.5 | AGPL-3.0-or-later |
+| @askkim/pedigree-admin | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-calendar | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-charts | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pedigree-crm | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-economics | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-elegs | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pedigree-evans | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-feed | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pedigree-genetics | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pedigree-growth | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-host | 0.1.0-alpha.3 | AGPL-3.0-or-later |
+| @askkim/pedigree-journal | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-judge | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-reports | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-shows | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pwa-diagnostics | 0.1.0-alpha.3 | AGPL-3.0-or-later |
+| @askkim/pwa-import-export | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/qr-codes | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/wool | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/youth-4h-books | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/youth-ffa-books | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @sqlite.org/sqlite-wasm | 3.55.0-build1 | Apache-2.0 |
 | bmp-js | 0.1.0 | MIT |
 | fflate | 0.8.4 | MIT |

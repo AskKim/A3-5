@@ -17,7 +17,7 @@ import { SpeciesShowsList } from '../speciesDashboard/SpeciesShowsList';
 import { ELegsScreen, type ELegsScreenProps } from '../ELegsScreen';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { buildShowHonorParts } from '../../domain/grandChampionLabel';
-import { computeAnimalShowSummary } from '../../domain/showResults';
+import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
 import { generateSpeciesReport } from '../../domain/reportGenerators';
 import { generateShareablePedigreeCardHtml } from '../../domain/shareablePedigreeCard';
 import type { ShowEvent } from '../../domain/models';

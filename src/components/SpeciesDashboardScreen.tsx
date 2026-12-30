@@ -12,8 +12,8 @@
  * the bottom of the hub strictly scoped to `activeData.speciesProfile.name`.
  */
 
-import { evaluateCrmFollowUpReminders } from '../domain/clientCrm';
-import { evaluateFeedInventorySummary } from '../domain/feedInventory';
+import { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
+import { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 import { useSpeciesDashboardState } from './speciesDashboard/useSpeciesDashboardState';
 import { useSpeciesDashboardFormState } from './speciesDashboard/useSpeciesDashboardFormState';
 import { useSpeciesDashboardHandlers } from './speciesDashboard/useSpeciesDashboardHandlers';

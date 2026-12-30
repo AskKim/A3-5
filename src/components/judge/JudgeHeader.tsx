@@ -13,7 +13,7 @@ import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { AlertTriangle, ArrowLeft, Building2, Calendar, Download, FileText, Gavel, Printer, Receipt } from 'lucide-react';
 import { formatCurrencyCents, JudgeAssignment, JudgeClubContact, JudgeExpense } from '../../domain/models';
 import type { JudgeTabId } from './judgeNotebookTypes';
-import type { JudgeDateConflict, JudgeNotebookSummary } from '../../domain/judgeNotebook';
+import type { JudgeDateConflict, JudgeNotebookSummary } from '@askkim/pedigree-judge/judgeNotebook';
 import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 

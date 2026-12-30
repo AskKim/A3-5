@@ -13,7 +13,7 @@
 
 import { YMD_DATE, type Animal, type SpeciesProfile } from './models';
 import { calendarMonthsBetweenIso } from './models/helpers/dates';
-import { resolveMeteorologicalSeason } from './growthAnalytics/dayMath';
+import { resolveMeteorologicalSeason } from '@askkim/pedigree-growth/growthAnalytics';
 
 export const UNSPECIFIED_LOSS_TREND_LABEL = 'Unspecified';
 

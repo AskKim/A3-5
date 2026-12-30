@@ -26,7 +26,7 @@ import {
   normalizeJudgeClubContact,
   normalizeJudgeExpense,
   summarizeJudgeNotebook,
-} from '../judgeNotebook';
+} from '@askkim/pedigree-judge/judgeNotebook';
 import {
   WorkspaceSettings,
   DEFAULT_IRS_MILEAGE_RATE_CENTS,

@@ -90,17 +90,28 @@ describe('R1 duplicate code singletons', () => {
     ]);
     expect(declaring('isValidYmdIso')).toEqual(['src/domain/models/helpers/dates.ts']);
 
+    const readDomainOrPlugin = (file: string): DomainSource | undefined => {
+      const local = sources.find((candidate) => candidate.path === file);
+      if (local) return local;
+      const fullPath = path.join(process.cwd(), file);
+      try {
+        return { path: file, text: readFileSync(fullPath, 'utf8') };
+      } catch {
+        return undefined;
+      }
+    };
+
     const dayDiffAdapters = [
       { file: 'src/domain/alerts.ts', name: 'calendarDaysBetweenOrNaN' },
-      { file: 'src/domain/woolFiber.ts', name: 'computeDaysBetweenDateIso' },
-      { file: 'src/domain/growthAnalytics/dayMath.ts', name: 'diffCalendarDaysSigned' },
+      { file: 'node_modules/@askkim/wool/src/woolFiber.ts', name: 'computeDaysBetweenDateIso' },
+      { file: 'node_modules/@askkim/pedigree-growth/src/growthAnalytics/dayMath.ts', name: 'diffCalendarDaysSigned' },
       { file: 'src/domain/reportGenerators/reportHelpers.ts', name: 'diffDaysIso' },
     ];
     expect(declaring('diffYmdDays')).toEqual([]);
     expect(declaring('diffCalendarDaysIso')).toEqual(['src/domain/models/helpers/dates.ts']);
     expect(declaring('calendarDaysBetweenOrNaN')).toEqual(['src/domain/alerts.ts']);
     for (const { file, name } of dayDiffAdapters) {
-      const source = sources.find((candidate) => candidate.path === file);
+      const source = readDomainOrPlugin(file);
       expect(source, file).toBeDefined();
       const body = functionBody(source!.text, name);
       expect(body, `${file}:${name}`).not.toBeNull();
@@ -175,9 +186,9 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/syncExportBuilders.ts',
       'src/domain/binderSections/shared.ts',
       'src/domain/batchPrint/documents.ts',
-      'src/domain/syncAndExports/thermalCageCard.ts',
+      'node_modules/@askkim/qr-codes/src/thermalCageCard.ts',
     ]) {
-      const source = sources.find((candidate) => candidate.path === file);
+      const source = readDomainOrPlugin(file);
       expect(source, file).toBeDefined();
       expect(source!.text, file).toContain('escapeSafeHtml as escapeHtml');
     }
@@ -255,7 +266,7 @@ describe('R1 duplicate code singletons', () => {
       expect(source.text, source.path).not.toMatch(/metaTags\s*:\s*\[/);
     }
     for (const file of [
-      'src/domain/syncAndExports/thermalCageCard.ts',
+      'node_modules/@askkim/qr-codes/src/thermalCageCard.ts',
       'src/domain/reportGenerators/exportFormats.ts',
       'src/domain/alternativeCertificates.ts',
       'src/domain/breedingTickSheetPrint.ts',
@@ -265,12 +276,12 @@ describe('R1 duplicate code singletons', () => {
       'src/domain/breederShowcase.ts',
       'src/domain/batchPrint/documents.ts',
       'src/domain/tasksScreenPrint.ts',
-      'src/domain/economicsLedger/output.ts',
+      'node_modules/@askkim/pedigree-economics/src/economicsLedger/output.ts',
       'src/domain/taskListPrint.ts',
       'src/domain/binder.ts',
       'src/domain/syncExportBuilders.ts',
     ]) {
-      const source = sources.find((candidate) => candidate.path === file);
+      const source = readDomainOrPlugin(file);
       expect(source, file).toBeDefined();
       expect(source!.text, file).toContain('defaultHtmlMetaTags(');
     }
@@ -282,15 +293,15 @@ describe('R1 duplicate code singletons', () => {
     ).toContain('export const YMD_DATE = /^\\d{4}-\\d{2}-\\d{2}$/;');
     for (const file of [
       'src/domain/alerts.ts',
-      'src/domain/showResults.ts',
-      'src/domain/facilityBoard.ts',
+      'node_modules/@askkim/pedigree-shows/src/showResults.ts',
+      'node_modules/@askkim/cages/src/facilityBoard.ts',
       'src/domain/models/animalEditorGuards.ts',
       'src/domain/models/helpers/dates.ts',
-      'src/domain/judgeNotebook.ts',
+      'node_modules/@askkim/pedigree-judge/src/judgeNotebook.ts',
       'src/domain/taskMaster.ts',
       'src/domain/workspaceBackupParsing/shared.ts',
     ]) {
-      const source = sources.find((candidate) => candidate.path === file);
+      const source = readDomainOrPlugin(file);
       expect(source, file).toBeDefined();
       expect(source!.text, file).toContain('YMD_DATE');
       expect(source!.text, file).not.toContain('/^\\d{4}-\\d{2}-\\d{2}$/');

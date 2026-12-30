@@ -13,9 +13,9 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from '../SpeciesHubBlocks';
 import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
-import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
+import { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 import { evaluateSpeciesCagesOccupancy } from '../../domain/alerts';
-import { buildFacilityBoardModel } from '../../domain/facilityBoard';
+import { buildFacilityBoardModel } from '@askkim/cages/facilityBoard';
 import type { BreedingRecord, CageLocation, WorkspaceTask } from '../../domain/models';
 
 const { ENABLED } = vi.hoisted(() => ({ ENABLED: new Set<string>(['tasks', 'cages', 'shows', 'feed', 'pics', 'ics-calendar', 'p2p-sync', 'qr-codes', 'cage-cards']) }));

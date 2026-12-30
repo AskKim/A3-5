@@ -8,12 +8,12 @@
  * Applies record normalizers to a snapshot and returns a `HealthRepairResult`.
  */
 
-import { normalizeJournalEntry } from '../journal';
+import { normalizeJournalEntry } from '@askkim/pedigree-journal/journal';
 import {
   normalizeJudgeAssignment,
   normalizeJudgeClubContact,
   normalizeJudgeExpense,
-} from '../judgeNotebook';
+} from '@askkim/pedigree-judge/judgeNotebook';
 import { normalizeMileageLog } from '../mileageTaxLog';
 import {
   Animal,

@@ -9,7 +9,7 @@
  */
 
 import { Suspense } from 'react';
-import { formatSystemTaskTitle } from '../../domain/calendarExport';
+import { formatSystemTaskTitle } from '@askkim/pedigree-calendar/calendarExport';
 import {
   formatReadableDate,
   todayDateIso,

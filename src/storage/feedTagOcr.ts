@@ -21,7 +21,7 @@
 import {
   extractFeedTagDetailsFromOcrText,
   FeedTagOcrParseResult,
-} from '../domain/feedInventory';
+} from '@askkim/pedigree-feed/feedInventory';
 import { OptimizedImagePayload } from '../domain/imageOptimizationSpec';
 import { isImageFileLike, sanitizeFileName } from '../domain/inputSanitization';
 import { todayDateIso } from '../domain/models';

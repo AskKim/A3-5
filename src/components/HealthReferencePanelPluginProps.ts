@@ -14,7 +14,7 @@ import type {
   VetDocsBackupReminderEvaluation,
   VetDocsFolderMeta,
   VetDocsReminderIntervalDays,
-} from '../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 
 export type HealthReferenceVetDocsPermissionState =
   | 'granted'

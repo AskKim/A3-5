@@ -16,8 +16,8 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@t
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GeneticsBreakdownSection } from '../breeding/GeneticsBreakdownSection';
 import { SpeciesPulseStrip } from '../speciesDashboard/SpeciesPulseStrip';
-import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
-import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
+import { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
+import { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 import { makeAnimal, makeCompactSampleSnapshot, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import type { AnimalImportConflict } from '../../domain/importers/conflictResolver';

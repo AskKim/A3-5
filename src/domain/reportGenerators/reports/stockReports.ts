@@ -13,7 +13,7 @@
 import { ReportRow, ReportSummaryMetric } from '../reportTypes';
 import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, localDayIso, normalizeOwnershipType } from '../../models';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
-import { computeAnimalShowSummary, formatLegCount } from '../../showResults';
+import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
 import { formatGrandChampionNumber } from '../../grandChampionLabel';
 import { diffDaysIso, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
 import type { ReportColumn } from '../reportTypes';

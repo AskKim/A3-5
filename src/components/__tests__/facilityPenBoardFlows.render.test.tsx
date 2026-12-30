@@ -14,7 +14,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useMemo, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { buildFacilityBoardModel } from '../../domain/facilityBoard';
+import { buildFacilityBoardModel } from '@askkim/cages/facilityBoard';
 import type { Animal, CageLocation, WorkspaceTask } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
 import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';

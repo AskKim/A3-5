@@ -19,7 +19,7 @@ import type {
   PreferredWikiSource,
   RestrictedWikiSource,
   VetDocFileEntry,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { HealthReferencePanel } from '../HealthReferencePanel';
 import type { HealthReferenceVetDocsPort } from '../HealthReferencePanelPluginProps';

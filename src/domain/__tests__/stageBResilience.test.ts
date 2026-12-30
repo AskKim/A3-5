@@ -31,7 +31,7 @@ import {
 import {
   buildDeterministicGoogleCalendarEventId,
   buildGoogleCalendarEventPayload,
-} from '../calendarExport';
+} from '@askkim/pedigree-calendar/calendarExport';
 import {
   bumpRecordRevision,
   compareSameEntitySyncOperations,

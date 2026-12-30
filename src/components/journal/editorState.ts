@@ -7,7 +7,7 @@
  *
  * Editor state type and helpers moved verbatim from `JournalScreen.tsx`.
  */
-import { createJournalEntryDraft } from '../../domain/journal';
+import { createJournalEntryDraft } from '@askkim/pedigree-journal/journal';
 import type { JournalEntry, JournalColorCategory, JournalStarRating } from '../../domain/models';
 
 export interface JournalEditorState {

@@ -16,7 +16,7 @@ import { formatReadableDate } from '../domain/models';
 import {
   buildWithdrawalHoldPosterHtml,
   buildWithdrawalHoldPosterRows,
-} from '../domain/withdrawalHoldPoster';
+} from '@askkim/care-log/withdrawalHoldPoster';
 import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 import type { WithdrawalPosterPluginProps } from './WithdrawalPosterPluginProps';
 

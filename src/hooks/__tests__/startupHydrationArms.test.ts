@@ -20,7 +20,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyShellSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot } from '../../domain/models';
-import type { AppDeepLinkTarget } from '../../domain/qrCode';
+import type { AppDeepLinkTarget } from '@askkim/qr-codes/qrCode';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import { rememberRoute } from '../useLastRouteMemory';
 import { resolveStartupLanding, useStartupHydration } from '../workspaceStore/useStartupHydration';
