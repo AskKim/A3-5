@@ -87,6 +87,7 @@ docs/agent/findings/ZOOM-REFLOW-1-2026-12-30.md — live reader: shape 2 reflow 
 docs/agent/findings/MODULE-CHART-1-2026-12-30.md — live reader: shape 67 findings page for the tasks module-chart row that fails because hiding tasks also removes Home task surfaces, the phone More Tasks entry, and the Settings task calendar export
 docs/agent/findings/MODULE-CHART-2-2026-12-30.md — live reader: shape 68 follow-chart findings page for the memo module-chart row that leaves a dead Memo button on the Home species card, docs/README.md lists it
 docs/agent/findings/MODULE-CHART-SHOWS-2026-12-30.md — live reader: shape 69 module-chart findings page for the shows row that wrongly says the species hub card keeps its upcoming and recorded counts, docs/README.md lists it
+docs/agent/findings/MODULE-CHART-E-LEGS-2026-12-30.md — live reader: module-chart findings page for the e-legs row that omits the animal-profile E-Leg certificate thumbnail and caption it hides, docs/README.md lists it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
