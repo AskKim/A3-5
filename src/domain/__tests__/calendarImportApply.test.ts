@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseIcsEvents } from '@features/ics-calendar/icsReader';
-import { addDaysIso, type BreedingRecord } from '../models';
+import { addDaysIso, type BreedingRecord, type SpeciesProfile } from '../models';
 import { planCalendarImportTasks } from '../calendarImportTasks';
 import {
   matchCalendarEvents,
@@ -429,5 +429,49 @@ describe('CAL-BRED-DUE-1 — missing animals, old-style titles, order and duplic
     const { plan } = planFrom(ics, []);
     expect(plan.pairings).toHaveLength(0);
     expect(plan.skipped[0].reason).toContain('unknown parent');
+  });
+
+  it('works a Due entry back with the dam-first breed profile, the same profile the save uses', () => {
+    const baseProfile: SpeciesProfile = {
+      ...makeSpeciesProfile('Rabbit'),
+      gestationDays: 31,
+      breedOverrides: [{ breed: 'Holland Lop', gestationDays: 28 }],
+    };
+    const herd = [
+      makeAnimal('d-lop', {
+        name: 'Copper Creek Buck',
+        species: 'Rabbit',
+        sex: 'Male',
+        breed: 'New Zealand',
+      }),
+      makeAnimal('d-dam', { name: 'Daisy', species: 'Rabbit', sex: 'Female', breed: 'Holland Lop' }),
+    ];
+    const rows: CalendarImportRow[] = [
+      {
+        eventId: 'e-due-breed',
+        summary: 'Due - Copper Creek Buck x Daisy',
+        dateIso: '2027-01-03',
+        dateKind: 'due',
+        allDay: true,
+        speciesCode: 'RAB',
+        speciesName: 'Rabbit',
+        sireQuery: 'Copper Creek Buck',
+        damQuery: 'Daisy',
+        sireId: 'd-lop',
+        damId: 'd-dam',
+        sireSuggestionId: 'd-lop',
+        damSuggestionId: 'd-dam',
+        sexResolvedOrder: true,
+        status: 'matched',
+        note: '',
+      },
+    ];
+    const plan = resolveCalendarImportPlan({ rows, animals: herd, speciesProfiles: [baseProfile] });
+    expect(plan.pairings).toHaveLength(1);
+    expect(plan.pairings[0]).toMatchObject({
+      entryDateIso: '2027-01-03',
+      dateKind: 'due',
+      bredDateIso: '2026-12-06',
+    });
   });
 });
