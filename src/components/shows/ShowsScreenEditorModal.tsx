@@ -12,7 +12,7 @@ import { SpeciesShowWithdrawalWarning } from '../speciesDashboard/SpeciesShowWit
 import { SpeciesShowResultsEditor } from '../speciesDashboard/SpeciesShowResultsEditor';
 import { SpeciesShowFieldsGrid } from '../speciesDashboard/SpeciesShowFieldsGrid';
 import { SpeciesShowFooter } from '../speciesDashboard/SpeciesShowFooter';
-import type { ShowsScreenState } from './useShowsScreen';
+import type { ShowsScreenState } from './showsScreenState';
 
 export function ShowsScreenEditorModal({ state }: { state: ShowsScreenState }) {
   const {
