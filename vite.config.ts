@@ -894,6 +894,7 @@ export default defineConfig(() => {
             // lazily from AdminScreen. It is not needed for a cold offline rescue open, so it leaves
             // the precache and is cached on first online open via the on-demand-chunks route in sw.ts.
             'assets/StorageStressPage-*.js',
+            // (re-land after merge-train false-positive skip)
             // WO-84 Today's Wrap-Up summary sheet: loaded only through dynamic `import()` from the
             // dashboard button, never on an offline boot, so this new chunk stays out of the
             // precache and adds no precache entry. WO-119's FeedRunListSheet rides in this same lazy
