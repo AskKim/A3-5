@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # ZOOM-REFLOW-1 — Reflow at 200% and 400% zoom on screens changed this week
 
+**Status:** FIXED — commit `2deffeb4c`, merged as `b74f50785` (2026-12-30).
+
 ## PART 1 — FOR HUMANS
 
 Shape 2 walk on `AskKim/A3-5`, fresh `origin/main` tip `534e93eb3`, keeper build from `npm run build`. No app code, test, or gate changed.
@@ -33,7 +35,7 @@ Shape 2 walk on `AskKim/A3-5`, fresh `origin/main` tip `534e93eb3`, keeper build
 | 4 | Herd and animal profile | **PASS** — herd list and Reflow Buck profile, no clipped control. | **PASS** — herd list and Reflow Buck profile, no clipped control. |
 | 5 | Bench Mode | **PASS** — no clipped control. | **FAIL** — `Queue` button cut off on the left by 8 px in its sticky toolbar. |
 | 6 | Breeding Record | **FAIL** — `Available nestboxes` number input placeholder `Unset` cut off on the right by 44 px. | **FAIL** — `Search Sire (Buck)` and `Search Dam (Doe)` inputs (placeholders `Search Bucks...` and `Search Does...`) clipped on the right by 3 px. |
-| 7 | Pedigree | **FAIL** — all 11 controls in the pedigree canvas are off-screen, scrolled sideways inside `.pedigree-pinch-viewport`: two `Link` buttons, eight `+2` buttons, and the `Reflow Buck` node. | **FAIL** — same 11 controls off-screen and scrolled sideways: two `Link`, eight `+2`, one `Reflow Buck`. |
+| 7 | Pedigree | **OPEN — not fixed; belongs to the owner as a design call.** **FAIL** — all 11 controls in the pedigree canvas are off-screen, scrolled sideways inside `.pedigree-pinch-viewport`: two `Link` buttons, eight `+2` buttons, and the `Reflow Buck` node. | **OPEN — not fixed; belongs to the owner as a design call.** **FAIL** — same 11 controls off-screen and scrolled sideways: two `Link`, eight `+2`, one `Reflow Buck`. |
 | 8 | Tasks | **PASS** — no clipped, overlapped, or off-screen control. | **PASS** — no clipped, overlapped, or off-screen control. |
 | 9 | Memo Pad | **PASS** — no clipped, overlapped, or off-screen control. | **PASS** — no clipped, overlapped, or off-screen control. |
 | 10 | Import/Export | **PASS** — no clipped, overlapped, or off-screen control. | **PASS** — no clipped, overlapped, or off-screen control. |
@@ -50,4 +52,4 @@ Shape 2 walk on `AskKim/A3-5`, fresh `origin/main` tip `534e93eb3`, keeper build
 4. **Bench Mode at 400% — `Queue`** cut off on the left by 8 px; the sticky toolbar's negative inline margin pushes it past the left clip edge.
 5. **Breeding Record at 400% — `Search Sire (Buck)` and `Search Dam (Doe)`** inputs clipped on the right by 3 px against the 88 px content box.
 6. **All screens at 400% — top header Menu items** (`Settings`, `Developer`, `Import / Export`, `Memo Pad`, `Refresh app`, `Search (coming soon)`, `Documentation (coming soon)`) clipped on the left by 5 px when the Menu is open.
-7. **Pedigree at 200% and 400% — two `Link`, eight `+2`, and `Reflow Buck`** are off-screen inside the horizontally scrollable pedigree canvas (also 10 of 11 at 390 px baseline); they are reachable by scrolling sideways, not clipped by the page.
+7. **Pedigree at 200% and 400% — two `Link`, eight `+2`, and `Reflow Buck`** are off-screen inside the horizontally scrollable pedigree canvas (also 10 of 11 at 390 px baseline); they are reachable by scrolling sideways, not clipped by the page. **OPEN — not fixed; belongs to the owner as a design call.**

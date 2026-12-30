@@ -54,7 +54,7 @@ export function TaskRowHeader({
                                             : `Complete ${displayTitle}`
                                         }
                                         aria-pressed={task.completed}
-                                        className="min-h-[44px] min-w-[44px] -ml-2 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
+                                        className="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
                                       >
                                         {task.completed ? (
                                           <CheckSquare className="w-5 h-5" />
