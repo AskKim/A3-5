@@ -404,6 +404,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/scopedCacheFilter.ts` — `pedigree-domain` — Pure path-boundary filter for scoped cache clearing and service-worker unregistration (WO-61).
 - `src/domain/showDocuments.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/showEntryCheck.ts` — `pedigree-domain` — Pre-flight entry checklist for a show string (WO-88).
+- `src/domain/showPackingList.ts` — `pedigree-domain` — Show-day packing checklist and truck-load card (WO-93).
 - `src/domain/showResults.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/showsTransfer.ts` — `pedigree-domain` — Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added.
 - `src/domain/speciesMemo.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
