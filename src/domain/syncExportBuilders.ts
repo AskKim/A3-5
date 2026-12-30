@@ -1,14 +1,16 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Pure HTML pedigree document and blank-template builders.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Extracted from `src/domain/syncAndExports.ts` (pure TypeScript, zero browser DOM dependencies).
  */
 
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
+import {
+  renderBlankPedigreeBody,
+  renderBlankPedigreeStyles,
+  renderCertFooter,
+  renderFormalPedigreeStyles,
+  renderFormalSheets,
+} from './syncAndExports/syncExportBuildersMarkup';
 import { buildPedigreeSubjectGenetics } from './carrierGenetics';
 import { renderPedigreeAncestorCell } from './pedigreeAncestorCell';
 import {
@@ -39,7 +41,6 @@ import {
   buildPedigreeSlots,
   buildSpeciesHerdMap,
   calculateAnimalCoi,
-  formatPedigreeSheetNotice,
   PedigreeSheetPlan,
   PedigreeSlot,
 } from './pedigreeCalculator';
@@ -60,57 +61,59 @@ import { buildShowHonorParts } from './grandChampionLabel';
 import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
 import {
   AnimalWoolSummary,
-  buildWoolHarvestSummaryByAnimalId,
-  formatWoolWeightSummary,
   IAGARB_JUDGING_POSITIONS,
   IAGARB_MIN_90_DAY_WOOL_GRAMS,
   IAGARB_REGISTRATION_MIN_POINTS,
+  buildWoolHarvestSummaryByAnimalId,
+  formatWoolWeightSummary,
   summarizeAnimalWoolHarvests,
 } from '@askkim/wool/woolFiber';
 
-/** Paper orientation for a printed pedigree. */
+function buildPedigreeBorders(
+  theme: ReturnType<typeof resolvePedigreePrintTheme>,
+  compact: boolean
+): { frameCss: string; subjectBorderCss: string; cellBorderCss: string } {
+  const padding = compact ? '8px' : '12px';
+  const frameCss =
+    theme.borderStyle === 'double_frame'
+      ? `border: 4px double ${theme.borderHex}; padding: ${padding}; background: #ffffff;`
+      : theme.borderStyle === 'modern_rounded'
+      ? `border: 1.5px solid ${theme.borderHex}; border-radius: 12px; padding: ${padding}; background: #ffffff;`
+      : 'background: #ffffff;';
+  const subjectBorderCss =
+    theme.borderStyle === 'modern_rounded'
+      ? `border: 1.5px solid ${theme.borderHex}; border-radius: 8px;`
+      : theme.borderStyle === 'minimal_lines'
+      ? `border: 1px solid ${theme.cellBorderHex};`
+      : `border: 1px solid ${theme.borderHex};`;
+  const cellBorderCss =
+    theme.borderStyle === 'minimal_lines'
+      ? `0.75px solid ${theme.cellBorderHex}`
+      : `1px solid ${theme.cellBorderHex}`;
+  return { frameCss, subjectBorderCss, cellBorderCss };
+}
+
 export type PedigreePrintOrientation = 'landscape' | 'portrait';
 
-/** Options for a formal HTML pedigree print. */
 export interface PedigreePrintOptions {
-  /** Page orientation for 8.5" x 11" printing & PDF export (default: 'landscape'). */
   orientation?: PedigreePrintOrientation;
-  /** Include animal & ancestor weights (default: true). */
   showWeights?: boolean;
-  /** Format weights using traditional ARBA `lbs.oz` decimal dot notation (e.g., `10.04`). */
   arbaLbsOzDotNotation?: boolean;
-  /** Include coat color genotype strings (default: true when omitted for API compatibility). */
   showGenotypes?: boolean;
-  /** Include bottom breeder certification & signature footer (default: true). */
   showBreederFooter?: boolean;
-  /** Optional breeder phone, email, or website line shown in footer when enabled. */
   breederContactLine?: string;
-  /** Include breeder/rabbitry logo in header block when available (default: true). */
   showBreederLogo?: boolean;
-  /** Optional per-preview override logo raster data URL (defaults to `settings.breederLogoDataUrl`). */
   breederLogoDataUrl?: string;
-  /** Print accent palette preset (all paper backgrounds remain strict `#FFFFFF`). */
   colorPreset?: PedigreeColorPresetId;
-  /** Pedigree framing and border style preset. */
   borderStyle?: PedigreeBorderStyleId;
-  /** Pedigree header & density layout preset. */
   layoutPreset?: PedigreeLayoutPresetId;
-  /** Optional species shows & careLogs so pedigree certificates auto-surface show honors & GC progress. */
   shows?: ShowEvent[];
   careLogs?: CareLog[];
-  /** Optional wool/fiber harvests to summarize fiber yields & IAGARB scores onto pedigrees. */
   woolHarvests?: WoolHarvest[];
-  /** Whether the `wool` module is on; while hidden no wool line, IAGARB panel or wool CSS is printed. */
   woolModuleVisible?: boolean;
-  /** Optional map of ancestor animalId -> portrait data URL used by `family_portrait` layout. */
   ancestorPhotosByAnimalId?: Record<string, string>;
 }
 
-/**
- * Builds the effective print options for a pedigree preview, merging the base options with the
- * resolved shows, care logs, wool harvests and portrait photos. Shared by the herd overlays and
- * the link-parent dialog so both previews use one shape.
- */
 export function buildEffectivePedigreePrintOptions(
   pedigreePrintOptions: PedigreePrintOptions,
   shows: ShowEvent[],
@@ -132,11 +135,6 @@ export function buildEffectivePedigreePrintOptions(
   };
 }
 
-/**
- * Builds the download file name for a formal pedigree, the same way the other document
- * generators expose their own `build…FileName` helper. Uses the subject tattoo, then name, then
- * id, so an unnamed animal still gets a stable file name.
- */
 export function buildFormalPedigreeFileName(
   subject: Animal,
   generations: PedigreeGenerationDepth,
@@ -148,14 +146,6 @@ export function buildFormalPedigreeFileName(
   return `pedigree-${slug}-${depth}gen-${stamp}.htm`;
 }
 
-/**
- * Generates our own standardized, self-contained `.HTM` multi-generation pedigree file for
- * breeder sharing and direct PDF printing. It is not another app's file format; the layout
- * presets (Classic, Show Certificate, …) only change how this document is drawn.
- * Supports 3 through 8 generations, Landscape/Portrait 8.5"x11" sizing, customizable print
- * border/color/layout presets, optional breeder logo, ARBA `lbs.oz` dot weight notation,
- * multi-photo Family Portrait mode, IAGARB German Angora template, and fiber harvest totals.
- */
 export function generateFormalPedigreeHtml(
   subject: Animal,
   allAnimals: Animal[],
@@ -357,6 +347,7 @@ export function generateFormalPedigreeHtml(
     </div>`;
   })();
 
+
   const iagarbSectionHtml = (() => {
     if (!isIagarbAngora) return '';
     const bestScore = subjectWoolSummary?.highestIagarbScore ?? subjectWoolSummary?.latestIagarbScore ?? null;
@@ -388,23 +379,9 @@ export function generateFormalPedigreeHtml(
     </div>`;
   })();
 
+
   const pageWidthCss = isPortrait ? '8.5in' : '11in';
-  const frameCss =
-    theme.borderStyle === 'double_frame'
-      ? `border: 4px double ${theme.borderHex}; padding: ${ultraCompactMode ? '8px' : '12px'}; background: #ffffff;`
-      : theme.borderStyle === 'modern_rounded'
-      ? `border: 1.5px solid ${theme.borderHex}; border-radius: 12px; padding: ${ultraCompactMode ? '8px' : '12px'}; background: #ffffff;`
-      : 'background: #ffffff;';
-  const subjectBorderCss =
-    theme.borderStyle === 'modern_rounded'
-      ? `border: 1.5px solid ${theme.borderHex}; border-radius: 8px;`
-      : theme.borderStyle === 'minimal_lines'
-      ? `border: 1px solid ${theme.cellBorderHex};`
-      : `border: 1px solid ${theme.borderHex};`;
-  const cellBorderCss =
-    theme.borderStyle === 'minimal_lines'
-      ? `0.75px solid ${theme.cellBorderHex}`
-      : `1px solid ${theme.cellBorderHex}`;
+  const { frameCss, subjectBorderCss, cellBorderCss } = buildPedigreeBorders(theme, ultraCompactMode);
 
   const certSubtitle = isIagarbAngora
     ? `IAGARB German Angora ${depth}-Generation Wool &amp; Evaluation Pedigree`
@@ -421,13 +398,7 @@ export function generateFormalPedigreeHtml(
   const geneticsNoticeHtml = showGeneticsNotice
     ? `<div class="genetics-notice"><strong>Notice:</strong> Color genetics, Rufus intensity &amp; genotype calculation is under development and incomplete (unverified).</div>`
     : '';
-  const footerHtml = showBreederFooter
-    ? `<div class="footer">
-      ${breederContactLine ? `<div class="footer-contact">${escapeHtml(breederContactLine)}</div>` : ''}
-      <div>I hereby certify that this pedigree is correct to the best of my knowledge and belief.</div>
-      <div>Breeder Signature: ___________________________ &nbsp;&nbsp; Date: _______________</div>
-    </div>`
-    : '';
+  const footerHtml = showBreederFooter ? renderCertFooter(breederContactLine) : '';
   const headerBarHtml = `<div class="header">
       <div class="header-brand">
         ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
@@ -476,115 +447,24 @@ export function generateFormalPedigreeHtml(
         ${subjectCarriers ? `<div><strong>Carrier Disclosures:</strong> ${escapeHtml(subjectCarriers)}</div>` : ''}
       </div>
     </div>`;
-  const sheetsHtml = sheetPlan
-    .map((sheet, sheetIdx) => {
-      const { headers, rows } = sheetTables[sheetIdx];
-      const pageNotice = formatPedigreeSheetNotice(sheet.totalPages, sheet.pageNumber);
-      const isFirstSheet = sheetIdx === 0;
-      const isLastSheet = sheetIdx === sheetPlan.length - 1;
-      return `<section class="pedigree-frame pedigree-sheet" data-pedigree-sheet="${sheet.pageNumber}">
-    <div class="sheet-head">
-      ${headerBarHtml}
-      ${subjectWrapHtml}
-      ${pageNotice ? `<div class="page-notice" role="note">${escapeHtml(pageNotice)}</div>` : ''}
-      ${sheet.branchBanner ? `<div class="sheet-label"><strong>${escapeHtml(sheet.branchBanner)}</strong></div>` : ''}
-    </div>
-
-    ${isFirstSheet ? familyPortraitStripHtml : ''}
-    ${isFirstSheet ? iagarbSectionHtml : ''}
-
-    <table class="pedigree">
-      <thead>
-        <tr>
-          ${headers.join('\n          ')}
-        </tr>
-      </thead>
-      <tbody>
-        ${rows.join('\n        ')}
-      </tbody>
-    </table>
-
-    ${geneticsNoticeHtml}
-
-    ${isLastSheet ? footerHtml : ''}
-  </section>`;
-    })
-    .join('\n');
+  const sheetsHtml = renderFormalSheets({
+    sheetPlan,
+    sheetTables,
+    headerBarHtml,
+    subjectWrapHtml,
+    familyPortraitStripHtml,
+    iagarbSectionHtml,
+    geneticsNoticeHtml,
+    footerHtml,
+  });
 
   return renderHtmlDocument({
     title: `Pedigree - ${escapeHtml(subject.name)} (${escapeHtml(subject.tattoo || subject.id)})`,
-    styles: `
-  @page { size: letter ${orientation}; margin: ${ultraCompactMode ? '6mm' : compactMode ? '8mm' : isPortrait ? '10mm' : '10mm'}; }
-  :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; }
-  body { font-family: Georgia, "Times New Roman", serif; margin: ${ultraCompactMode ? '6px' : compactMode ? '8px' : sheetFit ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
-  .pedigree-frame { ${frameCss} }
-  .header { display: flex; ${isShowCert ? 'flex-direction: column; align-items: center; text-align: center;' : 'justify-content: space-between; align-items: flex-end;'} gap: ${isShowCert ? '4px' : '12px'}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : sheetFit ? '7px' : '10px'}; }
-  .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; ${isShowCert ? 'justify-content: center;' : ''} }
-  .workspace-logo { max-height: ${compactMode ? '36px' : '52px'}; max-width: ${compactMode ? '96px' : '140px'}; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
-  .workspace-title { font-size: ${isShowCert ? (isPortrait ? '20px' : '22px') : theme.layoutPreset === 'compact_ledger' ? '16px' : isPortrait ? '18px' : '20px'}; font-weight: bold; color: ${theme.primaryHex}; letter-spacing: ${isShowCert ? '0.02em' : 'normal'}; }
-  .sub-title { font-size: ${ultraCompactMode || theme.layoutPreset === 'compact_ledger' ? '10px' : isPortrait ? '10.5px' : '11.5px'}; color: ${theme.mutedInkHex}; }
-  .subject-wrap { ${subjectBorderCss} padding: ${theme.layoutPreset === 'compact_ledger' ? '5px 9px' : isPortrait ? '8px 11px' : sheetFit ? '6px 10px' : '10px 14px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '6px' : sheetFit ? '6px' : '10px'}; background: #ffffff; display: flex; align-items: center; gap: ${isPortrait ? '12px' : sheetFit ? '10px' : '16px'}; }
-  .subject-photo { width: ${theme.layoutPreset === 'compact_ledger' ? '58px' : isPortrait ? '72px' : '84px'}; height: ${theme.layoutPreset === 'compact_ledger' ? '58px' : isPortrait ? '72px' : '84px'}; object-fit: cover; border-radius: 6px; border: 1px solid ${theme.cellBorderHex}; flex-shrink: 0; }
-  .subject-box { display: flex; flex-wrap: wrap; gap: ${theme.layoutPreset === 'compact_ledger' ? '4px 12px' : isPortrait ? '6px 14px' : sheetFit ? '3px 12px' : '8px 18px'}; font-size: ${theme.layoutPreset === 'compact_ledger' ? '10.5px' : isPortrait ? '11.5px' : sheetFit ? '11px' : '12.5px'}; flex: 1; }
-  .family-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-bottom: 10px; }
-  .fp-card { border: 1px solid ${theme.cellBorderHex}; border-radius: 6px; padding: 6px; text-align: center; background: #ffffff; }
-  .fp-card.fp-subj { border-top: 3px solid ${theme.primaryHex}; }
-  .fp-card.fp-sire { border-top: 3px solid ${theme.sireHex}; }
-  .fp-card.fp-dam { border-top: 3px solid ${theme.damHex}; }
-  .fp-img { width: 58px; height: 58px; object-fit: cover; border-radius: 6px; border: 1px solid ${theme.cellBorderHex}; display: block; margin: 0 auto 4px auto; }
-  .fp-placeholder { width: 58px; height: 58px; border-radius: 6px; border: 1px dashed ${theme.cellBorderHex}; display: flex; align-items: center; justify-content: center; margin: 0 auto 4px auto; font-weight: bold; font-size: 16px; color: ${theme.mutedInkHex}; }
-  .fp-role { font-family: Arial, Helvetica, sans-serif; font-size: 8.5px; text-transform: uppercase; color: ${theme.mutedInkHex}; }
-  .fp-name { font-size: 10.5px; font-weight: bold; color: ${theme.inkHex}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fp-sub { font-size: 9px; color: ${theme.mutedInkHex}; }
-${woolModuleVisible ? `  .iagarb-panel { border: 1.5px solid ${theme.borderHex}; border-radius: 6px; padding: 7px 10px; margin-bottom: 10px; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
-  .iag-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 10.5px; border-bottom: 1px solid ${theme.cellBorderHex}; padding-bottom: 4px; margin-bottom: 5px; }
-  .iag-status { font-weight: bold; color: ${theme.primaryHex}; }
-  .iag-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10px; margin-bottom: 6px; }
-  .iag-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-  .iag-pos { border: 1px solid ${theme.cellBorderHex}; border-radius: 4px; padding: 3px 5px; text-align: center; }
-  .iag-lbl { font-size: 8.5px; color: ${theme.mutedInkHex}; }
-  .iag-val { font-size: 10.5px; font-weight: bold; color: ${theme.inkHex}; margin-top: 1px; }
-` : ''}  .anc-photo-row { display: flex; align-items: flex-start; gap: 6px; }
-  .anc-photo { width: 34px; height: 34px; object-fit: cover; border-radius: 4px; border: 1px solid ${theme.cellBorderHex}; flex-shrink: 0; }
-${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-size: 9px; font-weight: bold; margin-top: 1px; }
-` : ''}  table.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
-  table.pedigree thead { display: table-header-group; }
-  table.pedigree tr { break-inside: avoid; page-break-inside: avoid; }
-  table.pedigree th { background: #ffffff; color: ${theme.primaryHex}; font-size: ${ultraCompactMode ? '8px' : tightMode ? '9.5px' : '12px'}; padding: ${ultraCompactMode ? '3px' : tightMode ? '4px' : '6px'}; text-align: left; border: ${cellBorderCss}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1.5px' : '2px'} solid ${theme.borderHex}; }
-  td.cell { border: ${cellBorderCss}; padding: ${ultraCompactMode ? '1px 3px' : compactMode ? '2px 4px' : sheetFit && depth >= 4 ? '2px 4px' : sheetFit ? '3px 6px' : tightMode ? '4px 5px' : '6px 8px'}; vertical-align: middle; font-size: ${ultraCompactMode ? '7.2px' : compactMode ? '8.5px' : sheetFit && depth >= 4 ? '8.6px' : sheetFit ? '10px' : tightMode ? '10px' : '11.5px'}; line-height: ${ultraCompactMode ? '1.08' : compactMode ? '1.15' : sheetFit ? '1.2' : '1.3'}; word-break: break-word; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
-  td.cell.leaf { padding: 1px 3px; font-size: 6.8px; line-height: 1.05; }
-  td.sire { background: #ffffff; border-left: ${ultraCompactMode ? '2px' : '3px'} solid ${theme.sireHex}; }
-  td.dam { background: #ffffff; border-left: ${ultraCompactMode ? '2px' : '3px'} solid ${theme.damHex}; }
-  td.empty { color: #555555; font-style: italic; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
-  .name { font-weight: bold; font-size: ${ultraCompactMode ? '7.5px' : compactMode ? '9px' : sheetFit && depth >= 4 ? '9.8px' : sheetFit ? '11.5px' : tightMode ? '11px' : '12.5px'}; color: #111; }
-  td.cell.leaf .name { font-size: 7px; }
-  .meta { color: #333; font-family: "Courier New", monospace; font-size: ${ultraCompactMode ? '6.8px' : compactMode ? '8px' : sheetFit && depth >= 4 ? '8.2px' : sheetFit ? '9.4px' : tightMode ? '9.5px' : '10.5px'}; }
-  .geno { color: ${theme.primaryHex}; font-family: "Courier New", monospace; font-size: ${sheetFit ? (depth >= 4 ? '7.8px' : '9px') : tightMode ? '9px' : '10px'}; margin-top: ${sheetFit ? '1px' : '2px'}; }
-  .carrier { color: ${theme.accentHex}; font-family: Arial, Helvetica, sans-serif; font-size: ${compactMode ? '8px' : sheetFit ? (depth >= 4 ? '7.8px' : '9px') : '9.5px'}; font-weight: 600; margin-top: ${sheetFit ? '1px' : '2px'}; line-height: 1.2; }
-  .genetics-notice { margin-top: 8px; font-size: 10px; color: ${theme.mutedInkHex}; font-family: Arial, Helvetica, sans-serif; background: #ffffff; }
-  .footer { margin-top: ${sheetFit ? '7px' : '10px'}; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; font-size: ${sheetFit ? '10px' : '11px'}; color: #333; border-top: 1px solid ${theme.cellBorderHex}; padding-top: ${sheetFit ? '6px' : '8px'}; background: #ffffff; }
-  .footer-contact { width: 100%; font-size: 10.5px; color: ${theme.primaryHex}; font-weight: bold; }
-  .page-notice { border: 1.5px solid ${theme.borderHex}; padding: ${theme.layoutPreset === 'compact_ledger' ? '4px 8px' : sheetFit ? '5px 9px' : '6px 10px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; background: #ffffff; color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: ${ultraCompactMode ? '10.5px' : isPortrait ? '11.5px' : '12.5px'}; line-height: 1.25; }
-  .sheet-label { border: 1px solid ${theme.borderHex}; padding: ${theme.layoutPreset === 'compact_ledger' ? '3px 7px' : '4px 8px'}; margin-bottom: ${theme.layoutPreset === 'compact_ledger' ? '5px' : sheetFit ? '6px' : '8px'}; background: #ffffff; color: ${theme.primaryHex}; font-family: Arial, Helvetica, sans-serif; font-weight: bold; font-size: ${ultraCompactMode ? '9.5px' : isPortrait ? '10px' : '11px'}; }
-  .pedigree-sheet + .pedigree-sheet { margin-top: 18px; }
-  .sheet-head, .header { break-inside: avoid; page-break-inside: avoid; }
-  @media print {
-    body { max-width: none; margin: 0; }
-    .sheet-head { break-inside: avoid; page-break-inside: avoid; }
-    .pedigree-sheet + .pedigree-sheet { margin-top: 0; }
-    .pedigree-sheet:not(:last-child) { break-after: page; page-break-after: always; }
-    :root, html, body, .pedigree-frame, .sheet-head, .header, .subject-wrap, .page-notice, .sheet-label, .family-strip, .fp-card${woolModuleVisible ? ', .iagarb-panel, .iag-pos' : ''}, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, td.empty, .genetics-notice, .footer {
-      color-scheme: light only !important;
-      background: #ffffff !important;
-      background-color: #ffffff !important;
-      ${preserveColorInk ? '' : 'color: #000000 !important;'}
-    }
-    * {
-      -webkit-print-color-adjust: ${preserveColorInk ? 'exact' : 'economy'} !important;
-      print-color-adjust: ${preserveColorInk ? 'exact' : 'economy'} !important;
-    }
-  }
-`,
+    styles: renderFormalPedigreeStyles({
+      orientation, ultraCompactMode, compactMode, isPortrait, sheetFit, theme,
+      pageWidthCss, frameCss, isShowCert, subjectBorderCss, tightMode, cellBorderCss,
+      woolModuleVisible, depth, preserveColorInk,
+    }),
     body: `
   ${sheetsHtml}
 `,
@@ -597,7 +477,6 @@ ${woolModuleVisible ? `  .wool-line { color: ${theme.primaryHex}; font-family: A
   });
 }
 
-/** Options for a printable blank pedigree form. */
 export interface BlankPedigreeTemplateOptions {
   generations?: PedigreeGenerationDepth;
   includeFarmHeader?: boolean;
@@ -610,9 +489,6 @@ export interface BlankPedigreeTemplateOptions {
   breederLogoDataUrl?: string;
 }
 
-/**
- * Formats a concise single-line breeder address & contact string from WorkspaceSettings.
- */
 export function buildDefaultBreederContactLine(settings: WorkspaceSettings): string {
   const street = (settings.breederAddress || '').trim();
   const cityState = (settings.breederLocation || '').trim();
@@ -626,7 +502,6 @@ export function buildDefaultBreederContactLine(settings: WorkspaceSettings): str
   return [fullLocation, phone, email, site].filter(Boolean).join(' · ');
 }
 
-/** File name for a blank pedigree template. */
 export function buildBlankPedigreeTemplateFileName(
   generations: PedigreeGenerationDepth = PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
   speciesName?: string
@@ -642,10 +517,6 @@ export function buildBlankPedigreeTemplateFileName(
     : `blank-pedigree-template-${depth}gen.htm`;
 }
 
-/**
- * Generates a crisp, write-in/printable blank pedigree template (.HTM) with configurable
- * generations (3–6) and optional Farm / Breeder header + contact info.
- */
 export function generateBlankPedigreeHtml(
   settings: WorkspaceSettings,
   options?: BlankPedigreeTemplateOptions,
@@ -724,22 +595,7 @@ export function generateBlankPedigreeHtml(
     tableRowsHtml.push(`<tr>${cells.join('')}</tr>`);
   }
 
-  const frameCss =
-    theme.borderStyle === 'double_frame'
-      ? `border: 4px double ${theme.borderHex}; padding: ${compactMode ? '8px' : '12px'}; background: #ffffff;`
-      : theme.borderStyle === 'modern_rounded'
-      ? `border: 1.5px solid ${theme.borderHex}; border-radius: 12px; padding: ${compactMode ? '8px' : '12px'}; background: #ffffff;`
-      : 'background: #ffffff;';
-  const subjectBorderCss =
-    theme.borderStyle === 'modern_rounded'
-      ? `border: 1.5px solid ${theme.borderHex}; border-radius: 8px;`
-      : theme.borderStyle === 'minimal_lines'
-      ? `border: 1px solid ${theme.cellBorderHex};`
-      : `border: 1px solid ${theme.borderHex};`;
-  const cellBorderCss =
-    theme.borderStyle === 'minimal_lines'
-      ? `0.75px solid ${theme.cellBorderHex}`
-      : `1px solid ${theme.cellBorderHex}`;
+  const { frameCss, subjectBorderCss, cellBorderCss } = buildPedigreeBorders(theme, compactMode);
 
   const headerTitle = includeFarmHeader
     ? escapeHtml(settings.workspaceName || 'Blank Pedigree Certificate')
@@ -755,92 +611,19 @@ export function generateBlankPedigreeHtml(
 
   return renderHtmlDocument({
     title: `Blank ${depth}-Gen Pedigree Template${speciesLabel ? ` - ${escapeHtml(speciesLabel)}` : ''}`,
-    styles: `
-  @page { size: letter ${orientation}; margin: ${pageMarginMm}mm; }
-  :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; }
-  body { font-family: Georgia, "Times New Roman", serif; margin: ${compactMode ? '8px' : '16px'}; max-width: ${pageWidthCss}; }
-  .pedigree-frame { ${frameCss} width: ${pageWidthCss}; max-width: 100%; }
-  .header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1px' : '2px'} solid ${theme.borderHex}; padding-bottom: 8px; margin-bottom: 10px; }
-  .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .workspace-logo { max-height: ${compactMode ? '36px' : '48px'}; max-width: 130px; width: auto; height: auto; object-fit: contain; border-radius: 4px; flex-shrink: 0; }
-  .workspace-title { font-size: ${isPortrait ? '18px' : '20px'}; font-weight: bold; color: ${theme.primaryHex}; }
-  .sub-title { font-size: ${isPortrait ? '10.5px' : '11.5px'}; color: ${theme.mutedInkHex}; margin-top: 2px; }
-  .contact-banner { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: ${theme.primaryHex}; margin-top: 2px; }
-  .subject-wrap { ${subjectBorderCss} padding: ${compactMode ? '7px 10px' : '10px 14px'}; margin-bottom: 10px; background: #ffffff; }
-  .subject-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 14px; font-size: ${compactMode ? '10.5px' : '11.5px'}; }
-  .subject-field { white-space: nowrap; overflow: hidden; border-bottom: 1px solid #94a3b8; padding-bottom: 2px; }
-  .subject-field strong { color: ${theme.primaryHex}; margin-right: 4px; }
-  table.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed; background: #ffffff; }
-  table.pedigree thead { display: table-header-group; }
-  table.pedigree tr { break-inside: avoid; page-break-inside: avoid; }
-  table.pedigree th { background: #ffffff; color: ${theme.primaryHex}; font-size: ${tightMode ? '9.5px' : '11.5px'}; padding: ${tightMode ? '4px' : '6px'}; text-align: left; border: ${cellBorderCss}; border-bottom: ${theme.borderStyle === 'minimal_lines' ? '1.5px' : '2px'} solid ${theme.borderHex}; }
-  td.cell { border: ${cellBorderCss}; padding: ${depth >= 6 ? '2px 4px' : compactMode ? '3px 5px' : '6px 8px'}; vertical-align: middle; font-size: ${depth >= 6 ? '7.5px' : compactMode ? '8.5px' : '10.5px'}; line-height: ${depth >= 6 ? '1.25' : '1.4'}; background: #ffffff; break-inside: avoid; page-break-inside: avoid; }
-  td.sire { border-left: 3px solid ${theme.sireHex}; }
-  td.dam { border-left: 3px solid ${theme.damHex}; }
-  .blank-role { font-weight: bold; color: #1f2937; white-space: nowrap; overflow: hidden; }
-  .blank-line { font-family: Arial, Helvetica, sans-serif; color: #475569; margin-top: 2px; white-space: nowrap; overflow: hidden; }
-  .footer { margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 11px; color: #333; border-top: 1px solid ${theme.cellBorderHex}; padding-top: 8px; background: #ffffff; }
-  .footer-contact { width: 100%; font-size: 10.5px; color: ${theme.primaryHex}; font-weight: bold; }
-  @media print {
-    body { max-width: none; margin: 0; }
-    :root, html, body, .pedigree-frame, .header, .subject-wrap, table.pedigree, table.pedigree th, td.cell, td.sire, td.dam, .footer {
-      color-scheme: light only !important;
-      background: #ffffff !important;
-      background-color: #ffffff !important;
-      ${preserveColorInk ? '' : 'color: #000000 !important;'}
-    }
-    * {
-      -webkit-print-color-adjust: ${preserveColorInk ? 'exact' : 'economy'} !important;
-      print-color-adjust: ${preserveColorInk ? 'exact' : 'economy'} !important;
-    }
-  }
-`,
-    body: `
-  <div class="pedigree-frame">
-    <div class="header">
-      <div class="header-brand">
-        ${safeLogo ? `<img class="workspace-logo" src="${safeLogo}" alt="${escapeHtml(settings.workspaceName || 'Workspace Logo')}" />` : ''}
-        <div>
-          <div class="workspace-title">${headerTitle}</div>
-          <div class="sub-title">${headerSubtitle}</div>
-          ${contactLine ? `<div class="contact-banner">${escapeHtml(contactLine)}</div>` : ''}
-        </div>
-      </div>
-      <div class="sub-title">Date Sold / Issued: ______________ &nbsp;&middot;&nbsp; COI: ________%</div>
-    </div>
-
-    <div class="subject-wrap">
-      <div class="subject-grid">
-        <div class="subject-field"><strong>Name:</strong></div>
-        <div class="subject-field"><strong>ID:</strong></div>
-        <div class="subject-field"><strong>Breed &amp; Variety:</strong></div>
-        <div class="subject-field"><strong>Sex:</strong></div>
-        <div class="subject-field"><strong>DOB:</strong></div>
-        <div class="subject-field"><strong>Weight:</strong></div>
-        <div class="subject-field"><strong>Reg #:</strong></div>
-        <div class="subject-field"><strong>GC # / Legs:</strong></div>
-        <div class="subject-field"><strong>Genotype / Notes:</strong></div>
-      </div>
-    </div>
-
-    <table class="pedigree">
-      <thead>
-        <tr>
-          ${genHeaders.join('\n          ')}
-        </tr>
-      </thead>
-      <tbody>
-        ${tableRowsHtml.join('\n        ')}
-      </tbody>
-    </table>
-
-    <div class="footer">
-      ${contactLine ? `<div class="footer-contact">${escapeHtml(contactLine)}</div>` : ''}
-      <div>I hereby certify that this pedigree is correct to the best of my knowledge and belief.</div>
-      <div>Breeder Signature: ___________________________ &nbsp;&nbsp; Date: _______________</div>
-    </div>
-  </div>
-`,
+    styles: renderBlankPedigreeStyles({
+      orientation, pageMarginMm, compactMode, pageWidthCss, frameCss, isPortrait,
+      tightMode, cellBorderCss, preserveColorInk, subjectBorderCss, depth, theme,
+    }),
+    body: renderBlankPedigreeBody({
+      safeLogo,
+      workspaceName: settings.workspaceName,
+      headerTitle,
+      headerSubtitle,
+      contactLine,
+      genHeaders,
+      tableRowsHtml,
+    }),
     metaTags: defaultHtmlMetaTags({
       orientation,
       extra: [
@@ -853,6 +636,3 @@ export function generateBlankPedigreeHtml(
   });
 }
 
-/**
- * Generates a timestamp suffix (`YYYY-MM-DD-HHmmss`) so emergency/pre-delete backups never overwrite prior files.
- */
