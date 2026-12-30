@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 10:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: R10(b) split ShowsScreen.tsx (originally 1,160 lines) into host (170 lines) + parts in src/components/shows/: ShowDayPackingSection.tsx (100), ShowsScreenEditorModal.tsx (174), ShowsScreenModals.tsx (181), ShowsTransferCard.tsx (132), showsScreenState.ts (113), showsScreenHandlers.ts (403), useShowsScreen.ts (300), showsShared.ts (10); pure move, no copy/styling/dep/flag changes; cached bytes flat at 5,019 KiB of 5,022 KiB.
+- Ref: R10(b) correction: split useShowsScreen.ts from 679 lines to 300 by extracting showsScreenState.ts (113) and showsScreenHandlers.ts (403); all parts under 300 lines; checks tsc PASS, 30 shows render tests PASS, verify:fast PASS, verify:layers PASS (0 cycles), verify-bundle-budget PASS (dev preview 115 chunks / 656 edges / 306 KiB / 109 entries / 5019 KiB; keeper 105 / 582 / 306 / 99 / 4668). Landing merge 04fa7267f64bd73c37e04f53bae97a41385cb886 on origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 08:47 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
 
 - Did: R10(b) split src/components/JudgeNotebookScreen.tsx (927 lines / 32,792 B) into a 97-line / 7,415 B host plus new parts in src/components/judgeNotebook/: judgeNotebookFormAdapters.ts (35 / 4,290 B), useJudgeNotebookState.ts (55 / 7,579 B), useJudgeNotebookPanels.tsx (121 / 10,388 B) and JudgeNotebookDisabledGate.tsx (75 / 4,669 B); total 383 lines / 34,341 B vs 34,431 B cap, every file under 300 lines, pure move with unchanged export, props, handlers, copy, styling and flags. Checks: tsc PASS; judgeNotebook render + flows + assignment modal 31 tests PASS; verify:fast PASS (250 affected tests, gates green); verify:layers PASS (0 cycles); verify:landing-tree and preflight PASS; verify:bundle-budget PASS both directions (dev preview budget 115 chunks / 656 edges / 306 KiB largest / 109 entries / 5019 KiB, keeper 105 / 582 / 306 / 99 / 4668). Split commit d2acea7d9; landing merge 12c2f5e411f3329f4b5400a56d788a91fce508ae.
