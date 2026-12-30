@@ -23,7 +23,7 @@ export type { SpeciesHubBlockDeps };
 
 export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDeps; blockIds: readonly SpeciesHubBlockId[] }) {
   // The task block is the `tasks` module's hub surface: hiding that module drops it here, while the
-  // task records stay for breeding check-offs and the calendar export.
+  // task records stay and nothing is deleted.
   const visibleBlockIds = blockIds.filter(
     (blockId) => blockId !== 'tasks' || isAppRouteEnabled('tasks')
   );

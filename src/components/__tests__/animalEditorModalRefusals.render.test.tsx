@@ -33,6 +33,11 @@ vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
   };
 });
 
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
+
 const speciesProfile = makeSpeciesProfile('Rabbit');
 
 function fillBreed(): void {
@@ -64,6 +69,172 @@ const dewormingCareLog: CareLog = {
   createdAt: '2026-01-15T12:00:00.000Z',
   updatedAt: '2026-01-15T12:00:00.000Z',
 };
+
+const lateDam = makeAnimal('a-late-doe', {
+  id: 'a-late-doe',
+  name: 'Late Doe',
+  sex: 'Female',
+  tattoo: 'LATE',
+  breed: 'New Zealand',
+  birthDateIso: '2026-06-01',
+  status: 'Active',
+});
+
+const offspring = makeAnimal('a-kit', {
+  name: 'Kit',
+  sex: 'Male',
+  damId: doe.id,
+  breed: doe.breed,
+});
+
+const childActive = makeAnimal('a-child-1', {
+  name: 'Child One',
+  sex: 'Female',
+  tattoo: 'C1',
+  damId: doe.id,
+});
+
+const childArchived = makeAnimal('a-child-2', {
+  name: 'Child Two',
+  sex: 'Male',
+  tattoo: 'C2',
+  damId: doe.id,
+  archived: true,
+});
+
+const quiet = makeAnimal('a-quiet', {
+  name: 'Quiet',
+  sex: 'Female',
+  tattoo: 'QUIET',
+  weightGrams: 0,
+});
+
+const quietKit = makeAnimal('a-quiet-kit', {
+  name: 'Quiet Kit',
+  sex: 'Female',
+  tattoo: 'QK',
+  damId: quiet.id,
+});
+
+const nameless = makeAnimal('a-nameless', { name: '', sex: 'Female', tattoo: 'NONE' });
+const namelessWithUndefinedWeight = {
+  ...nameless,
+  weightGrams: undefined,
+} as unknown as Animal;
+
+const sparseRemoteBase = makeAnimal('a-doe', {
+  id: 'a-doe',
+  name: 'Willow',
+  sex: 'Female',
+  tattoo: 'WILLOW',
+  breed: 'New Zealand',
+  status: 'Active',
+  _rev: 1,
+});
+
+const sparseRemote = {
+  ...sparseRemoteBase,
+  _rev: 2,
+  tattoo: '',
+  name: '',
+  breed: '',
+  variety: '',
+  sex: '',
+  status: '',
+  birthDateIso: '',
+  weightGrams: 0,
+  genotype: [],
+  genotypeRaw: '',
+  registrationNumber: '',
+  grandChampionNumber: '',
+  legsCount: 0,
+  cageLocation: '',
+  breederName: undefined,
+  ownerName: undefined,
+  ownershipType: undefined,
+  culled: false,
+  cullKind: undefined,
+  cullDateIso: '',
+  cullReason: '',
+  deceasedDateIso: '',
+  deathCause: '',
+  soldDateIso: '',
+  salePriceCents: 5000,
+  purchaseCostCents: 2500,
+  buyerName: '',
+  forSale: true,
+  askingPriceCents: 3000,
+  saleNotes: '',
+  sireId: '',
+  damId: '',
+  notes: '',
+} as unknown as Animal;
+
+const remoteWillow = makeAnimal('a-doe', { name: 'Remote Willow', tattoo: 'WILLOW-2' });
+
+const unnamed = makeAnimal('a-unnamed', {
+  name: '',
+  sex: 'Female',
+  tattoo: 'WILLOW',
+});
+
+const buck = makeAnimal('a-buck', { name: 'Atlas', sex: 'Male', tattoo: 'ATLAS' });
+
+const fourKits = [1, 2, 3, 4].map((n) =>
+  makeAnimal(`a-kit-${n}`, {
+    name: `Kit ${n}`,
+    sex: 'Unknown',
+    tattoo: `KIT${n}`,
+    sireId: buck.id,
+    damId: doe.id,
+  })
+);
+
+const flagged = makeAnimal('a-flag', {
+  name: 'Flagged',
+  sex: 'Female',
+  tattoo: 'FLAG',
+  needsFixLater: true,
+});
+
+const pen: CageLocation = {
+  id: 'cage-1',
+  species: 'Rabbit',
+  label: 'R-1',
+  section: 'Growout',
+  capacity: 1,
+  notes: '',
+  createdAt: '2026-01-15T12:00:00.000Z',
+  updatedAt: '2026-01-15T12:00:00.000Z',
+};
+
+const free = makeAnimal('a-free', {
+  name: 'Free',
+  sex: 'Female',
+  tattoo: 'FREE',
+  cageLocation: '',
+});
+
+const occupant = makeAnimal('a-occ', {
+  name: 'Occupant',
+  sex: 'Female',
+  tattoo: 'OCC',
+  cageLocation: 'R-1',
+});
+
+const critter = makeSpeciesProfile('Custom Critter');
+
+const carrierAnimal = makeAnimal('a-carrier', {
+  name: 'Carrier',
+  sex: 'Female',
+  tattoo: 'CARRIER',
+  species: 'Rabbit',
+  suspectedCarrierOf: ['Blue-eyed dilution'],
+  confirmedCarrierOf: ['Albino'],
+  clearedCarrierOf: [
+    { trait: 'Angora', proofType: 'test_bred', testBreedingCount: 2 },
+  ],
+});
 
 afterEach(() => {
   cleanup();
@@ -227,15 +398,6 @@ describe('AnimalEditorModal refusals', () => {
   });
 
   it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen dam and keeps the typed values', async () => {
-    const lateDam = makeAnimal('a-late-doe', {
-      id: 'a-late-doe',
-      name: 'Late Doe',
-      sex: 'Female',
-      tattoo: 'LATE',
-      breed: 'New Zealand',
-      birthDateIso: '2026-06-01',
-      status: 'Active',
-    });
     const { onSave } = renderEditor({ speciesAnimals: [lateDam] });
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Early Kit' } });
     const picker = document.querySelector('input[type="date"]') as HTMLInputElement;
@@ -334,12 +496,6 @@ describe('AnimalEditorModal refusals', () => {
   });
 
   it('refuses a sex change that would break an offspring link', async () => {
-    const offspring = makeAnimal('a-kit', {
-      name: 'Kit',
-      sex: 'Male',
-      damId: doe.id,
-      breed: doe.breed,
-    });
     const { onSave } = renderEditor({ animal: doe, speciesAnimals: [doe, offspring] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
@@ -379,19 +535,6 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
   }
 
   it('names plural usage counts and descendants, then closes from the header after a delete', async () => {
-    const childActive = makeAnimal('a-child-1', {
-      name: 'Child One',
-      sex: 'Female',
-      tattoo: 'C1',
-      damId: doe.id,
-    });
-    const childArchived = makeAnimal('a-child-2', {
-      name: 'Child Two',
-      sex: 'Male',
-      tattoo: 'C2',
-      damId: doe.id,
-      archived: true,
-    });
     const { onClose } = renderEditor({
       animal: doe,
       onDelete: vi.fn(async () => true),
@@ -432,22 +575,10 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
   });
 
   it('says none cleared and one descendant in the singular when there is no weight or linked record', async () => {
-    const quiet = makeAnimal('a-quiet', {
-      name: 'Quiet',
-      sex: 'Female',
-      tattoo: 'QUIET',
-      weightGrams: 0,
-    });
-    const kit = makeAnimal('a-quiet-kit', {
-      name: 'Quiet Kit',
-      sex: 'Female',
-      tattoo: 'QK',
-      damId: quiet.id,
-    });
     renderEditor({
       animal: quiet,
       onDelete: vi.fn(async () => true),
-      deleteSnapshot: { animals: [quiet, kit] },
+      deleteSnapshot: { animals: [quiet, quietKit] },
     });
 
     await tapDeleteTwice();
@@ -460,14 +591,10 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
   });
 
   it('names a nameless deleted animal and falls back to zero weight', async () => {
-    const nameless = {
-      ...makeAnimal('a-nameless', { name: '', sex: 'Female', tattoo: 'NONE' }),
-      weightGrams: undefined,
-    } as unknown as Animal;
     renderEditor({
-      animal: nameless,
+      animal: namelessWithUndefinedWeight,
       onDelete: vi.fn(async () => true),
-      deleteSnapshot: { animals: [nameless] },
+      deleteSnapshot: { animals: [namelessWithUndefinedWeight] },
     });
 
     await tapDeleteTwice();
@@ -478,7 +605,6 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
   });
 
   it('names the species in the discard ask when the animal has no name', () => {
-    const nameless = makeAnimal('a-nameless', { name: '', sex: 'Female', tattoo: 'NONE' });
     renderEditor({ animal: nameless });
 
     fireEvent.change(screen.getByLabelText('Rabbit Note'), {
@@ -511,53 +637,10 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
 
 describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () => {
   it('loads a newer record with blank fields and syncs its empty birth date', () => {
-    const base = makeAnimal('a-doe', {
-      id: 'a-doe',
-      name: 'Willow',
-      sex: 'Female',
-      tattoo: 'WILLOW',
-      breed: 'New Zealand',
-      status: 'Active',
-      _rev: 1,
+    const { rerenderWith } = renderEditor({
+      animal: sparseRemoteBase,
+      speciesAnimals: [sparseRemoteBase],
     });
-    const sparseRemote = {
-      ...base,
-      _rev: 2,
-      tattoo: '',
-      name: '',
-      breed: '',
-      variety: '',
-      sex: '',
-      status: '',
-      birthDateIso: '',
-      weightGrams: 0,
-      genotype: [],
-      genotypeRaw: '',
-      registrationNumber: '',
-      grandChampionNumber: '',
-      legsCount: 0,
-      cageLocation: '',
-      breederName: undefined,
-      ownerName: undefined,
-      ownershipType: undefined,
-      culled: false,
-      cullKind: undefined,
-      cullDateIso: '',
-      cullReason: '',
-      deceasedDateIso: '',
-      deathCause: '',
-      soldDateIso: '',
-      salePriceCents: 5000,
-      purchaseCostCents: 2500,
-      buyerName: '',
-      forSale: true,
-      askingPriceCents: 3000,
-      saleNotes: '',
-      sireId: '',
-      damId: '',
-      notes: '',
-    } as unknown as Animal;
-    const { rerenderWith } = renderEditor({ animal: base, speciesAnimals: [base] });
 
     rerenderWith(sparseRemote);
 
@@ -575,7 +658,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
   it('saves on Overwrite With My Edits after a concurrent-edit conflict', async () => {
     const conflict = new ConcurrentEditConflictError(
       [{ field: 'tattoo', label: 'Tattoo / Ear Tag' }],
-      makeAnimal('a-doe', { name: 'Remote Willow', tattoo: 'WILLOW-2' })
+      remoteWillow
     );
     let attempt = 0;
     const onSave = vi.fn(async (_draft: AnimalSaveDraft) => {
@@ -685,11 +768,6 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
   });
 
   it('names the peer as another animal when the reused-tattoo peer has no name', () => {
-    const unnamed = makeAnimal('a-unnamed', {
-      name: '',
-      sex: 'Female',
-      tattoo: 'WILLOW',
-    });
     renderEditor({ speciesAnimals: [unnamed] });
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow Two' } });
@@ -707,47 +785,21 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
 });
 
 describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold', () => {
-  const buck = makeAnimal('a-buck', { name: 'Atlas', sex: 'Male', tattoo: 'ATLAS' });
-
   it('names the first three offspring and the ellipsis when a sire has four linked kits', () => {
-    const kits = [1, 2, 3, 4].map((n) =>
-      makeAnimal(`a-kit-${n}`, {
-        name: `Kit ${n}`,
-        sex: 'Unknown',
-        tattoo: `KIT${n}`,
-        sireId: buck.id,
-        damId: doe.id,
-      })
-    );
-    renderEditor({ animal: buck, speciesAnimals: [buck, doe, ...kits] });
+    renderEditor({ animal: buck, speciesAnimals: [buck, doe, ...fourKits] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Doe' }));
     expect(alertsText()).toContain('4 offspring (Kit 1, Kit 2, Kit 3, ...)');
   });
 
   it('names the first three offspring and the ellipsis when a dam has four linked kits', () => {
-    const kits = [1, 2, 3, 4].map((n) =>
-      makeAnimal(`a-kit-${n}`, {
-        name: `Kit ${n}`,
-        sex: 'Unknown',
-        tattoo: `KIT${n}`,
-        sireId: buck.id,
-        damId: doe.id,
-      })
-    );
-    renderEditor({ animal: doe, speciesAnimals: [buck, doe, ...kits] });
+    renderEditor({ animal: doe, speciesAnimals: [buck, doe, ...fourKits] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
     expect(alertsText()).toContain('4 offspring (Kit 1, Kit 2, Kit 3, ...)');
   });
 
   it('keeps the needs-fix-later marker when an already flagged animal saves its same tattoo', async () => {
-    const flagged = makeAnimal('a-flag', {
-      name: 'Flagged',
-      sex: 'Female',
-      tattoo: 'FLAG',
-      needsFixLater: true,
-    });
     const { onSave } = renderEditor({ animal: flagged, speciesAnimals: [flagged] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
@@ -785,28 +837,6 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
 
   it('lets the keeper keep editing when a pen is over capacity', async () => {
     setSandboxModuleOverride('cages', 'active');
-    const pen: CageLocation = {
-      id: 'cage-1',
-      species: 'Rabbit',
-      label: 'R-1',
-      section: 'Growout',
-      capacity: 1,
-      notes: '',
-      createdAt: '2026-01-15T12:00:00.000Z',
-      updatedAt: '2026-01-15T12:00:00.000Z',
-    };
-    const free = makeAnimal('a-free', {
-      name: 'Free',
-      sex: 'Female',
-      tattoo: 'FREE',
-      cageLocation: '',
-    });
-    const occupant = makeAnimal('a-occ', {
-      name: 'Occupant',
-      sex: 'Female',
-      tattoo: 'OCC',
-      cageLocation: 'R-1',
-    });
     const { onSave } = renderEditor({
       animal: free,
       speciesAnimals: [free, occupant],
@@ -847,7 +877,6 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
 describe('AnimalEditorModal genetics section arms', () => {
   it('gives a custom species plain-text genotype notes instead of loci', () => {
     setSandboxModuleOverride('genetics', 'active');
-    const critter = makeSpeciesProfile('Custom Critter');
     renderEditor({ speciesProfile: critter, speciesAnimals: [] });
 
     const notes = screen.getByLabelText(/Custom Critter Color \/ DNA Genotype Notes/);
@@ -856,17 +885,6 @@ describe('AnimalEditorModal genetics section arms', () => {
 
   it('builds carrier suggestions, applies both preset kinds and edits cleared-trait proofs', () => {
     setSandboxModuleOverride('genetics', 'active');
-    const carrierAnimal = makeAnimal('a-carrier', {
-      name: 'Carrier',
-      sex: 'Female',
-      tattoo: 'CARRIER',
-      species: 'Rabbit',
-      suspectedCarrierOf: ['Blue-eyed dilution'],
-      confirmedCarrierOf: ['Albino'],
-      clearedCarrierOf: [
-        { trait: 'Angora', proofType: 'test_bred', testBreedingCount: 2 },
-      ],
-    });
     renderEditor({ animal: doe, speciesAnimals: [doe, carrierAnimal] });
 
     const presetSelect = screen.getByLabelText('Apply Rabbit variety genotype preset');

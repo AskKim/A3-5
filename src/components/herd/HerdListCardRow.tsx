@@ -12,14 +12,10 @@ import React from 'react';
 import type { Animal } from '../../domain/models';
 import {
   formatBreedVariety,
-  formatCurrencyCents,
-  formatReadableDate,
   formatSexForSpecies,
   formatWeight,
-  doesAnimalNeedAttention,
   getCullKind,
   isAnimalArchived,
-  isAnimalAvailableForSale,
   normalizeOwnershipType,
 } from '../../domain/models';
 import { resolveAnimalAgeBadge } from '../../domain/ageBadge';
@@ -116,43 +112,10 @@ export function renderHerdListCardRow({
   if (rowAnalysis?.cleared.length) {
     rowCarrierParts.push(`Cleared: ${rowAnalysis.cleared.map((c) => c.trait).join(', ')}`);
   }
-  const rowNameDetails: string[] = [];
-  if (a.tattoo) rowNameDetails.push(`ear number ${a.tattoo}`);
-  if (isArch) rowNameDetails.push(a.deletedAtIso ? 'Deleted' : 'Archived');
-  if (isSampleAnimal(a)) rowNameDetails.push('Sample');
-  if (isAnimalAvailableForSale(a)) {
-    rowNameDetails.push(
-      `For Sale${(a.askingPriceCents ?? 0) > 0 ? ` (${formatCurrencyCents(a.askingPriceCents, settings.currencyCode)})` : ''}`
-    );
-  }
-  if (a.needsFixLater) rowNameDetails.push('ID to fix');
-  if (doesAnimalNeedAttention(a)) rowNameDetails.push('Needs Attention');
-  const rowWithdrawalForName = withdrawalByAnimalId.get(a.id);
-  if (rowWithdrawalForName?.isActive) {
-    rowNameDetails.push(
-      `Withdrawal: ${rowWithdrawalForName.shortCountdownLabel}, clears ${formatReadableDate(rowWithdrawalForName.clearDateIso)}`
-    );
-  }
-  const rowConflictForName = conflictsByAnimalId.get(a.id);
-  if (rowConflictForName?.hasAnyConflict) {
-    rowNameDetails.push(
-      rowConflictForName.hasActiveConflict ? 'Conflict Alert' : 'Soft Warning (Ignored)'
-    );
-  }
-  rowNameDetails.push(rowSubtitle.replace(/ · /g, ', '));
-  if (ageBadge) rowNameDetails.push(ageBadge.spokenLabel);
-  if (isPhotoStale) rowNameDetails.push('Photo older than 6 months');
-  if (known3Gen !== undefined) {
-    rowNameDetails.push(`3-generation pedigree: ${known3Gen} of 14 ancestors filled`);
-  }
   const rowMatched = matchedFields(a);
-  if (rowMatched.length > 0) rowNameDetails.push(`Matched: ${rowMatched.join(', ')}`);
-  if (rowCarrierParts.length > 0) rowNameDetails.push(rowCarrierParts.join(', '));
-  rowNameDetails.push(formatWeight(a.weightGrams, effectiveWeightUnit));
-  rowNameDetails.push(
-    `COI ${(coi?.coiPercent ?? 0).toFixed(1)}%, ${coi?.knownAncestorsIn3Gen ?? 0} of 14 ancestors`
-  );
-  const rowButtonName = `Open ${a.name}, ${rowNameDetails.join(', ')}`;
+  const rowButtonName = a.tattoo
+    ? `Open ${a.name}, ear number ${a.tattoo}, ${rowSubtitle}`
+    : `Open ${a.name}, ${rowSubtitle}`;
   const rowCheckboxName = `Select ${a.name}${a.tattoo ? `, ear number ${a.tattoo}` : ''}`;
 
   return (
