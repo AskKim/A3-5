@@ -881,7 +881,7 @@ export default defineConfig(() => {
             // WO-83 recurring chore templates and WO-85 printable Gantt sheet controls are
             // lazy-loaded on first use from one shared excluded chunk, so neither reaches the
             // precache.
-            'assets/PrintUi-*.js',
+            'assets/Px-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
             // WO-86 health watch follow-up pin + OFFLINE-SURFACE-1 (2026-12-30): the Watch Closely
@@ -1186,7 +1186,7 @@ export default defineConfig(() => {
                 // WO-85 printable Gantt wall sheet controls ride in the existing excluded lazy
                 // chunk for RecurringChoreControls, so they add no chunk, no precache entry and a
                 // short preload list.
-                name: 'PrintUi',
+                name: 'Px',
                 test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,

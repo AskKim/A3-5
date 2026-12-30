@@ -5,5 +5,5 @@
 
 import { lazy } from 'react';
 
-/** WO-85: on-demand Print Timeline button, hosted in the excluded PrintUi lazy chunk. */
+/** WO-85: on-demand Print Timeline button, hosted in the excluded Px lazy chunk. */
 export const P = lazy(() => import('./GanttPrintSheetButton'));

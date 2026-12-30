@@ -666,12 +666,7 @@ export function SchedulerGantt({
           </label>
 
           <React.Suspense>
-            <GanttPrintSheetButton
-              tl={timeline}
-              st={settings}
-              cx={taskTitleContext}
-              ft={formatSystemTaskTitle}
-            />
+            <GanttPrintSheetButton a={timeline} b={settings} c={taskTitleContext} d={formatSystemTaskTitle} />
           </React.Suspense>
         </div>
 

@@ -14,21 +14,21 @@ const PrintPreviewModal = lazy(() =>
 );
 
 export interface GanttPrintSheetButtonProps {
-  tl: GanttTimelineModel;
-  st: WorkspaceSettings;
-  cx: {
+  a: GanttTimelineModel;
+  b: WorkspaceSettings;
+  c: {
     animals: Animal[];
     breedings: BreedingRecord[];
     speciesProfiles: SpeciesProfile[];
   };
-  ft: typeof import('@askkim/pedigree-calendar/calendarExport').formatSystemTaskTitle;
+  d: typeof import('@askkim/pedigree-calendar/calendarExport').formatSystemTaskTitle;
 }
 
 export default function GanttPrintSheetButton({
-  tl: timeline,
-  st: settings,
-  cx: taskTitleContext,
-  ft,
+  a: timeline,
+  b: settings,
+  c: taskTitleContext,
+  d: ft,
 }: GanttPrintSheetButtonProps) {
   const speciesName = taskTitleContext.speciesProfiles[0]?.name ?? '';
   const [printDays, setPrintDays] = useState<GanttPrintDays>(14);
