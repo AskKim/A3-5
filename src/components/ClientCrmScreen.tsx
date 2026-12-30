@@ -38,6 +38,7 @@ import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock
 import { downloadTextFile } from '@utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { ClientCrmHeader } from './client-crm/ClientCrmHeader';
+import { BuyerMessagesPanel } from './client-crm/BuyerMessagesPanel';
 
 import { CompleteSaleDialog } from './client-crm/CompleteSaleDialog';
 import { CrmWorkspace } from './client-crm/CrmWorkspace';
@@ -725,6 +726,13 @@ export function ClientCrmScreen({
     <div className="space-y-5">
       <ClientCrmHeader bindings={bindings} />
       <CrmWorkspace bindings={bindings} />
+      <BuyerMessagesPanel
+        clientById={clientById}
+        herdById={herdById}
+        animalReservations={animalReservations}
+        waitlistEntries={waitlistEntries}
+        currencyCode={currencyCode}
+      />
       <ClientFormDialog bindings={bindings} />
       <WaitlistFormDialog bindings={bindings} />
       <ReservationFormDialog bindings={bindings} />
