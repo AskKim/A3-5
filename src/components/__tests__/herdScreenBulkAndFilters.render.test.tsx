@@ -31,6 +31,37 @@ import {
 } from '../../app/moduleHiderIds';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
+// Every icon in the herd screen is decorative; the cases assert text, roles and labels, never the
+// SVG artwork. A null component keeps the same DOM hooks without building icon trees on each render.
+vi.mock('lucide-react', () => {
+  const Icon = () => null;
+  const names = [
+    'Activity', 'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDown',
+    'ArrowDownUp', 'ArrowLeft', 'ArrowLeftRight', 'ArrowRight', 'ArrowRightLeft', 'ArrowUp',
+    'ArrowUpRight', 'ArrowUpToLine', 'Award', 'Baby', 'BarChart3', 'Bell', 'BellRing', 'Bold',
+    'BookOpen', 'Bug', 'Building2', 'Calculator', 'Calendar', 'CalendarCheck', 'CalendarClock',
+    'CalendarDays', 'CalendarPlus', 'Camera', 'Car', 'Check', 'CheckCircle2', 'CheckSquare',
+    'ChevronDown', 'ChevronLeft', 'ChevronRight', 'ChevronUp', 'Circle', 'ClipboardCheck',
+    'ClipboardList', 'Clock', 'Cloud', 'CloudOff', 'CloudSun', 'Code2', 'Columns2', 'Compass',
+    'Copy', 'CornerDownLeft', 'Cpu', 'Database', 'Dna', 'DollarSign', 'Download', 'Edit3',
+    'ExternalLink', 'Eye', 'EyeOff', 'FileArchive', 'FileBarChart2', 'FileCode2', 'FileDown',
+    'FileJson2', 'FilePlus2', 'FileSpreadsheet', 'FileText', 'FileUp', 'Flag', 'FolderInput',
+    'FolderOpen', 'FolderSearch', 'FolderSync', 'FolderUp', 'GanttChart', 'Gavel', 'GitBranch',
+    'GitFork', 'Globe', 'GraduationCap', 'GripVertical', 'HardDrive', 'Hash', 'Heading2', 'Heart',
+    'HeartPulse', 'HelpCircle', 'Home', 'Image', 'ImageOff', 'Images', 'Info', 'Italic',
+    'KeyRound', 'Keyboard', 'Layers', 'LayoutGrid', 'Lightbulb', 'Link2', 'List', 'ListChecks',
+    'ListFilter', 'ListOrdered', 'Loader2', 'Lock', 'LogOut', 'Mail', 'MapPin', 'Maximize2',
+    'Menu', 'Monitor', 'Moon', 'Package', 'Palette', 'PawPrint', 'Pencil', 'Phone', 'Pin', 'Plus',
+    'Printer', 'QrCode', 'Radio', 'Receipt', 'RefreshCw', 'RotateCcw', 'Save', 'Scale', 'ScanText',
+    'Scissors', 'Search', 'Send', 'Settings', 'Share2', 'ShieldAlert', 'ShieldBan', 'ShieldCheck',
+    'SkipForward', 'Sliders', 'SlidersHorizontal', 'Smartphone', 'Smile', 'Sparkles', 'Sprout',
+    'Square', 'Star', 'Stethoscope', 'StickyNote', 'Sun', 'Tablet', 'Tag', 'Terminal', 'Trash2',
+    'TrendingDown', 'TrendingUp', 'Trophy', 'Undo2', 'Unlock', 'Upload', 'UserPlus', 'Users',
+    'Wifi', 'WifiOff', 'Wrench', 'X', 'Zap', 'ZoomIn', 'ZoomOut',
+  ];
+  return Object.fromEntries(names.map((name) => [name, Icon]));
+});
+
 const TS = '2026-01-15T12:00:00.000Z';
 const PIXEL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
@@ -164,18 +195,10 @@ interface HarnessOptions {
   settings?: WorkspaceSnapshot['settings'];
 }
 
-function renderHerd(options: HarnessOptions = {}) {
-  const settings = options.settings ?? makeSettings({ preferredUnit: 'grams' });
-  const speciesProfile = makeSpeciesProfile('Rabbit');
-  const animals = options.animals ?? roster;
-  const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
-    settings,
-    speciesProfiles: [speciesProfile],
-    animals,
-    careLogs: options.logs ?? baseLogs,
-    shows: options.shows ?? [],
-  });
+const settings = makeSettings({ preferredUnit: 'grams' });
+const speciesProfile = makeSpeciesProfile('Rabbit');
 
+function activeDataFor(snapshot: WorkspaceSnapshot, animals: Animal[]): ActiveSpeciesData {
   const conflictsByAnimalId = analyzeWorkspaceAnimalConflicts(animals);
   let conflicted = 0;
   let activeConflicts = 0;
@@ -183,8 +206,7 @@ function renderHerd(options: HarnessOptions = {}) {
     if (summary.hasAnyConflict) conflicted++;
     if (summary.hasActiveConflict) activeConflicts++;
   }
-
-  const activeData: ActiveSpeciesData = activeDataFrom(snapshot, 'Rabbit', {
+  return activeDataFrom(snapshot, 'Rabbit', {
     animals,
     activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
     archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
@@ -193,6 +215,36 @@ function renderHerd(options: HarnessOptions = {}) {
     conflictedAnimalCount: conflicted,
     activeConflictAnimalCount: activeConflicts,
   });
+}
+
+// The default roster, snapshot and active data are read-only inputs; build them once for the file.
+const defaultSnapshot: WorkspaceSnapshot = makeEmptySnapshot({
+  settings,
+  speciesProfiles: [speciesProfile],
+  animals: roster,
+  careLogs: baseLogs,
+  shows: [],
+});
+const defaultActiveData: ActiveSpeciesData = activeDataFor(defaultSnapshot, roster);
+
+const ignoredWillow: Animal = { ...willow, ignoredConflicts: ['duplicate_tattoo'] };
+const ignoredSage: Animal = { ...sage, ignoredConflicts: ['duplicate_tattoo'] };
+
+function renderHerd(options: HarnessOptions = {}) {
+  const animals = options.animals ?? roster;
+  const useDefault = !options.animals && !options.logs && !options.shows && !options.settings;
+  const snapshot: WorkspaceSnapshot = useDefault
+    ? defaultSnapshot
+    : makeEmptySnapshot({
+        settings: options.settings ?? settings,
+        speciesProfiles: [speciesProfile],
+        animals,
+        careLogs: options.logs ?? baseLogs,
+        shows: options.shows ?? [],
+      });
+  const activeData: ActiveSpeciesData = useDefault
+    ? defaultActiveData
+    : activeDataFor(snapshot, animals);
 
   const spies = {
     onSelectAnimal: vi.fn(),
@@ -638,18 +690,10 @@ describe('HerdScreen animal-page conflict alert', () => {
   });
 
   it('shows the soft warning when the duplicate is ignored on both records', () => {
-    const ignored = analyzeWorkspaceAnimalConflicts([
-      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
-      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
-    ]);
+    const ignored = analyzeWorkspaceAnimalConflicts([ignoredWillow, ignoredSage]);
     expect(ignored.get('a-doe')?.hasActiveConflict).toBe(false);
 
-    const animals: Animal[] = [
-      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
-      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
-    ];
-    const settings = makeSettings({ preferredUnit: 'grams' });
-    const speciesProfile = makeSpeciesProfile('Rabbit');
+    const animals: Animal[] = [ignoredWillow, ignoredSage];
     const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
       settings,
       speciesProfiles: [speciesProfile],
@@ -780,13 +824,8 @@ describe('HerdScreen animal-page conflict actions', () => {
   });
 
   it('re-enables an alert that was previously ignored', () => {
-    const animals: Animal[] = [
-      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
-      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
-    ];
+    const animals: Animal[] = [ignoredWillow, ignoredSage];
     const ignored = analyzeWorkspaceAnimalConflicts(animals);
-    const settings = makeSettings({ preferredUnit: 'grams' });
-    const speciesProfile = makeSpeciesProfile('Rabbit');
     const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
       settings,
       speciesProfiles: [speciesProfile],
@@ -820,14 +859,8 @@ describe('HerdScreen animal-page conflict actions', () => {
   });
 
   it('marks a soft-ignored duplicate on the row instead of blocking it', () => {
-    const animals: Animal[] = [
-      { ...willow, ignoredConflicts: ['duplicate_tattoo'] },
-      { ...sage, ignoredConflicts: ['duplicate_tattoo'] },
-      cedar,
-    ];
+    const animals: Animal[] = [ignoredWillow, ignoredSage, cedar];
     const ignored = analyzeWorkspaceAnimalConflicts(animals);
-    const settings = makeSettings({ preferredUnit: 'grams' });
-    const speciesProfile = makeSpeciesProfile('Rabbit');
     const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
       settings,
       speciesProfiles: [speciesProfile],
