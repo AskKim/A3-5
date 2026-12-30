@@ -100,9 +100,50 @@ claim to be current.
 
 <!-- KB:GENERATED:INVENTORY -->
 
+- **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
+- **Source files:** 1397 TypeScript/TSX/CSS files, 311,788 lines.
+- **Tests:** 1094 test files, 321,513 lines, run by Vitest.
+- **Module split:** 1496 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1383 content-specific modules.
+- **npm scripts:** 110 declared in `package.json`.
+
+| Layer | Files | Lines |
+| --- | --- | --- |
+| `src/components/` | 709 | 151,845 |
+| `src/domain/` | 360 | 90,588 |
+| `src/storage/` | 108 | 26,919 |
+| `src/hooks/` | 130 | 23,316 |
+| `src/app/` | 67 | 9,975 |
+| `src/utils/` | 14 | 2,745 |
+| `src/index.css/` | 1 | 2,336 |
+| `src/App.tsx/` | 1 | 1,728 |
+| `src/native/` | 4 | 1,460 |
+| `src/sw.ts/` | 1 | 750 |
+| `src/main.tsx/` | 1 | 88 |
+| `src/virtualModules.d.ts/` | 1 | 38 |
+
+<!-- /KB:GENERATED:INVENTORY -->
+
 **Module split (generated).**
 
 <!-- KB:GENERATED:MODULE_SPLIT -->
+
+Generated from the live tree with the same classifier as `MODULES.md` (`src/domain/moduleCatalog.ts`). `MODULES.md` remains the file-by-file index; this is the shape.
+
+| Group | Modules | Share |
+| --- | --- | --- |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.1% |
+| Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
+| Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
+| Domain engines (`src/domain/`) | 360 | 24.1% |
+| App composition (`src/app/`) | 67 | 4.5% |
+| Storage adapters (`src/storage/`) | 108 | 7.2% |
+| Native bridge (`src/native/`) | 4 | 0.3% |
+| State hooks (`src/hooks/`) | 130 | 8.7% |
+| UI screens (`src/components/`) | 709 | 47.4% |
+| Root entry & styles (`src/`) | 5 | 0.3% |
+| **Total** | 1496 | 100% |
+
+<!-- /KB:GENERATED:MODULE_SPLIT -->
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
