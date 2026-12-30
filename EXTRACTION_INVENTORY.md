@@ -825,6 +825,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/memorialKeepsakeDocument.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/memorialSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/lossTrendSummary.ts` — `pedigree-domain` — Pure helper: cause-of-loss and morbidity trend breakdown by season, age group, and cage zone (WO-90).
+- `src/domain/barnSitterSheet.ts` — `pedigree-domain` — Pure helper: privacy-stripped caregiver sheet export ordered by cage row (WO-91).
 - `src/domain/quarantineSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/quarantineTimer.ts` — `pedigree-domain` — Pure helper: quarantine/biosecurity isolation timer with UTC date math.
 - `src/domain/geneticGoalFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.

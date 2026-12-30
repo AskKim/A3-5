@@ -322,8 +322,8 @@ export function CalendarImportModal({
   const skippedRows = plan.skipped;
 
   const taskPlans = useMemo(
-    () => buildCalendarImportTaskPlans(plan, speciesProfiles, tasks),
-    [plan, speciesProfiles, tasks]
+    () => buildCalendarImportTaskPlans(plan, speciesProfiles, tasks, animals),
+    [plan, speciesProfiles, tasks, animals]
   );
 
   const applyConfirmed = async () => {

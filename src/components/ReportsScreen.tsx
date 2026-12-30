@@ -20,6 +20,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
 import { ReportsDirectory } from './reportsScreen/ReportsDirectory';
 import { buildLossTrendSummary } from '../domain/lossTrendSummary';
+import { buildBarnSitterSheetHtml } from '../domain/models';
 import { isSameSpecies } from '../domain/models/helpers/displayText';
 import { ReportsPreview } from './reportsScreen/ReportsPreview';
 import { NoSpeciesReports } from './reportsScreen/EmptyStates';
@@ -98,6 +99,44 @@ export function ReportsScreen(props: ReportsScreenProps) {
             </div>
           )}
         </div>
+
+        {/* Caregiver sheet export (care only) */}
+        {state.selectedSpeciesProfile && (
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                const speciesName = state.selectedSpeciesProfile!.name;
+                const doc = buildBarnSitterSheetHtml({
+                  animals: props.snapshot.animals.filter((a) =>
+                    isSameSpecies(a.species, speciesName)
+                  ),
+                  careLogs: props.snapshot.careLogs,
+                  cages: props.snapshot.cages,
+                  animalPhotos: props.snapshot.animalPhotos,
+                  speciesName,
+                  workspaceName: props.snapshot.settings.workspaceName,
+                  emergencyContacts: [
+                    {
+                      name: props.snapshot.settings.breederName,
+                      phone: props.snapshot.settings.breederPhone,
+                      email: props.snapshot.settings.breederEmail,
+                      address: props.snapshot.settings.breederAddress,
+                    },
+                  ],
+                });
+                state.setPrintPreview({
+                  title: doc.title,
+                  filename: doc.filename,
+                  html: doc.html,
+                });
+              }}
+              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+            >
+              Print Care Sheet
+            </button>
+          </div>
+        )}
 
         {/* Global Audience, Category & Date Range Filter Strip */}
         {state.selectedSpeciesProfile && (

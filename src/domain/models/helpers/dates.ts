@@ -229,7 +229,7 @@ export function calendarMonthsBetweenIso(earlierIso: string, laterIso: string): 
 }
 
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
-function shiftIsoDateByMonths(dateIso: string, months: number): string {
+export function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
   if (!parts) return '';
   const target = parts[0] * 12 + (parts[1] - 1) + months;

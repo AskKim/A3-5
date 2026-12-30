@@ -21,7 +21,7 @@ import { medicineReport } from '../reportGenerators/reports/healthReports';
 import { maleReport } from '../reportGenerators/reports/stockReports';
 import { economicsReport } from '../reportGenerators/reports/economicsReports';
 import { crmWaitlistReport } from '../reportGenerators/reports/crmReports';
-import { formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
+import { formatAgeSummary, formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
 const TS = '2026-01-15T12:00:00.000Z';
@@ -203,6 +203,13 @@ describe('extracted report modules', () => {
     expect(formatWeightRatePerDay(453.6, 'grams')).toBe('453.6 g/day');
     expect(formatWeightRatePerDay(-226.8, 'kg')).toBe('-0.227 kg/day');
     expect(formatWeight(4536, 'lbs_oz')).toContain('lb');
+  });
+
+  it('counts age at loss in calendar months on the birth day number', () => {
+    expect(formatAgeSummary('2026-01-01', '2026-07-01')).toBe('6.0 mo (181 d)');
+    expect(formatAgeSummary('2026-01-01', '2026-01-02')).toBe('1 d');
+    expect(formatAgeSummary('2026-01-31', '2026-07-31')).toBe('6.0 mo (181 d)');
+    expect(formatAgeSummary(undefined, '2026-07-01')).toBe('Unknown');
   });
 
   it('keeps the CRM waitlist summary metrics in order', () => {
