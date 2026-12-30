@@ -238,7 +238,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The rule is written down, the screens agree on who is GC Eligible, and every award code is named where a keeper reads it.
 - **note:** Raised by the 2026-12-15 Shows, awards and legs keeper walk.
 - **evidence:**
-  - `src/components/ELegsScreen.tsx` :: computeAnimalShowSummary(animal, shows, careLogs)
+  - `src/components/eLegs/eLegsRows.ts` :: computeAnimalShowSummary(animal, shows, careLogs)
   - `docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md` :: decision-shows-gc-eligibility-and-copy
 
 ### Decide where the ARBA registration and Grand Champion numbers belong in the animal editor
