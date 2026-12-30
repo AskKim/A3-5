@@ -2,25 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The first-run setup: name the workspace, pick the species you keep, then
- * choose an empty workspace, a sample herd to explore, or your own records to import.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Three-step Getting Started screen (`GettingStartedScreen`).
- *
- * Mounted by the shell before any route while `evaluateSetupState(snapshot).needsGettingStarted` is
- * true, so a brand-new install never lands on a workspace that is silently pre-filled with the
- * testing herds. It is a pure presentation layer: the store action
- * (`completeGettingStarted`) owns the single write that stamps the setup and optionally seeds the
- * chosen sample species.
- *
- * Counts are computed, never hard-coded: the sample-herd sizes come from the same
- * `buildSampleDataForSpecies` builder the seed action uses, loaded lazily when the keeper reaches
- * the species step so the boot chunk stays lean and the first screen paints at once. Each species is
- * built in its own turn of the event loop (one species is ~15 ms on a desktop, several times that on
- * a phone), so the rows fill in one at a time and the screen never freezes while all 11 are built.
- * The tier budget comes from the device-capability controller, so a Tier 1–2 device is told the
- * sample herd is over its recommended record count instead of being handed a tab crash.
+ * Three-step Getting Started screen: name the workspace, pick species, then choose an
+ * empty workspace, sample herd or import. Pure presentation; `completeGettingStarted`
+ * owns the write and optional sample seed. Sample counts load lazily and the tier budget
+ * comes from the device-capability controller.
  */
 
 import {
@@ -50,7 +35,7 @@ import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { WelcomeBackPanel } from './WelcomeBackPanel';
 
-/** The install offer, loaded only on the step that shows it so the first run stays small. */
+/** Install offer, loaded only on its step. */
 const PwaInstallBanner = retryableLazyNamedRoute<
   ComponentProps<typeof import('./PwaInstallBanner')['PwaInstallBanner']>
 >(() => import('./PwaInstallBanner'), 'PwaInstallBanner', 'Install Offer');
@@ -70,7 +55,7 @@ export interface GettingStartedChoice {
 
 export interface GettingStartedScreenProps {
   snapshot: WorkspaceSnapshot;
-  /** The shell's save-failure message, shown at the button as well as in the banner. */
+  /** Shell save-failure message shown at the button and banner. */
   errorMessage?: string | null;
   deviceCapability?: DeviceCapabilityController;
   onComplete: (
@@ -87,20 +72,14 @@ interface SampleEstimate {
   records: number;
 }
 
-// DEFECT "DUPLICATE LABEL": step 1 repeated the field's own words — the step read "Workspace name"
-// and the input under the "Name your workspace" heading was labeled "Workspace Name" as well. The
-// step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
+// Step 1 names the stage; the Name field keeps the shortest label so no wording repeats.
 const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
 
-/**
- * The one plain sentence under the step 1 heading. It says what the step asks for (a name for the
- * farm) and why (it appears on the dashboard and printed pedigrees), using only what the Name field
- * and its helper text support.
- */
+/** Sentence under the step 1 heading: asks for the farm name and says where it appears. */
 const STEP_ONE_EXPLANATION =
   'Name your farm so it appears on the All Species Home screen and printed pedigrees, and you can change it any time in Settings.';
 
-/** The settled sentence when the browser store has no room for the setup write. */
+/** Sentence used when browser storage cannot hold the setup write. */
 const FIRST_RUN_STORAGE_FULL_SENTENCE =
   'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.';
 
@@ -122,7 +101,7 @@ export function GettingStartedScreen({
   onApplyLowMemorySettings,
   onOpenSettings,
 }: GettingStartedScreenProps) {
-  // Onboarding progress survives a call or refresh: restore the half-finished setup.
+  // Restore half-finished onboarding after a refresh.
   const [restoredDraft] = useState(() =>
     readFormDraft<{ step: 1 | 2 | 3; workspaceName: string; selected: string[]; mode: 'sample' | 'empty' | 'import' }>(
       'getting-started'
@@ -140,15 +119,11 @@ export function GettingStartedScreen({
         ? restoredDraft.selected.filter(Boolean)
         : defaultSpeciesNames(snapshot.speciesProfiles)
   );
-  // Kim's ruling of 2026-12-14 (`docs/decisions/decisions.json`): encourage the starter herd, because a
-  // keeper must test with the sample before their own animals go in. So the sample is the card that
-  // opens selected and the card marked Recommended. A device that cannot hold the sample falls back
-  // to the empty workspace below, and that fallback is the only thing that may move this default.
+  // Default to the sample card per Kim's 2026-12-14 ruling; only an over-budget device falls back to empty.
   const [mode, setMode] = useState<'sample' | 'empty' | 'import'>(restoredDraft?.mode ?? 'sample');
   const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
   const [estimatesComplete, setEstimatesComplete] = useState(false);
-  // The keeper can untick a species while the counts are still being built, so the run reads this
-  // ref instead of a captured array.
+  // Read ticked species from this ref because the keeper can toggle them while counts build.
   const selectedRef = useRef(selected);
   selectedRef.current = selected;
   const [busy, setBusy] = useState(false);
@@ -169,19 +144,14 @@ export function GettingStartedScreen({
 
   const profiles = snapshot.speciesProfiles;
 
-  // Sample-herd sizes come from the builder that actually seeds them. It is a heavy module, so it
-  // is imported lazily and only for the species list this workspace has. The signature keeps the
-  // effect keyed to the names, not the array identity. Nothing is built while the keeper is still on
-  // step 1, and the work is spread over the event loop from step 2 on, so a phone paints the species
-  // rows first and fills their counts in as each species finishes.
+  // Sample sizes come from the seeding builder, loaded lazily for this workspace's species.
   const speciesSignature = profiles.map((sp) => sp.name).join('|');
   const estimatesStartedRef = useRef(false);
-  // Warm the lazy sample builder while the keeper types the workspace name: the fetch and parse then
-  // cost nothing on the species step, where every millisecond lands on a phone. Nothing is built here.
+  // Warm the lazy sample builder while the keeper types; nothing is built here.
   useEffect(() => {
     void import('../domain/sampleData').catch(() => undefined);
   }, []);
-  // Only unmount stops the run: moving between steps must not cut it short, or the totals never land.
+  // Only unmount stops the count run; step changes must not cut it short.
   const unmountedRef = useRef(false);
   useEffect(() => {
     unmountedRef.current = false;
@@ -193,7 +163,7 @@ export function GettingStartedScreen({
     if (step < 2 || estimatesStartedRef.current) return;
     estimatesStartedRef.current = true;
     const speciesNames = speciesSignature.split('|').filter(Boolean);
-    // The ticked species come first, so the total the records step needs is ready after one build.
+    // Ticked species build first so the total is ready after one build.
     const chosen = new Set(selectedRef.current.map(speciesKey));
     const ordered = [
       ...speciesNames.filter((name) => chosen.has(speciesKey(name))),
@@ -219,19 +189,19 @@ export function GettingStartedScreen({
                   bundle.careLogs.length +
                   bundle.shows.length +
                   bundle.woolHarvests.length +
-                  // Feed rows are only saved when the module is on, so the preview counts them then.
+                  // Feed rows count only when the module is on.
                   (isAppRouteEnabled('feed')
                     ? bundle.feedBatches.length + bundle.feedAllocations.length
                     : 0),
               }
             : { speciesName: name, animals: 0, records: 0 };
-          // Publish the partial map, then hand the thread back so the rows can paint.
+          // Publish the partial map, then yield so rows can paint.
           setEstimates({ ...next });
           await new Promise((resolve) => setTimeout(resolve, UI_YIELD_MS));
         }
         if (!unmountedRef.current) setEstimatesComplete(true);
       } catch {
-        // Absence is the answer: unreadable storage estimates show empty counts.
+        // Unreadable storage estimates show empty counts.
         if (!unmountedRef.current) {
           setEstimates({});
           setEstimatesComplete(true);
@@ -240,20 +210,15 @@ export function GettingStartedScreen({
     })();
   }, [speciesSignature, step]);
 
-  // DEFECT "STEP OPENS AT THE BOTTOM": the heading is the same DOM node on every step, so a
-  // second focus() on it is a no-op and the page kept the previous step's scroll position. On a
-  // phone that left the next step's header above the viewport. Focus the heading without moving
-  // the page, then bring the whole step in from its top; `scroll-padding-top` keeps it clear of
-  // the sticky header. Step 1 is already at the top, so it does not scroll on first paint.
+  // Focus without moving the page, then scroll the new step to its top under the sticky header; step 1 stays put.
   useEffect(() => {
-    // Step 1 is already at the top and has nothing to announce: focusing its heading on first
-    // paint matches :focus-visible and draws the sage outline box around the title.
+    // Step 1 is already at the top, so focusing it would only draw its outline.
     if (step === 1) return;
     headingRef.current?.focus({ preventScroll: true });
     sectionRef.current?.scrollIntoView({ block: 'start' });
   }, [step]);
 
-  // Returning from the welcome-back step puts focus back on the helper that opened it.
+  // Return focus to the opener after the welcome-back step.
   useEffect(() => {
     if (welcomeBackWasOpenRef.current && !welcomeBackOpen) {
       welcomeBackTriggerRef.current?.focus({ preventScroll: true });
@@ -266,7 +231,7 @@ export function GettingStartedScreen({
     .filter((estimate): estimate is SampleEstimate => Boolean(estimate));
   const sampleRecords = selectedEstimates.reduce((sum, estimate) => sum + estimate.records, 0);
   const sampleAnimals = selectedEstimates.reduce((sum, estimate) => sum + estimate.animals, 0);
-  // Pending until every ticked species has a count, so the records step never shows a part total.
+  // Pending until every ticked species has a count.
   const estimatesPending =
     estimates === null ||
     (!estimatesComplete && selected.some((name) => !estimates[speciesKey(name)]));
@@ -280,21 +245,17 @@ export function GettingStartedScreen({
   const sampleOverBudget = !estimatesPending && sampleBudget.overBudget;
 
   useEffect(() => {
-    // A sample herd this device cannot hold must never stay the default, so fall back to empty.
+    // A sample this device cannot hold must fall back to empty.
     if (sampleOverBudget) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
   }, [sampleOverBudget]);
-  // A count that could not be read at all leaves no sample to offer, so the empty workspace is the
-  // honest choice there too. This is a second reason to fall back, never a change to the over-budget
-  // one above.
+  // An unreadable count also falls back to empty.
   const sampleUnmeasurable =
     estimatesComplete && selected.some((name) => !estimates?.[speciesKey(name)]);
   useEffect(() => {
     if (sampleUnmeasurable) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
   }, [sampleUnmeasurable]);
 
-  // Each card offers its default above the fold. The words name the default choice so a keeper sees
-  // what the control accepts; when the sample cannot fit this device, the default is the empty
-  // workspace and the control says so instead of silently choosing it.
+  // Card words name the default choice; an over-budget device defaults to empty.
   const defaultMode: 'sample' | 'empty' =
     sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
   const acceptDefaultLabel =
@@ -305,8 +266,7 @@ export function GettingStartedScreen({
           : 'Finish with sample herd';
   const acceptDefaultDisabled =
     busy || (step === 3 && (estimatesPending || selected.length === 0));
-  // SHAPE7-ACCEPT-DEFAULT-1: once the keeper picks "Add your first animal", the sample-herd
-  // shortcut is gone and its handler does nothing, so it cannot load sample data by pointer or key.
+  // SHAPE7-ACCEPT-DEFAULT-1: after choosing Add your first animal, the sample shortcut is inert.
   const sampleShortcutOff = step === 3 && mode === 'empty' && defaultMode === 'sample';
 
   const toggleSpecies = (name: string) => {
@@ -322,7 +282,7 @@ export function GettingStartedScreen({
   };
 
   const keepOnlySmallSample = () => {
-    // A species with no count yet sorts last, so the trim never picks an unknown over a measured herd.
+    // Unknown counts sort last so trimming keeps measured species first.
     const sorted = [...selected].sort((a, b) => {
       const left = estimates?.[speciesKey(a)]?.records ?? Number.POSITIVE_INFINITY;
       const right = estimates?.[speciesKey(b)]?.records ?? Number.POSITIVE_INFINITY;
@@ -331,7 +291,7 @@ export function GettingStartedScreen({
     const smallest = sorted[0];
     if (!smallest) return;
     setSelected([smallest]);
-    // Trimming is offered as the way to keep the sample, so return to it when the smaller herd fits.
+    // Return to the sample when trimming makes it fit.
     const smallestRecords = estimates?.[speciesKey(smallest)]?.records;
     if (
       smallestRecords !== undefined &&
@@ -363,14 +323,13 @@ export function GettingStartedScreen({
           window.location.href
         );
       } catch {
-        // Ignore history restriction; the Back button still moves one step.
+        // Ignore history restriction; Back still moves one step.
       }
     },
     [isNativeBridge]
   );
 
-  // A restored draft on step 2 or 3 gets one history entry for each step above 1, so browser
-  // Back always has somewhere to land inside the wizard. A reload already holds those entries.
+  // Restored drafts get one history entry per step above 1 so Back stays in the wizard.
   useEffect(() => {
     if (setupHistoryInitializedRef.current) return;
     setupHistoryInitializedRef.current = true;
@@ -413,7 +372,7 @@ export function GettingStartedScreen({
         try {
           window.history.back();
         } catch {
-          // History call blocked: keep the step change already made.
+          // History call blocked; keep the step change.
           pendingHistoryBackRef.current = false;
         }
         return true;
@@ -472,20 +431,20 @@ export function GettingStartedScreen({
   const acceptCardDefault = () => {
     if (busy) return;
     if (step === 1) {
-      // Accept the default name and move on; the species and start cards are untouched.
+      // Accept the default name and move on.
       setWorkspaceName('');
       advanceToStep(2);
       return;
     }
     if (step === 2) {
-      // Accept the default species and move on; the farm name and start mode are untouched.
+      // Accept the default species and move on.
       setSelected(defaultSpeciesNames(profiles));
       advanceToStep(3);
       return;
     }
     if (estimatesPending || selected.length === 0) return;
     if (mode === 'empty' && defaultMode === 'sample') return;
-    // Accept the default start mode and finish; the farm name and species are untouched.
+    // Accept the default start mode and finish.
     setMode(defaultMode);
     void finishOnboarding(defaultMode);
   };
@@ -499,9 +458,7 @@ export function GettingStartedScreen({
 
   const closeWelcomeBack = () => setWelcomeBackOpen(false);
 
-  // SETUP-HEADING-STACK-1: step 1 used to stack a second display heading ("Name your farm") under
-  // the page heading before the first field. Step 1 keeps the one page heading and explains the
-  // step in one plain sentence above the Name field; steps 2 and 3 keep their own step headings.
+  // SETUP-HEADING-STACK-1: step 1 uses one page heading and one sentence; steps 2 and 3 keep step headings.
   const stepHeading = step === 2 ? 'Choose your species' : 'Choose how to start';
   return (
     <section
@@ -827,8 +784,7 @@ export function GettingStartedScreen({
             <button
               type="button"
               onClick={() => void finishOnboarding(mode)}
-              // The starter herd needs its measured count before it can be saved: until then the
-              // screen cannot promise this device holds it, and the over-budget fallback has not run.
+              // Wait for the measured starter herd count before saving, so the budget fallback can run.
               disabled={busy || selected.length === 0 || (mode === 'sample' && estimatesPending)}
               aria-busy={busy}
               className={SHARED_CLASS_1}

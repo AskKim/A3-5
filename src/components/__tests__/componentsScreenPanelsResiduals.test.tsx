@@ -73,34 +73,9 @@ import {
 // The icons in the nine screens and panels below are decorative and no test asserts the SVG
 // artwork. Stubbing them for this file keeps every label, role and DOM hook while avoiding hundreds
 // of icon trees rebuilt on each screen render.
-vi.mock('lucide-react', () => {
-  const Icon = () => null;
-  const icons = [
-    'Activity', 'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDown',
-    'ArrowLeft', 'ArrowLeftRight', 'ArrowRight', 'ArrowRightLeft', 'ArrowUp', 'ArrowUpRight',
-    'ArrowUpToLine', 'BarChart3', 'Bold', 'BookOpen', 'Bug', 'Calendar', 'CalendarDays',
-    'CalendarPlus', 'Camera', 'Check', 'CheckCircle2', 'CheckSquare', 'ChevronDown',
-    'ChevronLeft', 'ChevronRight', 'ChevronUp', 'ClipboardCheck', 'Clock', 'Cloud', 'CloudOff',
-    'Copy', 'Cpu', 'Database', 'Dna', 'DollarSign', 'Download', 'Edit3', 'ExternalLink', 'Eye',
-    'EyeOff', 'FileArchive', 'FileCode2', 'FileDown', 'FileJson2', 'FilePlus2', 'FileSpreadsheet',
-    'FileText', 'FileUp', 'FolderSearch', 'FolderSync', 'FolderUp', 'GanttChart', 'Gavel',
-    'GitFork', 'GripVertical', 'HardDrive', 'Heading2', 'Heart', 'HeartPulse', 'HelpCircle',
-    'Image', 'ImageOff', 'Images', 'Info', 'Italic', 'KeyRound', 'Layers', 'LayoutGrid',
-    'Lightbulb', 'Link2', 'List', 'ListChecks', 'ListOrdered', 'Loader2', 'Lock', 'Mail',
-    'Maximize2', 'Package', 'Pencil', 'Pin', 'Plus', 'Printer', 'QrCode', 'Radio', 'RefreshCw',
-    'RotateCcw', 'Save', 'ScanText', 'Search', 'Send', 'Settings', 'Share2', 'ShieldAlert',
-    'ShieldCheck', 'SlidersHorizontal', 'Smile', 'Sparkles', 'Square', 'Star', 'StickyNote',
-    'Tag', 'Terminal', 'Trash2', 'Unlock', 'Upload', 'UserPlus', 'Users', 'Wifi', 'WifiOff',
-    'Wrench', 'X', 'Zap', 'ZoomIn', 'ZoomOut',
-    'ArrowDownUp', 'Award', 'Baby', 'Bell', 'BellRing', 'Building2', 'Calculator', 'CalendarCheck',
-    'CalendarClock', 'Car', 'Circle', 'ClipboardList', 'CloudSun', 'Code2', 'Columns2', 'Compass',
-    'CornerDownLeft', 'FileBarChart2', 'Flag', 'FolderInput', 'FolderOpen', 'GitBranch', 'Globe',
-    'GraduationCap', 'Hash', 'Home', 'Keyboard', 'ListFilter', 'LogOut', 'MapPin', 'Menu',
-    'Monitor', 'Moon', 'Palette', 'PawPrint', 'Phone', 'Receipt', 'Scale', 'Scissors', 'ShieldBan',
-    'SkipForward', 'Sliders', 'Smartphone', 'Sprout', 'Sun', 'Tablet', 'TrendingDown', 'TrendingUp',
-    'Trophy', 'Undo2',
-  ];
-  return Object.fromEntries(icons.map((name) => [name, Icon]));
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
 });
 
 // The Gantt child has its own suites; the hub only has to hand it the task list here. One test
