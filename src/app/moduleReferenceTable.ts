@@ -653,12 +653,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   descendants: {
     id: 'descendants',
-    title: 'Descendants',
-    summary: 'Descendant chart poster.',
+    title: 'Descendant Poster',
+    summary:
+      'On the Pedigree screen only, with no launcher, route or Quick-Jump entry. When the chosen rabbit has offspring, the Kit (1): strip adds “1 child · 2 grandchildren · 3 descendants”, a Descendant Poster button (title “Print a descendant poster”) and an Active only checkbox. Active only is off by default and leaves archived, deceased and sold descendants in the chart; checked, it drops them and can show “0 children · 0 grandchildren · 0 descendants”. The preview is “Descendant Poster — <name>” with Share HTML File, Save HTML File and Print; the poster is headed “<workspace> · Rabbit · Descendant Chart”, shows status notes such as “(Archived)”, “Show winner · 2 legs” and “Printed … · Depth 4 · All descendants” or “Active only”, and says “No descendants recorded.” when the filtered chart is empty. Over 100 printed nodes it says “Showing first 100 of N descendants. The printed chart stops at 100 nodes; the total counts every generation up to depth 4.”',
     suite: 'src/domain/__tests__/descendantTree.test.ts',
     evidence: 'tested',
-    hideEffect: 'launcher',
-    hideNote: 'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. Set `descendants` ACTIVE in src/app/moduleHiderIds.ts.',
+    hideEffect: 'controls',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `descendants` ACTIVE in src/app/moduleHiderIds.ts. While hidden the Pedigree Kit (1): chips and other Pedigree actions (Export .HTM / Print PDF, Blank Template, Transfer Packet, Emergency Summary) stay; the totals, Descendant Poster button and Active only checkbox leave, and the module is stubbed out of the keeper build.',
   },
   ownership: {
     id: 'ownership',

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 15:43 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the descendants row on the dev preview at 390x844 with the sample rabbit herd: Pedigree-only, no launcher, route or Quick-Jump entry; controls are the Kit (1): offspring strip, counts status, Descendant Poster button and Active only checkbox. Reworded the one row from the walk, set hideEffect controls, and named what stays while hidden (Pedigree Kit (1): chips and other Pedigree actions; module stubbed in keeper). No new hide-effect class needed; no trim; no findings page or index rows; Pedigree letter-label defect left for Kim; ownership and other rows untouched.
+- Ref: descendants row in src/app/moduleReferenceTable.ts; main 6722e395e; walk in dev preview at 390x844; queue branch to follow.
+- Do not repeat: Land the row through the Merge Train; ownership and later rows wait.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 15:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: S1 landed on origin/main as merge c53d9256d (commit 4cfc08469): 16 short chunk labels in vite.config.ts; dev-preview code precache 5,142,527 B -> 5,140,228 B (2,299 B saved, 2,300 B spare). S2: worded withdrawal-poster, scoped-cache-reset and linebreeding-map rows in src/app/moduleReferenceTable.ts from app strings; added controls hide-effect class for linebreeding-map; regenerated knowledge docs. S2 checks green; dev-preview code precache 5,104,985 B (37,543 B spare under 5,142,528 B ceiling) on origin/main cc532c7fa plus S2. Held the letter-only hierarchy labels for Kim, not fixed; no findings page/index rows; no further rows walked.
