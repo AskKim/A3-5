@@ -550,7 +550,7 @@ registerRoute(
 registerRoute(
   ({ url }) =>
     url.origin === self.location.origin &&
-    /\/DevelopmentRouteView-[\w-]+\.js$/.test(url.pathname),
+    /\/(?:DevelopmentRouteView|StorageStressPage)-[\w-]+\.js$/.test(url.pathname),
   cacheFirst('on-demand-chunks')
 );
 
