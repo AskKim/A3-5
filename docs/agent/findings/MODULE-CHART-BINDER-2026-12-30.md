@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-BINDER — Binder row says nothing is stubbed and names only the hub block, but hiding it stubs the shared print option bar and changes the Import/Export hub and backup words
 
-**Status:** Open, not fixed.
+**Status:** FIXED — row words corrected in commit `877380a47`, merged as `1ef125e27` (2026-12-30). Only the row words were fixed; the app itself was not changed.
 
 ## PART 1 — FOR HUMANS
 
