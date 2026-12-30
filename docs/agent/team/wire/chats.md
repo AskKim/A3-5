@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,112,637 B before -> 5,115,927 B after (108 entries, +3,290 B); spare room 26,601 B under the 5,142,528 B ceiling.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 17:31 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Made the 18 shape-69 rows honest in src/app/moduleReferenceTable.ts: read-only-safe-mode, hide-module, csv-exporter, herdboss, evans, cage-cards, bench, memo, healthReference, qr-codes, storage-forecast, rescue-bundle, withdrawal-poster, scoped-cache-reset, linebreeding-map, descendants, ownership, cages. Each named suite drives only part of the row's claim, so evidence changed tested -> untested and every real feature phrase stayed; no suite path changed. Trimmed articles in the changed summaries to keep the file under its byte budget (46,531 -> 46,529 B). verify:gates passed.
+- Ref: Land through the Merge Train; no suite, test, gate, budget, prompt, workflow, AGENTS.md, state page, walk page, index row, screenshot or finding page added.
+- Do not repeat: No rows left alone; no follow-up from Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
 
 ### 2026-12-30 16:47 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
