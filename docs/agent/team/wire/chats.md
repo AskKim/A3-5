@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 03:33 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Split src/components/herd/HerdListCard.tsx (608 lines) into host + HerdListCardRow + HerdListCardRowDetails + herdListCardProps; pure move, no behavior change (row aria-label keeps Open name, ear number, row details)
+- Ref: Merge 58a73c51d7606a2435d8380918ab943690b7d545 on origin/main
+- Do not repeat: Nothing waits; owner may delete claim/plan from staging
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 02:45 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
 
 - Did: Landed WO-119 Mill / Feed Store Shopping List: pure src/domain/feedShoppingList.ts helper and 4 Vitest cases, lazy FeedRunListSheet with big-print mode and printed sheet, and one-tap Build Feed Run List actions on Memo Pad and Feed Ledger. Feed lines name what to buy and how much, low stock first; pinned Memo items stay pinned and are never cleared or unpinned. The new sheet and helper fold into the existing excluded DailyBarnWrapUpSheet lazy chunk; repeated Memo screen class strings were deduped.
