@@ -140,6 +140,7 @@ function isSenior(animal: Animal, refIso: string): boolean {
     const label = suggestShowClassLabel(animal, refIso || undefined);
     return label === 'Senior';
   } catch {
+    // best-effort: age class cannot be computed without a birth date
     return false;
   }
 }
@@ -213,6 +214,7 @@ export function summarizeGcLegProgress(
       isGrandChampion = Boolean(summary.gcProgress.isGrandChampion);
       isGcEligible = Boolean(summary.gcProgress.isEligible);
     } catch {
+      // capability probe: show summary unavailable, fall back to stored leg count
       effectiveLegs = typeof animal.legsCount === 'number' ? animal.legsCount : 0;
       isGrandChampion = Boolean(animal.grandChampionNumber && String(animal.grandChampionNumber).trim());
       isGcEligible = !isGrandChampion && effectiveLegs >= legsTarget;
