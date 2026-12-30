@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # MODULE-CHART-CALENDAR — Calendar row says the screen has no door, but hiding it removes several doors and words
 
-**Status:** Open, not fixed.
+**Status:** FIXED — the `calendar` row words in `src/app/moduleReferenceTable.ts` now name the five word losses and no longer claim there is no door in the app (commit `38ceff5d1`, merged as `d23ff0ffe`, 2026-12-30).
 
 ## PART 1 — FOR HUMANS
 
