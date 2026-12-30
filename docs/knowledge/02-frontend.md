@@ -47,6 +47,40 @@ and `?route=` deep link all disappear together.
 
 <!-- KB:GENERATED:ROUTES -->
 
+The table below is generated from `src/components/routes/index.tsx` (the ids), each route module's `label`, `src/domain/deepLinkRoutes.ts` and `MODULE_STATUS`. 25 routes exist; 16 accept an outside `?route=` link.
+
+A route that is not deep-linkable is reachable by in-app navigation only: a `?route=` for it (or for an id that does not exist) resolves to the dashboard. A `hidden` module loses its route, navigation item, shortcut and deep link together, and the build stops emitting its screen module.
+
+| Route id | Page title | Deep link | Module | Route module | Lines |
+| --- | --- | --- | --- | --- | --- |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 104 |
+| `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
+| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
+| `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 44 |
+| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
+| `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 35 |
+| `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 40 |
+| `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
+| `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
+| `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 49 |
+| `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 59 |
+| `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
+| `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
+| `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
+| `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 36 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
+| `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
+| `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
+| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 93 |
+| `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
+| `development` | Development | yes | active | `src/components/routes/development.tsx` | 31 |
+| `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 36 |
+| `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 35 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 36 |
+| `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 35 |
+
+<!-- /KB:GENERATED:ROUTES -->
+
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
 `ROUTES`, `ROUTE_VIEWS` and `ROUTE_LABELS`; `App.tsx` is never touched. `lazyRoute.tsx` wraps each module
 in `lazyNamedRoute`, which adds a loading fallback, a chunk-load retry, a one-time reload when a stale

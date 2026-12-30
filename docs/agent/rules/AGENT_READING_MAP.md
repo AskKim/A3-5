@@ -15,7 +15,7 @@ when you need them, the pages you can skip, and where each rule lives.
 The runner loads `AGENTS.md` on its own. At startup, read `prompts/master_system_prompt.md`,
 `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, and open
 `docs/agent/rules/GUARDRAILS.md` now; read `docs/user-terms/LANDING.md` before queuing and
-`docs/agent/rules/REPORTING_RULES.md` before saving. Run `npm run rules:load` once per session: it
+`docs/agent/platforms/freebuff.md` §5 before saving. Run `npm run rules:load` once per session: it
 hashes all six files and writes a receipt. Do not open a file again once read.
 A Gemini session opens `GEMINI.md` directly. Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
 
