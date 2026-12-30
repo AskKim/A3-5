@@ -147,7 +147,7 @@ export function describeUnreadableBackup(
     (cause.message === BACKUP_MISMATCH_REFUSAL ||
       cause.message === SQLITE_BACKUP_SEAL_MISMATCH_ERROR)
   ) {
-    return BACKUP_MISMATCH_REFUSAL;
+    return `"${fileName}" was not restored: its contents do not match the check saved with it, so the file is damaged.${NOTHING_CHANGED_TEXT} Try another backup.`;
   }
   const message = cause instanceof Error ? cause.message : '';
   // A file over a hard size cap keeps the cap sentence and the nothing-changed promise.
@@ -224,7 +224,7 @@ export function describeFailedRestore(fileName: string, cause?: unknown): string
     return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos.${NOTHING_CHANGED_TEXT}`;
   }
   if (message === BACKUP_MISMATCH_REFUSAL || message === SQLITE_BACKUP_SEAL_MISMATCH_ERROR) {
-    return BACKUP_MISMATCH_REFUSAL;
+    return `"${fileName}" was not restored: its contents do not match the check saved with it, so the file is damaged.${NOTHING_CHANGED_TEXT} Try another backup.`;
   }
   if (/put back/i.test(message)) {
     return /could not be put back/i.test(message)
