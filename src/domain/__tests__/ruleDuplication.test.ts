@@ -3,22 +3,19 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A rule copied word for word into two rule files drifts, because fixing one
- * copy leaves the other teaching the old version. These tests prove the new gate finds such a copy,
- * lets the two files the platform deliberately pins the same bullet into keep it, ignores the
- * licence header, shared commands in code fences and short lines, and finds the repository itself
- * free of repeated rule text.
+ * copy leaves the other teaching the old version. These tests prove the gate finds such a copy,
+ * lets the two files the platform deliberately pins the same bullet into keep it, and ignores the
+ * licence header, shared commands in code fences and short lines.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Drives `scripts/verify-rule-duplication.ts` (`extractBlocks`, `findDuplicatedBlocks`,
- * `collectBlocks`) with synthetic rule files, then scans the real `AGENTS.md` and `docs/agent/`
- * pages, so a duplicate reintroduced into the tree fails the suite and not only `verify:gates`.
+ * Drives `scripts/verify-rule-duplication.ts` (`extractBlocks`, `findDuplicatedBlocks`) with
+ * synthetic rule files; `npm run verify:docs` runs the gate against the real tree.
  */
 
 import { describe, expect, it } from 'vitest';
 import {
   AGENTS_PATH,
   PINNED_CARRIERS,
-  collectBlocks,
   extractBlocks,
   findDuplicatedBlocks,
   normalizeRuleBlock,
@@ -102,16 +99,6 @@ describe('findDuplicatedBlocks', () => {
 
   it('ignores a paragraph repeated inside one file, which is not a second home for a rule', () => {
     const blocks = [...extractBlocks(RULE, 'AGENTS.md'), ...extractBlocks(RULE, 'AGENTS.md')];
-    expect(findDuplicatedBlocks(blocks)).toEqual([]);
-  });
-});
-
-describe('the repository rules', () => {
-  it('hold no rule block repeated word for word across AGENTS.md and the docs/agent pages', () => {
-    const { sources, blocks } = collectBlocks(process.cwd());
-    expect(sources).toContain('AGENTS.md');
-    expect(sources).toContain('docs/user-terms/WORK_ORDER_PROTOCOL.md');
-    expect(sources).toContain('docs/agent/platforms/gemini.md');
     expect(findDuplicatedBlocks(blocks)).toEqual([]);
   });
 });

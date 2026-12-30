@@ -398,7 +398,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `src/components/README.md` | 113,150 | `rg` it for the component name |
 | `src/domain/README.md` | 49,786 | `rg` it for the module name |
 | `scripts/README.md` | 50,632 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 40,725 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,292 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 <!-- /KB:GENERATED:LARGE_FILES -->
