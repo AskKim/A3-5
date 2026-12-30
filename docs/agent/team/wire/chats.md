@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 00:12 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Restored src/domain/vetVisitPacket.ts (pure builder + safe HTML renderer, WO-66); 6 tests pass
+- Ref: tsc --noEmit clean (pre-existing submodule errors only); verify:fast, verify:a11y-targets, verify:reflow, verify:hidden-omission, verify:bundle-budget pass; landed 6f6c6692d on main
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-29 17:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Split src/components/PedigreeOcrScannerPanel.tsx (998 lines, 45099 B) into host plus src/components/pedigreeOcr/{usePedigreeOcrScanner, Part1-4, shared}: host 33 lines, parts 165/187/85/285 lines, shared 75 lines, total 1180 lines / 43688 B vs 47353 B cap. Exported PedigreeOcrScannerPanel and PedigreeOcrScannerPanelProps re-exported from original path. No behavior change.
