@@ -82,6 +82,7 @@ docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PAS
 docs/agent/state/DUPLICATE_HELPERS_TRIAGE.md — live reader: dated triage record for the `npm run scan:duplicate-helpers` groups from the 2026-12-28 sweep, one consolidated and 52 kept with the reason each stays split; docs/README.md and docs/agent/README.md list it
 docs/agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md — live reader: shape 26 findings page that records the Storage Stress photo-load fix and its checks, kept on main by its landing commit 7b80fa705
 docs/agent/findings/OFFLINE-SURFACE-1-2026-12-30.md — live reader: shape 14 findings page listing what works offline and the Species Hub and animal-profile failures caused by the unprecached HealthWatchUi lazy chunk
+docs/agent/findings/EMPTY-STATES-1-2026-12-30.md — live reader: shape 4 findings page listing every reachable keeper empty state, worst first, with the exact words the keeper sees (build 8ac9ec947)
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
