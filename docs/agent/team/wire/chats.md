@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 02:45 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-119 Mill / Feed Store Shopping List: pure src/domain/feedShoppingList.ts helper and 4 Vitest cases, lazy FeedRunListSheet with big-print mode and printed sheet, and one-tap Build Feed Run List actions on Memo Pad and Feed Ledger. Feed lines name what to buy and how much, low stock first; pinned Memo items stay pinned and are never cleared or unpinned. The new sheet and helper fold into the existing excluded DailyBarnWrapUpSheet lazy chunk; repeated Memo screen class strings were deduped.
+- Ref: A3-5 commit 6cc6d048c merged on origin/main as adda0bc07. verify:gates, new and inventory tests 19/19, tsc, verify:a11y-targets (1613 controls), verify:reflow, verify:layers, verify:hidden-omission, npm run build, npx tsx scripts/verify-bundle-budget.ts (dev preview 115 chunks / 656 edges / 109 entries / 5022 KiB; keeper 105 / 582 / 99 / 4672 KiB), and verify:audit-budget --build (158 chunks, 5680 KiB) all pass. Browser checks at 360 px and 1280 px on Memo Pad and Feed Ledger: no console errors, no overflow, safe empty state, label and buttons at least 44 px, role=status aria-live=polite, pin preference stays true.
+- Do not repeat: Nothing until the owner enables the feed module in contentPluginManifest.ts; it stays hidden in the keeper build. Owner to delete the WO-119 claim and plan from staging after this wire entry lands.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
 ### 2026-12-30 01:28 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
 
 - Did: Landed WO-84 End-of-Day Barn Wrap-Up: pure src/domain/dailyBarnWrapUp.ts with its 5 tests, lazy DailyBarnWrapUpSheet kept out of the precache, the dashboard Today's Wrap-Up button, and Back Up Now wired to src/app/backupNowAction.ts; quiet days read Quiet day in the barn.
@@ -31,7 +38,7 @@ marker, newest first.
 ### 2026-12-30 01:40 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: WO-109 printable blank barn intake sheet: added src/domain/blankIntakeSheet.ts pure helper + tests, wired button into PedigreeOcrScannerPanel and ReportsScreen
-- Ref: A3-5 queue-wo109-blank-intake branch; merge sha to follow in report
+- Ref: A3-5 landed on origin/main as merge 42b55177bdc123bbb50227b57a9dd84e885730a3 (queue branch queue-wo109-blank-intake)
 - Do not repeat: owner deletes claim and plan from staging
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
