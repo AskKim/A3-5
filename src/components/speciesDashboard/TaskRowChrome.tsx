@@ -13,6 +13,9 @@ import type { ReactNode } from 'react';
 import { CalendarPlus, CheckSquare, Link2, Square, Trash2 } from 'lucide-react';
 import { formatReadableDate, type WorkspaceTask } from '../../domain/models';
 
+const QUIET_ICON_BUTTON_CLASS =
+  'min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
+
 interface TaskRowHeaderProps {
   task: WorkspaceTask;
   displayTitle: string;
@@ -179,7 +182,7 @@ export function TaskRowActions({
                                           onClick={onExport}
                                           title="Add task to system calendar (.ICS)"
                                           aria-label={`Add ${displayTitle} to system calendar`}
-                                          className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                          className={QUIET_ICON_BUTTON_CLASS}
                                         >
                                           <CalendarPlus className="w-4 h-4" />
                                         </button>
@@ -189,7 +192,7 @@ export function TaskRowActions({
                                         onClick={onCopyAppLink}
                                         title="Copy direct app link for calendar event"
                                         aria-label={`Copy app link for ${displayTitle}`}
-                                        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                                        className={QUIET_ICON_BUTTON_CLASS}
                                       >
                                         <Link2 className="w-4 h-4" />
                                       </button>
