@@ -104,7 +104,7 @@ describe('one constant, not six', () => {
 const RAW_WEIGHT_INPUT_ALLOWED: Record<string, string> = {
   'src/components/feed-ledger/FeedLedgerBatchModal.tsx': 'Wt / Bag',
   'src/components/pedigreeOcr/PedigreeOcrScannerPanelPart4.tsx': 'Weight',
-  'src/components/BenchScreen.tsx': 'New weight for',
+  'src/components/bench/BenchTableMode.tsx': 'New weight for',
 };
 
 /** Walk `src/components` and return every raw weight input outside the shared WeightField. */

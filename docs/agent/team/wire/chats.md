@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-29 19:11 CST — chats (chat: BenchScreen split)
+
+- Did: Split src/components/BenchScreen.tsx (1223 lines, 43673 B) into host plus src/components/bench/{useBenchScreen, BenchTableMode, shared} and benchHelpers view-mode helpers: host 33 lines, BenchTableMode 100 lines, useBenchScreen hook, total under 45857 B cap. Exported BenchScreen and BenchScreenProps re-exported from original path. No behavior change.
+- Ref: BenchScreen and BenchScreenProps re-exported from src/components/BenchScreen.tsx; bench tests 35/35 PASS; tsc clean except pre-existing @askkim submodule errors; verify:modules PASS; verify:chunks PASS; verify:landing-tree PASS; verify:bundle-budget build fails on pre-existing pedigree-feed submodule (unrelated).
+- Do not repeat: none
+- Chat: BenchScreen split
+
 ### 2026-12-29 17:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Split src/components/PedigreeOcrScannerPanel.tsx (998 lines, 45099 B) into host plus src/components/pedigreeOcr/{usePedigreeOcrScanner, Part1-4, shared}: host 33 lines, parts 165/187/85/285 lines, shared 75 lines, total 1180 lines / 43688 B vs 47353 B cap. Exported PedigreeOcrScannerPanel and PedigreeOcrScannerPanelProps re-exported from original path. No behavior change.
