@@ -1113,6 +1113,7 @@ export default defineConfig(() => {
         '@askkim/pedigree-feed',
         '@askkim/pedigree-genetics',
         '@askkim/pedigree-growth',
+        '@askkim/pedigree-herdboss',
         '@askkim/pedigree-journal',
         '@askkim/pedigree-judge',
         '@askkim/pedigree-reports',
