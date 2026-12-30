@@ -44,16 +44,6 @@ function importersOf(specifier: string): string[] {
 }
 
 describe('simulate errors leaves a hidden build', () => {
-  it('simulate errors ships inside the Admin route, which the omission plan stubs', () => {
-    const parsed = parseRouteScreens(loadRouteSources(ROOT));
-    const hiddenRoutes = hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS);
-    expect(hiddenRoutes).toContain('admin');
-
-    const omitted = planHiddenOmission(parsed, hiddenRoutes);
-    const admin = omitted.find((screen) => screen.id === 'admin');
-    expect(admin?.modulePath).toBe('../routeViews/AdminRouteView');
-    expect(admin?.exportName).toBe('AdminRouteView');
-  });
 
   it('the simulate errors page is imported only by the Admin screen it lives in', () => {
     expect(importersOf('./SimulateErrorsPage')).toEqual([

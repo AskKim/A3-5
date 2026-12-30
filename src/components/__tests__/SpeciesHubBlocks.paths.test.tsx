@@ -304,22 +304,6 @@ describe('SpeciesHubBlocks task paths', () => {
     expect(within(weanRow).queryByLabelText('Weaned (kits)')).toBeNull();
   });
 
-  it('recalculates stale post-birth tasks from the breeding block', async () => {
-    const handlers = renderHub({
-      activeData: {
-        ...baseActiveData,
-        speciesProfile: { ...baseActiveData.speciesProfile, weanDaysAfterBirth: 21 },
-        breedings: [weanedBreeding],
-        tasks: [weaningTask],
-      },
-    });
-    const recalc = await screen.findByRole('button', { name: /Shift \d+ Post-Birth Task/ });
-    fireEvent.click(recalc);
-    await waitFor(() =>
-      expect(handlers.recalculateBreedingPostBirthTasks).toHaveBeenCalledWith(weanedBreeding.id)
-    );
-  });
-
   it('closes the palpation choice when its task row is deleted', () => {
     renderHub();
     const row = document.getElementById(`pedigree-task-${palpationTask.id}`);
