@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1501
+- **Total Non-Test Source Modules:** 1502
 - **Reusable Framework (non-content-specific):** 113 (7.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1388 (92.5%)
-  - Domain Engines (`src/domain/`): 360
+- **Content-Specific Modules:** 1389 (92.5%)
+  - Domain Engines (`src/domain/`): 361
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1388)
+## 2. Content-Specific Modules (1389)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (360)
+### Domain Engines & Compatibility Facades (`src/domain/`) (361)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -227,6 +227,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/binderSections/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binderSections/speciesOverview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/binderSections/types.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/blankIntakeSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bodyConditionScale.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bootEntryLocks.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breederShowcase.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

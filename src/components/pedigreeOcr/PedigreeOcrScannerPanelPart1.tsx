@@ -6,6 +6,7 @@
 import { Camera, ChevronDown, ChevronUp, FileText, FileUp, Layers, Loader2, RotateCcw, ScanText } from 'lucide-react';
 
 import { ModuleBadge } from '../ModuleBadgeInspectorHost';
+import type { BlankIntakeSheetDocument } from '../../domain/blankIntakeSheet';
 
 import type { PedigreeOcrScannerPanelProps, H } from './shared';
 
@@ -22,6 +23,7 @@ export function PedigreeOcrScannerPanelPart1(props: PedigreeOcrScannerPanelProps
     handleSelectedFile,
     handleOpenManualTemplate,
     resetOcrScanner,
+    handlePrintBlankIntakeSheet,
   } = props;
 
   return (
@@ -103,7 +105,16 @@ export function PedigreeOcrScannerPanelPart1(props: PedigreeOcrScannerPanelProps
           <span>Blank 3-Gen Entry</span>
         </button>
 
-        {session && (
+        <button
+          type="button"
+          disabled={scanLock.isSubmitting}
+          onClick={() => handlePrintBlankIntakeSheet()}
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center gap-1.5"
+        >
+          <span>Print Blank Intake Sheet</span>
+        </button>
+
+{session && (
           <button
             type="button"
             disabled={scanLock.isSubmitting}
