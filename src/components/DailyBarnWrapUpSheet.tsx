@@ -97,6 +97,7 @@ export default function DailyBarnWrapUpSheet({
         `Saved ${result.filename} (${result.animals} animal${result.animals === 1 ? '' : 's'}).`
       );
     } catch (error) {
+      // The failure is shown to the keeper in this sheet's error line.
       setBackupError(
         error instanceof Error && error.message
           ? error.message
