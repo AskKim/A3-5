@@ -113,6 +113,7 @@ own generated facts, so edit the chapter — never the render — and run `npm r
 - [`knowledge/08-history-and-hard-lessons.md`](./knowledge/08-history-and-hard-lessons.md) — the past bugs that produced today's invariants.
 - [`knowledge/09-evaluation-and-review.md`](./knowledge/09-evaluation-and-review.md) — the dated evidence pass: what was run, what passed, what was found and what was not checked.
 - [`knowledge/10-live-and-dev-repositories.md`](./knowledge/10-live-and-dev-repositories.md) — the live repo versus this dev copy, which Pages site is the product, and who starts each deploy.
+- [`knowledge/11-first-hour.md`](./knowledge/11-first-hour.md) — the first-hour path for a newcomer's AI assistant: what to point at and in what order, the commands to build and check, the folders a newcomer may change, and the files that carry a promise.
 
 ## Working documents
 
