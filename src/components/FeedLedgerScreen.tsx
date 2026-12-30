@@ -19,6 +19,7 @@
  * - Offline Manufacturer Emergency Directory & Lot Traceability lookup across pens/litters.
  */
 
+import { FeedLedgerBurnRateCard } from './feed-ledger/FeedLedgerBurnRateCard';
 import { FeedLedgerHeader } from './feed-ledger/FeedLedgerHeader';
 import { FeedLedgerInventoryTab } from './feed-ledger/FeedLedgerInventoryTab';
 import { FeedLedgerAllocationsTab } from './feed-ledger/FeedLedgerAllocationsTab';
@@ -42,6 +43,12 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
 
   return (
     <div className="space-y-6">
+      <FeedLedgerBurnRateCard
+        batches={bindings.feedBatches}
+        allocations={bindings.feedAllocations}
+        animalCount={bindings.activeAnimals.length}
+        currencyCode={bindings.settings.currencyCode || 'USD'}
+      />
       <FeedLedgerHeader
         activeTab={bindings.activeTab}
         feedAllocations={bindings.feedAllocations}
