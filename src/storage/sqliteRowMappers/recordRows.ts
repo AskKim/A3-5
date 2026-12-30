@@ -7,7 +7,7 @@
  *
  * Record and journal mappers moved verbatim out of `src/storage/sqliteRowMappers.ts` (R10(a)); the barrel re-exports them.
  */
-import { normalizeJournalTags } from '../../domain/journal';
+import { normalizeJournalTags } from '@askkim/pedigree-journal/journal';
 import {
   DEFAULT_IRS_MILEAGE_RATE_CENTS,
   JournalEntry,
@@ -24,7 +24,7 @@ import {
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { normalizeTaskZone } from '../../domain/taskZoneFilter';
-import { normalizeIagarbScorecard } from '../../domain/woolFiber';
+import { normalizeIagarbScorecard } from '@askkim/wool/woolFiber';
 import {
   normalizeSqliteTaskCategory,
   normalizeSqliteTaskPriority,

@@ -17,7 +17,7 @@
 
 import { ArrowLeft, CheckCircle2, Gavel } from 'lucide-react';
 import { FormEvent, useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
-import { buildJudgeCsvFileName, countJudgeQuickFilters, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, matchesJudgeQuickFilter, summarizeJudgeNotebook, type JudgeQuickFilterMode } from '../domain/judgeNotebook';
+import { buildJudgeCsvFileName, countJudgeQuickFilters, createJudgeAssignmentDraft, createJudgeClubDraft, createJudgeExpenseDraft, detectJudgeDateConflicts, exportJudgeAssignmentsCsv, exportJudgeExpensesCsv, filterJudgeAssignments, generateJudgeContractHtml, generateJudgeSummaryReportHtml, getAvailableJudgeYears, matchesJudgeQuickFilter, summarizeJudgeNotebook, type JudgeQuickFilterMode } from '@askkim/pedigree-judge/judgeNotebook';
 import { WorkspaceSettings, DEFAULT_IRS_MILEAGE_RATE_CENTS, JudgeAssignment, JudgeBidStatus, JudgeClubContact, JudgeContractStatus, JudgeExpense, JudgeExpenseCategory, moneyInputError, normalizeCurrencyCode, parseDollarsToCents, todayDateIso } from '../domain/models';
 import { foldSearchText } from '../domain/inputSanitization';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';

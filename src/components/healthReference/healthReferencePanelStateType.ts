@@ -16,7 +16,7 @@ import {
   PreferredWikiSource,
   RestrictedWikiSource,
   VetDocFileEntry,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import type { ActivePdfPreview } from './shared';
 import type { HealthReferencePanelProps } from '../HealthReferencePanelPluginProps';
 

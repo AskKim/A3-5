@@ -34,7 +34,7 @@ import {
   buildGoogleCalendarEventPayload,
   type CalendarExportContext,
   type GenericIcsEventExportOutput,
-} from '../domain/calendarExport';
+} from '@askkim/pedigree-calendar/calendarExport';
 import type { WorkspaceTask, CalendarSyncSettings } from '../domain/models';
 import {
   getDefaultPedigreeBridge,

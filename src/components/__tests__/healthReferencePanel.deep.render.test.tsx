@@ -19,7 +19,7 @@ import type {
   VetDocsBackupReminderEvaluation,
   VetDocsFolderMeta,
   VetDocFileEntry,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import type { SyncFileHandleLike } from '../../storage/localSyncChannels';
 import type { VetDocsFolderStatus } from '../../storage/vetDocsFolder';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';

@@ -31,7 +31,7 @@ import {
 } from '@engine/primitives/weightUnits';
 import { formatPedigreeWeight, formatWeight } from '../models';
 import { parseWeightInputToGrams } from '../models/weightInput';
-import { formatCompactWeightAxisTick, gramsToAxisNumeric } from '../growthAnalytics';
+import { formatCompactWeightAxisTick, gramsToAxisNumeric } from '@askkim/pedigree-growth/growthAnalytics';
 import { formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
 import { parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
 

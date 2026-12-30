@@ -5,7 +5,7 @@ import {
   filterJudgeAssignments,
   matchesJudgeQuickFilter,
   summarizeJudgeNotebook,
-} from '../judgeNotebook';
+} from '@askkim/pedigree-judge/judgeNotebook';
 
 function makeAssignment(overrides: Partial<JudgeAssignment> & { id: string }): JudgeAssignment {
   return {

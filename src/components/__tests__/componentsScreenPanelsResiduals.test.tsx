@@ -48,7 +48,7 @@ import type {
 } from '../../domain/models';
 import { PairingComparisonMatrix } from '../PairingComparisonMatrix';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
-import { MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '../../domain/showResults';
+import { MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '@askkim/pedigree-shows/showResults';
 import { SHOW_AWARD_OPTIONS } from '../../domain/models';
 import type { PlatformImporter } from '../../domain/importers/importerTypes';
 import type { ExternalImporterBindings } from '../external-importer/useExternalImporterBindings';

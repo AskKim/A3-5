@@ -23,7 +23,7 @@ import {
   evaluateReservationFinancials,
   findWaitlistMatches,
   formatWaitlistCsv,
-} from '../clientCrm';
+} from '@askkim/pedigree-crm/clientCrm';
 import { makeAnimal } from './testFixtures';
 import {
   makeBreeding,

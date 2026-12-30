@@ -92,8 +92,8 @@ export { formatTimestampedBackupSlug, padTwoDigits } from './backupTimestampSlug
 export {
   buildPdfReadyWorkspaceSnapshot,
   generateThermalCageCardHtml,
-} from './syncAndExports/thermalCageCard';
-export type { ThermalCageCardOptions } from './syncAndExports/thermalCageCard';
+} from '@askkim/qr-codes/thermalCageCard';
+export type { ThermalCageCardOptions } from '@askkim/qr-codes/thermalCageCard';
 
 // Shares this lazy chunk's existing chunk edges for the breeding pairing-edit write.
 export { default } from './breedingPairingEdit';

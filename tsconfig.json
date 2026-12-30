@@ -2,7 +2,10 @@
   "compilerOptions": {
     "target": "ES2018",
     "module": "ESNext",
-    "types": ["vite/client", "vite-plugin-pwa/client"],
+    "types": [
+      "vite/client",
+      "vite-plugin-pwa/client"
+    ],
     "lib": [
       "ES2018",
       "ES2020.Promise",
@@ -59,6 +62,9 @@
       "@utils": [
         "./src/utils",
         "./node_modules/@askkim/offline-pwa-engine/src/utils"
+      ],
+      "@askkim/pedigree-host/domain/*": [
+        "./src/domain/*"
       ]
     },
     "allowImportingTsExtensions": true,
@@ -74,5 +80,13 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitReturns": true
   },
-  "exclude": ["dist", "import", "old", "export", "upload", "android-wrapper", "packages/engine"]
+  "exclude": [
+    "dist",
+    "import",
+    "old",
+    "export",
+    "upload",
+    "android-wrapper",
+    "packages/engine"
+  ]
 }

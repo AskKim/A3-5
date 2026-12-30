@@ -32,7 +32,7 @@ import {
   evaluateIagarbEligibility,
   IAGARB_JUDGING_POSITIONS,
   summarizeAnimalWoolHarvests,
-} from '../domain/woolFiber';
+} from '@askkim/wool/woolFiber';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
 

@@ -9,7 +9,7 @@ import {
   resolveSpeciesWeightUnit,
 } from '../models';
 import { buildSpeciesHerdMap } from '../pedigreeCalculator';
-import { buildReportCatalogForSpecies } from '../reportCatalog';
+import { buildReportCatalogForSpecies } from '@askkim/pedigree-reports/reportCatalog';
 import { generateSpeciesReport } from '../reportGenerators';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportGenerators/reportContext';
 import { birthCalendarMarksReport } from '../reportGenerators/reports/birthCalendarReports';

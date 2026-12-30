@@ -13,7 +13,7 @@ import { Bell } from 'lucide-react';
 import {
   CALENDAR_ALARM_LEAD_OPTIONS,
   formatCalendarAlarmSummary,
-} from '../../../domain/calendarExport';
+} from '@askkim/pedigree-calendar/calendarExport';
 
 import type { CalendarSectionProps, H } from './shared';
 

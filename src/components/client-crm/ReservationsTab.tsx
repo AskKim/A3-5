@@ -14,7 +14,7 @@
 
 import type { CrmBindings } from './crmTypes';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
-import { evaluateReservationFinancials } from '../../domain/clientCrm';
+import { evaluateReservationFinancials } from '@askkim/pedigree-crm/clientCrm';
 import { formatCurrencyCents, formatReadableDate } from '../../domain/models';
 import { CheckCircle2, DollarSign, Edit3, ExternalLink, Plus, Printer, Trash2 } from 'lucide-react';
 

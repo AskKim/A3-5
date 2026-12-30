@@ -13,7 +13,7 @@ import {
   groupBinderDividerAnimals,
   insertBinderDividerTabs,
   type BinderDividerGroupBy,
-} from '../../domain/binderDividerTabs';
+} from '@askkim/binder/binderDividerTabs';
 import { ModuleOwned } from '../ModuleOwned';
 
 export interface BinderOptionsPanelProps {

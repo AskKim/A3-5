@@ -12,7 +12,7 @@
  */
 import { ReportRow } from '../reportTypes';
 import { formatCurrencyCents, formatReadableDate, formatWeight, isSameSpecies } from '../../models';
-import { calculateDressOutPercent, computeAnimalProfitMargins, evaluateProcessingSummary, evaluateSpeciesEconomicsSummary, evaluateYouthProjectSummary, getLedgerCategoryLabel } from '../../economicsLedger';
+import { calculateDressOutPercent, computeAnimalProfitMargins, evaluateProcessingSummary, evaluateSpeciesEconomicsSummary, evaluateYouthProjectSummary, getLedgerCategoryLabel } from '@askkim/pedigree-economics/economicsLedger';
 import { isIsoWithinRange, formatAnimalRef } from '../reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 

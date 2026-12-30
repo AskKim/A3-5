@@ -22,7 +22,7 @@ import { FormEvent } from 'react';
 import {
   evaluateYouthProjectSummary,
   generateYouthProjectReportHtml,
-} from '../../domain/economicsLedger';
+} from '@askkim/pedigree-economics/economicsLedger';
 
 import {
   formatCurrencyCents,

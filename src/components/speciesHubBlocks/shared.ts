@@ -10,8 +10,8 @@
 
 import React from 'react';
 import type { evaluateSpeciesCagesOccupancy, CageAssignmentCapacityWarning } from '../../domain/alerts';
-import type { buildFacilityBoardModel } from '../../domain/facilityBoard';
-import type { evaluateFeedInventorySummary } from '../../domain/feedInventory';
+import type { buildFacilityBoardModel } from '@askkim/cages/facilityBoard';
+import type { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 import type {
   SpeciesHubBlockId,
   todayDateIso,

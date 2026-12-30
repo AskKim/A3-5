@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { WorkspaceSnapshot, SpeciesProfile } from '../../domain/models';
-import type { ReportCatalogEntrySpec, ReportIconKey } from '../../domain/reportCatalog';
+import type { ReportCatalogEntrySpec, ReportIconKey } from '@askkim/pedigree-reports/reportCatalog';
 import type { GeneratedReport } from '../../domain/reportGenerators/reportTypes';
 import { WEIGHT_UNIT_OPTIONS } from '../../domain/models';
 import { foldSearchText } from '../../domain/inputSanitization';

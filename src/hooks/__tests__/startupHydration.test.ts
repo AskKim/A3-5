@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
-import type { AppDeepLinkTarget } from '../../domain/qrCode';
+import type { AppDeepLinkTarget } from '@askkim/qr-codes/qrCode';
 import { listRollingSnapshotBackups, loadRollingSnapshotBackup } from '../../storage/storageProtection';
 import type { StorageAdapter } from '../../storage/storageAdapter';
 import {

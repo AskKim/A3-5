@@ -13,7 +13,7 @@ import React from 'react';
 import {
   findMatchingRestrictedWikiSource,
   evaluateVetDocsBackupReminder,
-} from '../../domain/healthReference';
+} from '@askkim/health-reference/healthReference';
 import type { HealthReferencePanelProps } from '../HealthReferencePanelPluginProps';
 import type { HealthReferencePanelState } from './healthReferencePanelStateType';
 
@@ -48,7 +48,7 @@ export function useHealthReferencePanelActionsWiki(
     wikiGroups,
   } = state;
 
-  const handleOpenWiki = useCallback((ref: import('../../domain/healthReference').HealthWikiReference) => {
+  const handleOpenWiki = useCallback((ref: import('@askkim/health-reference/healthReference').HealthWikiReference) => {
     setPanelError(null);
     if (!isOnline) {
       setPanelError(offlineLinkMessage);
@@ -88,7 +88,7 @@ export function useHealthReferencePanelActionsWiki(
     onStatusNotice?.(`Restricted wiki source "${cleanName || cleanDomain}" added.`);
   }, [restrictedNameDraft, restrictedDomainDraft, restrictedReasonDraft, vetDocs, setRestrictedSources, setRestrictedNameDraft, setRestrictedDomainDraft, setRestrictedReasonDraft, setPanelError, onStatusNotice]);
 
-  const handleRemoveRestrictedSource = useCallback((source: import('../../domain/healthReference').RestrictedWikiSource) => {
+  const handleRemoveRestrictedSource = useCallback((source: import('@askkim/health-reference/healthReference').RestrictedWikiSource) => {
     if (source.builtIn) return;
     setPanelError(null);
     const next = vetDocs.removeCustomRestrictedWikiSource(source.id);
@@ -119,7 +119,7 @@ export function useHealthReferencePanelActionsWiki(
     onStatusNotice?.(`Preferred wiki source "${cleanName || cleanDomain}" added.`);
   }, [preferredNameDraft, preferredDomainDraft, preferredDescDraft, vetDocs, setPreferredSources, setPreferredNameDraft, setPreferredDomainDraft, setPreferredDescDraft, setPanelError, onStatusNotice]);
 
-  const handleRemovePreferredSource = useCallback((source: import('../../domain/healthReference').PreferredWikiSource) => {
+  const handleRemovePreferredSource = useCallback((source: import('@askkim/health-reference/healthReference').PreferredWikiSource) => {
     if (source.builtIn) return;
     setPanelError(null);
     const next = vetDocs.removeCustomPreferredWikiSource(source.id);
@@ -127,7 +127,7 @@ export function useHealthReferencePanelActionsWiki(
     onStatusNotice?.(`Removed "${source.name}" from custom preferred wiki sources.`);
   }, [vetDocs, setPreferredSources, setPanelError, onStatusNotice]);
 
-  const applyReminderMeta = useCallback((updated: import('../../domain/healthReference').VetDocsFolderMeta) => {
+  const applyReminderMeta = useCallback((updated: import('@askkim/health-reference/healthReference').VetDocsFolderMeta) => {
     setStatus((prev) =>
       prev
         ? {
@@ -150,7 +150,7 @@ export function useHealthReferencePanelActionsWiki(
     applyReminderMeta(vetDocs.snoozeVetDocsBackupReminder(7));
   }, [setPanelError, applyReminderMeta, vetDocs]);
 
-  const handleIntervalChange = useCallback((days: import('../../domain/healthReference').VetDocsReminderIntervalDays) => {
+  const handleIntervalChange = useCallback((days: import('@askkim/health-reference/healthReference').VetDocsReminderIntervalDays) => {
     setPanelError(null);
     applyReminderMeta(vetDocs.setVetDocsReminderIntervalDays(days));
   }, [setPanelError, applyReminderMeta, vetDocs]);

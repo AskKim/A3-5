@@ -9,7 +9,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { WorkspaceSnapshot, isAnimalAvailableForBreeding, isSameSpecies, SpeciesProfile } from '../../domain/models';
-import { buildReportCatalogForSpecies } from '../../domain/reportCatalog';
+import { buildReportCatalogForSpecies } from '@askkim/pedigree-reports/reportCatalog';
 import {
   buildPrintableReportHtml,
   buildReportFileName,

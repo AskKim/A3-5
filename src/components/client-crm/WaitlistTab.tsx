@@ -14,7 +14,7 @@
 
 import type { CrmBindings } from './crmTypes';
 import { SampleDataModuleNote } from '../SampleDataModuleNote';
-import { findWaitlistMatches } from '../../domain/clientCrm';
+import { findWaitlistMatches } from '@askkim/pedigree-crm/clientCrm';
 import { formatCurrencyCents, formatReadableDate } from '../../domain/models';
 import { Edit3, Plus, Sparkles, Trash2 } from 'lucide-react';
 

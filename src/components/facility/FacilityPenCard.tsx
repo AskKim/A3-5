@@ -25,8 +25,8 @@ import {
 } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
 import { partitionCageAssignmentCandidates } from '../../domain/alerts';
-import { formatHousingUnitTypeLabel } from '../../domain/facilityBoard';
-import type { FacilityPenCardModel } from '../../domain/facilityBoard';
+import { formatHousingUnitTypeLabel } from '@askkim/cages/facilityBoard';
+import type { FacilityPenCardModel } from '@askkim/cages/facilityBoard';
 import type { Animal, CageLocation, FeedBatch, SpeciesProfile } from '../../domain/models';
 import type { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { FacilityPenAssignment, PendingCageAssignConfirm } from './FacilityPenAssignment';

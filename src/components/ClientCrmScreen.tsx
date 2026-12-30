@@ -22,7 +22,7 @@ import {
   formatWaitlistCsv,
   generateSalesAgreementHtml,
   WaitlistMatchCandidate,
-} from '../domain/clientCrm';
+} from '@askkim/pedigree-crm/clientCrm';
 import {
   AnimalReservation,
   ClientContact,
