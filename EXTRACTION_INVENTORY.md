@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-24 — header refreshed to the extracted engine and current catalog counts  
 **Target Architecture:** Alpha 3 Three-Layer Modularity (`@engine/*`, `@features/*`, `@app/*`) — baseline lock  
-**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1044 content-specific ones (1155 total), all accounted for here and in `MODULES.md`.
+**Status:** 100% non-test file classification across `src/domain/`, `src/features/`, `src/app/`, `src/storage/`, and `src/utils/`; boot-entry lock verified; zero domain terms in shared/reusable modules; zero component→storage runtime edges; the engine, features and utils now live in `packages/engine/` (extracted to `AskKim/offline-pwa-engine` at `c169fd1`, published as npm `0.1.0-alpha.5`), and they name no domain/app/storage/hooks/components code in sources or tests. The tree it classifies is the one `npx tsx scripts/list-modules.ts --check` renders: 111 framework/non-content modules and 1045 content-specific ones (1156 total), all accounted for here and in `MODULES.md`.
 
 ---
 
@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (317 Non-Test Files: 62 in `src/engine/`, 255 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (318 Non-Test Files: 62 in `src/engine/`, 256 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -160,6 +160,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/backupVaultMerge/restoredBundleMerge.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/binderDividerTabs.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/batchPrint/documents.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/batchPrint/batchPrintMarkup.ts` — `pedigree-domain` — Static HTML/CSS templates and the compact 3-generation table builder for batch-print documents.
 - `src/domain/batchPrint/fileName.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/batchPrint/generate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/batchPrint/index.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -268,6 +269,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/csvColumnMapper.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvDateWindow.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvPedigreeImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/csvPedigreeRowReader.ts` — `pedigree-domain` — Multi-generation CSV row reader and cell parsers for the universal pedigree importer.
 - `src/domain/importers/csvStarterTemplate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/evans/evansImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/evans/evansPreview.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -425,6 +427,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/syncAndExports/shared.ts` — `pedigree-domain` — Shared merge, orphan-photo and unknown-field helpers for import and export paths.
 - `src/domain/syncAndExports/singleAnimalTransfer.ts` — `pedigree-domain` — Builds the single-animal transfer JSON payload from one workspace snapshot.
 - `src/domain/syncAndExports/speciesBackup.ts` — `pedigree-domain` — Species backup types and transfer-memo migration helper.
+- `src/domain/syncAndExports/syncExportBuildersMarkup.ts` — `pedigree-domain` — Static HTML and CSS builders for formal and blank pedigree documents.
 - `src/domain/syncAndExports/thermalCageCard.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncExportBuilders.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/syncOutbox/conflictTypes.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -491,7 +494,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (62 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (63 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/activeNavParent.ts` — `pedigree-domain` — `ACTIVE_NAV_PARENT` and `resolveActiveNavRoute`: the one nested-route → nav-button map both navigation bars read so a parent stays lit.
@@ -511,6 +514,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/adminWorkflows.ts` — `pedigree-domain` — GENERATED catalog: every `.github/workflows/*.yml` with its name, group and human summary, written by `npm run workflows:write` and checked against the YAML by `src/app/__tests__/adminWorkflowsCatalog.test.ts`. The app imports it because the browser cannot read the repo.
 - `src/app/installerBuilds.ts` — `pedigree-domain` — Read-only public GitHub API reads and the fresh/stale rule for the Admin Installer builds panel: newest successful Android APK and Windows installer runs on `main`, stale when `main` moved or an expected artifact is expired or missing, newer in-progress run reported plainly, exact run/workflow links, no token and no storage.
 - `src/app/adminModuleReference.ts` — `pedigree-domain` — Human copy for the Admin module chart: per-module summary, hide effect, evidence class and driving suite, plus separate AI/person checks (checker name, date, what was exercised) and the chart/summary builders the Admin screen renders. Keyed by `AppModuleId` so registry drift is a typecheck failure.
+- `src/app/moduleReferenceTable.ts` — `pedigree-domain` — Raw Admin module reference table: per-module summary, hide effect, evidence class and driving suite, plus checker notes, split from `adminModuleReference.ts` so the chart helpers stay small. Keyed by `AppModuleId` so registry drift is a typecheck failure.
 - `src/app/devHmrClientStub.ts` — `pedigree-domain` — The dev-only Vite HMR stand-in served as `/@vite/client`: the exact source string `vite.config.ts` answers with, real `updateStyle`/`removeStyle` (dev CSS injection is part of the module contract, IMP-566) and a socket-free hot context. Exported as a string so the tested text and the served text cannot drift.
 - `src/app/animalProfileSchema.ts` — `pedigree-domain` — Domain animal profile schema normalization and JSON serialization.
 - `src/app/animalCsvConfig.ts` — `pedigree-domain` — Pedigree animal CSV import/export schemas.
