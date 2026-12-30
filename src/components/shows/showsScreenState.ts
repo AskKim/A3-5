@@ -26,7 +26,7 @@ import type {
   AnimalWithdrawalEvaluation,
   ShowWithdrawalConflictEvaluation,
 } from '../../domain/alerts';
-import type { RemarkCardLayoutMode, ShowEntryDivision } from '../../domain/showDocuments';
+import type { RemarkCardLayoutMode, ShowEntryDivision } from '@askkim/pedigree-shows/showDocuments';
 import { evaluateShowEntryPreflight } from '../../domain/showEntryCheck';
 
 export type ShowsScreenStateDocPreview = {

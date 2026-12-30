@@ -10,13 +10,13 @@
  * Each builder still takes the same `ReportContext` and `ReportBodyHelpers` and returns the same
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
-import { ReportRow, ReportSummaryMetric } from '../reportTypes';
+import { ReportRow, ReportSummaryMetric } from '@askkim/pedigree-reports/reportTypes';
 import { formatCurrencyCents, formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalNonAdult, localDayIso, normalizeOwnershipType } from '../../models';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
 import { computeAnimalShowSummary, formatLegCount } from '@askkim/pedigree-shows/showResults';
 import { formatGrandChampionNumber } from '../../grandChampionLabel';
-import { diffDaysIso, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '../reportHelpers';
-import type { ReportColumn } from '../reportTypes';
+import { diffDaysIso, isIsoWithinRange, formatAnimalRef, formatStageLabel } from '@askkim/pedigree-reports/reportHelpers';
+import type { ReportColumn } from '@askkim/pedigree-reports/reportTypes';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 export function nonAdultReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {

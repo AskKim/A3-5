@@ -15,7 +15,7 @@ import {
   buildIcsCalendarForTasks,
   buildMultiSpeciesAgenda,
 } from '@askkim/pedigree-calendar/calendarExport';
-import { suggestShowClassLabel } from '../showDocuments';
+import { suggestShowClassLabel } from '@askkim/pedigree-shows/showDocuments';
 import { calendarMonthsBetweenIso } from '@askkim/wool/woolFiber';
 import { buildReportCatalogForSpecies } from '@askkim/pedigree-reports/reportCatalog';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';

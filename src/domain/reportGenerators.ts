@@ -36,7 +36,7 @@ import {
   type GeneratedReport,
   type ReportAudienceFilter,
   type ReportGenerationOptions,
-} from './reportGenerators/reportTypes';
+} from '@askkim/pedigree-reports/reportTypes';
 
 export { REPORT_AUDIENCE_FILTERS };
 export type { ReportAudienceFilter };
@@ -52,7 +52,7 @@ import { crmWaitlistReport, crmReservationsDepositsReport } from './reportGenera
 import {
   buildMissingSpeciesReport,
   matchesAudienceFilter,
-} from './reportGenerators/reportHelpers';
+} from '@askkim/pedigree-reports/reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from './reportGenerators/reportContext';
 
 /**
@@ -270,4 +270,4 @@ export {
   buildPrintableReportHtml,
   buildReportFileName,
   exportReportToCsv,
-} from './reportGenerators/exportFormats';
+} from '@askkim/pedigree-reports/exportFormats';

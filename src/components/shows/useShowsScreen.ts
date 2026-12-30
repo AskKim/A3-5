@@ -36,7 +36,7 @@ import {
   generateShowRemarkCardsHtml,
   RemarkCardLayoutMode,
   ShowEntryDivision,
-} from '../../domain/showDocuments';
+} from '@askkim/pedigree-shows/showDocuments';
 import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { nowEpochMs } from '../../domain/models/helpers';

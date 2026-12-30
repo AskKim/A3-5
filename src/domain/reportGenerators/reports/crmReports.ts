@@ -10,10 +10,10 @@
  * Each builder still takes the same `ReportContext` and `ReportBodyHelpers` and returns the same
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
-import { ReportRow } from '../reportTypes';
+import { ReportRow } from '@askkim/pedigree-reports/reportTypes';
 import { formatCurrencyCents, formatReadableDate, isSameSpecies } from '../../models';
 import { evaluateReservationFinancials, formatPreferredContactLabel } from '@askkim/pedigree-crm/clientCrm';
-import { isIsoWithinRange } from '../reportHelpers';
+import { isIsoWithinRange } from '@askkim/pedigree-reports/reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 export function crmWaitlistReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {
