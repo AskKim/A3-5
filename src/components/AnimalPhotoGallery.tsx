@@ -12,486 +12,59 @@
  * cover/primary photo selection, captions, and full-screen inspection.
  */
 
-import { useEffect, useRef, useState, type ComponentType } from 'react';
-import {
-  calculateSavingsPercent,
-  ImageOptimizationPresetId,
-  OptimizedImagePayload,
-  resolveImageOptimizationPreset,
-} from '../domain/imageOptimizationSpec';
-import { Animal, AnimalPhoto } from '../domain/models';
-import { movePhotoItem, type PhotoFocalPoint, type PhotoMoveDirection } from '../domain/photoOrder';
-import {
-  readPhotoFocalPoint,
-  writePhotoFocalPoint,
-} from './animalPhotoGallery/photoDisplayPrefs';
-import type { PhotoCompareDialogProps } from './PhotoCompareDialog';
-import { getDiagnosticsPort } from '../app/ports/diagnostics';
-import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
-import {
-  detectCurrentDeviceTierForPhotos,
-  optimizePhotoFiles,
-  PHOTO_OFF_DEVICE_SENTENCE,
-  photoOffNoticeForAssessment,
-  validatePhotoFiles,
-} from '../app/ports/imageOptimizer';
-import { BRIEF_FEEDBACK_MS } from '@utils/timingConstants';
-import { useAccessibleDialog } from '@utils/useAccessibleDialog';
-import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { AnimalPhotoEmptyState } from './animalPhotoGallery/AnimalPhotoEmptyState';
 import { AnimalPhotoLightbox } from './animalPhotoGallery/AnimalPhotoLightbox';
 import { AnimalPhotoPrimaryPicker } from './animalPhotoGallery/AnimalPhotoPrimaryPicker';
 import { AnimalPhotoShowcase } from './animalPhotoGallery/AnimalPhotoShowcase';
 import { AnimalPhotoUploadHeader } from './animalPhotoGallery/AnimalPhotoUploadHeader';
+import { readPhotoFocalPoint, writePhotoFocalPoint } from './animalPhotoGallery/photoDisplayPrefs';
+import { useAnimalPhotoGalleryState } from './animalPhotoGallery/useAnimalPhotoGalleryState';
+import { useAnimalPhotoGalleryHydration } from './animalPhotoGallery/useAnimalPhotoGalleryHydration';
+import { useAnimalPhotoGalleryHandlers } from './animalPhotoGallery/useAnimalPhotoGalleryHandlers';
+import type { AnimalPhotoGalleryProps } from './animalPhotoGallery/animalPhotoGalleryTypes';
+import { type PhotoFocalPoint } from '../domain/photoOrder';
 
-interface AnimalPhotoGalleryProps {
-  animal: Animal;
-  photos: AnimalPhoto[];
-  optimizationPresetId?: ImageOptimizationPresetId;
-  onLoadFullPhoto?: (photoId: string) => Promise<string | null>;
-  /**
-   * Drops this photo's payload from the app's photo cache. The gallery calls it for every photo it
-   * lets go — evicted from the window, left with the animal, or left with the profile — so the cache
-   * holds only photos some screen is showing. A photo let go this way is read from storage again
-   * when the profile is reopened.
-   */
-  onReleaseFullPhoto?: (photoId: string) => void;
-  onAddPhotos: (
-    payloads: Array<OptimizedImagePayload & { caption?: string }>
-  ) => Promise<void> | void;
-  onSetPrimary: (photoId: string) => Promise<void> | void;
-  onUpdateCaption: (photoId: string, caption: string) => Promise<void> | void;
-  onDeletePhoto: (photoId: string) => Promise<void> | void;
-  /**
-   * The profile header's photo door. Each new token opens this gallery's full-size viewer on the
-   * named photo, so a keeper at the top of a phone-width page reaches the photo without scrolling
-   * down to the gallery. The token is what opens it, not the object: a re-render of the profile
-   * must not reopen a viewer the keeper just closed.
-   */
-  inspectRequest?: { photoId: string; token: number } | null;
-  /** Set by a low-tier check when animal photos are off on this device. */
-  photosOff?: boolean;
-}
+export { MAX_DECODED_GALLERY_PHOTOS } from './animalPhotoGallery/useAnimalPhotoGalleryState';
+export type { AnimalPhotoGalleryProps } from './animalPhotoGallery/animalPhotoGalleryTypes';
 
-/**
- * How many full-size photos this gallery keeps decoded at once. One is the photo on screen; the
- * other two are the ones the keeper just stepped back through. A stored photo costs about 1.6 MB
- * once its payload is decoded (`docs/agent/state/MEMORY_MAP.md`, step 4), so this number is a memory
- * choice, not a layout one: raise it and a big gallery holds more decoded images, lower it to 1 and
- * every step back re-reads the photo from local storage. Change this line only.
- */
-export const MAX_DECODED_GALLERY_PHOTOS = 3;
 
-export function AnimalPhotoGallery({
-  animal,
-  photos: photosProp,
-  optimizationPresetId,
-  onLoadFullPhoto,
-  onReleaseFullPhoto,
-  onAddPhotos,
-  onSetPrimary,
-  onUpdateCaption,
-  onDeletePhoto,
-  inspectRequest,
-  photosOff,
-}: AnimalPhotoGalleryProps) {
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  // Ref lock, not state: two picker events in one frame both run before React re-renders, so a state
-  // flag would let the second batch through and add every photo twice.
-  const uploadLock = useAsyncSubmitLock();
-  const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
-  const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
-  const [optimizeStatus, setOptimizeStatus] = useState<string>('');
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [isDragOver, setIsDragOver] = useState<boolean>(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null);
-  const deletingPhotoRef = useRef(false);
-  const deletePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
-  const cancelDeletePhotoButtonRef = useRef<HTMLButtonElement | null>(null);
-  const addPhotosButtonRef = useRef<HTMLButtonElement | null>(null);
-  const restoreDeletePhotoFocusRef = useRef(false);
-  const [lightboxOpen, setLightboxOpen] = useState<boolean>(false);
-  const [captionDraft, setCaptionDraft] = useState<string>('');
-  const [captionSavedPulse, setCaptionSavedPulse] = useState<boolean>(false);
-  const [showPrimaryPrompt, setShowPrimaryPrompt] = useState<boolean>(false);
-  const [hydratedUrls, setHydratedUrls] = useState<Record<string, string>>({});
-  const [loadingPhotoId, setLoadingPhotoId] = useState<string | null>(null);
-  const [CompareDialog, setCompareDialog] = useState<ComponentType<PhotoCompareDialogProps> | null>(null);
-  const [moveOrder, setMoveOrder] = useState<AnimalPhoto[] | null>(null);
-  const [reorderAnnouncement, setReorderAnnouncement] = useState('');
+export function AnimalPhotoGallery(props: AnimalPhotoGalleryProps) {
+  const s = useAnimalPhotoGalleryState(props);
+  useAnimalPhotoGalleryHydration(s, props);
+  const h = useAnimalPhotoGalleryHandlers(s, props);
 
-  // A reorder keeps its order this visit; the photo moved to position 1 also becomes primary so the
-  // Herd card and a reload keep it first. A primary write or animal change drops the local order.
-  const photos = moveOrder ?? photosProp;
-
-  const preset = resolveImageOptimizationPreset(optimizationPresetId);
-  const photoOffNotice =
-    photosOff === undefined
-      ? photoOffNoticeForAssessment({ tier: detectCurrentDeviceTierForPhotos() })
-      : photosOff
-        ? PHOTO_OFF_DEVICE_SENTENCE
-        : null;
-
-  const activePhoto: AnimalPhoto | null =
-    photos.find((p) => p.id === selectedPhotoId) || photos[0] || null;
-  const activeIndex = activePhoto ? photos.findIndex((p) => p.id === activePhoto.id) : -1;
-  const activePhotoSrc = activePhoto
-    ? activePhoto.dataUrl || hydratedUrls[activePhoto.id] || activePhoto.thumbnailDataUrl
-    : '';
-  const activeSavingsPct = activePhoto
-    ? calculateSavingsPercent(activePhoto.originalBytes, activePhoto.storedBytes)
-    : 0;
-  const activeMetaName = activePhoto?.originalFileName || 'Synced photo metadata';
-
-  // Move the active photo by one step, wrapping around the strip.
-  const nudgePhoto = (step: number) => {
-    const target = photos[(activeIndex + step + photos.length) % photos.length];
-    if (target) setSelectedPhotoId(target.id);
-  };
-  const errorText = (err: unknown, fallback: string) =>
-    err instanceof Error && err.message ? err.message : fallback;
-
-  const photosRef = useRef(photos);
-  photosRef.current = photos;
-  const lastInspectTokenRef = useRef(0);
-  useEffect(() => {
-    if (!inspectRequest || inspectRequest.token === lastInspectTokenRef.current) return;
-    lastInspectTokenRef.current = inspectRequest.token;
-    if (!photosRef.current.some((photo) => photo.id === inspectRequest.photoId)) return;
-    setSelectedPhotoId(inspectRequest.photoId);
-    setLightboxOpen(true);
-  }, [inspectRequest]);
-
-  const lightboxDialogRef = useAccessibleDialog({
-    isOpen: Boolean(lightboxOpen && activePhoto),
-    onClose: () => setLightboxOpen(false),
-  });
-
-  const openCompare = () => {
-    void import('./PhotoCompareDialog').then(
-      (module) => setCompareDialog(() => module.default),
-      () => setUploadError('Photo Compare needs internet.')
-    );
-  };
-
-  // The photo delete confirmation replaces the Delete photo button in place: move focus to Cancel
-  // while it is open, and put it back on the Delete photo button (or Add Photos if the last photo
-  // is gone) when the confirmation closes.
-  useEffect(() => {
-    if (confirmDeleteId) {
-      cancelDeletePhotoButtonRef.current?.focus();
-      return;
-    }
-    if (!restoreDeletePhotoFocusRef.current) return;
-    restoreDeletePhotoFocusRef.current = false;
-    const target = deletePhotoButtonRef.current?.isConnected
-      ? deletePhotoButtonRef.current
-      : addPhotosButtonRef.current;
-    target?.focus({ preventScroll: true });
-  }, [confirmDeleteId]);
-
-  const captionPulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hydratedUrlsRef = useRef<Record<string, string>>({});
-  // A stable handle, so the unmount effect never re-runs because a caller passed a new closure.
-  const onReleaseFullPhotoRef = useRef(onReleaseFullPhoto);
-  onReleaseFullPhotoRef.current = onReleaseFullPhoto;
-  const inFlightPhotoIdsRef = useRef<Set<string>>(new Set());
-  const hydrationQueueRef = useRef<Promise<void>>(Promise.resolve());
-  const isMountedRef = useRef(true);
-  const activeAnimalIdRef = useRef(animal.id);
-  activeAnimalIdRef.current = animal.id;
-
-  useEffect(() => {
-    hydratedUrlsRef.current = hydratedUrls;
-  }, [hydratedUrls]);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-      if (captionPulseTimerRef.current !== null) {
-        clearTimeout(captionPulseTimerRef.current);
-      }
-      for (const [photoId, url] of Object.entries(hydratedUrlsRef.current)) {
-        revokeBlobUrlIfNeeded(url);
-        onReleaseFullPhotoRef.current?.(photoId);
-      }
-      hydratedUrlsRef.current = {};
-    };
-  }, []);
-
-  // Clear per-animal resolved full-res image URLs when switching animals
-  useEffect(() => {
-    inFlightPhotoIdsRef.current.clear();
-    setHydratedUrls((prev) => {
-      for (const [photoId, url] of Object.entries(prev)) {
-        revokeBlobUrlIfNeeded(url);
-        onReleaseFullPhotoRef.current?.(photoId);
-      }
-      hydratedUrlsRef.current = {};
-      return {};
-    });
-    setLoadingPhotoId(null);
-    setMoveOrder(null);
-  }, [animal.id]);
-
-  // Lazily and sequentially fetch full-resolution URL from SQLite when viewing a dehydrated photo
-  const activePhotoId = activePhoto?.id ?? null;
-  const activePhotoHasDataUrl = Boolean(activePhoto?.dataUrl);
-  useEffect(() => {
-    if (
-      !activePhotoId ||
-      activePhotoHasDataUrl ||
-      hydratedUrlsRef.current[activePhotoId] ||
-      inFlightPhotoIdsRef.current.has(activePhotoId) ||
-      !onLoadFullPhoto
-    ) {
-      return;
-    }
-    let cancelled = false;
-    const targetId = activePhotoId;
-    const expectedAnimalId = animal.id;
-    inFlightPhotoIdsRef.current.add(targetId);
-    setLoadingPhotoId(targetId);
-
-    const runLoad = async () => {
-      if (cancelled || !isMountedRef.current || activeAnimalIdRef.current !== expectedAnimalId) {
-        inFlightPhotoIdsRef.current.delete(targetId);
-        return;
-      }
-      try {
-        const resolved = await onLoadFullPhoto(targetId);
-        if (
-          cancelled ||
-          !isMountedRef.current ||
-          activeAnimalIdRef.current !== expectedAnimalId
-        ) {
-          revokeBlobUrlIfNeeded(resolved);
-          return;
-        }
-        if (!resolved) return;
-        setHydratedUrls((prev) => {
-          if (prev[targetId] === resolved) return prev;
-          if (prev[targetId]) {
-            revokeBlobUrlIfNeeded(prev[targetId]);
-          }
-          const entries = Object.entries(prev).filter(([k]) => k !== targetId);
-          // The photo that just arrived is the one on screen, so only the cap minus one older decode
-          // may stay beside it; the rest are released here, not kept for the rest of the visit.
-          const keep = Math.max(0, MAX_DECODED_GALLERY_PHOTOS - 1);
-          const evicted = entries.slice(0, Math.max(0, entries.length - keep));
-          for (const [evictedId, evictedUrl] of evicted) {
-            revokeBlobUrlIfNeeded(evictedUrl);
-            onReleaseFullPhotoRef.current?.(evictedId);
-          }
-          const trimmed = entries.slice(-keep);
-          const next = Object.fromEntries([...trimmed, [targetId, resolved]]);
-          hydratedUrlsRef.current = next;
-          return next;
-        });
-      } catch (err) {
-        getDiagnosticsPort().logDiagnosticEvent({
-          level: 'warn',
-          category: 'media',
-          message: `Failed to load full-resolution photo "${targetId}"`,
-          error: err,
-        });
-        if (!cancelled && isMountedRef.current && activeAnimalIdRef.current === expectedAnimalId) {
-          setUploadError(
-            'Could not open this photo. Try again, or close other tabs to free memory.'
-          );
-        }
-      } finally {
-        inFlightPhotoIdsRef.current.delete(targetId);
-        if (!cancelled && isMountedRef.current) {
-          setLoadingPhotoId((curr) => (curr === targetId ? null : curr));
-        }
-      }
-    };
-
-    hydrationQueueRef.current = hydrationQueueRef.current.then(runLoad, runLoad);
-    return () => {
-      cancelled = true;
-    };
-  }, [activePhotoId, activePhotoHasDataUrl, animal.id, onLoadFullPhoto]);
-
-  // Reset active selection and caption draft when switching animals or active photo
-  useEffect(() => {
-    setConfirmDeleteId(null);
-    setUploadError(null);
-    if (photos.length > 0 && (!selectedPhotoId || !photos.some((p) => p.id === selectedPhotoId))) {
-      setSelectedPhotoId(photos[0].id);
-    } else if (photos.length === 0) {
-      setSelectedPhotoId(null);
-    }
-  }, [animal.id, photos, selectedPhotoId]);
-
-  useEffect(() => {
-    setCaptionDraft(activePhoto?.caption || '');
-  }, [activePhoto?.id, activePhoto?.caption]);
-
-  // Arrow-key navigation when Lightbox is open (Escape + focus trap handled by useAccessibleDialog)
-  useEffect(() => {
-    if (!lightboxOpen || photos.length <= 1) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        nudgePhoto(1);
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        nudgePhoto(-1);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [lightboxOpen, photos, activeIndex]);
-
-  const totalOrigBytes = photos.reduce((acc, p) => acc + (p.originalBytes || 0), 0);
-  const totalStoredBytes = photos.reduce((acc, p) => acc + (p.storedBytes || 0), 0);
-  const totalSavingsPct = calculateSavingsPercent(totalOrigBytes, totalStoredBytes);
-
-  const processFiles = async (fileList: FileList | File[]) => {
-    if (photoOffNotice) return;
-    // Keep the picked files before the input clears its live FileList during the first await.
-    const pickedFiles = Array.from(fileList ?? []).filter((f): f is File => Boolean(f));
-    try {
-      await uploadLock.runLocked(async () => {
-        const validation = validatePhotoFiles(pickedFiles);
-        if (validation.error) {
-          setUploadError(validation.error);
-          return;
-        }
-        setUploadError(null);
-        setIsOptimizing(true);
-        try {
-          const { optimizedBatch, error } = await optimizePhotoFiles(
-            validation.files,
-            preset,
-            setOptimizeStatus
-          );
-
-          if (optimizedBatch.length > 0) {
-            try {
-              await onAddPhotos(optimizedBatch);
-              if (photos.length + optimizedBatch.length >= 2) {
-                setShowPrimaryPrompt(true);
-              }
-            } catch (err) {
-              // The store has already reported the failure; keep the plain message at the control.
-              setUploadError(errorText(err, 'Could not save the photos. Try again.'));
-              return;
-            }
-          }
-          setUploadError(error);
-        } finally {
-          setIsOptimizing(false);
-          setOptimizeStatus('');
-        }
-      });
-    } catch (err) {
-      // Shown beside the photo controls; the animal page stays open for another try.
-      setIsOptimizing(false);
-      setOptimizeStatus('');
-      setUploadError(errorText(err, 'Could not add the photos. Try again.'));
-    }
-  };
-
-  const commitCaptionIfChanged = async () => {
-    if (!activePhoto) return;
-    const trimmed = captionDraft.trim();
-    if (trimmed === activePhoto.caption) return;
-    try {
-      await onUpdateCaption(activePhoto.id, trimmed);
-      setCaptionSavedPulse(true);
-      if (captionPulseTimerRef.current !== null) {
-        clearTimeout(captionPulseTimerRef.current);
-      }
-      captionPulseTimerRef.current = setTimeout(() => {
-        captionPulseTimerRef.current = null;
-        setCaptionSavedPulse(false);
-      }, BRIEF_FEEDBACK_MS);
-    } catch {
-      // Surfaced to user via setUploadError.
-      setUploadError('Could not save the photo caption. Try again.');
-    }
-  };
-
-  const handleSetPrimaryPhoto = async (photoId: string) => {
-    try {
-      setUploadError(null);
-      await onSetPrimary(photoId);
-      setMoveOrder(null);
-    } catch {
-      // Surfaced to user via setUploadError.
-      setUploadError('Could not make this the primary photo. Try again.');
-    }
-  };
-
-  const handleMovePhoto = (photoId: string, direction: PhotoMoveDirection) => {
-    const fromIndex = photos.findIndex((photo) => photo.id === photoId);
-    const nextOrder = movePhotoItem(photos, fromIndex, direction);
-    if (nextOrder[fromIndex] === photos[fromIndex]) return;
-    setMoveOrder(nextOrder);
-    setReorderAnnouncement(`Photo ${fromIndex + 1} ${direction}.`);
-    // Position 1 is the cover position, so the Herd card follows the new first photo.
-    if (!nextOrder[0].isPrimary) void handleSetPrimaryPhoto(nextOrder[0].id);
-  };
-
-  const handleDeletePhoto = async (photoId: string) => {
-    if (deletingPhotoRef.current) return;
-    deletingPhotoRef.current = true;
-    setDeletingPhotoId(photoId);
-    try {
-      setUploadError(null);
-      await onDeletePhoto(photoId);
-      setHydratedUrls((prev) => {
-        const existing = prev[photoId];
-        if (!existing) return prev;
-        revokeBlobUrlIfNeeded(existing);
-        const next = { ...prev };
-        delete next[photoId];
-        return next;
-      });
-    } catch {
-      // Surfaced to user via setUploadError.
-      setUploadError('Could not delete this photo. Try again.');
-    } finally {
-      deletingPhotoRef.current = false;
-      setDeletingPhotoId(null);
-      restoreDeletePhotoFocusRef.current = true;
-      setConfirmDeleteId(null);
-    }
-  };
+  const {
+    animal,
+  } = props;
 
   return (
     <div
       onDragOver={(e) => {
         e.preventDefault();
-        setIsDragOver(true);
+        s.setIsDragOver(true);
       }}
-      onDragLeave={() => setIsDragOver(false)}
+      onDragLeave={() => s.setIsDragOver(false)}
       onDrop={(e) => {
         e.preventDefault();
-        setIsDragOver(false);
-        if (!photoOffNotice && e.dataTransfer.files?.length) {
-          void processFiles(e.dataTransfer.files);
+        s.setIsDragOver(false);
+        if (!s.photoOffNotice && e.dataTransfer.files?.length) {
+          void h.processFiles(e.dataTransfer.files);
         }
       }}
       className={`space-y-3 border-b border-[var(--workspace-border)] pb-5 transition-colors ${
-        isDragOver ? 'bg-[var(--workspace-sage-tint)]/30 rounded-xl p-3 -mx-3' : ''
+        s.isDragOver ? 'bg-[var(--workspace-sage-tint)]/30 rounded-xl p-3 -mx-3' : ''
       }`}
     >
-      {!photoOffNotice && (
+      {!s.photoOffNotice && (
         <input
-          ref={fileInputRef}
+          ref={s.fileInputRef}
           type="file"
           accept="image/*"
           multiple
           className="hidden"
           onChange={(e) => {
             if (e.target.files?.length) {
-              void processFiles(e.target.files);
+              void h.processFiles(e.target.files);
             }
             e.target.value = '';
           }}
@@ -499,71 +72,68 @@ export function AnimalPhotoGallery({
       )}
 
       <AnimalPhotoUploadHeader
-        addPhotosButtonRef={addPhotosButtonRef}
-        fileInputRef={fileInputRef}
-        isOptimizing={isOptimizing}
-        optimizeStatus={optimizeStatus}
-        preset={preset}
-        photos={photos}
+        addPhotosButtonRef={s.addPhotosButtonRef}
+        fileInputRef={s.fileInputRef}
+        isOptimizing={s.isOptimizing}
+        optimizeStatus={s.optimizeStatus}
+        preset={s.preset}
+        photos={s.photos}
         animalName={animal.name}
-        totalStoredBytes={totalStoredBytes}
-        totalSavingsPct={totalSavingsPct}
-        totalOrigBytes={totalOrigBytes}
-        photoOffNotice={photoOffNotice}
-        uploadError={uploadError}
+        totalStoredBytes={s.totalStoredBytes}
+        totalSavingsPct={s.totalSavingsPct}
+        totalOrigBytes={s.totalOrigBytes}
+        photoOffNotice={s.photoOffNotice}
+        uploadError={s.uploadError}
       />
 
-      {/* Empty State Dropzone */}
-      {photos.length === 0 ? (
+      {s.photos.length === 0 ? (
         <AnimalPhotoEmptyState
-          photoOffNotice={photoOffNotice}
-          fileInputRef={fileInputRef}
+          photoOffNotice={s.photoOffNotice}
+          fileInputRef={s.fileInputRef}
           animal={animal}
-          preset={preset}
+          preset={s.preset}
         />
       ) : (
-        activePhoto && (
+        s.activePhoto && (
           <div className="space-y-2.5">
             <AnimalPhotoShowcase
-              activePhoto={activePhoto}
-              activePhotoSrc={activePhotoSrc}
-              activeMetaName={activeMetaName}
+              activePhoto={s.activePhoto}
+              activePhotoSrc={s.activePhotoSrc}
+              activeMetaName={s.activeMetaName}
               animal={animal}
-              loadingPhotoId={loadingPhotoId}
-              hydratedUrls={hydratedUrls}
-              photos={photos}
-              activeSavingsPct={activeSavingsPct}
-              captionDraft={captionDraft}
-              setCaptionDraft={setCaptionDraft}
-              captionSavedPulse={captionSavedPulse}
-              commitCaptionIfChanged={commitCaptionIfChanged}
-              confirmDeleteId={confirmDeleteId}
-              setConfirmDeleteId={setConfirmDeleteId}
-              deletingPhotoId={deletingPhotoId}
-              cancelDeletePhotoButtonRef={cancelDeletePhotoButtonRef}
-              deletePhotoButtonRef={deletePhotoButtonRef}
-              restoreDeletePhotoFocusRef={restoreDeletePhotoFocusRef}
-              handleDeletePhoto={handleDeletePhoto}
-              handleSetPrimaryPhoto={handleSetPrimaryPhoto}
-              setLightboxOpen={setLightboxOpen}
-              nudgePhoto={nudgePhoto}
+              loadingPhotoId={s.loadingPhotoId}
+              hydratedUrls={s.hydratedUrls}
+              photos={s.photos}
+              activeSavingsPct={s.activeSavingsPct}
+              captionDraft={s.captionDraft}
+              setCaptionDraft={s.setCaptionDraft}
+              captionSavedPulse={s.captionSavedPulse}
+              commitCaptionIfChanged={h.commitCaptionIfChanged}
+              confirmDeleteId={s.confirmDeleteId}
+              setConfirmDeleteId={s.setConfirmDeleteId}
+              deletingPhotoId={s.deletingPhotoId}
+              cancelDeletePhotoButtonRef={s.cancelDeletePhotoButtonRef}
+              deletePhotoButtonRef={s.deletePhotoButtonRef}
+              restoreDeletePhotoFocusRef={s.restoreDeletePhotoFocusRef}
+              handleDeletePhoto={h.handleDeletePhoto}
+              handleSetPrimaryPhoto={h.handleSetPrimaryPhoto}
+              setLightboxOpen={s.setLightboxOpen}
+              nudgePhoto={s.nudgePhoto}
             />
 
-            {/* Primary Photo Prompt & Quick Selector when 2+ Photos Exist */}
-            {photos.length >= 2 && (
+            {s.photos.length >= 2 && (
               <AnimalPhotoPrimaryPicker
-                photos={photos}
-                activePhoto={activePhoto}
-                showPrimaryPrompt={showPrimaryPrompt}
-                setShowPrimaryPrompt={setShowPrimaryPrompt}
-                openCompare={openCompare}
-                setSelectedPhotoId={setSelectedPhotoId}
-                handleSetPrimaryPhoto={handleSetPrimaryPhoto}
-                onMovePhoto={handleMovePhoto}
+                photos={s.photos}
+                activePhoto={s.activePhoto}
+                showPrimaryPrompt={s.showPrimaryPrompt}
+                setShowPrimaryPrompt={s.setShowPrimaryPrompt}
+                openCompare={h.openCompare}
+                setSelectedPhotoId={s.setSelectedPhotoId}
+                handleSetPrimaryPhoto={h.handleSetPrimaryPhoto}
+                onMovePhoto={h.handleMovePhoto}
               />
             )}
 
-            {/* Cover Focal Point: only changes the CSS crop position, never the stored photo */}
             <select
               key={animal.id}
               aria-label="Cover Focal Point"
@@ -580,32 +150,31 @@ export function AnimalPhotoGallery({
               ))}
             </select>
 
-            {reorderAnnouncement && (
+            {s.reorderAnnouncement && (
               <output aria-live="polite" className="sr-only">
-                {reorderAnnouncement}
+                {s.reorderAnnouncement}
               </output>
             )}
           </div>
         )
       )}
 
-      {/* Full-Screen Lightbox Modal */}
       <AnimalPhotoLightbox
-        lightboxOpen={lightboxOpen}
-        activePhoto={activePhoto}
-        lightboxDialogRef={lightboxDialogRef}
+        lightboxOpen={s.lightboxOpen}
+        activePhoto={s.activePhoto}
+        lightboxDialogRef={s.lightboxDialogRef}
         animal={animal}
-        photos={photos}
-        activeIndex={activeIndex}
-        activePhotoSrc={activePhotoSrc}
-        activeMetaName={activeMetaName}
-        uploadError={uploadError}
-        setLightboxOpen={setLightboxOpen}
-        setSelectedPhotoId={setSelectedPhotoId}
+        photos={s.photos}
+        activeIndex={s.activeIndex}
+        activePhotoSrc={s.activePhotoSrc}
+        activeMetaName={s.activeMetaName}
+        uploadError={s.uploadError}
+        setLightboxOpen={s.setLightboxOpen}
+        setSelectedPhotoId={s.setSelectedPhotoId}
       />
 
-      {CompareDialog && (
-        <CompareDialog photos={photos} onClose={() => setCompareDialog(null)} />
+      {s.CompareDialog && (
+        <s.CompareDialog photos={s.photos} onClose={() => s.setCompareDialog(null)} />
       )}
     </div>
   );
