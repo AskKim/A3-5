@@ -39,6 +39,7 @@ import {
   type SpeciesDashboardOverlayDeps,
 } from './SpeciesDashboardOverlays';
 import { SpeciesPulseStrip } from './SpeciesPulseStrip';
+import { ROW_BETWEEN_CLASS } from './dashboardClasses';
 import type { SpeciesDashboardFormState } from './useSpeciesDashboardFormState';
 import type { SpeciesDashboardHandlers } from './useSpeciesDashboardHandlers';
 import type { SpeciesDashboardState } from './useSpeciesDashboardState';
@@ -289,7 +290,7 @@ export function SpeciesDashboardHubView({
 
       {/* Main Reorderable Subunit Blocks */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className={ROW_BETWEEN_CLASS}>
           <h2 className="font-display text-base sm:text-lg font-semibold">
             {speciesProfile.name} Hub Modules
           </h2>

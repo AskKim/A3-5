@@ -452,6 +452,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/withdrawalHoldPoster.ts` — `pedigree-domain` — Large-print withdrawal hold wall poster rows and HTML builder.
 - `src/domain/vetVisitPacket.ts` — `pedigree-domain` — Veterinary Visit Packet builder and safe one-page print HTML renderer (WO-66).
+- `src/domain/dailyBarnWrapUp.ts` — `pedigree-domain` — Pure read-only Today's Wrap-Up summary builder for the dashboard sheet (WO-84).
+- `src/domain/fullBinderPack.ts` — `pedigree-domain` — Pure full herd binder pack builder for one printable document (WO-92).
 ## 2. `src/features/` File-by-File Inventory (30 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
