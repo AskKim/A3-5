@@ -826,6 +826,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/memorialSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/lossTrendSummary.ts` — `pedigree-domain` — Pure helper: cause-of-loss and morbidity trend breakdown by season, age group, and cage zone (WO-90).
 - `src/domain/barnSitterSheet.ts` — `pedigree-domain` — Pure helper: privacy-stripped caregiver sheet export ordered by cage row (WO-91).
+- `src/domain/fullBinderPack.ts` — `pedigree-domain` — Pure helper: one-click complete herd binder pack covering cover sheet, contents, active roster, withdrawal holds, cage layout, and optional 3-generation pedigrees (WO-92).
 - `src/domain/quarantineSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/quarantineTimer.ts` — `pedigree-domain` — Pure helper: quarantine/biosecurity isolation timer with UTC date math.
 - `src/domain/geneticGoalFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -870,3 +871,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/app/displayPrefsPort.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/storage/displayPrefsStorage.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/utils/quickJumpTrigger.ts` — `extractable-ui-util` — Reusable UI/runtime utility from AI Studio sync.
+
+<!-- boot-lock: `src/App.tsx` — SHA-256: `0b9b8ac034a714c4e8381128f7e2b5ae301d9cccf0f135f1499f3c803b7a7d8b` -->
