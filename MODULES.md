@@ -210,6 +210,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/backupVaultMerge/exportCanary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVaultMerge/restoredBundleMerge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/barnSitterSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/batchPrint/batchPrintMarkup.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/documents.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/fileName.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/generate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
