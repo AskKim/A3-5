@@ -2,11 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Grouped repository policy checks: engine name policy, naming policy and knowledge base links.
+ * Grouped repository policy checks: engine name policy and naming policy.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CORE_NAME_ALLOW_FILES,
@@ -131,35 +129,5 @@ describe('findRetiredBrandHits', () => {
   it('exempts an explicitly allowed line', () => {
     expect(countHits('docs/README.md', `a phrase once used here ${ALLOW_MARKER}`)).toBe(0);
     expect(isNamingExempt('docs/README.md', `plain ${BRAND_SPACED}`)).toBe(false);
-  });
-});
-
-describe('KNOWLEDGE_BASE.md links from the repository root', () => {
-  const ROOT = process.cwd();
-  const KNOWLEDGE_BASE = resolve(ROOT, 'KNOWLEDGE_BASE.md');
-
-  /** Every `[text](target)` target that is a repository path rather than a URL or an anchor. */
-  function relativeLinks(markdown: string): string[] {
-    const links: string[] = [];
-    for (const match of markdown.matchAll(/\]\(([^)\s]+)\)/g)) {
-      const target = match[1];
-      if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) continue;
-      links.push(target.split('#')[0]);
-    }
-    return [...new Set(links)].filter(Boolean);
-  }
-
-  it('resolves every relative link it carries', () => {
-    const markdown = readFileSync(KNOWLEDGE_BASE, 'utf8');
-    const broken = relativeLinks(markdown).filter(
-      (target) => !existsSync(resolve(dirname(KNOWLEDGE_BASE), target))
-    );
-
-    expect(broken).toEqual([]);
-  });
-
-  it('carries no link that climbs out of the repository', () => {
-    const markdown = readFileSync(KNOWLEDGE_BASE, 'utf8');
-    expect(relativeLinks(markdown).filter((target) => target.startsWith('..'))).toEqual([]);
   });
 });

@@ -70,6 +70,11 @@ describe('one pound, one rounding rule', () => {
   it('keeps a pound-per-day rate at three decimals, on the shared constant', () => {
     expect(formatWeightRatePerDay(453.59237, 'lbs')).toBe('1.000 lb/day (453.6 g/day)');
   });
+
+  it('shows ounces per day in pounds-and-ounces mode, like the Growth lab', () => {
+    expect(formatWeightRatePerDay(28.349523125, 'lbs_oz')).toBe('1.00 oz/day (28.3 g/day)');
+    expect(formatWeightRatePerDay(-28.349523125, 'lbs_oz_hash')).toBe('-1.00 oz/day (-28.3 g/day)');
+  });
 });
 
 /** Walk `src/` and return every file outside the owner that still carries a conversion constant. */

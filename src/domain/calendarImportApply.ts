@@ -26,6 +26,7 @@
  */
 import type { Animal, BreedingRecord, BreedingStatus, SpeciesProfile } from './models';
 import { addDaysIso, resolveSpeciesProfile } from './models';
+import { resolveEffectiveSpeciesProfileForBreeding } from './taskMaster';
 import {
   CALENDAR_IMPORT_UNREADABLE_DATE_REASON,
   calendarImportDayIso,
@@ -241,12 +242,13 @@ export function resolveCalendarImportPlan(params: {
       continue;
     }
 
-    // A `Due` entry states the due date, so the bred date is the entry's date minus the species'
-    // gestation — the same number the Breeding page uses for that species.
-    const gestationDays = resolveSpeciesProfile(
-      row.speciesName,
-      params.speciesProfiles ?? []
-    ).gestationDays;
+    // A `Due` entry states the due date, so the bred date is the entry's date minus the effective
+    // gestation — the same dam-first breed profile the Breeding page uses when it saves the pairing.
+    const gestationDays = resolveEffectiveSpeciesProfileForBreeding(
+      resolveSpeciesProfile(row.speciesName, params.speciesProfiles ?? []),
+      dam,
+      sire
+    ).profile.gestationDays;
     const bredDateIso =
       row.dateKind === 'due' ? addDaysIso(entryDateIso, -gestationDays) : entryDateIso;
 

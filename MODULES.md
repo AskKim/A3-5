@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1498
-- **Reusable Framework (non-content-specific):** 113 (7.5%)
+- **Total Non-Test Source Modules:** 1492
+- **Reusable Framework (non-content-specific):** 113 (7.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1385 (92.5%)
-  - Domain Engines (`src/domain/`): 362
+- **Content-Specific Modules:** 1379 (92.4%)
+  - Domain Engines (`src/domain/`): 356
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1385)
+## 2. Content-Specific Modules (1379)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (362)
+### Domain Engines & Compatibility Facades (`src/domain/`) (356)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -284,7 +284,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/fosterPairing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/freshShellReloadKeys.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/fullBinderPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/geneticGoalFinder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/alleleInference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/genotypeParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -294,11 +293,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/grandChampionLabel.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/growoutSpaceCalc.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/handoverPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReferenceConcerns/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReferenceConcerns/vetDocsFolder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReferenceConcerns/vetDocsReminder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReferenceConcerns/wikiReferences.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/healthReferenceConcerns/wikiSources.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/healthWatchPins.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/humanAttentionRegister.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/imageOptimizationSpec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
