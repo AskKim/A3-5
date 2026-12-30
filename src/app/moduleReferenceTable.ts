@@ -38,9 +38,10 @@ export interface ModuleCheck {
  *
  * - `screen` — the id is a route id, so the screen, its nav entry, its shortcut and its chunk go away.
  * - `launcher` — the id has no route; specific launcher buttons check it and disappear.
+ * - `controls` — the id has no route; in-canvas controls and the overlay they own check it and disappear.
  * - `none` — nothing reads the id, so hiding it changes nothing at runtime.
  */
-export type ModuleHideEffect = 'screen' | 'launcher' | 'none';
+export type ModuleHideEffect = 'screen' | 'launcher' | 'controls' | 'none';
 
 /** One row of human copy for a registered module. */
 export interface ModuleReference {
@@ -619,31 +620,34 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   'withdrawal-poster': {
     id: 'withdrawal-poster',
-    title: 'Withdrawal Hold Poster',
-    summary: 'Active withdrawal hold barn poster.',
+    title: 'Withdrawal Hold Board',
+    summary:
+      'Species Hub strip “Rabbit withdrawal holds” with Print Hold Board and a preview titled “Withdrawal Hold Board — Rabbit” (Share HTML File, Save HTML File, Print); prints an empty-state sheet (“No active withdrawal holds as of …”) or CLEAR DATE MISSING — HOLD.',
     suite: 'src/domain/__tests__/withdrawalHoldPoster.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
-    hideNote: 'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `withdrawal-poster` ACTIVE.',
+    hideNote:
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `withdrawal-poster` ACTIVE. While hidden the Species Hub strip, Print Hold Board and preview leave, the poster and print preview are stubbed out of the keeper build, and Herd keeps Sort: Withdrawal Clear Date.',
   },
   'scoped-cache-reset': {
     id: 'scoped-cache-reset',
     title: 'Scoped Cache Reset',
     summary:
-      'A path-scoped preview and reset inside the Developer page cache recovery card that lists which browser caches and service workers belong to this deployment path, then clears only those and leaves sibling deployments and herd data alone.',
+      'Path-scoped only Scoped Cache Reset panel in Database Health, Photo Pruner & Cache Recovery. It counts workers: “Service workers for this path: 1 to unregister; 1 other-scope worker(s) stay.” Clear App Shell Cache opens a warning that herd records, photos and browser database data are not touched; Confirm Clear App Cache or Cancel (Escape) follows, then “Cleared … Left … Herd records, photos and browser database data were not changed.” Sibling deployments and the pedigree-manual-offline cache stay.',
     suite: 'src/domain/__tests__/scopedCacheFilter.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden the Developer page cache recovery card omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden Database Health, Photo Pruner & Cache Recovery omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Reset DB Connection (Keep Data), Purge Stale Caches + Retain Backup and Purge & Rebuild Local DB (Auto-Backup First) stay. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
   },
   'linebreeding-map': {
     id: 'linebreeding-map',
     title: 'Linebreeding Map',
-    summary: 'Repeated-ancestor badges, exact Sire and Dam counts, and branch highlighting on the Pedigree canvas.',
+    summary:
+      'Repeated-ancestor badges, exact Sire and Dam counts, and branch highlighting on the Pedigree canvas. A Linebreeding Map toggle shows the Repeated ancestors legend; an empty tree says 0 repeated and “No repeated ancestors in this N-generation tree.” Pick a legend row for “Highlighted …”; Clear highlight or Escape gives “Highlight cleared.” and off gives “Linebreeding map hidden.” No launcher and no Quick-Jump entry; reached only from Pedigree.',
     suite: 'src/domain/__tests__/linebreedingMap.test.ts',
     evidence: 'tested',
-    hideEffect: 'launcher',
+    hideEffect: 'controls',
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `linebreeding-map` ACTIVE in src/app/moduleHiderIds.ts. While hidden the Pedigree canvas omits the map controls and overlay, and the panel module is stubbed out of the keeper build.',
   },
