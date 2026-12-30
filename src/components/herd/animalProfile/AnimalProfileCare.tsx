@@ -8,17 +8,34 @@
  * Section of `src/components/herd/AnimalProfileView.tsx`, moved verbatim to
  * `src/components/herd/animalProfile/AnimalProfileCare.tsx`.
  */
-import { lazy, Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import { HerdCareJournal } from '../HerdCareJournal';
 import { AnimalTimelineSection } from '../AnimalTimelineSection';
 import { ModuleOwned } from '../../ModuleOwned';
 import type { AnimalProfileViewDeps } from './types';
 import { CLASSES } from './classes';
 
-// WO-86: the Watch Closely control loads in its own lazy chunk, excluded from the precache.
-const WatchCloselyControl = lazy(() =>
-  import('../../HealthWatchUi').then((module) => ({ default: module.WatchCloselyControl }))
-);
+// WO-86 + OFFLINE-SURFACE-1: the Watch Closely control stays out of the precache, so the animal
+// profile never imports its chunk on open. The keeper presses `Show Health Watch` to load it.
+function WatchCloselyOnPress(props: { animalId: string; animalName: string; species: string }) {
+  const [ui, setUi] = useState<typeof import('../../HealthWatchUi') | null>(null);
+  const Control = ui?.WatchCloselyControl;
+  return Control ? (
+    <Control {...props} />
+  ) : (
+    <button
+      type="button"
+      onClick={() => {
+        void import('../../HealthWatchUi')
+          .then((module) => setUi(() => module))
+          .catch(() => undefined);
+      }}
+      className={CLASSES.b}
+    >
+      Show Health Watch
+    </button>
+  );
+}
 
 export function renderAnimalProfileCare(
   deps: AnimalProfileViewDeps,
@@ -31,13 +48,11 @@ export function renderAnimalProfileCare(
   const editingCareLogId = deps.editingCareLogId ?? null;
   return (
     <>
-    <Suspense fallback={null}>
-      <WatchCloselyControl
-        animalId={activeAnimal.id}
-        animalName={activeAnimal.name}
-        species={speciesProfile.name}
-      />
-    </Suspense>
+    <WatchCloselyOnPress
+      animalId={activeAnimal.id}
+      animalName={activeAnimal.name}
+      species={speciesProfile.name}
+    />
 
     {/* Weight Sparkline & Cage-Side Care / Show Leg Journal */}
     <HerdCareJournal

@@ -300,6 +300,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Creates a slim (<1,000 files) snapshot of the app in a separate dev repo so AI Studio can import it without hitting its file-count cap. Never touches `main` or `release` here.',
   },
   {
+    file: '.github/workflows/ai-studio-1b-launch-packed-dev-repo.yml',
+    name: 'AI Studio (1B/2) — Build & Push Packed Lean Dev Repo',
+    group: 'AI Studio import',
+    humans: 'Part 1-B companion to AI Studio (1/2). Builds a packed lean snapshot (<900 files) so AI Studio can import, run, and assess every keeper-facing screen while the existing Part 1 workflow stays untouched. Packs domain, hooks, and storage into one local `.ai-studio-internals.tgz` package that `npm install` unpacks into `node_modules/`.',
+  },
+  {
     file: '.github/workflows/ai-studio-2-sync-back-pr.yml',
     name: 'AI Studio (2/2) — Sync Dev Repo Changes Back (PR)',
     group: 'AI Studio import',

@@ -253,7 +253,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-feed` | `0.1.0-alpha.3` | 16 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
 | `@askkim/pedigree-genetics` | `0.1.0-alpha.2` | 4 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
 | `@askkim/pedigree-growth` | `0.1.0-alpha.2` | 10 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
-| `@askkim/pedigree-host` | `0.1.0-alpha.7` | 3 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.7` | 4 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
 | `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
 | `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 13 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.2` | 7 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
@@ -267,7 +267,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 323 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 509 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 511 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -295,7 +295,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.23.16` | 6 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.1.2` | 2 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.6` | 18 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `vite` | `^8.4.6` | 19 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
 | `vitest` | `^5.1.0` | 13 | The test runner for the suite under `src/**/__tests__`. |
 
@@ -378,12 +378,12 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 121,163 | grep the file path you care about |
-| `MODULES.md` | 176,111 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 121,817 | grep the file path you care about |
+| `MODULES.md` | 177,013 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 124,631 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,032,193 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,034,650 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 455,517 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
@@ -398,7 +398,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `src/components/README.md` | 113,150 | `rg` it for the component name |
 | `src/domain/README.md` | 49,786 | `rg` it for the module name |
 | `scripts/README.md` | 50,632 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 40,292 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,237 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 <!-- /KB:GENERATED:LARGE_FILES -->

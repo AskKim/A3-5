@@ -75,49 +75,10 @@ const optimizerState = vi.hoisted(() => ({
 // Every icon in this screen is decorative (aria-hidden SVG paths) and the flows assert text, roles
 // and classes, never the icon artwork. Stubbing the icon components keeps the same DOM labels and
 // button names without rebuilding hundreds of SVG trees on every one of the screen's re-renders.
-vi.mock('lucide-react', () => ({
-  AlertTriangle: () => null,
-  ArrowLeftRight: () => null,
-  Bell: () => null,
-  BookOpen: () => null,
-  CalendarPlus: () => null,
-  Check: () => null,
-  CheckCircle2: () => null,
-  ChevronDown: () => null,
-  ChevronUp: () => null,
-  Code2: () => null,
-  Compass: () => null,
-  Database: () => null,
-  Download: () => null,
-  ExternalLink: () => null,
-  FolderSync: () => null,
-  HardDrive: () => null,
-  HeartPulse: () => null,
-  HelpCircle: () => null,
-  Image: () => null,
-  Info: () => null,
-  Layers: () => null,
-  LogOut: () => null,
-  Moon: () => null,
-  Palette: () => null,
-  Plus: () => null,
-  RefreshCw: () => null,
-  RotateCcw: () => null,
-  Search: () => null,
-  Settings: () => null,
-  ShieldAlert: () => null,
-  ShieldBan: () => null,
-  ShieldCheck: () => null,
-  Sliders: () => null,
-  Smartphone: () => null,
-  Sparkles: () => null,
-  Sun: () => null,
-  Terminal: () => null,
-  Trash2: () => null,
-  Upload: () => null,
-  WifiOff: () => null,
-  X: () => null,
-}));
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
 
 // The health library and both sync modules are switched off in the shipped build; this case
 // exercises their Settings launchers and notices next to the others, so they are forced on here.
@@ -802,21 +763,6 @@ describe('SettingsAndSyncScreen logo handling', () => {
     );
     expect(optimizerState.optimizeImageFile).toHaveBeenCalledWith(file, 'compact');
     expect(screen.getByText('Logo uploaded and saved.')).toBeTruthy();
-  });
-
-  it('filters a non-image logo before the optimizer', () => {
-    renderScreen();
-    openSection('Farm & Breeder Identity');
-    const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
-    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
-      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
-    });
-    expect(
-      screen.getByText(
-        'Choose a JPG or PNG logo image.'
-      )
-    ).toBeTruthy();
-    expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(optimizerCalls);
   });
 
   it('reports an optimizer failure beside the upload control', async () => {

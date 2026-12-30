@@ -21,6 +21,7 @@ import {
 import { listBreedingLitterKits } from '../../domain/animalConflicts';
 import { formatKeeperBreedingStatus, formatPairingLabel } from '../../domain/pairingLabel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+import { MONO_META_CLASS, ROW_BETWEEN_CLASS } from './dashboardClasses';
 
 interface SpeciesBreedingsBlockProps {
   blockKey: string;
@@ -75,7 +76,7 @@ export function SpeciesBreedingsBlock({
           <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
             Upcoming {speciesProfile.birthEventLabel}s &amp; Breeding Record
           </h2>
-          <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+          <span className={MONO_META_CLASS}>
             #{index + 1}
           </span>
         </div>
@@ -135,7 +136,7 @@ export function SpeciesBreedingsBlock({
                       : ''}
                   </div>
                 </button>
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className={ROW_BETWEEN_CLASS}>
                   <button
                     type="button"
                     onClick={() => onEditBreeding(b.id)}

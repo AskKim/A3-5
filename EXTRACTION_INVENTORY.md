@@ -234,6 +234,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/feedManufacturerDirectory.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/formatTags.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/freshShellReloadKeys.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/fullBinderPack.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/genetics/alleleInference.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/genetics/genotypeParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/genetics/pairingSimulation.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -451,6 +452,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/workspaceTidy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/withdrawalHoldPoster.ts` — `pedigree-domain` — Large-print withdrawal hold wall poster rows and HTML builder.
 - `src/domain/vetVisitPacket.ts` — `pedigree-domain` — Veterinary Visit Packet builder and safe one-page print HTML renderer (WO-66).
+- `src/domain/dailyBarnWrapUp.ts` — `pedigree-domain` — Pure read-only Today's Wrap-Up summary builder for the dashboard sheet (WO-84).
+- `src/domain/fullBinderPack.ts` — `pedigree-domain` — Pure full herd binder pack builder for one printable document (WO-92).
 ## 2. `src/features/` File-by-File Inventory (30 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
@@ -826,6 +829,8 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/memorialSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/lossTrendSummary.ts` — `pedigree-domain` — Pure helper: cause-of-loss and morbidity trend breakdown by season, age group, and cage zone (WO-90).
 - `src/domain/barnSitterSheet.ts` — `pedigree-domain` — Pure helper: privacy-stripped caregiver sheet export ordered by cage row (WO-91).
+- `src/domain/blankIntakeSheet.ts` — `pedigree-domain` — Pure helper: printable blank barn intake sheet fields and HTML (WO-109).
+- `src/domain/fullBinderPack.ts` — `pedigree-domain` — Pure helper: one-click complete herd binder pack (WO-92).
 - `src/domain/quarantineSummary.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/quarantineTimer.ts` — `pedigree-domain` — Pure helper: quarantine/biosecurity isolation timer with UTC date math.
 - `src/domain/geneticGoalFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.

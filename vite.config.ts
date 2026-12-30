@@ -33,6 +33,7 @@ import { sharedArchiveWorkerPlugin } from './scripts/vite-plugin-shared-archive-
 import { sharedMapDepsPlugin } from './scripts/vite-plugin-shared-map-deps.ts';
 import { runtimeCacheManifestPlugin } from './scripts/vite-plugin-runtime-cache-manifest.ts';
 import { teamworkDocsPlugin } from './scripts/vite-plugin-teamwork-docs.ts';
+import { leanInternalsPlugin } from './scripts/vite-plugin-lean-internals.ts';
 import { VITE_HMR_CLIENT_STUB_SOURCE } from './src/app/devHmrClientStub.ts';
 import { buildPromptsCatalogManifest } from './src/domain/promptsCatalog.ts';
 import { DEEP_LINKABLE_ROUTE_NAMES } from './src/domain/deepLinkRoutes.ts';
@@ -719,6 +720,7 @@ export default defineConfig(() => {
       __PEDIGREE_ADMIN_STATUS__: JSON.stringify(devPreview ? 'active' : 'hidden'),
     },
     plugins: [
+      leanInternalsPlugin(),
       devBuildManifestPlugin(identity),
       devLucideDirectImportPlugin(),
       devInlineSourcemapStripPlugin(),
@@ -766,6 +768,9 @@ export default defineConfig(() => {
         filename: 'sw.ts',
         injectManifest: {
           rollupFormat: 'iife',
+          buildPlugins: {
+            vite: [leanInternalsPlugin()],
+          },
           // The worker reads `runtime-cache-names.json` from the precache at activate so the prune
           // works offline; one tiny entry buys per-entry retention of the visit caches.
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
@@ -878,10 +883,16 @@ export default defineConfig(() => {
             'assets/RecurringChoreControls-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
-            // WO-86 health watch follow-up pin: the Watch Closely control and Health Watch card load
-            // through dynamic `import()` + React.lazy, never on an offline boot, so this new chunk
-            // stays out of the precache and the install budget does not grow.
+            // WO-86 health watch follow-up pin + OFFLINE-SURFACE-1 (2026-12-30): the Watch Closely
+            // control and Health Watch card load through dynamic `import()` only when the keeper
+            // presses `Show Health Watch` on the animal profile or Species Hub. Opening either
+            // screen offline never imports this chunk; it stays out of the precache so the install
+            // budget does not grow, and a press while offline leaves the screen in place.
             'assets/HealthWatchUi-*.js',
+            // WO-84 Today's Wrap-Up summary sheet: loaded only through dynamic `import()` from the
+            // dashboard button, never on an offline boot, so this new chunk stays out of the
+            // precache and adds no precache entry.
+            'assets/DailyBarnWrapUpSheet-*.js',
             // The PDF action loader is reached only through dynamic `import()` when a PDF export or Print Keepsake is pressed, so it stays out of the precache and is fetched on first use.
             'assets/pedigreePdfActions-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
@@ -1411,7 +1422,7 @@ export default defineConfig(() => {
                 // `backupSafetyCheck` and its card ride here too: they trim the largest keeper
                 // chunk (ImportExportHubScreen) into the existing backup chunk with no new chunk
                 // and no new static edge.
-                test: /[\\/]src[\\/](?:domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels|backupSafetyCheck)\.ts|components[\\/](?:herd[\\/]ThermalLabelPresetChips|backup[\\/]BackupSafetyCheckCard)\.tsx)|[\\/]node_modules[\\/]@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream|qr-codes[\\/]src[\\/]thermalCageCard|binder[\\/]src[\\/]themePaletteBinder)\.ts$/,
+                test: /[\\/]src[\\/](?:app[\\/]backupNowAction\.ts|domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels|backupSafetyCheck)\.ts|components[\\/](?:herd[\\/]ThermalLabelPresetChips|backup[\\/]BackupSafetyCheckCard)\.tsx)|[\\/]node_modules[\\/]@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream|qr-codes[\\/]src[\\/]thermalCageCard|binder[\\/]src[\\/]themePaletteBinder)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
@@ -1594,7 +1605,7 @@ export default defineConfig(() => {
                 // it, so it stays with the lazy backup parser in `domain-backups`.
                 // `domain/styleTokens` is NOT here: its three caller chunks all already load the
                 // lazy `qrCode` chunk, so it rides there and leaves boot at zero new edges.
-                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$|[\\/]node_modules[\\/]@askkim[\\/](?:pedigree-journal[\\/]src[\\/]journal|pedigree-judge[\\/]src[\\/]judgeNotebook)\.ts$/,
+                test: /(?:^|[\\/])src[\\/]domain[\\/](models|pedigreeCalculator(?:[\\/][A-Za-z0-9]+)?|animalConflicts(?:[\\/][A-Za-z]+)?|taskMaster|journal|judgeNotebook|mileageTaxLog|backupStatus|backupIntegrity|interruptedActionNotice|cloudAppFolderSync|grandChampionLabel|deepLinkRoutes|routePaths|alerts|pedigreeDepthRules|imageOptimizationSpec|themePalette|deviceCapability)\.ts$|(?:^|[\\/])src[\\/]utils[\\/]loopbackOAuthRedirect\.ts$|[\\/]src[\\/]hooks[\\/]workspaceStore[\\/](?:slicePorts|usePhotoCache|photoCacheBudget)\.ts$|[\\/]src[\\/]storage[\\/](?:deviceCapabilityDetector|photoHydration|storageProbes|storageNamespace)\.ts$|(?:^|[\\/])@?engine[\\/]storage[\\/]storageWatch\.ts$|(?:^|[\\/])@?engine[\\/]render[\\/]htmlDocument\.ts$|(?:^|[\\/])@?engine[\\/]primitives[\\/](?:appConfig|genericSync|boundedCache|deviceCapabilityProfile|browserRuntimeSurfaces|deviceCapabilityTiers)\.ts$|(?:^|[\\/])@?engine[\\/]binaryEncoding\.ts$|(?:^|[\\/])src[\\/]app[\\/](?:ModuleHider|moduleHiderIds|contentPluginManifest|appConfig\.interface|activeNavParent)\.ts$|(?:^|[\\/])src[\\/]components[\\/](?:ModuleBadgeInspectorHost|ModuleBadgeInspector)\.tsx$|[\\/]node_modules[\\/]@askkim[\\/](?:pedigree-journal[\\/]src[\\/]journal|pedigree-judge[\\/]src[\\/]judgeNotebook)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 11,
               },
@@ -1630,7 +1641,10 @@ export default defineConfig(() => {
       // Vite gives a worker build only the plugins declared here, never the app's own list, so the
       // hidden-module redirects need a second instance: without it the archive/import worker keeps
       // a hidden format reader (HerdBoss) that the app bundle has already stubbed away.
-      plugins: () => [omitHiddenScreensPlugin({ devPreview })],
+      plugins: () => [
+        leanInternalsPlugin(),
+        omitHiddenScreensPlugin({ devPreview }),
+      ],
     },
     server: {
       host: '0.0.0.0',

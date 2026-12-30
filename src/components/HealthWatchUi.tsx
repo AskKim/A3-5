@@ -5,9 +5,10 @@
  * PART 1 — FOR HUMANS: The "Watch Closely" control on an animal's page and the compact Health Watch
  * card on the species dashboard. A keeper pins an animal for 3 or 7 days with a short reason, then
  * clears it with Better, extends it with Still Watching, or opens the animal's care journal.
- * PART 2 — FOR AI / DEVELOPERS: WO-86 lazy UI module. Loaded only through dynamic import from
- * `AnimalProfileCare.tsx` and `SpeciesDashboardHubView.tsx`, and excluded from the service-worker
- * precache in vite.config.ts so the install budget does not grow.
+ * PART 2 — FOR AI / DEVELOPERS: WO-86 lazy UI module. Loaded only through dynamic import when the
+ * keeper presses `Show Health Watch` in `AnimalProfileCare.tsx` or `SpeciesDashboardHubView.tsx`,
+ * and excluded from the service-worker precache in vite.config.ts so opening those screens offline
+ * does not import it and the install budget does not grow (OFFLINE-SURFACE-1, 2026-12-30).
  */
 import { useId, useState, type FormEvent } from 'react';
 import { HeartPulse } from 'lucide-react';
@@ -202,9 +203,11 @@ export function WatchCloselyControl({
         </form>
       )}
 
-      <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
-        {announcement}
-      </p>
+      {announcement && (
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+          {announcement}
+        </p>
+      )}
     </section>
   );
 }
@@ -291,9 +294,11 @@ export function HealthWatchCard({
         </div>
       </div>
 
-      <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
-        {announcement}
-      </p>
+      {announcement && (
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+          {announcement}
+        </p>
+      )}
 
       <ul className="divide-y divide-[var(--workspace-border)]">
         {pins.map((pin) => {

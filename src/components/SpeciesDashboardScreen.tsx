@@ -24,6 +24,7 @@ import {
 } from './speciesDashboard/SpeciesDashboardHubView';
 import { SpeciesDashboardEmptyState } from './speciesDashboard/SpeciesDashboardEmptyState';
 import { BackupDrillReminderStrip } from './speciesDashboard/BackupDrillReminderStrip';
+import { TodaysWrapUpLauncher } from './speciesDashboard/TodaysWrapUpLauncher';
 import {
   SpeciesDashboardSettingsSection,
 } from './speciesDashboard/SpeciesDashboardOverlays';
@@ -74,14 +75,17 @@ export function SpeciesDashboardScreen({
 
   if (state.hubIsEmpty) {
     return (
-      <SpeciesDashboardEmptyState
-        speciesProfile={state.speciesProfile}
-        activeData={activeData}
-        store={store}
-        onNavigate={onNavigate}
-        onOpenHealthReference={onOpenHealthReference}
-        speciesSettingsSection={speciesSettingsSection}
-      />
+      <div className="space-y-6">
+        <TodaysWrapUpLauncher state={state} />
+        <SpeciesDashboardEmptyState
+          speciesProfile={state.speciesProfile}
+          activeData={activeData}
+          store={store}
+          onNavigate={onNavigate}
+          onOpenHealthReference={onOpenHealthReference}
+          speciesSettingsSection={speciesSettingsSection}
+        />
+      </div>
     );
   }
 
@@ -101,19 +105,22 @@ export function SpeciesDashboardScreen({
   );
 
   return (
-    <SpeciesDashboardHubView
-      state={state}
-      form={form}
-      onNavigate={onNavigate}
-      onOpenAnimal={onOpenAnimal}
-      onOpenHealthReference={onOpenHealthReference}
-      onOpenImportExportHub={onOpenImportExportHub}
-      overlayDeps={overlayDeps}
-      hubBlockDeps={hubBlockDeps}
-      speciesSettingsSection={speciesSettingsSection}
-      backupDrillReminder={backupDrillReminder}
-      snapshot={snapshot}
-      onSaveAnimalDraft={(draft) => store.saveAnimal(draft)}
-    />
+    <div className="space-y-6">
+      <TodaysWrapUpLauncher state={state} />
+      <SpeciesDashboardHubView
+        state={state}
+        form={form}
+        onNavigate={onNavigate}
+        onOpenAnimal={onOpenAnimal}
+        onOpenHealthReference={onOpenHealthReference}
+        onOpenImportExportHub={onOpenImportExportHub}
+        overlayDeps={overlayDeps}
+        hubBlockDeps={hubBlockDeps}
+        speciesSettingsSection={speciesSettingsSection}
+        backupDrillReminder={backupDrillReminder}
+        snapshot={snapshot}
+        onSaveAnimalDraft={(draft) => store.saveAnimal(draft)}
+      />
+    </div>
   );
 }
