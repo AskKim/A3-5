@@ -31,7 +31,7 @@ marker, newest first.
 ### 2026-12-30 01:40 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: WO-109 printable blank barn intake sheet: added src/domain/blankIntakeSheet.ts pure helper + tests, wired button into PedigreeOcrScannerPanel and ReportsScreen
-- Ref: A3-5 queue-wo109-blank-intake branch; merge sha to follow in report
+- Ref: A3-5 landed on origin/main as merge 42b55177bdc123bbb50227b57a9dd84e885730a3 (queue branch queue-wo109-blank-intake)
 - Do not repeat: owner deletes claim and plan from staging
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
