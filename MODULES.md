@@ -1295,6 +1295,10 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/judge/JudgePrintPreviews.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeShowsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/judgeStatusTone.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/judgeNotebook/JudgeNotebookDisabledGate.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/judgeNotebook/judgeNotebookFormAdapters.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/judgeNotebook/useJudgeNotebookPanels.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/judgeNotebook/useJudgeNotebookState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/JudgeNotebookScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/keeperHelpDocumentation.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/LinebreedingMap.tsx` | Content-specific React screen, panel, or modal component. |
