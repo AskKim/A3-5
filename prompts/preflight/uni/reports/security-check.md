@@ -1,19 +1,20 @@
-# Security Check — 2026-12-29 — freebuff — main @ 234b35186
+# Security Check — 2026-12-30 — freebuff — main @ be91a4c9d
 
 ## Verdict
 
-PASS (0 CRIT, 0 HIGH). No secret, dependency or workflow regression found on current main.
+PASS (0 CRIT, 0 HIGH). Depth: diff. No secret, dependency or workflow regression found on current main.
 
 ## Inventory
 
 | Check | Result |
 | --- | --- |
-| Secrets in tracked tree | `git grep` high-signal patterns: only prompt regex text and vendored OCR wasm matches; no credential |
-| Production dependencies | `npm audit --omit=dev` — 0 vulnerabilities (info/low/moderate/high/critical all 0) |
-| Full audit | carried from prior review; production closure clean |
-| Workflow permissions | `ci.yml` / hardening workflows use least privilege; no new workflow added by this run |
-| Web/import/native drift | `verify:silent-catches` 0 uncommented across 0 files; `verify:landing-merge` PASS; no new allowlist entry |
-| Diff depth | this run changes only preflight reports and state under `docs/` and `prompts/preflight/uni/reports/` |
+| Change surface | `git diff --stat origin/main...HEAD` empty before report writes; sweep changes only reports/state under `prompts/preflight/uni/reports/` and `docs/preflight-state.json`; dependency/workflow/service-worker/index.html/src categories N/A (unchanged) |
+| Secrets in tracked tree | `git grep` high-signal patterns: only prompt regex text and vendored OCR wasm matches; no credential; no tracked `.env`/key/keystore files |
+| Production dependencies | `npm audit --omit=dev` — found 0 vulnerabilities, exit 0 |
+| Full audit | `npm audit --audit-level=high` — found 0 vulnerabilities, exit 0 |
+| Lockfile integrity | 0 `http://` resolved URLs; 0 `git+`/`file:`/`link:` specifiers |
+| Workflow permissions | No workflow changed by this sweep; secret/vars references unchanged; least-privilege posture carried from prior review |
+| Controls | `npm run -s verify:silent-catches` exit 0 — 791 silent catches, 0 uncommented across 0 files; `npm run -s verify:landing-merge` exit 0 — PASS |
 
 ## Unresolved
 
