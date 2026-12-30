@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1494
+- **Total Non-Test Source Modules:** 1496
 - **Reusable Framework (non-content-specific):** 113 (7.6%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1381 (92.4%)
-  - Domain Engines (`src/domain/`): 358
+- **Content-Specific Modules:** 1383 (92.4%)
+  - Domain Engines (`src/domain/`): 359
   - App Composition & Configs (`src/app/`): 67
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 709
+  - UI Screens & Modals (`src/components/`): 710
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1381)
+## 2. Content-Specific Modules (1383)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (358)
+### Domain Engines & Compatibility Facades (`src/domain/`) (359)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -258,6 +258,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/compareTwoAnimals.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/csvExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/customSpeciesFields.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/dailyBarnWrapUp.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dashboardPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dashboardQuickActions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -860,7 +861,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (709)
+### Content-Specific UI Screens & Modals (`src/components/`) (710)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1490,6 +1491,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/speciesDashboard/SpeciesTaskListPrintButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/TaskCheckoffTray.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/TaskRowChrome.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesDashboard/TodaysBarnWrapUp.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/useSpeciesDashboardDerived.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/useSpeciesDashboardFormState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/useSpeciesDashboardHandlers.ts` | Content-specific React screen, panel, or modal component. |
