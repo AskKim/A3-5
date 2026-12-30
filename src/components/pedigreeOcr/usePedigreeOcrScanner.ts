@@ -307,6 +307,27 @@ export function usePedigreeOcrScanner(props: PedigreeOcrScannerPanelProps): H {
           ? 'On-Device OCR (bundled engine)'
           : 'Manual 3-Generation Entry';
 
+  const handlePrintBlankIntakeSheet = () => {
+    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Blank Intake Sheet</title><style>
+  @page { size: letter portrait; margin: 10mm; }
+  body { margin:0; padding:0; font-family: Helvetica, Arial, sans-serif; background:#ffffff; color:#000000; }
+  .sheet { width:740px; max-width:100%; margin:0 auto; background:#ffffff; color:#000000; }
+  .card { border:2px solid #000000; border-radius:8px; padding:10px; margin-bottom:12px; break-inside:avoid; background:#ffffff; }
+  .card h2 { font-size:14px; margin:0 0 6px; border-bottom:1px solid #000000; padding-bottom:4px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; }
+  .field { display:flex; flex-direction:column; gap:2px; }
+  .label { font-size:10.5px; font-weight:bold; text-transform:uppercase; letter-spacing:0.04em; }
+  .box { height:26px; border:1.5px solid #000000; border-radius:4px; background:#ffffff; }
+  .footer { border-top:1px solid #000000; margin-top:10px; padding-top:4px; font-size:9.5px; }
+  </style></head><body><main class="sheet"><h1>Blank Intake Sheet</h1>
+  <section class="card"><h2>Buy / Intake Card #1</h2><div class="grid">
+  ${['Name','Ear #','Breed','Variety','Sex','DOB','Price','Sire/Dam','Breeder Contact'].map((l) => `<div class="field"><div class="label">${l}</div><div class="box"></div></div>`).join('')}
+  </div></section>
+  <footer class="footer">Printed from The Free Pedigree Project. Black ink on white. Fill by pen; scan back into the app.</footer></main></body></html>`;
+    const win = window.open('', '_blank');
+    if (win) { win.document.write(html); win.document.close(); win.focus(); }
+  };
+
   return {
     baseId,
     cameraInputRef,
@@ -347,6 +368,7 @@ export function usePedigreeOcrScanner(props: PedigreeOcrScannerPanelProps): H {
     resetOcrScanner,
     updateSlot,
     handleStageToImportQueue,
+    handlePrintBlankIntakeSheet,
     engineLabel,
   };
 }
