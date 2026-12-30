@@ -32,6 +32,7 @@ export function HomeSpeciesCard(
   dashboardEnabled: boolean,
   breedingEnabled: boolean,
   herdEnabled: boolean,
+  memoEnabled: boolean,
   snapshot: WorkspaceSnapshot,
   onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
   onMoveSpeciesCard: HomeSpeciesScreenProps['onMoveSpeciesCard'],
@@ -124,14 +125,16 @@ export function HomeSpeciesCard(
                         </button>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => onOpenSpecies(sp.name, 'memo')}
-                        aria-label={`Open ${sp.name} memo pad`}
-                        className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-terracotta)] hover:opacity-90 whitespace-nowrap shrink-0"
-                      >
-                        Memo
-                      </button>
+                      {memoEnabled && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(sp.name, 'memo')}
+                          aria-label={`Open ${sp.name} memo pad`}
+                          className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-terracotta)] hover:opacity-90 whitespace-nowrap shrink-0"
+                        >
+                          Memo
+                        </button>
+                      )}
 
                       <div
                         role="group"
