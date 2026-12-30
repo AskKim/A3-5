@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1550
+- **Total Non-Test Source Modules:** 1552
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1437 (92.7%)
-  - Domain Engines (`src/domain/`): 367
+- **Content-Specific Modules:** 1439 (92.7%)
+  - Domain Engines (`src/domain/`): 368
   - App Composition & Configs (`src/app/`): 68
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 130
-  - UI Screens & Modals (`src/components/`): 755
+  - UI Screens & Modals (`src/components/`): 756
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1437)
+## 2. Content-Specific Modules (1439)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (367)
+### Domain Engines & Compatibility Facades (`src/domain/`) (368)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -238,6 +238,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/breedingTickSheetPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/breedSpelling.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/bulkHerdUpdates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/buyerMessageTemplates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarFilters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportApply.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/calendarImportMatching.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -870,7 +871,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (755)
+### Content-Specific UI Screens & Modals (`src/components/`) (756)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -994,6 +995,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/calendarScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendarScreen/useCalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/client-crm/BuyerMessagesPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientsTab.tsx` | Content-specific React screen, panel, or modal component. |
