@@ -379,7 +379,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 123,490 | grep the file path you care about |
-| `MODULES.md` | 179,001 | `npm run list:modules` |
+| `MODULES.md` | 179,113 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 124,631 | `npm run owner:queue` |
@@ -396,7 +396,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 113,150 | `rg` it for the component name |
-| `src/domain/README.md` | 49,786 | `rg` it for the module name |
+| `src/domain/README.md` | 50,008 | `rg` it for the module name |
 | `scripts/README.md` | 50,632 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 40,237 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
