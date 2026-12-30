@@ -326,6 +326,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `schedulerGantt/SchedulerGanttImplementation.tsx` | The scheduler gantt component itself — the drag-and-drop timeline, priority warnings and device reconciliation panel; re-exported by `SchedulerGantt.tsx`. |
 | `schedulerGantt/GanttPrintSheetButton.tsx` | The Print Timeline button, 2-Week / 30-Day range picker and lazy print preview for the printable Gantt wall sheet. |
+| `schedulerGantt/ganttPrintLazy.ts` | Lazy loader for the Print Timeline button, hosted in the excluded `PrintUi` chunk so the Tasks Gantt chunk stays small. |
 | `schedulerGantt/SchedulerGanttChart.tsx` | The scheduler gantt chart render — the day grid, task lane rows and drag/resize bars; state and handlers stay in `SchedulerGanttImplementation`. |
 | `schedulerGantt/SchedulerGanttP2pDrawer.tsx` | The collapsible Local P2P / LAN outbox reconciliation drawer — pairing tokens, status, sync conflicts and manual reconcile controls; state and handlers stay in `SchedulerGanttImplementation`. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |

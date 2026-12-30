@@ -25,7 +25,7 @@ import {
   Wifi,
   X,
 } from 'lucide-react';
-import React, { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   GanttBarItem,
   buildGanttTimeline,
@@ -81,7 +81,7 @@ const SHARED_CLASS_2 = 'min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(-
 const SHARED_CLASS_5 = 'min-h-[30px] min-w-[30px] rounded-md hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
 import { renderSchedulerGanttChart } from './SchedulerGanttChart';
 
-const GanttPrintSheetButton = lazy(() => import('./GanttPrintSheetButton'));
+import { P as GanttPrintSheetButton } from './ganttPrintLazy';
 
 
 interface SchedulerGanttProps {
@@ -665,14 +665,14 @@ export function SchedulerGantt({
             Show Done
           </label>
 
-          <Suspense>
+          <React.Suspense>
             <GanttPrintSheetButton
-              timeline={timeline}
-              settings={settings}
-              speciesName={speciesProfile.name}
-              taskTitleContext={taskTitleContext}
+              tl={timeline}
+              st={settings}
+              cx={taskTitleContext}
+              ft={formatSystemTaskTitle}
             />
-          </Suspense>
+          </React.Suspense>
         </div>
 
         {p2pSyncEnabled && (
