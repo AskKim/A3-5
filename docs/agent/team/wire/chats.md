@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 16:58 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: DEV-PRECACHE-ROOM-1 follow-up: landed the parked DevelopmentScreen split (host 238 lines / 11,481 B, useDevelopmentScreenState 214 / 10,673 B, useDevelopmentScreenHandlers 260 / 11,374 B; total 712 lines / 33,528 B against the 842-line / 32,499 B main file; per-file byte cap +5% = 34,124 B holds for all three). tsc, focused development screen tests (30 pass), verify:layers, verify:bundle-budget all green; Admin and Developer remain precached; no budget file, ceiling, floor or gate pin touched; no further chunk moved out of precache.
+- Ref: Split landed on origin/main at SHA (read back after land); dev preview code precache 5,107,606 B before -> 5,110,939 B after (108 entries, +3,333 B); keeper unchanged; spare room under 5,142,528 B ceiling = 31,589 B.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 15:43 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the descendants row on the dev preview at 390x844 with the sample rabbit herd: Pedigree-only, no launcher, route or Quick-Jump entry; controls are the Kit (1): offspring strip, counts status, Descendant Poster button and Active only checkbox. Reworded the one row from the walk, set hideEffect controls, and named what stays while hidden (Pedigree Kit (1): chips and other Pedigree actions; module stubbed in keeper). No new hide-effect class needed; no trim; no findings page or index rows; Pedigree letter-label defect left for Kim; ownership and other rows untouched.
