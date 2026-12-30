@@ -83,6 +83,7 @@ docs/agent/state/DUPLICATE_HELPERS_TRIAGE.md — live reader: dated triage recor
 docs/agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md — live reader: shape 26 findings page that records the Storage Stress photo-load fix and its checks, kept on main by its landing commit 7b80fa705
 docs/agent/findings/OFFLINE-SURFACE-1-2026-12-30.md — live reader: shape 14 findings page listing what works offline and the Species Hub and animal-profile failures caused by the unprecached HealthWatchUi lazy chunk
 docs/agent/findings/EMPTY-STATES-1-2026-12-30.md — live reader: shape 4 findings page listing every reachable keeper empty state, worst first, with the exact words the keeper sees (build 8ac9ec947)
+docs/agent/findings/ZOOM-REFLOW-1-2026-12-30.md — live reader: shape 2 reflow findings page for the 2026-12-30 walk at 200% and 400% zoom on changed keeper screens, docs/README.md lists it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
