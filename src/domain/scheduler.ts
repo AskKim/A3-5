@@ -86,7 +86,7 @@ interface GanttLane {
   hasOverdueTask: boolean;
 }
 
-interface GanttTimelineModel {
+export interface GanttTimelineModel {
   windowStartIso: string;
   windowEndIso: string;
   windowDays: GanttWindowDays;

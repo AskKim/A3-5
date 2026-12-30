@@ -22,6 +22,40 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 11:13 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: R10(b) pure-move split of src/components/GettingStartedScreen.tsx (866 lines / 35,074 B) into GettingStartedScreen.tsx host (56 lines / 1,956 B), gettingStartedShared.ts (37 / 1,741 B), useGettingStartedScreen.ts (267 / 14,178 B), GettingStartedSteps.tsx (206 / 12,493 B) and GettingStartedSampleEstimateForm.tsx (70 / 4,532 B); total 34,900 B, all parts under 300 lines, PwaInstallBanner stays lazy at line 39. No copy, styling, dependency or flag change; chunk-budget.json untouched.
+- Ref: Checks: tsc PASS; focused getting-started tests 49/49 PASS; verify:fast PASS (388 tests, all gates); verify:layers PASS; verify-bundle-budget PASS: dev preview budget 115 chunks, 656 static edges, largest code chunk 306 KiB (index-C7lNxqa_.js), precache 109 entries / 5022 KiB, data prompts-prose 29 KiB of 298 KiB derived ceiling / 29 KiB precached, boot 17 chunks / 1181 KiB; keeper budget 105 chunks, 582 static edges, largest code chunk 306 KiB (index-C2L4HNg4.js), precache 99 entries / 4668 KiB, data prompts-prose 0 KiB of 298 KiB derived ceiling / 0 KiB precached, boot 16 chunks / 1178 KiB. Landing merge 205a0154678bf586cc713365d072d34e8ac66735 is an ancestor of origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 10:53 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: R10(b) correction2: split showsScreenHandlers.ts (403 lines) into showsScreenFormHandlers.ts (186) + showsScreenSaveHandlers.ts (165) + showsScreenHandlers.ts (61); all parts now under 300 lines. Pure move, no copy/styling/dep/flag changes.
+- Ref: All 9 files under 300 lines: host 170, ShowDayPackingSection 100, ShowsScreenEditorModal 174, ShowsScreenModals 181, ShowsTransferCard 132, showsShared 10, showsScreenState 165, showsScreenFormHandlers 186, showsScreenSaveHandlers 165, showsScreenHandlers 61, useShowsScreen 300. Checks: tsc PASS, 30 shows render tests PASS, verify:fast PASS, verify:layers PASS, verify-bundle-budget PASS (dev preview 115 chunks / 656 edges / 306 KiB / 109 entries / 5022 KiB; keeper 105 / 582 / 306 / 99 / 4668). Landing merge 50eb1ea240089c40afde959f472c60af0c229359 on origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 10:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: R10(b) split ShowsScreen.tsx (originally 1,160 lines) into host (170 lines) + parts in src/components/shows/: ShowDayPackingSection.tsx (100), ShowsScreenEditorModal.tsx (174), ShowsScreenModals.tsx (181), ShowsTransferCard.tsx (132), showsScreenState.ts (113), showsScreenHandlers.ts (403), useShowsScreen.ts (300), showsShared.ts (10); pure move, no copy/styling/dep/flag changes; cached bytes flat at 5,019 KiB of 5,022 KiB.
+- Ref: R10(b) correction: split useShowsScreen.ts from 679 lines to 300 by extracting showsScreenState.ts (113) and showsScreenHandlers.ts (403); all parts under 300 lines; checks tsc PASS, 30 shows render tests PASS, verify:fast PASS, verify:layers PASS (0 cycles), verify-bundle-budget PASS (dev preview 115 chunks / 656 edges / 306 KiB / 109 entries / 5019 KiB; keeper 105 / 582 / 306 / 99 / 4668). Landing merge 04fa7267f64bd73c37e04f53bae97a41385cb886 on origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 10:29 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: R10(b) SpeciesMemoScreen split on main 773ee35dd9: moved renderInlineTokens into src/components/speciesMemo/inlineTokens.tsx, class constants and fieldLengthHint into shared.ts, state/refs/handlers into useSpeciesMemoScreen.ts, and JSX into SpeciesMemoEditor.tsx and SpeciesMemoList.tsx; host keeps SpeciesMemoScreen and SpeciesMemoScreenProps, with parts grouped in vite.config.ts so chunks stay flat. Sizes: host 147 lines / 6,273 B; SpeciesMemoEditor 293 / 13,654 B; SpeciesMemoList 74 / 3,055 B; inlineTokens 27 / 860 B; shared 43 / 2,673 B; useSpeciesMemoScreen 248 / 10,906 B; total 832 / 37,421 B under 38,138 B cap, each file under 300 lines. Checks: tsc PASS; focused species memo 69 tests PASS; verify:fast PASS (1104 files / 11,377 tests + gates); verify:layers PASS; verify:landing-tree and preflight PASS; verify:bundle-budget PASS both directions (dev preview budget 115 chunks / 656 edges / 306 KiB largest / 109 entries / 5022 KiB, keeper 105 / 582 / 306 / 99 / 4668). Split commit c35beff11; merge-up 8bb6b8239; landing merge 4278424a5dab22fd401de639eb7557c5a873a060.
+- Ref: Split c35beff11 merged as 4278424a5dab22fd401de639eb7557c5a873a060 on origin/main; host and parts under cap; no ceiling raised; no browser check owed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
+### 2026-12-30 08:47 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: R10(b) split src/components/JudgeNotebookScreen.tsx (927 lines / 32,792 B) into a 97-line / 7,415 B host plus new parts in src/components/judgeNotebook/: judgeNotebookFormAdapters.ts (35 / 4,290 B), useJudgeNotebookState.ts (55 / 7,579 B), useJudgeNotebookPanels.tsx (121 / 10,388 B) and JudgeNotebookDisabledGate.tsx (75 / 4,669 B); total 383 lines / 34,341 B vs 34,431 B cap, every file under 300 lines, pure move with unchanged export, props, handlers, copy, styling and flags. Checks: tsc PASS; judgeNotebook render + flows + assignment modal 31 tests PASS; verify:fast PASS (250 affected tests, gates green); verify:layers PASS (0 cycles); verify:landing-tree and preflight PASS; verify:bundle-budget PASS both directions (dev preview budget 115 chunks / 656 edges / 306 KiB largest / 109 entries / 5019 KiB, keeper 105 / 582 / 306 / 99 / 4668). Split commit d2acea7d9; landing merge 12c2f5e411f3329f4b5400a56d788a91fce508ae.
+- Ref: Split commit d2acea7d9 merged as 12c2f5e411f3329f4b5400a56d788a91fce508ae on origin/main; host plus parts under cap, no browser check owed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
 ### 2026-12-30 08:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: WO-93 Show-Day Packing Checklist & Truck-Load Card: pure helper src/domain/showPackingList.ts + 10 tests + ShowsScreen packing UI; merged origin/main fb30b7c2b9; regenerated knowledge pages and EXTRACTION_INVENTORY.md

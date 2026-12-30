@@ -111,3 +111,55 @@ export interface ShowsScreenState {
 
 // Re-export for convenience.
 export type { SpeciesDashboardStore };
+
+export interface ShowsScreenHandlerCtx {
+  shows: ShowEvent[];
+  animals: Animal[];
+  careLogs: any[];
+  speciesProfile: any;
+  settings: WorkspaceSettings;
+  herdById: Map<string, Animal>;
+  today: string;
+  onSaveShow: SpeciesDashboardStore['saveShow'];
+  onDeleteShow: SpeciesDashboardStore['deleteShow'];
+  showEditorOpen: boolean;
+  editingShowId: string | null;
+  editingShowRev: number | undefined;
+  showName: string;
+  showLocation: string;
+  showSanction: string;
+  showDateIso: string;
+  showDeadlineIso: string;
+  showNotes: string;
+  showAnimalIds: string[];
+  showResultsByAnimalId: Record<string, ShowAnimalResult>;
+  showIncludeArchivedEntries: boolean;
+  showPhotoBusyAnimalId: string | null;
+  showSubmitLock: any;
+  showFormError: string | null;
+  showDateError: string | null;
+  eLegLightbox: { imageUrl: string; title: string; subtitle?: string } | null;
+  pendingShowWithdrawalWarning: ShowWithdrawalConflictEvaluation | null;
+  showDocPreview: ShowsScreenStateDocPreview;
+  showDateWithdrawalByAnimalId: Map<string, any>;
+  setShowEditorOpen: (v: boolean) => void;
+  setEditingShowId: (v: string | null) => void;
+  setEditingShowRev: (v: number | undefined) => void;
+  setShowName: (v: string) => void;
+  setShowLocation: (v: string) => void;
+  setShowSanction: (v: string) => void;
+  setShowDateIso: (v: string) => void;
+  setShowDeadlineIso: (v: string) => void;
+  setShowNotes: (v: string) => void;
+  setShowAnimalIds: React.Dispatch<React.SetStateAction<string[]>>;
+  setShowResultsByAnimalId: React.Dispatch<React.SetStateAction<Record<string, ShowAnimalResult>>>;
+  setShowIncludeArchivedEntries: (v: boolean) => void;
+  setShowPhotoBusyAnimalId: (v: string | null) => void;
+  setShowPhotoError: (v: string | null) => void;
+  setShowFormError: (v: string | null) => void;
+  setShowDateError: (v: string | null) => void;
+  setELegLightbox: (v: any) => void;
+  setPendingShowWithdrawalWarning: (v: ShowWithdrawalConflictEvaluation | null) => void;
+  setShowDocPreview: React.Dispatch<React.SetStateAction<ShowsScreenStateDocPreview>>;
+  addShowButtonRef: React.RefObject<HTMLButtonElement | null>;
+}

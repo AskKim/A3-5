@@ -878,9 +878,10 @@ export default defineConfig(() => {
             // open, so they stay off the precache and are fetched on first use.
             'assets/TreatmentPresetStrip-*.js',
             'assets/BenchTreatmentPresetChips-*.js',
-            // WO-83 recurring chore templates: the repeat selector and repeat badge are lazy-loaded
-            // from `RecurringChoreControls` on first use, so this new UI stays out of the precache.
-            'assets/RecurringChoreControls-*.js',
+            // WO-83 recurring chore templates and WO-85 printable Gantt sheet controls are
+            // lazy-loaded on first use from one shared excluded chunk, so neither reaches the
+            // precache.
+            'assets/Px-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
             // WO-86 health watch follow-up pin + OFFLINE-SURFACE-1 (2026-12-30): the Watch Closely
@@ -1173,9 +1174,20 @@ export default defineConfig(() => {
               {
                 // WO-119 feed-run checklist rides in the existing WO-84 lazy sheet chunk, which is
                 // excluded from the service-worker precache; folding it here adds no chunk and no
-                // precache entry in any build direction.
+                // precache entry in any build direction. WO-85's zero-import printable Gantt wall
+                // sheet builder and controls ride here too, so they add no chunk, no static edge
+                // and no precache byte either.
                 name: 'DailyBarnWrapUpSheet',
                 test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
+                // WO-85 printable Gantt wall sheet controls ride in the existing excluded lazy
+                // chunk for RecurringChoreControls, so they add no chunk, no precache entry and a
+                // short preload list.
+                name: 'Px',
+                test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
@@ -1185,6 +1197,8 @@ export default defineConfig(() => {
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
+
+
               {
                 name: 'BenchScreen',
                 test: /[\\/]src[\\/]domain[\\/]bench\.ts$/,
@@ -1211,7 +1225,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'SpeciesDashboardScreen',
-                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|components[\\/](?:speciesMigration)[\\/][A-Za-z0-9]+(?:\.ts|\.tsx)|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))|[\\/]node_modules[\\/]@askkim[\\/](?:cages[\\/]src[\\/]facilityBoard\.ts|pedigree-feed[\\/]src[\\/]feedInventory\.ts|pedigree-crm[\\/]src[\\/]clientCrm(?:\.ts|[\\/].*))$/,
+                test: /[\\/]src[\\/](?:components[\\/](?:SpeciesMemoScreen|SpeciesMigrationModal)\.tsx|components[\\/](?:speciesMigration|speciesMemo)[\\/][A-Za-z0-9]+(?:\.ts|\.tsx)|domain[\\/](?:memoTemplates|speciesMigration|facilityBoard|feedInventory)\.ts|domain[\\/](?:clientCrm)(?:\.ts|[\\/].*))|[\\/]node_modules[\\/]@askkim[\\/](?:cages[\\/]src[\\/]facilityBoard\.ts|pedigree-feed[\\/]src[\\/]feedInventory\.ts|pedigree-crm[\\/]src[\\/]clientCrm(?:\.ts|[\\/].*))$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
@@ -1233,7 +1247,7 @@ export default defineConfig(() => {
                 // dependencies are this chunk and `offThreadWorkerClient`, so they trim
                 // ImportExportHubScreen with no new chunk, static edge or precache KiB.
                 name: 'aiStudioShared',
-                test: /[\\/]src[\\/](?:utils[\\/]webFileActions\.ts|app[\\/]ports[\\/]incomingFile\.tsx|components[\\/](?:importExport[\\/]ExportersSection\.tsx|hub[\\/](?:hubClasses\.ts|TidyPanel\.tsx))|domain[\\/]exporters[\\/]exporterLabels\.ts|app[\\/](?:adminQuickAddPack|ports[\\/](?:storageStress|pwaUpdateManager))\.ts|components[\\/](?:ModuleOwned|DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:workspaceTidy|arbaBreeds|mobileNavPrefs|displayPrefs|shareTargetInbox|shareTargetIntake|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/](?:useSpeciesReset\.ts|workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts)|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx)|(?:node_modules[\\/](?:@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))|qr-codes[\\/]src[\\/]qrCardDeepLink)\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
+                test: /[\\/]src[\\/](?:utils[\\/]webFileActions\.ts|components[\\/]schedulerGantt[\\/]ganttPrintLazy\.ts|app[\\/]ports[\\/]incomingFile\.tsx|components[\\/](?:importExport[\\/]ExportersSection\.tsx|hub[\\/](?:hubClasses\.ts|TidyPanel\.tsx))|domain[\\/]exporters[\\/]exporterLabels\.ts|app[\\/](?:adminQuickAddPack|ports[\\/](?:storageStress|pwaUpdateManager))\.ts|components[\\/](?:ModuleOwned|DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:workspaceTidy|arbaBreeds|mobileNavPrefs|displayPrefs|shareTargetInbox|shareTargetIntake|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/](?:useSpeciesReset\.ts|workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts)|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx)|(?:node_modules[\\/](?:@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))|qr-codes[\\/]src[\\/]qrCardDeepLink)\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
                 includeDependenciesRecursively: false,
                 priority: 40,
               },
