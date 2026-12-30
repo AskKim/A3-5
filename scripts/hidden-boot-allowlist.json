@@ -1,0 +1,7 @@
+[
+  {
+    "module": "wool",
+    "chunk": "woolFiber",
+    "reason": "SQLite row mappers and row writers must normalize wool harvests in the boot storage chunk, so woolFiber shares the boot closure with calendarImportSettings and taskZoneFilter; the wool panel and scorecard UI stay lazy."
+  }
+]
