@@ -26,6 +26,7 @@ export * from './models/ledgerAndModules';
 export * from './models/speciesPresets';
 export * from './models/speciesAgeBounds';
 export * from './models/helpers';
+export * from './barnSitterSheet';
 
 type ParentLabelSpecies = string | { name?: string; maleLabel?: string; femaleLabel?: string } | null | undefined;
 
