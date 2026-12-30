@@ -11,7 +11,7 @@
 
 import { Animal, diffCalendarDaysIso, formatWeight, isAnimalNonAdult, SpeciesProfile, WeightUnit } from '../models';
 import type { ReportAudienceFilter, GeneratedReport } from './reportTypes';
-import { poundsFromGrams } from '@engine/primitives/weightUnits';
+import { ouncesFromGrams, poundsFromGrams } from '@engine/primitives/weightUnits';
 
 export function diffDaysIso(fromIso: string | undefined, toIso: string | undefined): number | null {
   const diff = diffCalendarDaysIso(fromIso?.trim() ?? '', toIso?.trim() ?? '');
@@ -82,6 +82,9 @@ export function formatWeightRatePerDay(gramsPerDay: number, unit: WeightUnit): s
   const abs = Math.abs(gramsPerDay);
   if (unit === 'grams') return `${sign}${abs.toFixed(1)} g/day`;
   if (unit === 'kg') return `${sign}${(abs / 1000).toFixed(3)} kg/day`;
+  if (unit === 'lbs_oz' || unit === 'lbs_oz_hash') {
+    return `${sign}${ouncesFromGrams(abs).toFixed(2)} oz/day (${sign}${abs.toFixed(1)} g/day)`;
+  }
   return `${sign}${(poundsFromGrams(abs)).toFixed(3)} lb/day (${sign}${abs.toFixed(1)} g/day)`;
 }
 
