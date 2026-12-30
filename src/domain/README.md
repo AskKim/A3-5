@@ -118,6 +118,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `alerts.ts` | Which alerts a species shows: overdue breedings, low feed, chores due. |
 | `speciesDueCounts.ts` | Counts overdue and due-today chores for each species so the species switcher shows which barn needs attention first, with no clutter when nothing is due. |
 | `seasonalTaskPacks.ts` | Ready-made seasonal barn-prep chore packs (Winter Freeze, Summer Heat, Show Season Kickoff, Spring Sanitize) that preview before adding and skip open duplicates. |
+| `batchWeightDrafts.ts` | Validates Bench table-mode draft rows, counts good and bad entries, and builds the weight save list, skipping blank New Wt rows. |
 | `bulkHerdUpdates.ts` | Exact field changes for the bulk herd actions — assign a cage, set a status or the For Sale flag, and log one care or weight entry — so a batch update changes only what the keeper chose. |
 | `recurringChore.ts` | The repeat rule for everyday barn chores: the next due date (pure UTC date math), the duplicate guard and the device-local map that remembers which chore repeats. |
 | `ownershipAttribution.ts` | Builds the one ownership line a pedigree card shows when an animal is co-owned, leased or at stud service; a custom line always wins. |
