@@ -9,7 +9,16 @@
  * and `buildMissingSpeciesReport` are also used by the generator itself.
  */
 
-import { Animal, diffCalendarDaysIso, formatWeight, isAnimalNonAdult, SpeciesProfile, WeightUnit } from '../models';
+import {
+  Animal,
+  calendarMonthsBetweenIso,
+  diffCalendarDaysIso,
+  formatWeight,
+  isAnimalNonAdult,
+  shiftIsoDateByMonths,
+  SpeciesProfile,
+  WeightUnit,
+} from '../models';
 import type { ReportAudienceFilter, GeneratedReport } from './reportTypes';
 import { ouncesFromGrams, poundsFromGrams } from '@engine/primitives/weightUnits';
 
@@ -19,11 +28,24 @@ export function diffDaysIso(fromIso: string | undefined, toIso: string | undefin
   return diff;
 }
 
-export function formatAgeSummary(days: number | null): string {
-  if (days === null) return 'Unknown';
+export function formatAgeSummary(
+  birthDateIso: string | undefined,
+  endDateIso: string | undefined
+): string {
+  const birth = birthDateIso?.trim() ?? '';
+  const end = endDateIso?.trim() ?? '';
+  const days = diffCalendarDaysIso(birth, end);
+  if (days === null || days < 0) return 'Unknown';
   if (days < 60) return `${days} d`;
-  if (days < 730) return `${(days / 30.4375).toFixed(1)} mo (${days} d)`;
-  return `${(days / 365.25).toFixed(1)} yr (${days} d)`;
+  const wholeMonths = calendarMonthsBetweenIso(birth, end) ?? 0;
+  const anchor = shiftIsoDateByMonths(birth, wholeMonths);
+  const next = shiftIsoDateByMonths(birth, wholeMonths + 1);
+  const span = diffCalendarDaysIso(anchor, next);
+  const into = diffCalendarDaysIso(anchor, end);
+  const fraction = span !== null && span > 0 && into !== null ? into / span : 0;
+  const months = wholeMonths + fraction;
+  if (days < 730) return `${months.toFixed(1)} mo (${days} d)`;
+  return `${(months / 12).toFixed(1)} yr (${days} d)`;
 }
 
 export function isIsoWithinRange(
