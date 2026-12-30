@@ -11,6 +11,7 @@
  */
 
 import type { BenchFocusMode } from '../../domain/bench';
+import type { BenchViewMode } from './shared';
 
 export const FOCUS_MODES: ReadonlyArray<{ id: BenchFocusMode; label: string }> = [
   { id: 'all', label: 'All Fields' },
@@ -33,6 +34,17 @@ export function benchAvatarCode(cageLabel: string | undefined, animalName: strin
   return text === '' ? '—' : Array.from(text).slice(0, 6).join('');
 }
 
+
+export const BENCH_VIEW_MODE_KEY = 'pedigree.benchViewMode.v1';
+
+export function loadBenchViewMode(): BenchViewMode {
+  try {
+    return localStorage.getItem(BENCH_VIEW_MODE_KEY) === 'table' ? 'table' : 'cards';
+  } catch {
+    // Storage blocked: keep the in-memory default.
+    return 'cards';
+  }
+}
 
 export const BUTTON_PROPS = { type: 'button' } as const;
 export const ICON_PROPS = { 'aria-hidden': 'true' } as const;
