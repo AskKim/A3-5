@@ -24,6 +24,7 @@ import {
 } from './speciesDashboard/SpeciesDashboardHubView';
 import { SpeciesDashboardEmptyState } from './speciesDashboard/SpeciesDashboardEmptyState';
 import { BackupDrillReminderStrip } from './speciesDashboard/BackupDrillReminderStrip';
+import { TodaysBarnWrapUp } from './speciesDashboard/TodaysBarnWrapUp';
 import {
   SpeciesDashboardSettingsSection,
 } from './speciesDashboard/SpeciesDashboardOverlays';
@@ -100,6 +101,15 @@ export function SpeciesDashboardScreen({
     />
   );
 
+  const barnWrapUp = (
+    <TodaysBarnWrapUp
+      todayIso={state.today}
+      activeData={activeData}
+      snapshot={snapshot}
+      store={store}
+    />
+  );
+
   return (
     <SpeciesDashboardHubView
       state={state}
@@ -112,6 +122,7 @@ export function SpeciesDashboardScreen({
       hubBlockDeps={hubBlockDeps}
       speciesSettingsSection={speciesSettingsSection}
       backupDrillReminder={backupDrillReminder}
+      barnWrapUp={barnWrapUp}
       snapshot={snapshot}
       onSaveAnimalDraft={(draft) => store.saveAnimal(draft)}
     />

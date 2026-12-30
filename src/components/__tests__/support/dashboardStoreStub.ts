@@ -42,6 +42,7 @@ export function buildDashboardStoreStub(
     moveSpeciesHubBlock: vi.fn(),
     recalculateBreedingPostBirthTasks: vi.fn(),
     reconcileP2pOutboxOps: vi.fn(),
+    recordBackupExport: vi.fn(async () => {}),
     reorderSpeciesHubBlocks: vi.fn(),
     rescheduleTask: vi.fn(),
     saveAnimal: vi.fn(async () => null),
