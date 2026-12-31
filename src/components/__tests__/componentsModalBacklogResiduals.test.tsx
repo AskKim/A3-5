@@ -287,7 +287,7 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('explains that no backup was found and shows the corrupt-sqlite reason', () => {
+  it('explains that no backup was found and says the saved data could not be opened safely', () => {
     renderWiped();
     expect(screen.getByText(/No local backup or Backup Copy was found/)).toBeTruthy();
 
@@ -295,8 +295,9 @@ describe('WipedStorageRecoveryModal backlog arms', () => {
     renderWiped({
       context: { ...baseContext, reason: 'corrupted_sqlite', corruptionError: 'bad page' },
     });
-    expect(screen.getByText(/Local Database Corrupted/)).toBeTruthy();
-    expect(screen.getByText(/bad page/)).toBeTruthy();
+    expect(screen.getByText(/Saved Data Could Not Be Opened Safely/)).toBeTruthy();
+    expect(screen.getByText(/The saved data could not be opened safely\. Your stored backups were kept/)).toBeTruthy();
+    expect(screen.queryByText(/bad page/)).toBeNull();
   });
 
   it('restores the latest OPFS backup and reports a refusal', async () => {
