@@ -183,6 +183,12 @@ marker, newest first.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
+### 2026-12-30 18:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchQuickAddModal split: host 48 lines / 2,161 B (was 603 / 22,885 B), plus benchQuickAddModalTop 185 / 7,407, benchQuickAddModalBottom 175 / 8,797, useBenchQuickAddModalState 299 / 11,003. All under 300 lines and the 24,029 B cap. benchQuickAddModal.render (18) plus the six bench tests pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:a11y-keyboard, verify:gates --skip-build, verify:bundle-budget green. Added tabIndex/aria-label to the scrollable form to keep the a11y gate green after extraction.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,014 KiB (108 entries) vs 5,011 KiB before (+3 KiB); keeper 4,690 KiB (99 entries); under the ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
