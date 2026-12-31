@@ -119,6 +119,8 @@ export function EconomicsLedgerScreen({
     ledgerEntries,
     processingLogs,
     youthProjectBooks,
+    animalPhotos,
+    careLogs,
   } = activeData;
 
   const currencyCode = normalizeCurrencyCode(settings.currencyCode, 'USD');
@@ -735,6 +737,8 @@ export function EconomicsLedgerScreen({
           setReportPreview,
           speciesProfile,
           settings,
+          animalPhotos,
+          careLogs,
           onDeleteYouthProjectBook,
           youth4hBooksEnabled,
           youthFfaBooksEnabled,
