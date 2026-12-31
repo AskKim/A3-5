@@ -35,12 +35,12 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 127,482 | grep the file path you care about |
-| `MODULES.md` | 186,682 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 127,678 | grep the file path you care about |
+| `MODULES.md` | 186,806 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 1,366 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,278 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,074,776 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,079,387 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,305 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
@@ -53,7 +53,7 @@ larger than every source file in the project:
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 120,755 | `rg` it for the component name |
-| `src/domain/README.md` | 51,679 | `rg` it for the module name |
+| `src/domain/README.md` | 51,914 | `rg` it for the module name |
 | `scripts/README.md` | 50,981 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 40,522 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |

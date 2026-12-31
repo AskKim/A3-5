@@ -11,6 +11,7 @@
  */
 
 import {
+  isZipMagicBytes,
   MAX_CSV_ROWS,
   sanitizePlainText,
   sanitizeSingleLineText,
@@ -453,9 +454,18 @@ function parseTablePedigreeFiles(
   // empty export lost the good sheets beside it (IMP-622). The refusal is now a warning naming
   // that file, and every other file is read as usual.
   const emptyFileNames: string[] = [];
-  const entries = extractVirtualEntries(inputs, 2, {
-    onEmptyFile: (fileName) => emptyFileNames.push(fileName),
-  });
+  let entries: VirtualArchiveEntry[];
+  try {
+    entries = extractVirtualEntries(inputs, 2, {
+      onEmptyFile: (fileName) => emptyFileNames.push(fileName),
+    });
+  } catch (err) {
+    const failure = err as Error;
+    if (inputs.some((input) => isZipMagicBytes(input.bytes) && failure.message.includes(input.fileName))) {
+      failure.message += '!';
+    }
+    throw err;
+  }
   assertNoNewerBackupEntry(entries);
   const state = createPedigreeImportState(existingSnapshot, options);
   const pendingImages: VirtualArchiveEntry[] = [];
