@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1577
+- **Total Non-Test Source Modules:** 1578
 - **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1464 (92.8%)
-  - Domain Engines (`src/domain/`): 371
+- **Content-Specific Modules:** 1465 (92.8%)
+  - Domain Engines (`src/domain/`): 372
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1464)
+## 2. Content-Specific Modules (1465)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (371)
+### Domain Engines & Compatibility Facades (`src/domain/`) (372)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -290,6 +290,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/feedShoppingList.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/formatTags.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/fosterPairing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/founderDiversityLabel.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/freshShellReloadKeys.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/fullBinderPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/ganttPrintSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
