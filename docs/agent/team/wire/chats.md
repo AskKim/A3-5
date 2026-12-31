@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 09:12 CST — chats (chat: freebuff/b51fb8feb4449d5c083ee1bb)
+
+- Did: Built WO-113 Slice A on A3-5: added pure src/domain/weatherOverlaySeries.ts (daily weather note builder/validator, UTC extreme-weather day detection with heat/cold thresholds, and point overlay flags/labels) with 8 unit tests, its own row in EXTRACTION_INVENTORY.md
+- Ref: verify:fast, verify:layers, verify:hidden-omission and build PASS; 8 tests pass
+- Do not repeat: nothing
+- Chat: freebuff/b51fb8feb4449d5c083ee1bb
+
 ### 2026-12-31 08:24 CST — chats (chat: freebuff/73c449186a91d95650c0df74)
 
 - Did: Built WO-108 on A3-5: added pure src/domain/showHoldStatus.ts (hold record builder/validator, UTC YYYY-MM-DD active-hold lookup, plain warning sentence, safe localStorage helpers) with 10 unit tests, its own row in EXTRACTION_INVENTORY.md, a calm role=status aria-live=polite warning line in PairingLoggerSection for an active doe or buck hold that never blocks saving, and a small Show hold control on ShowsScreen (animal, show name, show date, min-h-11 targets, focus-visible states, explicit labels); code commit d41fc7ca18.
