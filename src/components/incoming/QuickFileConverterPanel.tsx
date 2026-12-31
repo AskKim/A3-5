@@ -40,6 +40,7 @@ function saveCsv(text: string, fileName: string): string | null {
     URL.revokeObjectURL(url);
     return null;
   } catch {
+    // A browser that refuses the download gets a plain sentence, never a thrown error.
     return 'The browser would not save the table. Try the download again.';
   }
 }
@@ -72,6 +73,7 @@ export function QuickFileConverterPanel({ snapshot }: QuickFileConverterPanelPro
       const bytes = new Uint8Array(await file.arrayBuffer());
       setResult(convertFilesToHerdCsv([{ fileName: file.name, bytes }], snapshot, kind));
     } catch {
+      // An unreadable file is reported in the panel; nothing was saved.
       setProblem(`${file.name} could not be read here. Nothing was saved.`);
     } finally {
       setBusy(false);

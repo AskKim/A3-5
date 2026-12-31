@@ -154,6 +154,7 @@ export function registerSessionPositionFlush({
     target.addEventListener('pagehide', flush);
     target.addEventListener('visibilitychange', onVisibility);
   } catch {
+    // A target that refuses listeners cannot be tracked; no position is saved.
     return () => undefined;
   }
 

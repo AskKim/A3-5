@@ -90,6 +90,7 @@ export function convertFilesToHerdCsv(
       { fallbackSpeciesName: fallbackSpeciesName(snapshot) }
     );
   } catch {
+    // A file the importer cannot read becomes a calm note and an empty table.
     notes.push(
       `${importer.name} could not read ${files[0].fileName}. The file is unchanged, and nothing was saved.`
     );
