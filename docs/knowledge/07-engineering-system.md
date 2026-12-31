@@ -397,7 +397,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,293 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,095,805 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,096,655 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
@@ -411,8 +411,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 119,980 | `rg` it for the component name |
 | `src/domain/README.md` | 51,914 | `rg` it for the module name |
-| `scripts/README.md` | 51,113 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 36,552 | `rg` it for the gate name |
+| `scripts/README.md` | 52,051 | `rg` it for the script or npm name |
+| `scripts/SCRIPT_GATE_MAP.md` | 36,963 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 <!-- /KB:GENERATED:LARGE_FILES -->

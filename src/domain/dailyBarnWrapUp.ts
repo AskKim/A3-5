@@ -6,11 +6,13 @@
  * completed tasks, breedings and births, treatments) and which open tasks slipped past today.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure helper for WO-84. Zero DOM/React/store imports and no writes. Every date comparison is an
- * exact `YYYY-MM-DD` match in UTC (`Date.UTC` validates the calendar day), so yesterday and tomorrow
- * never leak into today's list. Item lists stop at `MAX_ITEMS_PER_GROUP` and report the rest as
- * `moreCount` so the sheet renders "+N more". A day with nothing logged is neutral (`isQuietDay`).
+ * Pure helper for WO-84. Zero DOM/React/store imports and no writes. Saved calendar dates compare
+ * as exact `YYYY-MM-DD` values in UTC (`Date.UTC` validates the calendar day); a completed task's
+ * day comes from the keeper's local day of `updatedAt`, so a late-evening completion stays on
+ * today's list. Item lists stop at `MAX_ITEMS_PER_GROUP` and report the rest as `moreCount` so the
+ * sheet renders "+N more". A day with nothing logged is neutral (`isQuietDay`).
  */
+import { localDateIsoFromDate } from '@engine/primitives/localDate';
 
 export const MAX_ITEMS_PER_GROUP = 5;
 
@@ -122,7 +124,15 @@ function isTreatmentEntry(entry: WrapUpCareEntry): boolean {
 }
 
 function taskCompletionDay(task: WrapUpTask): string | null {
-  return utcDayKey(task.updatedAt) ?? utcDayKey(task.dueDateIso);
+  if (task.updatedAt) {
+    const completedAt = new Date(task.updatedAt);
+    if (!Number.isNaN(completedAt.getTime())) {
+      return localDateIsoFromDate(completedAt);
+    }
+    const legacyDay = utcDayKey(task.updatedAt);
+    if (legacyDay) return legacyDay;
+  }
+  return utcDayKey(task.dueDateIso);
 }
 
 /**
