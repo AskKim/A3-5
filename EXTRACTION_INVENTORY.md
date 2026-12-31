@@ -907,7 +907,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 
 - `src/components/coatExplorer/SandboxGenotypeEditor.tsx` — `pedigree-domain` — Single-genotype editor split from `CoatExplorerSandbox.tsx`: herd seed, variety presets, prediction readout and locus allele picker grid.
 - `src/components/development/RuntimeSyncPanels.tsx` — `pedigree-domain` — Runtime & Sync workspace implementation moved from `RuntimeSyncWorkspace.tsx`, which keeps the export path.
-- `src/components/facility/FacilityPenBoardContent.tsx` — `pedigree-domain` — Facility board filter toolbar, feed rollup, move/swap/downsize controls, section markup and full-screen shell split from `FacilityPenBoard.tsx`.
 - `src/components/keeperHelpDocumentationContent.ts` — `pedigree-domain` — Drafted keeper help topic data split from `keeperHelpDocumentation.ts`: frozen help docs, helper-derived labels and save notices.
+- `src/app/moduleReferenceTableData.ts` — `pedigree-domain` — Raw Admin module reference table and row types split from `moduleReferenceTable.ts`: per-module copy, suite, evidence, hide effect, hide note and checker notes.
 - `src/components/external-importer/ImportMappingColumns.tsx` — `pedigree-domain` — Spreadsheet column-mapping preview, saved recipes and column selects split from `ImportMappingSection.tsx`.
 - `src/domain/exporters/registry/builtinExporterBodies.ts` — `pedigree-domain` — Built-in exporter descriptor metadata and payload bodies split from `builtinExporters.ts`: CSV, pedigree, showcase, binder, report, calendar, HerdBoss, transfer, worksheet and Evans XML exporters.

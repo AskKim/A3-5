@@ -180,7 +180,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4695
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4699
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -487,7 +487,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** A processed harvest row no longer shows a later Scheduled date, or the findings page records the chosen data rule.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/components/economics/ProcessingTab.tsx` :: Scheduled: {formatReadableDate(log.scheduledDateIso)}
+  - `src/components/EconomicsLedgerScreen.tsx` :: @askkim/pedigree-economics/EconomicsLedgerScreen
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Processed-harvest scheduled date
 
 ### Decide the empty sentence Reports shows for each report
@@ -511,7 +511,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** The ProjectsTab heading and button name only the youth organization whose switch is on.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/components/economics/ProjectsTab.tsx` :: No {youthBooksLabel} Project Record Books Yet
+  - `src/components/EconomicsLedgerScreen.tsx` :: @askkim/pedigree-economics/EconomicsLedgerScreen
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: ProjectsTab one-organisation wording
 
 ## Imports and offline
