@@ -3,7 +3,7 @@ import {
   buildWoolLeaderboard,
   computeShearDueBadge,
   summarizeWoolLeaderboard,
-} from '../woolLeaderboard';
+} from '@askkim/wool/woolLeaderboard';
 import { WoolHarvest } from '../models';
 
 function makeHarvest(overrides: Partial<WoolHarvest> = {}): WoolHarvest {

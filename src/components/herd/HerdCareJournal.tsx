@@ -39,6 +39,8 @@ import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
+import { mergeDictatedText } from '../../domain/voiceDictationSupport';
+import { useVoiceDictation } from '../../hooks/useVoiceDictation';
 import {
   formatBodyConditionScore,
   OLD_BODY_CONDITION_NOTE,
@@ -168,6 +170,15 @@ export function HerdCareJournal({
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
   const [dateRefusal, setDateRefusal] = useState<string | null>(null);
+  const {
+    supported: dictationSupported,
+    dictating,
+    preview: dictationPreview,
+    setPreview: setDictationPreview,
+    status: dictationStatus,
+    start: startDictation,
+    stop: stopDictation,
+  } = useVoiceDictation();
   const dateInputRef = useRef<HTMLInputElement | null>(null);
   const weightInputRef = useRef<HTMLInputElement | null>(null);
   const logToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -223,6 +234,10 @@ export function HerdCareJournal({
   const careLogTypes = showsEnabled
     ? CARE_LOG_TYPES
     : CARE_LOG_TYPES.filter((type) => type !== 'Show / Leg');
+  const insertDictation = () => {
+    setLogNotes((prev) => mergeDictatedText(prev, dictationPreview));
+  };
+
   return (
     <div className="space-y-3">
       <div className="care-journal-head flex items-center justify-between gap-3">
@@ -468,6 +483,42 @@ export function HerdCareJournal({
               className={SHARED_CLASS_3}
             />
           </label>
+
+          {dictationSupported && (
+            <div className="space-y-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-[var(--workspace-muted)]">Dictate a note</span>
+                <button
+                  type="button"
+                  onClick={dictating ? stopDictation : startDictation}
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold"
+                >
+                  {dictating ? 'Stop dictation' : 'Dictate'}
+                </button>
+                <button
+                  type="button"
+                  onClick={insertDictation}
+                  disabled={!dictationPreview.trim()}
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
+                >
+                  Use dictated text
+                </button>
+              </div>
+              <label htmlFor="care-dictation-preview" className="block text-xs font-medium text-[var(--workspace-muted)]">
+                Dictated preview (review and edit before saving)
+              </label>
+              <textarea
+                id="care-dictation-preview"
+                value={dictationPreview}
+                onChange={(e) => setDictationPreview(e.target.value)}
+                rows={3}
+                className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+              />
+              <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+                {dictationStatus}
+              </p>
+            </div>
+          )}
 
           {logType === 'Health / Vet' && (
             <div className={SHARED_CLASS_5}>

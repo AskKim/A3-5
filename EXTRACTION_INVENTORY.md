@@ -861,6 +861,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/memoTemplates.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/sourceBreederDirectory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/quietHours.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/voiceDictationSupport.ts` — `pedigree-domain` — Pure helper: voice dictation support for barn notes.
 - `src/domain/transferPacket.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/qrCardDeepLink.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/compareTwoAnimals.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -872,6 +873,9 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/savedViews.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/growoutSpaceCalc.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/weanSplitPlan.ts` — `pedigree-domain` — Wean & Split Litter summary and disposition mapping (WO-79).
+- `src/domain/penMoveActions.ts` — `pedigree-domain` — Tap-to-move and pen-swap helpers for the facility board (WO-100).
+- `src/domain/downsizePreview.ts` — `pedigree-domain` — Read-only what-if downsize capacity and feed preview (WO-102).
+- `src/domain/ocrDraftSwap.ts` — `pedigree-domain` — OCR draft swap, suspicious-slot checks, zoom and UTC date helpers for the scanned pedigree review (WO-101).
 - `src/domain/batchWeightDrafts.ts` — `pedigree-domain` — Bench table-mode draft validation, invalid-row counts and save payload builder (WO-82).
 - `src/domain/pedigreeGapFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/sequentialTattooId.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.

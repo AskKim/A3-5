@@ -62,6 +62,13 @@ interface FacilityPenCardProps {
   handleLogMaintenanceDone: (cage: CageLocation) => Promise<void>;
   handleAdjustFeedStock: (cage: CageLocation, delta: number) => Promise<void>;
   handleQuickAssign: (cage: CageLocation, animalId: string) => Promise<void>;
+  moveMode?: boolean;
+  pickedAnimalId?: string | null;
+  swapMode?: boolean;
+  swapFirstPenLabel?: string | null;
+  onPickUpAnimal?: (animalId: string, animalName: string) => void;
+  onPlaceInPen?: (cage: CageLocation) => Promise<void> | void;
+  onSelectSwapPen?: (cage: CageLocation) => Promise<void> | void;
   confirmPenCageAssign: () => Promise<void>;
   savePenEditedCage: (cage: CageLocation) => Promise<void>;
   feedEnabled: boolean;
@@ -92,6 +99,13 @@ export function FacilityPenCard({
   handleLogMaintenanceDone,
   handleAdjustFeedStock,
   handleQuickAssign,
+  moveMode,
+  pickedAnimalId,
+  swapMode,
+  swapFirstPenLabel,
+  onPickUpAnimal,
+  onPlaceInPen,
+  onSelectSwapPen,
   confirmPenCageAssign,
   savePenEditedCage,
   feedEnabled,
@@ -249,8 +263,18 @@ export function FacilityPenCard({
                 >
                   <button
                     type="button"
-                    onClick={() => onOpenAnimal(occ.id)}
-                    className="font-medium hover:text-[var(--workspace-sage)] hover:underline text-left"
+                    onClick={() => {
+                      if (moveMode && onPickUpAnimal) {
+                        onPickUpAnimal(occ.id, occ.name);
+                      } else {
+                        onOpenAnimal(occ.id);
+                      }
+                    }}
+                    className={`font-medium text-left ${
+                      moveMode
+                        ? 'hover:text-[var(--workspace-sage)] underline'
+                        : 'hover:text-[var(--workspace-sage)] hover:underline'
+                    } ${pickedAnimalId === occ.id ? 'text-[var(--workspace-sage)] font-semibold' : ''}`}
                   >
                     {occ.name}
                     {occ.tattoo ? (
@@ -277,6 +301,34 @@ export function FacilityPenCard({
           </div>
         ) : (
           <div className="text-[11px] text-[var(--workspace-muted)] italic">Open / Unassigned</div>
+        )}
+
+        {/* Move / swap mode actions */}
+        {(moveMode || swapMode) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {moveMode && pickedAnimalId && onPlaceInPen && (
+              <button
+                type="button"
+                onClick={() => void onPlaceInPen(cage)}
+                className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5"
+              >
+                Place here
+              </button>
+            )}
+            {swapMode && onSelectSwapPen && (
+              <button
+                type="button"
+                onClick={() => void onSelectSwapPen(cage)}
+                className={`min-h-11 px-3 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 ${
+                  swapFirstPenLabel === cage.label
+                    ? 'bg-[var(--workspace-sage)] border-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                    : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                }`}
+              >
+                {swapFirstPenLabel === cage.label ? 'Selected' : 'Select this pen'}
+              </button>
+            )}
+          </div>
         )}
 
         {/* Feedlot Inventory Link */}

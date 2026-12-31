@@ -36,6 +36,7 @@ import {
   buildBarnSitterSheetHtml,
 } from '../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { previewDownsize } from '../domain/downsizePreview';
 import { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
 import { FacilityPenCard } from './facility/FacilityPenCard';
@@ -94,6 +95,16 @@ export function FacilityPenBoard({
     html: string;
   } | null>(null);
 
+  // Move mode (tap to pick up, tap to place) + swap-two-pens helper state.
+  const [moveMode, setMoveMode] = useState(false);
+  const [downsizeOpen, setDownsizeOpen] = useState(false);
+  const [downsizeSelected, setDownsizeSelected] = useState<Set<string>>(new Set());
+  const downsizeToggleRef = useRef<HTMLButtonElement>(null);
+  const [pickedAnimalId, setPickedAnimalId] = useState<string | null>(null);
+  const [moveFeedback, setMoveFeedback] = useState<string>('');
+  const [swapMode, setSwapMode] = useState(false);
+  const [swapFirstPenLabel, setSwapFirstPenLabel] = useState<string | null>(null);
+
   const actionLock = useAsyncKeyedLock();
   const highlightScrolledRef = useRef<string | null>(null);
 
@@ -122,6 +133,29 @@ export function FacilityPenBoard({
     }
   }, [highlightedCageId, boardModel.byCageId]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (moveMode) {
+          setMoveMode(false);
+          setPickedAnimalId(null);
+          setMoveFeedback('Move mode closed.');
+        }
+        if (swapMode) {
+          setSwapMode(false);
+          setSwapFirstPenLabel(null);
+          setMoveFeedback('Swap mode closed.');
+        }
+        if (downsizeOpen) {
+          setDownsizeOpen(false);
+          downsizeToggleRef.current?.focus();
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [moveMode, swapMode, downsizeOpen]);
+
   const visibleSections = useMemo(() => {
     return boardModel.sections
       .filter((sec) => selectedSectionKey === 'all' || sec.sectionKey === selectedSectionKey)
@@ -148,6 +182,16 @@ export function FacilityPenBoard({
     }
     return out;
   }, [boardModel.sections]);
+
+  const downsizePreviewResult = useMemo(() => {
+    const derived = animals.map((a) => ({
+      id: a.id,
+      cageId: a.cageLocation,
+      plannedSaleDownsize: downsizeSelected.has(a.id),
+      salePrice: (a.askingPriceCents ?? 0) / 100,
+    }));
+    return previewDownsize({ animals: derived, feedLogs: [], asOfDate: todayDateIso() });
+  }, [animals, downsizeSelected]);
 
   const savePenEditedCage = async (cage: CageLocation) => {
     if (!editDraft || !editDraft.label.trim()) return;
@@ -237,6 +281,52 @@ export function FacilityPenBoard({
     });
   };
 
+  const handlePickUpAnimal = (animalId: string, animalName: string) => {
+    setPickedAnimalId(animalId);
+    setMoveFeedback(`Picked up ${animalName}. Tap a destination pen to place.`);
+  };
+
+  const handlePlaceInPen = async (cage: CageLocation) => {
+    if (!pickedAnimalId || !onAssignAnimalToCage) return;
+    const animal = assignableAnimals.find((a) => a.id === pickedAnimalId);
+    const name = animal?.name || pickedAnimalId;
+    await handleQuickAssign(cage, pickedAnimalId);
+    setPickedAnimalId(null);
+    setMoveFeedback(`Placed ${name} in ${cage.label}.`);
+  };
+
+  const handleSwapPenSelect = async (cage: CageLocation) => {
+    if (!onAssignAnimalToCage) return;
+    if (!swapFirstPenLabel) {
+      setSwapFirstPenLabel(cage.label);
+      setMoveFeedback(`Selected ${cage.label}. Tap a second pen to swap.`);
+      return;
+    }
+    if (swapFirstPenLabel === cage.label) {
+      setMoveFeedback('Choose a different pen.');
+      return;
+    }
+    const first = swapFirstPenLabel;
+    const second = cage.label;
+    const animalsInFirst = allOccupiedAnimals.filter(
+      (a) => (a.cageLocation || '').trim().toLowerCase() === first.trim().toLowerCase()
+    );
+    const animalsInSecond = allOccupiedAnimals.filter(
+      (a) => (a.cageLocation || '').trim().toLowerCase() === second.trim().toLowerCase()
+    );
+    // Move first->second
+    for (const a of animalsInFirst) {
+      await onAssignAnimalToCage(a.id, second);
+    }
+    // Move second->first
+    for (const a of animalsInSecond) {
+      await onAssignAnimalToCage(a.id, first);
+    }
+    setSwapFirstPenLabel(null);
+    setSwapMode(false);
+    setMoveFeedback(`Swapped ${first} and ${second}.`);
+  };
+
   const handleLogMaintenanceDone = async (cage: CageLocation) => {
     const today = todayDateIso();
     await actionLock.runKeyLocked(`maint:${cage.id}`, async () => {
@@ -307,6 +397,13 @@ export function FacilityPenBoard({
       handleLogMaintenanceDone={handleLogMaintenanceDone}
       handleAdjustFeedStock={handleAdjustFeedStock}
       handleQuickAssign={handleQuickAssign}
+      moveMode={moveMode}
+      pickedAnimalId={pickedAnimalId}
+      swapMode={swapMode}
+      swapFirstPenLabel={swapFirstPenLabel}
+      onPickUpAnimal={handlePickUpAnimal}
+      onPlaceInPen={handlePlaceInPen}
+      onSelectSwapPen={handleSwapPenSelect}
       confirmPenCageAssign={confirmPenCageAssign}
       savePenEditedCage={savePenEditedCage}
       feedEnabled={feedEnabled}
@@ -510,6 +607,105 @@ export function FacilityPenBoard({
           </div>
         </div>
       )}
+
+      {/* Move mode + swap-two-pens helper toolbar */}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <button
+          type="button"
+          aria-pressed={moveMode}
+          onClick={() => {
+            setMoveMode((v) => !v);
+            setPickedAnimalId(null);
+            setSwapMode(false);
+            setSwapFirstPenLabel(null);
+            setMoveFeedback(moveMode ? 'Move mode closed.' : 'Move mode: tap an animal to pick it up.');
+          }}
+          className={`min-h-11 px-3 py-1.5 rounded-lg border font-semibold inline-flex items-center gap-1.5 ${
+            moveMode
+              ? 'bg-[var(--workspace-sage)] border-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+              : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+          }`}
+        >
+          {moveMode ? 'Exit Move Mode' : 'Move Mode'}
+        </button>
+        <button
+          type="button"
+          aria-pressed={swapMode}
+          onClick={() => {
+            setSwapMode((v) => !v);
+            setSwapFirstPenLabel(null);
+            setMoveMode(false);
+            setPickedAnimalId(null);
+            setMoveFeedback(swapMode ? 'Swap mode closed.' : 'Swap mode: tap two pens to swap their occupants.');
+          }}
+          className={`min-h-11 px-3 py-1.5 rounded-lg border font-semibold inline-flex items-center gap-1.5 ${
+            swapMode
+              ? 'bg-[var(--workspace-sage)] border-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+              : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+          }`}
+        >
+          {swapMode ? 'Exit Swap Mode' : 'Swap Two Pens'}
+        </button>
+        <div
+          role="status"
+          aria-live="polite"
+          className="text-[11px] text-[var(--workspace-muted)] min-h-[1.25rem]"
+        >
+          {moveFeedback}
+        </div>
+      </div>
+
+      {/* What if I sell or downsize? panel */}
+      <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
+        <button
+          type="button"
+          ref={downsizeToggleRef}
+          onClick={() => setDownsizeOpen((v) => !v)}
+          aria-expanded={downsizeOpen}
+          className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          {downsizeOpen ? 'Hide' : 'What if I sell or downsize?'}
+        </button>
+        {downsizeOpen && (
+          <div className="space-y-2">
+            <div
+              role="status"
+              aria-live="polite"
+              className="text-xs text-[var(--workspace-ink)] min-h-[1.25rem]"
+            >
+              Cages freed: {downsizePreviewResult.cagesFreed} · Feed saved per month:{' '}
+              {downsizePreviewResult.feedSavedPerMonth} · Projected sale value:{' '}
+              {downsizePreviewResult.projectedSaleValue}
+            </div>
+            <ul className="space-y-1 max-h-48 overflow-y-auto">
+              {animals.map((a) => (
+                <li key={a.id}>
+                  <label
+                    htmlFor={`downsize-${a.id}`}
+                    className="flex items-center gap-2 min-h-11 text-xs cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--workspace-sage)]"
+                  >
+                    <input
+                      type="checkbox"
+                      id={`downsize-${a.id}`}
+                      checked={downsizeSelected.has(a.id)}
+                      onChange={(e) => {
+                        setDownsizeSelected((prev) => {
+                          const next = new Set(prev);
+                          if (e.target.checked) next.add(a.id);
+                          else next.delete(a.id);
+                          return next;
+                        });
+                      }}
+                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    />
+                    <span className="truncate">{a.name || a.id}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
 
       {/* Unregistered Housing Labels & Unassigned Stock Bar */}
       {(boardModel.unregisteredCages.length > 0 || boardModel.totals.unassignedCount > 0) && (

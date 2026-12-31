@@ -8,7 +8,10 @@
  * Presentational component module; state and handlers stay in its host or hook.
  */
 
-import { ChevronDown, ChevronUp, FileText } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, ChevronUp, FileText, ZoomIn, ZoomOut } from 'lucide-react';
+
+import { clampOcrPreviewZoom, resetOcrPreviewZoom, swapOcrDraftSireDam, zoomInOcrPreview, zoomOutOcrPreview } from '../../domain/ocrDraftSwap';
 
 import type { PedigreeOcrScannerPanelProps, H } from './shared';
 
@@ -31,7 +34,11 @@ export function PedigreeOcrScannerPanelPart2(props: PedigreeOcrScannerPanelProps
     speciesSuggestions,
     openGenerations,
     setOpenGenerations,
+    setSlotsByPageIdx,
+    setStagedSuccessMessage,
   } = props;
+
+  const [previewZoom, setPreviewZoom] = useState<number>(1);
 
   if (!session || !activePage) return null;
 
@@ -72,11 +79,53 @@ export function PedigreeOcrScannerPanelPart2(props: PedigreeOcrScannerPanelProps
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         {previewObjectUrl && (
           <div className="p-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-col gap-2">
-            <img
-              src={previewObjectUrl}
-              alt={`Preview of ${session.sourceFileName}`}
-              className="w-full max-h-44 object-contain rounded-lg bg-white border border-[var(--workspace-border)]"
-            />
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <label htmlFor={`${baseId}-preview-zoom`} className="font-medium text-[var(--workspace-muted)]">
+                Zoom
+              </label>
+              <button
+                type="button"
+                aria-label="Zoom out preview"
+                onClick={() => setPreviewZoom((v) => zoomOutOcrPreview(v))}
+                className="min-h-11 min-w-11 px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] inline-flex items-center justify-center"
+              >
+                <ZoomOut className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <input
+                id={`${baseId}-preview-zoom`}
+                type="range"
+                min={1}
+                max={4}
+                step={0.25}
+                value={previewZoom}
+                onChange={(e) => setPreviewZoom(clampOcrPreviewZoom(Number(e.target.value)))}
+                className="flex-1 min-h-11 min-w-0"
+                aria-label="Preview zoom level"
+              />
+              <button
+                type="button"
+                aria-label="Zoom in preview"
+                onClick={() => setPreviewZoom((v) => zoomInOcrPreview(v))}
+                className="min-h-11 min-w-11 px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] inline-flex items-center justify-center"
+              >
+                <ZoomIn className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewZoom(resetOcrPreviewZoom())}
+                className="min-h-11 px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+              >
+                Reset
+              </button>
+            </div>
+            <div className="overflow-auto max-h-64 rounded-lg bg-white border border-[var(--workspace-border)]" tabIndex={0} aria-label="Pinned scan preview">
+              <img
+                src={previewObjectUrl}
+                alt={`Preview of ${session.sourceFileName}`}
+                className="max-w-none rounded-lg"
+                style={{ transform: `scale(${previewZoom})`, transformOrigin: 'top left' }}
+              />
+            </div>
             <span className="text-[11px] font-mono text-[var(--workspace-muted)] truncate">
               {session.sourceFileName}
             </span>
@@ -180,9 +229,24 @@ export function PedigreeOcrScannerPanelPart2(props: PedigreeOcrScannerPanelProps
             <button
               type="button"
               onClick={() => setOpenGenerations({ 0: true, 1: true, 2: true, 3: true })}
-              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+              className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
             >
               Expand All Generations
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSlotsByPageIdx((prev) => ({
+                  ...prev,
+                  [activePageArrayIdx]: swapOcrDraftSireDam(
+                    prev[activePageArrayIdx] ?? []
+                  ),
+                }));
+                setStagedSuccessMessage?.('Swapped Sire and Dam branches.');
+              }}
+              className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)]"
+            >
+              Swap Sire ↔ Dam
             </button>
           </div>
         </div>

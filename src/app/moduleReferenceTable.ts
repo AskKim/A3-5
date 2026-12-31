@@ -233,23 +233,23 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'p2p-sync',
     title: 'LAN device-to-device sync',
     summary:
-      'LAN/WebRTC delta sync plus file and shared-folder delta transfers: two devices on a network pair with Offer/Answer codes, swap changes, no server; passphrase optional. Not printed QR path: QR opens records or links, never a herd.',
+      'LAN/WebRTC delta sync plus file and shared-folder delta transfers: two devices on a network pair with Offer/Answer codes, swap changes, no server; passphrase optional. QR opens records or links, never a herd.',
     suite: 'src/domain/__tests__/p2pSyncProtocol.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden: LAN device-to-device sync is not released. Shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk next build once cloud folder sync is hidden too — and Tasks Gantt loses LAN P2P Outbox trigger and drawer. Settings drops Sync labels and peer/cloud preview notice. Delta outbox/protocol facades stay for store and scheduler.',
+      'Hidden: LAN device-to-device sync is not released. Shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk next build once cloud-sync is hidden too — and Tasks Gantt loses LAN P2P Outbox trigger and drawer. Settings drops Sync labels and peer/cloud preview notice. Delta outbox/protocol facades stay for store and scheduler.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
     title: 'Cloud folder sync',
     summary:
-      'Optional sync through a user-chosen cloud folder (Drive or a local folder), including permission re-confirmation.',
+      'Opt-in Google Drive AppFolder or OneDrive AppRoot sync: delta chunks, rolling backups, memory-only token, 403/507 quota pause.',
     suite: 'src/domain/__tests__/cloudAppFolderSync.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden: cloud folder sync is not released. The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build because its peer half is hidden too — and Settings loses the cloud quota alert and the peer/cloud preview notice; folder adapter stays for Settings actions.',
+      'Hidden: cloud app-folder sync is not released. The cloud panel leaves the hub; with peer sync hidden too, Sync / Multi-Device is stubbed out of the hub chunk next build. Settings loses the cloud quota alert, Sync labels and peer/cloud preview notice; the App loses the global cloud pause banner. The folder adapter stays for store cloud actions.',
   },
   herdboss: {
     id: 'herdboss',
@@ -260,51 +260,51 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden and stubbed out of the keeper build as an unproven import until a real export proves it; the 2026-12-21 Evans ruling names HerdBoss as the same unproven-import case (EVANS-READER-1). Both directions leave together — the HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
+      'Hidden and stubbed out of the keeper build as an unproven import until a real export proves it; the 2026-12-21 Evans ruling names HerdBoss the same unproven-import case (EVANS-READER-1). The HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub together; the keeper build stubs its reader, taking its HerdBoss-only tables and passes, and the normalizer stays for the shared import engine. The transfer-table exporter descriptor stays in the shared exporters registry, but the hub drops its card.',
   },
   evans: {
     id: 'evans',
-    title: 'Evans XML import and export',
+    title: 'Evans XML export',
     summary:
-      'Reads an Evans XML export (ExportedData .XML file, not a .XPEDX file) into a review, installs animals with their sire and dam links, and writes the same XML shape back out.',
+      'Reads an Evans XML export (ExportedData .XML file, not a .XPEDX file) into a review, installs animals with their sire and dam links, and writes an Animals-only file for one species, other eight sections empty.',
     suite: 'src/domain/__tests__/importerHelpers.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden until a real Evans XML export proves the import (Bea, 2026-12-21, under Kim’s 2026-12-14 rule). The Evans XML entry leaves the File type selector and the export card leaves the hub; the reader, preview and writer are stubbed out of the keeper build, so the keeper precache carries none of its bytes. Unhiding is a separate landing after the real-file proof.',
+      'Hidden until a real export proves the import (Bea, 2026-12-21, Kim’s 2026-12-14 rule). The Evans XML export option and card leave the File type selector and hub; the keeper build stubs the importer and writer, so reader and preview leave too, but the export descriptor stays in the shared registry. Unhiding is a later landing after the proof.',
   },
   'pedigree-print': {
     id: 'pedigree-print',
     title: 'Formal pedigree certificate',
     summary:
-      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Classic Full Tree” is only one layout preset of it, not a file format or another app’s file.',
+      'Writes the formal multi-generation .HTM pedigree certificate, previewed with Share HTML File, Save HTML File, Save PDF and Print; “Classic Full Tree” is only a layout preset, not a file format or another app’s file.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Only the Formal Pedigree card leaves the hub; the pedigree screen’s own preview and print stay, because they call the same builder directly. The exporter section is stubbed only once every export format is hidden.',
+      'Only the Formal Pedigree card leaves the hub; the pedigree screen’s Export .HTM / Print PDF and herd profile’s Print or save PDF stay, calling the same builder. The exporter section is stubbed only once every format is hidden.',
   },
   'pedigree-cards': {
     id: 'pedigree-cards',
     title: 'Share cards & breeder showcase',
     summary:
-      'The shareable pedigree card and the zero-server breeder showcase with its for-sale catalog page.',
+      'The Shareable Pedigree Card and Zero-Server Breeder Showcase & For-Sale Catalog.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the sales/showcase documents were never proven on a device, and the core promise is the ordinary pedigree. The two shareable document cards leave the hub, the herd toolbar loses its For-Sale Catalog button, the animal page loses Showcase, and the animal editor stops offering the For Sale listing block. The formal certificate, its print/save and Share .HTM stay. The exporter section is stubbed only once every export format is hidden.',
+      'Hidden: sales/showcase documents were never proven on a device; the core promise is the ordinary pedigree. Two shareable cards leave the hub; the herd toolbar loses For-Sale Catalog, the animal page Showcase, the animal editor For Sale block, the pedigree screen Share Card and preview Shareable Card (.HTML). The Formal Certificate keeps Share HTML File, Save HTML File, Save PDF and Print. The exporter section is stubbed once every format is hidden.',
   },
   'cage-cards': {
     id: 'cage-cards',
-    title: 'Cage, hutch & pen cards',
+    title: 'Cage & kennel cards',
     summary:
-      '4×2 thermal cage card, hutch card and pen name tag, and the 8-up cage-card sheet with cut guides.',
+      '4×2 thermal cage card and the 8-up Cage / Kennel Cards sheet (2×4 grid) with cut guides.',
     suite: 'src/domain/__tests__/batchPrint.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden for this tag because the printed card surface has not been verified against a real thermal printer or sheet cut. The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. QR card buttons belong to `qr-codes`, not this module, and keep their QR codes.'
+      'Hidden for this tag because the printed card surface has not been verified against a real thermal printer or sheet cut. The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards (8-Up) layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
   },
   importExport: {
     id: 'importExport',
@@ -323,23 +323,23 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'dashboard',
     title: 'Species Dashboard',
     summary:
-      'The per-species start screen: pregnancies due, today’s tasks, ready-to-breed animals and quick actions.',
+      'Per-species start screen: quick actions, kindling card, open tasks and hub modules.',
     suite: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the screen, its cards and its shortcuts. The change lands at the next build.',
+      'Route id — hiding it removes the screen, nav entry and D shortcut; home cards stay but lose Open Hub. The change lands at the next build.',
   },
   herd: {
     id: 'herd',
     title: 'Herd Registry',
     summary:
-      'Every animal for the active species: search, filters, sorting, bulk archive and the animal care page.',
+      'Every animal for the active species: search, filters, sort, bulk actions, animal page.',
     suite: 'src/components/__tests__/herdRegistry.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the registry and every card that links to it. The change lands at the next build.',
+      'Route id — hiding it removes the registry, nav entry and R shortcut; herd links go Home. The change lands at the next build.',
   },
   bench: {
     id: 'bench',
@@ -354,36 +354,36 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   breeding: {
     id: 'breeding',
-    title: 'Breeding lab',
+    title: 'Breeding Record',
     summary:
-      'Breeding records, due-date maths, pairing matrix and the genetics prediction behind a planned litter.',
+      'Pairing logger, due-date tasks, calendar and litter ledger.',
     suite: 'src/components/__tests__/breedingScreen.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — also removed from the dashboard quick actions. The change lands at the next build.',
+      'Route id — nav entry, B shortcut, dashboard quick action go; links go Home, Growth Lab hides too. The change lands at the next build.',
   },
   growth: {
     id: 'growth',
     title: 'Growth & Survival Lab',
     summary:
-      'Comparative weight-at-age curves, rate of gain (ADG) charts, target curves and litter survival rankings.',
+      'Comparative weight-at-age and ADG charts, target curves, seasonal litter survival curves and parent rankings.',
     suite: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s HIDE-GROWTH-1 ruling (2026-12-15). Route id — owned by breeding; hiding it removes the Growth & Survival Lab screen, its Breeding page button, the top-bar link, the animal-page Growth Chart button, the herd bulk Compare Rate of Gain button and the litter outcome milestones card. Stored weights, target curves and milestones stay readable in backups and imports.',
+      'Hidden by Kim’s HIDE-GROWTH-1 ruling (2026-12-15). Route id — owned by breeding; hides the screen, Breeding page button, top-bar/More links, animal-page Growth Chart button and weight trend chart, herd Compare Rate of Gain button and Litter Weight-Gain Milestones card. Weights, care entries, target curves, milestones stay in backups and imports; Log weight or care stays.',
   },
   pedigree: {
     id: 'pedigree',
     title: 'Pedigree Explorer',
     summary:
-      'Interactive ancestry tree with inbreeding coefficients, ancestor drilling and printable pedigrees.',
+      '3–8-gen interactive tree with COI, ancestor drilling and printable pedigrees.',
     suite: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the ancestry explorer and its nav entry; no other screen embeds the tree. The change lands at the next build.',
+      'Route id — hides screen, nav, P shortcut, quick action, Herd Pedigree button; links go Home. Bench Pedigree / Print stays (defect); Herd formal print stays.',
     checks: [
       {
         by: 'ai',
@@ -402,7 +402,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Feed stays off for now; it is intertwined with the other four and returning alone will be messy, so it needs its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s decision of 2026-12-14: Feed stays off for now; intertwined with the other four; returning alone needs its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   economics: {
     id: 'economics',
@@ -435,7 +435,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden for this release as a scope cut, not a fault (switched off 2026-12-07 in commit d8a2db74b; recorded in REPORTS_MODULE_OFF_BY_DEFAULT). Route id — hiding it removes the reports screen, its report catalogue and its nav entry. The change lands at the next build.',
+      'Hidden for this release as a scope cut, not a fault (off 2026-12-07 in commit d8a2db74b; REPORTS_MODULE_OFF_BY_DEFAULT). Route id — hiding it removes the reports screen, its report catalogue and its nav entry. The change lands at the next build.',
   },
   memo: {
     id: 'memo',

@@ -10,6 +10,7 @@
 
 import type { PedigreeOcrSlotDraft } from '../../domain/importers/pedigreeOcrParser';
 import type { BiologicalSex } from '../../domain/models';
+import { isEmptyOcrSlot, isSuspiciousOcrSlot } from '../../domain/ocrDraftSwap';
 
 import type { PedigreeOcrScannerPanelProps, H } from './shared';
 
@@ -49,6 +50,16 @@ export function PedigreeOcrScannerPanelPart4(
           {slot.confidence > 0 && (
             <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
               {slot.confidence}% OCR
+            </span>
+          )}
+          {isEmptyOcrSlot(slot) && (
+            <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+              Empty
+            </span>
+          )}
+          {!isEmptyOcrSlot(slot) && isSuspiciousOcrSlot(slot) && (
+            <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]">
+              Suspicious
             </span>
           )}
           <button
