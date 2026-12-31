@@ -16,6 +16,7 @@
  * slice owns the sequencing.
  */
 import { useCallback } from 'react';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import type {
   WorkspaceSnapshot,
   WorkspaceTask,
@@ -199,7 +200,10 @@ export async function updateBreedingOutcomeAction(
     }
     const ops: SyncOperation[] = [];
 
+    let pending: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
     try {
+      pending = await loadPendingKeeperAction();
+      await pending.b('save', currentSnapshot);
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
       const existingKits = listBreedingLitterKits(
@@ -381,6 +385,8 @@ export async function updateBreedingOutcomeAction(
     } catch (err) {
       deps.reportPersistenceFailure('save litter outcome', err);
       return false;
+    } finally {
+      if (pending) await pending.c();
     }
   });
 }
