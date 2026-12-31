@@ -245,7 +245,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
 | `@askkim/pedigree-bench` | `0.1.0-alpha.1` | 3 | Extracted `bench` plugin package (working bench route, queue cards, quick-add modal, treatment preset chips, session helpers), pinned exact on npm. |
-| `@askkim/pedigree-cage-cards` | `0.1.0-alpha.1` | 4 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
+| `@askkim/pedigree-cage-cards` | `0.1.0-alpha.1` | 5 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
 | `@askkim/pedigree-calendar` | `0.1.0-alpha.2` | 21 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
 | `@askkim/pedigree-cards` | `0.1.0-alpha.1` | 3 | Extracted `pedigree-cards` plugin package (shareable pedigree cards, breeder showcase/for-sale catalog, photo watermarking), pinned exact on npm. |
 | `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
