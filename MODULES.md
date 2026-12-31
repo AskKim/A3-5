@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1503
+- **Total Non-Test Source Modules:** 1502
 - **Reusable Framework (non-content-specific):** 113 (7.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1390 (92.5%)
+- **Content-Specific Modules:** 1389 (92.5%)
   - Domain Engines (`src/domain/`): 376
   - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 696
+  - UI Screens & Modals (`src/components/`): 695
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1390)
+## 2. Content-Specific Modules (1389)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (376)
 
@@ -882,7 +882,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (696)
+### Content-Specific UI Screens & Modals (`src/components/`) (695)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1114,7 +1114,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/external-importer/useExternalImporterDiagnostics.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/external-importer/useExternalImporterSetup.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ExternalImporterPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/facility/FacilityPenBoardContent.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/facility/FacilityPenEditDraft.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FacilityPenBoard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FacilityPenBoardPluginProps.ts` | Content-specific React screen, panel, or modal component. |
