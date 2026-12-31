@@ -264,9 +264,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-memo` | `0.1.0-alpha.1` | 4 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
 | `@askkim/pedigree-ownership` | `0.1.0-alpha.1` | 4 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.3` | 16 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
-| `@askkim/pedigree-sample-data` | `0.1.0-alpha.1` | 5 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
+| `@askkim/pedigree-sample-data` | `0.1.0-alpha.1` | 7 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
 | `@askkim/pedigree-shows` | `0.1.0-alpha.3` | 42 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
-| `@askkim/pedigree-tasks` | `0.1.0-alpha.1` | 5 | Extracted `tasks` plugin package (species task list route, hub task block, print helpers, CSV import, snooze/zone filters, seasonal task packs), pinned exact on npm. |
+| `@askkim/pedigree-tasks` | `0.1.0-alpha.1` | 6 | Extracted `tasks` plugin package (species task list route, hub task block, print helpers, CSV import, snooze/zone filters, seasonal task packs), pinned exact on npm. |
 | `@askkim/pwa-cloud-sync` | `0.1.0-alpha.1` | 3 | Generic `cloud-sync` PWA plugin package (Drive AppFolder / OneDrive AppRoot sync, delta chunking, rolling backups, quota circuit breaker), pinned exact on npm. |
 | `@askkim/pwa-diagnostics` | `0.1.0-alpha.5` | 6 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
 | `@askkim/pwa-docs` | `0.1.0-alpha.1` | 3 | Generic `pwa-docs` PWA plugin package (reusable in-app help documentation modal viewer shell), pinned exact on npm. |
@@ -278,8 +278,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 335 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 538 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 334 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 537 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
