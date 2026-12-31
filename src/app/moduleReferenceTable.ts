@@ -297,14 +297,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   'cage-cards': {
     id: 'cage-cards',
-    title: 'Cage, hutch & pen cards',
+    title: 'Cage & kennel cards',
     summary:
-      '4×2 thermal cage card, hutch card and pen name tag, and the 8-up cage-card sheet with cut guides.',
+      '4×2 thermal cage card and the 8-up Cage / Kennel Cards sheet (2×4 grid) with cut guides.',
     suite: 'src/domain/__tests__/batchPrint.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden for this tag because the printed card surface has not been verified against a real thermal printer or sheet cut. The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
+      'Hidden for this tag because the printed card surface has not been verified against a real thermal printer or sheet cut. The animal page loses Cage Card, the facility pen board loses its plain card buttons, and batch print loses its Cage Cards (8-Up) layout; the pedigree layouts and the shared card builders stay. The QR card buttons belong to `qr-codes`, not to this module, and keep printing with QR codes still inside them.',
   },
   importExport: {
     id: 'importExport',
