@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 09:48 CST — chats (chat: freebuff/1f6b8daf2546f14a1c3540c4)
+
+- Did: Built WO-110 show class age-out alerts on A3-5: pure src/domain/showClassTransitions.ts (Junior 6-month and Intermediate 8-month change dates, upcoming transitions sorted by date with animal id and plain sentence, safe empty/missing/bad-date handling) plus 8 tests, EXTRACTION_INVENTORY.md row, and a role=status aria-live=polite Show class changes notice in CalendarScreen.tsx. Calendar and shows stay hidden in the keeper build; manifest untouched.
+- Ref: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission and build PASS; 8 tests pass; dev-server browser at 360 and 1280 showed the notice with the empty state and no console errors.
+- Do not repeat: Nothing waits; owner may delete claim/plan from staging.
+- Chat: freebuff/1f6b8daf2546f14a1c3540c4
+
 ### 2026-12-31 09:12 CST — chats (chat: freebuff/b51fb8feb4449d5c083ee1bb)
 
 - Did: Built WO-113 Slice A on A3-5: added pure src/domain/weatherOverlaySeries.ts (daily weather note builder/validator, UTC extreme-weather day detection with heat/cold thresholds, and point overlay flags/labels) with 8 unit tests, its own row in EXTRACTION_INVENTORY.md
