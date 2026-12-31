@@ -180,7 +180,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4694
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4695
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
