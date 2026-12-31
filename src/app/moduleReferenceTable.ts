@@ -378,12 +378,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'pedigree',
     title: 'Pedigree Explorer',
     summary:
-      'Interactive ancestry tree with inbreeding coefficients, ancestor drilling and printable pedigrees.',
+      '3–8-gen interactive tree with COI, ancestor drilling and printable pedigrees.',
     suite: 'src/components/__tests__/pedigreeExplorer.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the ancestry explorer and its nav entry; no other screen embeds the tree. The change lands at the next build.',
+      'Route id — hides screen, nav, P shortcut, quick action, Herd Pedigree button; links go Home. Bench Pedigree / Print stays (defect); Herd formal print stays.',
     checks: [
       {
         by: 'ai',

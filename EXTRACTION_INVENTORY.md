@@ -251,7 +251,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/growthAnalytics/growthSeries.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/growthAnalytics/chartModel.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/growthAnalytics/formatting.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/growthTargetStatus.ts` — `pedigree-domain` — Pure growth target curve status check.
+- `src/domain/growthTargetStatus.ts` — `pedigree-domain` — Pure growth target curve status check (WO-103).
 - `src/domain/handoverPack.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/healthReference.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/healthReferenceConcerns/shared.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
