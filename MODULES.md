@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1586
-- **Reusable Framework (non-content-specific):** 113 (7.1%)
+- **Total Non-Test Source Modules:** 1570
+- **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1473 (92.9%)
+- **Content-Specific Modules:** 1457 (92.8%)
   - Domain Engines (`src/domain/`): 379
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 777
+  - UI Screens & Modals (`src/components/`): 761
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1473)
+## 2. Content-Specific Modules (1457)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (379)
 
@@ -884,7 +884,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (777)
+### Content-Specific UI Screens & Modals (`src/components/`) (761)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1026,22 +1026,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/calendarScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/calendarScreen/useCalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/BuyerMessagesPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/ClientFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/ClientsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/CompleteSaleDialog.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/CrmClientPicker.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/CrmOptionList.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/crmSelectors.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/crmTypes.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/CrmWorkspace.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/PaymentDialog.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/ReservationFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/ReservationsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/SourceBreedersPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/WaitlistFormDialog.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/client-crm/WaitlistTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ClientCrmScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CloudAppFolderSyncPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/coatExplorer/SandboxGenotypeEditor.tsx` | Content-specific React screen, panel, or modal component. |

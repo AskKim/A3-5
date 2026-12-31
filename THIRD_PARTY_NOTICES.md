@@ -21,7 +21,7 @@ under its own licence; nothing here relicenses it.
 | @askkim/pedigree-admin | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pedigree-calendar | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-charts | 0.1.0-alpha.4 | AGPL-3.0-or-later |
-| @askkim/pedigree-crm | 0.1.0-alpha.3 | AGPL-3.0-or-later |
+| @askkim/pedigree-crm | 0.1.0-alpha.6 | AGPL-3.0-or-later |
 | @askkim/pedigree-economics | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-elegs | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-evans | 0.1.0-alpha.1 | AGPL-3.0-or-later |
