@@ -59,12 +59,53 @@ export function normalizeAnimalSex(raw: unknown): BiologicalSex {
   return 'Unknown';
 }
 
+/**
+ * Optional Animal fields copied straight through when present, so no saved field is ever dropped.
+ * Anything not listed here still survives through the unknown-field passthrough at the end.
+ */
+const PRESERVED_ANIMAL_FIELDS = [
+  'deletedAtIso',
+  'needsAttention',
+  'ignoredConflicts',
+  'needsFixLater',
+  'pedigreePending',
+  'pedigreeRequestedDate',
+  'weanedDateIso',
+  'rufusLevel',
+  'suspectedCarrierOf',
+  'confirmedCarrierOf',
+  'clearedCarrierOf',
+  'ownershipArrangement',
+  'ownershipPartnerName',
+  'ownershipReturnDateIso',
+  'ownershipAttributionLine',
+  'culled',
+  'cullKind',
+  'cullDateIso',
+  'cullReason',
+  'deceasedDateIso',
+  'deathCause',
+  'soldDateIso',
+  'salePriceCents',
+  'purchaseCostCents',
+  'buyerName',
+  'forSale',
+  'askingPriceCents',
+  'saleNotes',
+  'importShowName',
+  'importShowAward',
+  'importBatchId',
+  'customFields',
+  'offloadedColdKey',
+  'offloadedAtIso',
+] as const;
+
 export function normalizeAnimalProfileRecord(
   input: Partial<Animal>,
-  fallbackSpecies = 'Rabbit'
+  fallbackSpecies = ''
 ): Animal {
   const now = nowIsoUtc();
-  const species = (input.species || '').trim() || fallbackSpecies;
+  const species = (input.species || '').trim() || (fallbackSpecies || '').trim();
   const genotypeRaw = (input.genotypeRaw || '').trim();
   const genotype =
     Array.isArray(input.genotype) && input.genotype.length > 0
@@ -73,7 +114,7 @@ export function normalizeAnimalProfileRecord(
       ? parseGenotypeString(genotypeRaw, species)
       : [];
 
-  return {
+  const record: Animal = {
     id: (input.id || '').trim() || generateUuid(),
     tattoo: (input.tattoo || '').trim(),
     name: (input.name || '').trim(),
@@ -107,17 +148,29 @@ export function normalizeAnimalProfileRecord(
     ...(input.ownershipType ? { ownershipType: input.ownershipType } : {}),
     ...(input._rev !== undefined ? { _rev: input._rev } : {}),
   };
+
+  const source = input as Record<string, unknown>;
+  const target = record as unknown as Record<string, unknown>;
+  for (const field of PRESERVED_ANIMAL_FIELDS) {
+    const value = source[field];
+    if (value !== undefined) target[field] = value;
+  }
+  for (const [key, value] of Object.entries(source)) {
+    if (value !== undefined && !(key in target)) target[key] = value;
+  }
+
+  return record;
 }
 
 export function validateAnimalProfile(
   input: Partial<Animal>,
-  fallbackSpecies = 'Rabbit'
+  fallbackSpecies = ''
 ): { ok: boolean; errors: string[]; record: Animal } {
   const record = normalizeAnimalProfileRecord(input, fallbackSpecies);
   const errors: string[] = [];
 
   if (!record.name && !record.tattoo) {
-    errors.push('Animal profile requires at least a name or tattoo/ear ID.');
+    errors.push('Animal profile requires at least a name or ID/tag/tattoo.');
   }
   if (!record.species) {
     errors.push('Animal profile requires a species.');
@@ -141,7 +194,7 @@ export function serializeAnimalProfiles(profiles: Animal[]): string {
     format: 'pedigree-animal-profiles',
     schemaVersion: ANIMAL_PROFILE_SCHEMA_VERSION,
     exportedAtIso: nowIsoUtc(),
-    profiles: profiles.map((p) => normalizeAnimalProfileRecord(p, p.species || 'Rabbit')),
+    profiles: profiles.map((p) => normalizeAnimalProfileRecord(p, p.species || '')),
   };
   return JSON.stringify(envelope);
 }
