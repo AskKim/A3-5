@@ -41,15 +41,31 @@ const GIT_HERMETIC_ENV: Record<string, string> = {
   GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
 };
 const savedGitEnv: Record<string, string | undefined> = {};
+const savedPath = process.env.PATH;
 const tempDirs: string[] = [];
+const fixtureTemplates = new Map<boolean, string>();
 
 beforeAll(() => {
   for (const [key, value] of Object.entries(GIT_HERMETIC_ENV)) {
     savedGitEnv[key] = process.env[key];
     process.env[key] = value;
   }
+  // `scripts/land.ts` spawns `npx tsx` for its child checks; npx adds a fresh npm startup to every
+  // call. Point npx at the same local tsx binary through a PATH shim so the child checks still run
+  // as real processes without paying that startup each time.
+  const shimDir = fs.mkdtempSync(path.join(os.tmpdir(), 'land-rules-bin-'));
+  tempDirs.push(shimDir);
+  const shimPath = path.join(shimDir, process.platform === 'win32' ? 'npx.cmd' : 'npx');
+  const shim = process.platform === 'win32'
+    ? `@echo off\r\nshift\r\n"${TSX}" %1 %2 %3 %4 %5 %6 %7 %8 %9\r\n`
+    : `#!/bin/sh\nif [ "$1" = "tsx" ]; then\n  shift\n  exec "${TSX}" "$@"\nfi\necho "unexpected npx call: $*" >&2\nexit 127\n`;
+  fs.writeFileSync(shimPath, shim, 'utf8');
+  fs.chmodSync(shimPath, 0o755);
+  process.env.PATH = `${shimDir}${path.delimiter}${savedPath ?? ''}`;
 });
 afterAll(() => {
+  if (savedPath === undefined) delete process.env.PATH;
+  else process.env.PATH = savedPath;
   for (const [key, value] of Object.entries(savedGitEnv)) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
@@ -65,9 +81,7 @@ function git(dir: string, args: string[]): string {
   return (run.stdout ?? '').trim();
 }
 
-function buildCheckout(includeLanding = true): { repo: string; receiptDir: string } {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'land-rules-receipt-'));
-  tempDirs.push(base);
+function buildCheckoutInto(base: string, includeLanding: boolean): { repo: string; receiptDir: string } {
   const repo = path.join(base, 'repo');
   const receiptDir = path.join(base, 'receipts');
   fs.mkdirSync(receiptDir, { recursive: true });
@@ -95,6 +109,34 @@ function buildCheckout(includeLanding = true): { repo: string; receiptDir: strin
   git(repo, ['commit', '-qm', 'fixture']);
   git(repo, ['remote', 'add', 'origin', bare]);
   git(repo, ['push', '-q', 'origin', 'main']);
+  return { repo, receiptDir };
+}
+
+// Build the seed checkout once per landing shape; each test copies it so the git setup is paid
+// once per file instead of once per test.
+function fixtureTemplate(includeLanding: boolean): string {
+  const cached = fixtureTemplates.get(includeLanding);
+  if (cached && fs.existsSync(cached)) return cached;
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'land-rules-template-'));
+  tempDirs.push(base);
+  buildCheckoutInto(base, includeLanding);
+  fixtureTemplates.set(includeLanding, base);
+  return base;
+}
+
+function buildCheckout(includeLanding = true): { repo: string; receiptDir: string } {
+  const templateBase = fixtureTemplate(includeLanding);
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'land-rules-receipt-'));
+  tempDirs.push(base);
+  fs.cpSync(templateBase, base, { recursive: true });
+  const repo = path.join(base, 'repo');
+  const receiptDir = path.join(base, 'receipts');
+  const configPath = path.join(repo, '.git', 'config');
+  fs.writeFileSync(
+    configPath,
+    fs.readFileSync(configPath, 'utf8').split(templateBase).join(base),
+    'utf8'
+  );
   return { repo, receiptDir };
 }
 
