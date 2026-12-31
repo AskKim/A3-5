@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-31 07:42 CST — bo
+
+- Did: Built WO-107 Slice B on A3-5: wired the pure GC packet helper into the E-Legs screen. Any animal at 3 of 3 legs now shows a min-h-11 Build GC Packet button in src/components/eLegs/ELegsLegRow.tsx; the panel (state in useELegsScreen.ts, leg input built from show results and logged legs in eLegsRows.ts) shows the animal summary, three leg lines, full-size certificate photo refs with size hints, and a role=status aria-live=polite readiness line that says Ready to submit with counts only when the helper is ready, else lists each plain missing-item line. Escape closes the panel and returns focus to the row button. Code commit a7d4c4519a landed on main through Merge Train merge a4dcce4717.
+- Ref: Checks on merged tree: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission, verify:test-baseline (11512 tests) and build all PASS. Browser at 360 and 1280 with console open: 3-leg Buck showed Build GC Packet (44 px) and Ready to submit with 3 legs and 3 certificate photos; Doe showed Not ready to submit with leg 2 has no judge name and never the ready text; Escape closed the panel and focused the same row button; no console errors; scrollWidth 350 = clientWidth 350 at 360 px, no clipped content.
+- Do not repeat: Nothing waits; preset sticky note: e-legs is hidden in release builds, so the browser check used the dev server with the e-legs sandbox override active.
+
 ### 2026-12-31 07:02 CST — bo
 
 - Did: Built WO-107 Slice A on A3-5: added pure src/domain/gcApplicationPacket.ts (animal summary, three leg lines with UTC YYYY-MM-DD show dates, full-size certificate photo references, plain-English ready/notReady result that invents nothing) with 6 unit tests, its envelope row in EXTRACTION_INVENTORY.md as pedigree-domain, and refreshed MODULES.md and docs/knowledge counts; code commit 2de6b832d0 landed on main through Merge Train merge 0abe849e1.
