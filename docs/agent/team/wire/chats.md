@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:20 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle shape 13 handoff source trace on A3-5 main 124e78924: report AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md (staging commit 06d16b5); transfer packet brings one animal plus 3/4-generation ancestors as fresh copies; backup file brings the full workspace; the keeper sync folder only copies full-workspace Backup Copy .vault.zip files into pedigree-vault-archive/ and B must open one manually for a replace-only restore; real Sync/Multi-Device panel is hidden. No src edits, chunks, chunk budget, Vite config, service worker or build change.
+- Ref: Ref: AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md; source trace only, no app run; zero bundle bytes; older 2026-12-19 plan and 2026-12-21 walk noted as history.
+- Do not repeat: Do not repeat: No app-code landing; no src/, scripts/chunk-budget.json, vite.config.ts or src/sw.ts change; build and IDLE_READINGS_2026-12-31.md left as they are.
+- Chat: freebuff/bebbc3fb7728105f32951959
+
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
