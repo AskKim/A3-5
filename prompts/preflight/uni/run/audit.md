@@ -4,7 +4,7 @@
 
 - **Step ID:** attribution-audit
 - **Track & Lifecycle:** sweep track (ai-studio / freebuff) \[REUSABLE\] (never retired by AGENT\_SKIP\_LINE); reads `package-lock.json` and the notices files only
-- **Allowed Diff Scope:** `THIRD_PARTY_NOTICES.md`, `public/THIRD_PARTY_NOTICES.txt`, `LICENSE` (only to restore missing text), `README.md` source-disclosure link, `prompts/preflight/uni/reports/attribution-audit.md`, `prompts/preflight/uni/reports/_triage.md` (one appended line)
+- **Allowed Diff Scope:** `THIRD_PARTY_NOTICES.md`, `LICENSE` (only to restore missing text), `README.md` source-disclosure link, `prompts/preflight/uni/reports/attribution-audit.md`, `prompts/preflight/uni/reports/_triage.md` (one appended line)
 - **Companion Readme:** `prompts/preflight/uni/run/read/audit-readme.md`
 - **Log Entry:** `{ "step_id": "attribution-audit", "branch": "<branch-name>", "version": "<version-tag>", "head_sha": "<HEAD|sandbox-uncommitted>", "platform": "ai-studio", "status": "completed", "completed_at": "<YYYY-MM-DDTHH:MM:SSZ>", "touched_files": ["<every file this run edited>"] }` — list the files actually written; `[]` only when the tree already matched and nothing was rewritten.
 - **Purpose:** Discharge the AGPL-3.0 network-use obligation every time a new build is published, not just at the first release — repair the notices in place, and name every item it could not repair instead of passing it.
@@ -25,7 +25,6 @@
 - **Missing or stale rows are repaired, not reported.** Rewrite the table so every production package in `package-lock.json` appears once with the version and licence the lockfile states, and delete rows the lockfile no longer carries. A stale row is as wrong as a missing one, and "the notices file already existed" is not evidence it was current.
 - **Unreadable input is a blocker, never a guess.** A lockfile that cannot be read or parsed is `STEP_BLOCKED`; a package whose licence field is empty is a flagged row, not an assumed MIT.
 - Note the bundled runtime assets that are not npm packages: the sql.js WASM build, Tesseract worker assets, the bundled icon set, and the three self-hosted brand faces in `public/fonts/` (`Fraunces`, `Plus Jakarta Sans`, `JetBrains Mono`; SIL OFL 1.1, **redistributed** — `public/fonts/OFL.txt` must ship beside them and each family must be named in the notices above). No font is loaded from a CDN: a `fonts.googleapis.com` or `fonts.gstatic.com` reference anywhere in the tracked tree is a blocker, not a note.
-- If `public/THIRD_PARTY_NOTICES.txt` exists, keep it byte-identical to the tracked Markdown copy's content minus Markdown syntax.
 
 # 3\. Hygiene And Provenance
 
@@ -35,7 +34,7 @@
 
 # 4\. Self-Repair Boundary
 
-- **Repaired in place:** add, refresh or delete rows in `THIRD_PARTY_NOTICES.md`; rebuild `public/THIRD_PARTY_NOTICES.txt` when it exists; restore missing `LICENSE` text from its canonical copy; repair the public-source link in `README.md`. After writing, re-read the file, recompute the list and confirm the diff is empty — a repair this step cannot verify is not a repair.
+- **Repaired in place:** add, refresh or delete rows in `THIRD_PARTY_NOTICES.md`; restore missing `LICENSE` text from its canonical copy; repair the public-source link in `README.md`. After writing, re-read the file, recompute the list and confirm the diff is empty — a repair this step cannot verify is not a repair.
 - **Never repaired here:** a licence outside the compatible list (a person decides), a package the lockfile cannot classify, an asset whose licence text is missing, `package-lock.json` itself, any dependency add, remove or upgrade, an existing `## Flagged For Review` entry (it may be resolved with evidence, never deleted or reworded), and anything under `dist/`.
 - **Anything outside that boundary is recorded and escalated, never waved through.** Silence is the failure mode this section exists to prevent.
 

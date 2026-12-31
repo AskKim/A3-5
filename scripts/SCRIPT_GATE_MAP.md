@@ -145,7 +145,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-merge-integrity.ts` | `npm run verify:merge-integrity` | A landing can record that it merged main and still keep its own tree |
 | `scripts/verify-module-hidability.ts` | `gates.json` (`verify:module-hidability`), `npm run verify:module-hidability` | A check that every module can actually leave the build |
 | `scripts/verify-naming.ts` | `gates.json` (`verify:naming`), `npm run verify:naming`, app `src/domain/__tests__/runGatesSpawn.test.ts` | Blocks the app's retired old name from creeping back into files |
-| `scripts/verify-notices.ts` | `gates.json` (`verify:notices`), `npm run verify:notices`, app `src/domain/__tests__/verifyNotices.test.ts` | Checks both third-party notices tables and their count and date stamp against the production dependency tree in `package-lock.json`; `--write` rebuilds them |
+| `scripts/verify-notices.ts` | `gates.json` (`verify:notices`), `npm run verify:notices`, app `src/domain/__tests__/verifyNotices.test.ts` | Checks the third-party notices table and its count and date stamp against the production dependency tree in `package-lock.json`; `--write` rebuilds it |
 | `scripts/verify-offline-deep-links.ts` | `npm run check:offline-deep-links` | npm run check:offline-deep-links answers "does a deep link still open with the… |
 | `scripts/verify-pages-publication.ts` | `gates.json` (`verify:pages-publication`), `npm run verify:pages-publication` | Protects the live GitHub Pages publish path from being simplified or switched off |
 | `scripts/verify-reflow-browser.ts` | `npm run verify:reflow-browser` | Opens the built app at 400% and 200% zoom and fails if… |
