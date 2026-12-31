@@ -102,12 +102,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'read-only-safe-mode',
     title: 'Read-Only Safe Mode',
     summary:
-      'Blocks all herd data writes while browsing and exporting stay available, with persistent top banner and explicit exit.',
+      'Blocks all workspace writes while browsing and exporting stay available, with persistent top banner and explicit exit.',
     suite: 'src/domain/__tests__/readOnlySafeMode.test.ts',
     evidence: 'untested',
-    hideEffect: 'launcher',
+    hideEffect: 'controls',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: ships hidden by default. The shell banner is gated on this module at runtime; the Developer page toggle and the ?safe=1 recovery link set a browser-local override that turns the feature and its banner on without a rebuild. Exiting safe mode clears the override.',
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: ships hidden by default, no build stub. While hidden the write guard is off and the shell banner leaves; the Developer page panel stays, and its toggle or the ?safe=1 link sets a browser-local override that turns safe mode and the banner on without a rebuild. Exiting clears the override.',
   },
   documentation: {
     id: 'documentation',
