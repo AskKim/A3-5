@@ -15,7 +15,7 @@ import {
   type StorageStressGrowthBatch,
 } from '@domain/storageStress';
 import { CARD_CLASS, CLS_2, CLS_3, CLS_4, CLS_5, CLS_7 } from './classNames';
-import { formatSeconds, formatStressBytes } from './format';
+import { formatCount, formatSeconds, formatStressBytes } from './format';
 import type { EdgeReport } from './types';
 
 interface EdgeReportPanelProps {
@@ -45,14 +45,12 @@ export function EdgeReportPanel({ edgeReport, edgeBatches, markedCount }: EdgeRe
       </h2>
       <p className={CLS_7}>
         {edgeReport.refusalKind
-          ? `Refused at ${edgeReport.rows.toLocaleString('en-US')} rows, in the ${(
+          ? `Refused at ${formatCount(edgeReport.rows)} rows, in the ${formatCount(
               edgeReport.refusedBatch?.animals ?? 0
-            ).toLocaleString('en-US')}-animal batch.`
+            )}-animal batch.`
           : edgeReport.capReason
             ? "Stopped at the tool's cap; this phone did not refuse."
-            : `No refusal: every batch fitted, ${edgeReport.rows.toLocaleString(
-                'en-US'
-              )} rows in all.`}
+            : `No refusal: every batch fitted, ${formatCount(edgeReport.rows)} rows in all.`}
       </p>
       {edgeReport.capReason ? (
         <p className={CLS_2}>
@@ -60,8 +58,8 @@ export function EdgeReportPanel({ edgeReport, edgeBatches, markedCount }: EdgeRe
         </p>
       ) : null}
       <p className={CLS_3}>
-        {edgeReport.batchesDone.toLocaleString('en-US')} of{' '}
-        {edgeBatches.length.toLocaleString('en-US')} batches written in{' '}
+        {formatCount(edgeReport.batchesDone)} of{' '}
+        {formatCount(edgeBatches.length)} batches written in{' '}
         {formatSeconds(edgeReport.elapsedMs)}. Bytes written by this run (includes rewrites):{' '}
         {formatStorageStressBytes(edgeReport.bytesWritten)}. Space this site uses in this
         browser:{' '}
@@ -80,7 +78,7 @@ export function EdgeReportPanel({ edgeReport, edgeBatches, markedCount }: EdgeRe
         </p>
       ) : null}
       <p className={CLS_4}>
-        Rows marked for Clear: {markedCount.toLocaleString('en-US')}. Clear removes the stress
+        Rows marked for Clear: {formatCount(markedCount)}. Clear removes the stress
         rows, the photos they hold and this app&apos;s duplicate copy, then reports the space it
         freed.
       </p>

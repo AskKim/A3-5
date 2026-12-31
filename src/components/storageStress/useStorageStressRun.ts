@@ -550,7 +550,16 @@ export function useStorageStressRun(
       stopTimer(elapsed);
       setRowsWritten(written);
       setEdgeReport({
-        rows: written,
+        rows: refused
+          ? edgeDatasetsRef.current.reduce(
+              (sum, dataset) =>
+                sum +
+                dataset.animals.length +
+                dataset.breedings.length +
+                dataset.photos.length,
+              edgeDatasetsRef.current.length ? 1 : 0
+            )
+          : written,
         bytesWritten,
         bytesOnDisk,
         elapsedMs: elapsed,
