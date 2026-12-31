@@ -23,7 +23,8 @@ import {
   summarizeJournalStats,
 } from '@askkim/pedigree-journal/journal';
 import { todayDateIso } from '../domain/models';
-import { isSpeechRecognitionSupported } from '../domain/voiceDictationSupport';
+import { isSpeechRecognitionSupported, mergeDictatedText } from '../domain/voiceDictationSupport';
+import { useVoiceDictation } from '../hooks/useVoiceDictation';
 import type {
   JournalEntry,
   WorkspaceSettings,
@@ -81,6 +82,14 @@ export function JournalScreen({
   const journalDictationSupported = isSpeechRecognitionSupported(
     typeof window !== 'undefined' ? window : null
   );
+  const {
+    dictating: journalDictating,
+    preview: journalDictationPreview,
+    setPreview: setJournalDictationPreview,
+    status: journalDictationStatus,
+    start: startJournalDictation,
+    stop: stopJournalDictation,
+  } = useVoiceDictation();
   const baseId = useId();
 
   const [query, setQuery] = useState('');
@@ -107,6 +116,14 @@ export function JournalScreen({
     setFormError(null);
     setEditorOpen(false);
   }, []);
+
+  const insertJournalDictation = useCallback(() => {
+    setEditor((prev) => ({
+      ...prev,
+      body: mergeDictatedText(prev.body, journalDictationPreview),
+    }));
+    setEditorOpen(true);
+  }, [journalDictationPreview]);
 
   const dialogRef = useAccessibleDialog({
     isOpen: editorOpen,
@@ -300,6 +317,42 @@ export function JournalScreen({
         journalEntries={journalEntries}
         stats={stats}
       />
+
+      {journalDictationSupported && (
+        <div className="space-y-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-[var(--workspace-muted)]">Dictate a journal entry</span>
+            <button
+              type="button"
+              onClick={journalDictating ? stopJournalDictation : startJournalDictation}
+              className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold"
+            >
+              {journalDictating ? 'Stop dictation' : 'Dictate'}
+            </button>
+            <button
+              type="button"
+              onClick={insertJournalDictation}
+              disabled={!journalDictationPreview.trim()}
+              className="min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
+            >
+              Use dictated text
+            </button>
+          </div>
+          <label htmlFor="journal-screen-dictation-preview" className="block text-xs font-medium text-[var(--workspace-muted)]">
+            Dictated preview (review and edit before saving)
+          </label>
+          <textarea
+            id="journal-screen-dictation-preview"
+            value={journalDictationPreview}
+            onChange={(e) => setJournalDictationPreview(e.target.value)}
+            rows={3}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
+          />
+          <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+            {journalDictationStatus}
+          </p>
+        </div>
+      )}
 
       <JournalOnThisDayCard entries={journalEntries} />
 
