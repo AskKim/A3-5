@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1586
+- **Total Non-Test Source Modules:** 1581
 - **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1473 (92.9%)
-  - Domain Engines (`src/domain/`): 379
+- **Content-Specific Modules:** 1468 (92.9%)
+  - Domain Engines (`src/domain/`): 374
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1473)
+## 2. Content-Specific Modules (1468)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (379)
+### Domain Engines & Compatibility Facades (`src/domain/`) (374)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -266,11 +266,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/dashboardPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dashboardQuickActions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/animalStructureIssues.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/recordIntegrityIssues.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/repair.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/report.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthFixers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deepLinkRoutes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/developmentGuardrails.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
