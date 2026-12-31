@@ -80,8 +80,8 @@ export function describeExternalImportFailure(
         return `${named} is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.`;
       }
       if (/\.zip$/i.test(fileName) && /^Could not open ZIP archive/i.test(raw)) {
-        if (/damaged or cut short/i.test(raw)) {
-          return `${named} is damaged or cut short, so it cannot be opened as a ZIP file. Nothing in your records was changed. Pick CSV, JSON, ZIP.`;
+        if (raw.endsWith('!')) {
+          return `${named} is damaged or cut short.${RENAMED_TAIL}`;
         }
         return `${named} is not a ZIP file: it does not open as ZIP.${RENAMED_TAIL}`;
       }

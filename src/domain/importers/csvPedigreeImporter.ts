@@ -11,8 +11,7 @@
  */
 
 import {
-  damagedZipOpenError,
-  isDamagedZipOpenError,
+  isZipMagicBytes,
   MAX_CSV_ROWS,
   sanitizePlainText,
   sanitizeSingleLineText,
@@ -461,12 +460,10 @@ function parseTablePedigreeFiles(
       onEmptyFile: (fileName) => emptyFileNames.push(fileName),
     });
   } catch (err) {
-    const cutZip = inputs.find((input) => {
-      if (!/\.zip$/i.test(input.fileName) || !isDamagedZipOpenError(err, input.bytes)) return false;
-      const archiveName = sanitizeSingleLineText(input.fileName || 'archive.zip', 180) || 'archive.zip';
-      return err instanceof Error && err.message.startsWith(`Could not open ZIP archive "${archiveName}"`);
-    });
-    if (cutZip) throw damagedZipOpenError(cutZip.fileName);
+    const failure = err as Error;
+    if (inputs.some((input) => isZipMagicBytes(input.bytes) && failure.message.includes(input.fileName))) {
+      failure.message += '!';
+    }
     throw err;
   }
   assertNoNewerBackupEntry(entries);
