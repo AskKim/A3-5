@@ -24,7 +24,7 @@ import type {
   ReportColumn,
   ReportRow,
   ReportSummaryMetric,
-} from './reportTypes';
+} from '@askkim/pedigree-reports/reportTypes';
 
 export interface ReportContext {
   snapshot: WorkspaceSnapshot;

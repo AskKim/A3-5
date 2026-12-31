@@ -7,7 +7,7 @@ import {
   generateShowRemarkCardsHtml,
   resolveShowRosterAnimals,
   suggestShowClassLabel,
-} from '../showDocuments';
+} from '@askkim/pedigree-shows/showDocuments';
 import { ShowEvent } from '../models';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from './testFixtures';
 

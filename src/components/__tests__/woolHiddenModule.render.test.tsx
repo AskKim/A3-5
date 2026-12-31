@@ -45,7 +45,7 @@ import {
   buildShowEntryPlainTextSummary,
   generateShowEntryFormHtml,
   generateShowRemarkCardsHtml,
-} from '../../domain/showDocuments';
+} from '@askkim/pedigree-shows/showDocuments';
 import { generateFormalPedigreeHtml } from '../../domain/syncAndExports';
 
 const subject = makeAnimal('subject-1', {
