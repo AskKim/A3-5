@@ -863,6 +863,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/customSpeciesFields.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/carrierTestCandidates.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/taskZoneFilter.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/taxPrepBundle.ts` — `pedigree-domain` — Pure annual tax-prep bundle helper (WO-112 Slice A): groups sale/expense records into tax buckets, totals and copy-paste lines.
 - `src/domain/duplicateAnimalHint.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/dashboardPresets.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/adjacentAnimalNav.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
