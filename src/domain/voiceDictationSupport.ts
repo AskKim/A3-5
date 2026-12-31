@@ -35,6 +35,7 @@ function asText(value: unknown): string {
   try {
     return String(value);
   } catch {
+    // String() can throw on exotic objects; fall back to empty.
     return '';
   }
 }
