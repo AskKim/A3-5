@@ -222,7 +222,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'ocr-parser',
     title: 'OCR parser',
     summary:
-      'Reads text off pedigree cards and vet documents and turns it into animal fields for review before import.',
+      'Reads text off paper pedigree cards and PDF scans and turns it into animal fields for review before import.',
     suite: 'src/domain/__tests__/pedigreeOcrParser.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
