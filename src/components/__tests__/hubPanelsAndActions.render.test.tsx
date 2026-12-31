@@ -399,7 +399,9 @@ describe('useHubImportActions handler group', () => {
 
     expect(onImportDeltaOperations).toHaveBeenCalledWith([op]);
     expect(setSyncFeedback).toHaveBeenCalledWith(
-      expect.stringMatching(/Synced folder "Family Share" \(AES-GCM encrypted\).*1 encrypted peer delta\(s\) skipped/)
+      expect.stringMatching(
+        /Synced folder "Family Share" \(password-locked\).*1 password-locked sync file from other devices was skipped/
+      )
     );
     expect(setFolderSyncBusy).toHaveBeenLastCalledWith(false);
   });
@@ -460,7 +462,7 @@ describe('useHubImportActions handler group', () => {
     expect(reauthorizeBackupSyncFolder).toHaveBeenCalledTimes(1);
     expect(onImportDeltaOperations).toHaveBeenCalledWith([op]);
     expect(setSyncFeedback).toHaveBeenCalledWith(
-      expect.stringMatching(/Resumed & synced folder "Family Share"/)
+      expect.stringMatching(/Resumed and synced folder "Family Share"/)
     );
   });
 
