@@ -59,6 +59,7 @@ import {
   type InspectedChartPoint,
 } from './breeding/GrowthChartPlot';
 import { GrowthTargetCurveEditor } from './breeding/GrowthTargetCurveEditor';
+import { growthTargetStatus } from '../domain/growthTargetStatus';
 import { GrowthAnimalPicker } from './breeding/GrowthAnimalPicker';
 import {
   GrowthSurvivalTab,
@@ -136,6 +137,12 @@ export function GrowthAndSurvivalLab({
     Array<{ id: string; ageDaysInput: string; weightInput: string; weightUnit: WeightUnit; label: string }>
   >([]);
   const targetSaveLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
+
+  // Target weight check panel state
+  const [showTargetCheck, setShowTargetCheck] = useState<boolean>(false);
+  const [targetThresholdPercent, setTargetThresholdPercent] = useState<number>(5);
+  const [exportFormat, setExportFormat] = useState<'svg' | 'png'>('svg');
+  const targetCheckToggleRef = useRef<HTMLButtonElement | null>(null);
 
   // Index weight log counts per animal for quick picker badges/presets
   const weightLogCountByAnimalId = useMemo(() => {
@@ -575,6 +582,90 @@ export function GrowthAndSurvivalLab({
   const { wrapperRef: growthChartRef, positionedHits: growthHitTargets } =
     useSpreadChartHits(growthHitPoints, true);
 
+  // Close the target weight check panel on Escape and restore focus.
+  useEffect(() => {
+    if (!showTargetCheck) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowTargetCheck(false);
+        targetCheckToggleRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showTargetCheck]);
+
+  const growoutAnimals = useMemo(
+    () => animals.filter((a) => isAnimalInHerd(a) && !isAnimalArchived(a)),
+    [animals]
+  );
+
+  const targetStatusRows = useMemo(
+    () =>
+      growoutAnimals.map((animal) => ({
+        animal,
+        result: growthTargetStatus({
+          animal,
+          targetCurve: speciesProfile.targetWeightCurve,
+          asOfDate: todayDateIso(),
+          thresholdPercent: targetThresholdPercent,
+        }),
+      })),
+    [growoutAnimals, speciesProfile.targetWeightCurve, targetThresholdPercent]
+  );
+
+  const behindCount = useMemo(
+    () => targetStatusRows.filter((row) => row.result.status === 'behind').length,
+    [targetStatusRows]
+  );
+
+  const statusLabel = (status: string) => {
+    if (status === 'on-track') return 'on track';
+    if (status === 'behind') return 'behind';
+    if (status === 'no-target') return 'no target';
+    return 'no weight';
+  };
+
+  const handleExportChart = () => {
+    const container = growthChartRef.current;
+    const svg = container?.querySelector('svg');
+    if (!svg) return;
+    const svgString = new XMLSerializer().serializeToString(svg);
+    const downloadBlob = (blob: Blob, filename: string) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    };
+    if (exportFormat === 'png') {
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = chartGeom.width;
+        canvas.height = chartGeom.height;
+        const context = canvas.getContext('2d');
+        if (context) {
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0);
+        }
+        canvas.toBlob((blob) => {
+          if (blob) downloadBlob(blob, 'growth-chart.png');
+          URL.revokeObjectURL(url);
+        }, 'image/png');
+      };
+      image.src = url;
+    } else {
+      downloadBlob(new Blob([svgString], { type: 'image/svg+xml' }), 'growth-chart.svg');
+    }
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -683,6 +774,108 @@ export function GrowthAndSurvivalLab({
               targetCurveSaveError={targetCurveSaveError}
               onSaveTargetWeightCurve={onSaveTargetWeightCurve}
             />
+
+            {/* Target weight check panel */}
+            <div className="space-y-2">
+              <button
+                ref={targetCheckToggleRef}
+                type="button"
+                onClick={() => setShowTargetCheck((value) => !value)}
+                aria-expanded={showTargetCheck}
+                aria-controls={`${baseId}-target-check-panel`}
+                className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+              >
+                Target weight check
+              </button>
+
+              {showTargetCheck && (
+                <div
+                  id={`${baseId}-target-check-panel`}
+                  className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold">Target weight check</h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowTargetCheck(false);
+                        targetCheckToggleRef.current?.focus();
+                      }}
+                      className="min-h-11 min-w-11 px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                    >
+                      Close
+                    </button>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label
+                      htmlFor={`${baseId}-target-threshold`}
+                      className="text-xs font-medium text-[var(--workspace-ink)]"
+                    >
+                      Threshold percent
+                    </label>
+                    <input
+                      id={`${baseId}-target-threshold`}
+                      type="number"
+                      min={0}
+                      value={targetThresholdPercent}
+                      onChange={(event) => {
+                        const next = Number(event.target.value);
+                        setTargetThresholdPercent(Number.isFinite(next) ? next : 0);
+                      }}
+                      className="min-h-11 w-full max-w-[8rem] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                    />
+                  </div>
+
+                  <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-ink)]">
+                    {behindCount} {behindCount === 1 ? 'animal' : 'animals'} behind
+                  </p>
+
+                  {targetStatusRows.length === 0 ? (
+                    <p className="text-xs text-[var(--workspace-muted)]">No growout animals.</p>
+                  ) : (
+                    <ul className="space-y-1">
+                      {targetStatusRows.map(({ animal, result }) => (
+                        <li
+                          key={animal.id}
+                          className="flex items-center justify-between gap-2 text-xs"
+                        >
+                          <span className="min-w-0 truncate">{animal.name}</span>
+                          <span className="shrink-0 text-[var(--workspace-muted)]">
+                            {statusLabel(result.status)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <label
+                      htmlFor={`${baseId}-export-format`}
+                      className="text-xs font-medium text-[var(--workspace-ink)]"
+                    >
+                      Export format
+                    </label>
+                    <select
+                      id={`${baseId}-export-format`}
+                      value={exportFormat}
+                      onChange={(event) => setExportFormat(event.target.value as 'svg' | 'png')}
+                      className="min-h-11 px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                    >
+                      <option value="svg">SVG</option>
+                      <option value="png">PNG</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleExportChart}
+                      className="min-h-11 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+                    >
+                      Export chart
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right 8 cols: Interactive Age-in-Days Chart + Comparative Table */}
