@@ -307,6 +307,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/showTableCard.ts` — `pedigree-domain` — Pure Show-Table Mode card helper for WO-106: ear number, class, variety, sex, weight and placement state, with UTC YYYY-MM-DD date maths and no invented values.
 - `src/domain/weatherOverlaySeries.ts` — `pedigree-domain` — Pure daily barn weather log helper (WO-113 Slice A): daily weather note builder/validator, UTC extreme-weather day detection, and point overlay flags/labels.
 - `src/domain/showHoldStatus.ts` — `pedigree-domain` — Pure show-hold warning helper for WO-108: validates one hold, finds active holds with UTC YYYY-MM-DD date maths, and builds the plain-English warning line for the Pairing Logger.
+- `src/domain/showClassTransitions.ts` — `pedigree-domain` — Pure show class age-out transition helper (WO-110): computes Junior/Intermediate change dates from a birth date and lists upcoming transitions within a window.
 - `src/domain/litterKitCount.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/lostAndFound.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
