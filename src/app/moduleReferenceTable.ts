@@ -277,12 +277,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'pedigree-print',
     title: 'Formal pedigree certificate',
     summary:
-      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Classic Full Tree” is only one layout preset of it, not a file format or another app’s file.',
+      'Writes the formal multi-generation .HTM pedigree certificate, previewed with Share HTML File, Save HTML File, Save PDF and Print; “Classic Full Tree” is only a layout preset, not a file format or another app’s file.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Only the Formal Pedigree card leaves the hub; the pedigree screen’s own preview and print stay, because they call the same builder directly. The exporter section is stubbed only once every export format is hidden.',
+      'Only the Formal Pedigree card leaves the hub; the pedigree screen’s Export .HTM / Print PDF and herd profile’s Print or save PDF stay, calling the same builder. The exporter section is stubbed only once every format is hidden.',
   },
   'pedigree-cards': {
     id: 'pedigree-cards',
