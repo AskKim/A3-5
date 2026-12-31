@@ -77,8 +77,10 @@ export function describeExternalImportFailure(
     case 'stage':
       return `Could not read ${named} from this device. Pick the file again, or copy it to this device first.`;
     case 'parse':
+      // A name that reads like a backup copy points at the right door instead of claiming the
+      // file is damaged, because a whole backup cannot be read as a table of records.
       if (BACKUP_COPY_NAME.test(fileName)) {
-        return `${named} is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.`;
+        return `${named} looks like a Backup Copy from this app, not a table to import. Use Restore Backup in Import / Export to put your records back. Nothing in your records were changed.`;
       }
       if (/\.zip$/i.test(fileName)) {
         const zipDamaged =

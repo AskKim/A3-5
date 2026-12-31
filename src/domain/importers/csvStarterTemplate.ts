@@ -18,7 +18,7 @@ import { resolveSpeciesProfile, SpeciesProfile } from '../models';
 export const STARTER_CSV_REAL_ANIMALS_SENTENCE =
   'The example animals are real records; delete them before you import.';
 
-const STARTER_CSV_TEMPLATE_HEADERS = [
+export const STARTER_CSV_TEMPLATE_HEADERS = [
   'Name',
   'Ear_ID',
   'Sex',
@@ -35,6 +35,19 @@ const STARTER_CSV_TEMPLATE_HEADERS = [
   'Legs',
   'Notes',
 ] as const;
+
+/**
+ * True when a spreadsheet's first-row headers are this app's own 15-column starter template.
+ * Content decides, so a renamed starter file is still recognised and a renamed table from another
+ * program is not.
+ */
+export function matchesStarterCsvHeaders(headers: readonly string[]): boolean {
+  if (headers.length !== STARTER_CSV_TEMPLATE_HEADERS.length) return false;
+  const normalize = (value: string) => value.trim().toLowerCase();
+  return STARTER_CSV_TEMPLATE_HEADERS.every(
+    (expected, index) => normalize(headers[index] ?? '') === normalize(expected)
+  );
+}
 
 interface StarterCsvTemplateResult {
   filename: string;
