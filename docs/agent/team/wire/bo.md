@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-31 07:02 CST — bo
+
+- Did: Built WO-107 Slice A on A3-5: added pure src/domain/gcApplicationPacket.ts (animal summary, three leg lines with UTC YYYY-MM-DD show dates, full-size certificate photo references, plain-English ready/notReady result that invents nothing) with 6 unit tests, its envelope row in EXTRACTION_INVENTORY.md as pedigree-domain, and refreshed MODULES.md and docs/knowledge counts; code commit 2de6b832d0 landed on main through Merge Train merge 0abe849e1.
+- Ref: Checks on merged tree before landing: verify:fast, verify:layers, verify:test-baseline (11512 tests) and build all PASS; no UI, schema, manifest or known-red change.
+- Do not repeat: Nothing waits; WO-107 Slice B (button and panel in src/components/ELegsScreen.tsx) comes in a later message.
+
 ### 2026-12-31 06:21 CST — bo
 
 - Did: Built WO-106 on A3-5: added pure src/domain/showTableCard.ts (ear number, class, variety, sex, weight, placement state none/1st/2nd/BOB/leg, UTC YYYY-MM-DD age maths, no invented values) with 7 unit tests, its envelope row in EXTRACTION_INVENTORY.md as pedigree-domain, and Show-Table Mode on ShowsScreen with big-text cards, 44px 1st/2nd/BOB/Leg buttons, colour-free state words and symbols, role=status aria-live=polite feedback and Escape return focus to the toggle; code commit 009694c48 landed on main through Merge Train merge 3a1e903e6.
