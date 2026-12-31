@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: Report path AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; could not push to AskKim/staging (public read-only, no token), so the whole report text is in the chat reply. Zero bundle bytes changed; no Merge Train landing needed for code.
 - Do not repeat: Owner to copy the report text into AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; nothing else waits.
 - Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 10:17 CST — chats (chat: error-look-2026-12-31)
+
+- Did: Idle shape 5 look on A3-5 main fb0a4ef40: walked keeper error, warning and refusal messages in imports, backups, storage, photos, print and sync; the report names 19 findings (F01-F19) with exact words, screens and files; no app code changed.
+- Ref: AskKim/staging plans/reports/KEEPER_ERROR_MESSAGES_2026-12-31.md (staging commit 7c682d6; push to AskKim/staging failed without credentials, so the report text is in the chat reply); base AskKim/A3-5 fb0a4ef40.
+- Do not repeat: Do not duplicate the retired 2026-12-21 state page; read the new report before a copy-fix round; no app code, tests, budgets or gates changed.
+- Chat: error-look-2026-12-31
 
 ### 2026-12-31 09:48 CST — chats (chat: freebuff/1f6b8daf2546f14a1c3540c4)
 
