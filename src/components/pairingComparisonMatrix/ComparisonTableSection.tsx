@@ -8,11 +8,13 @@
  * Comparison table part of `src/components/pairingComparisonMatrix/`.
  */
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { AlertTriangle, ArrowUpRight, ChevronDown, ChevronUp, ShieldAlert } from 'lucide-react';
-import { isAnimalArchived, type SpeciesProfile } from '../../domain/models';
+import { isAnimalArchived, type Animal, type SpeciesProfile } from '../../domain/models';
 import type { PairingAnchorRole } from '../../domain/pairingMatrix';
+import { analyzeAnimalFounderContributions } from '../../domain/pedigreeAnalytics';
+import { founderDiversityLabel } from '../../domain/founderDiversityLabel';
 import { renderCoiBadgeClass, type PairingMatrixBuildResult } from './shared';
 
 interface ComparisonTableSectionProps {
@@ -28,6 +30,8 @@ interface ComparisonTableSectionProps {
   onLoadPairingInLogger: (sireId: string, damId: string) => void;
   anchorRole: PairingAnchorRole;
   speciesProfile: SpeciesProfile;
+  herdById?: Map<string, Animal>;
+  siteFounderUsage?: Record<string, number>;
 }
 
 export function ComparisonTableSection({
@@ -43,7 +47,34 @@ export function ComparisonTableSection({
   onLoadPairingInLogger,
   anchorRole,
   speciesProfile,
+  herdById,
+  siteFounderUsage,
 }: ComparisonTableSectionProps) {
+  const diversityLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    if (!matrixResult || !herdById) return map;
+    for (const row of matrixResult.rows) {
+      try {
+        const sireShares = analyzeAnimalFounderContributions(row.sire, herdById).founders.map(
+          (f: any) => ({ founderId: f.animal.id, sharePercent: f.contributionPercent })
+        );
+        const damShares = analyzeAnimalFounderContributions(row.dam, herdById).founders.map(
+          (f: any) => ({ founderId: f.animal.id, sharePercent: f.contributionPercent })
+        );
+        const label = founderDiversityLabel({
+          sireFounderShares: sireShares,
+          damFounderShares: damShares,
+          siteFounderUsage: siteFounderUsage || {},
+        }).label;
+        map.set(row.pairKey, label.replace(/-/g, ' '));
+      } catch {
+        // Founder analysis can throw on incomplete lineage; fall back to 'no founder data'.
+        map.set(row.pairKey, 'no founder data');
+      }
+    }
+    return map;
+  }, [matrixResult, herdById, siteFounderUsage]);
+
   return (
     <>
         {/* Comparison Table */}
@@ -171,6 +202,9 @@ export function ComparisonTableSection({
                           <div className="font-mono text-[10px] text-[var(--workspace-muted)] tabular-nums">
                             3-Gen: {row.completeness.known3Gen}/{row.completeness.max3Gen} (
                             {row.completeness.percent3Gen}%)
+                          </div>
+                          <div className="text-[10px] text-[var(--workspace-muted)]">
+                            Diversity: {diversityLabels.get(row.pairKey) ?? 'no founder data'}
                           </div>
                           {row.completeness.isIncompleteZeroOutcross && (
                             <div className="text-[10px] text-[var(--workspace-terracotta)] whitespace-normal max-w-[160px] leading-snug">

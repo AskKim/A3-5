@@ -249,7 +249,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden: cloud app-folder sync is not released. The cloud panel leaves the hub; with peer sync hidden too, Sync / Multi-Device is stubbed out of the hub chunk next build. Settings loses the cloud quota alert, Sync labels and peer/cloud preview notice; the App loses the global cloud pause banner. The folder adapter stays for store cloud actions.',
+      'Hidden: cloud app-folder sync is not released. The cloud panel leaves the hub; with peer sync hidden too, Sync / Multi-Device is stubbed out of the hub chunk next build. Settings loses the cloud quota alert, Sync labels and preview notice; the App loses its cloud pause banner. The folder adapter stays for store cloud actions.',
   },
   herdboss: {
     id: 'herdboss',
@@ -397,34 +397,34 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'feed',
     title: 'Feed Ledger',
     summary:
-      'Feed batches, allocations and cost per animal, with inventory tracking and consumption history.',
+      'Feed inventory & lots: batch purchases, tag scans, allocations, cost per animal per day and biosecurity purge.',
     suite: 'src/components/__tests__/feedLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Feed stays off for now; intertwined with the other four; returning alone needs its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s 2026-12-14 decision: Feed stays off; intertwined with the other four, so returning alone needs proof. Route id — hides screen, nav, F shortcut, dashboard/home feed cards, Cages feedlot controls; links go Home; data stays.',
   },
   economics: {
     id: 'economics',
     title: 'Economics & 4-H Ledger',
     summary:
-      'Expense/income ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA project books.',
+      'Expense/income ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books.',
     suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden: not in this release. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; Reports still lists 2 reports. Next build stubs screen.',
+      'Hidden: not in this release. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; Reports still lists 2. Next build stubs screen.',
   },
   crm: {
     id: 'crm',
-    title: 'Client CRM & Waitlist',
+    title: 'Client CRM, Waitlist & Deposits',
     summary:
-      'Buyer contacts, waitlist entries and reservations, so a litter can be spoken for before it is born.',
+      'Buyer contacts, ranked waitlist matching, animal/litter reservations with deposits, sales agreements and buyer messages.',
     suite: 'src/components/__tests__/clientCrm.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Client CRM stays off for now, not ready; not bundled with the other four; may return on its own with its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s 2026-12-14 decision: Client CRM stays off for now; not a bundle, it may return on its own with its own proof. Route id — removes hub CRM card, mobile nav and C shortcut; the change lands at the next build.',
   },
   reports: {
     id: 'reports',
@@ -456,7 +456,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s choice (2026-12-12) for the lean V3 release; turning it on needs a real door in the same change. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s choice (2026-12-12) for the lean V3 release; turning it on needs a real door in the same change. Route id — also removed from dashboard cards. The change lands at the next build.',
   },
   judge: {
     id: 'judge',
