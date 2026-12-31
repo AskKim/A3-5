@@ -635,3 +635,77 @@ describe('matchCalendarEvents', () => {
     expect(rows.map((row) => row.status)).toEqual(['matched', 'unparsed']);
   });
 });
+
+describe('T2-04b — every pairing format reads reliably', () => {
+  it('reads all four shapes with and without a species prefix, x or ×, and extra spaces', () => {
+    // 1. code + verb + x/×
+    for (const title of [
+      'RAB - bred Copper Creek Buck x Daisy',
+      'rab - bread Copper Creek Buck × Daisy',
+      'Rab-bred   Copper Creek Buck  x  Daisy',
+      'RAB: BRED Copper Creek Buck x Daisy',
+    ]) {
+      const row = run(title);
+      expect(row.status).toBe('matched');
+      expect(row.sireId).toBe('a-buck');
+      expect(row.damId).toBe('a-doe');
+    }
+    // 2. verb first, sire first
+    for (const title of [
+      'Bred - Copper Creek Buck x Daisy',
+      'bred - Copper Creek Buck × Daisy',
+      'Bred - Copper Creek Buck x Daisy',
+    ]) {
+      const row = run(title);
+      expect(row.status).toBe('matched');
+      expect(row.sireId).toBe('a-buck');
+      expect(row.damId).toBe('a-doe');
+    }
+    // 3. Due with the sire in parentheses, and Due with x
+    for (const title of [
+      'Due - Daisy (Copper Creek Buck)',
+      'Due - Daisy x Copper Creek Buck',
+      'due - Daisy × Copper Creek Buck',
+    ]) {
+      const row = run(title);
+      expect(row.status).toBe('matched');
+      expect(row.dateKind).toBe('due');
+      expect(row.sireId).toBe('a-buck');
+      expect(row.damId).toBe('a-doe');
+    }
+    // 4. ear ID first, Due, sire in parentheses
+    const doe033 = createEmptyAnimal({
+      id: 'a-t033',
+      name: 'T033',
+      species: 'Rabbit',
+      sex: 'Female',
+    });
+    const rows = matchCalendarEvents({
+      events: [{ eventId: 'e1', summary: 'T033 - Due (Copper Creek Buck)', dateIso: '2026-12-04' }],
+      speciesProfiles: profiles,
+      animals: [...animals, doe033],
+      settings,
+    });
+    expect(rows[0].status).toBe('matched');
+    expect(rows[0].dateKind).toBe('due');
+    expect(rows[0].sireId).toBe('a-buck');
+    expect(rows[0].damId).toBe('a-t033');
+  });
+
+  it('keeps pair order and identifier field rules in every written order', () => {
+    const reversed = run('RAB - bred Daisy x Copper Creek Buck');
+    expect(reversed.status).toBe('matched');
+    expect(reversed.sireId).toBe('a-buck');
+    expect(reversed.damId).toBe('a-doe');
+    expect(reversed.sexResolvedOrder).toBe(true);
+
+    const damFirst = run('RAB - bred Copper Creek Buck x Daisy', { pairOrder: 'dam-first' });
+    expect(damFirst.sireId).toBe('a-doe');
+    expect(damFirst.damId).toBe('a-buck');
+
+    const tattoo = run('RAB - bred B12 x D34', { identifierField: 'tattoo' });
+    expect(tattoo.status).toBe('matched');
+    expect(tattoo.sireId).toBe('a-buck-t');
+    expect(tattoo.damId).toBe('a-doe-t');
+  });
+});

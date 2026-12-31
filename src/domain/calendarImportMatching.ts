@@ -189,7 +189,7 @@ const PAIRING_VERBS = /\b(?:bred|breed|bread|mated|covered|served|servicing)\b/i
 const PAIR_SEPARATOR = /\s+(?:x|×|cross|to|with)\s+/i;
 /** Without a species code only a standalone x between two names counts (CAL-UNPREFIXED-1). */
 const UNPREFIXED_PAIR_SEPARATOR = /\s+[x×]\s+/i;
-const CODE_PREFIX = /^\s*([A-Za-z0-9]{2,3})\s*[-–—:.)]*\s+(.*)$/;
+const CODE_PREFIX = /^\s*([A-Za-z0-9]{2,3})\s*(?:[-–—:.)]+\s*|\s+)(.*)$/;
 /**
  * A title that opens with the verb instead of a species code: `Bred - Daisy x Buck`, `bred A x B`,
  * `Due - Daisy x Buck`. `due` is here because a due entry is the same pairing written from the other
