@@ -277,23 +277,23 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'pedigree-print',
     title: 'Formal pedigree certificate',
     summary:
-      'Writes the formal multi-generation pedigree as .HTM for browser print or PDF — the same document the pedigree screen previews and prints. “Classic Full Tree” is only one layout preset of it, not a file format or another app’s file.',
+      'Writes the formal multi-generation .HTM pedigree certificate, previewed with Share HTML File, Save HTML File, Save PDF and Print; “Classic Full Tree” is only a layout preset, not a file format or another app’s file.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Only the Formal Pedigree card leaves the hub; the pedigree screen’s own preview and print stay, because they call the same builder directly. The exporter section is stubbed only once every export format is hidden.',
+      'Only the Formal Pedigree card leaves the hub; the pedigree screen’s Export .HTM / Print PDF and herd profile’s Print or save PDF stay, calling the same builder. The exporter section is stubbed only once every format is hidden.',
   },
   'pedigree-cards': {
     id: 'pedigree-cards',
     title: 'Share cards & breeder showcase',
     summary:
-      'The shareable pedigree card and the zero-server breeder showcase with its for-sale catalog page.',
+      'The Shareable Pedigree Card and Zero-Server Breeder Showcase & For-Sale Catalog.',
     suite: 'src/domain/__tests__/exportersRegistry.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the sales/showcase documents were never proven on a device, and the core promise is the ordinary pedigree. The two shareable document cards leave the hub, the herd toolbar loses its For-Sale Catalog button, the animal page loses Showcase, and the animal editor stops offering the For Sale listing block. The formal certificate, its print/save and Share .HTM stay. The exporter section is stubbed only once every export format is hidden.',
+      'Hidden because the sales/showcase documents were never proven on a device; the core promise is the ordinary pedigree. Two shareable cards leave the hub; the herd toolbar loses For-Sale Catalog, the animal page Showcase, the animal editor For Sale block, the pedigree screen Share Card and preview Shareable Card (.HTML). The Formal Certificate keeps Share HTML File, Save HTML File, Save PDF and Print. The exporter section is stubbed once every format is hidden.',
   },
   'cage-cards': {
     id: 'cage-cards',
