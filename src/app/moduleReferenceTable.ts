@@ -430,12 +430,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'reports',
     title: 'Reports',
     summary:
-      'Generated herd, breeding and financial reports, plus the report catalogue and its export formats.',
+      'Per-species reports for herd, breeding, health, sales and finance, with filters, CSV and print/PDF export.',
     suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden for this release as a scope cut, not a fault (switched off 2026-12-07 in commit d8a2db74b; recorded in REPORTS_MODULE_OFF_BY_DEFAULT). Route id — hiding it removes the reports screen, its report catalogue and its nav entry. The change lands at the next build.',
+      'Switched off 2026-12-07 (commit d8a2db74b); CHANGELOG says Reports is not in this build; no decision row. Route id — removes screen, report catalogue, O shortcut, nav entries and Import/Export hub Printable Reports button; change lands at the next build.',
   },
   memo: {
     id: 'memo',
