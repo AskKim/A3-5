@@ -36,6 +36,7 @@ import {
   buildBarnSitterSheetHtml,
 } from '../domain/models';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { previewDownsize } from '../domain/downsizePreview';
 import { useAsyncKeyedLock } from '@utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
 import { FacilityPenCard } from './facility/FacilityPenCard';
@@ -96,6 +97,9 @@ export function FacilityPenBoard({
 
   // Move mode (tap to pick up, tap to place) + swap-two-pens helper state.
   const [moveMode, setMoveMode] = useState(false);
+  const [downsizeOpen, setDownsizeOpen] = useState(false);
+  const [downsizeSelected, setDownsizeSelected] = useState<Set<string>>(new Set());
+  const downsizeToggleRef = useRef<HTMLButtonElement>(null);
   const [pickedAnimalId, setPickedAnimalId] = useState<string | null>(null);
   const [moveFeedback, setMoveFeedback] = useState<string>('');
   const [swapMode, setSwapMode] = useState(false);
@@ -142,11 +146,15 @@ export function FacilityPenBoard({
           setSwapFirstPenLabel(null);
           setMoveFeedback('Swap mode closed.');
         }
+        if (downsizeOpen) {
+          setDownsizeOpen(false);
+          downsizeToggleRef.current?.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [moveMode, swapMode]);
+  }, [moveMode, swapMode, downsizeOpen]);
 
   const visibleSections = useMemo(() => {
     return boardModel.sections
@@ -174,6 +182,16 @@ export function FacilityPenBoard({
     }
     return out;
   }, [boardModel.sections]);
+
+  const downsizePreviewResult = useMemo(() => {
+    const derived = animals.map((a) => ({
+      id: a.id,
+      cageId: a.cageLocation,
+      plannedSaleDownsize: downsizeSelected.has(a.id),
+      salePrice: (a.askingPriceCents ?? 0) / 100,
+    }));
+    return previewDownsize({ animals: derived, feedLogs: [], asOfDate: todayDateIso() });
+  }, [animals, downsizeSelected]);
 
   const savePenEditedCage = async (cage: CageLocation) => {
     if (!editDraft || !editDraft.label.trim()) return;
@@ -635,6 +653,58 @@ export function FacilityPenBoard({
         >
           {moveFeedback}
         </div>
+      </div>
+
+      {/* What if I sell or downsize? panel */}
+      <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
+        <button
+          type="button"
+          ref={downsizeToggleRef}
+          onClick={() => setDownsizeOpen((v) => !v)}
+          aria-expanded={downsizeOpen}
+          className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          {downsizeOpen ? 'Hide' : 'What if I sell or downsize?'}
+        </button>
+        {downsizeOpen && (
+          <div className="space-y-2">
+            <div
+              role="status"
+              aria-live="polite"
+              className="text-xs text-[var(--workspace-ink)] min-h-[1.25rem]"
+            >
+              Cages freed: {downsizePreviewResult.cagesFreed} · Feed saved per month:{' '}
+              {downsizePreviewResult.feedSavedPerMonth} · Projected sale value:{' '}
+              {downsizePreviewResult.projectedSaleValue}
+            </div>
+            <ul className="space-y-1 max-h-48 overflow-y-auto">
+              {animals.map((a) => (
+                <li key={a.id}>
+                  <label
+                    htmlFor={`downsize-${a.id}`}
+                    className="flex items-center gap-2 min-h-11 text-xs cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--workspace-sage)]"
+                  >
+                    <input
+                      type="checkbox"
+                      id={`downsize-${a.id}`}
+                      checked={downsizeSelected.has(a.id)}
+                      onChange={(e) => {
+                        setDownsizeSelected((prev) => {
+                          const next = new Set(prev);
+                          if (e.target.checked) next.add(a.id);
+                          else next.delete(a.id);
+                          return next;
+                        });
+                      }}
+                      className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
+                    />
+                    <span className="truncate">{a.name || a.id}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
 
       {/* Unregistered Housing Labels & Unassigned Stock Bar */}
