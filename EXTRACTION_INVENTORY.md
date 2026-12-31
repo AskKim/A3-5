@@ -240,6 +240,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/founderDiversityLabel.ts` — `pedigree-domain` — Plain-English founder diversity label for a candidate pairing (WO-104).
 - `src/domain/freshShellReloadKeys.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/fullBinderPack.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/gcApplicationPacket.ts` — `pedigree-domain` — Pure Grand Champion application packet helper (WO-107 Slice A): animal summary, three leg lines, full-size certificate photo references and a plain-English readiness result that invents nothing.
 - `src/domain/genetics/alleleInference.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/genetics/genotypeParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/genetics/pairingSimulation.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
