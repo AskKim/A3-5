@@ -245,7 +245,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 3 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
 | `@askkim/pedigree-bench` | `0.1.0-alpha.1` | 3 | Extracted `bench` plugin package (working bench route, queue cards, quick-add modal, treatment preset chips, session helpers), pinned exact on npm. |
-| `@askkim/pedigree-cage-cards` | `0.1.0-alpha.1` | 3 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
+| `@askkim/pedigree-cage-cards` | `0.1.0-alpha.1` | 4 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
 | `@askkim/pedigree-calendar` | `0.1.0-alpha.2` | 21 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
 | `@askkim/pedigree-cards` | `0.1.0-alpha.1` | 3 | Extracted `pedigree-cards` plugin package (shareable pedigree cards, breeder showcase/for-sale catalog, photo watermarking), pinned exact on npm. |
 | `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
@@ -262,7 +262,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
 | `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 15 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
 | `@askkim/pedigree-memo` | `0.1.0-alpha.1` | 3 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
-| `@askkim/pedigree-ownership` | `0.1.0-alpha.1` | 3 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
+| `@askkim/pedigree-ownership` | `0.1.0-alpha.1` | 4 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.2` | 7 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
 | `@askkim/pedigree-sample-data` | `0.1.0-alpha.1` | 3 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
 | `@askkim/pedigree-shows` | `0.1.0-alpha.2` | 41 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
