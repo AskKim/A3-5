@@ -334,12 +334,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'herd',
     title: 'Herd Registry',
     summary:
-      'Every animal for the active species: search, filters, sorting, bulk archive and the animal care page.',
+      'Every animal for the active species: search, filters, sort, bulk actions, animal page.',
     suite: 'src/components/__tests__/herdRegistry.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the registry and every card that links to it. The change lands at the next build.',
+      'Route id — hiding it removes the registry, nav entry and R shortcut; herd links go Home. The change lands at the next build.',
   },
   bench: {
     id: 'bench',
