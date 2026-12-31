@@ -251,6 +251,7 @@ function loadAllowlist(root: string): LoadedAllowlist {
   try {
     parsed = JSON.parse(fs.readFileSync(allowPath, 'utf8'));
   } catch (error) {
+    // Reason: malformed JSON is the finding this loader reports; the parse error names the bad syntax.
     return { entries: [], error: `${ALLOWLIST_PATH} is not valid JSON: ${(error as Error).message}` };
   }
   if (!Array.isArray(parsed)) {
