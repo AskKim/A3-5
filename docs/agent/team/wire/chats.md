@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 43 look: offline mode on, a keeper's day walked (code read, no src edits). Report: docs/app/admin/OFFLINE_MODE_KEEPER_DAY_2026-12-31.md (full text in chat reply; filed to AskKim/staging by owner).
+- Ref: Compared against shape 44 report docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md and outbox walk docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; no prior shape 43 write-up found on main.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
