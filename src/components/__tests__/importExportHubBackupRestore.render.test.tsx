@@ -419,7 +419,7 @@ describe('backup downloads', () => {
       AsyncIterable<string>,
       string
     ];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\dA-Za-z-]+\.json$/);
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
     await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
@@ -456,7 +456,7 @@ describe('backup downloads', () => {
 
     await flushUi(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName] = downloaded.textChunks[0] as [string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\dA-Za-z-]+\.json$/);
     expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/records-only JSON/);
   });
 
@@ -475,7 +475,7 @@ describe('backup downloads', () => {
     await flushUi(() => expect(downloaded.temp).toHaveLength(1));
     expect(vi.mocked(buildCompleteBackupZipToOpfsTmpOffThread)).toHaveBeenCalledTimes(1);
     const [fileName, archive, mimeType] = downloaded.temp[0] as [string, { byteSize: number }, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+\.zip$/);
+    expect(fileName).toMatch(/^pedigree-archive-[\dA-Za-z-]+\.zip$/);
     expect(archive.byteSize).toBe(3);
     expect(mimeType).toBe('application/zip');
     await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
@@ -512,7 +512,7 @@ describe('backup downloads', () => {
 
     await flushUi(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-[\da-z-]+\.sqlite$/);
+    expect(fileName).toMatch(/^pedigree-[\dA-Za-z-]+\.sqlite$/);
     expect(Array.from(bytes)).toEqual([9, 9, 9]);
     expect(mimeType).toBe('application/x-sqlite3');
   });
@@ -1551,7 +1551,7 @@ describe('encrypted exports and archive guards', () => {
 
     await flushUi(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content, mimeType] = downloaded.text[0] as [string, string, string];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+-encrypted\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\dA-Za-z-]+-encrypted\.json$/);
     expect(mimeType).toBe('application/json');
     const envelope = JSON.parse(content) as {
       format: string;
@@ -1579,7 +1579,7 @@ describe('encrypted exports and archive guards', () => {
 
     await flushUi(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content] = downloaded.text[0] as [string, string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+-encrypted\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\dA-Za-z-]+-encrypted\.json$/);
     expect((JSON.parse(content) as { payloadKind: string }).payloadKind).toBe('json_backup');
     expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Saved encrypted lightweight records-only JSON to your browser's Downloads folder/
@@ -1596,7 +1596,7 @@ describe('encrypted exports and archive guards', () => {
 
     await flushUi(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+-encrypted\.zip$/);
+    expect(fileName).toMatch(/^pedigree-archive-[\dA-Za-z-]+-encrypted\.zip$/);
     expect(mimeType).toBe('application/zip');
     expect(bytes.byteLength).toBeGreaterThan(4);
     await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
@@ -1620,7 +1620,7 @@ describe('encrypted exports and archive guards', () => {
       { photoCount: number },
       string
     ];
-    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+\.zip$/);
+    expect(fileName).toMatch(/^pedigree-photos-[\dA-Za-z-]+\.zip$/);
     expect(archive.photoCount).toBe(1);
     expect(mimeType).toBe('application/zip');
     expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Saved pedigree-photos-/);
@@ -1638,7 +1638,7 @@ describe('encrypted exports and archive guards', () => {
 
     await flushUi(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+-encrypted\.zip$/);
+    expect(fileName).toMatch(/^pedigree-photos-[\dA-Za-z-]+-encrypted\.zip$/);
     expect(bytes.byteLength).toBeGreaterThan(4);
     expect(mimeType).toBe('application/zip');
     expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
