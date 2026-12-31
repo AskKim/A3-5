@@ -20,6 +20,8 @@ import {
 } from 'lucide-react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { formatReadableDate, todayDateIso } from '../../domain/models';
+import { mergeDictatedText } from '../../domain/voiceDictationSupport';
+import { useVoiceDictation } from '../../hooks/useVoiceDictation';
 import {
   MAX_SPECIES_MEMO_CHARS,
   MEMO_EMOJI_PALETTE,
@@ -63,6 +65,20 @@ export function JournalEditorToolbar({
   formError,
   baseId,
 }: JournalEditorToolbarProps) {
+  const {
+    supported: dictationSupported,
+    dictating,
+    preview: dictationPreview,
+    setPreview: setDictationPreview,
+    status: dictationStatus,
+    start: startDictation,
+    stop: stopDictation,
+  } = useVoiceDictation();
+  const insertDictation = () => {
+    setEditor((prev) => ({ ...prev, body: mergeDictatedText(prev.body, dictationPreview) }));
+    // Status is local; use a no-op? We'll set via hook? Hook doesn't expose setStatus.
+  };
+
   return (
     <div className="rounded-xl border border-[var(--workspace-border)] overflow-hidden">
       <div className="px-3 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)] space-y-2">
@@ -185,7 +201,42 @@ export function JournalEditorToolbar({
       </div>
 
       {editorViewMode === 'write' ? (
-        <div className="p-3 bg-[var(--workspace-surface)]">
+        <div className="p-3 bg-[var(--workspace-surface)] space-y-2">
+          {dictationSupported && (
+            <div className="space-y-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-medium text-[var(--workspace-muted)]">Dictate entry</span>
+                <button
+                  type="button"
+                  onClick={dictating ? stopDictation : startDictation}
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold"
+                >
+                  {dictating ? 'Stop dictation' : 'Dictate'}
+                </button>
+                <button
+                  type="button"
+                  onClick={insertDictation}
+                  disabled={!dictationPreview.trim()}
+                  className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
+                >
+                  Use dictated text
+                </button>
+              </div>
+              <label htmlFor="journal-dictation-preview" className="block text-xs font-medium text-[var(--workspace-muted)]">
+                Dictated preview (review and edit before saving)
+              </label>
+              <textarea
+                id="journal-dictation-preview"
+                value={dictationPreview}
+                onChange={(e) => setDictationPreview(e.target.value)}
+                rows={3}
+                className="w-full min-h-[44px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+              />
+              <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+                {dictationStatus}
+              </p>
+            </div>
+          )}
           <textarea
             ref={bodyTextareaRef}
             rows={8}
