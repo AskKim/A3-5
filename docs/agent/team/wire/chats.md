@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:47 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 6 look on fresh origin/main f1c7c1595 (no app code or bundle bytes changed): worked out the longest keeper form, Edit Animal (AnimalEditorModal), from current code with both optional folds open — 38 tab stops (28 closed) for the sample edit, including the two new Breed/Variety arrow buttons and the Sire/Dam Clear buttons; found invalid role=st on the Active Medication Withdrawal notice (invisible to screen readers), hidden aria-hidden birth date focused in the no-showPicker fallback, focus lost after save when the Sold/Deceased offload prompt replaces the form, focus lost when save warning Keep Editing or conflict Reload This Animal buttons unmount, Ear Number collision Edit focus overwritten by useAccessibleDialog cleanup, stale field focus after unsaved-changes Keep editing (buttons not tracked), native date fields taking four Tab presses, closed folds skipping 10 controls, and the current stop order still placing the optional owner/cost/sale fold before Breed/Variety/Birth/Weight; carried open owner calls A11/A12 with current paths; full report text delivered in chat for AskKim/staging.
+- Ref: Report path plans/reports/TAB_ORDER_2026-12-31.md in AskKim/staging; base A3-5 main f1c7c1595; docs-only wire commit to follow and land on main.
+- Do not repeat: No app code, test, ceiling, chunk budget, vite config or service-worker change; owner to file the report text from the chat reply at plans/reports/TAB_ORDER_2026-12-31.md; wait 1 minute for Merge Train landing.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
 ### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Read the keeper menu against MODULE_STATUS (shape 70) and wrote findings to AskKim/staging plans/reports/MENU_VS_MODULE_STATUS_2026-12-31.md (staging commit 9582ea6). No src/ edits, no chunks, budget, Vite config, service worker, or precache change; shape 67 fallback not needed.
