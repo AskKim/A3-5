@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 16:35 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Did: Landed the photos-only ZIP restore warning before confirm and the Show-Table Mode empty-state next step. The Hub restore preview now warns before confirm, in the existing refusal words, that a photos-only ZIP cannot replace records; the confirm action and import behavior are unchanged. The Shows Show-Table empty state now reuses the existing Shows wording and says Press Results to add them. No new copy string, chunk or ceiling change.
+- Ref: Ref: Fix commits 4a2f11fdd and 399c6e49e; merge shas c42e19f68 (photos-only ZIP warning) and 1812af6ba (Show-Table empty state). tsc --noEmit exit 0; focused tests: importExportHubBackupRestore + importRestorePlainSentences 80 passed, showsScreen render test passed; revert proof failed the focused test in both cases; verify:bundle-budget PASS both directions (dev preview 115 chunks / 658 edges / 5016 KiB of 5022 KiB; keeper 105 chunks / 584 edges / 4699 KiB of 4699 KiB). Both commits verified ancestors of origin/main.
+- Do not repeat: Do not repeat: No branches from this chat remain unlanded; main is green with these fixes.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
 ### 2026-12-31 15:54 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 
 - Did: Landed this chat's remaining keeper fixes through the Merge Train in oldest-first order: Add Photos decode next step, Photo Compare offline next step, Calendar import .ics next step, Health Watch local day, and Wrap-Up local day. Also recorded the earlier hidden-route, Evans card, and stress-count landings from this chat. No code changes in this docs-only entry.
