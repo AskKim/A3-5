@@ -129,13 +129,22 @@ export default function FeedRunListSheet({
         </div>
 
         {list.isEmpty ? (
-          <p
-            role="status"
-            aria-live="polite"
-            className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 text-sm text-[var(--workspace-muted)]"
-          >
-            {list.emptyMessage}
-          </p>
+          <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
+            <p
+              role="status"
+              aria-live="polite"
+              className="text-sm text-[var(--workspace-muted)]"
+            >
+              {list.emptyMessage} Close this list, write a memo, and press Pin excerpt to Dashboard.
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+            >
+              Close
+            </button>
+          </div>
         ) : (
           <>
             <p role="status" aria-live="polite" className="text-xs font-medium text-[var(--workspace-muted)] print:hidden">

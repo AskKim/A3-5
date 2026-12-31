@@ -63,6 +63,7 @@ if (process.env.COVERAGE_SCOPE === 'scoped') {
 const SKIP_DIRS = new Set(['import', 'old', 'android-wrapper', 'node_modules']);
 const JSDOM_ENV_RE = /@vitest-environment\s+jsdom/;
 const JSDOM_SETUP = path.resolve(import.meta.dirname, 'vitest.setup.jsdom.ts');
+const FAKE_TIMERS_SETUP = path.resolve(import.meta.dirname, 'vitest.setup.faketimers.ts');
 const NEEDS_ISOLATION_RE =
   /\bvi\.(mock|doMock|resetModules|stubGlobal|stubEnv)\s*\(|fake-indexeddb|Object\.defineProperty\(\s*(?:globalThis|window|navigator|document|URL)\b/;
 
@@ -133,7 +134,9 @@ function partitionTestProjects(scanRoots: string | string[]): TestProjectConfigu
         ...(candidate.name === 'jsdom-isolated' ? { testTimeout: 30000 } : {}),
         // Shared jsdom workers reuse one document, so one file's leftover markup is the next
         // file's stray element; this unmounts it after every test (see vitest.setup.jsdom.ts).
-        ...(candidate.environment === 'jsdom' ? { setupFiles: [JSDOM_SETUP] } : {}),
+        ...(candidate.environment === 'jsdom'
+          ? { setupFiles: [JSDOM_SETUP, FAKE_TIMERS_SETUP] }
+          : { setupFiles: [FAKE_TIMERS_SETUP] }),
       },
     }));
 }

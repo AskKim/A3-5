@@ -31,7 +31,7 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, Upload, X } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, Lightbulb, ShieldCheck, Upload, X } from 'lucide-react';
 import React, { Suspense, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
@@ -390,7 +390,7 @@ export function AdminScreen({
       >
         <div className="min-w-0 space-y-1">
           <div className={FLEX_ROW_CLASS}>
-            <LayoutGrid
+            <Layers
               className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]"
               aria-hidden="true"
             />
@@ -537,7 +537,7 @@ export function AdminScreen({
 
       <section className="space-y-3" aria-labelledby="admin-tools-title">
         <div className={FLEX_ROW_CLASS}>
-          <LayoutGrid className={SAGE_ICON_CLASS} aria-hidden="true" />
+          <Layers className={SAGE_ICON_CLASS} aria-hidden="true" />
           <h2
             id="admin-tools-title"
             className={SECTION_TITLE_CLASS}

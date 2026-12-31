@@ -37,7 +37,7 @@ export function useWipedStorageRecovery(props: WipedStorageRecoveryModalProps) {
   const corrupt =
     context.reason === 'corrupted_sqlite' || Boolean(context.corruptionError);
   const wsName =
-    context.sentinel?.workspaceName || latest?.workspaceName || 'Your Workspace';
+    context.sentinel?.workspaceName || latest?.workspaceName || 'My Workspace';
   /**
    * A prior-use marker alone is a stale localStorage note, not proof that this browser holds a herd.
    * When no backup can be restored, the card says plainly that the herd was not found. It makes no

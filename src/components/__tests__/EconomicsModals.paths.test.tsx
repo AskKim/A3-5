@@ -7,7 +7,8 @@
  * every cancel/backdrop/close route, project book field edits and the report preview close.
  */
 import { useRef, useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EconomicsModals } from '../economics/EconomicsModals';

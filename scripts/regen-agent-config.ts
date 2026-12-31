@@ -566,5 +566,9 @@ export function run(root: string, mode: 'write' | 'check'): number {
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(import.meta.dirname, '..');
+  if (!process.argv.includes('--check') && process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[regen:agent-config] FAIL — baseline was not rewritten: write mode requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   process.exit(run(root, process.argv.includes('--check') ? 'check' : 'write'));
 }

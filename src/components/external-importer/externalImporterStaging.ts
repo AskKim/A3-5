@@ -15,6 +15,7 @@ import {
   MAX_EXTERNAL_IMPORT_FILES,
   MAX_EXTERNAL_IMPORT_TOTAL_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
+  hasZipMagic,
   validateUploadFileSize,
 } from '../../domain/inputSanitization';
 import {
@@ -41,6 +42,7 @@ export async function stageExternalImporterFiles(
   // screen, belongs to the attempt that raised it and goes now.
   onImportAttempted?.();
   let stagedFileName = '';
+  let lastStagedBytes: Uint8Array | undefined;
   try {
     const pickedFiles = Array.from(fileList);
     const emptyFiles = pickedFiles.filter((f) => f.size === 0);
@@ -93,9 +95,11 @@ export async function stageExternalImporterFiles(
     for (const f of readableFiles) {
       stagedFileName = f.name;
       const buf = await readBlobAsArrayBuffer(f);
+      const bytes = new Uint8Array(buf);
+      lastStagedBytes = bytes;
       additions.push({
         fileName: f.name,
-        bytes: new Uint8Array(buf),
+        bytes,
       });
     }
     onClearExternalOcrPreview?.();
@@ -116,6 +120,6 @@ export async function stageExternalImporterFiles(
   } catch (err: unknown) {
     // The staging tray's error line shows this; it is the app's own sentence, never the reader's.
     const stage: ExternalImportFailureStage = 'stage';
-    setParseError(describeExternalImportFailure(stage, stagedFileName, err));
+    setParseError(describeExternalImportFailure(stage, stagedFileName, err, lastStagedBytes ? hasZipMagic(lastStagedBytes) : undefined));
   }
 }

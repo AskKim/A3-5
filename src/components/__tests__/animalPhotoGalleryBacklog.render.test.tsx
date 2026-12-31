@@ -175,7 +175,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
     expect(
       await screen.findByText(
-        'Could not decode 2 file(s): bad-a.jpg, bad-b.jpg. These files are not readable images.'
+        'Could not decode 2 file(s): bad-a.jpg, bad-b.jpg. These files are not readable images. Try JPG or PNG.'
       )
     ).toBeTruthy();
     expect(onAddPhotos).not.toHaveBeenCalled();
@@ -212,7 +212,7 @@ describe('AnimalPhotoGallery — upload edges', () => {
 
       expect(
         await screen.findByText(
-          `Could not decode 1 file(s): ${name}. This file is not a readable image.`
+          `Could not decode 1 file(s): ${name}. This file is not a readable image. Try JPG or PNG.`
         )
       ).toBeTruthy();
       cleanup();

@@ -34,6 +34,10 @@ const entries = readWorkflowCatalog();
 const rendered = renderWorkflowModule(entries);
 
 if (process.argv.includes('--write')) {
+  if (process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[workflow-catalog] FAIL — baseline was not rewritten: --write requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   writeFileSync(WORKFLOW_CATALOG_TARGET, rendered, 'utf8');
   console.log(
     `[workflows:write] Wrote src/app/adminWorkflows.ts (${entries.length} workflows, ${WORKFLOW_GROUPS.length} group slots).`

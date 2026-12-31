@@ -51,7 +51,7 @@ Every build-time choice lives in [`wrapper.properties`](./wrapper.properties). C
 and rebuild; do not hardcode it in `app/build.gradle.kts`, `AndroidManifest.xml` or
 `res/values/strings.xml`. The committed values are Pedigree's current defaults, so the APK workflow
 stays repeatable. A Gradle `-P` flag with the same key overrides the file for one local build.
-`scripts/verify-wrapper-config.ts` fails when a key is missing, a default drifts, or a build file
+`scripts/verify-android.ts` fails when a key is missing, a default drifts, or a build file
 hardcodes a value the file owns. `settings.gradle.kts` reads `rootProjectName` and
 `app/build.gradle.kts` reads the rest.
 

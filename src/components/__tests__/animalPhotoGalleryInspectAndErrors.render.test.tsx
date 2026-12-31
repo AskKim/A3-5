@@ -208,7 +208,7 @@ describe('AnimalPhotoGallery — pixel limit and plural decode sentences', () =>
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Image is too large to add at 9000px.');
     expect(alert.textContent).toContain(
-      'Could not decode 2 file(s): one.heic, two.heic. These files are not readable images.'
+      'Could not decode 2 file(s): one.heic, two.heic. These files are not readable images. Try JPG or PNG.'
     );
   });
 });
