@@ -37,7 +37,11 @@ import {
 const ROOT = process.cwd();
 const CHANGELOG = path.join(ROOT, 'CHANGELOG.md');
 const FASTLANE_DIR = path.join(ROOT, 'fastlane/metadata/android/en-US/changelogs');
-const write = process.argv.includes('--write');
+const write = process.argv.includes('--write') && process.env.A35_BASELINE_WRITE === '1';
+if (process.argv.includes('--write') && process.env.A35_BASELINE_WRITE !== '1') {
+  console.error('[changelog:modules] FAIL — baseline was not rewritten: --write requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+  process.exit(1);
+}
 
 const problems: string[] = [];
 
