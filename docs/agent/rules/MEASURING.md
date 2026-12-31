@@ -212,6 +212,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:agent-doc-links` | Reads doc Markdown links and anchors | not a shipped fact | Docs only. |
 | `verify:live-docs` | Reads `LIVE_DOCS.txt` and docs text; restored 2026-12-26 as a manual check, not in `verify:gates` | not a shipped fact | Docs policy. |
 | `verify:silent-catches` | Scans tracked `src/` and `scripts/` `.ts(x)` for silent catches without a written reason, plus a JSON baseline | text-with-a-reason | The catch body and its comment are the rule. |
+| `verify:locale-formatter` | Walks non-test `src/**/*.ts(x)`, masks comments and string contents, and scans for direct date/time formatting calls plus an exact-path allowlist JSON | text-with-a-reason | The one-formatter rule is about the source calls themselves; number grouping and a small exact allowlist stay allowed. |
 | `verify:landing-merge` | `JSON.parse` of `merge-integrity.json` plus git merge history | not a shipped fact | Process and history. |
 | `verify:memory` | Imports policy modules, runs a real vitest adapter suite, `JSON.parse` of the budget; scans `sqliteSnapshotReaders.ts` for SQL markers | config-loaded + build-derived + text-with-a-reason | Step 5 checks the SQL projection text; step 6 proves the same cap by running the adapter. |
 | `verify:wire` | Reads and parses `docs/agent/team/wire/*.md` | not a shipped fact | Team log. |
