@@ -10,10 +10,10 @@
  * Each builder still takes the same `ReportContext` and `ReportBodyHelpers` and returns the same
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
-import { ReportRow } from '../reportTypes';
+import { ReportRow } from '@askkim/pedigree-reports/reportTypes';
 import { formatCurrencyCents, formatReadableDate, formatWeight, isSameSpecies } from '../../models';
 import { calculateDressOutPercent, computeAnimalProfitMargins, evaluateProcessingSummary, evaluateSpeciesEconomicsSummary, evaluateYouthProjectSummary, getLedgerCategoryLabel } from '@askkim/pedigree-economics/economicsLedger';
-import { isIsoWithinRange, formatAnimalRef } from '../reportHelpers';
+import { isIsoWithinRange, formatAnimalRef } from '@askkim/pedigree-reports/reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 export function economicsReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {

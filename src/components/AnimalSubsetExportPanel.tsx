@@ -126,13 +126,9 @@ export function AnimalSubsetExportPanel({
           file.ancestorCount === 1 ? '' : 's'
         }${photoNote} to ${file.filename}.`
       );
-    } catch (error) {
+    } catch {
       // The failure is shown to the keeper in the status line below the Download button.
-      setStatusMessage(
-        error instanceof Error && error.message
-          ? `Export failed: ${error.message}`
-          : 'Export failed. Try again.'
-      );
+      setStatusMessage('The export did not save. Try again, or choose fewer animals and photos.');
     } finally {
       setBusy(false);
     }
@@ -190,7 +186,10 @@ export function AnimalSubsetExportPanel({
               Selection
             </legend>
             {pickerAnimals.length === 0 ? (
-              <p className="text-xs text-[var(--workspace-muted)]">No animals match this breed.</p>
+              <p className="text-xs text-[var(--workspace-muted)]">
+                No animals match this breed. Add an animal in Herd first, or pick another breed
+                above.
+              </p>
             ) : (
               <div className="max-h-48 overflow-y-auto rounded-xl border border-[var(--workspace-border)] p-2 space-y-1">
                 {pickerAnimals.map((animal) => {

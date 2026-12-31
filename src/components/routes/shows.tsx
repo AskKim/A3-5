@@ -40,6 +40,7 @@ export const showsRoute = {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
       }}
+      onOpenELegs={() => navigate('e-legs')}
       onSaveShow={store.saveShow}
       onDeleteShow={store.deleteShow}
     />

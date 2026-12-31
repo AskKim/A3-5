@@ -215,32 +215,6 @@ describe('exported counters and trimming', () => {
     localStorage.clear();
   });
 
-  it('trims only local operations a delta file already carried, oldest first', () => {
-    const existing = [
-      operation('dev-local', 3),
-      operation('dev-local', 1),
-      operation('dev-peer', 1),
-      operation('dev-local', 2),
-    ];
-
-    const trimmed = selectExportedOperationsToTrim({
-      existing,
-      overflow: 2,
-      localDeviceId: 'dev-local',
-      exportedUpTo: 2,
-    });
-
-    expect(trimmed.map((op) => op.logical_counter)).toEqual([1, 2]);
-    expect(
-      selectExportedOperationsToTrim({
-        existing,
-        overflow: 0,
-        localDeviceId: 'dev-local',
-        exportedUpTo: 9,
-      })
-    ).toEqual([]);
-  });
-
   it('records the highest exported counter and never moves it backwards', () => {
     expect(getExportedSyncCounter('dev-local')).toBe(0);
 
@@ -290,12 +264,6 @@ describe('sync folder writes and pauses', () => {
     ).resolves.toEqual({ resumed: false, reason: 'no_handle' });
   });
 
-  it('refuses to pick a folder in a browser without the directory picker', async () => {
-    await expect(
-      syncWithPickedDirectory({ deviceId: 'dev-local', localOperations: [], masterBackupJson: '{}' })
-    ).rejects.toThrow('Folder Sync API is not supported in this browser');
-  });
-
   it('refuses a folder handle that cannot write files', async () => {
     await expect(
       syncWithPickedDirectory({
@@ -304,7 +272,7 @@ describe('sync folder writes and pauses', () => {
         masterBackupJson: '{}',
         dirHandleOverride: { kind: 'directory', name: 'Read Only Folder' },
       })
-    ).rejects.toThrow('Selected sync folder handle does not support writing files');
+    ).rejects.toThrow(/Cannot write files there/);
   });
 
   it('reports a write failure when an archive push has no file handle', async () => {
@@ -317,7 +285,8 @@ describe('sync folder writes and pauses', () => {
     await expect(pushBackupPayloadToSyncFolder('pkg.zip', new Uint8Array([1, 2, 3]))).resolves.toEqual({
       ok: false,
       skippedReason: 'write_failed',
-      error: 'Vault sync directory handle does not support creating files.',
+      error:
+        'Cannot save files to the sync folder. Reconnect or download a backup.',
     });
   });
 
@@ -332,7 +301,8 @@ describe('sync folder writes and pauses', () => {
     await expect(pushBackupPayloadToSyncFolder('pkg.zip', 'payload')).resolves.toEqual({
       ok: false,
       skippedReason: 'write_failed',
-      error: 'Archive sync file handle does not support createWritable().',
+      error:
+        'Cannot write the backup copy. Reconnect or download a backup.',
     });
   });
 

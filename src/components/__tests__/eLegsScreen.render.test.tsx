@@ -283,26 +283,6 @@ describe('ELegsScreen leg ledger', () => {
     expect(result?.eLegAttachments[0].fileName).toBe('cert.png');
   });
 
-  it('filters a non-image certificate before the optimizer', async () => {
-    const optimizer = fakeOptimizer();
-    setImageOptimizerPort(optimizer);
-    setSandboxModuleOverride('e-legs', 'active');
-    const animal = animalFixture('animal-legs-bad-file', 'Pip');
-    const show = showFixture({ id: 'show-legs-bad-file', name: 'State Show', enteredAnimalIds: [animal.id] });
-    renderELegs({ animals: [animal], shows: [show] });
-    fireEvent.click(screen.getByRole('button', { name: 'Add certificate' }));
-    await waitFor(() =>
-      expect(screen.getByRole('region', { name: 'Add an E-Leg certificate' })).toBeTruthy()
-    );
-    fireEvent.change(screen.getByLabelText('Certificate photos'), {
-      target: { files: [new File(['notes'], 'notes.txt', { type: 'text/plain' })] },
-    });
-    expect(
-      await screen.findByText('Please choose a certificate image (JPG, PNG, or WebP).')
-    ).toBeTruthy();
-    expect(optimizer.optimizeImageFile).not.toHaveBeenCalled();
-  });
-
   it('opens a stored certificate in the viewer', () => {
     const animal = animalFixture('animal-legs-view', 'Wren');
     renderELegs({

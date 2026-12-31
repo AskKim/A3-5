@@ -433,7 +433,7 @@ describe('EconomicsLedgerScreen ledger tab', () => {
       receiptAnswer.reject(new Error('Could not decode image'));
       await expect(receiptPortAnswer).rejects.toThrow('Could not decode image');
     });
-    expect(screen.getByRole('alert').textContent).toContain('Could not decode image');
+    expect(screen.getByRole('alert').textContent).toContain('Photo could not be prepared on this browser. Try a smaller JPG/PNG.');
   });
 });
 

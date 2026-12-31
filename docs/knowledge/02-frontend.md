@@ -57,18 +57,18 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 44 |
-| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 47 |
+| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 48 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 35 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 40 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
-| `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
+| `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 49 |
 | `calendar` | Calendar | yes | hidden | `src/components/routes/calendar.tsx` | 49 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 59 |
 | `feed` | Feed Ledger | no | hidden | `src/components/routes/feed.tsx` | 44 |
 | `economics` | Economics & Yields | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 36 |
-| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 50 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 51 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 93 |

@@ -10,9 +10,9 @@
  * Each builder still takes the same `ReportContext` and `ReportBodyHelpers` and returns the same
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
-import { ReportRow } from '../reportTypes';
+import { ReportRow } from '@askkim/pedigree-reports/reportTypes';
 import { formatReadableDate, formatSexForSpecies, formatWeight, isAnimalActive, isAnimalArchived, isAnimalCullPending, isAnimalNonAdult, normalizeOwnershipType, type Animal } from '../../models';
-import { formatAnimalRef, formatStageLabel } from '../reportHelpers';
+import { formatAnimalRef, formatStageLabel } from '@askkim/pedigree-reports/reportHelpers';
 import { formatGrandChampionNumber } from '../../grandChampionLabel';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 

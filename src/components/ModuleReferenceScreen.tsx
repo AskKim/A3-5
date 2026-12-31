@@ -73,7 +73,7 @@ function HideEffectBadge({
   labels: Readonly<Record<AdminModuleHideEffect, string>>;
 }) {
   const tone =
-    row.hideEffect === 'screen'
+    row.hideEffect === 'screen' || row.hideEffect === 'controls'
       ? SHARED_CLASS_4
       : row.hideEffect === 'launcher'
       ? SHARED_CLASS_5

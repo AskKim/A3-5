@@ -29,7 +29,10 @@ import {
   formatReadableDate,
   todayDateIso,
   YouthProjectBook,
+  AnimalPhoto,
+  CareLog,
 } from '../../domain/models';
+import { evaluateProjectReadiness } from '../../domain/projectReadiness';
 import type {
   EconomicsTab,
   YouthProjectFormDraft,
@@ -76,6 +79,8 @@ interface ProjectsTabProps extends Youth4hBooksProps, YouthFfaBooksProps {
   setReportPreview: Dispatch<SetStateAction<{ title: string; filename: string; htmlContent: string; } | null>>;
   speciesProfile: SpeciesProfile;
   settings: import('../../domain/models').WorkspaceSettings;
+  animalPhotos?: readonly AnimalPhoto[];
+  careLogs?: readonly CareLog[];
   onDeleteYouthProjectBook: (id: string) => Promise<void> | void;
 }
 
@@ -108,6 +113,8 @@ export function ProjectsTab({
   setProjectModalOpen,
   setReportPreview,
   speciesProfile,
+  animalPhotos,
+  careLogs,
   youth4hBooksEnabled,
   youthFfaBooksEnabled,
 }: ProjectsTabProps) {
@@ -254,6 +261,47 @@ export function ProjectsTab({
                 )}
               </div>
             </div>
+
+            {/* Project Readiness Checklist */}
+            {(() => {
+              const readiness = evaluateProjectReadiness(sum, {
+                careLogs: careLogs ?? [],
+                animalPhotos: animalPhotos ?? [],
+              });
+              return (
+                <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2">
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-xs font-bold text-[var(--workspace-ink)]"
+                  >
+                    Project readiness: {readiness.completedCount} of {readiness.totalCount} complete
+                  </p>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
+                    {readiness.steps.map((step) => (
+                      <li
+                        key={step.id}
+                        className="flex items-center gap-2 min-h-[24px]"
+                      >
+                        <span
+                          className={
+                            step.complete
+                              ? 'text-[var(--workspace-sage)] font-semibold'
+                              : 'text-[var(--workspace-muted)]'
+                          }
+                          aria-hidden="true"
+                        >
+                          {step.complete ? '✓' : '○'}
+                        </span>
+                        <span className="text-[var(--workspace-ink)]">
+                          {step.label}: {step.complete ? 'Complete' : 'Incomplete'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
 
             {/* Project Financial Strip */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">

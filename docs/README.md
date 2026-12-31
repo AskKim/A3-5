@@ -28,7 +28,6 @@ The rules every assistant follows: [the rules pages](./agent/rules/).
 | [`AskKim/staging/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/KEEPER-ERROR-MESSAGES_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Keeper error and warning message walk on fresh `origin/main` `06734cdb9`: 64 message families that already tell the keeper the next step and 36 named dead ends (`ERR-DEADEND-*`) that do not (1 common, 25 uncommon, 10 only when something is broken), each with screen, action, cause and a plain sentence to add; Admin, Developer, dev preview and hidden modules excluded; report-only, no app code changed. |
 | [`AskKim/staging/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/findings/OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Read-only offline-switch network walk on fresh `origin/main` `f984f5928`: every outbound request with sender, trigger, switch check and no-network result; 9 named defects, 4 reachable in keeper V3 (`OFFLINE-SW-BROWSER-UPDATE-1`, `OFFLINE-GCAL-READ-1`, `OFFLINE-GCAL-TOKEN-1`, `OFFLINE-EXTERNAL-LINKS-1`) and 5 in dev/Admin/audit-only code; weather, cloud folder sync, installer builds and app-driven update checks are held; no app code changed. |
 | [`app/README.md`](./app/README.md) | Documents the app itself reads, with the admin ones under `admin/`; Kim's 2026-12-19 ruling: these pages are app requirements, so they stay in A3-5 while their reader needs them. |
-| [`agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md`](./agent/findings/STRESS-IMG-LOAD-ERROR-1-2026-12-29.md) | Storage Stress photos failed to load as images: cause, fix, checks and preview walk for STRESS-IMG-LOAD-ERROR-1. |
 | [`repo/README.md`](./repo/README.md) | The repo-admin pages that cannot move: one line per load-bearing page, its reader and why it stays in A3-5, plus where docs pages sit. |
 | [`AskKim/staging/plans/two-device-handoff-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/plans/two-device-handoff-2026-12-19.md) | Moved to the staging plans home; work orders and handoffs live there. |
 
@@ -110,6 +109,7 @@ own generated facts, so edit the chapter — never the render — and run `npm r
 - [`knowledge/08-history-and-hard-lessons.md`](./knowledge/08-history-and-hard-lessons.md) — the past bugs that produced today's invariants.
 - [`knowledge/09-evaluation-and-review.md`](./knowledge/09-evaluation-and-review.md) — the dated evidence pass: what was run, what passed, what was found and what was not checked.
 - [`knowledge/10-live-and-dev-repositories.md`](./knowledge/10-live-and-dev-repositories.md) — the live repo versus this dev copy, which Pages site is the product, and who starts each deploy.
+- [`knowledge/11-first-hour.md`](./knowledge/11-first-hour.md) — the first-hour path for a newcomer's AI assistant: what to point at and in what order, the commands to build and check, the folders a newcomer may change, and the files that carry a promise.
 
 ## Working documents
 

@@ -11,7 +11,7 @@
  */
 
 import 'fake-indexeddb/auto';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
@@ -65,33 +65,9 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
 // The hub panels and their child controls are decorated with lucide icons; the cases assert text,
 // roles, filenames and counts, never the SVG artwork. Stubbing the icon components keeps the same
 // DOM hooks while avoiding 60+ icon trees rebuilt by every hub render.
-vi.mock('lucide-react', () => {
-  const Icon = () => null;
-  const icons = [
-    'Activity', 'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDown',
-    'ArrowDownUp', 'ArrowLeft', 'ArrowLeftRight', 'ArrowRight', 'ArrowRightLeft', 'ArrowUp',
-    'ArrowUpRight', 'ArrowUpToLine', 'Award', 'Baby', 'BarChart3', 'Bell', 'BellRing', 'Bold',
-    'BookOpen', 'Bug', 'Building2', 'Calculator', 'Calendar', 'CalendarCheck', 'CalendarClock',
-    'CalendarDays', 'CalendarPlus', 'Camera', 'Car', 'Check', 'CheckCircle2', 'CheckSquare',
-    'ChevronDown', 'ChevronLeft', 'ChevronRight', 'ChevronUp', 'Circle', 'ClipboardCheck',
-    'ClipboardList', 'Clock', 'Cloud', 'CloudOff', 'CloudSun', 'Code2', 'Columns2', 'Compass',
-    'Copy', 'CornerDownLeft', 'Cpu', 'Database', 'Dna', 'DollarSign', 'Download', 'Edit3',
-    'ExternalLink', 'Eye', 'EyeOff', 'FileArchive', 'FileBarChart2', 'FileCode2', 'FileDown',
-    'FileJson2', 'FilePlus2', 'FileSpreadsheet', 'FileText', 'FileUp', 'Flag', 'FolderInput',
-    'FolderOpen', 'FolderSearch', 'FolderSync', 'FolderUp', 'GanttChart', 'Gavel', 'GitBranch',
-    'GitFork', 'Globe', 'GraduationCap', 'GripVertical', 'HardDrive', 'Hash', 'Heading2', 'Heart',
-    'HeartPulse', 'HelpCircle', 'Home', 'Image', 'ImageOff', 'Images', 'Info', 'Italic',
-    'KeyRound', 'Keyboard', 'Layers', 'LayoutGrid', 'Lightbulb', 'Link2', 'List', 'ListChecks',
-    'ListFilter', 'ListOrdered', 'Loader2', 'Lock', 'LogOut', 'Mail', 'MapPin', 'Maximize2',
-    'Menu', 'Monitor', 'Moon', 'Package', 'Palette', 'PawPrint', 'Pencil', 'Phone', 'Pin', 'Plus',
-    'Printer', 'QrCode', 'Radio', 'Receipt', 'RefreshCw', 'RotateCcw', 'Save', 'Scale', 'ScanText',
-    'Scissors', 'Search', 'Send', 'Settings', 'Share2', 'ShieldAlert', 'ShieldBan', 'ShieldCheck',
-    'SkipForward', 'Sliders', 'SlidersHorizontal', 'Smartphone', 'Smile', 'Sparkles', 'Sprout',
-    'Square', 'Star', 'Stethoscope', 'StickyNote', 'Sun', 'Tablet', 'Tag', 'Terminal', 'Trash2',
-    'TrendingDown', 'TrendingUp', 'Trophy', 'Undo2', 'Unlock', 'Upload', 'UserPlus', 'Users',
-    'Wifi', 'WifiOff', 'Wrench', 'X', 'Zap', 'ZoomIn', 'ZoomOut',
-  ];
-  return Object.fromEntries(icons.map((name) => [name, Icon]));
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
 });
 
 const downloaded: {
@@ -307,6 +283,35 @@ function installLocalStorageShim() {
 
 const DRAFT_STORAGE_KEY = `pedigree.formDraft.${RESTORE_DRAFT_KEY}`;
 
+// Flush pending promises and React updates instead of polling with wall-clock timeouts. The first
+// pass is pure microtasks; a retry yields one macrotask so native async work (WebCrypto, dynamic
+// imports) can finish without Testing Library's 50 ms poll interval.
+async function flushUi<T>(check: () => T): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 1000; attempt += 1) {
+    await act(async () => {
+      if (attempt > 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+    });
+    try {
+      return check();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+// Same contract as `await screen.findByRole('alert').catch(() => null)`: wait briefly for an
+// optional alert, then return null when the flow does not show one.
+async function flushOptionalAlert(): Promise<HTMLElement | null> {
+  try {
+    return await flushUi(() => screen.getByRole('alert'));
+  } catch {
+    return null;
+  }
+}
+
 // Every case only reads this snapshot; build the compact sample once instead of on every render.
 const sharedSnapshot = makeCompactSampleSnapshot();
 
@@ -382,6 +387,12 @@ function firstFileInput(): HTMLInputElement {
 }
 
 beforeEach(() => {
+  // The restore confirmation waits one animation frame before it writes; run it at once so tests
+  // do not wait 16 ms of wall-clock time for a paint jsdom never shows.
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+    callback(0);
+    return 0;
+  });
   inspectionOverride = null;
   downloaded.text.length = 0;
   downloaded.textChunks.length = 0;
@@ -402,7 +413,7 @@ describe('backup downloads', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
-    await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
+    await flushUi(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName, chunks, mimeType] = downloaded.textChunks[0] as [
       string,
       AsyncIterable<string>,
@@ -411,8 +422,8 @@ describe('backup downloads', () => {
     expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+\.json$/);
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
-    await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Saved pedigree-full-backup.*to your browser's Downloads folder/
     );
   });
@@ -427,12 +438,12 @@ describe('backup downloads', () => {
       renderHub();
       fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
-      const status = await screen.findByRole('status');
+      const status = await flushUi(() => screen.getByRole('status'));
       const csvButton = screen.getByRole('button', { name: /Herd \(\.CSV\)/i });
       expect(
         csvButton.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy();
-      await waitFor(() => expect(scrolled.some((el) => el === status)).toBe(true));
+      await flushUi(() => expect(scrolled.some((el) => el === status)).toBe(true));
     } finally {
       Element.prototype.scrollIntoView = original;
     }
@@ -443,10 +454,10 @@ describe('backup downloads', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i }));
 
-    await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
+    await flushUi(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName] = downloaded.textChunks[0] as [string];
     expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+\.json$/);
-    expect((await screen.findByRole('status')).textContent).toMatch(/records-only JSON/);
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/records-only JSON/);
   });
 
   it('builds the complete archive off-thread and hands it to the temp-OPFS downloader', async () => {
@@ -456,19 +467,19 @@ describe('backup downloads', () => {
     fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
 
     // jsdom advertises a low-memory device, so the heavy-archive caution gate runs first.
-    const caution = await screen.findByRole('alert').catch(() => null);
+    const caution = await flushOptionalAlert();
     if (caution && /older or low-memory|Try \.ZIP Export Anyway/i.test(caution.textContent ?? '')) {
       fireEvent.click(within(caution).getByRole('button', { name: /Try \.ZIP Export Anyway/i }));
     }
 
-    await waitFor(() => expect(downloaded.temp).toHaveLength(1));
+    await flushUi(() => expect(downloaded.temp).toHaveLength(1));
     expect(vi.mocked(buildCompleteBackupZipToOpfsTmpOffThread)).toHaveBeenCalledTimes(1);
     const [fileName, archive, mimeType] = downloaded.temp[0] as [string, { byteSize: number }, string];
     expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+\.zip$/);
     expect(archive.byteSize).toBe(3);
     expect(mimeType).toBe('application/zip');
-    await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Saved pedigree-archive-/);
+    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Saved pedigree-archive-/);
   });
 
   it('refuses an encrypted export until the passphrase is long enough', async () => {
@@ -477,7 +488,7 @@ describe('backup downloads', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
       /Enter an encryption passphrase of at least 8 characters/i
     );
     expect(downloaded.textChunks).toHaveLength(0);
@@ -488,7 +499,7 @@ describe('backup downloads', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toBe(
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toBe(
       'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
     );
     expect(downloaded.binary).toHaveLength(0);
@@ -499,7 +510,7 @@ describe('backup downloads', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
 
-    await waitFor(() => expect(downloaded.binary).toHaveLength(1));
+    await flushUi(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
     expect(fileName).toMatch(/^pedigree-[\da-z-]+\.sqlite$/);
     expect(Array.from(bytes)).toEqual([9, 9, 9]);
@@ -537,7 +548,7 @@ describe('restore preview and commit', () => {
     renderHub({ snapshot, onImportJson, initialSection: 'all' });
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
-    await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
+    await flushUi(() => expect(downloaded.textChunks).toHaveLength(1));
     const [, chunks] = downloaded.textChunks[0] as [string, AsyncIterable<string>, string];
     const parts: string[] = [];
     for await (const chunk of chunks) parts.push(chunk);
@@ -549,17 +560,17 @@ describe('restore preview and commit', () => {
     fireEvent.change(replaceDoor.previousElementSibling as HTMLInputElement, {
       target: { files: [file] },
     });
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
 
-    await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onImportJson).toHaveBeenCalledTimes(1));
     expect(restored[0]?.animals.map((a) => a.id).sort()).toEqual(
       snapshot.animals.map((a) => a.id).sort()
     );
     expect(restored[0]?.breedings).toHaveLength(snapshot.breedings.length);
     expect(restored[0]?.tasks).toHaveLength(snapshot.tasks.length);
     expect(restored[0]?.animalPhotos.map((p) => p.id)).toEqual([photo.id]);
-    const status = await screen.findByLabelText('Restore result');
+    const status = await flushUi(() => screen.getByLabelText('Restore result'));
     expect(status.textContent).toMatch(
       new RegExp(
         `^Restored JSON backup "roundtrip\\.json" — ${snapshot.animals.length} animals \\(\\d+ active, \\d+ archived\\) and 1 photo\\.$`
@@ -581,11 +592,11 @@ describe('restore preview and commit', () => {
       });
       const inputs = document.querySelectorAll('input[type="file"]');
       fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
-      const region = await screen.findByRole('region', { name: /Backup check/i });
+      const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
       fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
 
-      const status = await screen.findByLabelText('Restore result');
-      await waitFor(() => expect(scrolled.some((el) => el.contains(status))).toBe(true));
+      const status = await flushUi(() => screen.getByLabelText('Restore result'));
+      await flushUi(() => expect(scrolled.some((el) => el.contains(status))).toBe(true));
     } finally {
       Element.prototype.scrollIntoView = original;
     }
@@ -600,7 +611,7 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/Add to this app/);
     expect(region.textContent).toContain(
       'Will add 2 new animals & 1 new photo, while matching 10 existing animals and 4 photos.'
@@ -609,8 +620,8 @@ describe('restore preview and commit', () => {
 
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
-    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'merge'));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
+    await flushUi(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'merge'));
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Merged JSON backup/);
   });
 
   it('uses singular animal and photo words in the dry-run inspector for one record', async () => {
@@ -641,7 +652,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toContain('Rabbit: 1 animal, 1 photo');
     expect(region.textContent).toMatch(
       /Current workspace \(0 animals: 0 active, 0 archived\) → Incoming \(1 animal: 1 active, 0 archived, 1 more animal\)/
@@ -673,7 +684,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/Replace all data in this app/);
     expect(region.textContent).toMatch(/6 fewer animals/);
     expect(region.textContent).not.toContain('net -');
@@ -691,7 +702,7 @@ describe('restore preview and commit', () => {
       within(region).getByRole('button', { name: /Confirm & Replace App Data/i })
     );
 
-    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'replace'));
+    await flushUi(() => expect(onImportJson).toHaveBeenCalledWith(expect.any(String), 'replace'));
   });
 
   it('names each local animal a replace would drop, with its ARBA number when it has one', async () => {
@@ -720,7 +731,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/2\s+existing local animals are not in this backup/);
     expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
     expect(region.textContent).toMatch(/Clover/);
@@ -752,7 +763,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/1\s+existing local animal is not in this backup/);
     expect(region.textContent).not.toMatch(/1\s+existing local animals/);
     expect(region.textContent).toMatch(/1 show is not in this backup\./);
@@ -790,7 +801,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/3440\s+existing local animals are not in this backup/);
     expect(region.textContent).toContain('Dropped Animal 1 (REG-1)');
     expect(region.textContent).toContain('Dropped Animal 2');
@@ -811,7 +822,7 @@ describe('restore preview and commit', () => {
     const showAll = within(region).getByRole('button', { name: /Show all 3440 names/i });
     expect(showAll.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(showAll);
-    expect((await within(region).findByRole('button', { name: /Show fewer names/i })).getAttribute('aria-expanded')).toBe('true');
+    expect((await flushUi(() => within(region).getByRole('button', { name: /Show fewer names/i }))).getAttribute('aria-expanded')).toBe('true');
     expect(region.textContent).toContain('Dropped Animal 3440');
     expect(region.textContent).toContain(
       'A Backup Copy of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
@@ -842,7 +853,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/Replace all data in this app/);
     expect(region.textContent).not.toMatch(/A Backup Copy of your current workspace is saved first/);
     expect(onImportJson).not.toHaveBeenCalled();
@@ -860,7 +871,7 @@ describe('restore preview and commit', () => {
     const file = new File(['{"animals":[]}'], 'future-backup.json', { type: 'application/json' });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     // The app names the file and the reason, and sends the keeper to an update, not to the same file.
     expect(alert.textContent).toMatch(
       /"future-backup\.json" was written by a newer version of the app \(schema v99; this build reads up to v6\)\./
@@ -887,7 +898,7 @@ describe('restore preview and commit', () => {
     const file = new File(['{"animals":[]}'], 'old-backup.json', { type: 'application/json' });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toBe(
       '"old-backup.json" was written by an older version of the app (schema v1), and this build cannot open it as a backup. If it holds an animal list or an ancestor list, Import from a file in 2B can read it. Nothing in your records was changed.'
     );
@@ -904,7 +915,7 @@ describe('restore preview and commit', () => {
     const file = new File([chart], 'evans-pedigree.htm', { type: 'text/html' });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toBe(
       '"evans-pedigree.htm" is an Evans .HTM pedigree chart, not an app backup. The .HTM reader is not built yet. Pick a .JSON, .ZIP or .SQLITE backup instead. Nothing in your records was changed.'
     );
@@ -928,7 +939,7 @@ describe('restore preview and commit', () => {
       const inputs = document.querySelectorAll('input[type="file"]');
       fireEvent.change(inputs[inputIndex] as HTMLInputElement, { target: { files: [file] } });
 
-      await waitFor(() => {
+      await flushUi(() => {
         const confirmButton = screen.queryByRole('button', { name: confirm });
         expect(Boolean(confirmButton && !(confirmButton as HTMLButtonElement).disabled)).toBe(false);
         expect(screen.queryByRole('alert')?.textContent ?? '').toMatch(
@@ -951,7 +962,7 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/Backup check: empty-herd\.json/);
     expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 archived\)/);
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
@@ -970,8 +981,8 @@ describe('restore preview and commit', () => {
       },
     });
 
-    const alert = await screen.findByRole('alert');
-    await waitFor(() => expect(document.activeElement).toBe(alert));
+    const alert = await flushUi(() => screen.getByRole('alert'));
+    await flushUi(() => expect(document.activeElement).toBe(alert));
     expect(alert.getAttribute('tabindex')).toBe('-1');
     expect(alert.textContent).toMatch(/bad-backup\.json/);
     // Still actable from there: the merge door is the next focusable in document order.
@@ -1000,14 +1011,14 @@ describe('restore preview and commit', () => {
         },
       });
 
-      const region = await screen.findByRole('region', {
-        name: /Backup check/i,
-      });
+      const region = await flushUi(() =>
+        screen.getByRole('region', { name: /Backup check/i })
+      );
       const confirm = within(region).getByRole('button', {
         name: /Confirm & Replace App Data/i,
       });
       // The confirm row is scrolled into view when the preview opens: at 390 it sat below the fold.
-      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      await flushUi(() => expect(scrollIntoView).toHaveBeenCalled());
       expect(
         scrollIntoView.mock.instances.some((element) =>
           (element as HTMLElement).contains(confirm)
@@ -1037,7 +1048,7 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toMatch(/"cut-short\.json" is only half a backup/);
     expect(onImportJson).not.toHaveBeenCalled();
   });
@@ -1057,17 +1068,17 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
     // The note must be committed while the write is still pending: this assertion runs before the
     // import promise resolves, so a note that only appears afterwards would fail it.
-    const note = await screen.findByRole('status');
+    const note = await flushUi(() => screen.getByRole('status'));
     expect(note.textContent).toMatch(
       /Restoring [\d,]+ animals \(10 active, 2 archived\) from "pedigree-backup\.json"/
     );
     release();
-    await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onImportJson).toHaveBeenCalledTimes(1));
   });
 
   it('previews a ZIP archive and replaces the workspace on confirm', async () => {
@@ -1082,22 +1093,22 @@ describe('restore preview and commit', () => {
     const inputs = document.querySelectorAll('input[type="file"]');
     fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     const replaceButton = within(region).queryByRole('button', {
       name: /Confirm & Replace App Data/i,
     });
     if (replaceButton) {
       fireEvent.click(replaceButton);
-      await waitFor(() =>
+      await flushUi(() =>
         expect(onImportBackupArchive).toHaveBeenCalledWith(expect.any(Uint8Array), 'pedigree-archive.zip', 'replace')
       );
     } else {
       fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
-      await waitFor(() =>
+      await flushUi(() =>
         expect(onImportBackupArchive).toHaveBeenCalledWith(expect.any(Uint8Array), 'pedigree-archive.zip', 'merge')
       );
     }
-    expect((await screen.findByRole('status')).textContent).toMatch(/archive "pedigree-archive\.zip"/);
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/archive "pedigree-archive\.zip"/);
   });
 
   it('unlocks an encrypted JSON backup before previewing and commits the plaintext', async () => {
@@ -1114,15 +1125,15 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    const passphrase = await flushUi(() => screen.getByLabelText(/Encrypted Backup Passphrase/i));
     fireEvent.change(passphrase, { target: { value: 'correct horse' } });
     fireEvent.click(screen.getByRole('button', { name: /Decrypt & Inspect/i }));
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
-    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith(plaintext, 'merge'));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Merged JSON backup/);
+    await flushUi(() => expect(onImportJson).toHaveBeenCalledWith(plaintext, 'merge'));
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Merged JSON backup/);
   });
 
   it('previews a photos-only ZIP as photo hydration and merges it on confirm', async () => {
@@ -1151,12 +1162,12 @@ describe('restore preview and commit', () => {
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/Photos Folder Backup/i);
     expect(region.textContent).not.toMatch(/Photos-Only/i);
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
-    await waitFor(() =>
+    await flushUi(() =>
       expect(onImportBackupArchive).toHaveBeenCalledWith(
         expect.any(Uint8Array),
         'pedigree-photos-2026-11-28.zip',
@@ -1183,12 +1194,12 @@ describe('restore preview and commit', () => {
     expect(sqliteInput).not.toBeNull();
     fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/herd\.sqlite/);
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Replace App Data/i }));
 
-    await waitFor(() => expect(onImportSqliteBytes).toHaveBeenCalledWith(sqliteBytes));
-    expect((await screen.findByRole('status')).textContent).toMatch(/Restored SQLite database/);
+    await flushUi(() => expect(onImportSqliteBytes).toHaveBeenCalledWith(sqliteBytes));
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Restored SQLite database/);
   });
 
   it('refuses a wrong-type JSON backup before inspection and sanitizes its name', async () => {
@@ -1198,7 +1209,7 @@ describe('restore preview and commit', () => {
     const file = new File(['<html>'], 'C:\\temp/bad\u0007.json', { type: 'application/json' });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toContain('C:tempbad.json');
     expect(alert.textContent).not.toContain('C:\\');
     expect(inspectBackupArchiveOffThread).not.toHaveBeenCalled();
@@ -1223,7 +1234,7 @@ describe('restore preview and commit', () => {
     const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
     fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toContain('C:tempbad.sqlite');
     expect(alert.textContent).not.toContain('C:\\');
     expect(onInspectSqliteRestoreBytes).not.toHaveBeenCalled();
@@ -1250,8 +1261,8 @@ describe('restore preview and commit', () => {
     expect(archiveInputs.length).toBeGreaterThanOrEqual(2);
     fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    await flushUi(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/renamed-backup\.json/);
     expect(region.textContent).toMatch(/sqlite/i);
   });
@@ -1273,8 +1284,8 @@ describe('restore preview and commit', () => {
     );
     fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
 
-    await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    await flushUi(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/renamed-backup\.zip/);
     expect(region.textContent).toMatch(/sqlite/i);
   });
@@ -1306,9 +1317,9 @@ describe('restore preview and commit', () => {
     const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
     fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
 
-    await waitFor(() => expect(inspectBackupArchiveOffThread).toHaveBeenCalled());
+    await flushUi(() => expect(inspectBackupArchiveOffThread).toHaveBeenCalled());
     expect(onInspectSqliteRestoreBytes).not.toHaveBeenCalled();
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(region.textContent).toMatch(/renamed-backup\.sqlite/);
   });
 
@@ -1319,11 +1330,11 @@ describe('restore preview and commit', () => {
     const file = new File(['{"animals":[]}'], 'cancel.json', { type: 'application/json' });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
 
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
     fireEvent.click(within(region).getByRole('button', { name: /^Cancel$/i }));
 
-    await waitFor(() =>
+    await flushUi(() =>
       expect(
         screen.queryByRole('region', { name: /Backup check/i })
       ).toBeNull()
@@ -1357,7 +1368,7 @@ describe('restore preview and commit', () => {
       lastModified: 1_700_000_000_456,
     });
     fireEvent.change(firstFileInput(), { target: { files: [encryptedFile] } });
-    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    const passphrase = await flushUi(() => screen.getByLabelText(/Encrypted Backup Passphrase/i));
     fireEvent.change(passphrase, { target: { value: 'never stored' } });
     const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
     expect(saved).not.toBeNull();
@@ -1377,7 +1388,7 @@ describe('restore preview and commit', () => {
       lastModified: 1_700_000_000_789,
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
-    await screen.findByRole('region', { name: /Backup check/i });
+    await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
 
     first.unmount();
@@ -1403,7 +1414,7 @@ describe('restore preview and commit', () => {
       type: 'application/json',
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
-    const passphrase = await screen.findByLabelText(/Encrypted Backup Passphrase/i);
+    const passphrase = await flushUi(() => screen.getByLabelText(/Encrypted Backup Passphrase/i));
     const prompt = passphrase.closest('form') as HTMLFormElement;
     expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
     fireEvent.click(within(prompt).getByRole('button', { name: /^Cancel$/i }));
@@ -1418,11 +1429,11 @@ describe('restore preview and commit', () => {
       type: 'application/json',
     });
     fireEvent.change(firstFileInput(), { target: { files: [file] } });
-    const region = await screen.findByRole('region', { name: /Backup check/i });
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
     expect(localStorage.getItem(DRAFT_STORAGE_KEY)).not.toBeNull();
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
-    await waitFor(() => expect(onImportJson).toHaveBeenCalledWith('{"animals":[],"settings":{}}', 'merge'));
-    await waitFor(() => expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull());
+    await flushUi(() => expect(onImportJson).toHaveBeenCalledWith('{"animals":[],"settings":{}}', 'merge'));
+    await flushUi(() => expect(localStorage.getItem(DRAFT_STORAGE_KEY)).toBeNull());
     expect(screen.queryByRole('status', { name: 'Restore draft' })).toBeNull();
   });
 });
@@ -1449,7 +1460,7 @@ function samplePhoto(): AnimalPhoto {
 }
 
 async function acceptHeavyZipCaution(): Promise<void> {
-  const alert = await screen.findByRole('alert').catch(() => null);
+  const alert = await flushOptionalAlert();
   if (alert && /Try \.ZIP Export Anyway/i.test(alert.textContent ?? '')) {
     fireEvent.click(within(alert).getByRole('button', { name: /Try \.ZIP Export Anyway/i }));
   }
@@ -1474,7 +1485,7 @@ describe('old and foreign backup files at the restore door', () => {
       },
     });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toBe(
       `"photo-renamed.json" is not a backup: it holds PNG image. Pick a real backup. Nothing in your records was changed.`
     );
@@ -1497,7 +1508,7 @@ describe('old and foreign backup files at the restore door', () => {
       },
     });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toBe(
       `"notes-renamed.zip" is not a backup: it holds text. Pick a real backup. Nothing in your records was changed.`
     );
@@ -1521,7 +1532,7 @@ describe('old and foreign backup files at the restore door', () => {
       },
     });
 
-    const alert = await screen.findByRole('alert');
+    const alert = await flushUi(() => screen.getByRole('alert'));
     expect(alert.textContent).toBe(
       `"missing-backup-part.zip" is missing parts: no pedigree-backup.json or photos/manifest.json. Pick a full backup. Nothing in your records was changed.`
     );
@@ -1538,7 +1549,7 @@ describe('encrypted exports and archive guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
-    await waitFor(() => expect(downloaded.text).toHaveLength(1));
+    await flushUi(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content, mimeType] = downloaded.text[0] as [string, string, string];
     expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+-encrypted\.json$/);
     expect(mimeType).toBe('application/json');
@@ -1553,8 +1564,8 @@ describe('encrypted exports and archive guards', () => {
     expect(envelope.ciphertextBase64.length).toBeGreaterThan(32);
     expect(envelope.originalFileName).toBe(fileName.replace('-encrypted', ''));
     expect(content).not.toMatch(/"animals"\s*:\s*\[/);
-    await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Saved encrypted pedigree-full-backup.*to your browser's Downloads folder/
     );
     expect(downloaded.textChunks).toHaveLength(0);
@@ -1566,11 +1577,11 @@ describe('encrypted exports and archive guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i }));
 
-    await waitFor(() => expect(downloaded.text).toHaveLength(1));
+    await flushUi(() => expect(downloaded.text).toHaveLength(1));
     const [fileName, content] = downloaded.text[0] as [string, string];
     expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+-encrypted\.json$/);
     expect((JSON.parse(content) as { payloadKind: string }).payloadKind).toBe('json_backup');
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Saved encrypted lightweight records-only JSON to your browser's Downloads folder/
     );
   });
@@ -1583,13 +1594,13 @@ describe('encrypted exports and archive guards', () => {
     fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
     await acceptHeavyZipCaution();
 
-    await waitFor(() => expect(downloaded.binary).toHaveLength(1));
+    await flushUi(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
     expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+-encrypted\.zip$/);
     expect(mimeType).toBe('application/zip');
     expect(bytes.byteLength).toBeGreaterThan(4);
-    await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Saved encrypted pedigree-archive-/
     );
   });
@@ -1603,7 +1614,7 @@ describe('encrypted exports and archive guards', () => {
     );
     await acceptHeavyZipCaution();
 
-    await waitFor(() => expect(downloaded.temp).toHaveLength(1));
+    await flushUi(() => expect(downloaded.temp).toHaveLength(1));
     const [fileName, archive, mimeType] = downloaded.temp[0] as [
       string,
       { photoCount: number },
@@ -1612,7 +1623,7 @@ describe('encrypted exports and archive guards', () => {
     expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+\.zip$/);
     expect(archive.photoCount).toBe(1);
     expect(mimeType).toBe('application/zip');
-    expect((await screen.findByRole('status')).textContent).toMatch(/Saved pedigree-photos-/);
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Saved pedigree-photos-/);
   });
 
   it('encrypts the photos-only archive when a passphrase is set', async () => {
@@ -1625,12 +1636,12 @@ describe('encrypted exports and archive guards', () => {
     );
     await acceptHeavyZipCaution();
 
-    await waitFor(() => expect(downloaded.binary).toHaveLength(1));
+    await flushUi(() => expect(downloaded.binary).toHaveLength(1));
     const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
     expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+-encrypted\.zip$/);
     expect(bytes.byteLength).toBeGreaterThan(4);
     expect(mimeType).toBe('application/zip');
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Saved encrypted pedigree-photos-/
     );
   });
@@ -1641,7 +1652,7 @@ describe('encrypted exports and archive guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toBe(
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toBe(
       'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
     );
     expect(downloaded.text).toHaveLength(0);
@@ -1658,7 +1669,7 @@ describe('encrypted exports and archive guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
 
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Verified Pre-Upgrade Backup saved \(pre-upgrade-2026-12-02\.json, SHA-256 aaaaaaaaaaaa/
     );
   });
@@ -1677,7 +1688,7 @@ describe('encrypted exports and archive guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
 
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Pre-upgrade backup verification failed/
     );
   });
@@ -1728,7 +1739,7 @@ describe('peer delta imports and folder sync', () => {
     const files = Array.from({ length: 51 }, (_, index) => deltaFile(`delta-${index}.json`));
     fireEvent.change(deltaInput(), { target: { files } });
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
       /upload at most 50 per batch to protect mobile memory/i
     );
     expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
@@ -1740,7 +1751,7 @@ describe('peer delta imports and folder sync', () => {
     const huge = sized(deltaFile('huge.json'), 50 * 1024 * 1024 + 1);
     fireEvent.change(deltaInput(), { target: { files: [huge] } });
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
       /limit for a delta sync JSON file/i
     );
     expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
@@ -1753,7 +1764,7 @@ describe('peer delta imports and folder sync', () => {
       target: { files: [deltaFile('peer-encrypted.json', '{"encrypted":true}')] },
     });
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
       /shared sync passphrase for this encrypted delta file/i
     );
   });
@@ -1769,11 +1780,11 @@ describe('peer delta imports and folder sync', () => {
       },
     });
 
-    await waitFor(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
     const merged = vi.mocked(onImportDeltaOperations).mock.calls[0][0];
     expect(merged).toHaveLength(2);
     expect(merged[0].op_id).toBe('op-peer-1');
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Processed 2 operation\(s\) across 2 delta file\(s\) \(1 encrypted\)/
     );
   });
@@ -1784,14 +1795,14 @@ describe('peer delta imports and folder sync', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Share \/ Export Device Delta/i }));
 
-    await waitFor(() => expect(shareOrDownloadFile).toHaveBeenCalledTimes(1));
+    await flushUi(() => expect(shareOrDownloadFile).toHaveBeenCalledTimes(1));
     const call = vi.mocked(shareOrDownloadFile).mock.calls[0][0] as {
       filename: string;
       content: string;
     };
     expect(call.filename).toBe('delta-encrypted.json');
     expect((JSON.parse(call.content) as { payloadKind: string }).payloadKind).toBe('delta_log');
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Downloaded encrypted delta-encrypted\.json/
     );
   });
@@ -1805,7 +1816,7 @@ describe('peer delta imports and folder sync', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
       /Enter a sync passphrase of at least 8 characters or turn off encrypted folder sync/i
     );
     expect(syncWithPickedDirectory).not.toHaveBeenCalled();
@@ -1818,8 +1829,8 @@ describe('peer delta imports and folder sync', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
 
-    await waitFor(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
-    const status = await screen.findByRole('status');
+    await flushUi(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
+    const status = await flushUi(() => screen.getByRole('status'));
     expect(status.textContent).toMatch(/Synced folder "Family Share": read 2 peer delta file\(s\)/);
     expect(status.textContent).toMatch(/wrote delta_restore-test-device\.json/);
     expect(status.textContent).toMatch(/1 encrypted peer delta\(s\) skipped/);
@@ -1834,7 +1845,7 @@ describe('peer delta imports and folder sync', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
 
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /paused cleanly when app moved to background and will auto-resume/i
     );
   });
@@ -1848,7 +1859,7 @@ describe('peer delta imports and folder sync', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
 
-    expect((await screen.findByRole('status')).textContent).toMatch(
+    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
       /Folder not connected — the picker was closed without a choice/i
     );
   });
@@ -1860,6 +1871,6 @@ describe('peer delta imports and folder sync', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/USB drive unplugged/);
+    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(/USB drive unplugged/);
   });
 });

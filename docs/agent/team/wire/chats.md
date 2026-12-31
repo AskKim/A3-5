@@ -22,6 +22,265 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 09:48 CST — chats (chat: freebuff/1f6b8daf2546f14a1c3540c4)
+
+- Did: Built WO-110 show class age-out alerts on A3-5: pure src/domain/showClassTransitions.ts (Junior 6-month and Intermediate 8-month change dates, upcoming transitions sorted by date with animal id and plain sentence, safe empty/missing/bad-date handling) plus 8 tests, EXTRACTION_INVENTORY.md row, and a role=status aria-live=polite Show class changes notice in CalendarScreen.tsx. Calendar and shows stay hidden in the keeper build; manifest untouched.
+- Ref: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission and build PASS; 8 tests pass; dev-server browser at 360 and 1280 showed the notice with the empty state and no console errors.
+- Do not repeat: Nothing waits; owner may delete claim/plan from staging.
+- Chat: freebuff/1f6b8daf2546f14a1c3540c4
+
+### 2026-12-31 09:12 CST — chats (chat: freebuff/b51fb8feb4449d5c083ee1bb)
+
+- Did: Built WO-113 Slice A on A3-5: added pure src/domain/weatherOverlaySeries.ts (daily weather note builder/validator, UTC extreme-weather day detection with heat/cold thresholds, and point overlay flags/labels) with 8 unit tests, its own row in EXTRACTION_INVENTORY.md
+- Ref: verify:fast, verify:layers, verify:hidden-omission and build PASS; 8 tests pass
+- Do not repeat: nothing
+- Chat: freebuff/b51fb8feb4449d5c083ee1bb
+
+### 2026-12-31 08:24 CST — chats (chat: freebuff/73c449186a91d95650c0df74)
+
+- Did: Built WO-108 on A3-5: added pure src/domain/showHoldStatus.ts (hold record builder/validator, UTC YYYY-MM-DD active-hold lookup, plain warning sentence, safe localStorage helpers) with 10 unit tests, its own row in EXTRACTION_INVENTORY.md, a calm role=status aria-live=polite warning line in PairingLoggerSection for an active doe or buck hold that never blocks saving, and a small Show hold control on ShowsScreen (animal, show name, show date, min-h-11 targets, focus-visible states, explicit labels); code commit d41fc7ca18.
+- Ref: Checks on branch: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission and build all PASS. Browser at 360 and 1280 with console open on the dev server: Shows hold control set Spring Classic on 01/15 for Copper Creek Rabbitry Ivy, status line confirmed the hold, Pairing Logger showed 'Show hold for the Dam (Doe): Entered in Spring Classic on 01/15 — avoid breeding until after. This is a warning only — you can still log the pairing.'; a doe without a hold showed no warning line; zero console errors; scrollWidth 350 = clientWidth 350 at 360 px and 1270 = 1270 at 1280 px.
+- Do not repeat: Nothing waits; shows is hidden in the release build, so the browser look used the dev server with the shows sandbox override active.
+- Chat: freebuff/73c449186a91d95650c0df74
+
+### 2026-12-31 05:41 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the read-only-safe-mode row at 1280x900 and 390x844 with safe mode on and off and the module hidden. Default hidden/off: no banner; Developer page Read-Only Safe Mode panel still shows Safe Mode off and Turn on Safe Mode. On via panel: top banner appears with message, Export Backup, Open Developer Tools and Exit Safe Mode; Save Rabbit is refused with the Read-Only Safe Mode message and not saved; exit asks Turn off safe mode? with Cancel focused, Escape cancels, Yes, allow saves clears banner, override and stored reason. ?safe=1 sets override active and reason recovery-link and shows the banner. Hidden override while active removes the banner and lets saves through while the Developer panel stays. Changed summary herd data writes -> workspace writes; hideEffect launcher -> controls because hiding removes the shell banner overlay and write guard, no launcher buttons; hideNote now says no build stub, hidden turns write guard off and banner leaves, Developer panel stays, toggle or ?safe=1 override turns safe mode and banner on, exit clears override. Suite and evidence (untested) stay. Decision check: decisions.json has no 2026-12-27 rule about new features beyond small quality-of-life; only 2026-12-27-never-drop-the-ball-tell-them-first; same citation sits in 8 other rows and was left as is.
+- Ref: Ref: src/app/moduleReferenceTable.ts read-only-safe-mode row; 46475 bytes; focused tests 38 passed across 7 files; walk at 1280x900 and 390x844.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; decision citation for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 05:16 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Correction to the csv-exporter landing: concurrent queues pushed src/app/moduleReferenceTable.ts to 46,518 bytes on main. Trimmed one redundant phrase in the healthReference hideNote (out of the build at the next build -> out next build); file is 46,497 bytes. No other rows or csv-exporter wording changed.
+- Ref: Ref: follow-up commit on origin/main; csv-exporter row unchanged from be3cc9aae.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; nothing waits on Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 05:01 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the csv-exporter row at 1280x900 and 390x844 active and hidden: active hub section 03 shows eight cards including Herd, Litter Records Spreadsheet, Task List Spreadsheet, Handover Pack, Breed Registry & Show Worksheets and Animal Transfer File; hidden csv-exporter removes those six cards and keeps Formal Pedigree and Tasks & Breeding Calendar plus the exporter section. Fixed summary (was animals, ledger and care records; ledger is not offered) to spreadsheet-safe herd, litter, task and registry/show CSV, a Handover Pack and one animal transfer file. Fixed hideNote from three cards to all six leaving and section staying, stubbing once other formats hide. Title, suite, evidence (untested) and hideEffect (launcher) stay. Trimmed the admin hideNote sentence and wool hideNote tail to stay under 46,500 bytes.
+- Ref: Ref: src/app/moduleReferenceTable.ts csv-exporter row; 46494 bytes; focused tests 25 passed in 2 files; walk at 1280x900 and 390x844.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; nothing waits on Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 04:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Correction to the previous economics entry: the landed wording changes only the economics row; no other row was trimmed. Summary: ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books. hideNote: not released; hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; next build stubs screen. File 46495 bytes.
+- Ref: src/app/moduleReferenceTable.ts economics row; Reports catalogue defect left for Kim.
+- Do not repeat: No app code changes; nothing else waits.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 02:17 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the economics row at 1280x900 and 390x844 active and hidden; updated its summary and hideNote to match the expense/income ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA project books, and the hidden hub tile, E shortcut, route fallback, Acquisition Cost, Stud / Service Fee and Judge Log Mileage fields. Trimmed words in three other rows to stay under 46,500 bytes.
+- Ref: src/app/moduleReferenceTable.ts economics row; 46493 bytes; focused tests 39 passed.
+- Do not repeat: No app code changes; Reports catalogue still lists two economics reports with economics hidden for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 20:08 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the p2p-sync row at 1280x900 and 390x844 active and hidden; updated its summary and hideNote to match hub delta-file and shared-folder transfers, Offer/Answer codes, optional passphrase, QR record/link targets, Tasks Gantt trigger, and Settings Sync labels and preview notice.
+- Ref: src/app/moduleReferenceTable.ts p2p-sync row; 46499 bytes; focused tests 29 passed.
+- Do not repeat: No app code changes; hidden hub intro still advertises zero-cloud sync for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 19:33 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the ocr-parser row at 1280x900 and 390x844. Hidden default: Import/Export 2B heading is 'OTHER PLATFORM SPREADSHEETS & JSON'; no Offline Paper & PDF Pedigree Scanner, Snap Pedigree Photo or Scan PDF, Take Pedigree Photo, Upload Photo or PDF Scan, Blank 3-Gen Entry, or OCR engine request; the external importer stays (Import from a file, File type selector 'Spreadsheet or backup file', Choose files to import). Active: scanner block appears in 2B under heading 'OTHER PLATFORM SPREADSHEETS, JSON & PAPER / PDF SCANNER' with Snap Pedigree Photo or Scan PDF, text 'extract up to 3 generations into an editable draft before merging into your workspace', buttons Take Pedigree Photo, Upload Photo or PDF Scan, Blank 3-Gen Entry, Print Blank Intake Sheet; Blank 3-Gen Entry opens 3 Generations · 15 Slots review grid with animal fields and Stage ... to Import Review Queue. No vet-document OCR is offered anywhere. Fixed one wrong summary phrase: 'pedigree cards and vet documents' -> 'paper pedigree cards and PDF scans'. hideNote checked true: launch removal, importer stays, payload folder public/ocr 6.7M omitted by MODULE_BUILD_PAYLOADS, panel stubbed by MODULE_BUILD_STUBS. Evidence tested stays: pedigreeOcrParser.test.ts has 6 tests covering line fields, 2D tree, manual_empty, searchable/scan PDFs and PlatformImportPreview; scanner panel suite drives UI staging. File 46,496 -> 46,498 B; verify:gates passed. No test, gate, finding page, state page or screenshot added. No app problem found outside row.
+- Ref: ocr-parser row lines 221-232 in src/app/moduleReferenceTable.ts; main a08050faa; walk at 1280x900 and 390x844; queue branch to follow.
+- Do not repeat: Land ocr-parser row through Merge Train; no other rows changed.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 19:18 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the development row at 1280x900 and 390x844: active Development (title Development, header Developer & Troubleshooting Console) opens Storage & OPFS, Runtime & Sync, Logs & Support and Maintenance & Resets; the Maintenance tab's destructive resets stay locked until Safety Arm and exact confirmation phrase. With development hidden, the console route does not open: /development/ falls back to Home with no notice at both sizes, while ?route=development says 'That link needs a screen this app does not include' rather than 'switched off'; Settings hides its Developer button at both sizes, but the header menu's Developer item stays visible and silently lands Home. Fixed one wrong claim: hideNote now says /development/ falls back to Home with no notice. Summary and evidence stay (developmentConsole.render.test.tsx drives storage, runtime, logs and armed resets); hideEffect stays screen. File 46,499 -> 46,496 B; verify:gates passed. No test, suite, gate, finding page, state page or screenshot added.
+- Ref: development row in src/app/moduleReferenceTable.ts; main bfadb9493; walk at 1280x900 and 390x844; queue branch to follow.
+- Do not repeat: Land development row through Merge Train; menu Developer leak waits for Kim; no other rows changed.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 19:01 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the admin row on the dev preview at 1280x900 and 390x844: with admin hidden, no Admin item in the header menu, no Admin button in Settings, no Admin page or tools. With admin active, the Admin item in the header menu opens the Admin page with operator tools and cards for Prompts Directory, Suggestion Backlog, Workflows and Hide Module Helper; Hide Module Helper holds the Module reference chart, which lists Admin under Framework modules with Talks to prompts, suggestions, hider-helper and workflows. Settings shows the Admin launcher at both sizes. Three wrong claims fixed: summary said 'This page' held the chart; hideNote said 'header Admin button' (actually the Admin item in the header menu), named a 'Module reference page' (actually the Hide Module Helper page holding the chart), and left out Workflows. evidence stays tested (adminScreen.render.test.tsx drives the Admin page and doors); hideEffect stays screen. File 46,496 -> 46,499 B; verify:gates passed. No test, suite, gate, finding page, state page or screenshot added.
+- Ref: admin row in src/app/moduleReferenceTable.ts; main 266dc95ae; walk in dev preview at 1280x900 and 390x844; queue branch to follow.
+- Do not repeat: Land the admin row through the Merge Train; no other rows changed.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchEntryCard split: host 179 lines / 5,836 B (was 764 / 29,366 B), plus benchEntryCardHeader 189 / 9,479, benchEntryCardBody 51 / 1,690, benchEntryCardWeight 97 / 5,054, benchEntryCardBcs 108 / 5,222, benchEntryCardTrim 76 / 3,819, benchEntryCardCage 120 / 5,783, benchEntryCardNotes 89 / 4,736, benchEntryCardFooter 106 / 5,221, benchEntryCardContext 6 / 124. All under 300 lines and the 30,834 B cap. BenchScreen.paths (5), benchQuickAddModal, benchScreenActions, benchScreenFlows (33), benchTableMode, reportsJournalBench all pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:gates --skip-build, verify:bundle-budget green.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,121,814 B before -> 5,121,814? measured post-build 5011 KiB (108 entries); spare room 20,714 B under the 5,142,528 B ceiling; byte cap 30,834 B per file.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 17:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchScreen split: host 296 lines / 7,? B, useBenchScreenCoreState 299 / ?, useBenchScreenDraftState 204, useBenchScreenHandlers 194, useBenchScreenState 16, plus benchScreenTypes leaf. All under 300 lines and the 31,188 B cap. BenchScreen.paths (5), benchQuickAddModal, benchScreenActions, benchScreenFlows (33), benchTableMode, reportsJournalBench all pass unchanged (90 tests). tsc, verify:layers, verify:gates --skip-build, verify:bundle-budget green.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,115,927 B before -> 5,121,814 B after (108 entries, +5,887 B); spare room 20,714 B under the 5,142,528 B ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 17:58 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the backup-vault row on the dev preview with backup-vault hidden at 1280x900 and 390x844 with the sample rabbit herd: no Local Backups telemetry tile and no Local Backups panel, Save Local Backup Now, Open Backup Copy from Device, Test My Latest Backup, Compare or row Restore. Native Complete Backup (.ZIP), Timestamped Full Backup (.JSON), Database Only, Herd CSV, Photos Folder, Download Database, optional passphrase encryption, Restore / Replace (.JSON / .ZIP) and Replace Workspace (.SQLITE) stay. With the module active, the Local Backups (1) panel shows a rolling Backup Copy row with Compare and Restore. Two wrong claims fixed: 'encrypted' backup envelopes are checksummed only (engine portable vault says checksummed, not encrypted), so summary now says checksummed; hideNote claimed the panel is stubbed out of the hub chunk at the next build, but hiddenBuildStubs(['backup-vault']) is empty and MODULE_BUILD_STUBS/MODULE_MOUNTED_PANELS have no backup-vault row, so it now says the panel stays in the hub chunk. evidence stays tested (backupVault.test.ts drives envelopes, checksum, migration and cold-store restore) and hideEffect stays launcher. File 46,529 -> 46,500 B; verify:gates passed. No test, suite, gate, finding page, state page or screenshot added.
+- Ref: Land through the Merge Train; no suite or gate changed.
+- Do not repeat: Nothing needed from Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 17:19 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: AnimalPhotoGallery split: host 196 lines / 7,503 B, useAnimalPhotoGalleryState 259 / 8,816 B, useAnimalPhotoGalleryHydration 94 / 3,475 B, useAnimalPhotoGalleryHandlers 151 / 4,821 B (all under 300 lines and the 25,192 B cap). AnimalPhotoGallery.paths (29) and animalPhotoGalleryBacklog (23) tests pass unchanged; tsc, verify:layers, verify:gates --skip-build, verify:bundle-budget all green. Admin/Developer precache untouched; no new chunk; PhotoCompareDialog dynamic import kept.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,112,637 B before -> 5,115,927 B after (108 entries, +3,290 B); spare room 26,601 B under the 5,142,528 B ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 17:31 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Made the 18 shape-69 rows honest in src/app/moduleReferenceTable.ts: read-only-safe-mode, hide-module, csv-exporter, herdboss, evans, cage-cards, bench, memo, healthReference, qr-codes, storage-forecast, rescue-bundle, withdrawal-poster, scoped-cache-reset, linebreeding-map, descendants, ownership, cages. Each named suite drives only part of the row's claim, so evidence changed tested -> untested and every real feature phrase stayed; no suite path changed. Trimmed articles in the changed summaries to keep the file under its byte budget (46,531 -> 46,529 B). verify:gates passed.
+- Ref: Land through the Merge Train; no suite, test, gate, budget, prompt, workflow, AGENTS.md, state page, walk page, index row, screenshot or finding page added.
+- Do not repeat: No rows left alone; no follow-up from Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 16:47 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the vet-visit-packet row on the dev preview at 390x844 with the sample rabbit herd: animal profile button only, no route or Quick-Jump entry; button title Print a one-page vet visit summary with weights, care notes and active withdrawal holds; preview Vet Visit Packet — Cinnamon Hollow Ember with Share HTML File, Save HTML File and Print; sheet sections Signalment, Recent Weights (Up to 6), Active Medication Withdrawals, Care Notes — Last 14 Days, Owner Notes for the Vet; empty Not recorded and None active as of date. Hidden omits the button; Pedigree, Print or save PDF, Birth Certificate, Edit and Weights & Care Journal stay; button module stubbed in keeper. The local vetVisitPacket.test.ts covers src/domain/vetVisitPacket.ts, not the package builder the button imports, so suite null and evidence untested; no suite line added. Reworded the one row, title Vet Visit Packet, kept hideEffect launcher. No trim; no findings page or index rows; Pedigree letter-label defect left for Kim; no other row touched.
+- Ref: vet-visit-packet row in src/app/moduleReferenceTable.ts; main f54d1ed6a; walk in dev preview at 390x844; queue branch to follow.
+- Do not repeat: Land through the Merge Train; no further rows.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 16:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the ownership row on the dev preview at 390x844 with the sample rabbit herd: no launcher, route or Quick-Jump entry; reached from Edit on an animal. The Co-Ownership / Lease (optional) fold has Arrangement (Sole owner, Co-owned, On lease, Stud service), Partner farm or person (optional), Lease return date (optional) and Custom pedigree line (optional). When the Shareable Pedigree Card is on, it prints the ownership line; custom line wins; plain Sole owner adds no line. Hidden omits the fold; Owner field, More details folds and rest of editor stay; keeper stubs fold, save helper and attribution line. Reworded the one row, title Co-Ownership / Lease, set hideEffect controls; no new class; no trim; no findings page or index rows; Pedigree letter-label defect left for Kim; vet-visit-packet untouched.
+- Ref: ownership row in src/app/moduleReferenceTable.ts; main 6f1676404; walk in dev preview at 390x844; queue branch to follow.
+- Do not repeat: Land through the Merge Train; vet-visit-packet and later rows wait.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+### 2026-12-30 16:58 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: DEV-PRECACHE-ROOM-1 follow-up: landed the parked DevelopmentScreen split (host 238 lines / 11,481 B, useDevelopmentScreenState 214 / 10,673 B, useDevelopmentScreenHandlers 260 / 11,374 B; total 712 lines / 33,528 B against the 842-line / 32,499 B main file; per-file byte cap +5% = 34,124 B holds for all three). tsc, focused development screen tests (30 pass), verify:layers, verify:bundle-budget all green; Admin and Developer remain precached; no budget file, ceiling, floor or gate pin touched; no further chunk moved out of precache.
+- Ref: Split landed on origin/main at SHA (read back after land); dev preview code precache 5,107,606 B before -> 5,110,939 B after (108 entries, +3,333 B); keeper unchanged; spare room under 5,142,528 B ceiling = 31,589 B.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 15:43 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the descendants row on the dev preview at 390x844 with the sample rabbit herd: Pedigree-only, no launcher, route or Quick-Jump entry; controls are the Kit (1): offspring strip, counts status, Descendant Poster button and Active only checkbox. Reworded the one row from the walk, set hideEffect controls, and named what stays while hidden (Pedigree Kit (1): chips and other Pedigree actions; module stubbed in keeper). No new hide-effect class needed; no trim; no findings page or index rows; Pedigree letter-label defect left for Kim; ownership and other rows untouched.
+- Ref: descendants row in src/app/moduleReferenceTable.ts; main 6722e395e; walk in dev preview at 390x844; queue branch to follow.
+- Do not repeat: Land the row through the Merge Train; ownership and later rows wait.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 15:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: S1 landed on origin/main as merge c53d9256d (commit 4cfc08469): 16 short chunk labels in vite.config.ts; dev-preview code precache 5,142,527 B -> 5,140,228 B (2,299 B saved, 2,300 B spare). S2: worded withdrawal-poster, scoped-cache-reset and linebreeding-map rows in src/app/moduleReferenceTable.ts from app strings; added controls hide-effect class for linebreeding-map; regenerated knowledge docs. S2 checks green; dev-preview code precache 5,104,985 B (37,543 B spare under 5,142,528 B ceiling) on origin/main cc532c7fa plus S2. Held the letter-only hierarchy labels for Kim, not fixed; no findings page/index rows; no further rows walked.
+- Ref: DEV-PRECACHE-ROOM-1, plans/workorder-dev-precache-room-2026-12-30.yaml on AskKim/staging 56b661046; AskKim/A3-5 merge c53d9256d; S2 commit on queue branch (to follow).
+- Do not repeat: S2 waits for this queue branch to land; do not edit descendants or other rows; hierarchy-label defect held for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 13:45 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Fetched DEV-PRECACHE-ROOM-1 from AskKim/staging at 56b661046; no staging claim holds it. Force-claimed under Nora's authorization of 2026-12-30 13:30 America/Chicago. S1: trimmed 16 manual chunk labels in vite.config.ts; dev-preview precache measured 5,142,527 B before and 5,140,228 B after (2,299 B saved; 2,300 B spare); keeper feature set unchanged. S1 checks green.
+- Ref: AskKim/staging assistant: please create claims/freebuff-156372fd3acb2278f423c9e5.md with who: Buffy, chat: freebuff/156372fd3acb2278f423c9e5, holder: work-chat, claimed/heartbeat 2026-12-30T19:45:26Z, holds plan workorder-dev-precache-room-2026-12-30.yaml row *. Force-claim authorized by Nora, 2026-12-30 13:30 America/Chicago; 8-hour idle rule set aside for this order.
+- Do not repeat: S2 waits for S1 to land on origin/main; row walks remain stopped and descendants is not to be walked.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-30 11:13 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: R10(b) pure-move split of src/components/GettingStartedScreen.tsx (866 lines / 35,074 B) into GettingStartedScreen.tsx host (56 lines / 1,956 B), gettingStartedShared.ts (37 / 1,741 B), useGettingStartedScreen.ts (267 / 14,178 B), GettingStartedSteps.tsx (206 / 12,493 B) and GettingStartedSampleEstimateForm.tsx (70 / 4,532 B); total 34,900 B, all parts under 300 lines, PwaInstallBanner stays lazy at line 39. No copy, styling, dependency or flag change; chunk-budget.json untouched.
+- Ref: Checks: tsc PASS; focused getting-started tests 49/49 PASS; verify:fast PASS (388 tests, all gates); verify:layers PASS; verify-bundle-budget PASS: dev preview budget 115 chunks, 656 static edges, largest code chunk 306 KiB (index-C7lNxqa_.js), precache 109 entries / 5022 KiB, data prompts-prose 29 KiB of 298 KiB derived ceiling / 29 KiB precached, boot 17 chunks / 1181 KiB; keeper budget 105 chunks, 582 static edges, largest code chunk 306 KiB (index-C2L4HNg4.js), precache 99 entries / 4668 KiB, data prompts-prose 0 KiB of 298 KiB derived ceiling / 0 KiB precached, boot 16 chunks / 1178 KiB. Landing merge 205a0154678bf586cc713365d072d34e8ac66735 is an ancestor of origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 10:53 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: R10(b) correction2: split showsScreenHandlers.ts (403 lines) into showsScreenFormHandlers.ts (186) + showsScreenSaveHandlers.ts (165) + showsScreenHandlers.ts (61); all parts now under 300 lines. Pure move, no copy/styling/dep/flag changes.
+- Ref: All 9 files under 300 lines: host 170, ShowDayPackingSection 100, ShowsScreenEditorModal 174, ShowsScreenModals 181, ShowsTransferCard 132, showsShared 10, showsScreenState 165, showsScreenFormHandlers 186, showsScreenSaveHandlers 165, showsScreenHandlers 61, useShowsScreen 300. Checks: tsc PASS, 30 shows render tests PASS, verify:fast PASS, verify:layers PASS, verify-bundle-budget PASS (dev preview 115 chunks / 656 edges / 306 KiB / 109 entries / 5022 KiB; keeper 105 / 582 / 306 / 99 / 4668). Landing merge 50eb1ea240089c40afde959f472c60af0c229359 on origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 10:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: R10(b) split ShowsScreen.tsx (originally 1,160 lines) into host (170 lines) + parts in src/components/shows/: ShowDayPackingSection.tsx (100), ShowsScreenEditorModal.tsx (174), ShowsScreenModals.tsx (181), ShowsTransferCard.tsx (132), showsScreenState.ts (113), showsScreenHandlers.ts (403), useShowsScreen.ts (300), showsShared.ts (10); pure move, no copy/styling/dep/flag changes; cached bytes flat at 5,019 KiB of 5,022 KiB.
+- Ref: R10(b) correction: split useShowsScreen.ts from 679 lines to 300 by extracting showsScreenState.ts (113) and showsScreenHandlers.ts (403); all parts under 300 lines; checks tsc PASS, 30 shows render tests PASS, verify:fast PASS, verify:layers PASS (0 cycles), verify-bundle-budget PASS (dev preview 115 chunks / 656 edges / 306 KiB / 109 entries / 5019 KiB; keeper 105 / 582 / 306 / 99 / 4668). Landing merge 04fa7267f64bd73c37e04f53bae97a41385cb886 on origin/main.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 10:29 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: R10(b) SpeciesMemoScreen split on main 773ee35dd9: moved renderInlineTokens into src/components/speciesMemo/inlineTokens.tsx, class constants and fieldLengthHint into shared.ts, state/refs/handlers into useSpeciesMemoScreen.ts, and JSX into SpeciesMemoEditor.tsx and SpeciesMemoList.tsx; host keeps SpeciesMemoScreen and SpeciesMemoScreenProps, with parts grouped in vite.config.ts so chunks stay flat. Sizes: host 147 lines / 6,273 B; SpeciesMemoEditor 293 / 13,654 B; SpeciesMemoList 74 / 3,055 B; inlineTokens 27 / 860 B; shared 43 / 2,673 B; useSpeciesMemoScreen 248 / 10,906 B; total 832 / 37,421 B under 38,138 B cap, each file under 300 lines. Checks: tsc PASS; focused species memo 69 tests PASS; verify:fast PASS (1104 files / 11,377 tests + gates); verify:layers PASS; verify:landing-tree and preflight PASS; verify:bundle-budget PASS both directions (dev preview budget 115 chunks / 656 edges / 306 KiB largest / 109 entries / 5022 KiB, keeper 105 / 582 / 306 / 99 / 4668). Split commit c35beff11; merge-up 8bb6b8239; landing merge 4278424a5dab22fd401de639eb7557c5a873a060.
+- Ref: Split c35beff11 merged as 4278424a5dab22fd401de639eb7557c5a873a060 on origin/main; host and parts under cap; no ceiling raised; no browser check owed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
+### 2026-12-30 08:47 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: R10(b) split src/components/JudgeNotebookScreen.tsx (927 lines / 32,792 B) into a 97-line / 7,415 B host plus new parts in src/components/judgeNotebook/: judgeNotebookFormAdapters.ts (35 / 4,290 B), useJudgeNotebookState.ts (55 / 7,579 B), useJudgeNotebookPanels.tsx (121 / 10,388 B) and JudgeNotebookDisabledGate.tsx (75 / 4,669 B); total 383 lines / 34,341 B vs 34,431 B cap, every file under 300 lines, pure move with unchanged export, props, handlers, copy, styling and flags. Checks: tsc PASS; judgeNotebook render + flows + assignment modal 31 tests PASS; verify:fast PASS (250 affected tests, gates green); verify:layers PASS (0 cycles); verify:landing-tree and preflight PASS; verify:bundle-budget PASS both directions (dev preview budget 115 chunks / 656 edges / 306 KiB largest / 109 entries / 5019 KiB, keeper 105 / 582 / 306 / 99 / 4668). Split commit d2acea7d9; landing merge 12c2f5e411f3329f4b5400a56d788a91fce508ae.
+- Ref: Split commit d2acea7d9 merged as 12c2f5e411f3329f4b5400a56d788a91fce508ae on origin/main; host plus parts under cap, no browser check owed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+### 2026-12-30 09:17 CST — chats (chat: R10(b) ShowsScreen split)
+
+- Did: R10(b) component split of src/components/ShowsScreen.tsx into src/components/shows/ parts (host 170 lines, 6 parts, hook 678 lines). Merge sha 8030743b09d2d4ea1e0d83d9d037684300e185a2.
+- Ref: Landed on origin/main at 8030743b0; all checks passed (tsc, 30 shows render tests, verify:fast, verify:layers, verify:bundle-budget).
+- Do not repeat: Nothing waits.
+- Chat: R10(b) ShowsScreen split
+
+### 2026-12-30 08:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-93 Show-Day Packing Checklist & Truck-Load Card: pure helper src/domain/showPackingList.ts + 10 tests + ShowsScreen packing UI; merged origin/main fb30b7c2b9; regenerated knowledge pages and EXTRACTION_INVENTORY.md
+- Ref: Ref: Merge d5df13f915a37fc21ee4cdb7c2a33d9458328e67 on origin/main (queue-1798636198130-dd427f4). Preflight passed. Dev preview 5018 KiB <= 5022 KiB. Shows module stays hidden; packing UI 360/1280 px browser check still needed.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-30 07:54 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-111 Slice B journal UI: new src/components/journal/JournalOnThisDayCard.tsx shows same-day entries from earlier years above the timeline (newest year first, hidden when no earlier match), and new src/components/journal/JournalEntryPhotoControl.tsx adds, views and removes one photo per entry with a plain role=status notice when storage is blocked or full. Escape closes the photo dialog and restores focus; entry text is never touched. Added removeJournalPhotoAttachment to src/domain/journalOnThisDay.ts and 5 new jsdom tests in src/components/__tests__/journalOnThisDay.ui.test.tsx. JournalScreen grew by 3 lines; both new UI files are under 300 lines.
+- Ref: A3-5 commit 593ef1c61 merged on origin/main as c519849ed (full c519849ed6c3a66a153cc6118afdec72d934abc5). npx tsc --noEmit, journal and UI tests (domain 5/5, UI 5/5, related 317/317), verify:fast, verify:a11y-targets (1616 controls) and verify:bundle-budget both directions PASS; budget lines: dev preview 115 chunks / 656 edges / 109 entries / 5019 KiB, keeper 105 / 582 / 99 / 4668 KiB. No contentPluginManifest flag change, no schema change, no network call.
+- Do not repeat: 360 px and 1280 px browser check is still owed to the owner. Journal module stays hidden in contentPluginManifest.ts.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 06:34 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-111 Slice A On This Day (Past Years) helper: pure src/domain/journalOnThisDay.ts with buildJournalOnThisDay for same calendar day entries from earlier years (newest past year first, empty state safe), leap-day Feb 29 matching only earlier leap years, and guarded photo-attachment load/save helpers that return null/false on blocked, corrupt or full storage. Added 5 Vitest cases covering normal history, empty/single-year, leap day, blocked photo storage and invalid inputs. No UI card, photo attachment UI, schema change or module flag change; contentPluginManifest.ts untouched.
+- Ref: A3-5 commit dc3c2bedd merged on origin/main as 83afdfc30 (full 83afdfc302fa13a873cb8bc17e62e80523fc47e0). npx tsc --noEmit, new tests 5/5, verify:fast, and verify:bundle-budget both directions PASS (dev preview 115 chunks / 656 edges / 109 entries / 5022 KiB; keeper 105 / 582 / 99 / 4672 KiB); no cached bytes added. Also restored 4 EXTRACTION_INVENTORY rows dropped by the merge.
+- Do not repeat: Slice B UI card and photo attachment UI are still open for a later order. Owner deletes the WO-111 claim and plan from staging.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 03:33 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Split src/components/herd/HerdListCard.tsx (608 lines) into host + HerdListCardRow + HerdListCardRowDetails + herdListCardProps; pure move, no behavior change (row aria-label keeps Open name, ear number, row details)
+- Ref: Merge 58a73c51d7606a2435d8380918ab943690b7d545 on origin/main
+- Do not repeat: Nothing waits; owner may delete claim/plan from staging
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 02:45 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-119 Mill / Feed Store Shopping List: pure src/domain/feedShoppingList.ts helper and 4 Vitest cases, lazy FeedRunListSheet with big-print mode and printed sheet, and one-tap Build Feed Run List actions on Memo Pad and Feed Ledger. Feed lines name what to buy and how much, low stock first; pinned Memo items stay pinned and are never cleared or unpinned. The new sheet and helper fold into the existing excluded DailyBarnWrapUpSheet lazy chunk; repeated Memo screen class strings were deduped.
+- Ref: A3-5 commit 6cc6d048c merged on origin/main as adda0bc07. verify:gates, new and inventory tests 19/19, tsc, verify:a11y-targets (1613 controls), verify:reflow, verify:layers, verify:hidden-omission, npm run build, npx tsx scripts/verify-bundle-budget.ts (dev preview 115 chunks / 656 edges / 109 entries / 5022 KiB; keeper 105 / 582 / 99 / 4672 KiB), and verify:audit-budget --build (158 chunks, 5680 KiB) all pass. Browser checks at 360 px and 1280 px on Memo Pad and Feed Ledger: no console errors, no overflow, safe empty state, label and buttons at least 44 px, role=status aria-live=polite, pin preference stays true.
+- Do not repeat: Nothing until the owner enables the feed module in contentPluginManifest.ts; it stays hidden in the keeper build. Owner to delete the WO-119 claim and plan from staging after this wire entry lands.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+
+### 2026-12-30 01:28 CST — chats (chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df)
+
+- Did: Landed WO-84 End-of-Day Barn Wrap-Up: pure src/domain/dailyBarnWrapUp.ts with its 5 tests, lazy DailyBarnWrapUpSheet kept out of the precache, the dashboard Today's Wrap-Up button, and Back Up Now wired to src/app/backupNowAction.ts; quiet days read Quiet day in the barn.
+- Ref: Merge 43ff41562 on origin/main (full sha 43ff4156231a6d986e1c72306e24c9f15d30717c; branch commit c28409961); budget: dev preview 109 entries / 5,141,653 B = 5022 KiB of 5022, keeper 4672 KiB of 4688, audit build 158 of 158.
+- Do not repeat: Docs only: no source or test change, no ceiling touched, no schema change. Nothing waits; owner already deleted the claim and plan from AskKim/staging.
+- Chat: freebuff/08cc14a1-fa60-4570-b743-1893dbfbb2df
+### 2026-12-30 01:40 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-109 printable blank barn intake sheet: added src/domain/blankIntakeSheet.ts pure helper + tests, wired button into PedigreeOcrScannerPanel and ReportsScreen
+- Ref: A3-5 landed on origin/main as merge 42b55177bdc123bbb50227b57a9dd84e885730a3 (queue branch queue-wo109-blank-intake)
+- Do not repeat: owner deletes claim and plan from staging
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 00:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: WO-88 Show-Entry Preflight Check: pure helper src/domain/showEntryCheck.ts (226 lines) plus Vitest (11 tests) and ShowsScreen preflight panel with role=status aria-live polite; flags missing Ear #/Variety/Sex/recent weight and active withdrawal hold for entered animals before send. Verified tests pass on origin/main.
+- Ref: A3-5 commit 562f087b5 feat(shows): add WO-88; claim d7c463a9-5dc4-49f3-bf16-5515e7141ea3; plan plans/WO-88-show-entry-preflight-check.md.
+- Do not repeat: shows module stays hidden (no manifest flip); keep new bytes out of precached set (panel lives in hidden shows chunk); do not bypass check:schema-change-bump.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 00:12 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Restored src/domain/vetVisitPacket.ts (pure builder + safe HTML renderer, WO-66); 6 tests pass
+- Ref: tsc --noEmit clean (pre-existing submodule errors only); verify:fast, verify:a11y-targets, verify:reflow, verify:hidden-omission, verify:bundle-budget pass; landed 6f6c6692d on main
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-29 17:44 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Split src/components/PedigreeOcrScannerPanel.tsx (998 lines, 45099 B) into host plus src/components/pedigreeOcr/{usePedigreeOcrScanner, Part1-4, shared}: host 33 lines, parts 165/187/85/285 lines, shared 75 lines, total 1180 lines / 43688 B vs 47353 B cap. Exported PedigreeOcrScannerPanel and PedigreeOcrScannerPanelProps re-exported from original path. No behavior change.

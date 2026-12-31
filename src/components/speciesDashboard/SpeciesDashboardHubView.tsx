@@ -11,7 +11,7 @@
  */
 
 import { Sparkles } from 'lucide-react';
-import { lazy, type ComponentProps, type ReactNode, Suspense, useMemo, useRef, useState } from 'react';
+import { type ComponentProps, type ReactNode, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled, isModulePanelOn } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
@@ -39,6 +39,7 @@ import {
   type SpeciesDashboardOverlayDeps,
 } from './SpeciesDashboardOverlays';
 import { SpeciesPulseStrip } from './SpeciesPulseStrip';
+import { ROW_BETWEEN_CLASS } from './dashboardClasses';
 import type { SpeciesDashboardFormState } from './useSpeciesDashboardFormState';
 import type { SpeciesDashboardHandlers } from './useSpeciesDashboardHandlers';
 import type { SpeciesDashboardState } from './useSpeciesDashboardState';
@@ -51,10 +52,32 @@ const HerdTidyWizardModal = lazyNamedRoute<
   ComponentProps<typeof import('../diagnostics/HerdTidyWizardModal')['HerdTidyWizardModal']>
 >(() => import('../diagnostics/HerdTidyWizardModal'), 'HerdTidyWizardModal', 'Tidy Herd Wizard');
 
-// WO-86: the Health Watch card loads in its own lazy chunk, excluded from the precache.
-const HealthWatchCard = lazy(() =>
-  import('../HealthWatchUi').then((module) => ({ default: module.HealthWatchCard }))
-);
+// WO-86 + OFFLINE-SURFACE-1: the Health Watch card stays out of the precache, so the Species Hub
+// never imports its chunk on open. The keeper presses `Show Health Watch` to load it.
+function HealthWatchCardOnPress(props: {
+  species: string;
+  animals: readonly { id: string; name?: string | undefined; tattoo?: string | undefined }[];
+  todayIso: string;
+  onOpenAnimal: (animalId: string) => void;
+}) {
+  const [ui, setUi] = useState<typeof import('../HealthWatchUi') | null>(null);
+  const Card = ui?.HealthWatchCard;
+  return Card ? (
+    <Card {...props} />
+  ) : (
+    <button
+      type="button"
+      onClick={() => {
+        void import('../HealthWatchUi')
+          .then((module) => setUi(() => module))
+          .catch(() => undefined);
+      }}
+      className="min-h-11 px-3 border rounded-xl text-xs font-semibold"
+    >
+      Show Health Watch
+    </button>
+  );
+}
 
 export function buildSpeciesDashboardOverlayDeps(
   state: SpeciesDashboardState,
@@ -240,14 +263,12 @@ export function SpeciesDashboardHubView({
         onNavigate={onNavigate}
       />
 
-      <Suspense fallback={null}>
-        <HealthWatchCard
-          species={speciesProfile.name}
-          animals={animals}
-          todayIso={state.today}
-          onOpenAnimal={onOpenAnimal}
-        />
-      </Suspense>
+      <HealthWatchCardOnPress
+        species={speciesProfile.name}
+        animals={animals}
+        todayIso={state.today}
+        onOpenAnimal={onOpenAnimal}
+      />
 
       {tidyCount > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]">
@@ -289,7 +310,7 @@ export function SpeciesDashboardHubView({
 
       {/* Main Reorderable Subunit Blocks */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className={ROW_BETWEEN_CLASS}>
           <h2 className="font-display text-base sm:text-lg font-semibold">
             {speciesProfile.name} Hub Modules
           </h2>

@@ -38,6 +38,7 @@ export const breedingRoute = {
       onConsumePreselectedGrowthAnimalIds={() => store.setPreselectedGrowthAnimalIds(null)}
       onSaveTargetWeightCurve={store.updateSpeciesTargetWeightCurve}
       onOpenGrowthLab={() => navigate('growth')}
+      onCompareLitterKits={(animalIds) => store.openGrowthCompareForAnimals(animalIds)}
       onUpdateSettings={(patch, options) => {
         void store.updateSettings(patch, options);
       }}

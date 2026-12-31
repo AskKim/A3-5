@@ -94,6 +94,7 @@ export interface BreedingScreenProps {
     curve: TargetWeightPoint[]
   ) => Promise<boolean> | boolean;
   onOpenGrowthLab?: () => void;
+  onCompareLitterKits?: (animalIds: string[]) => void;
   onUpdateSettings?: (
     patch: Partial<WorkspaceSettings>,
     options?: { silent?: boolean }

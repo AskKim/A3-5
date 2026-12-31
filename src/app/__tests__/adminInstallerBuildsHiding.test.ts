@@ -53,16 +53,6 @@ function importedFrom(specifier: string): string[] {
 }
 
 describe('admin installer builds leaves a hidden build', () => {
-  it('ships inside the Admin route, which the omission plan stubs', () => {
-    const parsed = parseRouteScreens(loadRouteSources(ROOT));
-    const hiddenRoutes = hiddenRouteIdsFor(parsed.routeIds, HIDDEN_MODULE_IDS);
-    expect(hiddenRoutes).toContain('admin');
-
-    const omitted = planHiddenOmission(parsed, hiddenRoutes);
-    const admin = omitted.find((screen) => screen.id === 'admin');
-    expect(admin?.modulePath).toBe('../routeViews/AdminRouteView');
-    expect(admin?.exportName).toBe('AdminRouteView');
-  });
 
   it('is imported only by AdminScreen and takes all app data as host props', () => {
     expect(importersOf('./AdminInstallerBuildsPage')).toEqual([

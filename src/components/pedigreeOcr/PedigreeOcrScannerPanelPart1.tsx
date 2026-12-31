@@ -1,11 +1,17 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The Pedigree OCR scanner panel's first part: capture and page controls for source pages, scanning actions and status.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Presentational component module; state and handlers stay in its host or hook.
  */
 
 import { Camera, ChevronDown, ChevronUp, FileText, FileUp, Layers, Loader2, RotateCcw, ScanText } from 'lucide-react';
 
 import { ModuleBadge } from '../ModuleBadgeInspectorHost';
+import type { BlankIntakeSheetDocument } from '../../domain/blankIntakeSheet';
 
 import type { PedigreeOcrScannerPanelProps, H } from './shared';
 
@@ -22,6 +28,7 @@ export function PedigreeOcrScannerPanelPart1(props: PedigreeOcrScannerPanelProps
     handleSelectedFile,
     handleOpenManualTemplate,
     resetOcrScanner,
+    handlePrintBlankIntakeSheet,
   } = props;
 
   return (
@@ -103,7 +110,16 @@ export function PedigreeOcrScannerPanelPart1(props: PedigreeOcrScannerPanelProps
           <span>Blank 3-Gen Entry</span>
         </button>
 
-        {session && (
+        <button
+          type="button"
+          disabled={scanLock.isSubmitting}
+          onClick={() => handlePrintBlankIntakeSheet()}
+          className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-60 inline-flex items-center gap-1.5"
+        >
+          <span>Print Blank Intake Sheet</span>
+        </button>
+
+{session && (
           <button
             type="button"
             disabled={scanLock.isSubmitting}

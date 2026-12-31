@@ -24,6 +24,14 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import type { BackupSyncStatus } from '../../storage/localSyncFolderHandles';
+import {
+  CARD_ACTIONS_CLASS,
+  CARD_FRAME_CLASS,
+  CARD_ICON_CLASS,
+  CARD_TITLE_CLASS,
+  PRIMARY_BUTTON_CLASS,
+  QUIET_BUTTON_CLASS,
+} from './dashboardClasses';
 
 export const FIRST_RUN_BACKUP_STORAGE_KEY = 'pedigree.firstRunBackupReminder.v1';
 
@@ -184,33 +192,33 @@ export function FirstRunBackupCard({
     <section
       role="region"
       aria-label="Backup setup reminder"
-      className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      className={CARD_FRAME_CLASS}
     >
       <div className="flex items-start gap-3 min-w-0">
         <ShieldCheck
-          className="w-5 h-5 text-[var(--workspace-sage)] shrink-0 mt-0.5"
+          className={CARD_ICON_CLASS}
           aria-hidden="true"
         />
         <div className="min-w-0 space-y-1">
-          <h2 className="font-display text-base font-semibold text-[var(--workspace-ink)]">
+          <h2 className={CARD_TITLE_CLASS}>
             {heading}
           </h2>
           <p className="text-sm text-[var(--workspace-muted)]">{body}</p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
+      <div className={CARD_ACTIONS_CLASS}>
         <button
           type="button"
           onClick={onOpenBackup}
-          className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          className={`min-h-11 min-w-11 ${PRIMARY_BUTTON_CLASS}`}
         >
           Open Backup &amp; Save Copy
         </button>
         <button
           type="button"
           onClick={handleDismiss}
-          className="min-h-11 min-w-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          className={`min-h-11 min-w-11 ${QUIET_BUTTON_CLASS}`}
         >
           Not now
         </button>

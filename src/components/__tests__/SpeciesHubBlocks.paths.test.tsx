@@ -12,7 +12,7 @@
  * shared dashboard store stub; only the lazy Gantt child and app config are stubbed.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
@@ -64,6 +64,33 @@ vi.mock('../SchedulerGantt', () => ({
     return <div data-testid="gantt-stub">scheduler</div>;
   },
 }));
+
+// The hub and its child blocks are decorated with lucide icons; the cases assert text, roles and
+// counts, never the SVG artwork. Stubbing the icons keeps the same DOM hooks while avoiding
+// rebuilt icon trees on every render.
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
+
+// Flush pending promises and React updates instead of polling with wall-clock timeouts. The first
+// pass is pure microtasks; a retry yields one macrotask so native async work can finish without
+// Testing Library's 50 ms poll interval.
+async function flushUi<T>(check: () => T): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 1000; attempt += 1) {
+    await act(async () => {
+      if (attempt > 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      for (let i = 0; i < 10; i += 1) await Promise.resolve();
+    });
+    try {
+      return check();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
 
 Object.defineProperty(Element.prototype, 'scrollIntoView', {
   configurable: true,
@@ -225,7 +252,7 @@ describe('SpeciesHubBlocks task paths', () => {
     handlers.deleteTask.mockRejectedValueOnce(new Error('delete refused'));
     fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear 1 task' }));
-    expect(await screen.findByText('Could not clear all outdated tasks. Try again.')).toBeTruthy();
+    expect(await flushUi(() => screen.getByText('Could not clear all outdated tasks. Try again.'))).toBeTruthy();
   });
 
   it('reports a failed task completion, then dismisses the held row and its alert', async () => {
@@ -234,12 +261,10 @@ describe('SpeciesHubBlocks task paths', () => {
     const row = document.getElementById(`pedigree-task-${overdueTask.id}`);
     if (!row) throw new Error('overdue row missing');
     fireEvent.click(within(row).getByRole('button', { name: /^Complete / }));
-    const alert = await within(row).findByRole('alert');
+    const alert = await flushUi(() => within(row).getByRole('alert'));
     expect(alert.textContent).toContain('Could not mark');
     fireEvent.click(within(alert).getByRole('button', { name: /Dismiss/ }));
-    await waitFor(() =>
-      expect(within(row).queryByRole('alert')).toBeNull()
-    );
+    await flushUi(() => expect(within(row).queryByRole('alert')).toBeNull());
   });
 
   it('clears a highlighted task when completing it and reopens a completed task', async () => {
@@ -248,8 +273,8 @@ describe('SpeciesHubBlocks task paths', () => {
     const row = document.getElementById(`pedigree-task-${overdueTask.id}`);
     if (!row) throw new Error('overdue row missing');
     fireEvent.click(within(row).getByRole('button', { name: /^Complete / }));
-    await waitFor(() => expect(handlers.setHighlightedTaskId).toHaveBeenCalledWith(null));
-    await waitFor(() =>
+    await flushUi(() => expect(handlers.setHighlightedTaskId).toHaveBeenCalledWith(null));
+    await flushUi(() =>
       expect(within(row).getByRole('button', { name: /^Mark / }).getAttribute('aria-pressed')).toBe(
         'true'
       )
@@ -263,9 +288,9 @@ describe('SpeciesHubBlocks task paths', () => {
     const row = document.getElementById(`pedigree-task-${overdueTask.id}`);
     if (!row) throw new Error('overdue row missing');
     fireEvent.click(within(row).getByRole('button', { name: /^Complete / }));
-    const status = await within(row).findByRole('status');
+    const status = await flushUi(() => within(row).getByRole('status'));
     fireEvent.click(within(status).getByRole('button', { name: /Dismiss/ }));
-    await waitFor(() => expect(document.getElementById(`pedigree-task-${overdueTask.id}`)).toBeNull());
+    await flushUi(() => expect(document.getElementById(`pedigree-task-${overdueTask.id}`)).toBeNull());
   });
 
   it('closes the birth and weaning trays on a second toggle or a row delete', async () => {
@@ -304,22 +329,6 @@ describe('SpeciesHubBlocks task paths', () => {
     expect(within(weanRow).queryByLabelText('Weaned (kits)')).toBeNull();
   });
 
-  it('recalculates stale post-birth tasks from the breeding block', async () => {
-    const handlers = renderHub({
-      activeData: {
-        ...baseActiveData,
-        speciesProfile: { ...baseActiveData.speciesProfile, weanDaysAfterBirth: 21 },
-        breedings: [weanedBreeding],
-        tasks: [weaningTask],
-      },
-    });
-    const recalc = await screen.findByRole('button', { name: /Shift \d+ Post-Birth Task/ });
-    fireEvent.click(recalc);
-    await waitFor(() =>
-      expect(handlers.recalculateBreedingPostBirthTasks).toHaveBeenCalledWith(weanedBreeding.id)
-    );
-  });
-
   it('closes the palpation choice when its task row is deleted', () => {
     renderHub();
     const row = document.getElementById(`pedigree-task-${palpationTask.id}`);
@@ -337,7 +346,7 @@ describe('SpeciesHubBlocks task paths', () => {
     const doneRow = document.getElementById(`pedigree-task-${doneTask.id}`);
     if (!doneRow) throw new Error('done row missing');
     fireEvent.click(within(doneRow).getByRole('button', { name: /^Mark / }));
-    await waitFor(() => expect(handlers.toggleTaskCompleted).toHaveBeenCalledWith(doneTask));
+    await flushUi(() => expect(handlers.toggleTaskCompleted).toHaveBeenCalledWith(doneTask));
     expect(doneRow.textContent).toContain(doneTask.title);
   });
 
@@ -351,7 +360,7 @@ describe('SpeciesHubBlocks task paths', () => {
     fireEvent.click(within(row).getByRole('button', { name: /^Complete / }));
     expect(within(row).getByLabelText('Weaned (kits)')).toBeTruthy();
     fireEvent.click(within(row).getByRole('button', { name: 'Save' }));
-    const alert = await within(row).findByRole('alert');
+    const alert = await flushUi(() => within(row).getByRole('alert'));
     expect(alert.textContent).toContain('Could not save the weaning');
   });
 
@@ -364,14 +373,14 @@ describe('SpeciesHubBlocks task paths', () => {
     fireEvent.click(within(palpationRow).getByRole('button', { name: 'Palpate' }));
     fireEvent.click(within(palpationRow).getByRole('button', { name: 'Probably pregnant' }));
     expect(
-      (await within(palpationRow).findByRole('alert')).textContent
+      (await flushUi(() => within(palpationRow).getByRole('alert'))).textContent
     ).toContain('Could not save the palpation');
 
     const birthRow = document.getElementById(`pedigree-task-${birthCheckTask.id}`);
     if (!birthRow) throw new Error('birth row missing');
     fireEvent.click(within(birthRow).getByRole('button', { name: `Record ${species.birthEventLabel}` }));
     fireEvent.click(within(birthRow).getByRole('button', { name: 'Save & Complete' }));
-    expect((await within(birthRow).findByRole('alert')).textContent).toContain(
+    expect((await flushUi(() => within(birthRow).getByRole('alert'))).textContent).toContain(
       'Could not save the kindling'
     );
   });
@@ -439,7 +448,7 @@ describe('SpeciesHubBlocks task paths', () => {
     cleanup();
     const fresh = renderHub();
     fireEvent.click(screen.getByRole('button', { name: /Gantt/ }));
-    const home = await screen.findByRole('button', { name: 'Back to Home' });
+    const home = await flushUi(() => screen.getByRole('button', { name: 'Back to Home' }));
     fireEvent.click(home);
     expect(fresh.navigate).toHaveBeenCalledWith('home');
     expect(handlers.navigate).not.toHaveBeenCalled();

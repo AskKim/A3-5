@@ -19,6 +19,8 @@
  * - Offline Manufacturer Emergency Directory & Lot Traceability lookup across pens/litters.
  */
 
+import { lazy, Suspense, useState } from 'react';
+import { loadMemoPinPreference } from '../domain/memoTemplates';
 import { FeedLedgerBurnRateCard } from './feed-ledger/FeedLedgerBurnRateCard';
 import { FeedLedgerHeader } from './feed-ledger/FeedLedgerHeader';
 import { FeedLedgerInventoryTab } from './feed-ledger/FeedLedgerInventoryTab';
@@ -30,6 +32,8 @@ import { FeedRecallExposureModal } from './feed-ledger/FeedRecallExposureModal';
 import { useFeedLedgerBindings } from './feed-ledger/useFeedLedgerBindings';
 import type { FeedLedgerScreenProps } from './feed-ledger/feedLedgerTypes';
 
+const FeedRunListSheet = lazy(() => import('./FeedRunListSheet'));
+
 /**
  * PART 1 — FOR HUMANS: the feed inventory and lot ledger is now a composition shell; the header,
  * the inventory, allocations and biosecurity tabs, the batch editor modal and the tag-photo
@@ -40,9 +44,31 @@ import type { FeedLedgerScreenProps } from './feed-ledger/feedLedgerTypes';
  */
 export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
   const bindings = useFeedLedgerBindings(props);
+  const [runListOpen, setRunListOpen] = useState(false);
+  const [runListStatus, setRunListStatus] = useState('');
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs sm:text-sm text-[var(--workspace-muted)]">
+          Combine low-stock feed and pinned Memo Pad items into one feed-run checklist.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setRunListStatus('Feed run list opened. Pinned Memo items stay pinned.');
+            setRunListOpen(true);
+          }}
+          className="min-h-11 px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          Build Feed Run List
+        </button>
+      </div>
+      {runListStatus && (
+        <p role="status" aria-live="polite" className="text-xs font-medium text-[var(--workspace-ink)]">
+          {runListStatus}
+        </p>
+      )}
       <FeedLedgerBurnRateCard
         batches={bindings.feedBatches}
         allocations={bindings.feedAllocations}
@@ -180,6 +206,17 @@ export function FeedLedgerScreen(props: FeedLedgerScreenProps) {
         lightboxDialogRef={bindings.lightboxDialogRef}
         setLightboxBatch={bindings.setLightboxBatch}
       />
+      {runListOpen && (
+        <Suspense fallback={null}>
+          <FeedRunListSheet
+            speciesName={bindings.speciesProfile.name}
+            feedBatches={bindings.feedBatches}
+            memoText={bindings.speciesProfile.memoText ?? ''}
+            memoPinned={loadMemoPinPreference(bindings.speciesProfile.name)}
+            onClose={() => setRunListOpen(false)}
+          />
+        </Suspense>
+      )}
       {bindings.exposureModalBatch && (
         <FeedRecallExposureModal
           key={bindings.exposureModalBatch.id}

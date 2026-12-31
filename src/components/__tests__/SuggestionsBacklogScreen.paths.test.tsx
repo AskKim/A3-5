@@ -212,6 +212,17 @@ describe('SuggestionsBacklogScreen search, section tabs and audit note', () => {
     expect(screen.getByText('Fix crash on save')).toBeTruthy();
   });
 
+  it('renders sections, items, code tags, details and the audit note', async () => {
+    renderScreen(buildPort());
+    await screen.findByText(IDEA.text);
+    expect(screen.getByRole('heading', { name: 'Priority 1: Critical Safety' })).toBeTruthy();
+    expect(screen.getByText('First subtitle.')).toBeTruthy();
+    expect(screen.getByText('savePath')).toBeTruthy();
+    expect(screen.getByText('plain detail text')).toBeTruthy();
+    expect(screen.getByText(/Backlog audit note/)).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /^Priority 1/ })).toBeTruthy();
+  });
+
   it('hides the section tabs when the backlog has only one section', async () => {
     renderScreen(buildPort(), {
       backlogMarkdown: '### Only Section\n1. **Alone** (`one`)\n- detail\n',
@@ -358,6 +369,28 @@ describe('SuggestionsBacklogScreen copy, export, delete and clear outcomes', () 
     await waitFor(() => expect(actions.downloadTextFile).toHaveBeenCalledTimes(2));
     expect(actions.downloadTextFile.mock.calls[1]?.[2]).toBe('application/json');
     expect(await screen.findByText(/Downloaded pedigree-captured-ideas-.*\.json \(1 idea\(s\)\)/)).toBeTruthy();
+  });
+
+  it('confirms a clear, shows the cleared message, and clears the composer draft on cancel', async () => {
+    const clear = vi.fn(async () => [] as CapturedIdeaEntry[]);
+    renderScreen(buildPort({ clear }));
+    await screen.findByText(IDEA.text);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear All' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Clear All' }));
+    await waitFor(() => expect(clear).toHaveBeenCalled());
+    expect(
+      await screen.findByText('Cleared all pending captured ideas from offline storage.')
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New Idea' }));
+    fireEvent.change(screen.getByLabelText('Describe your suggestion or feature idea'), {
+      target: { value: 'Draft idea' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New Idea' }));
+    expect(
+      (screen.getByLabelText('Describe your suggestion or feature idea') as HTMLTextAreaElement).value
+    ).toBe('');
   });
 
   it('shows delete errors for Error and non-Error rejections and ignores a late delete', async () => {

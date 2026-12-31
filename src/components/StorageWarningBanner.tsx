@@ -24,6 +24,9 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
     reportStorageWarning(kind, STORAGE_WARNING_TEXT[kind]);
 }
 
+const FOLLOWER_ACTION_LINE =
+  'Close the other tab, or wait for it to finish, then reload this tab.';
+
 export function StorageWarningBanner({
   onOpenRecoveryBackups,
 }: {
@@ -46,7 +49,9 @@ export function StorageWarningBanner({
           aria-hidden="true"
         />
       )}
-      <p className="min-w-0 flex-1 leading-relaxed">{warning.message}</p>
+      <p className="min-w-0 flex-1 leading-relaxed">
+        {quiet ? `${warning.message} ${FOLLOWER_ACTION_LINE}` : warning.message}
+      </p>
       {!quiet && onOpenRecoveryBackups && (
         <button
           type="button"

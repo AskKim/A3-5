@@ -240,6 +240,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         notes={notes}
         onDeleteBreeding={bindings.onDeleteBreeding}
         onGoToHerd={props.onGoToHerd}
+        onCompareLitter={props.onCompareLitterKits}
         onRebreedPair={bindings.handleRebreedPair}
         onRecalculatePostBirthTasks={bindings.onRecalculatePostBirthTasks}
         openOutcomeModal={bindings.openOutcomeModal}

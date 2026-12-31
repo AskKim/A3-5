@@ -105,7 +105,7 @@ describe('R1 duplicate code singletons', () => {
       { file: 'src/domain/alerts.ts', name: 'calendarDaysBetweenOrNaN' },
       { file: 'node_modules/@askkim/wool/src/woolFiber.ts', name: 'computeDaysBetweenDateIso' },
       { file: 'node_modules/@askkim/pedigree-growth/src/growthAnalytics/dayMath.ts', name: 'diffCalendarDaysSigned' },
-      { file: 'src/domain/reportGenerators/reportHelpers.ts', name: 'diffDaysIso' },
+      { file: 'node_modules/@askkim/pedigree-reports/src/reportHelpers.ts', name: 'diffDaysIso' },
     ];
     expect(declaring('diffYmdDays')).toEqual([]);
     expect(declaring('diffCalendarDaysIso')).toEqual(['src/domain/models/helpers/dates.ts']);
@@ -267,12 +267,12 @@ describe('R1 duplicate code singletons', () => {
     }
     for (const file of [
       'node_modules/@askkim/qr-codes/src/thermalCageCard.ts',
-      'src/domain/reportGenerators/exportFormats.ts',
+      'node_modules/@askkim/pedigree-reports/src/exportFormats.ts',
       'src/domain/alternativeCertificates.ts',
       'src/domain/breedingTickSheetPrint.ts',
       'src/domain/shareablePedigreeCard.ts',
       'src/domain/stockSheetPrint.ts',
-      'src/domain/showDocuments.ts',
+      'node_modules/@askkim/pedigree-shows/src/showDocuments.ts',
       'src/domain/breederShowcase.ts',
       'src/domain/batchPrint/documents.ts',
       'src/domain/tasksScreenPrint.ts',

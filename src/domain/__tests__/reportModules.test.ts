@@ -21,7 +21,7 @@ import { medicineReport } from '../reportGenerators/reports/healthReports';
 import { maleReport } from '../reportGenerators/reports/stockReports';
 import { economicsReport } from '../reportGenerators/reports/economicsReports';
 import { crmWaitlistReport } from '../reportGenerators/reports/crmReports';
-import { formatAgeSummary, formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
+import { formatAgeSummary, formatWeightRatePerDay } from '@askkim/pedigree-reports/reportHelpers';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from './testFixtures';
 
 const TS = '2026-01-15T12:00:00.000Z';

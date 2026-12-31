@@ -1,6 +1,11 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: Shared props, generation groups and helper types for the Pedigree OCR scanner panel parts.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Helper module; see the exported functions and types for exact contracts.
  */
 
 import type { PedigreeOcrSlotDraft, PedigreeOcrSlotKey } from '../../domain/importers/pedigreeOcrParser';
@@ -72,5 +77,6 @@ export interface H {
   resetOcrScanner: () => void;
   updateSlot: (slotKey: PedigreeOcrSlotKey, patch: Partial<PedigreeOcrSlotDraft>) => void;
   handleStageToImportQueue: () => void;
+  handlePrintBlankIntakeSheet: () => void;
   engineLabel: string;
 }

@@ -62,7 +62,7 @@ import {
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useTabListKeyboard } from '../hooks/useTabListKeyboard';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
+import { getImageOptimizerPort, PHOTO_PREPARE_FAILED_SENTENCE } from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { downloadTextFile } from '@utils/webFileActions';
@@ -119,6 +119,8 @@ export function EconomicsLedgerScreen({
     ledgerEntries,
     processingLogs,
     youthProjectBooks,
+    animalPhotos,
+    careLogs,
   } = activeData;
 
   const currencyCode = normalizeCurrencyCode(settings.currencyCode, 'USD');
@@ -380,7 +382,8 @@ export function EconomicsLedgerScreen({
       const safeFull = sanitizeSafeRasterImageDataUrl(optimized.dataUrl);
       const safeThumb = sanitizeSafeRasterImageDataUrl(optimized.thumbnailDataUrl);
       if (!safeFull) {
-        throw new Error('Could not encode receipt image safely. Please try a JPG, PNG, or WebP.');
+        setLedgerError(PHOTO_PREPARE_FAILED_SENTENCE);
+        return;
       }
       setLedgerDraft((prev) => ({
         ...prev,
@@ -389,11 +392,9 @@ export function EconomicsLedgerScreen({
         receiptPhotoMimeType: optimized.mimeType,
         receiptPhotoBytes: optimized.storedBytes,
       }));
-    } catch (err) {
+    } catch {
       // Surfaced to user via setLedgerError.
-      setLedgerError(
-        err instanceof Error ? err.message : 'Could not compress receipt photo.'
-      );
+      setLedgerError(PHOTO_PREPARE_FAILED_SENTENCE);
     } finally {
       setReceiptBusy(false);
     }
@@ -735,6 +736,8 @@ export function EconomicsLedgerScreen({
           setReportPreview,
           speciesProfile,
           settings,
+          animalPhotos,
+          careLogs,
           onDeleteYouthProjectBook,
           youth4hBooksEnabled,
           youthFfaBooksEnabled,

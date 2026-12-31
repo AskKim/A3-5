@@ -180,7 +180,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4688
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4695
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -238,7 +238,7 @@ Wording and field choices on the Herd screen and the Shows and E-Legs screens.
 - **done when:** The rule is written down, the screens agree on who is GC Eligible, and every award code is named where a keeper reads it.
 - **note:** Raised by the 2026-12-15 Shows, awards and legs keeper walk.
 - **evidence:**
-  - `src/components/ELegsScreen.tsx` :: computeAnimalShowSummary(animal, shows, careLogs)
+  - `src/components/eLegs/eLegsRows.ts` :: computeAnimalShowSummary(animal, shows, careLogs)
   - `docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md` :: decision-shows-gc-eligibility-and-copy
 
 ### Decide where the ARBA registration and Grand Champion numbers belong in the animal editor
@@ -671,6 +671,17 @@ Choices about repo gates, branches, prompts and old folders and branches that wa
 - **done when:** `release.yml` uses `npm ci` alone, or you accept the fallback.
 - **evidence:**
   - `.github/workflows/release.yml` :: npm install --legacy-peer-deps
+
+### Growth target weight panel waits for the module to be enabled
+
+- **id:** `growth-target-panel-waits-for-module`
+- **tier:** `soft`
+- **summary:** The target weight check panel (WO-103) is written in GrowthAndSurvivalLab.tsx, but the growth content module is hidden in this build, so the panel cannot ship until the module is enabled.
+- **action:** Enable the growth content module in contentPluginManifest.ts when ready, then re-add the target weight check panel.
+- **done when:** The growth module is active and the target weight check panel renders.
+- **evidence:**
+  - `src/app/contentPluginManifest.ts` :: 'growth', 'route', 'hidden'
+
 ## Accounts and secrets
 
 <!-- human-queue-section: accounts -->
