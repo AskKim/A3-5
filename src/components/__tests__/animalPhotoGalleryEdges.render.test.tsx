@@ -253,9 +253,19 @@ describe('AnimalPhotoGallery — upload guards', () => {
 
     expect(
       await screen.findByText(
-        'Could not decode 1 file(s): broken.heic. This file is not a readable image.'
+        'Could not decode 1 file(s): broken.heic. This file is not a readable image. Try JPG or PNG.'
       )
     ).toBeTruthy();
+  });
+
+  it('keeps the format next step when Add Photos cannot read a file', async () => {
+    optimizeImageFile.mockRejectedValue(new Error('cannot decode'));
+    const { input } = renderGallery();
+
+    chooseFiles(input, [imageFile('notes.png')]);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Try JPG or PNG.');
   });
 
   it('shows a plain message when saving the optimized photo fails and keeps the animal page', async () => {
