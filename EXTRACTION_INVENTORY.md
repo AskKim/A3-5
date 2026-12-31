@@ -303,6 +303,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/linebreedingMap.ts` — `pedigree-domain` — Shared-ancestor linebreeding map calculations behind the hidden Linebreeding Map view.
 - `src/domain/litterGrowthRace.ts` — `pedigree-domain` — Pure 4/6/8-week litter growth race helper for WO-105.
+- `src/domain/showTableCard.ts` — `pedigree-domain` — Pure Show-Table Mode card helper for WO-106: ear number, class, variety, sex, weight and placement state, with UTC YYYY-MM-DD date maths and no invented values.
 - `src/domain/litterKitCount.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/lostAndFound.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
