@@ -4,30 +4,40 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A real Google API key once reached a tracked file and only a manual sweep
- * caught it. This check scans every tracked text file for a short list of high-confidence secrets:
- * Google API keys, GitHub tokens, private key headers and OpenAI-style keys. It prints the file and
- * line and never prints the secret itself. Binary files, lockfiles and the fixture and test folders
- * that legitimately hold fake example strings are skipped, and each skip says why in one place.
- * A harmless example outside those folders needs an exact path and a one-line reason in
- * `scripts/secret-scan-allowlist.json`, never a loose pattern.
+ * caught it. This check scans every tracked text file for a short list of high-confidence secrets
+ * (Google API keys, GitHub tokens, private key headers, OpenAI-style keys) and narrow personal data
+ * (a personal email address and a real-form US phone number). It prints the file and line and never
+ * prints the value. Binary files, lockfiles and the fixture and test folders that legitimately hold
+ * fake example strings are skipped, and each skip says why in one place. The skip list cannot hide
+ * the tree: the gate fails when no source file is scanned or a skip rule swallows a whole top-level
+ * folder. A harmless example outside those folders needs an exact path, and an intentional contact
+ * address needs an exact string, each with a one-line reason in `scripts/secret-scan-allowlist.json`,
+ * never a loose pattern.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Secret scanner (`scripts/verify-secret-scan.ts`). Read-only: `git ls-files -z` lists tracked
- * files, each file is read once, and each line is matched against four tight patterns:
+ * Secret and personal-data scanner (`scripts/verify-secret-scan.ts`). Read-only: `git ls-files -z`
+ * lists tracked files, each file is read once, and each line is matched against six tight patterns:
  *   - Google API key: `AIza` followed by exactly 35 key characters, with key boundaries;
  *   - GitHub token: `ghp_` or `gho_` plus 36 alphanumerics, or `github_pat_` plus 82 token chars;
  *   - private key header: `-----BEGIN [<TYPE> ]PRIVATE KEY[ BLOCK]-----`;
  *   - OpenAI-style key: `sk-` (optionally `sk-proj-` or `sk-svcacct-`) plus 20 or more key chars,
- *     with a non-key boundary before `sk-` so words like `task-...` cannot match.
+ *     with a non-key boundary before `sk-` so words like `task-...` cannot match;
+ *   - personal email address: one `@` with an alphabetic TLD of two or more chars and a domain
+ *     that starts with a letter, so scoped package specs like `pkg@1.2.3` and `cli@0.14.x` do not
+ *     match;
+ *   - US phone number: area code and exchange, with separators (parentheses, dash, dot or space),
+ *     excluding the invalid 555 area code and 555 exchange so fictional/test numbers do not match.
  *
  * Fails closed: exit 2 when git cannot list tracked files or the allowlist is malformed, exit 1 on
- * any match not explained by the allowlist, exit 0 when clean. A match is reported as
- * `path:line — pattern name` only; the matched text is never printed, logged or written.
+ * any match not explained by the allowlist or when the skip rules hide the tree, exit 0 when clean.
+ * A match is reported as `path:line — pattern name` only; the matched text is never printed, logged
+ * or written.
  *
- * Allowlist (`scripts/secret-scan-allowlist.json`): JSON array of `{ "path": "<repo-relative exact
- * path>", "reason": "<one line>" }`. Exact paths only, no globs or patterns. An absent file means
- * no allowlisted examples.
+ * Allowlist (`scripts/secret-scan-allowlist.json`): JSON array of entries with exactly one of
+ * `path` (repo-relative exact path for a harmless example secret, no globs) or `string` (exact
+ * contact address for the personal-data patterns), plus a one-line `reason`. An absent file means
+ * no allowlisted examples or addresses.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -42,6 +52,8 @@ interface SecretPattern {
   readonly name: string;
   /** Global regex; lastIndex is reset for every line. */
   readonly regex: RegExp;
+  /** Personal-data patterns may excuse an exact allowlisted string; secret patterns never do. */
+  readonly allowlistByString?: boolean;
 }
 
 /** The short, high-confidence list. Keep each pattern tight enough to ignore ordinary words/hashes. */
@@ -61,6 +73,16 @@ const PATTERNS: readonly SecretPattern[] = [
   {
     name: 'OpenAI-style key',
     regex: /(?<![0-9A-Za-z_-])sk-(?:proj-|svcacct-)?[0-9A-Za-z_-]{20,}(?![0-9A-Za-z_-])/g,
+  },
+  {
+    name: 'personal email address',
+    allowlistByString: true,
+    regex: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9-])/g,
+  },
+  {
+    name: 'US phone number',
+    allowlistByString: true,
+    regex: /(?<![0-9A-Za-z])(?:\+?1[ .-])?(?!(?:\(555\)|555[ .-]))(?!(?:\([2-9]11\)|[2-9]11[ .-]))(?:\([2-9][0-9]{2}\)[ .-]?|[2-9][0-9]{2}[ .-])(?![2-9]11[ .-])(?!555[ .-])[2-9][0-9]{2}[ .-][0-9]{4}(?![0-9A-Za-z])/g,
   },
 ];
 
@@ -155,8 +177,14 @@ const BINARY_EXTENSIONS = new Set([
 ]);
 
 interface AllowlistEntry {
-  readonly path: string;
+  readonly kind: 'path' | 'string';
+  readonly value: string;
   readonly reason: string;
+}
+
+interface Allowlist {
+  readonly paths: Map<string, AllowlistEntry>;
+  readonly strings: Map<string, AllowlistEntry>;
 }
 
 interface Finding {
@@ -168,40 +196,63 @@ interface Finding {
 const git = (args: string[]): string =>
   execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
-function loadAllowlist(): { entries: Map<string, AllowlistEntry>; error?: string } {
+function emptyAllowlist(): Allowlist {
+  return { paths: new Map(), strings: new Map() };
+}
+
+function loadAllowlist(): { entries: Allowlist; error?: string } {
   const full = path.join(ROOT, ALLOWLIST_PATH);
-  if (!fs.existsSync(full)) return { entries: new Map() };
+  if (!fs.existsSync(full)) return { entries: emptyAllowlist() };
   let parsed: unknown;
   try {
     parsed = JSON.parse(fs.readFileSync(full, 'utf8'));
   } catch (error) {
     // Invalid JSON is returned as an allowlist error; main prints it and fails closed with exit 2.
-    return { entries: new Map(), error: `${ALLOWLIST_PATH} is not valid JSON: ${String(error)}` };
+    return { entries: emptyAllowlist(), error: `${ALLOWLIST_PATH} is not valid JSON: ${String(error)}` };
   }
   if (!Array.isArray(parsed)) {
-    return { entries: new Map(), error: `${ALLOWLIST_PATH} must be a JSON array of {path, reason}` };
+    return {
+      entries: emptyAllowlist(),
+      error: `${ALLOWLIST_PATH} must be a JSON array of {path|string, reason}`,
+    };
   }
-  const entries = new Map<string, AllowlistEntry>();
+  const entries = emptyAllowlist();
   for (let index = 0; index < parsed.length; index += 1) {
-    const raw = parsed[index] as { path?: unknown; reason?: unknown } | null;
+    const raw = parsed[index] as { path?: unknown; string?: unknown; reason?: unknown } | null;
     const entryPath = typeof raw?.path === 'string' ? raw.path.trim() : '';
+    const entryString = typeof raw?.string === 'string' ? raw.string.trim() : '';
     const reason = typeof raw?.reason === 'string' ? raw.reason.trim() : '';
-    if (entryPath === '' || reason === '') {
+    const hasPath = entryPath !== '';
+    const hasString = entryString !== '';
+    if (hasPath === hasString || reason === '' || reason.includes('\n')) {
       return {
-        entries: new Map(),
-        error: `${ALLOWLIST_PATH}[${index}] needs a non-empty exact path and a one-line reason`,
+        entries: emptyAllowlist(),
+        error: `${ALLOWLIST_PATH}[${index}] needs exactly one non-empty exact path or exact string and a one-line reason`,
       };
     }
-    if (/[*?[\]{}]/.test(entryPath)) {
-      return {
-        entries: new Map(),
-        error: `${ALLOWLIST_PATH}[${index}] path "${entryPath}" looks like a pattern; use an exact file path`,
-      };
+    if (hasPath) {
+      if (/[*?[\]{}]/.test(entryPath)) {
+        return {
+          entries: emptyAllowlist(),
+          error: `${ALLOWLIST_PATH}[${index}] path "${entryPath}" looks like a pattern; use an exact file path`,
+        };
+      }
+      if (entries.paths.has(entryPath)) {
+        return {
+          entries: emptyAllowlist(),
+          error: `${ALLOWLIST_PATH}[${index}] repeats path "${entryPath}"`,
+        };
+      }
+      entries.paths.set(entryPath, { kind: 'path', value: entryPath, reason });
+    } else {
+      if (entries.strings.has(entryString)) {
+        return {
+          entries: emptyAllowlist(),
+          error: `${ALLOWLIST_PATH}[${index}] repeats string "${entryString}"`,
+        };
+      }
+      entries.strings.set(entryString, { kind: 'string', value: entryString, reason });
     }
-    if (entries.has(entryPath)) {
-      return { entries: new Map(), error: `${ALLOWLIST_PATH}[${index}] repeats path "${entryPath}"` };
-    }
-    entries.set(entryPath, { path: entryPath, reason });
   }
   return { entries };
 }
@@ -213,6 +264,29 @@ function isBinary(file: string, buffer: Buffer): boolean {
 
 function skipReason(rel: string): string | undefined {
   return SKIP_RULES.find((rule) => rule.match(rel))?.reason;
+}
+
+/**
+ * `checks/` is the one top-level folder skipped on purpose (test-only probe inputs). Every other
+ * top-level folder must keep at least one tracked file scanned, so a skip rule cannot swallow a
+ * whole source folder and turn the gate green without reading anything.
+ */
+const SKIP_SANITY_EXEMPT_TOP_LEVEL = new Set(['checks']);
+const SOURCE_FILE_RE = /\.(?:[cm]?[jt]sx?|kt|kts|java|py|sh|css|html)$/i;
+
+function topLevelFolder(rel: string): string | null {
+  const slash = rel.indexOf('/');
+  return slash > 0 ? rel.slice(0, slash) : null;
+}
+
+/** True when any matched value is not excused by the exact-string allowlist. */
+function hasUnallowlistedMatch(pattern: SecretPattern, text: string, allowlist: Allowlist): boolean {
+  pattern.regex.lastIndex = 0;
+  if (!pattern.allowlistByString) return pattern.regex.test(text);
+  for (const match of text.matchAll(pattern.regex)) {
+    if (!allowlist.strings.has(match[0])) return true;
+  }
+  return false;
 }
 
 function main(): number {
@@ -235,20 +309,36 @@ function main(): number {
 
   const findings: Finding[] = [];
   let scanned = 0;
+  let scannedSource = 0;
   let skippedBinary = 0;
   let skippedRule = 0;
   let skippedNonFile = 0;
   let allowlistedFiles = 0;
   const hitsBySkip = new Map<string, number>();
+  const topStats = new Map<string, { total: number; skippedRule: number; reasons: Set<string> }>();
 
   for (const rel of tracked) {
+    const top = topLevelFolder(rel);
+    if (top) {
+      let stats = topStats.get(top);
+      if (!stats) {
+        stats = { total: 0, skippedRule: 0, reasons: new Set() };
+        topStats.set(top, stats);
+      }
+      stats.total += 1;
+    }
     const ruleReason = skipReason(rel);
     if (ruleReason) {
       skippedRule += 1;
       hitsBySkip.set(ruleReason, (hitsBySkip.get(ruleReason) ?? 0) + 1);
+      if (top) {
+        const stats = topStats.get(top)!;
+        stats.skippedRule += 1;
+        stats.reasons.add(ruleReason);
+      }
       continue;
     }
-    if (allowlist.has(rel)) {
+    if (allowlist.paths.has(rel)) {
       allowlistedFiles += 1;
       continue;
     }
@@ -274,30 +364,53 @@ function main(): number {
       continue;
     }
     scanned += 1;
+    if (SOURCE_FILE_RE.test(rel)) scannedSource += 1;
 
     const lines = buffer.toString('utf8').split(/\r?\n/);
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const text = lines[lineIndex] ?? '';
       for (const pattern of PATTERNS) {
-        pattern.regex.lastIndex = 0;
-        if (pattern.regex.test(text)) {
+        if (hasUnallowlistedMatch(pattern, text, allowlist)) {
           findings.push({ file: rel, line: lineIndex + 1, pattern: pattern.name });
         }
       }
     }
   }
 
+  const skipProblems: string[] = [];
+  if (scanned === 0 || scannedSource === 0) {
+    skipProblems.push(
+      `no tracked source file was scanned (${scanned} text file(s), ${scannedSource} source file(s)) — the skip rules, binary filter or allowlist swallowed the tree`
+    );
+  }
+  for (const [folder, stats] of [...topStats.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+    if (SKIP_SANITY_EXEMPT_TOP_LEVEL.has(folder)) continue;
+    if (stats.total > 0 && stats.skippedRule === stats.total) {
+      skipProblems.push(
+        `skip rule(s) matched every tracked file in top-level folder "${folder}/" (${[...stats.reasons].join('; ')}) — a skip rule must not swallow a whole top-level folder`
+      );
+    }
+  }
+  if (skipProblems.length > 0) {
+    console.error('[verify:secret-scan] FAIL — the skip list would hide the tree:');
+    for (const problem of skipProblems) console.error(`  - ${problem}`);
+    console.error(
+      '  A green result must come from scanning files, not from skipping them. Narrow the skip rule or allowlist one exact file.'
+    );
+    return 1;
+  }
+
   if (findings.length > 0) {
     console.error(
-      `[verify:secret-scan] FAIL — ${findings.length} committed secret match(es). The values are not printed.`
+      `[verify:secret-scan] FAIL — ${findings.length} committed secret or personal-data match(es). The values are not printed.`
     );
     for (const finding of findings) {
       console.error(
-        `  - ${finding.file}:${finding.line} — matches ${finding.pattern}. Remove the secret from the tree; if it is a real key, rotate it and report the file and line to Kim; do not rewrite history.`
+        `  - ${finding.file}:${finding.line} — matches ${finding.pattern}. Remove the matched value from the tree; if it is a real secret or real personal detail, report the file and line to Kim; do not rewrite history.`
       );
     }
     console.error(
-      `  A harmless example outside the skipped folders needs its exact path and a one-line reason in ${ALLOWLIST_PATH}, never a loose pattern.`
+      `  A harmless example outside the skipped folders needs its exact path, and an intentional contact address needs its exact string, each with a one-line reason in ${ALLOWLIST_PATH}, never a loose pattern.`
     );
     return 1;
   }
@@ -306,9 +419,9 @@ function main(): number {
     .map(([reason, count]) => `${reason}: ${count} file(s)`)
     .join('; ');
   console.log(
-    `[verify:secret-scan] PASS — ${scanned} tracked text file(s) scanned against ${PATTERNS.length} secret pattern(s); ${skippedBinary} binary file(s) skipped; ${skippedNonFile} non-file gitlink/symlink(s) skipped` +
+    `[verify:secret-scan] PASS — ${scanned} tracked text file(s) (${scannedSource} source) scanned against ${PATTERNS.length} secret/personal-data pattern(s); ${skippedBinary} binary file(s) skipped; ${skippedNonFile} non-file gitlink/symlink(s) skipped` +
       `${skipSummary === '' ? '' : `; ${skippedRule} skipped by rule (${skipSummary})`}` +
-      `; ${allowlistedFiles} allowlisted file(s) (${allowlist.size} entry/entries in ${ALLOWLIST_PATH}).`
+      `; ${allowlistedFiles} allowlisted file(s) (${allowlist.paths.size} exact path(s), ${allowlist.strings.size} exact string(s) in ${ALLOWLIST_PATH}).`
   );
   return 0;
 }
