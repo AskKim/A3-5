@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-31 05:31 CST — bo
+
+- Did: Built WO-105 on A3-5: added pure src/domain/litterGrowthRace.ts (4/6/8-week fastest gainer, runt and spread, UTC YYYY-MM-DD maths, no invented weights) with 6 unit tests, registered it in EXTRACTION_INVENTORY.md as pedigree-domain (also restored the two rows origin/main had for breederShowcaseContent and founderDiversityLabel), added a one-tap Compare This Litter button on each Breeding ledger litter row that opens the Growth Lab with those kits preselected, and rendered the 4/6/8-week race in a role=status aria-live=polite panel with a plain empty-state line; code commit babae88349 landed on main through Merge Train merge 04bd3dc78d.
+- Ref: Checks on merged tree: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission, verify:test-baseline (11499 tests) and build all PASS; 360 px and 1280 px browser look showed the button (44 px tall, focusable), the Growth Lab route preloaded with 2 kits and the 6-week line 'only Copper Creek Ruby Rose has a weigh-in, at 4 lb 1 oz. There is no spread to compare yet.', zero console messages and no sideways scroll at 360 px (scrollWidth 350 = clientWidth 350).
+- Do not repeat: Nothing waits; no walk/state page exists for WO-105 so none was edited.
+
 ### 2026-12-29 11:13 CST — bo
 
 - Did: Daily retired-docs sweep on A3-5 main: deleted 16 retired findings pages under docs/agent/findings/, dropped their rows from docs/README.md and docs/agent/LIVE_DOCS.txt, and removed the empty findings index section.
