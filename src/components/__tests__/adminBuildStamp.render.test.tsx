@@ -57,6 +57,27 @@ describe('AdminBuildStamp', () => {
     expect(vi.mocked(fetch)).not.toHaveBeenCalled();
   });
 
+  it('BUILD-STAMP-ZONE-1: shows the build time in UTC with a UTC label, not device local time', async () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    try {
+      adminEnabled.mockReturnValue(true);
+      stubBuildJson({
+        entry: `assets/${RUNNING_BUILD_ENTRY}`,
+        builtAt: '2026-12-15T02:00:00.000Z',
+      });
+
+      render(<AdminBuildStamp />);
+
+      const stamp = await screen.findByRole('status', { name: 'Build version' });
+      expect(stamp.textContent).toContain('built 2026-12-15 02:00 UTC');
+      expect(stamp.textContent).not.toContain('2026-12-14 20:00');
+    } finally {
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
+  });
+
   it('names the version and the running build reference', async () => {
     adminEnabled.mockReturnValue(true);
     stubBuildJson({ entry: `assets/${RUNNING_BUILD_ENTRY}`, builtAt: '2026-11-30T15:51:21.348Z' });

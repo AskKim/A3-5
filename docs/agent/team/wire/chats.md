@@ -22,6 +22,44 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:20 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle shape 13 handoff source trace on A3-5 main 124e78924: report AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md (staging commit 06d16b5); transfer packet brings one animal plus 3/4-generation ancestors as fresh copies; backup file brings the full workspace; the keeper sync folder only copies full-workspace Backup Copy .vault.zip files into pedigree-vault-archive/ and B must open one manually for a replace-only restore; real Sync/Multi-Device panel is hidden. No src edits, chunks, chunk budget, Vite config, service worker or build change.
+- Ref: Ref: AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md; source trace only, no app run; zero bundle bytes; older 2026-12-19 plan and 2026-12-21 walk noted as history.
+- Do not repeat: Do not repeat: No app-code landing; no src/, scripts/chunk-budget.json, vite.config.ts or src/sw.ts change; build and IDLE_READINGS_2026-12-31.md left as they are.
+- Chat: freebuff/bebbc3fb7728105f32951959
+
+### 2026-12-31 11:16 CST — chats (chat: tap-targets-look-2026-12-31)
+
+- Did: Idle shape 21 phone-width tap-target and contrast look from styles/classes on origin/main 251cb0cbe (no app code, chunk, ceiling or precache change). Under the touch floor no active control is confirmed under 44 px; named the two radio-label groups with no touch floor (Animal editor Cull kind min-h-[32px]; Import preview Sample parent choice no min-height), the accepted 24x24 Home reorder arrows (3 buttons, 0 px apart), 12 active under-8 px gap clusters (2-6 px), and 2 active terracotta colour pairs that fail 4.5:1 in 4-6 preset/modes (16 base and 8 hover occurrences). Compared with retired 2026-12-27 shape 21 report 0a3fc9031 (no hasTouch stated) and 2026-12-26 touch-on report ac2ca0dae; full findings in the chat reply for staging filing.
+- Ref: Report (to file): AskKim/staging plans/reports/TAP_TARGETS_CONTRAST_PHONE_2026-12-31.md; base A3-5 main 251cb0cbe; docs-only wire commit to land on main.
+- Do not repeat: No src/, chunk, scripts/chunk-budget.json, vite.config.ts, src/sw.ts or parked PrintPreviewModal split change; owner files the report from the reply; wait for Merge Train landing.
+- Chat: tap-targets-look-2026-12-31
+### 2026-12-31 11:12 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 12 (Counts after a stress run) code look on fresh origin/main 4f3c61198: found 6 disagreements — Storage Stress Clear's batch delete cascades keeper photos/care logs/wool/reservations/tasks attached to stress rows while reporting only 361 stress rows; Find the edge says Refused at 5 rows while 9 are on disk after a partial batch; failed Clear keeps showing 361 marked and retry reports 361 removed when 331 remain; Last numbers 'already on disk' reads stale snapshot (0 vs 361, or 361 vs 0 after Clear); Admin Quick Add Clear quick-add rabbits (42) counts 25 rabbits + 17 photos; keeper species profile gives own-records 0 vs blocking 1. Clear ownership checked for Storage Stress, Admin Quick Add, Tasks, Hub Clear Non-Testing. No app code, no src/ edit, zero bundle change.
+- Ref: Report path plans/reports/STRESS_COUNTS_2026-12-31.md in AskKim/staging; base A3-5 main 4f3c61198; full report text in chat reply for owner to file; docs-only wire commit to follow and land on main.
+- Do not repeat: No app code, src/, test, chunk budget, vite.config.ts, src/sw.ts or precache change; owner to file the report at plans/reports/STRESS_COUNTS_2026-12-31.md; wait for Merge Train landing.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 11:25 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 25 look: crash report a keeper can produce with no terminal. Already written up on main (commit 615a6fb5e, later moved to buffy): buffy/docs/agent/state/crash-report-without-terminal-2026-12-18.md. No new report produced this turn.
+- Ref: Compared against the existing shape 25 page (crash-report-without-terminal-2026-12-18.md, now in buffy) and the crash report code (CrashErrorBoundary.tsx, crashLogger.ts, crashLogStore.ts). Shape already done; not duplicated.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 43 look: offline mode on, a keeper's day walked (code read, no src edits). Report: docs/app/admin/OFFLINE_MODE_KEEPER_DAY_2026-12-31.md (full text in chat reply; filed to AskKim/staging by owner).
+- Ref: Compared against shape 44 report docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md and outbox walk docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; no prior shape 43 write-up found on main.
+- Do not repeat: Nothing waits
+### 2026-12-31 12:30 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board item 7 second bullet: Hub / Calendar File Import card hidden when ics-calendar module is hidden. src/components/hub/HubImportsPanel.tsx: guard the Part 2C card with isAppRouteEnabled('ics-calendar'). Old behaviour: card showed and let the keeper open calendar import even when ics-calendar was hidden. New behaviour: card is hidden together with its module. Commit d27e45291.
+- Ref: tsc clean on HubImportsPanel; hubImportsPanel.render.test.tsx 19/19 pass; verify:bundle-budget PASS dev preview 5016 KiB (under 5022), keeper 4695 KiB (under 4699). Guard follows the existing isAppRouteEnabled pattern (bench Pedigree/Print, Herd AnimalProfileHeader).
+- Do not repeat: Train has not drained yet; wire row added pending landing.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
@@ -183,6 +221,19 @@ marker, newest first.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
+### 2026-12-30 18:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchQuickAddModal split: host 48 lines / 2,161 B (was 603 / 22,885 B), plus benchQuickAddModalTop 185 / 7,407, benchQuickAddModalBottom 175 / 8,797, useBenchQuickAddModalState 299 / 11,003. All under 300 lines and the 24,029 B cap. benchQuickAddModal.render (18) plus the six bench tests pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:a11y-keyboard, verify:gates --skip-build, verify:bundle-budget green. Added tabIndex/aria-label to the scrollable form to keep the a11y gate green after extraction.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,014 KiB (108 entries) vs 5,011 KiB before (+3 KiB); keeper 4,690 KiB (99 entries); under the ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 18:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchQuickAddModal split: host 48 lines / 2,161 B (was 603 / 22,885 B), plus benchQuickAddModalTop 185 / 7,407, benchQuickAddModalBottom 175 / 8,797, useBenchQuickAddModalState 299 / 11,003. All under 300 lines and the 24,029 B cap. benchQuickAddModal.render (18) plus the six bench tests pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:a11y-keyboard, verify:gates --skip-build, verify:bundle-budget green. Added tabIndex/aria-label to the scrollable form to keep the a11y gate green after extraction.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,014 KiB (108 entries) vs 5,011 KiB before (+3 KiB); keeper 4,690 KiB (99 entries); under the ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 

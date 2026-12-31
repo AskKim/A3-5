@@ -869,3 +869,108 @@ describe('ShowsScreen future show dates', () => {
     await expect(savePortAnswer).resolves.toBe(true);
   });
 });
+
+describe('ShowsScreen show hold, mileage and Show-Table Mode', () => {
+  it('validates and saves a show hold, then labels the status with the animal', () => {
+    const animal = animalFixture('animal-hold', 'Rosie');
+    const show = showFixture({ id: 'show-hold', name: 'Spring Classic' });
+    renderShows({ animals: [animal], shows: [show] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Set Show Hold' }));
+    expect(screen.getByText('Choose an animal for the show hold.')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Animal'), { target: { value: animal.id } });
+    fireEvent.click(screen.getByRole('button', { name: 'Set Show Hold' }));
+    expect(screen.getByText('Type a show name for the show hold.')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Show name'), { target: { value: 'Spring Classic' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Set Show Hold' }));
+    expect(screen.getByText('Choose a show date for the show hold.')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Show date'), { target: { value: '2026-04-12' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Set Show Hold' }));
+    expect(
+      screen.getByText(/Show hold set for Rosie: Spring Classic on 04\/12\./)
+    ).toBeTruthy();
+  });
+
+  it('builds a mileage draft for the selected show and asks for one when none is selected', () => {
+    const show = showFixture({
+      id: 'show-mileage',
+      name: 'Heartland Classic',
+      location: 'Anytown, ST',
+      eventDateIso: '2026-04-12',
+    });
+    renderShows({ shows: [show] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log Mileage for This Show' }));
+    expect(screen.getByText(/Mileage draft ready for Heartland Classic: Anytown, ST on 2026-04-12/)).toBeTruthy();
+
+    fireEvent.change(document.getElementById('shows-log-mileage-select') as HTMLElement, {
+      target: { value: '' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Log Mileage for This Show' }));
+    expect(screen.getByText('Choose a show to log mileage for.')).toBeTruthy();
+  });
+
+  it('opens Show-Table Mode, marks a placement, reports a failed save and closes on Escape', async () => {
+    const animal = animalFixture('animal-table', 'Rosie');
+    const placed = showFixture({
+      id: 'show-table',
+      name: 'Heartland Classic',
+      enteredAnimalIds: [animal.id],
+    });
+    const onSaveShow = vi
+      .fn<ShowsScreenProps['onSaveShow']>()
+      .mockResolvedValueOnce(true)
+      .mockRejectedValueOnce(new Error('disk full'));
+    renderShows({ animals: [animal], shows: [placed], onSaveShow });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show-Table Mode' }));
+    expect(screen.getByText('Show-Table Mode is on.')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Rosie' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: '1st' }));
+    await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    expect(screen.getByText('Rosie: 1st place marked ✓')).toBeTruthy();
+    const payload = onSaveShow.mock.calls[0][0] as { results?: ShowAnimalResult[] };
+    expect(payload.results?.[0].classPlacement).toBe('1st');
+
+    fireEvent.click(screen.getByRole('button', { name: 'BOB' }));
+    await waitFor(() => expect(screen.getByText('Could not save that change. Try again.')).toBeTruthy());
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByText('Show-Table Mode closed.')).toBeTruthy();
+  });
+
+  it('explains the empty Show-Table states and exposes the E-Legs shortcut', () => {
+    const onOpenELegs = vi.fn();
+    render(
+      <ShowsScreen
+        shows={[]}
+        animals={baseData.animals}
+        careLogs={[]}
+        speciesProfile={species}
+        settings={snapshot.settings}
+        herdById={baseData.herdById}
+        today={todayDateIso()}
+        onBackToHub={vi.fn()}
+        onOpenAnimal={vi.fn()}
+        onOpenELegs={onOpenELegs}
+        onSaveShow={vi.fn()}
+        onDeleteShow={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open E-Legs' }));
+    expect(onOpenELegs).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show-Table Mode' }));
+    expect(screen.getByText('Choose a show to see its entered animals.')).toBeTruthy();
+
+    cleanup();
+    const emptyShow = showFixture({ id: 'show-empty-table', name: 'County Fair Empty' });
+    renderShows({ shows: [emptyShow] });
+    fireEvent.click(screen.getByRole('button', { name: 'Show-Table Mode' }));
+    expect(screen.getByText('No animals are entered in County Fair Empty yet.')).toBeTruthy();
+  });
+});
