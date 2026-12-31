@@ -153,6 +153,10 @@ function checkAuditBudget(measured: AuditMeasurement, releaseTotalBytes: number)
   }
 
   if (process.argv.includes('--write-audit-budget')) {
+    if (process.env.A35_BASELINE_WRITE !== '1') {
+      console.error('[verify:audit-budget] FAIL — baseline was not rewritten: --write-audit-budget requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+      process.exit(1);
+    }
     budget.auditBuild = {
       reason:
         budget.auditBuild.reason ??
