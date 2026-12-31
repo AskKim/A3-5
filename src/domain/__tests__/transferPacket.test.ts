@@ -359,7 +359,7 @@ describe('transferPacket (WO-10)', () => {
         sex: 'Female',
         genotypeRaw: 'aa B_',
       }),
-      makeAnimal({ id: 'blank-name', name: '', tattoo: 'BT-1', sex: '', weightGrams: 0 }),
+      makeAnimal({ id: 'blank-name', name: '', tattoo: 'BT-1', sex: '' as never, weightGrams: 0 }),
     ];
     const packet = buildAnimalTransferPacket(
       { animals: herd, animalPhotos: [] },

@@ -16,7 +16,10 @@ import { makeAnimal, makeCage, makeEmptySnapshot, makeSettings } from './testFix
 
 const TS = '2026-12-01T00:00:00.000Z';
 
-function makeLog(animalId: string, overrides: Partial<CareLog> = {}): CareLog {
+function makeLog(
+  animalId: string,
+  overrides: Partial<CareLog> & Record<string, unknown> = {}
+): CareLog {
   return {
     id: 'log-1',
     species: 'Rabbit',
@@ -63,9 +66,9 @@ describe('full herd binder pack — document build', () => {
     const animal = makeAnimal('r-sparse', {
       name: '',
       tattoo: '',
-      sex: '',
+      sex: '' as never,
       birthDateIso: '',
-      status: '',
+      status: '' as never,
       cageLocation: '',
     });
     const rows = buildFullBinderPackRows({ animals: [animal] });

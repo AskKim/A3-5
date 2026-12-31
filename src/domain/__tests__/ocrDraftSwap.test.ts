@@ -111,7 +111,9 @@ describe('ocrDraftSwap (WO-101)', () => {
     expect(record.sire.name).toBe('Sire Name');
     expect(swapOcrDraftSireDamRecord(null)).toEqual({});
     expect(swapOcrDraftSireDamRecord({ sire: null as never })).toEqual({});
-    expect(swapSireDamOcrDraft(record).sire?.name).toBe('Dam Name');
+    const generic = swapSireDamOcrDraft(record);
+    expect(Array.isArray(generic)).toBe(false);
+    if (!Array.isArray(generic)) expect(generic.sire?.name).toBe('Dam Name');
     expect(swapSireDamOcrDraft('bad')).toEqual([]);
   });
 

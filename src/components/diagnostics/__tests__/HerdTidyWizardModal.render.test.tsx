@@ -93,6 +93,8 @@ function makeTidySnapshot() {
   });
 }
 
+type TidyDraft = { id?: string; tattoo?: string; sireId?: string };
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -137,7 +139,9 @@ describe('HerdTidyWizardModal', () => {
 
   it('validates inline text fixes and saves the corrected value with a status line', async () => {
     const snapshot = makeTidySnapshot();
-    const onSaveAnimalDraft = vi.fn(async () => 'no-tag');
+    const onSaveAnimalDraft = vi.fn<(draft: TidyDraft) => Promise<string | null>>(
+      async () => 'no-tag'
+    );
     render(
       <HerdTidyWizardModal
         report={{ ...makeReport(), issues: [] }}
@@ -166,7 +170,9 @@ describe('HerdTidyWizardModal', () => {
 
   it('shows a save error when the draft cannot be saved and removes the row after a skip', async () => {
     const snapshot = makeTidySnapshot();
-    const onSaveAnimalDraft = vi.fn(async () => null);
+    const onSaveAnimalDraft = vi.fn<(draft: TidyDraft) => Promise<string | null>>(
+      async () => null
+    );
     render(
       <HerdTidyWizardModal
         report={{ ...makeReport(), issues: [] }}
@@ -189,7 +195,7 @@ describe('HerdTidyWizardModal', () => {
 
   it('rejects a save that throws with the error message and opens the full profile from review items', async () => {
     const snapshot = makeTidySnapshot();
-    const onSaveAnimalDraft = vi.fn(async () => {
+    const onSaveAnimalDraft = vi.fn<(draft: TidyDraft) => Promise<string | null>>(async () => {
       throw new Error('Disk is full');
     });
     const onOpenAnimal = vi.fn();
@@ -231,7 +237,9 @@ describe('HerdTidyWizardModal', () => {
 
   it('repairs or clears a broken parent link and blocks a self-parent choice', async () => {
     const snapshot = makeTidySnapshot();
-    const onSaveAnimalDraft = vi.fn(async () => 'dangling');
+    const onSaveAnimalDraft = vi.fn<(draft: TidyDraft) => Promise<string | null>>(
+      async () => 'dangling'
+    );
     render(
       <HerdTidyWizardModal
         report={makeReport()}
@@ -281,7 +289,9 @@ describe('HerdTidyWizardModal', () => {
 
   it('clears a broken link safely and closes on Escape or a backdrop click', async () => {
     const snapshot = makeTidySnapshot();
-    const onSaveAnimalDraft = vi.fn(async () => 'dangling');
+    const onSaveAnimalDraft = vi.fn<(draft: TidyDraft) => Promise<string | null>>(
+      async () => 'dangling'
+    );
     const onClose = vi.fn();
     const { container } = render(
       <HerdTidyWizardModal
@@ -298,7 +308,7 @@ describe('HerdTidyWizardModal', () => {
     }
     fireEvent.click(screen.getByRole('button', { name: 'Clear sire link' }));
     await waitFor(() => expect(onSaveAnimalDraft).toHaveBeenCalledTimes(1));
-    expect(onSaveAnimalDraft.mock.calls[0][0].sireId).toBe('');
+    expect(onSaveAnimalDraft.mock.calls[0]?.[0]?.sireId).toBe('');
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Cleared broken sire link'));
 
     fireEvent.keyDown(window, { key: 'Escape' });

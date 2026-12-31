@@ -388,7 +388,7 @@ describe('Veterinary Visit Packet builder', () => {
       variety: '',
       breederName: '',
       ownerName: '',
-      status: '',
+      status: '' as never,
       birthDateIso: '',
       weightGrams: 0,
     });
