@@ -23,6 +23,7 @@ import {
   summarizeJournalStats,
 } from '@askkim/pedigree-journal/journal';
 import { todayDateIso } from '../domain/models';
+import { isSpeechRecognitionSupported } from '../domain/voiceDictationSupport';
 import type {
   JournalEntry,
   WorkspaceSettings,
@@ -77,6 +78,9 @@ export function JournalScreen({
   onDeleteJournalEntry,
 }: JournalScreenProps) {
   const { speciesProfile, journalEntries, animals, herdById } = activeData;
+  const journalDictationSupported = isSpeechRecognitionSupported(
+    typeof window !== 'undefined' ? window : null
+  );
   const baseId = useId();
 
   const [query, setQuery] = useState('');

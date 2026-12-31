@@ -6,7 +6,9 @@
  * PART 2 — FOR AI / DEVELOPERS: Bench screen host (`src/components/BenchScreen.tsx`); table mode lives in `./bench/BenchTableMode`.
  */
 
-import { type ComponentProps } from 'react';
+import { type ComponentProps, useState } from 'react';
+import { mergeDictatedText } from '../domain/voiceDictationSupport';
+import { useVoiceDictation } from '../hooks/useVoiceDictation';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { saveBenchSession, clearBenchSession } from '../domain/benchSession';
 import { BENCH_SECTION_ALL } from '../domain/bench';
@@ -63,6 +65,15 @@ function BenchTableWeightInput({
 export function BenchScreen(props: BenchScreenProps) {
   const s = useBenchScreenState(props);
   const h = useBenchScreenHandlers(s, props);
+  const {
+    supported: dictationSupported,
+    dictating,
+    preview: dictationPreview,
+    setPreview: setDictationPreview,
+    status: dictationStatus,
+    start: startDictation,
+    stop: stopDictation,
+  } = useVoiceDictation();
 
   const d: any = { ...s, ...h };
   const speciesProfile=d.speciesProfile, animals=d.animals, breedings=d.breedings, cages=d.cages, careLogs=d.careLogs, primaryPhotoByAnimalId=d.primaryPhotoByAnimalId;
@@ -88,6 +99,10 @@ export function BenchScreen(props: BenchScreenProps) {
   const handleSelectIndex=d.handleSelectIndex, handleSkipNext=d.handleSkipNext, handleStepPrev=d.handleStepPrev, commitBenchEntry=d.commitBenchEntry;
 
   const { onBackToHub, onQuickAddAnimal, onOpenAnimal, onOpenPedigree, onArchiveAnimal, onCommitEntry, onRevertEntry, settings, activeData, onCommitEntry: _oc } = props;
+
+  const insertDictation = () => {
+    setNotesInput((prev: string) => mergeDictatedText(prev, dictationPreview));
+  };
 
   return (
     <div className="space-y-5">
@@ -271,6 +286,41 @@ export function BenchScreen(props: BenchScreenProps) {
             setActiveAnimalId(animalId);
           }}
         />
+      )}
+      {dictationSupported && (
+        <div className="space-y-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-[var(--workspace-muted)]">Dictate a barn note</span>
+            <button
+              type="button"
+              onClick={dictating ? stopDictation : startDictation}
+              className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold"
+            >
+              {dictating ? 'Stop dictation' : 'Dictate'}
+            </button>
+            <button
+              type="button"
+              onClick={insertDictation}
+              disabled={!dictationPreview.trim()}
+              className="min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
+            >
+              Use dictated text
+            </button>
+          </div>
+          <label htmlFor="bench-dictation-preview" className="block text-xs font-medium text-[var(--workspace-muted)]">
+            Dictated preview (review and edit before saving)
+          </label>
+          <textarea
+            id="bench-dictation-preview"
+            value={dictationPreview}
+            onChange={(e) => setDictationPreview(e.target.value)}
+            rows={3}
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
+          />
+          <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+            {dictationStatus}
+          </p>
+        </div>
       )}
       <UndoToastBanner
         action={undoToast.current}

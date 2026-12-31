@@ -7,17 +7,17 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1577
+- **Total Non-Test Source Modules:** 1579
 - **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1464 (92.8%)
-  - Domain Engines (`src/domain/`): 372
+- **Content-Specific Modules:** 1466 (92.8%)
+  - Domain Engines (`src/domain/`): 373
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
-  - State Store Hook (`src/hooks/`): 130
+  - State Store Hook (`src/hooks/`): 131
   - UI Screens & Modals (`src/components/`): 776
   - Root Entry & Styles (`src/`): 5
 
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1464)
+## 2. Content-Specific Modules (1466)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (372)
+### Domain Engines & Compatibility Facades (`src/domain/`) (373)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -531,6 +531,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/varietyIdentifier.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/vaultKindLabels.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/vetVisitPacket.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/voiceDictationSupport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/weanSplitPlan.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/weightRangeCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolLeaderboard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -741,7 +742,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/native/pedigreeBridge/factory.ts` | App-specific native wrapper bridge adapter. |
 | `src/native/pedigreeBridge/shared.ts` | App-specific native wrapper bridge adapter. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (130)
+### Content-Specific State Controller Hook (`src/hooks/`) (131)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -752,6 +753,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/useTabListKeyboard.ts` | Content-specific application state hook. |
 | `src/hooks/useTodayDateIso.ts` | Content-specific application state hook. |
 | `src/hooks/useUndoToast.ts` | Content-specific application state hook. |
+| `src/hooks/useVoiceDictation.ts` | Content-specific application state hook. |
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/animalCrudUnits.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/animalsCrudDeps.ts` | Content-specific application state hook. |
