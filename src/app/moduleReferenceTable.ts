@@ -82,12 +82,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'admin',
     title: 'Admin',
     summary:
-      'This page: operator tools in one place, plus the module chart you are reading. Registered as a framework module so it appears in its own hide list.',
+      'Operator tools in one place, plus the module chart you are reading. Registered as a framework module so it appears in its own hide list.',
     suite: 'src/components/__tests__/adminScreen.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden in the keeper build because Admin is the dev team’s tool and is meant to be hidden out of a release build; only the owner’s dev preview compiles it on. Route id — hiding it removes the page, the header Admin button, its Settings launcher, and the Prompts Directory and Suggestion Backlog it owns, plus the Module reference page it hosts. The change lands at the next build.',
+      'Hidden in the keeper build: Admin is the dev team’s tool and is meant to stay out of release builds; only the owner’s dev preview compiles it on. Route id — hiding removes the page, the Admin item in the header menu, its Settings launcher, and owned screens: Prompts Directory, Suggestion Backlog, Workflows and Hide Module Helper (holding the module chart). The change lands at the next build.',
   },
   development: {
     id: 'development',
