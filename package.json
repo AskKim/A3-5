@@ -96,6 +96,7 @@
     "wire:append": "tsx scripts/wire-append.ts",
     "verify:landing-tree": "tsx scripts/verify-landing-tree.ts",
     "verify:secret-scan": "tsx scripts/verify-secret-scan.ts",
+    "verify:locale-formatter": "tsx scripts/verify-locale-formatter.ts",
     "verify:coverage": "tsx scripts/coverage-scope.ts",
     "coverage:area": "node scripts/coverage-area.mjs",
     "coverage:domain": "COVERAGE_AREA=domain vitest run src/domain --coverage && node -e \"console.log('[coverage:domain] the domain shard is green: its tests pass and its coverage is in coverage/shards/domain/ \u2014 reported, not enforced, because verify:coverage is the gate and only the whole suite can judge a floor.')\"",

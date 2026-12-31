@@ -1,0 +1,10 @@
+[
+  {
+    "path": "src/App.tsx",
+    "reason": "Boot-locked app shell: its footer Last backup call already passes undefined (device locale), and changing it needs a boot relock plus EXTRACTION_INVENTORY.md, which this landing must not touch."
+  },
+  {
+    "path": "src/domain/syncAndExports/backupEnvelope.ts",
+    "reason": "Legacy exportedAtLocal header field is a machine-written backup compatibility string, not keeper-visible text; exportedAtIsoUtc carries the UTC timestamp."
+  }
+]

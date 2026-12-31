@@ -8,6 +8,7 @@
  * Moved verbatim out of `src/components/StorageStressPage.tsx` (R10(a)).
  */
 
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 import { CARD_CLASS, CLS_1, CLS_2, CLS_3 } from './classNames';
 import { formatDuration } from './format';
 import { RUN_LABELS, type LastRunRecord } from './types';
@@ -28,7 +29,7 @@ export function LastRunPanel({ lastRun }: { readonly lastRun: LastRunRecord }) {
       </h2>
       <p className={CLS_3}>
         Device: {lastRun.deviceLine}. Size: {RUN_LABELS[lastRun.presetId]}. Last heartbeat:{' '}
-        {new Date(lastRun.heartbeatAtIso).toLocaleString()} with{' '}
+        {formatLocalDateTime(lastRun.heartbeatAtIso)} with{' '}
         {lastRun.rowsWritten.toLocaleString('en-US')} rows written in{' '}
         {formatDuration(lastRun.elapsedMs)}.
       </p>
@@ -36,8 +37,8 @@ export function LastRunPanel({ lastRun }: { readonly lastRun: LastRunRecord }) {
         {lastRun.endedAtIso === null
           ? 'This run was cut off. The tab died or the device restarted before it finished. Clear the marked rows to recover the space.'
           : lastRun.endedAs === 'failed'
-            ? `This run ended with a failure at ${new Date(lastRun.endedAtIso).toLocaleString()}.`
-            : `This run ended normally at ${new Date(lastRun.endedAtIso).toLocaleString()}.`}
+            ? `This run ended with a failure at ${formatLocalDateTime(lastRun.endedAtIso)}.`
+            : `This run ended normally at ${formatLocalDateTime(lastRun.endedAtIso)}.`}
       </p>
     </section>
   );
