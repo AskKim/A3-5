@@ -16,6 +16,7 @@ import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { CLASSES } from './hubClasses';
 import { countLabel, HUB_SAGE_ICON_CLASS } from './HubHeader';
 import type { PendingRestoreInspection } from './hubImportsTypes';
+import { describeFailedRestore } from './backupSentences';
 import {
   HUB_CLASS_2,
   HUB_CLASS_3,
@@ -77,6 +78,7 @@ export function HubRestoreInspectionPanel({
   youthBooksEnabled,
   youthBooksLabel,
 }: HubRestoreInspectionPanelProps) {
+  const isReplace = pendingRestoreInspection?.mode === 'replace';
   return (
     <>
         {pendingRestoreInspection && restoreInspection && (
@@ -107,9 +109,7 @@ export function HubRestoreInspectionPanel({
                 <p className={`${CLASSES.b} mt-0.5`}>
                   {restoreInspection.workspaceName} ·{' '}
                   <strong className={HUB_CLASS_8}>
-                    {pendingRestoreInspection.mode === 'replace'
-                      ? 'Replace all data in this app'
-                      : 'Add to this app'}
+                    {isReplace ? 'Replace all data in this app' : 'Add to this app'}
                   </strong>
                   {restoreInspection.isPhotosOnly
                     ? ' · Photos Folder Backup'
@@ -156,6 +156,15 @@ export function HubRestoreInspectionPanel({
               </div>
             )}
 
+            {isReplace && restoreInspection.isPhotosOnly && (
+              <p>
+                {describeFailedRestore(
+                  sanitizeFileName(restoreInspection.fileName),
+                  new Error('contains only animal photos')
+                )}
+              </p>
+            )}
+
             <div ref={confirmRowRef} className={HUB_CLASS_9}>
               <button
                 type="button"
@@ -163,7 +172,7 @@ export function HubRestoreInspectionPanel({
                 aria-busy={restoreCommitLock.isSubmitting}
                 onClick={() => void handleConfirmPendingRestore()}
                 className={`min-h-[44px] sm:min-h-[44px] px-4 py-1.5 rounded-lg ${CLASSES.o} inline-flex items-center gap-1.5 disabled:opacity-60 ${
-                  pendingRestoreInspection.mode === 'replace'
+                  isReplace
                     ? 'bg-[var(--workspace-terracotta-button)] text-white'
                     : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                 }`}
@@ -173,7 +182,7 @@ export function HubRestoreInspectionPanel({
                 )}
                 {restoreCommitLock.isSubmitting
                   ? 'Applying Restore...'
-                  : pendingRestoreInspection.mode === 'replace'
+                  : isReplace
                   ? 'Confirm & Replace App Data'
                   : 'Confirm & Merge Into App Data'}
               </button>
@@ -276,7 +285,7 @@ export function HubRestoreInspectionPanel({
               </div>
             )}
 
-            {pendingRestoreInspection.mode === 'replace' && restoreInspection && replaceImpact && (
+            {isReplace && replaceImpact && (
                 <div className={`p-2.5 rounded-lg ${CLASSES.c} text-base space-y-0.5`}>
                   <div className={HUB_CLASS_6}>
                     What replacing will change
