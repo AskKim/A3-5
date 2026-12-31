@@ -17,7 +17,7 @@ import {
   HelpCircle,
   Smartphone,
 } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
@@ -30,6 +30,8 @@ import {
 import { DesktopSandboxSection } from './DesktopSandboxSection';
 import { buildBackupInstallShortcutsLabels } from './settingsSyncTypes';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
+
+const LocalRemindersPanel = lazy(() => import('./LocalRemindersPanel'));
 
 type BackupInstallShortcutsSectionProps = Pick<
   SettingsSyncBindings,
@@ -309,6 +311,10 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       ))}
                     </div>
                   </div>
+
+                  <Suspense fallback={null}>
+                    <LocalRemindersPanel />
+                  </Suspense>
                 </div>
               )}
             </section>

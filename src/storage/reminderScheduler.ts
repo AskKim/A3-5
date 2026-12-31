@@ -66,12 +66,27 @@ interface ReminderSnoozeEntry {
   untilIso: string;
 }
 
+/** Local opt-in reminder categories. Both default OFF. */
+export type ReminderNudgeCategory = 'backupCheckIn' | 'withdrawalHold';
+
+export interface ReminderNudgeSettings {
+  backupCheckIn: boolean;
+  withdrawalHold: boolean;
+}
+
+export const DEFAULT_REMINDER_NUDGES: ReminderNudgeSettings = {
+  backupCheckIn: false,
+  withdrawalHold: false,
+};
+
 export interface ReminderPersistedState {
   enabled: boolean;
   snoozes: ReminderSnoozeEntry[];
   deliveredKeys: string[];
   deliveredAt?: Record<string, string>;
   lastRunIso?: string;
+  nudges?: ReminderNudgeSettings;
+  nudgesSnoozedUntilIso?: string;
 }
 
 export interface ReminderDeliveryResult {
@@ -124,12 +139,27 @@ function safeParse(raw: string | null): ReminderPersistedState {
         if (typeof stamp === 'string' && Number.isFinite(Date.parse(stamp))) deliveredAt[key] = stamp;
       }
     }
+    const rawNudges = record.nudges;
+    const nudges: ReminderNudgeSettings | undefined =
+      rawNudges && typeof rawNudges === 'object'
+        ? {
+            backupCheckIn: (rawNudges as Record<string, unknown>).backupCheckIn === true,
+            withdrawalHold: (rawNudges as Record<string, unknown>).withdrawalHold === true,
+          }
+        : undefined;
+    const snoozedUntil =
+      typeof record.nudgesSnoozedUntilIso === 'string' &&
+      Number.isFinite(Date.parse(record.nudgesSnoozedUntilIso))
+        ? record.nudgesSnoozedUntilIso
+        : undefined;
     return {
       enabled: record.enabled === true,
       snoozes,
       deliveredKeys,
       ...(Object.keys(deliveredAt).length > 0 ? { deliveredAt } : {}),
       lastRunIso: typeof record.lastRunIso === 'string' ? record.lastRunIso : undefined,
+      ...(nudges ? { nudges } : {}),
+      ...(snoozedUntil ? { nudgesSnoozedUntilIso: snoozedUntil } : {}),
     };
   } catch {
     // A malformed stored value is reset to defaults, but it is recorded: silently forgetting the
@@ -218,6 +248,43 @@ export async function requestReminderPermission(): Promise<ReminderPermissionSta
 /** Turns reminders on/off without forgetting what was already delivered. */
 export function setRemindersEnabled(enabled: boolean): ReminderPersistedState {
   return saveReminderState({ enabled });
+}
+
+/** Reads the two local nudge categories with the OFF-by-default fallback. */
+export function getReminderNudges(state: ReminderPersistedState): ReminderNudgeSettings {
+  return { ...DEFAULT_REMINDER_NUDGES, ...(state.nudges ?? {}) };
+}
+
+/** Turns one local nudge category on or off. Turning one on also opts reminders in. */
+export function setReminderNudgeCategory(
+  category: ReminderNudgeCategory,
+  enabled: boolean
+): ReminderPersistedState {
+  const current = loadReminderState();
+  const nudges = { ...getReminderNudges(current), [category]: enabled };
+  return persist({ ...current, nudges, ...(enabled ? { enabled: true } : {}) });
+}
+
+/** One-tap Pause All: stops every reminder from being delivered until turned on again. */
+export function pauseAllReminders(): ReminderPersistedState {
+  return saveReminderState({ enabled: false });
+}
+
+/** Snoozes every local nudge category for 7 days and saves the deadline. */
+export function snoozeAllRemindersForSevenDays(
+  nowIso: string = new Date().toISOString()
+): ReminderPersistedState {
+  const nowMs = Date.parse(nowIso);
+  if (!Number.isFinite(nowMs)) return loadReminderState();
+  return saveReminderState({ nudgesSnoozedUntilIso: new Date(nowMs + 7 * 86_400_000).toISOString() });
+}
+
+/** True while the saved nudge snooze is still in force at `nowIso`. */
+export function areRemindersSnoozed(state: ReminderPersistedState, nowIso: string): boolean {
+  if (!state.nudgesSnoozedUntilIso) return false;
+  const untilMs = Date.parse(state.nudgesSnoozedUntilIso);
+  const nowMs = Date.parse(nowIso);
+  return Number.isFinite(untilMs) && Number.isFinite(nowMs) && untilMs > nowMs;
 }
 
 /** Snoozes one reminder until an explicit instant; replaces an earlier snooze for the same key. */

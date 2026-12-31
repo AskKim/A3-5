@@ -882,6 +882,8 @@ export default defineConfig(() => {
             // lazy-loaded on first use from one shared excluded chunk, so neither reaches the
             // precache.
             'assets/Px-*.js',
+            // T4-00d Settings local reminder toggles load on demand, so they stay out of the precache.
+            'assets/LocalRemindersPanel-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
             // WO-86 health watch follow-up pin + OFFLINE-SURFACE-1 (2026-12-30): the Watch Closely
