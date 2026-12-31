@@ -44,6 +44,7 @@ import {
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
 import { foldSearchText } from '../domain/inputSanitization';
+import { buildLitterGrowthRace } from '../domain/litterGrowthRace';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
@@ -247,6 +248,8 @@ export function GrowthAndSurvivalLab({
 
   const [selectedAnimalIds, setSelectedAnimalIds] = useState<string[]>(defaultAnimalIds);
   const [selectionCapNotice, setSelectionCapNotice] = useState<string | null>(null);
+  // Kits of the litter opened from "Compare This Litter"; drives the 4/6/8 week race panel.
+  const [litterRaceIds, setLitterRaceIds] = useState<string[] | null>(null);
 
   // Re-initialize cleanly when switching species
   useSpeciesReset(speciesProfile.name, () => {
@@ -254,6 +257,7 @@ export function GrowthAndSurvivalLab({
     setShowTargetCurve(targetCurvePointCount > 0);
     setShowCohortBenchmark(hasCohortBenchmark);
     setSelectionCapNotice(null);
+    setLitterRaceIds(null);
     setAnimalSearch('');
     setAnimalSexFilter('all');
     setInspectedPoint(null);
@@ -270,7 +274,9 @@ export function GrowthAndSurvivalLab({
     const validIds = preselectedAnimalIds.filter((id) => animals.some((a) => a.id === id));
     if (validIds.length > 0) {
       setActiveTab('growth');
-      setSelectedAnimalIds(validIds.slice(0, 8));
+      const litterIds = validIds.slice(0, 8);
+      setSelectedAnimalIds(litterIds);
+      setLitterRaceIds(litterIds);
       setInspectedPoint(null);
       if (sectionRef.current && typeof sectionRef.current.scrollIntoView === 'function') {
         sectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -321,6 +327,7 @@ export function GrowthAndSurvivalLab({
 
   const toggleAnimalSelection = (animalId: string) => {
     setInspectedPoint(null);
+    setLitterRaceIds(null);
     if (selectedAnimalIds.includes(animalId)) {
       setSelectionCapNotice(null);
       setSelectedAnimalIds(selectedAnimalIds.filter((id) => id !== animalId));
@@ -338,6 +345,7 @@ export function GrowthAndSurvivalLab({
 
   const applyPresetSelection = (preset: 'multi' | 'juniors' | 'littermates' | 'clear') => {
     setInspectedPoint(null);
+    setLitterRaceIds(null);
     setSelectionCapNotice(null);
     if (preset === 'clear') {
       setSelectedAnimalIds([]);
@@ -396,6 +404,39 @@ export function GrowthAndSurvivalLab({
       }
     }
   };
+
+  // The race panel is computed from the litter ids the lab was opened with, never from a made-up
+  // weight: the helper drops kits with no weigh-in near 4, 6 or 8 weeks.
+  const litterRace = useMemo(() => {
+    if (!litterRaceIds || litterRaceIds.length === 0) return null;
+    const kitIdSet = new Set(litterRaceIds);
+    const kits = animals.filter((a) => kitIdSet.has(a.id));
+    if (kits.length === 0) return null;
+    const weighInsByAnimalId = new Map<string, Array<{ dateIso: string; weightGrams: number }>>();
+    for (const log of careLogs) {
+      if (!kitIdSet.has(log.animalId)) continue;
+      if (!Number.isFinite(log.weightGrams) || log.weightGrams <= 0) continue;
+      const list = weighInsByAnimalId.get(log.animalId) || [];
+      list.push({ dateIso: log.dateIso, weightGrams: log.weightGrams });
+      weighInsByAnimalId.set(log.animalId, list);
+    }
+    const race = buildLitterGrowthRace(
+      kits.map((kit) => ({
+        id: kit.id,
+        name: kit.name,
+        birthDateIso: kit.birthDateIso,
+        weighIns: weighInsByAnimalId.get(kit.id) || [],
+      })),
+      { todayIso: todayDateIso() }
+    );
+    const damIds = new Set(kits.map((kit) => kit.damId).filter(Boolean));
+    const damId = damIds.size === 1 ? Array.from(damIds)[0] : '';
+    const damName = damId ? animals.find((a) => a.id === damId)?.name ?? '' : '';
+    const label = damName
+      ? `${damName}'s litter`
+      : `${kits.length} selected kit${kits.length === 1 ? '' : 's'}`;
+    return { race, label };
+  }, [litterRaceIds, animals, careLogs]);
 
   const chartModel = useMemo(
     () =>
@@ -633,6 +674,37 @@ export function GrowthAndSurvivalLab({
           </button>
         </div>
       </div>
+
+      {/* 4/6/8-WEEK LITTER GROWTH RACE (opened from "Compare This Litter") */}
+      {litterRace && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-1.5 text-xs text-[var(--workspace-ink)]"
+        >
+          <div className="text-sm font-semibold">
+            {litterRace.label} — 4, 6 and 8 week growth race
+          </div>
+          {!litterRace.race.hasUsefulWeights ? (
+            <p className="text-[var(--workspace-muted)]">
+              No weights recorded near 4, 6 or 8 weeks for this litter yet. Log a weight check for a
+              kit to compare the fastest gainer and the runt.
+            </p>
+          ) : (
+            <ul className="space-y-1">
+              {litterRace.race.weeks.map((row) => (
+                <li key={row.week}>
+                  {!row.fastest
+                    ? `At ${row.week} weeks: no kit has a weigh-in near day ${row.ageDays} yet.`
+                    : row.runt && row.runt.kitId !== row.fastest.kitId
+                      ? `At ${row.week} weeks: fastest gainer is ${row.fastest.kitName} at ${formatWeight(row.fastest.weightGrams, unit)}; runt is ${row.runt.kitName} at ${formatWeight(row.runt.weightGrams, unit)}; spread is ${formatWeight(row.spreadGrams ?? 0, unit)}.`
+                      : `At ${row.week} weeks: only ${row.fastest.kitName} has a weigh-in, at ${formatWeight(row.fastest.weightGrams, unit)}. There is no spread to compare yet.`}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {/* TAB 1: COMPARATIVE RATE OF GAIN & WEIGHT-AT-AGE */}
       {activeTab === 'growth' && (

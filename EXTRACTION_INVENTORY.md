@@ -30,7 +30,7 @@ The following startup/entry files are locked during the modularity pass to prese
 
 ---
 
-## 1. `src/engine/` & `src/domain/` File-by-File Inventory (318 Non-Test Files: 62 in `src/engine/`, 256 in `src/domain/`)
+## 1. `src/engine/` & `src/domain/` File-by-File Inventory (319 Non-Test Files: 62 in `src/engine/`, 257 in `src/domain/`)
 
 
 Entry and prose modules are one group bullet per family in §1.3, so adding an improvement entry updates one count and never grows this list.
@@ -178,7 +178,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/bodyConditionScale.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/bootEntryLocks.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breederShowcase.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/breederShowcaseContent.ts` — `pedigree-domain` — Breeder showcase HTML/CSS templates, split from `breederShowcase.ts`.
+- `src/domain/breederShowcaseContent.ts` — `pedigree-domain` — Breeder showcase content and style template builders split from `breederShowcase.ts`.
 - `src/domain/buyerMessageTemplates.ts` — `pedigree-domain` — Pure buyer message templates (WO-94): placeholder filling, UTC pickup-date checks, sms:/mailto: links and safe template storage.
 - `src/domain/breedingCalendar.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/breedingPairingEdit.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -237,7 +237,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/feedBurnRate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/feedManufacturerDirectory.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/formatTags.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-- `src/domain/founderDiversityLabel.ts` — `pedigree-domain` — Pure founder diversity helper for dam x sire pairing labels (WO-104 slice A).
+- `src/domain/founderDiversityLabel.ts` — `pedigree-domain` — Plain-English founder diversity label for a candidate pairing (WO-104).
 - `src/domain/freshShellReloadKeys.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/fullBinderPack.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/genetics/alleleInference.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -302,6 +302,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/journalOnThisDay.ts` — `pedigree-domain` — Pure "On This Day" journal flashback finder and safe guarded photo-attachment storage helpers (WO-111 Slice A).
 - `src/domain/judgeNotebook.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/linebreedingMap.ts` — `pedigree-domain` — Shared-ancestor linebreeding map calculations behind the hidden Linebreeding Map view.
+- `src/domain/litterGrowthRace.ts` — `pedigree-domain` — Pure 4/6/8-week litter growth race helper for WO-105.
 - `src/domain/litterKitCount.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/lostAndFound.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
