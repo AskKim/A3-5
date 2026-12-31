@@ -66,12 +66,27 @@ interface ReminderSnoozeEntry {
   untilIso: string;
 }
 
+/** Local opt-in reminder categories. Each is OFF until the keeper turns it on. */
+export type ReminderCategory = 'backupCheckIn' | 'withdrawalHold';
+
+export interface ReminderCategorySettings {
+  backupCheckIn: boolean;
+  withdrawalHold: boolean;
+}
+
+export const DEFAULT_REMINDER_CATEGORIES: ReminderCategorySettings = {
+  backupCheckIn: false,
+  withdrawalHold: false,
+};
+
 export interface ReminderPersistedState {
   enabled: boolean;
   snoozes: ReminderSnoozeEntry[];
   deliveredKeys: string[];
   deliveredAt?: Record<string, string>;
   lastRunIso?: string;
+  categories?: ReminderCategorySettings;
+  categorySnoozes?: Partial<Record<ReminderCategory, string>>;
 }
 
 export interface ReminderDeliveryResult {
@@ -124,12 +139,36 @@ function safeParse(raw: string | null): ReminderPersistedState {
         if (typeof stamp === 'string' && Number.isFinite(Date.parse(stamp))) deliveredAt[key] = stamp;
       }
     }
+    let categories: ReminderCategorySettings | undefined;
+    if (record.categories && typeof record.categories === 'object') {
+      const rawCategories = record.categories as Record<string, unknown>;
+      categories = {
+        backupCheckIn: rawCategories.backupCheckIn === true,
+        withdrawalHold: rawCategories.withdrawalHold === true,
+      };
+    }
+    const categorySnoozes: Partial<Record<ReminderCategory, string>> = {};
+    if (record.categorySnoozes && typeof record.categorySnoozes === 'object') {
+      for (const [category, stamp] of Object.entries(
+        record.categorySnoozes as Record<string, unknown>
+      )) {
+        if (
+          (category === 'backupCheckIn' || category === 'withdrawalHold') &&
+          typeof stamp === 'string' &&
+          Number.isFinite(Date.parse(stamp))
+        ) {
+          categorySnoozes[category] = stamp;
+        }
+      }
+    }
     return {
       enabled: record.enabled === true,
       snoozes,
       deliveredKeys,
       ...(Object.keys(deliveredAt).length > 0 ? { deliveredAt } : {}),
       lastRunIso: typeof record.lastRunIso === 'string' ? record.lastRunIso : undefined,
+      ...(categories ? { categories } : {}),
+      ...(Object.keys(categorySnoozes).length > 0 ? { categorySnoozes } : {}),
     };
   } catch {
     // A malformed stored value is reset to defaults, but it is recorded: silently forgetting the
@@ -218,6 +257,52 @@ export async function requestReminderPermission(): Promise<ReminderPermissionSta
 /** Turns reminders on/off without forgetting what was already delivered. */
 export function setRemindersEnabled(enabled: boolean): ReminderPersistedState {
   return saveReminderState({ enabled });
+}
+
+/** Reads the two local reminder categories with the OFF-by-default fallback. */
+export function getReminderCategories(state: ReminderPersistedState): ReminderCategorySettings {
+  return { ...DEFAULT_REMINDER_CATEGORIES, ...(state.categories ?? {}) };
+}
+
+/** One-tap Pause All: stops every reminder from being delivered until turned on again. */
+export function pauseAllReminders(): ReminderPersistedState {
+  return saveReminderState({ enabled: false });
+}
+
+/** Turns one local reminder category on or off. Turning one on also opts reminders in. */
+export function setReminderCategoryEnabled(
+  category: ReminderCategory,
+  enabled: boolean
+): ReminderPersistedState {
+  const current = loadReminderState();
+  const categories = { ...getReminderCategories(current), [category]: enabled };
+  return persist({ ...current, categories, ...(enabled ? { enabled: true } : {}) });
+}
+
+/** Snoozes one local reminder category until an explicit instant. */
+export function snoozeReminderCategory(
+  category: ReminderCategory,
+  untilIso: string
+): ReminderPersistedState {
+  if (!Number.isFinite(Date.parse(untilIso))) return loadReminderState();
+  const state = loadReminderState();
+  return persist({
+    ...state,
+    categorySnoozes: { ...(state.categorySnoozes ?? {}), [category]: untilIso },
+  });
+}
+
+/** True while a category snooze is still in force at `nowIso`. */
+export function isReminderCategorySnoozed(
+  state: ReminderPersistedState,
+  category: ReminderCategory,
+  nowIso: string
+): boolean {
+  const untilIso = state.categorySnoozes?.[category];
+  if (!untilIso) return false;
+  const untilMs = Date.parse(untilIso);
+  const nowMs = Date.parse(nowIso);
+  return Number.isFinite(untilMs) && Number.isFinite(nowMs) && untilMs > nowMs;
 }
 
 /** Snoozes one reminder until an explicit instant; replaces an earlier snooze for the same key. */

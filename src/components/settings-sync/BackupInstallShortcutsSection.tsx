@@ -9,6 +9,7 @@
 import { CLASSES } from './settingsClasses';
 import {
   ArrowLeftRight,
+  Bell,
   ChevronDown,
   ChevronUp,
   ExternalLink,
@@ -20,6 +21,7 @@ import {
 import { useState } from 'react';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { useRemindersPort, type ReminderCategory } from '@app/ports/reminders';
 import { isDesktopTauriShell } from '@engine/bridge/desktopBridgeAdapter';
 import {
   ANDROID_INSTALL_MENU_LINE,
@@ -30,6 +32,95 @@ import {
 import { DesktopSandboxSection } from './DesktopSandboxSection';
 import { buildBackupInstallShortcutsLabels } from './settingsSyncTypes';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
+
+const SEVEN_DAYS_MS = 7 * 86_400_000;
+
+/** The two opt-in local reminder toggles, both OFF by default, with honest reliability copy. */
+function LocalRemindersPanel() {
+  const port = useRemindersPort();
+  const [state, setState] = useState(() => port.loadState());
+  const categories = {
+    backupCheckIn: state.categories?.backupCheckIn === true,
+    withdrawalHold: state.categories?.withdrawalHold === true,
+  };
+
+  const toggleCategory = (category: ReminderCategory, next: boolean) => {
+    setState(port.setCategoryEnabled(category, next));
+  };
+
+  return (
+    <div className={`space-y-3 ${CLASSES.f} pt-4 text-xs`}>
+      <div className={`flex ${CLASSES.m} gap-2`}>
+        <h3 className={`text-xs ${CLASSES.l} flex ${CLASSES.v}`}>
+          <Bell className={CLASSES.p} aria-hidden="true" />
+          <span>Local reminders</span>
+        </h3>
+        <span className={CLASSES.b}>
+          {state.enabled ? 'On' : 'Paused'}
+        </span>
+      </div>
+
+      <div className={`p-4 ${CLASSES.j} border ${CLASSES.S}`}>
+        <label className={`flex ${CLASSES.m} gap-3 min-h-[44px] cursor-pointer`}>
+          <span className="min-w-0">
+            <span className={`block ${CLASSES.c}`}>Backup check-in</span>
+            <span className={`block text-[11px] ${CLASSES.r}`}>
+              It&apos;s been [X] days since your last saved backup file.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            checked={categories.backupCheckIn}
+            onChange={(event) => toggleCategory('backupCheckIn', event.target.checked)}
+            className="min-h-[44px] min-w-[44px] shrink-0 accent-[var(--workspace-sage)]"
+          />
+        </label>
+
+        <label className={`flex ${CLASSES.m} gap-3 min-h-[44px] cursor-pointer mt-2`}>
+          <span className="min-w-0">
+            <span className={`block ${CLASSES.c}`}>Withdrawal HOLD ending soon</span>
+            <span className={`block text-[11px] ${CLASSES.r}`}>
+              [Name]&apos;s withdrawal period clears tomorrow — tap to double-check.
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            checked={categories.withdrawalHold}
+            onChange={(event) => toggleCategory('withdrawalHold', event.target.checked)}
+            className="min-h-[44px] min-w-[44px] shrink-0 accent-[var(--workspace-sage)]"
+          />
+        </label>
+
+        <p className={`mt-2 text-[11px] ${CLASSES.r}`}>
+          Your browser or operating system may not wake the app when it is force-closed or when
+          battery restrictions are on. A reminder shows only when the app is open or wakes.
+        </p>
+
+        <div className={`mt-3 flex flex-wrap ${CLASSES.v} gap-2`}>
+          <button
+            type="button"
+            onClick={() => setState(port.pauseAll())}
+            className={`min-h-[44px] px-3.5 py-1.5 ${CLASSES.L} border ${CLASSES.o} font-semibold ${CLASSES.g} gap-1.5`}
+          >
+            <span>Pause All</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const until = new Date(Date.now() + SEVEN_DAYS_MS).toISOString();
+              port.snoozeCategory('backupCheckIn', until);
+              setState(port.snoozeCategory('withdrawalHold', until));
+            }}
+            className={`min-h-[44px] px-3.5 py-1.5 ${CLASSES.L} border ${CLASSES.o} font-semibold ${CLASSES.g} gap-1.5`}
+          >
+            <span>Snooze 7 days</span>
+          </button>
+        </div>
+      </div>
+      {/* Morning Briefing link stays hidden until fifth/T5-04 lands. */}
+    </div>
+  );
+}
 
 type BackupInstallShortcutsSectionProps = Pick<
   SettingsSyncBindings,
@@ -309,6 +400,8 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       ))}
                     </div>
                   </div>
+
+                  <LocalRemindersPanel />
                 </div>
               )}
             </section>
