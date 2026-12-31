@@ -34,6 +34,7 @@ import {
 } from '../../domain/breedingRestWindow';
 import { SampleParentWarning } from '../SampleParentWarning';
 import { formatPairingLabel } from '../../domain/pairingLabel';
+import { getActiveShowHolds, loadShowHolds } from '../../domain/showHoldStatus';
 
 import { ParentPicker } from '../SearchableParentPicker';
 import {
@@ -195,6 +196,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     saveRestWindowDays(speciesProfile.name, days);
   };
   const todayIso = todayDateIso();
+  const activeShowHoldIds: string[] = [];
+  if (!usingQuickDam && damId) activeShowHoldIds.push(damId);
+  if (!usingQuickSire && sireId) activeShowHoldIds.push(sireId);
+  const activeShowHolds =
+    activeShowHoldIds.length > 0
+      ? getActiveShowHolds(loadShowHolds(), activeShowHoldIds, todayIso)
+      : [];
   const damRestStatus = useMemo(() => {
     if (usingQuickDam || !damId) return null;
     return evaluateDamRestStatus(
@@ -528,6 +536,22 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               )}
             </div>
           </div>
+
+          {activeShowHolds.map((showHold) => {
+            const isDamHold = !usingQuickDam && showHold.animalId === damId;
+            const holdParentLabel = isDamHold ? parentLabels.dam : parentLabels.sire;
+            return (
+              <p
+                key={`show-hold-${showHold.animalId}`}
+                role="status"
+                aria-live="polite"
+                className="rounded-xl border border-[var(--workspace-terracotta)]/50 bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs font-medium text-[var(--workspace-ink)] break-words"
+              >
+                <span className="font-semibold">Show hold for the {holdParentLabel}:</span>{' '}
+                {showHold.message}. This is a warning only — you can still log the pairing.
+              </p>
+            );
+          })}
 
           <div className="grid grid-cols-1 gap-4">
             <RecordField
