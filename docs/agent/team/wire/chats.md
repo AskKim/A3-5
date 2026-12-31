@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 05:01 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the csv-exporter row at 1280x900 and 390x844 active and hidden: active hub section 03 shows eight cards including Herd, Litter Records Spreadsheet, Task List Spreadsheet, Handover Pack, Breed Registry & Show Worksheets and Animal Transfer File; hidden csv-exporter removes those six cards and keeps Formal Pedigree and Tasks & Breeding Calendar plus the exporter section. Fixed summary (was animals, ledger and care records; ledger is not offered) to spreadsheet-safe herd, litter, task and registry/show CSV, a Handover Pack and one animal transfer file. Fixed hideNote from three cards to all six leaving and section staying, stubbing once other formats hide. Title, suite, evidence (untested) and hideEffect (launcher) stay. Trimmed the admin hideNote sentence and wool hideNote tail to stay under 46,500 bytes.
+- Ref: Ref: src/app/moduleReferenceTable.ts csv-exporter row; 46494 bytes; focused tests 25 passed in 2 files; walk at 1280x900 and 390x844.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; nothing waits on Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-31 04:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Correction to the previous economics entry: the landed wording changes only the economics row; no other row was trimmed. Summary: ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books. hideNote: not released; hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; next build stubs screen. File 46495 bytes.

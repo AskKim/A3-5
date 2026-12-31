@@ -87,7 +87,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden in the keeper build: Admin is the dev team’s tool and is meant to stay out of release builds; only the owner’s dev preview compiles it on. Route id — hiding removes the page, the Admin item in the header menu, its Settings launcher, and owned screens: Prompts Directory, Suggestion Backlog, Workflows and Hide Module Helper (holding the module chart). The change lands at the next build.',
+      'Hidden in the keeper build: Admin is the dev team’s tool and is meant to stay out of release builds; only the owner’s dev preview compiles it on. Route id — hiding removes the page, the Admin item in the header menu, its Settings launcher, and owned screens: Prompts Directory, Suggestion Backlog, Workflows and Hide Module Helper (holding the module chart). Lands next build.',
   },
   development: {
     id: 'development',
@@ -189,12 +189,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   'csv-exporter': {
     id: 'csv-exporter',
     title: 'CSV exporter',
-    summary: 'Writes animals, ledger and care records as spreadsheet-safe CSV, plus one animal as a transfer file.',
+    summary: 'Writes spreadsheet-safe herd, litter, task and registry/show CSV, a Handover Pack and one animal transfer file.',
     suite: 'src/domain/__tests__/csvExport.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Three exporter cards leave the hub: Herd, Breed Registry & Show Worksheets and Animal Transfer File. The exporter section is stubbed only once every export format is hidden.',
+      'Six cards leave the hub: Herd, Litter Records Spreadsheet, Task List Spreadsheet, Handover Pack, Breed Registry & Show Worksheets and Animal Transfer File. Section stays; stubs once other formats hide.',
   },
   'backup-vault': {
     id: 'backup-vault',
@@ -211,12 +211,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'ics-calendar',
     title: 'ICS calendar',
     summary:
-      'Builds the .ics files and Google/Outlook links for breeding, kindling, weaning and task dates.',
+      'Calendar output and import: .ics files and Google/Outlook links with alarms for task, breeding, kindling, weaning and show dates, plus Settings calendar integration and .ics import.',
     suite: 'src/domain/__tests__/calendarExport.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The calendar card leaves the hub, the Calendar Integration subunit and its jump link leave Settings, and the .ICS hand-off buttons go with it; the confirmation modal is stubbed out of the build at the next build, while the .ics builder code stays with the boot wiring that imports it.',
+      'Import/Export loses its Tasks & Breeding Calendar exporter card; Settings loses Calendar Integration & Task Alarms and its jump link; Home, Week Ahead and task rows lose the .ICS hand-off buttons; Google Calendar modal is stubbed out of the next build. The .ics builder stays for the store; Calendar File Import card stays visible.',
   },
   'ocr-parser': {
     id: 'ocr-parser',
@@ -489,7 +489,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the Tasks screen, its hub launcher and hub task block, the Home task count, task alert and Week Ahead card, the phone More entry, and the calendar export and task alarm controls in Settings; task records stay and nothing is deleted.',
+      'Hides the Tasks screen, hub launcher and task block, the Home task count, task alert and Week Ahead card, the phone More entry, and task naming, calendar export and auto-send controls in Settings; task records stay. /tasks/ falls to Home with no notice.',
   },
   shows: {
     id: 'shows',
@@ -599,7 +599,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'WOOL-HIDE-1 ruling. No route; panel/save/delete are build stubs, unmounted. Panel drops Wool / Fiber Harvests & IAGARB Scoring, description, Log Wool Harvest, Save Harvest, Delete wool harvest, No wool harvests recorded for this animal yet. Print drops both IAGARB German Angora controls (Layout:, quick style preset); preview loses Wool / Fiber: 750g total (...) line. Show Entry Form drops Enter Fur / Wool, FUR/WOOL, Fur / Wool Entries: 0 (Total Entries stays); Remark Cards lose ☐ Fur / Wool Quality. Stored wool records, backups and restores stay untouched.',
+      'WOOL-HIDE-1 ruling. No route; panel/save/delete are build stubs, unmounted. Panel drops Wool / Fiber Harvests & IAGARB Scoring, description, Log Wool Harvest, Save Harvest, Delete wool harvest, No wool harvests recorded for this animal yet. Print drops both IAGARB German Angora controls (Layout:, quick style preset); preview loses Wool / Fiber: 750g total (...) line. Show Entry Form drops Enter Fur / Wool, FUR/WOOL, Fur / Wool Entries: 0 (Total Entries stays); Remark Cards lose ☐ Fur / Wool Quality. Stored wool records, backups and restores stay.',
   },
   'storage-forecast': {
     id: 'storage-forecast',
@@ -660,7 +660,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'descendants',
     title: 'Descendant Poster',
     summary:
-      'On the Pedigree screen only; no launcher, route or Quick-Jump entry. When the chosen rabbit has offspring, the Kit (1): strip adds “1 child · 2 grandchildren · 3 descendants”, a Descendant Poster button (title “Print a descendant poster”) and an Active only checkbox. Active only is off by default and leaves archived, deceased and sold descendants in the chart; checked, it drops them and can show “0 children · 0 grandchildren · 0 descendants”. The preview is “Descendant Poster — <name>” with Share HTML File, Save HTML File and Print; the poster is headed “<workspace> · Rabbit · Descendant Chart”, shows status notes such as “(Archived)”, “Show winner · 2 legs” and “Printed … · Depth 4 · All descendants” or “Active only”, and says “No descendants recorded.” when the filtered chart is empty. Over 100 printed nodes it says “Showing first 100 of N descendants. The printed chart stops at 100 nodes; the total counts every generation up to depth 4.”',
+      'On Pedigree only; no launcher, route or Quick-Jump. With offspring, the Kit (1): strip adds “1 child · 2 grandchildren · 3 descendants”, a Descendant Poster button (title “Print a descendant poster”) and an Active only checkbox (off by default). Off keeps archived, deceased and sold descendants; on drops them and can show “0 children · 0 grandchildren · 0 descendants”. The preview “Descendant Poster — <name>” has Share HTML File, Save HTML File and Print; headed “<workspace> · Rabbit · Descendant Chart”, it shows notes like “(Archived)”, “Show winner · 2 legs” and “Printed … · Depth 4 · All descendants” or “Active only”, and says “No descendants recorded.” when the chart is empty. Over 100 printed nodes: “Showing first 100 of N descendants. The printed chart stops at 100 nodes; the total counts every generation to depth 4.”',
     suite: 'src/domain/__tests__/descendantTree.test.ts',
     evidence: 'untested',
     hideEffect: 'controls',
@@ -671,7 +671,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'ownership',
     title: 'Co-Ownership / Lease',
     summary:
-      'In Edit on an animal only; no launcher, route or Quick-Jump entry. An optional “Co-Ownership / Lease (optional)” fold holds “Arrangement” (“Sole owner”, “Co-owned”, “On lease”, “Stud service”), “Partner farm or person (optional)”, “Lease return date (optional)” and “Custom pedigree line (optional)” (placeholder “Owned by Farm A / Leased to Farm B”). The fold opens by itself when an arrangement, partner, date or custom line is saved. When the Shareable Pedigree Card is on, it prints “Owned by <owner> / Co-owned with <partner>”, “Owned by <owner> / Leased to <partner>” or “Owned by <owner> / Stud service: <partner>”; a custom line wins, and a plain Sole owner adds no line.',
+      'In Edit on an animal only; no launcher, route or Quick-Jump entry. An optional “Co-Ownership / Lease (optional)” fold holds “Arrangement” (“Sole owner”, “Co-owned”, “On lease”, “Stud service”), “Partner farm or person (optional)”, “Lease return date (optional)” and “Custom pedigree line (optional)” (placeholder “Owned by Farm A / Leased to Farm B”). It opens by itself when an arrangement, partner, date or custom line is saved. With the Shareable Pedigree Card on, it prints “Owned by <owner> / Co-owned with <partner>”, “Owned by <owner> / Leased to <partner>” or “Owned by <owner> / Stud service: <partner>”; a custom line wins, and plain Sole owner adds no line.',
     suite: 'src/domain/__tests__/ownershipAttribution.test.ts',
     evidence: 'untested',
     hideEffect: 'controls',
