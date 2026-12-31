@@ -98,6 +98,7 @@ export function HubImportsPanel({
 }: HubImportsPanelProps) {
   const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
+  const icsCalendarEnabled = isAppRouteEnabled('ics-calendar');
   const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
   const youthBooksLabel = youth4hBooksEnabled
     ? youthFfaBooksEnabled
@@ -269,7 +270,7 @@ export function HubImportsPanel({
     />
 
     {/* Part 2C: Calendar File Import */}
-    <HubCalendarImportSection onOpenCalendarImport={onOpenCalendarImport} />
+    {icsCalendarEnabled && <HubCalendarImportSection onOpenCalendarImport={onOpenCalendarImport} />}
   </section>
 )}
 

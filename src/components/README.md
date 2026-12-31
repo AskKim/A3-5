@@ -439,6 +439,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
 | `DevelopmentErrorBoundaryImpl.tsx` | Contains faults inside the developer screens, so a problem there cannot take down the rest of the app; logs crash telemetry and lets the keeper recover locally or exit safely. |
+| `development/useDevelopmentScreenHandlers.ts` | The Developer screen's action handlers: storage quota probe, OPFS export canary, orphan temporary-file sweep, vault sync flush, idle worker stop, update policy choice, test diagnostic event, pre-reset backup download, and the guarded purge, clear, wipe and factory-restore actions. |
 | `development/RescueBundlePanel.tsx` | The one-tap Rescue Bundle controls on the Developer page and the quiet link in Backup Copies: one read-only button gathers the diagnostics, error logs, database image, JSON mirror, rolling safety copies and storage lane summary into one zip. |
 | `development/RescueBundlePanelPluginProps.ts` | Standalone prop contract for the `rescue-bundle` plugin package: the inputs the Rescue Bundle card and backup link take from the app, with only types crossing the boundary. |
 | `BootLogPanel.tsx` | The "Boot and crash log" card beside Logs & Support: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
@@ -658,11 +659,6 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/PedigreeLinkParentDialog.tsx` | The assign-parent dialog: candidate list, archived toggle, search, inline create form and footer. |
 | `pedigree/BlankTemplatePrintPreview.tsx` | The blank-pedigree print preview modal, with its generation and farm-header options and PDF download. |
 | `pedigree/PedigreeEmptyState.tsx` | The pedigree empty state before a subject exists, plus the blank-template print entry. |
-| `breeding/GrowthSurvivalPanels.tsx` | The growth lab's two results tables — the side-by-side rate-of-gain summary, and the per-parent survival ranking with its litter drilldown and milestone badges; presentational, with the lab's state, guards and handlers passed in. |
-| `breeding/GrowthAnimalPicker.tsx` | The growth lab's multi-select animal picker: search, sex filter, archived toggle, quick presets and the candidate list with weight-log badges, with the lab's state and handlers passed in. |
-| `breeding/GrowthChartPlot.tsx` | The growth lab's interactive plot: SVG curves, 44 px point buttons and the point inspection readout, with the chart model, geometry and hit targets passed in. |
-| `breeding/GrowthSurvivalTab.tsx` | The growth lab's survival tab: parent role switch, season filter, KPI strip, seasonal curve and per-parent ranking drilldown; the lab keeps the survival state. |
-| `breeding/GrowthTargetCurveEditor.tsx` | The growth lab's overlay controls and inline goal-curve editor: cohort and target switches, checkpoint rows and save, with the goal-curve state and handler passed in. |
 | `breeding/growthChartHits.ts` | Chart hit-target helpers that spread overlapping 44 px point buttons and resolve a pointer tap to the nearest point, shared by the growth and survival charts. |
 | `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
 | `breeding/GeneticsBreakdownSection.tsx` | The live Wright COI and coat-color Punnett column for the selected pair. |

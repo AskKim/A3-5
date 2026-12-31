@@ -8,7 +8,8 @@
  * animal) plus the animal target label.
  */
 
-import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render, renderHook } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useFeedLedgerBindings } from '../feed-ledger/useFeedLedgerBindings';
@@ -87,6 +88,14 @@ function makeProps(overrides: { batch?: FeedBatch | null; animals?: ReturnType<t
     onRunBiosecurityPurge: vi.fn(async () => ({ purgedCount: 0, reclaimedBytes: 0 })),
     onUpdateSettings: vi.fn(),
     onLoadFullTagPhoto: vi.fn(async () => null),
+    captureFeedTagWithPreCompressionOcr: (
+      file: File,
+      onProgress?: (stage: string, pct: number) => void
+    ) =>
+      vi.mocked(captureFeedTagWithPreCompressionOcr)(
+        file,
+        onProgress ? (stageLabel, progressPct) => onProgress(stageLabel, progressPct ?? 0) : undefined
+      ),
   };
 }
 

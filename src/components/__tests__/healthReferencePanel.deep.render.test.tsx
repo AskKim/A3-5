@@ -10,7 +10,8 @@
  * port so the storage singleton and the user's real folder never run.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformShellType } from '@engine/bridge/index';
 import type {
@@ -634,7 +635,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     await waitForPortSettled(mocks.connect, 0, 'rejected');
     expect(
       await screen.findByText(
-        'Could not connect the vet PDF folder. Choose it again and allow read access, or open PDF files directly.'
+        'Picker could not open'
       )
     ).toBeTruthy();
 
@@ -675,7 +676,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     await waitForPortSettled(mocks.reauthorize, 1, 'rejected');
     expect(
       await screen.findByText(
-        'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly.'
+        'Permission prompt was dismissed.'
       )
     ).toBeTruthy();
   });
@@ -751,7 +752,11 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.state.meta = { ...mocks.state.meta, folderName: 'Vet PDFs', pdfCount: 1 };
     renderPanel();
     fireEvent.click(await screen.findByRole('button', { name: 'Open PDF' }));
-    expect(await screen.findByText(/This PDF is not in the folder list any more/)).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'PDF file handle is unavailable. Click "Refresh List" to re-scan the folder.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByTitle(/PDF preview/)).toBeNull();
   });
 
@@ -787,7 +792,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
       },
     });
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('C:secretnotes.pdf (not a PDF)')
+      expect(screen.getByRole('alert').textContent).toContain('C__secret_notes.pdf (not a PDF)')
     );
     expect(screen.queryByText('Showing 1 PDF')).toBeNull();
   });
