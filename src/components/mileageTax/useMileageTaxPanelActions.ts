@@ -44,6 +44,7 @@ export function useMileageTaxPanelActions(
     filteredLogs,
     showById,
     clientById,
+    setExportError,
   } = state;
   void _formError;
   void foldSearchText;
@@ -138,6 +139,7 @@ export function useMileageTaxPanelActions(
     ]
   );
   const downloadMileageTaxCsv = useCallback(async () => {
+    setExportError(null);
     const csv = exportMileageTaxCsv({
       logs: filteredLogs,
       shows,
@@ -146,7 +148,13 @@ export function useMileageTaxPanelActions(
     });
     const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
     const yr = yearFilter === 'all' ? 'all-years' : yearFilter;
-    await downloadTextFile(`${slug}-mileage-tax-${yr}.csv`, csv, 'text/csv;charset=utf-8');
-  }, [filteredLogs, shows, clientContacts, currencyCode, speciesProfile.name, yearFilter]);
+    try {
+      await downloadTextFile(`${slug}-mileage-tax-${yr}.csv`, csv, 'text/csv;charset=utf-8');
+    } catch {
+      setExportError(
+        'The mileage CSV could not be saved. Check the download settings in your browser, then try again.'
+      );
+    }
+  }, [filteredLogs, shows, clientContacts, currencyCode, speciesProfile.name, yearFilter, setExportError]);
   return { submitMileageEntry, downloadMileageTaxCsv };
 }

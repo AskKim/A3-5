@@ -10,7 +10,14 @@
 
 import { parseFlexibleWeightToGrams } from '@engine/codecs/index';
 import { isUnsettledDotDate } from '@engine/codecs/archiveAndCsvUtils';
-import { type Animal, formatWeight, normalizeAnimalStatus, type WeightUnit } from '../domain/models';
+import {
+  type Animal,
+  formatWeight,
+  getCullKind,
+  normalizeAnimalStatus,
+  normalizeOwnershipType,
+  type WeightUnit,
+} from '../domain/models';
 import type { CsvExportSchema } from '@features/csv-exporter';
 import {
   type CsvFieldDefinition,
@@ -42,10 +49,51 @@ export type AnimalCsvFieldKey =
   | 'cageLocation'
   | 'breederName'
   | 'ownerName'
-  | 'notes';
+  | 'notes'
+  | 'archived'
+  | 'needsAttention'
+  | 'ownershipType'
+  | 'weanedDateIso'
+  | 'culled'
+  | 'cullKind'
+  | 'cullDateIso'
+  | 'cullReason'
+  | 'deceasedDateIso'
+  | 'deathCause'
+  | 'soldDateIso'
+  | 'salePriceCents'
+  | 'purchaseCostCents'
+  | 'buyerName'
+  | 'forSale'
+  | 'askingPriceCents'
+  | 'saleNotes';
 
 const INVALID_BIRTH_DATE = '__invalid_date__';
 const UNSETTLED_BIRTH_DATE = '__unsettled_date__';
+
+/** Reads a yes/no cell: true, false, or undefined when the cell is blank or unreadable. */
+function parseCsvBoolean(raw: string): boolean | undefined {
+  const clean = raw.trim().toLowerCase();
+  if (!clean) return undefined;
+  if (clean === 'yes' || clean === 'true' || clean === '1' || clean === 'y') return true;
+  if (clean === 'no' || clean === 'false' || clean === '0' || clean === 'n') return false;
+  return undefined;
+}
+
+/** Reads a money cell in dollars ("250", "$250.00", "1,299.50") into cents. Blank gives undefined, bad text gives -1. */
+function parseCsvMoneyCents(raw: string): number | undefined {
+  const cleaned = raw.replace(/[$,\s]/g, '');
+  if (!cleaned) return undefined;
+  const value = Number(cleaned);
+  if (!Number.isFinite(value) || value < 0) return -1;
+  return Math.round(value * 100);
+}
+
+/** Formats cents back to a plain dollar string for export so a re-import lands on the same cents. */
+function formatCsvMoneyCents(cents: number | undefined): string {
+  if (typeof cents !== 'number' || !Number.isFinite(cents) || cents <= 0) return '';
+  return (cents / 100).toFixed(2);
+}
 
 const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
   {
@@ -100,7 +148,21 @@ const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
   {
     key: 'birthDateIso',
     label: 'Birth Date',
-    aliases: ['dob', 'birthdate', 'birthdatedob', 'dateofbirth', 'born', 'kindled', 'whelped'],
+    aliases: [
+      'dob',
+      'birthdate',
+      'birthdatedob',
+      'dateofbirth',
+      'born',
+      'kindled',
+      'whelped',
+      'kidded',
+      'lambed',
+      'farrowed',
+      'foaled',
+      'calved',
+      'hatched',
+    ],
     normalize: (raw) => {
       const trimmed = raw.trim();
       if (!trimmed) return '';
@@ -126,12 +188,38 @@ const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
   {
     key: 'sireId',
     label: 'Sire',
-    aliases: ['sireid', 'sire', 'sirename', 'siretag', 'father', 'buck', 'ram', 'bull'],
+    aliases: [
+      'sireid',
+      'sire',
+      'sirename',
+      'siretag',
+      'father',
+      'buck',
+      'ram',
+      'bull',
+      'stallion',
+      'boar',
+      'rooster',
+      'billy',
+    ],
   },
   {
     key: 'damId',
     label: 'Dam',
-    aliases: ['damid', 'dam', 'damname', 'damtag', 'mother', 'doe', 'ewe', 'cow'],
+    aliases: [
+      'damid',
+      'dam',
+      'damname',
+      'damtag',
+      'mother',
+      'doe',
+      'ewe',
+      'cow',
+      'mare',
+      'sow',
+      'hen',
+      'nanny',
+    ],
   },
   {
     key: 'registrationNumber',
@@ -175,6 +263,111 @@ const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
     label: 'Notes',
     aliases: ['notes', 'comments', 'remarks', 'memo'],
   },
+  {
+    key: 'archived',
+    label: 'Archived',
+    aliases: ['archived', 'isarchived'],
+    normalize: (raw) => parseCsvBoolean(raw),
+  },
+  {
+    key: 'needsAttention',
+    label: 'Needs Attention',
+    aliases: ['needsattention', 'flagged'],
+    normalize: (raw) => parseCsvBoolean(raw),
+  },
+  {
+    key: 'ownershipType',
+    label: 'Ownership',
+    aliases: ['ownership', 'ownershiptype', 'ownershipstatus'],
+  },
+  {
+    key: 'weanedDateIso',
+    label: 'Weaned Date',
+    aliases: ['weaneddate', 'weaned', 'weaneddateiso', 'weaningdate'],
+    normalize: (raw) => normalizeDateStringIso(raw.trim()),
+  },
+  {
+    key: 'culled',
+    label: 'Culled',
+    aliases: ['culled', 'cull'],
+    normalize: (raw) => parseCsvBoolean(raw),
+  },
+  {
+    key: 'cullKind',
+    label: 'Cull Kind',
+    aliases: ['cullkind'],
+    normalize: (raw) => {
+      const clean = raw.trim().toLowerCase();
+      if (clean === 'soft') return 'Soft';
+      if (clean === 'hard') return 'Hard';
+      return '';
+    },
+  },
+  {
+    key: 'cullDateIso',
+    label: 'Cull Date',
+    aliases: ['culldate', 'culldateiso'],
+    normalize: (raw) => normalizeDateStringIso(raw.trim()),
+  },
+  {
+    key: 'cullReason',
+    label: 'Cull Reason',
+    aliases: ['cullreason'],
+  },
+  {
+    key: 'deceasedDateIso',
+    label: 'Deceased Date',
+    aliases: ['deceaseddate', 'deceased', 'deathdate', 'datedied', 'died'],
+    normalize: (raw) => normalizeDateStringIso(raw.trim()),
+  },
+  {
+    key: 'deathCause',
+    label: 'Death Cause',
+    aliases: ['deathcause', 'causeofdeath'],
+  },
+  {
+    key: 'soldDateIso',
+    label: 'Sold Date',
+    aliases: ['solddate', 'sold', 'saledate'],
+    normalize: (raw) => normalizeDateStringIso(raw.trim()),
+  },
+  {
+    key: 'salePriceCents',
+    label: 'Sale Price',
+    aliases: ['saleprice', 'salepricecents'],
+    normalize: (raw) => parseCsvMoneyCents(raw),
+    validate: (val) => (val === -1 ? 'Sale price must be a number.' : null),
+  },
+  {
+    key: 'purchaseCostCents',
+    label: 'Purchase Cost',
+    aliases: ['purchasecost', 'purchasecostcents', 'cost'],
+    normalize: (raw) => parseCsvMoneyCents(raw),
+    validate: (val) => (val === -1 ? 'Purchase cost must be a number.' : null),
+  },
+  {
+    key: 'buyerName',
+    label: 'Buyer',
+    aliases: ['buyer', 'buyername'],
+  },
+  {
+    key: 'forSale',
+    label: 'For Sale',
+    aliases: ['forsale', 'listed'],
+    normalize: (raw) => parseCsvBoolean(raw),
+  },
+  {
+    key: 'askingPriceCents',
+    label: 'Asking Price',
+    aliases: ['askingprice', 'askingpricecents'],
+    normalize: (raw) => parseCsvMoneyCents(raw),
+    validate: (val) => (val === -1 ? 'Asking price must be a number.' : null),
+  },
+  {
+    key: 'saleNotes',
+    label: 'Sale Notes',
+    aliases: ['salenotes', 'salenote'],
+  },
 ];
 
 export interface AnimalCsvConfigOptions {
@@ -185,7 +378,7 @@ export interface AnimalCsvConfigOptions {
 export function createAnimalCsvSchemaConfig(
   options: AnimalCsvConfigOptions = {}
 ): CsvSchemaConfig<Animal, AnimalCsvFieldKey> {
-  const fallbackSpecies = (options.fallbackSpecies || '').trim() || 'Rabbit';
+  const fallbackSpecies = (options.fallbackSpecies || '').trim();
 
   return {
     schemaId: 'pedigree-animal-profile-v1',
@@ -246,6 +439,51 @@ export function createAnimalCsvSchemaConfig(
             typeof mappedValues.breederName === 'string' ? mappedValues.breederName : '',
           ownerName: typeof mappedValues.ownerName === 'string' ? mappedValues.ownerName : '',
           notes: typeof mappedValues.notes === 'string' ? mappedValues.notes : '',
+          ...(typeof mappedValues.archived === 'boolean' ? { archived: mappedValues.archived } : {}),
+          ...(typeof mappedValues.needsAttention === 'boolean'
+            ? { needsAttention: mappedValues.needsAttention }
+            : {}),
+          ...(typeof mappedValues.ownershipType === 'string' && mappedValues.ownershipType.trim()
+            ? { ownershipType: normalizeOwnershipType(mappedValues.ownershipType, 'Owned') }
+            : {}),
+          ...(typeof mappedValues.weanedDateIso === 'string' && mappedValues.weanedDateIso
+            ? { weanedDateIso: mappedValues.weanedDateIso }
+            : {}),
+          ...(typeof mappedValues.culled === 'boolean' ? { culled: mappedValues.culled } : {}),
+          ...(mappedValues.cullKind === 'Soft' || mappedValues.cullKind === 'Hard'
+            ? { cullKind: mappedValues.cullKind }
+            : {}),
+          ...(typeof mappedValues.cullDateIso === 'string' && mappedValues.cullDateIso
+            ? { cullDateIso: mappedValues.cullDateIso }
+            : {}),
+          ...(typeof mappedValues.cullReason === 'string' && mappedValues.cullReason.trim()
+            ? { cullReason: mappedValues.cullReason.trim() }
+            : {}),
+          ...(typeof mappedValues.deceasedDateIso === 'string' && mappedValues.deceasedDateIso
+            ? { deceasedDateIso: mappedValues.deceasedDateIso }
+            : {}),
+          ...(typeof mappedValues.deathCause === 'string' && mappedValues.deathCause.trim()
+            ? { deathCause: mappedValues.deathCause.trim() }
+            : {}),
+          ...(typeof mappedValues.soldDateIso === 'string' && mappedValues.soldDateIso
+            ? { soldDateIso: mappedValues.soldDateIso }
+            : {}),
+          ...(typeof mappedValues.salePriceCents === 'number' && mappedValues.salePriceCents >= 0
+            ? { salePriceCents: mappedValues.salePriceCents }
+            : {}),
+          ...(typeof mappedValues.purchaseCostCents === 'number' && mappedValues.purchaseCostCents >= 0
+            ? { purchaseCostCents: mappedValues.purchaseCostCents }
+            : {}),
+          ...(typeof mappedValues.buyerName === 'string' && mappedValues.buyerName.trim()
+            ? { buyerName: mappedValues.buyerName.trim() }
+            : {}),
+          ...(typeof mappedValues.forSale === 'boolean' ? { forSale: mappedValues.forSale } : {}),
+          ...(typeof mappedValues.askingPriceCents === 'number' && mappedValues.askingPriceCents >= 0
+            ? { askingPriceCents: mappedValues.askingPriceCents }
+            : {}),
+          ...(typeof mappedValues.saleNotes === 'string' && mappedValues.saleNotes.trim()
+            ? { saleNotes: mappedValues.saleNotes.trim() }
+            : {}),
         },
         fallbackSpecies
       );
@@ -284,6 +522,7 @@ export function createAnimalCsvExportSchema(options: {
       { key: 'status', header: 'Status', format: (a) => a.status },
       { key: 'birthDateIso', header: 'Birth Date', format: (a) => a.birthDateIso },
       { key: 'weight', header: 'Weight', format: (a) => (a.weightGrams > 0 ? formatWeight(a.weightGrams, unit) : '') },
+      { key: 'weightUnit', header: 'Weight Unit', format: () => unit },
       { key: 'sireId', header: 'Sire', format: (a) => formatParent(a.sireId) },
       { key: 'damId', header: 'Dam', format: (a) => formatParent(a.damId) },
       { key: 'registrationNumber', header: 'Registration No.', format: (a) => a.registrationNumber },
@@ -294,6 +533,23 @@ export function createAnimalCsvExportSchema(options: {
       { key: 'breederName', header: 'Breeder Name', format: (a) => a.breederName },
       { key: 'ownerName', header: 'Owner Name', format: (a) => a.ownerName },
       { key: 'notes', header: 'Notes', format: (a) => a.notes },
+      { key: 'archived', header: 'Archived', format: (a) => (a.archived === undefined ? '' : a.archived ? 'Yes' : 'No') },
+      { key: 'needsAttention', header: 'Needs Attention', format: (a) => (a.needsAttention === undefined ? '' : a.needsAttention ? 'Yes' : 'No') },
+      { key: 'ownershipType', header: 'Ownership', format: (a) => a.ownershipType || '' },
+      { key: 'weanedDateIso', header: 'Weaned Date', format: (a) => a.weanedDateIso || '' },
+      { key: 'culled', header: 'Culled', format: (a) => (a.culled === undefined ? '' : a.culled ? 'Yes' : 'No') },
+      { key: 'cullKind', header: 'Cull Kind', format: (a) => getCullKind(a) || a.cullKind || '' },
+      { key: 'cullDateIso', header: 'Cull Date', format: (a) => a.cullDateIso || '' },
+      { key: 'cullReason', header: 'Cull Reason', format: (a) => a.cullReason || '' },
+      { key: 'deceasedDateIso', header: 'Deceased Date', format: (a) => a.deceasedDateIso || '' },
+      { key: 'deathCause', header: 'Death Cause', format: (a) => a.deathCause || '' },
+      { key: 'soldDateIso', header: 'Sold Date', format: (a) => a.soldDateIso || '' },
+      { key: 'salePriceCents', header: 'Sale Price', format: (a) => formatCsvMoneyCents(a.salePriceCents) },
+      { key: 'purchaseCostCents', header: 'Purchase Cost', format: (a) => formatCsvMoneyCents(a.purchaseCostCents) },
+      { key: 'buyerName', header: 'Buyer', format: (a) => a.buyerName || '' },
+      { key: 'forSale', header: 'For Sale', format: (a) => (a.forSale === undefined ? '' : a.forSale ? 'Yes' : 'No') },
+      { key: 'askingPriceCents', header: 'Asking Price', format: (a) => formatCsvMoneyCents(a.askingPriceCents) },
+      { key: 'saleNotes', header: 'Sale Notes', format: (a) => a.saleNotes || '' },
     ],
   };
 }

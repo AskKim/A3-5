@@ -13,7 +13,7 @@ import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
 import { MileageTripPurpose } from '../../domain/models';
 export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
   return (
-    <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <section className="flex flex-col gap-2 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor={`${ctx.baseId}-year`} className="text-xs font-medium text-[var(--workspace-muted)]">
           Tax Year:
@@ -75,6 +75,11 @@ export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
           Log Business Trip
         </button>
       </div>
+      {ctx.exportError && (
+        <p role="alert" className="text-xs text-[var(--workspace-danger)]">
+          {ctx.exportError}
+        </p>
+      )}
     </section>
   );
 }

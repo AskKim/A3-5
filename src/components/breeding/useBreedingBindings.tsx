@@ -78,7 +78,7 @@ export interface BreedingScreenProps {
     editBreeding?: BreedingRecord;
     editBreedingBaseRev?: number;
   }) => Promise<boolean | void> | void;
-  onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
+  onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[], animals?: import('../../domain/models').Animal[]) => Promise<void>;
   onOpenRecoveryBackups?: () => void;
   onUpdateOutcome: (
     existing: BreedingRecord,

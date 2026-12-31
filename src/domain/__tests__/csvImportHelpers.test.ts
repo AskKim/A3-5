@@ -205,3 +205,39 @@ describe('a CSV and its photos in one ZIP', () => {
     expect(preview.warnings.join(' ')).not.toMatch(/left in the ZIP/i);
   });
 });
+
+describe('hyphenated photo names in a ZIP', () => {
+  const JPEG = Uint8Array.from([
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01,
+    0x00, 0x01, 0x00, 0x00, 0xff, 0xd9,
+  ]);
+  const CSV = ['Name,Tattoo', 'Comet,T12', 'Clover,AB4-01'].join('\r\n');
+
+  const parse = () => {
+    const zip = zipSync({
+      'herd.csv': strToU8(CSV),
+      'photos/T12-side.jpg': JPEG,
+      'photos/AB4-01.jpg': JPEG,
+      'photos/notes.txt': strToU8('not a photo'),
+    });
+    return UniversalPedigreeImporter.parse(
+      [{ fileName: 'hyphenated.zip', bytes: zip }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+  };
+  const preview = parse();
+
+  it('matches a tag joined to a caption by a hyphen, and keeps a hyphenated tag whole', () => {
+    const byId = new Map(preview.animals.map((animal) => [animal.tattoo, animal.id]));
+    const staged = preview.stagedPhotos.map((photo) => photo.originalFileName).sort();
+    expect(staged).toEqual(['AB4-01.jpg', 'T12-side.jpg']);
+    expect(preview.stagedPhotos.some((photo) => photo.animalId === byId.get('T12'))).toBe(true);
+    expect(preview.stagedPhotos.some((photo) => photo.animalId === byId.get('AB4-01'))).toBe(true);
+  });
+
+  it('never stages a non-image file as a photo', () => {
+    expect(preview.stagedPhotos.some((photo) => photo.originalFileName === 'notes.txt')).toBe(false);
+    expect(preview.stagedPhotos).toHaveLength(2);
+  });
+});

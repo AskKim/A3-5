@@ -13,7 +13,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KindlingCsvImportCard } from '../KindlingCsvImportCard';
 import { makeAnimal } from '../../../domain/__tests__/testFixtures';
-import type { BreedingRecord } from '../../../domain/models';
+import type { Animal, BreedingRecord } from '../../../domain/models';
 import { MAX_CSV_TEXT_BYTES } from '../../../domain/inputSanitization';
 
 const HEADER =
@@ -241,5 +241,30 @@ describe('KindlingCsvImportCard sample-parent rows', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0]).toHaveLength(1);
     expect(onSave.mock.calls[0][0][0].sireId).toBe('buck');
+  });
+
+  it('adds a missing parent as a Needs Attention placeholder when the keeper asks', async () => {
+    const animals = [makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' })];
+    const onSave = vi.fn(async (_records: BreedingRecord[], _animals?: Animal[]) => {});
+    const csv = [HEADER, 'Rabbit,Doe,Rocket,2025-08-01,2025-09-01,,Bred,0,0,0,0,'].join('\r\n');
+
+    render(<KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />);
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+
+    await waitFor(() => expect(screen.getByText(/Missing parents:/)).toBeTruthy());
+    expect(onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Create placeholder parents'));
+    await waitFor(() => expect(screen.getByText(/Placeholder parents:/)).toBeTruthy());
+
+    fireEvent.click(screen.getByText('Import these rows'));
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain('added as Needs Attention.')
+    );
+    expect(onSave).toHaveBeenCalledTimes(1);
+    const savedAnimals = onSave.mock.calls[0][1] ?? [];
+    expect(savedAnimals).toHaveLength(1);
+    expect(savedAnimals[0]).toMatchObject({ name: 'Rocket', sex: 'Male', needsAttention: true });
   });
 });

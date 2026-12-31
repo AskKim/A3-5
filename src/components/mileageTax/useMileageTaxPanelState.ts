@@ -56,6 +56,7 @@ export function useMileageTaxPanelState(props: MileageTaxPanelProps) {
     return availableYears.includes(curYear) || availableYears.length === 0 ? curYear : 'all';
   });
   const [purposeFilter, setPurposeFilter] = useState<'all' | MileageTripPurpose>('all');
+  const [exportError, setExportError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<MileageFormState>(() => makeEmptyForm());
@@ -196,6 +197,8 @@ export function useMileageTaxPanelState(props: MileageTaxPanelProps) {
     formatCurrencyCents,
     formatReadableDate,
     closeModal,
+    exportError,
+    setExportError,
   };
 }
 export type MileageTaxPanelState = ReturnType<typeof useMileageTaxPanelState>;

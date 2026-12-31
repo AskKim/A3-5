@@ -17,6 +17,7 @@
  */
 import { useCallback } from 'react';
 import type {
+  Animal,
   WorkspaceSnapshot,
   WorkspaceTask,
   BreedingRecord,
@@ -704,7 +705,7 @@ export interface Breeding {
     existing: BreedingRecord,
     patch: BreedingOutcomePatch
   ) => Promise<boolean>;
-  saveImportedBreedings: (records: BreedingRecord[]) => Promise<void>;
+  saveImportedBreedings: (records: BreedingRecord[], animals?: Animal[]) => Promise<void>;
   recalculateBreedingPostBirthTasks: (breedingId: string) => Promise<boolean>;
   completeBreedingTaskWithOutcome: (
     task: WorkspaceTask,
@@ -768,10 +769,16 @@ export function useBreeding(deps: BreedingDeps): Breeding {
   return {
     logBreedingWithCascade,
     updateBreedingOutcome,
-    // The Breeding route reads the file; this only writes the litters it planned.
-    saveImportedBreedings: async (records: BreedingRecord[]) => {
-      if (!records.length) return;
+    // The Breeding route reads the file; this only writes the litters and parents it planned.
+    saveImportedBreedings: async (records: BreedingRecord[], animals: Animal[] = []) => {
+      if (!records.length && !animals.length) return;
       await runMutation(deps, async () => {
+        // Parents go first, in one batch with the litters, so a failed import leaves nothing behind.
+        if (animals.length > 0) await deps.adapter.saveAnimalsBatch(animals);
+        if (!records.length) {
+          void deps.reloadFromAdapter();
+          return;
+        }
         // One batch write keeps a failed import from leaving the first rows committed.
         if (deps.adapter.saveBreedingsBatch) {
           await deps.adapter.saveBreedingsBatch(records);

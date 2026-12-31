@@ -60,8 +60,17 @@ describe('animal CSV schema configuration arms', () => {
     });
   });
 
-  it('reads a row with only a name and no optional columns', () => {
-    const result = parseAndValidateCsv('Animal Name\nBramble\n', createAnimalCsvSchemaConfig());
+  it('reads a row with only a name and no optional columns, and asks for a species when none is given', () => {
+    const noSpecies = parseAndValidateCsv('Animal Name\nBramble\n', createAnimalCsvSchemaConfig());
+    expect(noSpecies.validRecords).toHaveLength(0);
+    expect(noSpecies.issues).toContainEqual(
+      expect.objectContaining({ severity: 'error', message: 'Animal profile requires a species.' })
+    );
+
+    const result = parseAndValidateCsv(
+      'Animal Name\nBramble\n',
+      createAnimalCsvSchemaConfig({ fallbackSpecies: 'Rabbit' })
+    );
 
     expect(result.issues).toEqual([]);
     expect(result.validRecords).toHaveLength(1);
@@ -258,5 +267,70 @@ describe('animal CSV export schema formatting', () => {
     expect(defaultWeight(makeAnimal('a-1', { weightGrams: 0 }))).toBe('');
     expect(defaultWeight(makeAnimal('a-2', { weightGrams: 1000 }))).toBe(formatWeight(1000, 'lbs_oz'));
     expect(kgWeight(makeAnimal('a-3', { weightGrams: 1000 }))).toBe(formatWeight(1000, 'kg'));
+  });
+});
+
+describe('animal CSV lossless round trip', () => {
+  it('keeps weight unit, sale, exit and cull fields through export and re-import', () => {
+    const animal = makeAnimal('a-rt', {
+      name: 'Juniper',
+      species: 'Goat',
+      tattoo: 'T12',
+      weightGrams: 23456,
+      ownershipType: 'Owned',
+      weanedDateIso: '2025-05-01',
+      culled: false,
+      cullKind: 'Soft',
+      cullDateIso: '2026-03-03',
+      cullReason: 'Reason',
+      deceasedDateIso: '2026-04-04',
+      deathCause: 'Cause',
+      soldDateIso: '2026-05-05',
+      salePriceCents: 25000,
+      purchaseCostCents: 12000,
+      buyerName: 'Buyer',
+      forSale: true,
+      askingPriceCents: 30000,
+      saleNotes: 'Sale note',
+    });
+    const exportSchema = createAnimalCsvExportSchema({ weightUnit: 'kg' });
+    const header = exportSchema.columns.map((column) => column.header).join(',');
+    const row = exportSchema.columns
+      .map((column) => {
+        const value = column.format(animal);
+        const text = value === undefined || value === null ? '' : String(value);
+        return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      })
+      .join(',');
+    const result = parseAndValidateCsv(
+      `${header}\n${row}\n`,
+      createAnimalCsvSchemaConfig({ fallbackSpecies: 'Goat' })
+    );
+
+    expect(result.issues).toEqual([]);
+    expect(result.validRecords).toHaveLength(1);
+    const back = result.validRecords[0];
+    expect(back).toMatchObject({
+      name: 'Juniper',
+      species: 'Goat',
+      tattoo: 'T12',
+      ownershipType: 'Owned',
+      weanedDateIso: '2025-05-01',
+      culled: false,
+      cullKind: 'Soft',
+      cullDateIso: '2026-03-03',
+      cullReason: 'Reason',
+      deceasedDateIso: '2026-04-04',
+      deathCause: 'Cause',
+      soldDateIso: '2026-05-05',
+      salePriceCents: 25000,
+      purchaseCostCents: 12000,
+      buyerName: 'Buyer',
+      forSale: true,
+      askingPriceCents: 30000,
+      saleNotes: 'Sale note',
+    });
+    // The kg display text rounds to two decimals, so the grams come back within a few grams.
+    expect(Math.abs(back.weightGrams - 23456)).toBeLessThanOrEqual(5);
   });
 });

@@ -467,6 +467,11 @@ export function HubBackupPanel({
               : 'Herd (.CSV)'}
           </span>
         </button>
+        <p className="text-xs text-[var(--workspace-muted)]">
+          <strong>CSV is NOT a full backup.</strong> A CSV is a flat spreadsheet for Excel, Sheets or
+          LibreOffice: it keeps the herd roster and cannot restore a workspace. Restore from .JSON, .ZIP
+          or raw .SQLITE.
+        </p>
 
         <button
           type="button"

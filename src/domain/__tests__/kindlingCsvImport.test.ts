@@ -291,4 +291,57 @@ describe('planKindlingImport', () => {
     expect(plan.sampleParentRecords).toBe(1);
     expect(plan.sampleParentRecordIds).toEqual(['kindling-sample']);
   });
+
+  it('refuses a missing parent by default and offers a placeholder only when asked', () => {
+    const rows = csv(
+      { species: 'Rabbit', sire: 'Rocket', dam: 'Willow', bred: '2026-01-01' },
+      { species: 'Rabbit', sire: 'Rocket', dam: 'Willow', bred: '2026-02-01' }
+    );
+
+    const plain = planKindlingImport(rows, [doe], [], stamp);
+    expect(plain.records).toEqual([]);
+    expect(plain.missingParentSkips).toBe(2);
+    expect(plain.placeholderAnimals).toEqual([]);
+    expect(plain.skipped.map((row) => row.reason)).toEqual([
+      'sire "Rocket" is not in the herd',
+      'sire "Rocket" is not in the herd',
+    ]);
+
+    let nextId = 0;
+    const plan = planKindlingImport(
+      rows,
+      [doe],
+      [],
+      { nowIso: stamp.nowIso, newId: () => `new-${++nextId}` },
+      { createPlaceholderParents: true }
+    );
+    expect(plan.missingParentSkips).toBe(0);
+    expect(plan.placeholderAnimals).toHaveLength(1);
+    const placeholder = plan.placeholderAnimals[0];
+    expect(placeholder).toMatchObject({
+      name: 'Rocket',
+      sex: 'Male',
+      species: 'Rabbit',
+      needsAttention: true,
+    });
+    expect(placeholder.notes).toMatch(/litter spreadsheet/i);
+    expect(plan.records).toHaveLength(2);
+    expect(plan.records.every((record) => record.sireId === placeholder.id)).toBe(true);
+    expect(plan.records.every((record) => record.damId === doe.id)).toBe(true);
+  });
+
+  it('will not invent a species when both parents are missing and the row names none', () => {
+    const plan = planKindlingImport(
+      csv({ sire: 'GhostBuck', dam: 'GhostDoe', bred: '2026-01-01' }),
+      [],
+      [],
+      stamp,
+      { createPlaceholderParents: true }
+    );
+    expect(plan.records).toEqual([]);
+    expect(plan.placeholderAnimals).toEqual([]);
+    expect(plan.skipped[0].reason).toBe(
+      'row does not say the species and neither parent is in the herd'
+    );
+  });
 });
