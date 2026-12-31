@@ -10,13 +10,13 @@
  * Each builder still takes the same `ReportContext` and `ReportBodyHelpers` and returns the same
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
-import { ReportRow } from '../reportTypes';
+import { ReportRow } from '@askkim/pedigree-reports/reportTypes';
 import { AnimalCarrierLineageAnalysis, analyzeAnimalCarrierLineage, analyzePairingCarrierRisksFromAnalyses } from '../../carrierGenetics';
 import { Animal, formatCurrencyCents, formatReadableDate, formatWeight, isAnimalAvailableForBreeding } from '../../models';
 import { formatKeeperBreedingStatus } from '../../pairingLabel';
 import { evaluateLitterSurvivalAndMilestones } from '@askkim/pedigree-growth/growthAnalytics';
 import { createSpeciesCoiEvaluator } from '../../pedigreeCalculator';
-import { isIsoWithinRange, formatAnimalRef, formatWeightRatePerDay } from '../reportHelpers';
+import { isIsoWithinRange, formatAnimalRef, formatWeightRatePerDay } from '@askkim/pedigree-reports/reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 export function breedingHistoryReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {

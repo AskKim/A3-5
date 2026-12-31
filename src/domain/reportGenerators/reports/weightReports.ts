@@ -10,9 +10,9 @@
  * Each builder still takes the same `ReportContext` and `ReportBodyHelpers` and returns the same
  * `ReportBody`, so `buildReportBody`'s one-line-per-case dispatch is untouched.
  */
-import { ReportRow } from '../reportTypes';
+import { ReportRow } from '@askkim/pedigree-reports/reportTypes';
 import { Animal, CareLog, formatReadableDate, formatWeight, isAnimalActive, localDayIso } from '../../models';
-import { diffDaysIso, isIsoWithinRange, formatStageLabel, formatWeightRatePerDay, formatSignedWeightDelta } from '../reportHelpers';
+import { diffDaysIso, isIsoWithinRange, formatStageLabel, formatWeightRatePerDay, formatSignedWeightDelta } from '@askkim/pedigree-reports/reportHelpers';
 import type { ReportBody, ReportBodyHelpers, ReportContext } from '../reportContext';
 
 export function weightGainReport(ctx: ReportContext, helpers: ReportBodyHelpers): ReportBody {

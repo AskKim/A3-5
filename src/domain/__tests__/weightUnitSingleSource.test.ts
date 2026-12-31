@@ -32,7 +32,7 @@ import {
 import { formatPedigreeWeight, formatWeight } from '../models';
 import { parseWeightInputToGrams } from '../models/weightInput';
 import { formatCompactWeightAxisTick, gramsToAxisNumeric } from '@askkim/pedigree-growth/growthAnalytics';
-import { formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
+import { formatWeightRatePerDay } from '@askkim/pedigree-reports/reportHelpers';
 import { parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
 
 describe('one pound, one rounding rule', () => {

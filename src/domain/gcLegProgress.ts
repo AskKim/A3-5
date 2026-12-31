@@ -23,7 +23,7 @@ import {
   type Animal as AnimalType,
 } from './models';
 import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
-import { suggestShowClassLabel } from './showDocuments';
+import { suggestShowClassLabel } from '@askkim/pedigree-shows/showDocuments';
 
 export const GC_LEG_TARGET = 3;
 
