@@ -757,3 +757,168 @@ export function matchCalendarEvents(params: {
 
   return rows;
 }
+
+
+/**
+ * A dated calendar entry that is a chore rather than a pairing, e.g.
+ * `Palpation Check: Briar (× Marshal) [Rabbit]` or `GOAT - Trim hooves`.
+ *
+ * It is a candidate only: the review decides whether it becomes a task, and nothing is written here.
+ */
+export interface CalendarImportTaskRow {
+  eventId: string;
+  summary: string;
+  dateIso: string;
+  /** The title with the species prefix, the bracket tag and the pairing note removed. */
+  title: string;
+  speciesCode: string;
+  /** The species the title settles on, or `''` when the keeper must pick one. */
+  speciesName: string;
+  /** The animal name or tattoo the title names, or `''`. */
+  animalHint: string;
+  /** The herd animal the hint matches in that species, or `''`. */
+  animalId: string;
+  /** A saved task on the same day and title, which makes this row start on Skip. */
+  existingTaskId: string;
+  /** Why the row needs the keeper, or `''` when it is ready. */
+  note: string;
+}
+
+/** A trailing `[Rabbit]` tag, which names the species for a chore entry. */
+const TRAILING_SPECIES_TAG = /\s*\[([^\]]{1,40})\]\s*$/;
+
+/**
+ * Entries that stay out of the task list: shows, kindling records and pen labels are notes, and a
+ * pairing title that the matcher already refused must not come back as a chore.
+ */
+const NOT_A_TASK = /^\s*(?:show\b|box\b|kindled\b|kindling\b|bred\b|due\b)/i;
+
+/** `Palpation Check: Briar (× Marshal)` splits into the chore and the animal it names. */
+const TASK_ANIMAL_HINT = /^(.+?)\s*[:\-–—]\s*([^:()]+?)\s*(?:\([^)]*\))?\s*$/;
+
+/**
+ * Reads the dated chores out of a calendar. The pairing matcher keeps its own rows; this one only
+ * reads titles that are not pairings, so a calendar with both reads into two honest lists.
+ */
+export function matchCalendarTaskEvents(params: {
+  events: CalendarImportEventInput[];
+  speciesProfiles: SpeciesProfile[];
+  animals: Animal[];
+  settings?: unknown;
+  dateWindow?: CalendarImportDateWindow;
+  /** Saved tasks, so a chore already on that day starts on Skip. */
+  existingTasks?: Array<{ id: string; title: string; dueDateIso: string; species: string }>;
+}): CalendarImportTaskRow[] {
+  const settings = normalizeCalendarImportSettings(params.settings);
+  const speciesNames = params.speciesProfiles.map((profile) => profile.name);
+  const herdSpecies = Array.from(
+    new Set(
+      params.animals
+        .filter((animal) => !animal.archived && animal.species)
+        .map((animal) => animal.species)
+    )
+  );
+  const fallbackSpecies = calendarImportFallbackSpecies(
+    settings,
+    herdSpecies.length > 0 ? herdSpecies : speciesNames
+  );
+  const existingTasks = params.existingTasks ?? [];
+  const rows: CalendarImportTaskRow[] = [];
+
+  params.events.forEach((event, index) => {
+    const dayIso = calendarImportDayIso(event.dateIso);
+    if (isCalendarImportDateUnreadable(event.dateIso)) return;
+    if (params.dateWindow && !isCalendarImportDateInWindow(dayIso, params.dateWindow)) return;
+    const summary = (event.summary || '').trim();
+    if (!summary || event.skipReason) return;
+    // A pairing is the other list's business.
+    if (parseCalendarEventTitle(summary)) return;
+
+    const tagMatch = TRAILING_SPECIES_TAG.exec(summary);
+    const tagName = tagMatch ? tagMatch[1].trim() : '';
+    const withoutTag = tagMatch ? summary.slice(0, tagMatch.index) : summary;
+    if (NOT_A_TASK.test(withoutTag)) return;
+    // `Rabbit Show - Anytown` and `T057 - Kindled (Jake)` are notes about a show or a kindling, not
+    // chores the keeper keeps in the task list.
+    if (/\bshows?\b/i.test(withoutTag) || /\bkindled?\b/i.test(withoutTag)) return;
+
+    const codeMatch = CODE_PREFIX.exec(withoutTag);
+    let code = '';
+    let rest = withoutTag;
+    if (codeMatch) {
+      const assigned = speciesNames.some(
+        (name) => speciesCodeFor(settings, name) === codeMatch[1].toUpperCase()
+      );
+      if (assigned) {
+        code = codeMatch[1].toUpperCase();
+        rest = codeMatch[2].trim();
+      }
+    }
+
+    // A species name can also open the title (`GOAT - Trim hooves`, `Goat - Trim hooves`).
+    if (!code && !tagName) {
+      const firstWord = rest.split(/[\s\-–—:]+/)[0] || '';
+      const namedSpecies = speciesNames.find(
+        (name) => name.toLowerCase() === firstWord.toLowerCase()
+      );
+      if (namedSpecies) {
+        code = speciesCodeFor(settings, namedSpecies);
+        rest = rest.slice(firstWord.length).replace(/^\s*[-–—:.]*\s*/, '');
+      }
+    }
+
+    const taggedSpecies = tagName
+      ? speciesNames.find((name) => name.toLowerCase() === tagName.toLowerCase()) || ''
+      : '';
+    let speciesName = '';
+    if (code) {
+      speciesName = speciesNames.find((name) => speciesCodeFor(settings, name) === code) || '';
+    } else if (taggedSpecies) {
+      speciesName = taggedSpecies;
+    } else if (fallbackSpecies) {
+      speciesName = fallbackSpecies;
+    }
+    if (!speciesName && herdSpecies.length === 1) speciesName = herdSpecies[0];
+
+    const hintMatch = TASK_ANIMAL_HINT.exec(rest);
+    const title = (hintMatch ? hintMatch[1] : rest).trim();
+    const animalHint = hintMatch ? hintMatch[2].trim() : '';
+    if (!title) return;
+
+    const animal = animalHint
+      ? findExact(
+          params.animals,
+          speciesName,
+          normalizeAnimalQueryKey(animalHint),
+          settings.identifierField
+        )
+      : null;
+    const existing = existingTasks.find(
+      (task) =>
+        task.dueDateIso === dayIso &&
+        normalizeAnimalQueryKey(task.title) === normalizeAnimalQueryKey(title) &&
+        (!speciesName || task.species === speciesName)
+    );
+
+    rows.push({
+      eventId: event.eventId || `event-${index}`,
+      summary,
+      dateIso: dayIso,
+      title,
+      speciesCode: code,
+      speciesName,
+      animalHint,
+      animalId: animal?.id || '',
+      existingTaskId: existing?.id || '',
+      note: !speciesName
+        ? 'This chore has no species yet. Pick one or skip it.'
+        : animalHint && !animal
+          ? `"${animalHint}" matches no ${speciesName} animal, so the task stays unlinked.`
+          : existing
+            ? 'This task is already saved on that day — starts on Skip.'
+            : '',
+    });
+  });
+
+  return rows;
+}
