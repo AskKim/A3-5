@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 15:54 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Landed this chat's remaining keeper fixes through the Merge Train in oldest-first order: Add Photos decode next step, Photo Compare offline next step, Calendar import .ics next step, Health Watch local day, and Wrap-Up local day. Also recorded the earlier hidden-route, Evans card, and stress-count landings from this chat. No code changes in this docs-only entry.
+- Ref: Merge shas: decode f2c2c7c96 -> 053fda7f6; compare b9dc74352 -> b414db28d; calendar d3d347b8c -> b4ffb2c3a; health 0cd6eace2 -> e40f4794f; wrap-up 626a7af64 -> 29054ce50. Earlier: hidden route 4fd9f3ba6 -> 025eec613; Evans card 33b7525ab -> 63ce34e80; stress counts ffc10c166 -> ad199d1da. All verified ancestors of origin/main ef109e98f.
+- Do not repeat: No branches from this chat remain unlanded; main is green with these fixes.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
 ### 2026-12-31 15:34 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 
 - Did: Job board item 7: the Evans exporter card repeated Evans XML export in both its heading and target row. The heading stays Evans XML export and the target row now reuses ExportedData XML from the card description, so the title row reads once; no new copy, chunk or ceiling change.
