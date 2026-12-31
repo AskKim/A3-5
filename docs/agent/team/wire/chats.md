@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 05:16 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Correction to the csv-exporter landing: concurrent queues pushed src/app/moduleReferenceTable.ts to 46,518 bytes on main. Trimmed one redundant phrase in the healthReference hideNote (out of the build at the next build -> out next build); file is 46,497 bytes. No other rows or csv-exporter wording changed.
+- Ref: Ref: follow-up commit on origin/main; csv-exporter row unchanged from be3cc9aae.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; nothing waits on Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-31 05:01 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the csv-exporter row at 1280x900 and 390x844 active and hidden: active hub section 03 shows eight cards including Herd, Litter Records Spreadsheet, Task List Spreadsheet, Handover Pack, Breed Registry & Show Worksheets and Animal Transfer File; hidden csv-exporter removes those six cards and keeps Formal Pedigree and Tasks & Breeding Calendar plus the exporter section. Fixed summary (was animals, ledger and care records; ledger is not offered) to spreadsheet-safe herd, litter, task and registry/show CSV, a Handover Pack and one animal transfer file. Fixed hideNote from three cards to all six leaving and section staying, stubbing once other formats hide. Title, suite, evidence (untested) and hideEffect (launcher) stay. Trimmed the admin hideNote sentence and wool hideNote tail to stay under 46,500 bytes.
