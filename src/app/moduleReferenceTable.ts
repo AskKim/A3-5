@@ -439,14 +439,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   memo: {
     id: 'memo',
-    title: 'Species memo',
+    title: 'Memo Pad',
     summary:
-      'Permanent scratch pad per species, opened from that species panel, with basic formatting. With saved text, that species panel on the All Species home screen raises a dismissible “Memo Pad Notes” reminder with a preview and an Open Pad button.',
+      'Memo Pad: permanent scratch pad per species and a shared All Species pad, with formatting, templates, preview, autosave, Dashboard pin and feed run list.',
     suite: 'src/domain/__tests__/speciesMemo.test.ts',
     evidence: 'untested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the memo screen, its dashboard cards, and the home-panel reminder that opens it. The change lands at the next build.',
+      'Route id — hides the memo screen, nav, menu and phone More entries, home Memo buttons, dashboard pinned memo card and Memo Pad tile; saved pads stay. /memo/ falls to Home with no notice. The change lands at the next build.',
   },
   journal: {
     id: 'journal',
@@ -460,14 +460,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   judge: {
     id: 'judge',
-    title: "Judge's Notebook",
+    title: "The Judge's Notebook",
     summary:
-      'Show judging: clubs, assignments and expenses, kept separate from the herd economics ledger.',
+      'Show judging: bids, contracts, clubs, mileage and expenses; CSV and annual report exports.',
     suite: 'src/components/__tests__/judgeNotebook.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Judge’s Notebook stays off for now and may return on its own with its own proof. Route id — also removed from the dashboard cards.',
+      'Hidden by Kim’s 2026-12-14 decision: stays off; may return alone with its own proof. Route id — removes screen, G shortcut, dashboard card and Settings toggle; links go Home.',
   },
   genetics: {
     id: 'genetics',
