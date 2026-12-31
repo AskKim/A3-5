@@ -105,3 +105,9 @@ describe('verify-a11y-keyboard overflow containers', () => {
     expect(overflowContainerProblems([{ file: 'F.tsx', text }])).toEqual([message('F.tsx', 1)]);
   });
 });
+
+describe('verify-a11y-overflow empty input', () => {
+  it('fails on an empty source list instead of going green', () => {
+    expect(overflowContainerProblems([]).length).toBeGreaterThan(0);
+  });
+});
