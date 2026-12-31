@@ -13,4 +13,4 @@ export {
   normalizeOwnershipArrangement,
   ownershipLine,
   type OwnershipArrangement,
-} from '@askkim/pedigree-ownership/source/src/domain/ownershipAttribution.ts';
+} from '@askkim/pedigree-host/ownershipAttribution';

@@ -21,7 +21,7 @@ import {
   type HealthRepairNormalizers,
   type HealthRepairResult,
   type HealthReport,
-} from '@askkim/pedigree-host/source/src/domain/dataHealthCheck.ts';
+} from '@askkim/pedigree-host/dataHealthCheck';
 import type { WorkspaceSnapshot } from './models';
 import { normalizeMileageLog } from './mileageTaxLog';
 
