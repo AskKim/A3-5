@@ -873,6 +873,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/savedViews.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/growoutSpaceCalc.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/weanSplitPlan.ts` — `pedigree-domain` — Wean & Split Litter summary and disposition mapping (WO-79).
+- `src/domain/penMoveActions.ts` — `pedigree-domain` — Tap-to-move and pen-swap helpers for the facility board (WO-100).
 - `src/domain/batchWeightDrafts.ts` — `pedigree-domain` — Bench table-mode draft validation, invalid-row counts and save payload builder (WO-82).
 - `src/domain/pedigreeGapFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/sequentialTattooId.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
