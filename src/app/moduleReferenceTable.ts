@@ -96,7 +96,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     suite: 'src/components/__tests__/developmentConsole.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
-    hideNote: 'Removes the console route, so a link to /development/ says it is switched off.',
+    hideNote: 'Removes the console route; /development/ falls back to Home with no notice.',
   },
   'read-only-safe-mode': {
     id: 'read-only-safe-mode',

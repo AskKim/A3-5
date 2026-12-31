@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 19:18 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the development row at 1280x900 and 390x844: active Development (title Development, header Developer & Troubleshooting Console) opens Storage & OPFS, Runtime & Sync, Logs & Support and Maintenance & Resets; the Maintenance tab's destructive resets stay locked until Safety Arm and exact confirmation phrase. With development hidden, the console route does not open: /development/ falls back to Home with no notice at both sizes, while ?route=development says 'That link needs a screen this app does not include' rather than 'switched off'; Settings hides its Developer button at both sizes, but the header menu's Developer item stays visible and silently lands Home. Fixed one wrong claim: hideNote now says /development/ falls back to Home with no notice. Summary and evidence stay (developmentConsole.render.test.tsx drives storage, runtime, logs and armed resets); hideEffect stays screen. File 46,499 -> 46,496 B; verify:gates passed. No test, suite, gate, finding page, state page or screenshot added.
+- Ref: development row in src/app/moduleReferenceTable.ts; main bfadb9493; walk at 1280x900 and 390x844; queue branch to follow.
+- Do not repeat: Land development row through Merge Train; menu Developer leak waits for Kim; no other rows changed.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 19:01 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the admin row on the dev preview at 1280x900 and 390x844: with admin hidden, no Admin item in the header menu, no Admin button in Settings, no Admin page or tools. With admin active, the Admin item in the header menu opens the Admin page with operator tools and cards for Prompts Directory, Suggestion Backlog, Workflows and Hide Module Helper; Hide Module Helper holds the Module reference chart, which lists Admin under Framework modules with Talks to prompts, suggestions, hider-helper and workflows. Settings shows the Admin launcher at both sizes. Three wrong claims fixed: summary said 'This page' held the chart; hideNote said 'header Admin button' (actually the Admin item in the header menu), named a 'Module reference page' (actually the Hide Module Helper page holding the chart), and left out Workflows. evidence stays tested (adminScreen.render.test.tsx drives the Admin page and doors); hideEffect stays screen. File 46,496 -> 46,499 B; verify:gates passed. No test, suite, gate, finding page, state page or screenshot added.
