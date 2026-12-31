@@ -73,7 +73,7 @@ describe('BACKUP-COPY-RESTORE-1 downloaded Backup Copy check', () => {
       refusal = err instanceof Error ? err.message : String(err);
     }
     expect(refusal).toBe(
-      `"${fileName}" is not a whole Backup Copy from this app, so it was not opened and nothing in your records were changed.`
+      'This Backup Copy was changed after it was saved, so it no longer matches its saved check value. Nothing in your records was changed.'
     );
     expect(importSpy).toHaveBeenCalledTimes(1);
     expect(writes).toHaveLength(1);
