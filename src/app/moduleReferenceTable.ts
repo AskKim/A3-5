@@ -82,7 +82,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'admin',
     title: 'Admin',
     summary:
-      'Operator tools in one place, plus the module chart you are reading. Registered as a framework module so it appears in its own hide list.',
+      'Operator tools in one place. Registered as a framework module so it appears in its own hide list.',
     suite: 'src/components/__tests__/adminScreen.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
@@ -238,7 +238,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden: LAN device-to-device sync is not released. Shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk next build once cloud-sync is hidden too — and Tasks Gantt loses LAN P2P Outbox trigger and drawer. Settings drops Sync labels and peer/cloud preview notice. Delta outbox/protocol facades stay for store and scheduler.',
+      'Hidden: LAN device-to-device sync is not released. Sync / Multi-Device leaves the hub — stubbed out of the hub chunk next build once cloud-sync is hidden too — and Scheduler Gantt loses LAN P2P Outbox trigger and drawer. Settings drops Sync labels and peer/cloud preview notice. Delta outbox/protocol facades stay for store and scheduler.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
@@ -413,7 +413,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden: not released. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go. Next build stubs screen.',
+      'Hidden: not released. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Mileage & Tax Log go. Next build stubs screen.',
   },
   crm: {
     id: 'crm',
@@ -665,7 +665,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'untested',
     hideEffect: 'controls',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `descendants` ACTIVE in src/app/moduleHiderIds.ts. While hidden the Pedigree Kit (1): chips and other Pedigree actions (Export .HTM / Print PDF, Blank Template, Transfer Packet, Emergency Summary) stay; the totals, Descendant Poster button and Active only checkbox leave, and the module is stubbed out of the keeper build.',
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `descendants` ACTIVE in src/app/moduleHiderIds.ts. While hidden the Kit (1): chips and other Pedigree actions (Export .HTM / Print PDF, Blank Template, Transfer Packet, Emergency Summary) stay; the totals, Descendant Poster button and Active only checkbox leave, and the module is stubbed out of the keeper build.',
   },
   ownership: {
     id: 'ownership',
