@@ -884,6 +884,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/weanSplitPlan.ts` — `pedigree-domain` — Wean & Split Litter summary and disposition mapping (WO-79).
 - `src/domain/penMoveActions.ts` — `pedigree-domain` — Tap-to-move and pen-swap helpers for the facility board (WO-100).
 - `src/domain/downsizePreview.ts` — `pedigree-domain` — Read-only what-if downsize capacity and feed preview (WO-102).
+- `src/domain/taxPrepBundle.ts` — `pedigree-domain` — Pure annual tax-prep bundle helper (WO-112 Slice A): groups sale/expense records into tax buckets, totals and copy-paste lines.
 - `src/domain/ocrDraftSwap.ts` — `pedigree-domain` — OCR draft swap, suspicious-slot checks, zoom and UTC date helpers for the scanned pedigree review (WO-101).
 - `src/domain/batchWeightDrafts.ts` — `pedigree-domain` — Bench table-mode draft validation, invalid-row counts and save payload builder (WO-82).
 - `src/domain/pedigreeGapFinder.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -911,3 +912,4 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/app/moduleReferenceTableData.ts` — `pedigree-domain` — Raw Admin module reference table and row types split from `moduleReferenceTable.ts`: per-module copy, suite, evidence, hide effect, hide note and checker notes.
 - `src/components/external-importer/ImportMappingColumns.tsx` — `pedigree-domain` — Spreadsheet column-mapping preview, saved recipes and column selects split from `ImportMappingSection.tsx`.
 - `src/domain/exporters/registry/builtinExporterBodies.ts` — `pedigree-domain` — Built-in exporter descriptor metadata and payload bodies split from `builtinExporters.ts`: CSV, pedigree, showcase, binder, report, calendar, HerdBoss, transfer, worksheet and Evans XML exporters.
+- `src/components/external-importer/ImportReviewSectionBody.tsx` — `pedigree-domain` — Lifecycle list, custom-species schedule card, conflict resolver, photo optimisation notices and progress bar split from `ImportReviewSection.tsx`.
