@@ -34,7 +34,7 @@ under its own licence; nothing here relicenses it.
 | @askkim/pedigree-judge | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-reports | 0.1.0-alpha.3 | AGPL-3.0-or-later |
 | @askkim/pedigree-shows | 0.1.0-alpha.3 | AGPL-3.0-or-later |
-| @askkim/pwa-diagnostics | 0.1.0-alpha.4 | AGPL-3.0-or-later |
+| @askkim/pwa-diagnostics | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/pwa-import-export | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/qr-codes | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/wool | 0.1.0-alpha.7 | AGPL-3.0-or-later |
