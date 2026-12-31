@@ -59,12 +59,12 @@ export function MileageEntryFormBottom({ ctx }: { ctx: MileageTaxPanelHandle }) 
               onChange={(e) => setForm((p) => ({ ...p, rateCentsPerMile: e.target.value }))}
               aria-invalid={
                 (formError === 'Please enter a valid IRS mileage rate in cents per mile.' ||
-                  formError === 'Unable to validate trip entry.') ||
+                  formError === 'The trip entry is missing a detail or has a wrong value. Check the date, miles, rate, destination, odometer and parking or tolls, then try again.') ||
                 undefined
               }
               aria-describedby={
                 formError === 'Please enter a valid IRS mileage rate in cents per mile.' ||
-                formError === 'Unable to validate trip entry.'
+                formError === 'The trip entry is missing a detail or has a wrong value. Check the date, miles, rate, destination, odometer and parking or tolls, then try again.'
                   ? `${baseId}-form-error`
                   : undefined
               }

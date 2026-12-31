@@ -100,12 +100,12 @@ export function MileageEntryFormTop({ ctx }: { ctx: MileageTaxPanelHandle }) {
             onChange={(e) => setForm((p) => ({ ...p, destination: e.target.value }))}
             aria-invalid={
               (formError === 'Please enter a trip destination.' ||
-                formError === 'Unable to validate trip entry.') ||
+                formError === 'The trip entry is missing a detail or has a wrong value. Check the date, miles, rate, destination, odometer and parking or tolls, then try again.') ||
               undefined
             }
             aria-describedby={
               formError === 'Please enter a trip destination.' ||
-              formError === 'Unable to validate trip entry.'
+              formError === 'The trip entry is missing a detail or has a wrong value. Check the date, miles, rate, destination, odometer and parking or tolls, then try again.'
                 ? `${baseId}-form-error`
                 : undefined
             }
@@ -183,12 +183,12 @@ export function MileageEntryFormTop({ ctx }: { ctx: MileageTaxPanelHandle }) {
               onChange={(e) => setForm((p) => ({ ...p, miles: e.target.value }))}
               aria-invalid={
                 (formError === 'Please enter miles driven greater than 0.' ||
-                  formError === 'Unable to validate trip entry.') ||
+                  formError === 'The trip entry is missing a detail or has a wrong value. Check the date, miles, rate, destination, odometer and parking or tolls, then try again.') ||
                 undefined
               }
               aria-describedby={
                 formError === 'Please enter miles driven greater than 0.' ||
-                formError === 'Unable to validate trip entry.'
+                formError === 'The trip entry is missing a detail or has a wrong value. Check the date, miles, rate, destination, odometer and parking or tolls, then try again.'
                   ? `${baseId}-form-error`
                   : undefined
               }

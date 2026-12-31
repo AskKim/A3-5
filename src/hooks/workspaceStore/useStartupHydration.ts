@@ -359,7 +359,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): {
       setSnapshot(null);
       setWipedRecoveryContext(null);
       setErrorMessage(
-        `The app could not finish opening. ${detail} Your saved records on this device stay safe.`
+        'The app could not finish opening. Your saved records on this device stay safe. Reload the app to try again.'
       );
       setIsLoading(false);
     });
