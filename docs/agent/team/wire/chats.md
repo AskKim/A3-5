@@ -22,12 +22,50 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
+- Ref: AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md; job board job 4 owner line names Buffy, chat freebuff/bebbc3fb7728105f32951959 (AskKim/buffy commit a0940e08); shape 28 not started; shape 42 open for later daily readings and trend.
+- Do not repeat: Next daily readings for shape 42 remain open; report holds Day 1 only and no trend yet.
+- Chat: freebuff/bebbc3fb7728105f32951959
+### 2026-12-31 11:05 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Raised keeper precache ceiling 4695 to 4699 KiB (Kim's word, 4 KiB room for BenchQuickAddModal R10(b) split); anchors updated in data.json and HUMAN_QUEUE.md
+- Ref: merge sha 251cb0cbe3904799d8b4826207ae3110b7949acc (raise commit de1e635e0); keeper precacheKiB 4699; measured keeper 4697.02 KiB; dev preview 5022 KiB unchanged
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 10:47 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 6 look on fresh origin/main f1c7c1595 (no app code or bundle bytes changed): worked out the longest keeper form, Edit Animal (AnimalEditorModal), from current code with both optional folds open — 38 tab stops (28 closed) for the sample edit, including the two new Breed/Variety arrow buttons and the Sire/Dam Clear buttons; found invalid role=st on the Active Medication Withdrawal notice (invisible to screen readers), hidden aria-hidden birth date focused in the no-showPicker fallback, focus lost after save when the Sold/Deceased offload prompt replaces the form, focus lost when save warning Keep Editing or conflict Reload This Animal buttons unmount, Ear Number collision Edit focus overwritten by useAccessibleDialog cleanup, stale field focus after unsaved-changes Keep editing (buttons not tracked), native date fields taking four Tab presses, closed folds skipping 10 controls, and the current stop order still placing the optional owner/cost/sale fold before Breed/Variety/Birth/Weight; carried open owner calls A11/A12 with current paths; full report text delivered in chat for AskKim/staging.
+- Ref: Report path plans/reports/TAB_ORDER_2026-12-31.md in AskKim/staging; base A3-5 main f1c7c1595; docs-only wire commit to follow and land on main.
+- Do not repeat: No app code, test, ceiling, chunk budget, vite config or service-worker change; owner to file the report text from the chat reply at plans/reports/TAB_ORDER_2026-12-31.md; wait 1 minute for Merge Train landing.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 10:49 CST — chats (chat: delete-restore-look-2026-12-31)
+
+- Did: Idle shape 10 delete-and-restore source look on origin/main 0a6443748: found 12 places where a keeper count or message disagrees with the data across animal delete/restore, import undo, backup restore and stress-test clear; full findings file in chat reply for staging filing.
+- Ref: Report (to file): AskKim/staging plans/reports/DELETE_RESTORE_COUNTS_2026-12-31.md (not yet filed); base A3-5 main 0a6443748.
+- Do not repeat: No app code, bundle, precache, chunk cap or test change; no Merge Train landing needed. Old 2026-12-25 shape 10 browser walk is historical only and not on main.
+- Chat: delete-restore-look-2026-12-31
+### 2026-12-31 10:47 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Job board 5 (module README rows): filled the domain README row for src/domain/growthTargetStatus.ts and added its PART 1 / PART 2 header to house style; row checked against the module's growth-curve status helper. Commit a39e14a, with regenerated knowledge chapter sizes. No app logic, test, chunk or budget change.
+- Ref: Module src/domain/growthTargetStatus.ts; commit a39e14aca5e7f96bfed50bd3e65ad3dc70bd4a19; README row in src/domain/README.md (51,914 B, under 52,000 B).
+- Do not repeat: Only one module from job 5; other missing README rows and headers remain for other chats; no app logic, tests, budgets or gates changed.
+- Chat: freebuff/fbc677a07fad248dbad05483
+
 ### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
 
 - Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
 - Ref: AskKim/staging plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md (commit 1ae5d74, pushed in 439ceb4).
 - Do not repeat: No app code or bundle change; report is source walk only, no follow-up code fix opened.
 - Chat: freebuff/fbc677a07fad248dbad05483
+### 2026-12-31 10:42 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle shape 35 restore-onto-used-device source look on A3-5 main 7880d811c: report AskKim/staging plans/reports/RESTORE_ONTO_EXISTING_2026-12-31.md (staging commit 34712d4); main keeper doors warn overwrite or merge before confirm, with gaps: photos-only ZIP refused only after Confirm, Merge box names only animals and photos while newer file copies also replace settings and many record tables, hidden Admin rescue replaces with no warning. No src/ edits, no chunks, chunk budget, Vite config, service worker or precache change.
+- Ref: AskKim/staging plans/reports/RESTORE_ONTO_EXISTING_2026-12-31.md; source trace only, no app run; no app code change and no Merge Train landing for app code.
+- Do not repeat: Nothing waits; owner to read the report and decide on fixes.
+- Chat: freebuff/bebbc3fb7728105f32951959
 
 ### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
