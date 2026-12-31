@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:43 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 1: Cut ZIP message. externalImporterMessages.ts: a .zip that fails to open now says 'X is damaged or cut short. Nothing changed. Pick CSV, JSON, ZIP.' instead of 'X is not a ZIP file: it does not open as ZIP. Nothing changed. Pick CSV, JSON, ZIP.' Old words: 'is not a ZIP file: it does not open as ZIP.' New words: 'is damaged or cut short.' Commit 48d4ea277. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, externalImporterPanel render test 21/21 pass, importOutcomeMessages 15/15 pass.
+- Ref: Compared against describeExternalImportFailure in externalImporterMessages.ts and its tests. Test expectation updated for the notes-renamed.zip case only.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Job board ready item 2: backup copy refusal now names the reason. verifyDownloadedVaultBackupZip: changed-byte case -> 'This Backup Copy was changed after it was saved, so it no longer matches its saved check value. Nothing in your records was changed.'; newer-schema -> '...made by a newer version of the app. Update the app first, then restore it.'; older-schema -> '...made by an older version of the app that this build cannot read, and there is no upgrade path.' Controller restoreVaultOpfs: stored newer-schema case -> 'Could not restore this Backup Copy: it was made by a newer version of the app. Update the app first. Nothing was saved.' Commit b67d1d4fd. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, backupCopyRestore test 2/2 pass.
