@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: AskKim/staging plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md (commit 1ae5d74, pushed in 439ceb4).
 - Do not repeat: No app code or bundle change; report is source walk only, no follow-up code fix opened.
 - Chat: freebuff/fbc677a07fad248dbad05483
+### 2026-12-31 10:42 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle shape 35 restore-onto-used-device source look on A3-5 main 7880d811c: report AskKim/staging plans/reports/RESTORE_ONTO_EXISTING_2026-12-31.md (staging commit 34712d4); main keeper doors warn overwrite or merge before confirm, with gaps: photos-only ZIP refused only after Confirm, Merge box names only animals and photos while newer file copies also replace settings and many record tables, hidden Admin rescue replaces with no warning. No src/ edits, no chunks, chunk budget, Vite config, service worker or precache change.
+- Ref: AskKim/staging plans/reports/RESTORE_ONTO_EXISTING_2026-12-31.md; source trace only, no app run; no app code change and no Merge Train landing for app code.
+- Do not repeat: Nothing waits; owner to read the report and decide on fixes.
+- Chat: freebuff/bebbc3fb7728105f32951959
 
 ### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
