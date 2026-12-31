@@ -130,14 +130,13 @@ export function createHubExporterRunner({
       try {
         let workingSnapshot = snapshot;
         const isAnimalTransfer = descriptor.id === 'single-animal-transfer-file';
-        if (
-          (isAnimalTransfer ||
-            (descriptor.category === 'pedigree_document' &&
-              (descriptor.id === 'breeder-showcase-html' ||
-                settings.includePhotoOnPedigree !== false))) &&
-          activeDeviceTier >= 2 &&
-          onHydrateSnapshotForExport
-        ) {
+        // These two exports can carry photos, so a weak phone has to say when it leaves them out.
+        const wantsPhotos =
+          isAnimalTransfer ||
+          (descriptor.category === 'pedigree_document' &&
+            (descriptor.id === 'breeder-showcase-html' ||
+              settings.includePhotoOnPedigree !== false));
+        if (wantsPhotos && activeDeviceTier >= 2 && onHydrateSnapshotForExport) {
           const hydrateTarget =
             descriptor.scopeMode === 'species_required'
               ? resolvedBinderSpecies
@@ -180,7 +179,16 @@ export function createHubExporterRunner({
         } else {
           await downloadTextFile(artifact.filename, artifact.content, artifact.mimeType);
         }
-        setExporterFeedback({ message, warnings: artifact.warnings });
+        const photosLeftOut = wantsPhotos && activeDeviceTier < 2;
+        setExporterFeedback({
+          message,
+          warnings: photosLeftOut
+            ? [
+                ...artifact.warnings,
+                'Photos are left out of this file because this device is set to a lighter tier. Run the same export on a stronger device to include them.',
+              ]
+            : artifact.warnings,
+        });
       } catch (err: unknown) {
         // Surfaced to user via setExporterError. An exporter with no rows throws its own plain
         // "Nothing to export" sentence; keep it instead of calling the empty export a failure.
