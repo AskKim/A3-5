@@ -36,7 +36,7 @@ larger than every source file in the project:
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 129,393 | grep the file path you care about |
-| `MODULES.md` | 177,880 | `npm run list:modules` |
+| `MODULES.md` | 179,093 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 1,366 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,293 | `npm run owner:queue` |
@@ -55,7 +55,7 @@ larger than every source file in the project:
 | `src/components/README.md` | 119,980 | `rg` it for the component name |
 | `src/domain/README.md` | 51,914 | `rg` it for the module name |
 | `scripts/README.md` | 52,716 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 37,459 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 37,453 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
