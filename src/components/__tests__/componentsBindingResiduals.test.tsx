@@ -13,10 +13,11 @@
  * decrypt-and-commit restore path.
  */
 import { Suspense } from 'react';
-import type { ChangeEvent, FormEvent } from 'react';
+import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PREDEFINED_SPECIES_PRESETS } from '../../domain/models';
+import { PedigreeHostUiBridge } from '../PedigreeHostUiBridge';
 import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
 import { GENERIC_TIER_STORAGE_POLICIES } from '@engine/primitives/deviceCapabilityTiers';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
@@ -93,6 +94,12 @@ vi.mock('@utils/webFileActions', async (importOriginal) => ({
   downloadTempOpfsExport: ports.downloadTempOpfsExport,
   copyTextWithFallback: ports.copyTextWithFallback,
   shareTextFileOrDownload: ports.shareTextFileOrDownload,
+}));
+
+vi.mock('@askkim/pedigree-host/utils/webFileActions.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions.ts')>()),
+  downloadTextFile: ports.downloadTextFile,
+  copyTextWithFallback: ports.copyTextWithFallback,
 }));
 
 vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => ({
@@ -1523,13 +1530,18 @@ function makeFeedProps(over: Partial<FeedLedgerScreenProps> = {}): FeedLedgerScr
     onDeleteFeedAllocation: vi.fn(),
     onRunBiosecurityPurge: vi.fn(async () => ({ purgedCount: 0, reclaimedBytes: 0 })),
     onUpdateSettings: vi.fn(),
+    captureFeedTagWithPreCompressionOcr: feedOcrPorts.captureFeedTagWithPreCompressionOcr,
     ...over,
   };
 }
 
+function HostUiWrapper({ children }: { children: ReactNode }) {
+  return <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge>;
+}
+
 function mountFeed(over: Partial<FeedLedgerScreenProps> = {}) {
   const props = makeFeedProps(over);
-  return { props, ...renderHook(() => useFeedLedgerBindings(props)) };
+  return { props, ...renderHook(() => useFeedLedgerBindings(props), { wrapper: HostUiWrapper }) };
 }
 
 describe('useFeedLedgerBindings — batch, allocation and recall writes', () => {
@@ -1560,7 +1572,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
 
   it('refuses a batch with no brand or product and closes on a saved one', async () => {
     const props = makeFeedProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: HostUiWrapper });
 
     await act(async () => {
       await result.current.handleSubmitBatch({ preventDefault: vi.fn() } as unknown as FormEvent);
@@ -1579,7 +1591,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
   it('refuses an allocation whose cage is gone', async () => {
     const props = makeFeedProps();
     props.activeData = { ...props.activeData, cages: [] };
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: HostUiWrapper });
 
     act(() => {
       result.current.setAllocBatchId('feed-1');
@@ -1599,7 +1611,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
       snapshot: emptySnapshot,
       activeData: activeDataFrom(emptySnapshot, 'Rabbit', { feedBatches: [] }),
     });
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: HostUiWrapper });
 
     await act(async () => {
       await result.current.handleSubmitAllocation({ preventDefault: vi.fn() } as unknown as FormEvent);
@@ -1610,7 +1622,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
 
   it('guards the allocation form and resolves each target label', async () => {
     const props = makeFeedProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: HostUiWrapper });
 
     act(() => {
       result.current.setAllocBatchId('feed-1');
@@ -1680,7 +1692,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
 
   it('clears the recall editor only when the save succeeded', async () => {
     const props = makeFeedProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: HostUiWrapper });
 
     act(() => {
       result.current.setRecallEditBatchId('feed-1');
@@ -1750,9 +1762,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
         target: { files: [new File(['x'], 'tag.png')], value: '' },
       } as unknown as ChangeEvent<HTMLInputElement>);
     });
-    expect(result.current.modalError).toBe(
-      'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
-    );
+    expect(result.current.modalError).toBe('blurry tag');
 
     feedOcrPorts.captureFeedTagWithPreCompressionOcr.mockResolvedValueOnce({
       parsed: { bestLotNumber: 'LOT-9', millCode: 'M-9', detectedBrand: 'Mill Co' },

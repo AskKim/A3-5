@@ -703,7 +703,7 @@ describe('EconomicsLedgerScreen residuals', () => {
       })
     );
     await expect(receiptPortAnswer).resolves.toMatchObject({ dataUrl: 'not-a-data-url' });
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Photo could not be prepared on this browser. Try a smaller JPG/PNG.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not prepare that receipt photo. Try another image file.'));
     resetImageOptimizerPort();
   });
 

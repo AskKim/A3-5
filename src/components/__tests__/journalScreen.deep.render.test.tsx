@@ -402,11 +402,11 @@ describe('JournalScreen', () => {
     expect(downloadTextFile.mock.calls[1][1]).toContain('Coat Check');
   });
 
-  it('opens the printable journal book for the filtered entries', () => {
+  it('opens the printable journal book for the filtered entries', async () => {
     renderJournal();
 
     fireEvent.click(screen.getByRole('button', { name: 'Print Journal' }));
-    expect(screen.getByTestId('print-preview')).toBeTruthy();
+    expect(await screen.findByTestId('print-preview')).toBeTruthy();
     expect(screen.getByText('Rabbit Personal Journal (3 entries)')).toBeTruthy();
     expect(screen.getByTestId('print-html').textContent).toContain('Kindling Night Watch');
 

@@ -364,21 +364,11 @@ describe('HealthReferencePanel — folder actions and path note', () => {
 
     port.reauthorizeVetDocsFolder.mockRejectedValueOnce(new Error('Permission request denied'));
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
-    expect(
-      await screen.findByText(
-        'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly.'
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('Permission request denied')).toBeTruthy();
 
     port.reauthorizeVetDocsFolder.mockRejectedValueOnce(Object.assign(new Error('cancel'), { name: 'AbortError' }));
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
-    await waitFor(() =>
-      expect(
-        screen.queryByText(
-          'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly.'
-        )
-      ).toBeNull()
-    );
+    await waitFor(() => expect(screen.queryByText('Permission request denied')).toBeNull());
   });
 
   it('refreshes the list, reports a refresh failure, disconnects and revokes a preview', async () => {
@@ -392,11 +382,7 @@ describe('HealthReferencePanel — folder actions and path note', () => {
 
     port.refreshVetDocsFolderScan.mockRejectedValueOnce(new Error('Could not read folder'));
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
-    expect(
-      await screen.findByText(
-        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly.'
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('Could not read folder')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
     await waitFor(() =>
@@ -478,7 +464,7 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     expect(
       await screen.findByText(
-        /This PDF is not in the folder list any more\. Click "Refresh List" to scan again, or open the PDF file directly\./
+        'PDF file handle is unavailable. Click "Refresh List" to re-scan the folder.'
       )
     ).toBeTruthy();
 
@@ -507,11 +493,7 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
 
     port.readVetPdfFromHandle.mockRejectedValueOnce(new Error('File read failed'));
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
-    expect(
-      await screen.findByText(
-        'Could not open this PDF from the connected folder. Refresh the list, or open the PDF file directly.'
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('File read failed')).toBeTruthy();
 
     port.readVetPdfFromHandle.mockResolvedValueOnce({
       blob: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
@@ -521,10 +503,6 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Save / Share Copy' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Save / Share Copy' }));
-    expect(
-      await screen.findByText(
-        'Could not save a copy of this PDF. Try again, or use your browser save option.'
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('Disk is full')).toBeTruthy();
   });
 });

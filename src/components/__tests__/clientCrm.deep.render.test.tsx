@@ -154,7 +154,7 @@ afterEach(() => {
 });
 
 describe('ClientCrmScreen navigation and exports', () => {
-  it('returns to the species, opens reports and exports the active tab as CSV', () => {
+  it('returns to the species, opens reports and exports the active tab as CSV', async () => {
     const { handlers } = renderCrm();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Rabbit' }));
     expect(handlers.onBackToHub).toHaveBeenCalledTimes(1);
@@ -162,26 +162,32 @@ describe('ClientCrmScreen navigation and exports', () => {
     expect(handlers.onOpenReports).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Export Reservations \(\.CSV\)/ }));
-    expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
-      `rabbit-reservations-${TODAY}.csv`,
-      expect.stringContaining('SA-0001'),
-      'text/csv;charset=utf-8'
+    await waitFor(() =>
+      expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
+        `rabbit-reservations-${TODAY}.csv`,
+        expect.stringContaining('SA-0001'),
+        'text/csv;charset=utf-8'
+      )
     );
 
     fireEvent.click(screen.getByRole('tab', { name: /Buyer Waitlist/ }));
     fireEvent.click(screen.getByRole('button', { name: /Export Waitlist \(\.CSV\)/ }));
-    expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
-      `rabbit-waitlist-${TODAY}.csv`,
-      expect.stringContaining('New Zealand'),
-      'text/csv;charset=utf-8'
+    await waitFor(() =>
+      expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
+        `rabbit-waitlist-${TODAY}.csv`,
+        expect.stringContaining('New Zealand'),
+        'text/csv;charset=utf-8'
+      )
     );
 
     fireEvent.click(screen.getByRole('tab', { name: /Client Directory/ }));
     fireEvent.click(screen.getByRole('button', { name: /Export Clients \(\.CSV\)/ }));
-    expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
-      `rabbit-clients-${TODAY}.csv`,
-      expect.stringContaining('Ada Lovelace'),
-      'text/csv;charset=utf-8'
+    await waitFor(() =>
+      expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
+        `rabbit-clients-${TODAY}.csv`,
+        expect.stringContaining('Ada Lovelace'),
+        'text/csv;charset=utf-8'
+      )
     );
   });
 });
@@ -329,13 +335,13 @@ describe('ClientCrmScreen reservations', () => {
     expect(screen.getByRole('dialog').textContent).toContain('Complete Handoff & Sale');
   });
 
-  it('previews the generated sales agreement and closes it', () => {
+  it('previews the generated sales agreement and closes it', async () => {
     renderCrm();
     fireEvent.click(
       within(reservationArticle('SA-0001')).getByRole('button', { name: 'Sales Agreement' })
     );
 
-    const preview = screen.getByRole('dialog', { name: /Sales Agreement — SA-0001/ });
+    const preview = await screen.findByRole('dialog', { name: /Sales Agreement — SA-0001/ });
     const frame = preview.querySelector('iframe');
     expect(frame?.getAttribute('srcdoc') ?? '').toContain('Clover');
 

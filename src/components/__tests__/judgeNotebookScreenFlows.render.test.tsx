@@ -246,14 +246,14 @@ describe('JudgeNotebookScreen contracts pipeline', () => {
     expect(harness.onSaveJudgeAssignment).not.toHaveBeenCalled();
   });
 
-  it('previews and closes a printable judging agreement', () => {
+  it('previews and closes a printable judging agreement', async () => {
     renderJudge();
     fireEvent.click(screen.getByRole('tab', { name: /Contracts & Pipeline/ }));
 
     const row = screen.getByText('Autumn Harvest Show').closest('tr');
     fireEvent.click(within(row as HTMLElement).getByRole('button', { name: 'View Agreement' }));
 
-    expect(screen.getByText('Judging Agreement — Autumn Harvest Show')).toBeTruthy();
+    expect(await screen.findByText('Judging Agreement — Autumn Harvest Show')).toBeTruthy();
     fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
     expect(screen.queryByText('Judging Agreement — Autumn Harvest Show')).toBeNull();
   });
@@ -389,7 +389,7 @@ describe('JudgeNotebookScreen quick contract and fee actions', () => {
 });
 
 describe('JudgeNotebookScreen year scope, report and exports', () => {
-  it('scopes the notebook to a chosen year and names it on the annual report', () => {
+  it('scopes the notebook to a chosen year and names it on the annual report', async () => {
     renderJudge();
 
     const year = screen.getByLabelText('Filter by year') as HTMLSelectElement;
@@ -399,7 +399,7 @@ describe('JudgeNotebookScreen year scope, report and exports', () => {
     expect(screen.getByText('Tri-County Spring')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Annual Report' }));
-    expect(screen.getByText("Judge's Notebook Summary (2026)")).toBeTruthy();
+    expect(await screen.findByText("Judge's Notebook Summary (2026)")).toBeTruthy();
     fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
     expect(screen.queryByText("Judge's Notebook Summary (2026)")).toBeNull();
   });
@@ -408,14 +408,14 @@ describe('JudgeNotebookScreen year scope, report and exports', () => {
     renderJudge();
 
     fireEvent.click(screen.getByRole('button', { name: 'Shows CSV' }));
-    expect(mocks.download).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
     const [showFile, showBody, showType] = mocks.download.mock.calls[0];
     expect(String(showFile)).toMatch(/^judge-assignments-rabbit-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(String(showBody)).toContain('Tri-County Spring');
     expect(showType).toBe('text/csv;charset=utf-8');
 
     fireEvent.click(screen.getByRole('button', { name: 'Expenses CSV' }));
-    expect(mocks.download).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(2));
     expect(String(mocks.download.mock.calls[1][0])).toMatch(
       /^judge-expenses-rabbit-\d{4}-\d{2}-\d{2}\.csv$/
     );

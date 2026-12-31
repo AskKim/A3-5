@@ -251,10 +251,10 @@ describe('JournalScreen remaining paths', () => {
     expect(onSaveJournalEntry.mock.calls[0][0]).toMatchObject({ id: 'e1', starRating: 3 });
   });
 
-  it('falls back to default workspace and breeder names in the plantable HTML', () => {
+  it('falls back to default workspace and breeder names in the plantable HTML', async () => {
     renderJournal({ settings: makeSettings({ workspaceName: '', breederName: '' }) });
     fireEvent.click(screen.getByRole('button', { name: 'Print Journal' }));
-    expect(screen.getByTestId('print-preview')).toBeTruthy();
+    expect(await screen.findByTestId('print-preview')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close print preview' }));
     expect(screen.queryByTestId('print-preview')).toBeNull();
   });

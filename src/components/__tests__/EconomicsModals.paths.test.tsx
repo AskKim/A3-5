@@ -11,6 +11,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EconomicsModals } from '../economics/EconomicsModals';
+import { PedigreeHostUiBridge } from '../PedigreeHostUiBridge';
 import {
   makeEmptyLedgerDraft,
   makeEmptyProcessingDraft,
@@ -131,7 +132,7 @@ function Harness({
   };
 
   return (
-    <>
+    <PedigreeHostUiBridge>
       <EconomicsModals
         animals={[
           makeAnimal('a-doe', { name: 'Willow', tattoo: 'A-9' }),
@@ -230,7 +231,7 @@ function Harness({
       <button type="button" onClick={() => setLightboxEntry(entry('led-1'))}>
         open receipt
       </button>
-    </>
+    </PedigreeHostUiBridge>
   );
 }
 
