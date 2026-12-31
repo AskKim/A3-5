@@ -2,8 +2,17 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Pure helper: status of an animal against a species target growth curve.
- * No React or DOM imports.
+ * PART 1 — FOR HUMANS: Compares an animal's current weight with a target growth curve for its age
+ * and says whether it is on track, behind, has no target curve, or has no weight recorded. It
+ * never changes the records it reads.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * Pure helper for WO-103. Zero React/DOM imports. Takes the animal's birth date and weight, a
+ * curve of `{ ageDays, weightGrams }` points, an `asOfDate`, and an optional shortfall percentage
+ * threshold (default 0). Curve points are de-duplicated by age (last value wins), sorted, clamped
+ * at both ends and linearly interpolated between points. Returns `no-target` for an empty curve,
+ * `no-weight` for a missing or invalid weight, and `behind` when the shortfall percent is above
+ * the threshold; otherwise `on-track`. Malformed input never throws and is not mutated.
  */
 
 import { diffCalendarDaysIso } from './models';
