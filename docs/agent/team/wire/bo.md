@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-31 06:21 CST — bo
+
+- Did: Built WO-106 on A3-5: added pure src/domain/showTableCard.ts (ear number, class, variety, sex, weight, placement state none/1st/2nd/BOB/leg, UTC YYYY-MM-DD age maths, no invented values) with 7 unit tests, its envelope row in EXTRACTION_INVENTORY.md as pedigree-domain, and Show-Table Mode on ShowsScreen with big-text cards, 44px 1st/2nd/BOB/Leg buttons, colour-free state words and symbols, role=status aria-live=polite feedback and Escape return focus to the toggle; code commit 009694c48 landed on main through Merge Train merge 3a1e903e6.
+- Ref: Checks on merged tree: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission, verify:test-baseline (11506 tests) and build all PASS; 360 px and 1280 px browser look on the audit build with shows active showed two entered animal cards, 44 px tall 1st/2nd/BOB/Leg buttons, status text 'Copper Creek Rabbitry Ember Cross: 1st place marked ✓', Escape closed the mode and focused the toggle (aria-pressed false), zero console errors and no sideways scroll at 360 px (scrollWidth 360 = clientWidth 360).
+- Do not repeat: Nothing waits; preset sticky note: shows is hidden in the release build, so the browser look used the audit build with the shows override.
+
 ### 2026-12-31 05:31 CST — bo
 
 - Did: Built WO-105 on A3-5: added pure src/domain/litterGrowthRace.ts (4/6/8-week fastest gainer, runt and spread, UTC YYYY-MM-DD maths, no invented weights) with 6 unit tests, registered it in EXTRACTION_INVENTORY.md as pedigree-domain (also restored the two rows origin/main had for breederShowcaseContent and founderDiversityLabel), added a one-tap Compare This Litter button on each Breeding ledger litter row that opens the Growth Lab with those kits preselected, and rendered the 4/6/8-week race in a role=status aria-live=polite panel with a plain empty-state line; code commit babae88349 landed on main through Merge Train merge 04bd3dc78d.
