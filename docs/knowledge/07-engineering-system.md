@@ -258,11 +258,11 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-genetics` | `0.1.0-alpha.2` | 5 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
 | `@askkim/pedigree-growth` | `0.1.0-alpha.2` | 10 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
 | `@askkim/pedigree-herdboss` | `0.1.0-alpha.1` | 3 | Extracted `herdboss` plugin package (HerdBoss table reader, normalizer, secondary/photo importer, and run state; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
-| `@askkim/pedigree-host` | `0.1.0-alpha.12` | 6 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
+| `@askkim/pedigree-host` | `0.1.0-alpha.13` | 8 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
 | `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
 | `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 16 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
-| `@askkim/pedigree-memo` | `0.1.0-alpha.1` | 5 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
-| `@askkim/pedigree-ownership` | `0.1.0-alpha.1` | 4 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
+| `@askkim/pedigree-memo` | `0.1.0-alpha.4` | 4 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
+| `@askkim/pedigree-ownership` | `0.1.0-alpha.2` | 3 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.3` | 16 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
 | `@askkim/pedigree-sample-data` | `0.1.0-alpha.1` | 7 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
 | `@askkim/pedigree-shows` | `0.1.0-alpha.3` | 44 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
@@ -271,7 +271,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pwa-diagnostics` | `0.1.0-alpha.5` | 8 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
 | `@askkim/pwa-docs` | `0.1.0-alpha.1` | 3 | Generic `pwa-docs` PWA plugin package (reusable in-app help documentation modal viewer shell), pinned exact on npm. |
 | `@askkim/pwa-import-export` | `0.1.0-alpha.2` | 4 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
-| `@askkim/pwa-p2p-sync` | `0.1.0-alpha.1` | 3 | Generic `p2p-sync` PWA plugin package (zero-server WebRTC DataChannel and local LAN delta-exchange sync protocol and UI), pinned exact on npm. |
+| `@askkim/pwa-p2p-sync` | `0.1.0-alpha.2` | 3 | Generic `p2p-sync` PWA plugin package (zero-server WebRTC DataChannel and local LAN delta-exchange sync protocol and UI), pinned exact on npm. |
 | `@askkim/qr-codes` | `0.1.0-alpha.5` | 11 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
 | `@askkim/wool` | `0.1.0-alpha.7` | 13 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
 | `@askkim/youth-4h-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
@@ -395,7 +395,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,278 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,071,196 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,071,772 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,305 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
