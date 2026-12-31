@@ -11,8 +11,10 @@
  * fake example strings are skipped, and each skip says why in one place. The skip list cannot hide
  * the tree: the gate fails when no source file is scanned or a skip rule swallows a whole top-level
  * folder. A harmless example outside those folders needs an exact path, and an intentional contact
- * address needs an exact string, each with a one-line reason in `scripts/secret-scan-allowlist.json`,
- * never a loose pattern.
+ * address needs an exact string, each with a short specific reason in `scripts/secret-scan-allowlist.json`,
+ * never a loose pattern. The allowlist expires on its own: an entry that matches nothing in the
+ * tracked tree any more fails the gate and names the dead entry, so it cannot sit there ready to
+ * forgive whatever arrives next.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -36,8 +38,10 @@
  *
  * Allowlist (`scripts/secret-scan-allowlist.json`): JSON array of entries with exactly one of
  * `path` (repo-relative exact path for a harmless example secret, no globs) or `string` (exact
- * contact address for the personal-data patterns), plus a one-line `reason`. An absent file means
- * no allowlisted examples or addresses.
+ * contact address for the personal-data patterns), plus a short specific one-line `reason` of 8 to
+ * 120 characters. A `path` entry fails when its file is gone from the tracked tree; a `string`
+ * entry fails when it matches nothing in the scanned tree. An absent file means no allowlisted
+ * examples or addresses.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -54,6 +58,8 @@ interface SecretPattern {
   readonly regex: RegExp;
   /** Personal-data patterns may excuse an exact allowlisted string; secret patterns never do. */
   readonly allowlistByString?: boolean;
+  /** Ignore an email-shaped match that is URL userinfo (`https://user@host`, `ssh://git@host`). */
+  readonly skipUrlUserinfo?: boolean;
 }
 
 /** The short, high-confidence list. Keep each pattern tight enough to ignore ordinary words/hashes. */
@@ -77,6 +83,7 @@ const PATTERNS: readonly SecretPattern[] = [
   {
     name: 'personal email address',
     allowlistByString: true,
+    skipUrlUserinfo: true,
     regex: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}(?![A-Za-z0-9-])/g,
   },
   {
@@ -200,6 +207,9 @@ function emptyAllowlist(): Allowlist {
   return { paths: new Map(), strings: new Map() };
 }
 
+const MIN_REASON_LENGTH = 8;
+const MAX_REASON_LENGTH = 120;
+
 function loadAllowlist(): { entries: Allowlist; error?: string } {
   const full = path.join(ROOT, ALLOWLIST_PATH);
   if (!fs.existsSync(full)) return { entries: emptyAllowlist() };
@@ -224,10 +234,21 @@ function loadAllowlist(): { entries: Allowlist; error?: string } {
     const reason = typeof raw?.reason === 'string' ? raw.reason.trim() : '';
     const hasPath = entryPath !== '';
     const hasString = entryString !== '';
-    if (hasPath === hasString || reason === '' || reason.includes('\n')) {
+    if (hasPath === hasString) {
       return {
         entries: emptyAllowlist(),
-        error: `${ALLOWLIST_PATH}[${index}] needs exactly one non-empty exact path or exact string and a one-line reason`,
+        error: `${ALLOWLIST_PATH}[${index}] needs exactly one non-empty exact path or exact string`,
+      };
+    }
+    if (
+      reason === '' ||
+      reason.includes('\n') ||
+      reason.length < MIN_REASON_LENGTH ||
+      reason.length > MAX_REASON_LENGTH
+    ) {
+      return {
+        entries: emptyAllowlist(),
+        error: `${ALLOWLIST_PATH}[${index}] needs a short specific one-line reason string (${MIN_REASON_LENGTH}-${MAX_REASON_LENGTH} characters)`,
       };
     }
     if (hasPath) {
@@ -279,12 +300,30 @@ function topLevelFolder(rel: string): string | null {
   return slash > 0 ? rel.slice(0, slash) : null;
 }
 
+/** True when the match starts in URL userinfo (`scheme://user@host` or `scheme://user:pass@host`). */
+function isUrlUserinfo(text: string, index: number): boolean {
+  const before = text.slice(0, index);
+  return /[a-z][a-z0-9+.-]*:\/\/[^\s/?#]*$/i.test(before);
+}
+
 /** True when any matched value is not excused by the exact-string allowlist. */
-function hasUnallowlistedMatch(pattern: SecretPattern, text: string, allowlist: Allowlist): boolean {
+function hasUnallowlistedMatch(
+  pattern: SecretPattern,
+  text: string,
+  allowlist: Allowlist,
+  usedStrings: Set<string>
+): boolean {
   pattern.regex.lastIndex = 0;
   if (!pattern.allowlistByString) return pattern.regex.test(text);
   for (const match of text.matchAll(pattern.regex)) {
-    if (!allowlist.strings.has(match[0])) return true;
+    if (pattern.skipUrlUserinfo && match.index !== undefined && isUrlUserinfo(text, match.index)) {
+      continue;
+    }
+    if (allowlist.strings.has(match[0])) {
+      usedStrings.add(match[0]);
+      continue;
+    }
+    return true;
   }
   return false;
 }
@@ -313,7 +352,10 @@ function main(): number {
   let skippedBinary = 0;
   let skippedRule = 0;
   let skippedNonFile = 0;
+  let skippedConfig = 0;
   let allowlistedFiles = 0;
+  const usedPaths = new Set<string>();
+  const usedStrings = new Set<string>();
   const hitsBySkip = new Map<string, number>();
   const topStats = new Map<string, { total: number; skippedRule: number; reasons: Set<string> }>();
 
@@ -339,7 +381,14 @@ function main(): number {
       continue;
     }
     if (allowlist.paths.has(rel)) {
+      usedPaths.add(rel);
       allowlistedFiles += 1;
+      continue;
+    }
+    // The allowlist file holds every allowlisted string itself; scanning it would let each entry
+    // forgive itself and hide a dead entry forever.
+    if (rel === ALLOWLIST_PATH) {
+      skippedConfig += 1;
       continue;
     }
 
@@ -370,11 +419,35 @@ function main(): number {
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const text = lines[lineIndex] ?? '';
       for (const pattern of PATTERNS) {
-        if (hasUnallowlistedMatch(pattern, text, allowlist)) {
+        if (hasUnallowlistedMatch(pattern, text, allowlist, usedStrings)) {
           findings.push({ file: rel, line: lineIndex + 1, pattern: pattern.name });
         }
       }
     }
+  }
+
+  const deadEntries: string[] = [];
+  for (const [entryPath, entry] of allowlist.paths) {
+    if (usedPaths.has(entryPath)) continue;
+    deadEntries.push(
+      `dead path entry "${entryPath}" (reason: ${entry.reason}) — its file is gone from the tracked tree or is already skipped before the allowlist; remove the entry`
+    );
+  }
+  for (const [entryString, entry] of allowlist.strings) {
+    if (usedStrings.has(entryString)) continue;
+    deadEntries.push(
+      `dead string entry "${entryString}" (reason: ${entry.reason}) — it matched nothing in the scanned tree; remove the entry`
+    );
+  }
+  if (deadEntries.length > 0) {
+    console.error(
+      `[verify:secret-scan] FAIL — ${deadEntries.length} allowlist entry/entries match nothing and must be removed:`
+    );
+    for (const dead of deadEntries) console.error(`  - ${dead}`);
+    console.error(
+      `  An allowlist entry expires with the thing it excuses. Update ${ALLOWLIST_PATH} so every entry is used.`
+    );
+    return 1;
   }
 
   const skipProblems: string[] = [];
@@ -419,7 +492,7 @@ function main(): number {
     .map(([reason, count]) => `${reason}: ${count} file(s)`)
     .join('; ');
   console.log(
-    `[verify:secret-scan] PASS — ${scanned} tracked text file(s) (${scannedSource} source) scanned against ${PATTERNS.length} secret/personal-data pattern(s); ${skippedBinary} binary file(s) skipped; ${skippedNonFile} non-file gitlink/symlink(s) skipped` +
+    `[verify:secret-scan] PASS — ${scanned} tracked text file(s) (${scannedSource} source) scanned against ${PATTERNS.length} secret/personal-data pattern(s); ${skippedBinary} binary file(s) skipped; ${skippedNonFile} non-file gitlink/symlink(s) skipped; ${skippedConfig} allowlist config file(s) skipped` +
       `${skipSummary === '' ? '' : `; ${skippedRule} skipped by rule (${skipSummary})`}` +
       `; ${allowlistedFiles} allowlisted file(s) (${allowlist.paths.size} exact path(s), ${allowlist.strings.size} exact string(s) in ${ALLOWLIST_PATH}).`
   );

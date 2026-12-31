@@ -6,8 +6,9 @@
  * PART 1 — FOR HUMANS: These tests build real throwaway git repositories and run the secret scan
  * against copies of a few tracked source files. They prove the scan fails on a planted fake secret
  * and names the file and line without printing the value, fails when the skip list hides the tree,
- * flags an unallowlisted personal email and real-form US phone number, and ignores versions, dates,
- * hashes and 555 test numbers.
+ * flags an unallowlisted personal email and real-form US phone number, expires dead allowlist
+ * entries, and does not trip on versions, scoped packages, URLs, hashes, dates, UUIDs, ports or
+ * prose with an at sign.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -97,6 +98,19 @@ function scan(repo: string): { status: number | null; output: string } {
   return { status: run.status, output: `${run.stdout ?? ''}\n${run.stderr ?? ''}` };
 }
 
+/** Writes the tracked allowlist file in a probe repo without a commit; the scan reads disk. */
+function setAllowlist(repo: string, value: unknown): void {
+  fs.writeFileSync(
+    path.join(repo, 'scripts', 'secret-scan-allowlist.json'),
+    typeof value === 'string' ? value : `${JSON.stringify(value, null, 2)}\n`
+  );
+}
+
+function commit(repo: string, message: string): void {
+  git(repo, ['add', '-A']);
+  git(repo, ['commit', '-qm', message]);
+}
+
 describe('secret scan self-test', () => {
   it('fails on a planted fake secret in a source path, names the file and line, and prints no value', () => {
     const repo = probeRepo();
@@ -119,6 +133,7 @@ describe('secret scan self-test', () => {
 
   it('fails when a skip rule matches a whole top-level folder', () => {
     const repo = probeRepo([]);
+    setAllowlist(repo, []);
     write(repo, 'fixtures/secret-probe.ts', 'export const value = 1;\n');
     git(repo, ['add', '-A']);
     git(repo, ['commit', '-qm', 'fixture-only tree']);
@@ -132,6 +147,7 @@ describe('secret scan self-test', () => {
 
   it('fails when no source file is scanned', () => {
     const repo = probeRepo([]);
+    setAllowlist(repo, []);
     write(repo, 'package-lock.json', '{}\n');
     git(repo, ['add', '-A']);
     git(repo, ['commit', '-qm', 'lockfile-only tree']);
@@ -187,5 +203,99 @@ describe('secret scan self-test', () => {
     expect(status).toBe(1);
     expect(output).toContain('src/mixedProbe.ts:1 — matches personal email address');
     expect(output).not.toContain('other.person@private-mail.example');
+  });
+
+  it('fails when a string allowlist entry matches nothing, naming the dead entry', () => {
+    const repo = probeRepo([]);
+    write(repo, 'src/cleanProbe.ts', 'export const value = 1;\n');
+    commit(repo, 'clean source');
+    setAllowlist(repo, [
+      { string: 'old.contact@example.com', reason: 'old synthetic contact removed from the tree' },
+    ]);
+
+    const { status, output } = scan(repo);
+
+    expect(status).toBe(1);
+    expect(output).toContain('dead string entry "old.contact@example.com"');
+    expect(output).toContain('it matched nothing in the scanned tree');
+  });
+
+  it('fails when a path allowlist entry points at a file that is gone, naming the dead entry', () => {
+    const repo = probeRepo([]);
+    write(repo, 'src/cleanProbe.ts', 'export const value = 1;\n');
+    commit(repo, 'clean source');
+    setAllowlist(repo, [
+      { path: 'src/goneProbe.ts', reason: 'old harmless example file removed from the tree' },
+    ]);
+
+    const { status, output } = scan(repo);
+
+    expect(status).toBe(1);
+    expect(output).toContain('dead path entry "src/goneProbe.ts"');
+    expect(output).toContain('its file is gone from the tracked tree');
+  });
+
+  it('fails closed when the allowlist cannot be parsed or an entry has no usable reason', () => {
+    const repo = probeRepo([]);
+    write(repo, 'src/cleanProbe.ts', 'export const value = 1;\n');
+    commit(repo, 'clean source');
+
+    setAllowlist(repo, '{ not json');
+    const malformed = scan(repo);
+    expect(malformed.status).toBe(2);
+    expect(malformed.output).toContain('is not valid JSON');
+
+    setAllowlist(repo, [{ string: 'old.contact@example.com' }]);
+    const missingReason = scan(repo);
+    expect(missingReason.status).toBe(2);
+    expect(missingReason.output).toContain('needs a short specific one-line reason string');
+
+    setAllowlist(repo, [{ string: 'old.contact@example.com', reason: 'todo' }]);
+    const shortReason = scan(repo);
+    expect(shortReason.status).toBe(2);
+    expect(shortReason.output).toContain('needs a short specific one-line reason string');
+  });
+
+  it('does not trip on a normal tree of versions, scoped packages, URLs, hashes, dates, UUIDs, ports and prose with an at sign', () => {
+    const repo = probeRepo([]);
+    setAllowlist(repo, []);
+    write(
+      repo,
+      'src/normalTreeProbe.ts',
+      [
+        'export const versions = "pkg@1.2.3 cli@0.14.x offline-pwa-engine@0.1.0-alpha.5";',
+        'export const scoped = "@scope/pkg @askkim/offline-pwa-engine @types/node@22.20.8";',
+        'export const urls = "https://user@host.example/path ssh://git@github.com/AskKim/A3-5.git https://user:pass@host.example/x";',
+        'export const hashes = "0123456789abcdef0123456789abcdef01234567 sha256-abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789";',
+        'export const lockHash = "sha512-abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=";',
+        'export const dates = "2024-03-14 2026-12-31T14:53:00Z 2026-12-31 09:40:12 2026-12-31";',
+        'export const uuid = "123e4567-e89b-12d3-a456-426614174000";',
+        'export const ports = "localhost:3000 127.0.0.1:8080 port 5173";',
+        'export const prose = "Ask @kim or the team at the barn about the @scope package";',
+      ].join('\n') + '\n'
+    );
+    commit(repo, 'normal tree probe');
+
+    const { status, output } = scan(repo);
+
+    expect(status).toBe(0);
+    expect(output).toContain('[verify:secret-scan] PASS');
+  });
+
+  it('fails on a real-form email in a prose sentence', () => {
+    const repo = probeRepo([]);
+    setAllowlist(repo, []);
+    write(
+      repo,
+      'src/proseProbe.ts',
+      'export const note = "Please email Kim at real.person@example.com about the herd.";\n'
+    );
+    commit(repo, 'prose with a real-form email');
+
+    const { status, output } = scan(repo);
+
+    expect(status).toBe(1);
+    expect(output).toContain('src/proseProbe.ts:1 — matches personal email address');
+    expect(output).not.toContain('real.person@example.com');
   });
 });
