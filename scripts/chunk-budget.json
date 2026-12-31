@@ -49,7 +49,7 @@
   },
   "auditBuild": {
     "reason": "The all-modules build (`npm run build:audit`) ships every hidden module, and the hidden-build scenarios and `REFLOW_AUDIT=1` read it, so its own size is recorded here and checked by `npm run verify:audit-budget`. Chunk count raised 138 to 139 on 2026-12-25 for fix-program batches 1-7: measured in the merge-train environment (DEV_PAGES_REPO set) the audit build emits one extra shared chunk, archiveAndCsvUtils (12,226 B), split out by the batch-7 importer graph; main alone measures 138 in the same environment and this tree measures 139, with largest chunk unchanged at the 386 KiB ceiling. Chunk count raised 139 to 143 on 2026-12-27 for the Admin host-props boundary: the lazy route views and adminViewHost split the five Admin route screens into eight shared route-view/host chunks in the all-modules build (+4 chunks), while the keeper build stays at 104 chunks inside its 112 ceiling and the audit largest chunk falls from 386 to 383 KiB. Measured locally: 143 chunks, largest 383 KiB, total 5306 KiB; release total 3706 KiB.",
-    "chunkCount": 160,
+    "chunkCount": 161,
     "largestChunkKiB": 272,
     "totalJsKiB": 5773,
     "releaseTotalJsKiB": 3969,

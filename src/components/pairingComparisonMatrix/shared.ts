@@ -8,7 +8,7 @@
  * Split out from `src/components/PairingComparisonMatrix.tsx` with its part files; every name and type is unchanged.
  */
 
-import type { Animal, SpeciesProfile } from '../../domain/models';
+import type { Animal, BreedingRecord, SpeciesProfile } from '../../domain/models';
 import type { GeneticGoalFinderResult } from '../../domain/geneticGoalFinder';
 import {
   MAX_MATRIX_CANDIDATES,
@@ -32,6 +32,7 @@ export interface PairingComparisonMatrixProps {
   males: Animal[];
   females: Animal[];
   herdById: Map<string, Animal>;
+  breedings?: BreedingRecord[];
   activeSireId?: string;
   activeDamId?: string;
   onLoadPairingInLogger: (sireId: string, damId: string) => void;

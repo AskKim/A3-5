@@ -28,6 +28,7 @@ import {
   analyzeSpeciesHeritabilityTrends,
   FounderStatusCode,
 } from '../domain/pedigreeAnalytics';
+import { founderDiversityLabel } from '../domain/founderDiversityLabel';
 
 interface FounderAndHeritabilityPanelProps {
   mode: 'pedigree' | 'breeding';
@@ -87,6 +88,45 @@ export function FounderAndHeritabilityPanel({
     if (mode !== 'breeding' || !selectedSire || !selectedDam) return null;
     return analyzePairingFounderShift(selectedSire, selectedDam, herdById);
   }, [mode, selectedSire, selectedDam, herdById]);
+
+  const siteFounderUsage = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (mode !== 'breeding') return counts;
+    for (const b of breedings) {
+      if (b.species && b.species !== speciesProfile.name) continue;
+      const sire = herdById.get(b.sireId);
+      const dam = herdById.get(b.damId);
+      if (!sire || !dam) continue;
+      const ids = new Set<string>();
+      try {
+        analyzeAnimalFounderContributions(sire, herdById).founders.forEach((f) => ids.add(f.animal.id));
+      } catch {
+        // Founder analysis can throw on incomplete lineage; skip this animal's founders.
+      }
+      try {
+        analyzeAnimalFounderContributions(dam, herdById).founders.forEach((f) => ids.add(f.animal.id));
+      } catch {
+        // Founder analysis can throw on incomplete lineage; skip this animal's founders.
+      }
+      for (const id of ids) counts[id] = (counts[id] || 0) + 1;
+    }
+    return counts;
+  }, [mode, breedings, herdById, speciesProfile.name]);
+
+  const selectedPairDiversity = useMemo(() => {
+    if (mode !== 'breeding' || !selectedSire || !selectedDam) return null;
+    const sireShares = analyzeAnimalFounderContributions(selectedSire, herdById).founders.map(
+      (f) => ({ founderId: f.animal.id, sharePercent: f.contributionPercent })
+    );
+    const damShares = analyzeAnimalFounderContributions(selectedDam, herdById).founders.map(
+      (f) => ({ founderId: f.animal.id, sharePercent: f.contributionPercent })
+    );
+    return founderDiversityLabel({
+      sireFounderShares: sireShares,
+      damFounderShares: damShares,
+      siteFounderUsage,
+    });
+  }, [mode, selectedSire, selectedDam, herdById, siteFounderUsage]);
 
   const filteredLedger = useMemo(() => {
     if (founderFilter === 'all') return founderLossReport.founderLedger;
@@ -559,6 +599,22 @@ export function FounderAndHeritabilityPanel({
               </span>
             </div>
           </div>
+          {selectedPairDiversity && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="text-[11px] text-[var(--workspace-muted)]"
+            >
+              Genetic Diversity: {selectedPairDiversity.label.replace(/-/g, ' ')} —{' '}
+              {selectedPairDiversity.label === 'preserves-rare-line'
+                ? 'Preserves a rare founder line.'
+                : selectedPairDiversity.label === 'concentrates-top-sire'
+                ? 'Concentrates a top-used sire.'
+                : selectedPairDiversity.label === 'balanced'
+                ? 'Balanced founder mix.'
+                : 'No founder data.'}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
             <span>
               Shared founders: <strong className="text-[var(--workspace-ink)]">{pairingShift.sharedFounderIds.length}</strong>
