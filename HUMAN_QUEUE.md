@@ -671,6 +671,17 @@ Choices about repo gates, branches, prompts and old folders and branches that wa
 - **done when:** `release.yml` uses `npm ci` alone, or you accept the fallback.
 - **evidence:**
   - `.github/workflows/release.yml` :: npm install --legacy-peer-deps
+
+### Growth target weight panel waits for the module to be enabled
+
+- **id:** `growth-target-panel-waits-for-module`
+- **tier:** `soft`
+- **summary:** The target weight check panel (WO-103) is written in GrowthAndSurvivalLab.tsx, but the growth content module is hidden in this build, so the panel cannot ship until the module is enabled.
+- **action:** Enable the growth content module in contentPluginManifest.ts when ready, then re-add the target weight check panel.
+- **done when:** The growth module is active and the target weight check panel renders.
+- **evidence:**
+  - `src/app/contentPluginManifest.ts` :: 'growth', 'route', 'hidden'
+
 ## Accounts and secrets
 
 <!-- human-queue-section: accounts -->
