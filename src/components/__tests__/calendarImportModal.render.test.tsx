@@ -707,7 +707,7 @@ describe('CalendarImportModal', () => {
     fireEvent.change(input, { target: { files: [file] } });
     expect(
       await screen.findByText(
-        '“C:secretnotes.txt” is not a calendar .ics file.'
+        '“C:secretnotes.txt” is not a calendar export, so pick a .ics calendar file from your calendar app.'
       )
     ).toBeTruthy();
     expect(read).not.toHaveBeenCalled();
