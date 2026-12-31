@@ -27,6 +27,18 @@ import type { useHubImportActionsParams } from './hubImportActionsTypes';
 
 export type { HubDirectorySyncParams } from './hubDirectorySyncTypes';
 
+/** One rule for both ways in: an encrypted folder sync needs this many characters, or none at all. */
+export const SYNC_PASSPHRASE_MIN_LENGTH = 8;
+
+/** Says plainly which sync file was skipped, so a keeper can tell one device from another. */
+function skippedEncryptedFilesNote(skipped: number): string {
+  if (skipped <= 0) return '';
+  const one = skipped === 1;
+  return ` Note: ${skipped} password-locked sync ${one ? 'file' : 'files'} from other devices ${
+    one ? 'was' : 'were'
+  } skipped. Turn on Sync Encryption with the same passphrase to read ${one ? 'it' : 'them'}.`;
+}
+
 export function useHubDirectorySync({
   activeDeviceTier,
   encryptOutgoingSync,
@@ -71,16 +83,19 @@ export function useHubDirectorySync({
         await reauthorizeBackupSyncFolder();
       }
       const ctx = syncContextRef.current;
+      if (ctx.encryptOutgoingSync && ctx.syncPassphrase.length < SYNC_PASSPHRASE_MIN_LENGTH) {
+        setSyncError(
+          `Enter a sync passphrase of at least ${SYNC_PASSPHRASE_MIN_LENGTH} characters before resuming password-locked folder sync, or turn encryption off. Nothing was read or written.`
+        );
+        return;
+      }
       const exportSnapshot =
         ctx.activeDeviceTier === 1
           ? stripPhotoDataUrlsFromSnapshot(ctx.snapshot)
           : ctx.onHydrateSnapshotForExport
           ? await ctx.onHydrateSnapshotForExport(ctx.snapshot)
           : ctx.snapshot;
-      const activePass =
-        ctx.encryptOutgoingSync && ctx.syncPassphrase.length >= 4
-          ? ctx.syncPassphrase
-          : undefined;
+      const activePass = ctx.encryptOutgoingSync ? ctx.syncPassphrase : undefined;
       const resumed = await resumePersistedDirectorySyncIfGranted({
         deviceId: ctx.deviceId,
         localOperations: ctx.syncOperations,
@@ -113,13 +128,12 @@ export function useHubDirectorySync({
         await ctx.onImportDeltaOperations(resumed.incomingOps);
       }
       clearPausedBackgroundJob('directory_sync');
-      const encNote = resumed.wroteEncrypted ? ' (AES-GCM encrypted)' : '';
-      const skipNote =
-        resumed.encryptedPeersSkipped > 0
-          ? ` Note: ${resumed.encryptedPeersSkipped} encrypted peer delta(s) skipped — enable Sync Encryption with matching passphrase.`
-          : '';
+      const encNote = resumed.wroteEncrypted ? ' (password-locked)' : '';
+      const skipNote = skippedEncryptedFilesNote(resumed.encryptedPeersSkipped);
+      const readNote =
+        resumed.peerFilesRead === 1 ? '1 sync file' : `${resumed.peerFilesRead} sync files`;
       setSyncFeedback(
-        `Resumed & synced folder "${resumed.folderName}"${encNote}: read ${resumed.peerFilesRead} peer delta file(s) and wrote delta_${ctx.deviceId}.json.${skipNote}`
+        `Resumed and synced folder "${resumed.folderName}"${encNote}: read ${readNote} and saved this device's own sync file.${skipNote}`
       );
     } catch (err: unknown) {
       if (err instanceof BackgroundPausedError) {
@@ -164,9 +178,9 @@ export function useHubDirectorySync({
   };
 
   const handleDirectorySync = async () => {
-    if (encryptOutgoingSync && syncPassphrase.length < 8) {
+    if (encryptOutgoingSync && syncPassphrase.length < SYNC_PASSPHRASE_MIN_LENGTH) {
       setSyncError(
-        'Enter a sync passphrase of at least 8 characters or turn off encrypted folder sync.'
+        `Enter a sync passphrase of at least ${SYNC_PASSPHRASE_MIN_LENGTH} characters or turn off encrypted folder sync.`
       );
       return;
     }
@@ -192,13 +206,11 @@ export function useHubDirectorySync({
           await onImportDeltaOperations(res.incomingOps);
         }
         clearPausedBackgroundJob('directory_sync');
-        const encNote = res.wroteEncrypted ? ' (AES-GCM encrypted)' : '';
-        const skipNote =
-          res.encryptedPeersSkipped > 0
-            ? ` Note: ${res.encryptedPeersSkipped} encrypted peer delta(s) skipped — enable Sync Encryption with matching passphrase.`
-            : '';
+        const encNote = res.wroteEncrypted ? ' (password-locked)' : '';
+        const skipNote = skippedEncryptedFilesNote(res.encryptedPeersSkipped);
+        const readNote = res.peerFilesRead === 1 ? '1 sync file' : `${res.peerFilesRead} sync files`;
         setSyncFeedback(
-          `Synced folder "${res.folderName}"${encNote}: read ${res.peerFilesRead} peer delta file(s) and wrote delta_${deviceId}.json.${skipNote}`
+          `Synced folder "${res.folderName}"${encNote}: read ${readNote} and saved this device's own sync file.${skipNote}`
         );
       } catch (err: unknown) {
         if (err instanceof BackgroundPausedError) {
