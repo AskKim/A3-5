@@ -185,7 +185,7 @@ function branchCandidates(): { paths: string[]; skippedReason?: string } {
     base = git(['merge-base', 'origin/main', 'HEAD']).trim();
   } catch {
     // No merge base means no comparison is possible; the caller prints the skip, so this is not silent.
-    return { paths: [], skippedReason: 'no origin/main to compare against (shallow clone or a local-only repo)' };
+    return { paths: [], skippedReason: 'shallow clone or no origin/main: the branch leg cannot run — fetch deeper (git fetch --unshallow, or git fetch --depth=200 origin) and re-run' };
   }
   const out = git(['diff', '--name-status', '--diff-filter=A', `${base}..HEAD`]);
   const paths = out
@@ -213,18 +213,17 @@ function main(): number {
     if (rule) findings.push({ where: 'tree', relativePath: rel, looks: rule.looks });
   }
 
-  let branchNote = '';
   try {
     const branch = branchCandidates();
     if (branch.skippedReason) {
-      branchNote = ` The branch leg was skipped: ${branch.skippedReason}.`;
-    } else {
-      for (const relativePath of branch.paths) {
-        const rel = relativePath.replace(/^\.\//, '');
-        if (skipped(rel) || exempt(rel)) continue;
-        const rule = RULES.find((candidate) => candidate.match(rel));
-        if (rule) findings.push({ where: 'branch', relativePath: rel, looks: rule.looks });
-      }
+      console.error(`[verify:landing-tree] FAIL — ${branch.skippedReason}`);
+      return 1;
+    }
+    for (const relativePath of branch.paths) {
+      const rel = relativePath.replace(/^\.\//, '');
+      if (skipped(rel) || exempt(rel)) continue;
+      const rule = RULES.find((candidate) => candidate.match(rel));
+      if (rule) findings.push({ where: 'branch', relativePath: rel, looks: rule.looks });
     }
   } catch (error) {
     console.error(`[verify:landing-tree] UNKNOWN — git could not compare the branch: ${(error as Error).message.trim()}`);
@@ -234,7 +233,7 @@ function main(): number {
   if (findings.length === 0) {
     console.log(
       `[verify:landing-tree] PASS — no test-made file in the tree or in this branch's commits; ` +
-        `${tree.length} path(s) read, ${EXEMPTIONS.length} named exemption(s) with a reason.${branchNote}`
+        `${tree.length} path(s) read, ${EXEMPTIONS.length} named exemption(s) with a reason.`
     );
     return 0;
   }

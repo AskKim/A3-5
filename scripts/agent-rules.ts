@@ -19,8 +19,9 @@
  *   `--load`  read the scoped rule files, print each one's size and digest, print the read list
  *             and a pointer to AGENTS.md and GUARDRAILS.md, and write that receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
- *             digest is stale. No receipt is not a failure unless `--require` is passed: a fresh
- *             checkout (CI) never ran a session, so there is nothing to compare.
+ *             digest is stale or the receipt is missing. A missing receipt is always a failure:
+ *             run `npm run rules:load` (and `npm run rules:load -- --landing` before landing)
+ *             first. `--require` is retained for callers that want the stricter wording.
  *   `--landing` selects the landing receipt (`docs/user-terms/LANDING.md`) instead of the startup
  *             receipt; combine it with `--load` or `--check`.
  *
@@ -131,17 +132,11 @@ function check(requireReceipt: boolean, landing: boolean): number {
   try {
     receiptText = fs.readFileSync(target, 'utf8');
   } catch {
-    if (requireReceipt) {
-      console.error(
-        `[rules:load] FAIL — no ${landing ? 'landing' : 'session'} receipt at ${target}. Run \`${loadCommand}\` and read all required ${label} files before landing:`
-      );
-      for (const rule of rules) console.error(`  - ${rule.path} (${rule.role})`);
-      return 1;
-    }
-    console.log(
-      `[rules:load] NO RECEIPT at ${target} — this sandbox has not loaded the ${landing ? 'landing rules' : 'rules'} yet, so there is nothing to compare (a fresh CI checkout never has one).`
+    console.error(
+      `[rules:load] FAIL — no ${landing ? 'landing' : 'session'} receipt at ${target}. Run \`${loadCommand}\` and read all required ${label} files before ${landing ? 'landing' : 'working'}:`
     );
-    return 0;
+    for (const rule of rules) console.error(`  - ${rule.path} (${rule.role})`);
+    return 1;
   }
 
   let recorded: Record<string, string>;
