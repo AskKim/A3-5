@@ -13,7 +13,7 @@
  */
 
 import { Animal, FeedBatch, FeedAllocation, CageLocation } from './models';
-import { todayDateIso } from './models/helpers/dates';
+import { todayDateIso, isValidYmdIso } from './models/helpers/dates';
 
 export type DownsizePreviewStatus = 'ready' | 'empty' | 'invalid';
 
@@ -143,12 +143,6 @@ function toNumber(value: unknown): number {
 
 function cleanString(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
-}
-
-function isValidYmdIso(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const dt = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(dt.getTime());
 }
 
 function normalizeLabel(value: unknown): string {
