@@ -126,13 +126,9 @@ export function AnimalSubsetExportPanel({
           file.ancestorCount === 1 ? '' : 's'
         }${photoNote} to ${file.filename}.`
       );
-    } catch (error) {
+    } catch {
       // The failure is shown to the keeper in the status line below the Download button.
-      setStatusMessage(
-        error instanceof Error && error.message
-          ? `Export failed: ${error.message}`
-          : 'Export failed. Try again.'
-      );
+      setStatusMessage('The export did not save. Try again, or choose fewer animals and photos.');
     } finally {
       setBusy(false);
     }
