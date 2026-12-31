@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:24 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 4 Every empty state look on origin/main fb0a4ef40: inspected all 27 route screens plus keeper dialogs, sheets, tabs and panels; found 23 failing empty states (19 keeper-facing, 4 Admin/Developer tooling) with exact words and files in AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md. No app code, src files, chunks, chunk budget, vite.config.ts or src/sw.ts changed.
+- Ref: Report path AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; could not push to AskKim/staging (public read-only, no token), so the whole report text is in the chat reply. Zero bundle bytes changed; no Merge Train landing needed for code.
+- Do not repeat: Owner to copy the report text into AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; nothing else waits.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
 ### 2026-12-31 09:48 CST — chats (chat: freebuff/1f6b8daf2546f14a1c3540c4)
 
 - Did: Built WO-110 show class age-out alerts on A3-5: pure src/domain/showClassTransitions.ts (Junior 6-month and Intermediate 8-month change dates, upcoming transitions sorted by date with animal id and plain sentence, safe empty/missing/bad-date handling) plus 8 tests, EXTRACTION_INVENTORY.md row, and a role=status aria-live=polite Show class changes notice in CalendarScreen.tsx. Calendar and shows stay hidden in the keeper build; manifest untouched.
