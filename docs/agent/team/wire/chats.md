@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:49 CST — chats (chat: delete-restore-look-2026-12-31)
+
+- Did: Idle shape 10 delete-and-restore source look on origin/main 0a6443748: found 12 places where a keeper count or message disagrees with the data across animal delete/restore, import undo, backup restore and stress-test clear; full findings file in chat reply for staging filing.
+- Ref: Report (to file): AskKim/staging plans/reports/DELETE_RESTORE_COUNTS_2026-12-31.md (not yet filed); base A3-5 main 0a6443748.
+- Do not repeat: No app code, bundle, precache, chunk cap or test change; no Merge Train landing needed. Old 2026-12-25 shape 10 browser walk is historical only and not on main.
+- Chat: delete-restore-look-2026-12-31
+
 ### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Read the keeper menu against MODULE_STATUS (shape 70) and wrote findings to AskKim/staging plans/reports/MENU_VS_MODULE_STATUS_2026-12-31.md (staging commit 9582ea6). No src/ edits, no chunks, budget, Vite config, service worker, or precache change; shape 67 fallback not needed.
