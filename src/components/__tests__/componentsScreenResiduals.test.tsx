@@ -16,7 +16,8 @@
  * stay untouched.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
 import { BenchScreen } from '../BenchScreen';
@@ -703,7 +704,7 @@ describe('EconomicsLedgerScreen residuals', () => {
       })
     );
     await expect(receiptPortAnswer).resolves.toMatchObject({ dataUrl: 'not-a-data-url' });
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Photo could not be prepared on this browser. Try a smaller JPG/PNG.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not prepare that receipt photo. Try another image file.'));
     resetImageOptimizerPort();
   });
 

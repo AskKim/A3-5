@@ -10,6 +10,7 @@ import {
   buildEmergencyHerdSummaryRows,
   buildTransferPacketFileName,
   buildTransferPacketImportPreview,
+  isValidTransferPhotoDataUrl,
   MAX_TRANSFER_PACKET_BYTES,
   planTransferPacketImport,
   TRANSFER_PACKET_FORMAT,
@@ -238,5 +239,292 @@ describe('transferPacket (WO-10)', () => {
     const star = rows.find((r) => r.id === 'sub');
     expect(star?.sireLabel).toBe('Sire One (S1)');
     expect(star?.damLabel).toBe('Dam One (D1)');
+  });
+
+  it('accepts real JPEG, PNG and WebP bytes and rejects bad or spoofed photo data', () => {
+    const b64 = (bytes: number[]) => Buffer.from(bytes).toString('base64');
+    const jpeg = `data:image/jpeg;base64,${b64([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])}`;
+    const webp = `data:image/webp;base64,${b64([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50])}`;
+    expect(isValidTransferPhotoDataUrl(VALID_PNG_DATA_URL)).toBe(true);
+    expect(isValidTransferPhotoDataUrl(jpeg)).toBe(true);
+    expect(isValidTransferPhotoDataUrl(webp)).toBe(true);
+    expect(isValidTransferPhotoDataUrl('not-a-data-url')).toBe(false);
+    expect(isValidTransferPhotoDataUrl('data:image/gif;base64,AAAA')).toBe(false);
+    expect(isValidTransferPhotoDataUrl('data:image/png;base64,@@@')).toBe(false);
+    expect(isValidTransferPhotoDataUrl('data:image/png;base64,AAAA')).toBe(false);
+    expect(
+      isValidTransferPhotoDataUrl(
+        `data:image/jpeg;base64,${b64([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])}`
+      )
+    ).toBe(false);
+    expect(
+      isValidTransferPhotoDataUrl(
+        `data:image/webp;base64,${b64([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0, 0, 0, 0])}`
+      )
+    ).toBe(false);
+  });
+
+  it('returns plain errors for every malformed packet field', () => {
+    const valid = buildAnimalTransferPacket(
+      { animals: makeLinebredHerd(), animalPhotos: [] },
+      'sub',
+      { maxGenerations: 3, nowIso: '2026-06-01T12:00:00.000Z' }
+    );
+    const err = (raw: unknown): string => {
+      const res = validateTransferPacket(raw);
+      expect(res.ok).toBe(false);
+      return res.ok ? '' : res.error;
+    };
+    expect(err('{not json')).toMatch(/not valid JSON/);
+    expect(err('[]')).toMatch(/must be a JSON object/);
+    expect(err(null)).toMatch(/must be a JSON object/);
+    expect(err({ ...valid, format: 'other' })).toMatch(/not a Free Pedigree transfer packet/);
+    expect(err({ ...valid, version: 0 })).toBe('This transfer packet version is not supported.');
+    expect(err({ ...valid, version: 99 })).toMatch(/newer version/);
+    expect(err({ ...valid, maxGenerations: 5 })).toMatch(/must be 3 or 4/);
+    expect(err({ ...valid, species: '  ' })).toMatch(/missing its species/);
+    expect(err({ ...valid, exportedAt: 'bad' })).toMatch(/invalid export date/);
+    expect(err({ ...valid, subjectLocalId: ' ' })).toMatch(/missing the subject animal ID/);
+    expect(err({ ...valid, nodes: [] })).toMatch(/does not contain any animal records/);
+    expect(
+      err({
+        ...valid,
+        nodes: Array.from({ length: 16 }, (_, i) => ({
+          packetLocalId: `p${i + 1}`,
+          name: `A${i}`,
+          species: 'Rabbit',
+        })),
+      })
+    ).toMatch(/too many animals/);
+    expect(err({ ...valid, species: 'Rabbit', nodes: ['bad'] })).toMatch(/malformed animal record/);
+    expect(err({ ...valid, nodes: [{ ...valid.nodes[0], packetLocalId: ' ' }] })).toMatch(
+      /missing its local ID/
+    );
+    expect(
+      err({
+        ...valid,
+        nodes: [valid.nodes[0], { ...valid.nodes[1], packetLocalId: valid.nodes[0].packetLocalId }],
+      })
+    ).toMatch(/Duplicate local ID/);
+    expect(err({ ...valid, nodes: [{ ...valid.nodes[0], name: ' ' }] })).toMatch(/missing a name/);
+    expect(err({ ...valid, nodes: [{ ...valid.nodes[0], species: ' ' }] })).toMatch(
+      /missing its species/
+    );
+    expect(err({ ...valid, nodes: [{ ...valid.nodes[0], species: 'Goat' }] })).toMatch(
+      /does not match packet species/
+    );
+    const photoNode = { ...valid.nodes[0], photoDataUrl: 'data:image/png;base64,AAAA' };
+    expect(err({ ...valid, nodes: [photoNode] })).toMatch(/unsupported or invalid format/);
+    expect(
+      err({
+        ...valid,
+        nodes: [{ ...valid.nodes[0], sireLocalId: 'missing', damLocalId: undefined }],
+      })
+    ).toMatch(/missing sire/);
+    expect(
+      err({
+        ...valid,
+        nodes: [{ ...valid.nodes[0], sireLocalId: undefined, damLocalId: 'missing' }],
+      })
+    ).toMatch(/missing dam/);
+    expect(
+      err({
+        ...valid,
+        nodes: [
+          {
+            ...valid.nodes[0],
+            sireLocalId: valid.nodes[0].packetLocalId,
+            damLocalId: undefined,
+          },
+        ],
+      })
+    ).toMatch(/cannot list itself as a parent/);
+    expect(err({ ...valid, subjectLocalId: 'not-there' })).toMatch(/subject ID was not found/);
+    expect(err({ ...valid, ['__proto__']: { polluted: true } })).toMatch(/unsafe property names/);
+    expect(err({ ...valid, pad: 'x'.repeat(MAX_TRANSFER_PACKET_BYTES) })).toMatch(/too large/);
+  });
+
+  it('builds packet fields from animal data and drops an oversized photo', () => {
+    const hugePhoto = `${VALID_PNG_DATA_URL}${'A'.repeat(MAX_TRANSFER_PACKET_BYTES + 10)}`;
+    const herd = [
+      makeAnimal({
+        id: 'sub',
+        name: 'Show Star',
+        tattoo: 'SS26-01',
+        weightGrams: 1650,
+        registrationNumber: 'REG-1',
+        breederName: 'Clover Creek',
+        grandChampionNumber: 'GC-45',
+        legsCount: 3,
+        sex: 'Female',
+        genotypeRaw: 'aa B_',
+      }),
+      makeAnimal({ id: 'blank-name', name: '', tattoo: 'BT-1', sex: '' as never, weightGrams: 0 }),
+    ];
+    const packet = buildAnimalTransferPacket(
+      { animals: herd, animalPhotos: [] },
+      'sub',
+      { maxGenerations: 4, includePhoto: true, subjectPhotoDataUrl: hugePhoto }
+    );
+    expect(packet.maxGenerations).toBe(4);
+    expect(packet.nodes[0].photoDataUrl).toBeUndefined();
+    expect(packet.nodes[0]).toMatchObject({
+      weight: '1650g',
+      regNumber: 'REG-1',
+      sourceFarm: 'Clover Creek',
+      genotypeText: 'aa B_',
+    });
+    expect(packet.nodes[0].showHonors?.length).toBe(2);
+    expect(packet.nodes[0].carrierDisclosures).toBeUndefined();
+
+    const unnamed = buildAnimalTransferPacket(
+      { animals: herd, animalPhotos: [] },
+      'blank-name',
+      { maxGenerations: 3 }
+    );
+    expect(unnamed.nodes[0].name).toBe('BT-1');
+
+    const bare = buildAnimalTransferPacket(
+      { animals: [makeAnimal({ id: 'bare', name: 'Bare', tattoo: '' })], animalPhotos: [] },
+      'bare',
+      { maxGenerations: 3 }
+    );
+    expect(bare.nodes[0].name).toBe('Bare');
+    const nameless = makeAnimal({ id: 'nameless', name: '', tattoo: '' });
+    expect(
+      buildAnimalTransferPacket({ animals: [nameless], animalPhotos: [] }, 'nameless', {
+        maxGenerations: 3,
+      }).nodes[0].name
+    ).toBe('Unnamed');
+    expect(() =>
+      buildAnimalTransferPacket({ animals: [], animalPhotos: [] }, 'missing', { maxGenerations: 3 })
+    ).toThrow(/not found/);
+    expect(buildTransferPacketFileName('  ', '  ')).toBe('animal.pedigree-transfer.json');
+    expect(buildTransferPacketFileName('Big Name', '')).toBe('big-name.pedigree-transfer.json');
+  });
+
+  it('uses a primary photo when allowed and stages the decoded photo in the import preview', () => {
+    const herd = makeLinebredHerd();
+    const packet = buildAnimalTransferPacket(
+      {
+        animals: herd,
+        animalPhotos: [
+          {
+            id: 'ph-other',
+            species: 'Rabbit',
+            animalId: 'sub',
+            isPrimary: false,
+            sortOrder: 0,
+            caption: '',
+            originalFileName: 'other.jpg',
+            mimeType: 'image/jpeg',
+            width: 1,
+            height: 1,
+            originalBytes: 1,
+            storedBytes: 1,
+            thumbnailDataUrl: VALID_PNG_DATA_URL,
+            dataUrl: 'data:image/jpeg;base64,AAAA',
+            createdAt: '2026-01-01T00:00:00.000Z',
+            updatedAt: '2026-01-01T00:00:00.000Z',
+          },
+          {
+            id: 'ph-main',
+            species: 'Rabbit',
+            animalId: 'sub',
+            isPrimary: true,
+            sortOrder: 0,
+            caption: '',
+            originalFileName: 'main.png',
+            mimeType: 'image/png',
+            width: 1,
+            height: 1,
+            originalBytes: 1,
+            storedBytes: 1,
+            thumbnailDataUrl: VALID_PNG_DATA_URL,
+            dataUrl: VALID_PNG_DATA_URL,
+            createdAt: '2026-01-01T00:00:00.000Z',
+            updatedAt: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+      },
+      'sub',
+      { maxGenerations: 3, includePhoto: true, nowIso: '2026-06-01T12:00:00.000Z' }
+    );
+    expect(packet.nodes[0].photoDataUrl).toBe(VALID_PNG_DATA_URL);
+
+    const existing = [
+      makeAnimal({ id: 'seed-1', name: 'Existing', tattoo: 'SS26-01' }),
+      makeAnimal({ id: 'real-1', name: 'Show Star', tattoo: 'ZZZ' }),
+      makeAnimal({ id: 'real-2', name: 'Sire One', tattoo: 'ZZZ2' }),
+    ];
+    const plan = planTransferPacketImport(packet, 'Rabbit', existing, {
+      nowMs: Date.parse('2026-07-01T00:00:00.000Z'),
+      generateId: (() => {
+        let n = 0;
+        return () => `id_${++n}`;
+      })(),
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    expect(plan.timestampClamped).toBe(false);
+    expect(plan.duplicateMatches).toHaveLength(2);
+    expect(plan.duplicateMatches.map((m) => m.matchReason).sort()).toEqual(['name', 'tattoo']);
+    expect(plan.duplicateMatches.find((m) => m.matchReason === 'name')?.incomingName).toBe('Sire One');
+    expect(plan.animals[0]).toMatchObject({
+      status: 'Active',
+      archived: false,
+      weightGrams: 1650,
+    });
+    expect(plan.animals[1]).toMatchObject({ status: 'Archived', archived: true });
+    expect(plan.parentLinksResolved).toBeGreaterThan(0);
+
+    const preview = buildTransferPacketImportPreview(packet, plan, 'star.pedigree-transfer.json');
+    expect(preview.stagedPhotos).toHaveLength(1);
+    expect(preview.stagedPhotos[0]).toMatchObject({
+      mimeHint: 'image/png',
+      originalFileName: 'show-star.png',
+      isPrimary: true,
+    });
+    expect(preview.stagedPhotosRawBytes).toBeGreaterThan(0);
+    expect(preview.warnings.some((w) => w.includes('matched an existing tattoo or name'))).toBe(true);
+  });
+
+  it('warns about a clamped future date and a sample-match and handles summary gaps', () => {
+    const packet = buildAnimalTransferPacket(
+      { animals: makeLinebredHerd(), animalPhotos: [] },
+      'sub',
+      { maxGenerations: 3, nowIso: '2099-01-01T00:00:00.000Z' }
+    );
+    const plan = planTransferPacketImport(packet, 'Rabbit', [], {
+      nowMs: Date.parse('2026-12-01T00:00:00.000Z'),
+      generateId: () => 'x',
+    });
+    expect(plan.ok).toBe(true);
+    if (!plan.ok) return;
+    const preview = buildTransferPacketImportPreview(packet, plan, 'p.json');
+    expect(preview.warnings).toContain('Future export date on this packet was adjusted to today.');
+    expect(preview.stagedPhotos).toEqual([]);
+    expect(preview.schemaDiagnosticReport).toContain('Transfer Packet v1 · 3-gen · 6 nodes');
+
+    const gap = makeAnimal({
+      id: 'gap',
+      name: 'Gap',
+      tattoo: '',
+      birthDateIso: '',
+      sireId: '',
+      damId: 'ghost',
+      archived: true,
+    });
+    const parentNoTag = makeAnimal({ id: 'nt', name: 'No Tag', tattoo: 'T', sex: 'Male' });
+    const rows = buildEmergencyHerdSummaryRows([gap, parentNoTag], 'Rabbit');
+    const gapRow = rows.find((r) => r.id === 'gap');
+    expect(gapRow).toMatchObject({
+      tattoo: '—',
+      birthDateIso: '—',
+      sireLabel: '—',
+      damLabel: '—',
+      status: 'Archived',
+    });
+    expect(rows.find((r) => r.id === 'nt')?.status).toBe('Active');
   });
 });
