@@ -48,6 +48,16 @@ vi.mock('@utils/webFileActions', () => ({
   copyTextWithFallback: (...args: unknown[]) => mocks.copy(...args),
 }));
 
+vi.mock('@askkim/pedigree-host/utils/webFileActions', () => ({
+  downloadTextFile: (...args: unknown[]) => mocks.download(...args),
+  copyTextWithFallback: (...args: unknown[]) => mocks.copy(...args),
+}));
+
+vi.mock('@askkim/pedigree-host/utils/webFileActions.ts', () => ({
+  downloadTextFile: (...args: unknown[]) => mocks.download(...args),
+  copyTextWithFallback: (...args: unknown[]) => mocks.copy(...args),
+}));
+
 const TS = '2026-01-15T12:00:00.000Z';
 
 const batch = (overrides: Partial<FeedBatch> & Pick<FeedBatch, 'id'>): FeedBatch => ({
@@ -368,7 +378,7 @@ describe('FeedLedgerScreen tag-photo OCR', () => {
 
     expect(
       await screen.findByText(
-        'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+        'No text found on that tag photo.'
       )
     ).toBeTruthy();
     expect(screen.queryByAltText('Captured feed tag preview')).toBeNull();

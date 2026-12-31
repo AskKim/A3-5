@@ -320,7 +320,7 @@ describe('EconomicsLedgerScreen paths', () => {
     });
     expect(
       await screen.findByText(
-        'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+        'Could not prepare that receipt photo. Try another image file.'
       )
     ).toBeTruthy();
 
@@ -330,7 +330,7 @@ describe('EconomicsLedgerScreen paths', () => {
     });
     expect(
       await screen.findByText(
-        'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+        'Could not prepare that receipt photo. Try another image file.'
       )
     ).toBeTruthy();
   });

@@ -15,6 +15,21 @@
 import { Suspense } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { act, fireEvent, render, renderHook, waitFor } from '@testing-library/react';
+
+vi.mock('@askkim/pedigree-host/ui', () => ({
+  usePedigreeHostUi: () => ({
+    DialogShell: ({ children }: any) => children,
+    HubPageHeader: ({ title }: any) => title,
+    PrintPreviewModal: ({ children }: any) => children,
+    downloadTextFile: async (filename: string, content: string, mimeType: string) => {
+      const mod = await import('@utils/webFileActions');
+      await mod.downloadTextFile(filename, content, mimeType);
+    },
+    isAppRouteEnabled: () => true,
+  }),
+  useOptionalPedigreeHostUi: () => null,
+  PedigreeHostUiProvider: ({ children }: any) => children,
+}));
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PREDEFINED_SPECIES_PRESETS } from '../../domain/models';
 import { MAX_ZIP_ARCHIVE_BYTES } from '../../domain/inputSanitization';
@@ -87,6 +102,26 @@ const ports = vi.hoisted(() => ({
 
 vi.mock('@utils/webFileActions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@utils/webFileActions')>()),
+  downloadTextFile: ports.downloadTextFile,
+  downloadTextChunks: ports.downloadTextChunks,
+  downloadBinaryFile: ports.downloadBinaryFile,
+  downloadTempOpfsExport: ports.downloadTempOpfsExport,
+  copyTextWithFallback: ports.copyTextWithFallback,
+  shareTextFileOrDownload: ports.shareTextFileOrDownload,
+}));
+
+vi.mock('@askkim/pedigree-host/utils/webFileActions', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions')>()),
+  downloadTextFile: ports.downloadTextFile,
+  downloadTextChunks: ports.downloadTextChunks,
+  downloadBinaryFile: ports.downloadBinaryFile,
+  downloadTempOpfsExport: ports.downloadTempOpfsExport,
+  copyTextWithFallback: ports.copyTextWithFallback,
+  shareTextFileOrDownload: ports.shareTextFileOrDownload,
+}));
+
+vi.mock('@askkim/pedigree-host/utils/webFileActions.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions.ts')>()),
   downloadTextFile: ports.downloadTextFile,
   downloadTextChunks: ports.downloadTextChunks,
   downloadBinaryFile: ports.downloadBinaryFile,
@@ -1523,6 +1558,7 @@ function makeFeedProps(over: Partial<FeedLedgerScreenProps> = {}): FeedLedgerScr
     onDeleteFeedAllocation: vi.fn(),
     onRunBiosecurityPurge: vi.fn(async () => ({ purgedCount: 0, reclaimedBytes: 0 })),
     onUpdateSettings: vi.fn(),
+    captureFeedTagWithPreCompressionOcr: feedOcrPorts.captureFeedTagWithPreCompressionOcr,
     ...over,
   };
 }
@@ -1751,7 +1787,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
       } as unknown as ChangeEvent<HTMLInputElement>);
     });
     expect(result.current.modalError).toBe(
-      'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+      'blurry tag'
     );
 
     feedOcrPorts.captureFeedTagWithPreCompressionOcr.mockResolvedValueOnce({

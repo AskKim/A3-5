@@ -22,26 +22,38 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import { DialogShell as RealDialogShell } from '../DialogShell';
 
-vi.mock('../PrintPreviewModal', () => ({
-  PrintPreviewModal: ({
-    title,
-    htmlContent,
-    onClose,
-  }: {
-    title: string;
-    htmlContent: string;
-    filename: string;
-    onClose: () => void;
-  }) => (
-    <div data-testid="print-preview">
-      <p>{title}</p>
-      <p data-testid="print-html">{htmlContent}</p>
-      <button type="button" onClick={onClose}>
-        Close print preview
-      </button>
-    </div>
-  ),
+vi.mock('@askkim/pedigree-host/ui', () => ({
+  usePedigreeHostUi: () => ({
+    DialogShell: RealDialogShell,
+    HubPageHeader: ({ title }: any) => title,
+    PrintPreviewModal: ({
+      title,
+      htmlContent,
+      onClose,
+    }: {
+      title: string;
+      htmlContent: string;
+      filename: string;
+      onClose: () => void;
+    }) => (
+      <div data-testid="print-preview">
+        <p>{title}</p>
+        <p data-testid="print-html">{htmlContent}</p>
+        <button type="button" onClick={onClose}>
+          Close print preview
+        </button>
+      </div>
+    ),
+    downloadTextFile: async (filename: string, content: string, mimeType: string) => {
+      const mod = await import('@utils/webFileActions');
+      await mod.downloadTextFile(filename, content, mimeType);
+    },
+    isAppRouteEnabled: () => true,
+  }),
+  useOptionalPedigreeHostUi: () => null,
+  PedigreeHostUiProvider: ({ children }: any) => children,
 }));
 
 const profile = makeSpeciesProfile('Rabbit');

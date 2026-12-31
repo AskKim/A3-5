@@ -12,6 +12,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@t
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useFeedLedgerBindings } from '../feed-ledger/useFeedLedgerBindings';
+import { PedigreeHostUiBridge } from '../PedigreeHostUiBridge';
 import {
   makeAnimal,
   makeEmptySnapshot,
@@ -87,6 +88,7 @@ function makeProps(overrides: { batch?: FeedBatch | null; animals?: ReturnType<t
     onRunBiosecurityPurge: vi.fn(async () => ({ purgedCount: 0, reclaimedBytes: 0 })),
     onUpdateSettings: vi.fn(),
     onLoadFullTagPhoto: vi.fn(async () => null),
+    captureFeedTagWithPreCompressionOcr: captureFeedTagWithPreCompressionOcr as any,
   };
 }
 
@@ -126,7 +128,7 @@ afterEach(() => {
 describe('useFeedLedgerBindings paths', () => {
   it('closes the batch and lightbox dialogs from Escape', () => {
     const props = makeProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: ({ children }: any) => <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge> });
     const batchProbe = render(
       <div ref={result.current.batchDialogRef} role="dialog" aria-modal="true" />
     );
@@ -148,7 +150,7 @@ describe('useFeedLedgerBindings paths', () => {
 
   it('defaults the allocation target for an animal and submits an animal allocation', async () => {
     const props = makeProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: ({ children }: any) => <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge> });
     act(() => result.current.setAllocTargetType('animal'));
     expect(result.current.allocTargetId).toBe('a1');
 
@@ -165,7 +167,7 @@ describe('useFeedLedgerBindings paths', () => {
 
   it('explains each missing allocation target and missing batch', async () => {
     const props = makeProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: ({ children }: any) => <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge> });
     const submit = (handler: typeof result.current.handleSubmitAllocation) =>
       handler({ preventDefault: vi.fn() } as unknown as FormEvent);
     act(() => result.current.setAllocQty('5'));
@@ -185,7 +187,7 @@ describe('useFeedLedgerBindings paths', () => {
     await waitFor(() => expect(result.current.allocFeedback).toBe('Choose an active breeding / litter record.'));
 
     const noAnimalProps = makeProps({ animals: [] });
-    const noAnimal = renderHook(() => useFeedLedgerBindings(noAnimalProps));
+    const noAnimal = renderHook(() => useFeedLedgerBindings(noAnimalProps), { wrapper: ({ children }: any) => <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge> });
     act(() => noAnimal.result.current.setAllocTargetType('animal'));
     act(() => noAnimal.result.current.setAllocQty('5'));
     await act(async () => {
@@ -196,7 +198,7 @@ describe('useFeedLedgerBindings paths', () => {
     );
 
     const noBatchProps = makeProps({ batch: null });
-    const noBatch = renderHook(() => useFeedLedgerBindings(noBatchProps));
+    const noBatch = renderHook(() => useFeedLedgerBindings(noBatchProps), { wrapper: ({ children }: any) => <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge> });
     act(() => noBatch.result.current.setAllocQty('5'));
     await act(async () => {
       await noBatch.result.current.handleSubmitAllocation({ preventDefault: vi.fn() } as unknown as FormEvent);
@@ -210,12 +212,12 @@ describe('useFeedLedgerBindings paths', () => {
     const onProgressSeen: Array<string | undefined> = [];
     vi.mocked(captureFeedTagWithPreCompressionOcr).mockImplementation(async (_file, onProgress) => {
       onProgress?.('Scanning tag', 20);
-      onProgress?.('Reading text');
+      onProgress?.('Reading text', 0);
       onProgressSeen.push('done');
       return capture;
     });
     const props = makeProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: ({ children }: any) => <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge> });
     act(() => result.current.openNewBatchModal());
     const file = new File(['tag'], 'tag.png', { type: 'image/png' });
     const input = document.createElement('input');
@@ -238,7 +240,7 @@ describe('useFeedLedgerBindings paths', () => {
 
   it('guards an empty tag photo event', async () => {
     const props = makeProps();
-    const { result } = renderHook(() => useFeedLedgerBindings(props));
+    const { result } = renderHook(() => useFeedLedgerBindings(props), { wrapper: ({ children }: any) => <PedigreeHostUiBridge>{children}</PedigreeHostUiBridge> });
     const input = document.createElement('input');
     const event = { target: input } as unknown as ChangeEvent<HTMLInputElement>;
     await act(async () => {

@@ -65,6 +65,12 @@
       ],
       "@askkim/pedigree-host/domain/*": [
         "./src/domain/*"
+      ],
+      "@askkim/pedigree-host/utils/*": [
+        "./node_modules/@askkim/pedigree-host/src/host/src/utils/*"
+      ],
+      "@askkim/pedigree-host/ui": [
+        "./node_modules/@askkim/pedigree-host/src/PedigreeHostUiContext.tsx"
       ]
     },
     "allowImportingTsExtensions": true,

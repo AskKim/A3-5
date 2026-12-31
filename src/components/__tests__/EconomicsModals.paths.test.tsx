@@ -6,9 +6,24 @@
  * Remaining interaction paths for `EconomicsModals`: linked select options, receipt attach/remove,
  * every cancel/backdrop/close route, project book field edits and the report preview close.
  */
+import React from 'react';
 import { useRef, useState } from 'react';
+import { DialogShell as RealDialogShell } from '../DialogShell';
+import { PrintPreviewModal as RealPrintPreviewModal } from '../PrintPreviewModal';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@askkim/pedigree-host/ui', () => ({
+  usePedigreeHostUi: () => ({
+    DialogShell: RealDialogShell,
+    HubPageHeader: ({ title }: any) => title,
+    PrintPreviewModal: RealPrintPreviewModal,
+    downloadTextFile: async () => {},
+    isAppRouteEnabled: () => true,
+  }),
+  useOptionalPedigreeHostUi: () => null,
+  PedigreeHostUiProvider: ({ children }: any) => children,
+}));
 
 import { EconomicsModals } from '../economics/EconomicsModals';
 import {

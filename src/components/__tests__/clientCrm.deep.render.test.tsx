@@ -17,6 +17,8 @@ import { todayDateIso } from '../../domain/models';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import { DialogShell as RealDialogShell } from '../DialogShell';
+import { PrintPreviewModal as RealPrintPreviewModal } from '../PrintPreviewModal';
 
 const mocks = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async (): Promise<void> => undefined),
@@ -24,6 +26,28 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@utils/webFileActions')>();
+  return { ...actual, downloadTextFile: mocks.downloadTextFile };
+});
+
+vi.mock('@askkim/pedigree-host/ui', () => ({
+  usePedigreeHostUi: () => ({
+    DialogShell: RealDialogShell,
+    HubPageHeader: ({ title }: any) => title,
+    PrintPreviewModal: RealPrintPreviewModal,
+    downloadTextFile: mocks.downloadTextFile,
+    isAppRouteEnabled: () => true,
+  }),
+  useOptionalPedigreeHostUi: () => null,
+  PedigreeHostUiProvider: ({ children }: any) => children,
+}));
+
+vi.mock('@askkim/pedigree-host/utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions')>();
+  return { ...actual, downloadTextFile: mocks.downloadTextFile };
+});
+
+vi.mock('@askkim/pedigree-host/utils/webFileActions.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions.ts')>();
   return { ...actual, downloadTextFile: mocks.downloadTextFile };
 });
 
@@ -329,13 +353,13 @@ describe('ClientCrmScreen reservations', () => {
     expect(screen.getByRole('dialog').textContent).toContain('Complete Handoff & Sale');
   });
 
-  it('previews the generated sales agreement and closes it', () => {
+  it('previews the generated sales agreement and closes it', async () => {
     renderCrm();
     fireEvent.click(
       within(reservationArticle('SA-0001')).getByRole('button', { name: 'Sales Agreement' })
     );
 
-    const preview = screen.getByRole('dialog', { name: /Sales Agreement — SA-0001/ });
+    const preview = await screen.findByRole('dialog', { name: /Sales Agreement — SA-0001/ });
     const frame = preview.querySelector('iframe');
     expect(frame?.getAttribute('srcdoc') ?? '').toContain('Clover');
 

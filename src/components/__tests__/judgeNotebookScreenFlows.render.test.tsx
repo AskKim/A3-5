@@ -26,6 +26,8 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import { DialogShell as RealDialogShell } from '../DialogShell';
+import { PrintPreviewModal as RealPrintPreviewModal } from '../PrintPreviewModal';
 
 const mocks = vi.hoisted(() => ({
   download: vi.fn(async (..._args: unknown[]) => undefined),
@@ -36,6 +38,18 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
   // The print preview wires the file bridge from this module, so only the download is replaced.
   return { ...actual, downloadTextFile: mocks.download };
 });
+
+vi.mock('@askkim/pedigree-host/ui', () => ({
+  usePedigreeHostUi: () => ({
+    DialogShell: RealDialogShell,
+    HubPageHeader: ({ title }: any) => title,
+    PrintPreviewModal: RealPrintPreviewModal,
+    downloadTextFile: mocks.download,
+    isAppRouteEnabled: () => true,
+  }),
+  useOptionalPedigreeHostUi: () => null,
+  PedigreeHostUiProvider: ({ children }: any) => children,
+}));
 
 const TS = '2026-01-15T12:00:00.000Z';
 

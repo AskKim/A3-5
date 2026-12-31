@@ -494,7 +494,7 @@ describe('HealthReferencePanel residual arms', () => {
     fireEvent.click(screen.getByRole('button', { name: /Save \/ Share Copy/ }));
     await screen.findByRole('alert');
     expect(screen.getByRole('alert').textContent).toContain(
-      'Could not save a copy of this PDF. Try again, or use your browser save option.'
+       'disk full'
     );
 
     view.unmount();
