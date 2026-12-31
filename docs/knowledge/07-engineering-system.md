@@ -390,12 +390,12 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 127,086 | grep the file path you care about |
-| `MODULES.md` | 186,452 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 127,482 | grep the file path you care about |
+| `MODULES.md` | 186,682 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,278 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,074,360 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,076,293 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,305 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
@@ -409,8 +409,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 120,755 | `rg` it for the component name |
 | `src/domain/README.md` | 51,679 | `rg` it for the module name |
-| `scripts/README.md` | 50,632 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 40,237 | `rg` it for the gate name |
+| `scripts/README.md` | 50,981 | `rg` it for the script or npm name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,522 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 <!-- /KB:GENERATED:LARGE_FILES -->
@@ -433,7 +433,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
-| `docs/agent/rules/AGENT_READING_MAP.md` | 6,270 |
+| `docs/agent/rules/AGENT_READING_MAP.md` | 6,269 |
 | `docs/agent/rules/AI_STUDIO_FAST_BOOT.md` | 3,969 |
 | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,364 |
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
