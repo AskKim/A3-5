@@ -253,7 +253,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-docs` | `0.1.0-alpha.1` | 3 | Extracted `documentation` content pack (pedigree/species guide catalog and drafted placeholder docs for `@askkim/pwa-docs`), pinned exact on npm. |
 | `@askkim/pedigree-economics` | `0.1.0-alpha.2` | 12 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.2` | 5 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
-| `@askkim/pedigree-evans` | `0.1.0-alpha.1` | 3 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
+| `@askkim/pedigree-evans` | `0.1.0-alpha.1` | 4 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
 | `@askkim/pedigree-feed` | `0.1.0-alpha.3` | 16 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
 | `@askkim/pedigree-genetics` | `0.1.0-alpha.2` | 4 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
 | `@askkim/pedigree-growth` | `0.1.0-alpha.2` | 10 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
@@ -261,14 +261,14 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-host` | `0.1.0-alpha.10` | 4 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
 | `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
 | `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 15 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
-| `@askkim/pedigree-memo` | `0.1.0-alpha.1` | 4 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
+| `@askkim/pedigree-memo` | `0.1.0-alpha.1` | 5 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
 | `@askkim/pedigree-ownership` | `0.1.0-alpha.1` | 4 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.3` | 16 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
 | `@askkim/pedigree-sample-data` | `0.1.0-alpha.1` | 7 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
 | `@askkim/pedigree-shows` | `0.1.0-alpha.3` | 42 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
 | `@askkim/pedigree-tasks` | `0.1.0-alpha.1` | 6 | Extracted `tasks` plugin package (species task list route, hub task block, print helpers, CSV import, snooze/zone filters, seasonal task packs), pinned exact on npm. |
 | `@askkim/pwa-cloud-sync` | `0.1.0-alpha.1` | 3 | Generic `cloud-sync` PWA plugin package (Drive AppFolder / OneDrive AppRoot sync, delta chunking, rolling backups, quota circuit breaker), pinned exact on npm. |
-| `@askkim/pwa-diagnostics` | `0.1.0-alpha.5` | 6 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
+| `@askkim/pwa-diagnostics` | `0.1.0-alpha.5` | 7 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
 | `@askkim/pwa-docs` | `0.1.0-alpha.1` | 3 | Generic `pwa-docs` PWA plugin package (reusable in-app help documentation modal viewer shell), pinned exact on npm. |
 | `@askkim/pwa-import-export` | `0.1.0-alpha.2` | 3 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
 | `@askkim/pwa-p2p-sync` | `0.1.0-alpha.1` | 3 | Generic `p2p-sync` PWA plugin package (zero-server WebRTC DataChannel and local LAN delta-exchange sync protocol and UI), pinned exact on npm. |
