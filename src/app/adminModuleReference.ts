@@ -7,7 +7,7 @@
  *
  * Admin Module Reference (`@app/adminModuleReference.ts`).
  *
- * The chart the Admin screen renders is the app's own module registry (`APP_MODULES` in
+ * The chart the Hide Module Helper renders is the app's own module registry (`APP_MODULES` in
  * `./ModuleHider`) joined to this table of human copy. Nothing here decides visibility: the
  * Module Hider is `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` in `./ModuleHider`, and a module
  * is hidden by flipping its registration to `status: 'hidden'` in `./moduleHiderIds`. This file
