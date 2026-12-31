@@ -471,14 +471,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   genetics: {
     id: 'genetics',
-    title: 'Genetics',
+    title: 'Genetics Lab',
     summary:
-      'The carrier/genotype engine and the coat sandbox: predicted genotypes, carrier status and pairing outcomes.',
+      'Genetics Lab: carrier status and genotypes, test candidates, side-by-side pairing comparison and a what-if coat sandbox.',
     suite: 'src/domain/__tests__/geneticsEngine.test.ts',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: the Genetics Lab stays off for now and may return on its own with its own proof. Hides the Genetics Lab screen and the hub launcher; the carrier engine still ships inside breeding and the bench, so those keep their predictions.',
+      'Hidden by Kim’s 2026-12-14 decision: stays off; may return alone with its own proof. Route id — removes screen, dashboard launcher and quick-jump entry, and genetics panels in Breeding, herd, pedigree, animal editor and print; links go Home; data stays.',
   },
   tasks: {
     id: 'tasks',
