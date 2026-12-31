@@ -48,6 +48,35 @@ describe('healthWatchPins (WO-86)', () => {
     expect(isWatchCheckInDue(pin, 'bad-date')).toBe(false);
   });
 
+  it('files a late-evening Central check-in under the keeper local day', () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    try {
+      const lateEveningIso = new Date('2026-12-31T23:30:00-06:00').toISOString();
+      expect(lateEveningIso).toBe('2027-01-01T05:30:00.000Z');
+      const storage = memoryStorage();
+      const created = upsertHealthWatchPin(
+        'Rabbit',
+        { animalId: 'a1', reason: 'Soft stool', durationDays: 7 },
+        storage,
+        lateEveningIso
+      );
+      expect(created.saved).toBe(true);
+      expect(created.pins[0].checkInIso).toBe('2027-01-07');
+
+      storage.map.set(
+        getHealthWatchStorageKey('Rabbit'),
+        JSON.stringify([
+          { animalId: 'a2', reason: 'Watch', durationDays: 7, startedIso: lateEveningIso },
+        ])
+      );
+      expect(loadHealthWatchPins('Rabbit', storage)[0].checkInIso).toBe('2027-01-07');
+    } finally {
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
+  });
+
   it('creates a 3 or 7 day pin and scopes pins by species', () => {
     const storage = memoryStorage();
     const rabbit = upsertHealthWatchPin(
