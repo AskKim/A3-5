@@ -8,4 +8,4 @@
 
 export type {
   ThermalLabelPresetId,
-} from '@askkim/pedigree-cage-cards/source/src/domain/syncAndExports/thermalLabelPresetTypes.ts';
+} from '@askkim/pedigree-cage-cards/thermalLabelPresetTypes';
