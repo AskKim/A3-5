@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:16 CST — chats (chat: tap-targets-look-2026-12-31)
+
+- Did: Idle shape 21 phone-width tap-target and contrast look from styles/classes on origin/main 251cb0cbe (no app code, chunk, ceiling or precache change). Under the touch floor no active control is confirmed under 44 px; named the two radio-label groups with no touch floor (Animal editor Cull kind min-h-[32px]; Import preview Sample parent choice no min-height), the accepted 24x24 Home reorder arrows (3 buttons, 0 px apart), 12 active under-8 px gap clusters (2-6 px), and 2 active terracotta colour pairs that fail 4.5:1 in 4-6 preset/modes (15 base and 5 hover occurrences). Compared with retired 2026-12-27 shape 21 report 0a3fc9031 (no hasTouch stated) and 2026-12-26 touch-on report ac2ca0dae; full findings in the chat reply for staging filing.
+- Ref: Report (to file): AskKim/staging plans/reports/TAP_TARGETS_CONTRAST_PHONE_2026-12-31.md; base A3-5 main 251cb0cbe; docs-only wire commit to land on main.
+- Do not repeat: No src/, chunk, scripts/chunk-budget.json, vite.config.ts, src/sw.ts or parked PrintPreviewModal split change; owner files the report from the reply; wait for Merge Train landing.
+- Chat: tap-targets-look-2026-12-31
+
 ### 2026-12-31 10:47 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 
 - Did: Idle shape 6 look on fresh origin/main f1c7c1595 (no app code or bundle bytes changed): worked out the longest keeper form, Edit Animal (AnimalEditorModal), from current code with both optional folds open — 38 tab stops (28 closed) for the sample edit, including the two new Breed/Variety arrow buttons and the Sire/Dam Clear buttons; found invalid role=st on the Active Medication Withdrawal notice (invisible to screen readers), hidden aria-hidden birth date focused in the no-showPicker fallback, focus lost after save when the Sold/Deceased offload prompt replaces the form, focus lost when save warning Keep Editing or conflict Reload This Animal buttons unmount, Ear Number collision Edit focus overwritten by useAccessibleDialog cleanup, stale field focus after unsaved-changes Keep editing (buttons not tracked), native date fields taking four Tab presses, closed folds skipping 10 controls, and the current stop order still placing the optional owner/cost/sale fold before Breed/Variety/Birth/Weight; carried open owner calls A11/A12 with current paths; full report text delivered in chat for AskKim/staging.
