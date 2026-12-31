@@ -366,7 +366,11 @@ describe('FeedLedgerScreen tag-photo OCR', () => {
     });
     chooseTagPhoto(dialog);
 
-    expect(await screen.findByText('No text found on that tag photo.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByAltText('Captured feed tag preview')).toBeNull();
     expect(spies.onSaveFeedBatch).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Feed Brand / Manufacturer *') as HTMLInputElement).value).toBe(

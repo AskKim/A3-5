@@ -21,6 +21,8 @@
  */
 
 import { CalendarDays, Check, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import { useMemo } from 'react';
+import { getUpcomingShowClassTransitions } from '../domain/showClassTransitions';
 import { HubPageHeader } from './HubPageHeader';
 import { VIEWS, type CalendarScreenProps } from './calendarScreen/shared';
 import { useCalendarScreen } from './calendarScreen/useCalendarScreen';
@@ -30,6 +32,11 @@ import { CalendarMonthGrid } from './calendarScreen/CalendarMonthGrid';
 
 export function CalendarScreen(props: CalendarScreenProps) {
   const s = useCalendarScreen(props);
+
+  const upcomingClassChanges = useMemo(
+    () => getUpcomingShowClassTransitions(props.animals ?? [], props.today, 30),
+    [props.animals, props.today]
+  );
 
   return (
     <div className="space-y-5">
@@ -176,6 +183,30 @@ export function CalendarScreen(props: CalendarScreenProps) {
           )}
         </div>
       )}
+
+      <section
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-2"
+        role="status"
+        aria-live="polite"
+      >
+        <h2 className="font-display text-base font-semibold">Show class changes</h2>
+        {upcomingClassChanges.length === 0 ? (
+          <p className="text-base text-[var(--workspace-muted)] break-words">
+            No animals age out of a show class in the next 30 days.
+          </p>
+        ) : (
+          <ul className="space-y-1.5">
+            {upcomingClassChanges.map((transition, idx) => (
+              <li
+                key={`${transition.animalId}-${transition.date}-${idx}`}
+                className="text-base text-[var(--workspace-ink)] break-words"
+              >
+                {transition.message}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {s.view === 'month' ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">

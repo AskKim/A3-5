@@ -319,7 +319,7 @@ describe('WipedStorageRecoveryModal', () => {
     await waitFor(() => expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1'));
   });
 
-  it('names a corrupted local database and repeats its integrity error', () => {
+  it('says the saved data could not be opened safely and offers recovery choices', () => {
     render(
       <WipedStorageRecoveryModal
         context={{
@@ -337,9 +337,10 @@ describe('WipedStorageRecoveryModal', () => {
     );
 
     expect(
-      screen.getByText('Local Database Corrupted — Choose a Recovery Option')
+      screen.getByText('Saved Data Could Not Be Opened Safely — Choose a Recovery Option')
     ).toBeTruthy();
-    expect(screen.getByText(/integrity check failed/)).toBeTruthy();
+    expect(screen.getByText(/The saved data could not be opened safely/)).toBeTruthy();
+    expect(screen.queryByText(/integrity check failed/)).toBeNull();
   });
 
   it('restores an archived herd bundle, and reports a failed restore', async () => {
