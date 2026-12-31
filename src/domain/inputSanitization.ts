@@ -154,7 +154,15 @@ export function safeUnzipArchiveStrict(
   bytes: Uint8Array,
   options: SafeUnzipOptions = {}
 ): Record<string, Uint8Array> {
-  const entries = engineSafeUnzipArchive(bytes, options);
+  let entries: Record<string, Uint8Array>;
+  try {
+    entries = engineSafeUnzipArchive(bytes, options);
+  } catch (err) {
+    if (isDamagedZipOpenError(err, bytes)) {
+      throw damagedZipOpenError(options.archiveName || 'archive.zip');
+    }
+    throw err;
+  }
   for (const entryPath in entries) {
     if (/^[\\/]|^[A-Za-z]:|\.\.|\0/.test(entryPath)) {
       throw new Error('ZIP archive has an entry that escapes the archive root.');
@@ -171,6 +179,23 @@ export function isZipMagicBytes(bytes: Uint8Array): boolean {
     bytes[1] === 0x4b &&
     (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07) &&
     (bytes[3] === 0x04 || bytes[3] === 0x06 || bytes[3] === 0x08)
+  );
+}
+
+/** A ZIP reader open failure on bytes that start like a ZIP means a damaged or cut-short file. */
+export function isDamagedZipOpenError(err: unknown, bytes: Uint8Array): boolean {
+  return (
+    isZipMagicBytes(bytes) &&
+    err instanceof Error &&
+    /^Could not open ZIP archive/i.test(err.message)
+  );
+}
+
+/** The distinct failure the app-side ZIP readers throw for a damaged or cut-short ZIP. */
+export function damagedZipOpenError(fileName: string): Error {
+  const safeName = sanitizeSingleLineText(fileName || 'archive.zip', 180) || 'archive.zip';
+  return new Error(
+    `Could not open ZIP archive "${safeName}". The ZIP file is damaged or cut short.`
   );
 }
 

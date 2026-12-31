@@ -11,6 +11,8 @@
  */
 
 import {
+  damagedZipOpenError,
+  isDamagedZipOpenError,
   MAX_CSV_ROWS,
   sanitizePlainText,
   sanitizeSingleLineText,
@@ -453,9 +455,20 @@ function parseTablePedigreeFiles(
   // empty export lost the good sheets beside it (IMP-622). The refusal is now a warning naming
   // that file, and every other file is read as usual.
   const emptyFileNames: string[] = [];
-  const entries = extractVirtualEntries(inputs, 2, {
-    onEmptyFile: (fileName) => emptyFileNames.push(fileName),
-  });
+  let entries: VirtualArchiveEntry[];
+  try {
+    entries = extractVirtualEntries(inputs, 2, {
+      onEmptyFile: (fileName) => emptyFileNames.push(fileName),
+    });
+  } catch (err) {
+    const cutZip = inputs.find((input) => {
+      if (!/\.zip$/i.test(input.fileName) || !isDamagedZipOpenError(err, input.bytes)) return false;
+      const archiveName = sanitizeSingleLineText(input.fileName || 'archive.zip', 180) || 'archive.zip';
+      return err instanceof Error && err.message.startsWith(`Could not open ZIP archive "${archiveName}"`);
+    });
+    if (cutZip) throw damagedZipOpenError(cutZip.fileName);
+    throw err;
+  }
   assertNoNewerBackupEntry(entries);
   const state = createPedigreeImportState(existingSnapshot, options);
   const pendingImages: VirtualArchiveEntry[] = [];

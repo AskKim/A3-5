@@ -112,6 +112,14 @@ function describeWrongFileRefusal(fileName: string, message: string): string | n
   return `"${fileName}"${NOT_APP_BACKUP}.${CHOOSE_BACKUP}${NOTHING_CHANGED_TEXT}`;
 }
 
+/** A ZIP reader open failure on bytes that start like a ZIP: the file is damaged or cut short. */
+function describeCutZipRefusal(fileName: string, message: string): string | null {
+  if (!/^Could not open ZIP archive/i.test(message) || !/damaged or cut short/i.test(message)) {
+    return null;
+  }
+  return `"${fileName}" is damaged or cut short, so it cannot be opened as a backup archive. Pick the complete .ZIP backup. Nothing in your records was changed.`;
+}
+
 /** The archive could not be opened at all: a cut-short or damaged .ZIP. */
 function describeDamagedArchiveRefusal(fileName: string, message: string): string | null {
   if (!/could not open zip archive|corrupted photos\/manifest\.json|is cut short/i.test(message)) {
@@ -172,6 +180,8 @@ export function describeUnreadableBackup(
   }
   const wrongFile = describeWrongFileRefusal(fileName, message);
   if (wrongFile) return wrongFile;
+  const cutZip = describeCutZipRefusal(fileName, message);
+  if (cutZip) return cutZip;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, message);
   if (damagedArchive) return damagedArchive;
   const vaultEnvelope = describeVaultEnvelopeRefusal(fileName, message);
