@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Read the keeper menu against MODULE_STATUS (shape 70) and wrote findings to AskKim/staging plans/reports/MENU_VS_MODULE_STATUS_2026-12-31.md (staging commit 9582ea6). No src/ edits, no chunks, budget, Vite config, service worker, or precache change; shape 67 fallback not needed.
+- Ref: AskKim/A3-5 origin/main fb0a4ef40 source read; report pushed to AskKim/staging main 9582ea6; no app checks needed because no app file changed.
+- Do not repeat: Mismatches named in report: Home and Settings shell screens have no module word; Documentation hidden menu item remains visible; chart hideNote lacks why-hidden lines for documentation, youth-ffa-books, qr-codes, wool.
+- Chat: freebuff/bebbc3fb7728105f32951959
+
 ### 2026-12-31 10:14 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
 
 - Did: Did idle shape 23 one-thing-two-names look on A3-5 main fb0a4ef40: 50 keeper term pairs, worst Registration / GC vs Registration # / ARBA Reg / ARBA number / Reg #. Report path AskKim/staging plans/reports/KEEPER_TERM_PAIRS_2026-12-31.md.
