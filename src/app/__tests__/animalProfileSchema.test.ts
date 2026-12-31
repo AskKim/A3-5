@@ -81,7 +81,7 @@ describe('normalizeAnimalProfileRecord', () => {
       legsCount: Number.NaN,
     });
 
-    expect(record.species).toBe('Rabbit');
+    expect(record.species).toBe('');
     expect(record.weightGrams).toBe(0);
     expect(record.legsCount).toBe(0);
     expect(record.createdAt).not.toBe('');
@@ -115,7 +115,7 @@ describe('validateAnimalProfile', () => {
 
     expect(result.ok).toBe(false);
     expect(result.errors).toEqual([
-      'Animal profile requires at least a name or tattoo/ear ID.',
+      'Animal profile requires at least a name or ID/tag/tattoo.',
       'Animal profile requires a species.',
       'Birth date must use YYYY-MM-DD format.',
     ]);
@@ -166,5 +166,71 @@ describe('serializeAnimalProfiles and deserializeAnimalProfiles', () => {
       'Unrecognized animal profile archive format'
     );
     expect(() => deserializeAnimalProfiles('{not json')).toThrow(SyntaxError);
+  });
+});
+
+describe('lossless animal profile round trip', () => {
+  it('keeps every optional Animal field through serialize and deserialize', () => {
+    const full = {
+      id: 'a-full',
+      tattoo: 'T12',
+      name: 'Juniper',
+      species: 'Goat',
+      breed: 'Nigerian Dwarf',
+      variety: 'Brown',
+      sex: 'Female' as const,
+      status: 'Active' as const,
+      archived: false,
+      needsAttention: true,
+      needsFixLater: true,
+      pedigreePending: true,
+      pedigreeRequestedDate: '2026-01-02',
+      birthDateIso: '2025-03-01',
+      weanedDateIso: '2025-05-01',
+      weightGrams: 23456,
+      genotype: [],
+      genotypeRaw: '',
+      rufusLevel: 'Medium' as const,
+      suspectedCarrierOf: ['N'],
+      confirmedCarrierOf: ['E'],
+      clearedCarrierOf: [{ trait: 'E', proofType: 'dna_tested' as const, recordedAt: '2026-02-02' }],
+      registrationNumber: 'REG-1',
+      grandChampionNumber: 'GC-1',
+      legsCount: 4,
+      cageLocation: 'Pasture A',
+      breederName: 'Breeder',
+      ownerName: 'Owner',
+      ownershipType: 'Owned' as const,
+      ownershipPartnerName: 'Partner',
+      ownershipReturnDateIso: '2026-12-01',
+      ownershipAttributionLine: 'Owned by Owner',
+      culled: false,
+      cullKind: 'Soft' as const,
+      cullDateIso: '2026-03-03',
+      cullReason: 'Reason',
+      deceasedDateIso: '2026-04-04',
+      deathCause: 'Cause',
+      soldDateIso: '2026-05-05',
+      salePriceCents: 25000,
+      purchaseCostCents: 12000,
+      buyerName: 'Buyer',
+      forSale: true,
+      askingPriceCents: 30000,
+      saleNotes: 'Sale note',
+      sireId: 'sire-1',
+      damId: 'dam-1',
+      notes: 'Notes here',
+      importShowName: 'Show name',
+      importShowAward: 'Grand',
+      importBatchId: 'batch-9',
+      customFields: { coat: 'brown' },
+      offloadedColdKey: 'cold-key',
+      offloadedAtIso: '2026-06-06T00:00:00.000Z',
+      _rev: 7,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-06-06T00:00:00.000Z',
+    };
+    const back = deserializeAnimalProfiles(serializeAnimalProfiles([full]))[0];
+    expect(back).toEqual(full);
   });
 });
