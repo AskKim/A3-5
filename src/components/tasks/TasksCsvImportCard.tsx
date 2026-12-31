@@ -132,6 +132,10 @@ export function TasksCsvImportCard({
             <strong>Preview:</strong> {formatCountNoun(pendingPlan.tasks.length, 'new task')}. Nothing
             saved yet — choose:
           </p>
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            No rows are skipped. If one row has a problem, the whole file is refused and nothing is
+            saved.
+          </p>
           <ul className="list-disc pl-4 text-[11px] text-[var(--workspace-muted)]">
             {pendingPlan.tasks.slice(0, 5).map((task) => (
               <li key={task.id}>
