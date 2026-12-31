@@ -220,7 +220,11 @@ describe('ELegsScreen branches', () => {
     fireEvent.change(screen.getByLabelText('Certificate photos'), {
       target: { files: [new File(['x'], 'x.png', { type: 'image/png' })] },
     });
-    expect(await screen.findByText('Unable to process the certificate image.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'This photo could not be prepared on this browser. Choose a JPG or PNG photo, or try a smaller one.'
+      )
+    ).toBeTruthy();
   });
 
   it('orders judges and certificates from multiple care logs and shows', () => {

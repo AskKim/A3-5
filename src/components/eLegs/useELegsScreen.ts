@@ -11,7 +11,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
+import { getImageOptimizerPort, PHOTO_PREPARE_FAILED_SENTENCE } from '@app/ports/imageOptimizer';
 import { isImageFileLike, sanitizeFileName } from '../../domain/inputSanitization';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { nowEpochMs } from '../../domain/models/helpers';
@@ -340,9 +340,7 @@ export function useELegsScreen(
       }
     } catch (err) {
       // Surfaced to the owner in the upload form's error line below, not swallowed.
-      setUploadError(
-        err instanceof Error ? err.message : 'Unable to process the certificate image.'
-      );
+      setUploadError(PHOTO_PREPARE_FAILED_SENTENCE);
     } finally {
       setUploadBusy(false);
       if (fileInputRef.current) fileInputRef.current.value = '';

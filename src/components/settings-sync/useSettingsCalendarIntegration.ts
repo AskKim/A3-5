@@ -47,12 +47,12 @@ function toGoogleEventSummaries(events: GoogleCalendarEventRecord[]): GoogleCale
 }
 
 function formatGoogleCalendarError(err: unknown, fallback: string): string {
-  const message = err instanceof Error ? err.message : fallback;
+  const message = err instanceof Error ? err.message : '';
   if (message === 'GOOGLE_AUTH_EXPIRED')
     return 'The Google session expired; reconnect or paste a fresh access token.';
-  if (/Google Calendar/.test(message))
-    return `${message} Check your connection; try again.`;
-  return message;
+  if (/short sign-in memory|session storage|site storage/i.test(message))
+    return 'This browser blocks the short sign-in memory. Allow site storage for this page, then try again, or use the offline .ICS download instead.';
+  return `${fallback} Check your connection, then try again, or use the offline .ICS download instead.`;
 }
 
 type SettingsCalendarIntegrationInput = SettingsAndSyncScreenProps;
@@ -164,9 +164,11 @@ export function useSettingsCalendarIntegration({
 
     try {
       setGoogleCalendarAccessToken(clean);
-    } catch (err) {
+    } catch {
       // Reported, not swallowed: the failure reaches the owner and the draft is kept.
-      setGoogleEventsError(err instanceof Error ? err.message : 'That token could not be used. Paste a fresh token or reconnect.');
+      setGoogleEventsError(
+        'That access token could not be used. Paste a fresh token, or connect Google Calendar again.'
+      );
       return;
     }
     setGoogleTokenDraft('');

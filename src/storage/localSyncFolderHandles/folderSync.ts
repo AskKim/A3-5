@@ -86,11 +86,11 @@ export async function pushBackupPayloadToSyncFolder(
         ? await record.handle.getDirectoryHandle(BACKUP_SYNC_ARCHIVE_SUBDIR, { create: true })
         : record.handle;
     if (typeof archiveDir.getFileHandle !== 'function') {
-      throw new Error('Vault sync directory handle does not support creating files.');
+      throw new Error('This browser cannot save files in the connected sync folder. Reconnect the folder, or download a backup instead.');
     }
     const fh = await archiveDir.getFileHandle(fileName, { create: true });
     if (typeof fh.createWritable !== 'function') {
-      throw new Error('Archive sync file handle does not support createWritable().');
+      throw new Error('This browser cannot write the backup copy to the sync folder. Reconnect the folder, or download a backup instead.');
     }
     const writable = await fh.createWritable();
     try {
@@ -159,8 +159,8 @@ async function checkpointDirectorySyncPause(params: {
   throw new BackgroundPausedError('Folder Sync', {
     checkpointSummary:
       queuedCount === params.incomingOps.length
-        ? `${queuedCount} peer delta operation(s) saved safely before background pause.`
-        : `${queuedCount} of ${params.incomingOps.length} peer delta operation(s) could be saved before background pause; the rest were not queued.`,
+        ? `${queuedCount} new sync change(s) from other devices were saved safely before the app paused. Return to the app to resume the folder sync.`
+        : `${queuedCount} of ${params.incomingOps.length} new sync change(s) from other devices were saved before the app paused; the rest were not saved. Return to the app to resume the folder sync.`,
   });
 }
 
@@ -250,11 +250,11 @@ async function runDirectorySyncWithHandle(params: {
       )
     : plainDeltaJson;
   if (typeof params.dirHandle.getFileHandle !== 'function') {
-    throw new Error('Selected sync folder handle does not support writing files.');
+    throw new Error('This browser cannot write files in the selected sync folder. Choose another folder, or use Share / Export Device Delta instead.');
   }
   const deltaHandle = await params.dirHandle.getFileHandle(deltaFilename, { create: true });
   if (typeof deltaHandle.createWritable !== 'function') {
-    throw new Error('Selected sync folder delta handle does not support createWritable().');
+    throw new Error('This browser cannot save sync changes in the selected sync folder. Choose another folder, or use Share / Export Device Delta instead.');
   }
   const deltaWritable = await deltaHandle.createWritable();
   try {
@@ -298,7 +298,7 @@ async function runDirectorySyncWithHandle(params: {
     create: true,
   });
   if (typeof masterHandle.createWritable !== 'function') {
-    throw new Error('Selected sync folder master handle does not support createWritable().');
+    throw new Error('This browser cannot save the backup copy in the selected sync folder. Choose another folder, or use Share / Export Device Delta instead.');
   }
   const masterWritable = await masterHandle.createWritable();
   try {
@@ -406,7 +406,7 @@ export async function syncWithPickedDirectory(params: {
     ).showDirectoryPicker;
     if (!picker) {
       throw new Error(
-        'Folder Sync API is not supported in this browser. Use Web Share or manual delta export instead.'
+        'This browser cannot open a shared folder directly. Use Share / Export Device Delta or Merge Peer Delta Files instead.'
       );
     }
     dirHandle = await picker({ id: 'pedigree-backup-sync', mode: 'readwrite' });

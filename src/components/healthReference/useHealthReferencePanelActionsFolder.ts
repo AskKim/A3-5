@@ -67,7 +67,7 @@ export function useHealthReferencePanelActionsFolder(
           return;
         }
         setPanelError(
-          err instanceof Error ? err.message : 'Could not connect veterinary PDF folder.'
+          'Could not connect the vet PDF folder. Choose the folder again and allow read access, or open PDF files directly instead.'
         );
       }
     });
@@ -87,7 +87,9 @@ export function useHealthReferencePanelActionsFolder(
       } catch (err: unknown) {
         // User-canceled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') return;
-        setPanelError(err instanceof Error ? err.message : 'Folder permission request failed.');
+        setPanelError(
+          'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly instead.'
+        );
       }
     });
   }, [folderLock, vetDocs, setPanelError, setStatus, setFolderEntries, setScanTruncated, handleMapRef]);
@@ -103,9 +105,11 @@ export function useHealthReferencePanelActionsFolder(
           setFolderEntries(scan.entries);
           setScanTruncated(scan.truncated);
         }
-      } catch (err: unknown) {
+      } catch {
         // Surfaced to user via setPanelError.
-        setPanelError(err instanceof Error ? err.message : 'Could not refresh PDF folder list.');
+        setPanelError(
+          'Could not refresh the vet PDF folder list. Try again, or open PDF files directly instead.'
+        );
       }
     });
   }, [folderLock, vetDocs, setPanelError, setStatus, setFolderEntries, setScanTruncated, handleMapRef]);
@@ -222,7 +226,7 @@ export function useHealthReferencePanelActionsFolder(
           const fileHandle = handleMapRef.current.get(entry.id);
           if (!fileHandle) {
             throw new Error(
-              'PDF file handle is unavailable. Click "Refresh List" to re-scan the folder.'
+              'This PDF is not in the folder list any more. Click "Refresh List" to scan the folder again, or open the PDF file directly instead.'
             );
           }
           const loaded = await vetDocs.readVetPdfFromHandle(fileHandle, entry.name);
@@ -232,7 +236,9 @@ export function useHealthReferencePanelActionsFolder(
         } else {
           const picked = pickedFileMapRef.current.get(entry.id);
           if (!picked) {
-            throw new Error('Selected file is no longer cached in this browser session.');
+            throw new Error(
+              'This PDF is no longer open in this tab. Open the PDF file directly instead.'
+            );
           }
           blob =
             picked.type === 'application/pdf'
@@ -258,8 +264,17 @@ export function useHealthReferencePanelActionsFolder(
           blob,
         });
       } catch (err: unknown) {
-        // Surfaced to user via setPanelError.
-        setPanelError(err instanceof Error ? err.message : 'Could not open PDF document.');
+        const message = err instanceof Error ? err.message : '';
+        const plain =
+          message.startsWith('This PDF is not in the folder list') ||
+          message.startsWith('This PDF is no longer open') ||
+          message.startsWith('Could not open "') ||
+          message.startsWith('"');
+        setPanelError(
+          plain
+            ? message
+            : 'Could not open this PDF from the connected folder. Refresh the list, or open the PDF file directly instead.'
+        );
       }
     });
   }, [pdfOpenLock, setPanelError, handleMapRef, pickedFileMapRef, activePreviewUrlRef, setPreview, vetDocs]);
@@ -269,9 +284,11 @@ export function useHealthReferencePanelActionsFolder(
     setPanelError(null);
     try {
       await downloadPdf(preview.fileName, preview.blob);
-    } catch (err: unknown) {
+    } catch {
       // Surfaced to user via setPanelError.
-      setPanelError(err instanceof Error ? err.message : 'Could not save PDF copy.');
+      setPanelError(
+        'Could not save a copy of this PDF. Try again, or use your browser share or save option instead.'
+      );
     }
   }, [preview, setPanelError, downloadPdf]);
 

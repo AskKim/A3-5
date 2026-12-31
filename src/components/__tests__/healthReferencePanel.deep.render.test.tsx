@@ -632,7 +632,11 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.connect.mockRejectedValueOnce(new Error('Picker could not open'));
     fireEvent.click(screen.getByRole('button', { name: 'Connect Vet PDF Folder' }));
     await waitForPortSettled(mocks.connect, 0, 'rejected');
-    expect(await screen.findByText('Picker could not open')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Could not connect the vet PDF folder. Choose the folder again and allow read access, or open PDF files directly instead.'
+      )
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss error' }));
     const abort = Object.assign(new Error('cancelled'), { name: 'AbortError' });
@@ -669,7 +673,11 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     await screen.findByText(/Needs re-authorization/);
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
     await waitForPortSettled(mocks.reauthorize, 1, 'rejected');
-    expect(await screen.findByText('Permission prompt was dismissed.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly instead.'
+      )
+    ).toBeTruthy();
   });
 
   it('refreshes the scan with the truncation cap, filters PDFs and disconnects', async () => {
@@ -743,7 +751,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.state.meta = { ...mocks.state.meta, folderName: 'Vet PDFs', pdfCount: 1 };
     renderPanel();
     fireEvent.click(await screen.findByRole('button', { name: 'Open PDF' }));
-    expect(await screen.findByText(/PDF file handle is unavailable/)).toBeTruthy();
+    expect(await screen.findByText(/This PDF is not in the folder list any more/)).toBeTruthy();
     expect(screen.queryByTitle(/PDF preview/)).toBeNull();
   });
 

@@ -24,7 +24,7 @@ import {
   mergeEnteredAnimalIdsWithResults,
   normalizeShowResults,
 } from '@askkim/pedigree-shows/showResults';
-import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
+import { getImageOptimizerPort, PHOTO_PREPARE_FAILED_SENTENCE } from '@app/ports/imageOptimizer';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { nowEpochMs } from '../../domain/models/helpers';
 import { SHOW_SANCTIONS } from '../../domain/models';
@@ -173,9 +173,9 @@ export function useShowsScreenFormHandlers(ctx: ShowsScreenHandlerCtx) {
           ].slice(0, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT),
         }));
       }
-    } catch (err) {
+    } catch {
       // Surfaced to user via setShowPhotoError.
-      setShowPhotoError(err instanceof Error ? err.message : 'Unable to process the certificate image.');
+      setShowPhotoError(PHOTO_PREPARE_FAILED_SENTENCE);
     } finally {
       ctx.setShowPhotoBusyAnimalId(null);
     }
