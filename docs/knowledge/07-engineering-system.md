@@ -265,7 +265,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-ownership` | `0.1.0-alpha.1` | 4 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.3` | 16 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
 | `@askkim/pedigree-sample-data` | `0.1.0-alpha.1` | 7 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
-| `@askkim/pedigree-shows` | `0.1.0-alpha.3` | 42 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
+| `@askkim/pedigree-shows` | `0.1.0-alpha.3` | 43 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
 | `@askkim/pedigree-tasks` | `0.1.0-alpha.1` | 6 | Extracted `tasks` plugin package (species task list route, hub task block, print helpers, CSV import, snooze/zone filters, seasonal task packs), pinned exact on npm. |
 | `@askkim/pwa-cloud-sync` | `0.1.0-alpha.1` | 3 | Generic `cloud-sync` PWA plugin package (Drive AppFolder / OneDrive AppRoot sync, delta chunking, rolling backups, quota circuit breaker), pinned exact on npm. |
 | `@askkim/pwa-diagnostics` | `0.1.0-alpha.5` | 7 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
@@ -390,8 +390,8 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 125,760 | grep the file path you care about |
-| `MODULES.md` | 186,282 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 125,979 | grep the file path you care about |
+| `MODULES.md` | 186,392 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,278 | `npm run owner:queue` |
