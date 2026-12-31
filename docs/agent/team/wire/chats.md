@@ -35,6 +35,13 @@ marker, newest first.
 - Ref: Report (to file): AskKim/staging plans/reports/TAP_TARGETS_CONTRAST_PHONE_2026-12-31.md; base A3-5 main 251cb0cbe; docs-only wire commit to land on main.
 - Do not repeat: No src/, chunk, scripts/chunk-budget.json, vite.config.ts, src/sw.ts or parked PrintPreviewModal split change; owner files the report from the reply; wait for Merge Train landing.
 - Chat: tap-targets-look-2026-12-31
+### 2026-12-31 11:12 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 12 (Counts after a stress run) code look on fresh origin/main 4f3c61198: found 6 disagreements — Storage Stress Clear's batch delete cascades keeper photos/care logs/wool/reservations/tasks attached to stress rows while reporting only 361 stress rows; Find the edge says Refused at 5 rows while 9 are on disk after a partial batch; failed Clear keeps showing 361 marked and retry reports 361 removed when 331 remain; Last numbers 'already on disk' reads stale snapshot (0 vs 361, or 361 vs 0 after Clear); Admin Quick Add Clear quick-add rabbits (42) counts 25 rabbits + 17 photos; keeper species profile gives own-records 0 vs blocking 1. Clear ownership checked for Storage Stress, Admin Quick Add, Tasks, Hub Clear Non-Testing. No app code, no src/ edit, zero bundle change.
+- Ref: Report path plans/reports/STRESS_COUNTS_2026-12-31.md in AskKim/staging; base A3-5 main 4f3c61198; full report text in chat reply for owner to file; docs-only wire commit to follow and land on main.
+- Do not repeat: No app code, src/, test, chunk budget, vite.config.ts, src/sw.ts or precache change; owner to file the report at plans/reports/STRESS_COUNTS_2026-12-31.md; wait for Merge Train landing.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
