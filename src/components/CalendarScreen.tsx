@@ -27,9 +27,11 @@ import { useCalendarScreen } from './calendarScreen/useCalendarScreen';
 import { CalendarAgenda } from './calendarScreen/CalendarAgenda';
 import { CalendarDayPanel } from './calendarScreen/CalendarDayPanel';
 import { CalendarMonthGrid } from './calendarScreen/CalendarMonthGrid';
+import { listUpcomingShowClassTransitions } from '../domain/showClassTransitions';
 
 export function CalendarScreen(props: CalendarScreenProps) {
   const s = useCalendarScreen(props);
+  const classTransitions = listUpcomingShowClassTransitions(props.animals, s.today, 60);
 
   return (
     <div className="space-y-5">
@@ -176,6 +178,27 @@ export function CalendarScreen(props: CalendarScreenProps) {
           )}
         </div>
       )}
+
+      <section
+        role="status"
+        aria-live="polite"
+        className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 space-y-2"
+      >
+        <h2 className="font-display text-base font-semibold">Upcoming show class changes</h2>
+        {classTransitions.length === 0 ? (
+          <p className="text-base text-[var(--workspace-muted)] break-words">
+            No show class changes in the next 60 days.
+          </p>
+        ) : (
+          <ul className="space-y-1.5">
+            {classTransitions.map((item) => (
+              <li key={item.animalId + item.dateIso} className="text-base break-words">
+                {item.message}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {s.view === 'month' ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">

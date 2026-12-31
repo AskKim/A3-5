@@ -306,6 +306,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/litterGrowthRace.ts` — `pedigree-domain` — Pure 4/6/8-week litter growth race helper for WO-105.
 - `src/domain/showTableCard.ts` — `pedigree-domain` — Pure Show-Table Mode card helper for WO-106: ear number, class, variety, sex, weight and placement state, with UTC YYYY-MM-DD date maths and no invented values.
 - `src/domain/showHoldStatus.ts` — `pedigree-domain` — Pure show-hold warning helper for WO-108: validates one hold, finds active holds with UTC YYYY-MM-DD date maths, and builds the plain-English warning line for the Pairing Logger.
+- `src/domain/showClassTransitions.ts` — `pedigree-domain` — Pure show class age-out helper for WO-110: 6-month Junior age-out and 8-month Senior boundary from the repo's rabbit class table, UTC month-shift date maths, and safe empty results for bad input.
 - `src/domain/litterKitCount.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/lostAndFound.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
