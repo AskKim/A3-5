@@ -11,6 +11,9 @@ import {
   favoriteTripToMileageDraft,
   addDaysYmd,
   diffDaysYmd,
+  getFavoriteTripStorageKey,
+  isYmdDate,
+  isValidFavoriteTripDate,
   normalizeYmd,
   isValidYmd,
   MAX_FAVORITE_TRIPS,
@@ -191,5 +194,166 @@ describe('favoriteTrips', () => {
     saveFavoriteTrip('Rabbit', { label: 'X', origin: '', destination: 'D', miles: 1 }, st);
     // No mileage key written
     expect(st.getItem('pedigree.mileage')).toBeNull();
+  });
+
+  it('normalizes species keys and fills label, rate and flag defaults', () => {
+    expect(getFavoriteTripStorageKey('Guinea Pig')).toBe('pedigree.favoriteTrip.v1.guinea_pig');
+    expect(getFavoriteTripStorageKey('   ')).toBe('pedigree.favoriteTrip.v1.default');
+    expect(getFavoriteTripStorageKey(7)).toBe('pedigree.favoriteTrip.v1.default');
+
+    const t = sanitizeFavoriteTrip(
+      {
+        id: 't-new',
+        origin: 'Home',
+        destination: 'Vet',
+        roundTripMiles: '12.34',
+        vehicleName: 'Truck',
+        purpose: 'Vet Visit',
+        rate: '67.5',
+        taxDeductible: false,
+        notes: 42,
+        linkedShow: 'show-9',
+        roundTrip: false,
+        _rev: 3,
+        createdAt: '2026-01-01T00:00:00.000Z',
+      },
+      false
+    );
+    expect(t).not.toBeNull();
+    expect(t).toMatchObject({
+      label: 'Home → Vet',
+      miles: 12.3,
+      roundTripMiles: 12.3,
+      roundTrip: false,
+      vehicleLabel: 'Truck',
+      purpose: 'Veterinary',
+      rateCentsPerMile: 68,
+      taxDeductible: false,
+      notes: '42',
+      linkedShowId: 'show-9',
+      _rev: 3,
+    });
+    expect(t!.id).toBe('t-new');
+    expect(sanitizeFavoriteTrip({ destination: 'D', miles: 1 }, false)).toBeNull();
+    expect(sanitizeFavoriteTrip({ name: 'Named', miles: -1 }, true)).toBeNull();
+    expect(sanitizeFavoriteTrip({ title: 'Titled', miles: 0.04, rate: -5 }, true)).toMatchObject({
+      label: 'Titled',
+      miles: 0,
+      rateCentsPerMile: undefined,
+    });
+  });
+
+  it('supports storage and trip overloads, upserts by id, and rejects full lists', () => {
+    const st = makeStorage();
+    expect(saveFavoriteTrip('Rabbit', st)).toBe(false);
+    expect(saveFavoriteTrip('Rabbit', { destination: 'X', miles: 2 }, st)).toBe(true);
+    expect(saveFavoriteTrip(st, { id: 'id-1', destination: 'Y', miles: 3 })).toBe(true);
+    expect(saveFavoriteTrip(st, { destination: 'no id field', miles: 4 })).toBe(true);
+    expect(saveFavoriteTrip(st, 'bad')).toBe(false);
+    expect(saveFavoriteTrip('not-an-object', st)).toBe(false);
+    expect(loadFavoriteTrips(st)).toHaveLength(2);
+    expect(loadFavoriteTrips('Rabbit', st)).toHaveLength(1);
+
+    const saved = loadFavoriteTrips('default', st);
+    const firstId = saved[0].id;
+    expect(saveFavoriteTrip('default', { id: firstId, label: 'Updated', destination: 'Z', miles: 9 }, st)
+    ).toBe(true);
+    const afterUpdate = loadFavoriteTrips('default', st);
+    expect(afterUpdate).toHaveLength(2);
+    expect(afterUpdate.find((trip) => trip.id === firstId)?.miles).toBe(9);
+
+    const full = makeStorage();
+    for (let i = 0; i < MAX_FAVORITE_TRIPS; i++) {
+      expect(saveFavoriteTrip('Rabbit', { id: `id-${i}`, destination: `D${i}`, miles: 1 }, full)).toBe(true);
+    }
+    expect(saveFavoriteTrip('Rabbit', { id: 'overflow', destination: 'D', miles: 1 }, full)).toBe(false);
+  });
+
+  it('handles corrupt, non-array and blocked storage safely', () => {
+    const corrupt = makeStorage();
+    corrupt.setItem('pedigree.favoriteTrip.v1.rabbit', '{bad');
+    expect(loadFavoriteTrips('Rabbit', corrupt)).toEqual([]);
+    const nonArray = makeStorage();
+    nonArray.setItem('pedigree.favoriteTrip.v1.rabbit', JSON.stringify({ x: 1 }));
+    expect(loadFavoriteTrips('Rabbit', nonArray)).toEqual([]);
+    const blank = makeStorage();
+    blank.setItem('pedigree.favoriteTrip.v1.rabbit', '  ');
+    expect(loadFavoriteTrips('Rabbit', blank)).toEqual([]);
+    const throwing = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('full');
+      },
+    };
+    expect(loadFavoriteTrips('Rabbit', throwing)).toEqual([]);
+    expect(saveFavoriteTrip('Rabbit', { destination: 'D', miles: 1 }, throwing)).toBe(false);
+    expect(loadFavoriteTrips('Rabbit', null)).toEqual([]);
+    expect(saveFavoriteTrip('Rabbit', { destination: 'D', miles: 1 }, null)).toBe(false);
+  });
+
+  it('handles delete and clear overloads and birthday-style date edges', () => {
+    const st = makeStorage();
+    saveFavoriteTrip('Rabbit', { id: 'a', destination: 'D', miles: 1 }, st);
+    expect(deleteFavoriteTrip('a', st)).toBe(true);
+    expect(deleteFavoriteTrip('Rabbit', st)).toBe(true);
+    expect(deleteFavoriteTrip('Rabbit', '')).toBe(false);
+    expect(deleteFavoriteTrip(42, 'a')).toBe(false);
+    expect(deleteFavoriteTrip('Rabbit', 'missing', st)).toBe(true);
+    expect(clearFavoriteTrips(st)).toBe(true);
+    expect(clearFavoriteTrips('Rabbit', null)).toBe(false);
+
+    expect(isValidFavoriteTripDate('2026-01-01')).toBe(true);
+    expect(isYmdDate('bad')).toBe(false);
+    expect(isValidFavoriteTripDate(null)).toBe(false);
+    expect(normalizeYmd('bad')).toBe('');
+    expect(normalizeYmd(20260101)).toBe('');
+    expect(addDaysYmd('2026-01-01', 'nope')).toBeNull();
+    expect(addDaysYmd('2026-01-31', 1)).toBe('2026-02-01');
+    expect(diffDaysYmd('bad', '2026-01-06')).toBeNull();
+    expect(diffDaysYmd('2026-01-01', null)).toBeNull();
+  });
+
+  it('builds show and trip mileage drafts with options and fallbacks', () => {
+    const fromShow = buildMileageDraftFromShow(null, {
+      species: 'Goat',
+      origin: 'Barn',
+      vehicleLabel: 'Van',
+      rateCentsPerMile: 70,
+      todayIso: '2026-12-27',
+    }) as any;
+    expect(fromShow).toMatchObject({
+      species: 'Goat',
+      origin: 'Barn',
+      destination: 'Show',
+      dateIso: '2026-12-27',
+      vehicleLabel: 'Van',
+      rateCentsPerMile: 70,
+      notes: '',
+    });
+
+    const namedShow = buildMileageDraftFromShow(
+      makeShow({ location: '', name: 'County Fair', eventDateIso: '2026-06-01' }),
+      { todayIso: '2026-12-27' }
+    ) as any;
+    expect(namedShow.destination).toBe('County Fair');
+    expect(namedShow.notes).toBe('Show: County Fair');
+    expect(namedShow.dateIso).toBe('2026-06-01');
+
+    const fromTrip = favoriteTripToMileageDraft(
+      { id: 't1', destination: 'Mill', miles: 5, linkedShowId: 'show-1', rateCentsPerMile: 60 },
+      { species: 'Goat', dateIso: '2026-12-27', linkedShowId: 'show-2' }
+    ) as any;
+    expect(fromTrip).toMatchObject({
+      species: 'Goat',
+      dateIso: '2026-12-27',
+      linkedShowId: 'show-2',
+      rateCentsPerMile: 60,
+    });
+    const badOptionDate = favoriteTripToMileageDraft({ destination: 'Mill', miles: 5 }, {
+      dateIso: 'bad',
+    }) as any;
+    expect(badOptionDate.dateIso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });
