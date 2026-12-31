@@ -963,7 +963,7 @@ export function buildBuiltinExporterDescriptors(
     name: 'Evans XML export',
     formatExtension: '.XML',
     category: 'external_schema',
-    targetPlatform: 'Evans XML export',
+    targetPlatform: 'ExportedData XML',
     scopeMode: 'species_required',
     supportsSpeciesFilter: true,
     status: 'ready',
