@@ -367,12 +367,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'growth',
     title: 'Growth & Survival Lab',
     summary:
-      'Comparative weight-at-age curves, rate of gain (ADG) charts, target curves and litter survival rankings.',
+      'Comparative weight-at-age and ADG charts, target curves, seasonal litter survival curves and parent rankings.',
     suite: 'src/components/__tests__/growthAndSurvivalLab.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s HIDE-GROWTH-1 ruling (2026-12-15). Route id — owned by breeding; hiding it removes the Growth & Survival Lab screen, its Breeding page button, the top-bar link, the animal-page Growth Chart button, the herd bulk Compare Rate of Gain button and the litter outcome milestones card. Stored weights, target curves and milestones stay readable in backups and imports.',
+      'Hidden by Kim’s HIDE-GROWTH-1 ruling (2026-12-15). Route id — owned by breeding; hides the screen, Breeding page button, top-bar/More links, animal-page Growth Chart button and weight trend chart, herd Compare Rate of Gain button and Litter Weight-Gain Milestones card. Weights, care entries, target curves, milestones stay in backups and imports; Log weight or care stays.',
   },
   pedigree: {
     id: 'pedigree',
