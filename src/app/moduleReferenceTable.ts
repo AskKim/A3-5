@@ -408,12 +408,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'economics',
     title: 'Economics & 4-H Ledger',
     summary:
-      'Income and expenses, per-animal profitability, processing schedules and the youth project book.',
+      'Ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books.',
     suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden because the Economics ledger is not part of this release. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden: not released. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go. Next build stubs screen.',
   },
   crm: {
     id: 'crm',
@@ -439,35 +439,35 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   memo: {
     id: 'memo',
-    title: 'Species memo',
+    title: 'Memo Pad',
     summary:
-      'Permanent scratch pad per species, opened from that species panel, with basic formatting. With saved text, that species panel on the All Species home screen raises a dismissible “Memo Pad Notes” reminder with a preview and an Open Pad button.',
+      'Memo Pad: permanent scratch pad per species and a shared All Species pad, with formatting, templates, preview, autosave, Dashboard pin and feed run list.',
     suite: 'src/domain/__tests__/speciesMemo.test.ts',
     evidence: 'untested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the memo screen, its dashboard cards, and the home-panel reminder that opens it. The change lands at the next build.',
+      'Route id — hides the memo screen, nav, menu and phone More entries, home Memo buttons, dashboard pinned memo card and Memo Pad tile; saved pads stay. /memo/ falls to Home with no notice. The change lands at the next build.',
   },
   journal: {
     id: 'journal',
     title: 'Personal Journal',
-    summary: 'Dated journal entries per species, attached to animals when it matters.',
+    summary: 'Species journal: dated rich notes and checklists, colour categories, stars, pinning, #tags, search, photos, linked animals, dictation, Markdown, CSV and print export.',
     suite: 'src/components/__tests__/journalScreen.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s choice (2026-12-12) for the lean V3 release; turning it on needs a real door in the same change. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s choice (2026-12-12) for the lean V3 release; turning it on needs a real door in the same change, or it is a screen with no way in. Route id — removes the screen and its chunk in the next build, J shortcut, hub tile, empty-hub launcher, Memo Pad button and phone More entry; /journal/ falls to Home with no notice.',
   },
   judge: {
     id: 'judge',
-    title: "Judge's Notebook",
+    title: "The Judge's Notebook",
     summary:
-      'Show judging: clubs, assignments and expenses, kept separate from the herd economics ledger.',
+      'Show judging: bids, contracts, clubs, mileage and expenses; CSV and annual report exports.',
     suite: 'src/components/__tests__/judgeNotebook.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Judge’s Notebook stays off for now and may return on its own with its own proof. Route id — also removed from the dashboard cards.',
+      'Hidden by Kim’s 2026-12-14 decision: stays off; may return alone with its own proof. Route id — removes screen, G shortcut, dashboard card and Settings toggle; links go Home.',
   },
   genetics: {
     id: 'genetics',
@@ -500,7 +500,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s ruling (2026-12-13): Shows goes out of sight and returns later with legs and judges. Hides the Shows & Events screen and its screen chunk, the whole Shows & Events card and its "Open Shows & Events" button on the species hub, the Shows tile in the hub pulse strip, the Shows entry in the phone More sheet, the Show Season Kickoff pack in Seasonal Checklists, Show Legs Won in the animal editor, the show parts of the care journal heading and its show entries, the show counts and show events in the Breeding Calendar, and the show columns and metrics in the Male and Female reports; show records stay on the animal and its Show Legs / GC honors block and awards line stay, and the judge notebook in judge is unaffected.',
+      'Hidden by Kim’s ruling (2026-12-13): Shows returns later with legs and judges. Hides the Shows & Events screen and chunk, its hub card and "Open Shows & Events" button, hub pulse tile, phone More entry, Show Season Kickoff pack in Seasonal Checklists, Show Legs Won in the animal editor, the care journal show heading and entries, show counts and events in the Breeding Calendar, and show columns and metrics in the Male and Female reports; show records, animal Show Legs / GC honors block and awards line stay, and the judge notebook is unaffected.',
   },
   'e-legs': {
     id: 'e-legs',
@@ -511,7 +511,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s ruling (2026-12-13): E-Legs is hidden and the legs an animal earned stay on the animal; the screen returns with legs and judges. Hides the E-Legs screen and its screen chunk plus the E-Legs button on the herd screen (stubbed out of the build), and the E-Leg certificate thumbnails and their captions on the animal profile (the E-Leg Certificates heading and its count stay); show records and certificate photos stay in shows, the animal profile keeps its read-only leg summary, and no leg count changes.',
+      'Hidden by Kim’s ruling (2026-12-13): E-Legs is hidden and the legs an animal earned stay on the animal; the screen returns with legs and judges. Hides the E-Legs screen and chunk, the E-Legs button on the herd screen (stubbed out of the build), and E-Leg certificate thumbnails and captions on the animal profile (the E-Leg Certificates heading and count stay); show records and certificate photos stay in shows, the profile keeps its read-only leg summary, and no leg count changes.',
   },
   calendar: {
     id: 'calendar',

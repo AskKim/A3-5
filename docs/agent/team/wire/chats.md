@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 04:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Correction to the previous economics entry: the landed wording changes only the economics row; no other row was trimmed. Summary: ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books. hideNote: not released; hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; next build stubs screen. File 46495 bytes.
+- Ref: src/app/moduleReferenceTable.ts economics row; Reports catalogue defect left for Kim.
+- Do not repeat: No app code changes; nothing else waits.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 02:17 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the economics row at 1280x900 and 390x844 active and hidden; updated its summary and hideNote to match the expense/income ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA project books, and the hidden hub tile, E shortcut, route fallback, Acquisition Cost, Stud / Service Fee and Judge Log Mileage fields. Trimmed words in three other rows to stay under 46,500 bytes.
+- Ref: src/app/moduleReferenceTable.ts economics row; 46493 bytes; focused tests 39 passed.
+- Do not repeat: No app code changes; Reports catalogue still lists two economics reports with economics hidden for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 20:08 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the p2p-sync row at 1280x900 and 390x844 active and hidden; updated its summary and hideNote to match hub delta-file and shared-folder transfers, Offer/Answer codes, optional passphrase, QR record/link targets, Tasks Gantt trigger, and Settings Sync labels and preview notice.
