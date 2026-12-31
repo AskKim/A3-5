@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:05 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Raised keeper precache ceiling 4695 to 4699 KiB (Kim's word, 4 KiB room for BenchQuickAddModal R10(b) split); anchors updated in data.json and HUMAN_QUEUE.md
+- Ref: merge sha 251cb0cbe3904799d8b4826207ae3110b7949acc (raise commit de1e635e0); keeper precacheKiB 4699; measured keeper 4697.02 KiB; dev preview 5022 KiB unchanged
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 10:47 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 
 - Did: Idle shape 6 look on fresh origin/main f1c7c1595 (no app code or bundle bytes changed): worked out the longest keeper form, Edit Animal (AnimalEditorModal), from current code with both optional folds open — 38 tab stops (28 closed) for the sample edit, including the two new Breed/Variety arrow buttons and the Sire/Dam Clear buttons; found invalid role=st on the Active Medication Withdrawal notice (invisible to screen readers), hidden aria-hidden birth date focused in the no-showPicker fallback, focus lost after save when the Sold/Deceased offload prompt replaces the form, focus lost when save warning Keep Editing or conflict Reload This Animal buttons unmount, Ear Number collision Edit focus overwritten by useAccessibleDialog cleanup, stale field focus after unsaved-changes Keep editing (buttons not tracked), native date fields taking four Tab presses, closed folds skipping 10 controls, and the current stop order still placing the optional owner/cost/sale fold before Breed/Variety/Birth/Weight; carried open owner calls A11/A12 with current paths; full report text delivered in chat for AskKim/staging.
