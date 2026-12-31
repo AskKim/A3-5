@@ -41,3 +41,9 @@ describe('verify-a11y-keyboard', () => {
     expect(keyboardScrollerProblems([{ file: 'D.ts', text }])).toEqual([]);
   });
 });
+
+describe('verify-a11y-keyboard empty input', () => {
+  it('fails on an empty source list instead of going green', () => {
+    expect(keyboardScrollerProblems([]).length).toBeGreaterThan(0);
+  });
+});

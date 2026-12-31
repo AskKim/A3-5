@@ -132,6 +132,7 @@ function elementEnd(text: string, start: number, openEnd: number): number | null
  * child cannot be scrolled with a keyboard on the browsers this app supports.
  */
 export function overflowContainerProblems(sources: SourceFile[]): string[] {
+  if (sources.length === 0) return ['no source files to scan; an empty scan hides every overflow container'];
   const problems: string[] = [];
   const reported = new Set<string>();
 
@@ -190,6 +191,7 @@ export function overflowContainerProblems(sources: SourceFile[]): string[] {
 }
 
 export function keyboardScrollerProblems(sources: SourceFile[]): string[] {
+  if (sources.length === 0) return ['no source files to scan; an empty scan hides every keyboard scroller'];
   const problems: string[] = [];
 
   for (const { file, text } of sources) {
@@ -240,10 +242,18 @@ const invokedDirectly =
   path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (invokedDirectly) {
+  if (!fs.existsSync(SCAN_ROOT)) {
+    console.error(`[verify:a11y-keyboard] FAIL — scan root is missing: ${SCAN_ROOT}`);
+    process.exit(1);
+  }
   const sources = collectFiles(SCAN_ROOT).map((file) => ({
     file: path.relative(ROOT, file),
     text: fs.readFileSync(file, 'utf8'),
   }));
+  if (sources.length === 0) {
+    console.error(`[verify:a11y-keyboard] FAIL — no source files found under ${SCAN_ROOT}; an empty scan hides every scroller.`);
+    process.exit(1);
+  }
   const problems = [...keyboardScrollerProblems(sources), ...overflowContainerProblems(sources)];
   if (problems.length > 0) {
     console.error('verify:a11y-keyboard failed:');

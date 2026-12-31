@@ -29,6 +29,28 @@ const COMPONENTS = path.join(ROOT, 'src/components');
 const STORE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)['"][^'"]*hooks\/useWorkspaceStore['"]/;
 const FACADE_IMPORT = /from '[^']*workspaceStore\/storeFacades'/;
 
+export interface FacadeDoorInput {
+  relative: string;
+  text: string;
+}
+
+export function facadeDoorProblems(files: FacadeDoorInput[]): string[] {
+  if (files.length === 0) {
+    return ['no component files to scan; an empty scan hides every facade door'];
+  }
+  const out: string[] = [];
+  for (const { relative, text } of files) {
+    if (STORE_IMPORT.test(text)) {
+      out.push(`${relative} imports the workspace store directly — take the shape from the facades instead`);
+      continue;
+    }
+    if (relative.endsWith('StoreProps.ts') && !FACADE_IMPORT.test(text)) {
+      out.push(`${relative} is a store-props builder but reads no facade — map through the facades`);
+    }
+  }
+  return out;
+}
+
 const problems: string[] = [];
 let checked = 0;
 
@@ -46,20 +68,23 @@ const walk = (dir: string): string[] => {
   return out;
 };
 
-for (const file of walk(COMPONENTS)) {
-  const relative = path.relative(ROOT, file).split(path.sep).join('/');
-  const text = fs.readFileSync(file, 'utf8');
-  checked += 1;
-  if (STORE_IMPORT.test(text)) {
-    problems.push(
-      `${relative} imports the workspace store directly — take the shape from the facades instead`
-    );
-    continue;
-  }
-  if (relative.endsWith('StoreProps.ts') && !FACADE_IMPORT.test(text)) {
-    problems.push(`${relative} is a store-props builder but reads no facade — map through the facades`);
-  }
+if (!fs.existsSync(COMPONENTS)) {
+  console.error(`[verify:facades] FAIL — components directory is missing: ${COMPONENTS}`);
+  process.exit(1);
 }
+
+const componentFiles = walk(COMPONENTS);
+if (componentFiles.length === 0) {
+  console.error(`[verify:facades] FAIL — no component files found under ${COMPONENTS}; an empty scan hides every facade door.`);
+  process.exit(1);
+}
+
+const facadeInputs = componentFiles.map((file) => ({
+  relative: path.relative(ROOT, file).split(path.sep).join('/'),
+  text: fs.readFileSync(file, 'utf8'),
+}));
+checked = facadeInputs.length;
+problems.push(...facadeDoorProblems(facadeInputs));
 
 if (problems.length > 0) {
   console.error(`[verify:facades] FAIL — ${problems.length} facade-door violation(s):`);
