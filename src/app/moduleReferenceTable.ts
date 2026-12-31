@@ -397,7 +397,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'feed',
     title: 'Feed Ledger',
     summary:
-      'Feed inventory & lots: batch purchases, tag scans, allocations, cost per animal per day and biosecurity purge.',
+      'Feed inventory & lots: purchases, tag scans, allocations, cost per animal per day and biosecurity purge.',
     suite: 'src/components/__tests__/feedLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
