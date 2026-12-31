@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:25 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 25 look: crash report a keeper can produce with no terminal. Already written up on main (commit 615a6fb5e, later moved to buffy): buffy/docs/agent/state/crash-report-without-terminal-2026-12-18.md. No new report produced this turn.
+- Ref: Compared against the existing shape 25 page (crash-report-without-terminal-2026-12-18.md, now in buffy) and the crash report code (CrashErrorBoundary.tsx, crashLogger.ts, crashLogStore.ts). Shape already done; not duplicated.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Shape 43 look: offline mode on, a keeper's day walked (code read, no src edits). Report: docs/app/admin/OFFLINE_MODE_KEEPER_DAY_2026-12-31.md (full text in chat reply; filed to AskKim/staging by owner).
