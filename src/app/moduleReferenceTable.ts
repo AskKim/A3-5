@@ -460,14 +460,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   judge: {
     id: 'judge',
-    title: "Judge's Notebook",
+    title: "The Judge's Notebook",
     summary:
-      'Show judging: clubs, assignments and expenses, kept separate from the herd economics ledger.',
+      'Show judging: bids, contracts, clubs, mileage and expenses; CSV and annual report exports.',
     suite: 'src/components/__tests__/judgeNotebook.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Judge’s Notebook stays off for now and may return on its own with its own proof. Route id — also removed from the dashboard cards.',
+      'Hidden by Kim’s 2026-12-14 decision: stays off; may return alone with its own proof. Route id — removes screen, G shortcut, dashboard card and Settings toggle; links go Home.',
   },
   genetics: {
     id: 'genetics',
