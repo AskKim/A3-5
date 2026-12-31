@@ -101,6 +101,7 @@ describe('captured ideas port', () => {
     renderScreen(port);
 
     fireEvent.click(await screen.findByRole('button', { name: /remove captured idea/i }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Confirm Remove' }));
 
     const written = await waitForPortSettled<CapturedIdeaEntry[]>(remove, IDEA.id);
     expect(written).toEqual([]);
@@ -129,6 +130,7 @@ describe('captured ideas port', () => {
     await waitFor(() => expect(newPort.load).toHaveBeenCalled());
 
     fireEvent.click(screen.getByRole('button', { name: /remove captured idea/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Remove' }));
 
     const written = await waitForPortSettled<CapturedIdeaEntry[]>(newRemove, IDEA.id);
     expect(written).toEqual([]);

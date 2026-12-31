@@ -360,12 +360,12 @@ describe('SuggestionsBacklogScreen copy, export, delete and clear outcomes', () 
     actions.copyTextWithFallback.mockResolvedValue('clipboard');
     renderScreen(buildPort());
     await screen.findByText(IDEA.text);
-    fireEvent.click(screen.getByRole('button', { name: /Export \.MD/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Export \.md/ }));
     await waitFor(() => expect(actions.downloadTextFile).toHaveBeenCalledTimes(1));
     expect(actions.downloadTextFile.mock.calls[0]?.[2]).toBe('text/markdown');
     expect(await screen.findByText(/Downloaded pedigree-captured-ideas-.*\.md \(1 idea\(s\)\)/)).toBeTruthy();
     await new Promise((r) => setTimeout(r, 300));
-    fireEvent.click(screen.getByRole('button', { name: /Export \.JSON/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Export \.json/ }));
     await waitFor(() => expect(actions.downloadTextFile).toHaveBeenCalledTimes(2));
     expect(actions.downloadTextFile.mock.calls[1]?.[2]).toBe('application/json');
     expect(await screen.findByText(/Downloaded pedigree-captured-ideas-.*\.json \(1 idea\(s\)\)/)).toBeTruthy();
@@ -398,6 +398,7 @@ describe('SuggestionsBacklogScreen copy, export, delete and clear outcomes', () 
     renderScreen(buildPort({ remove }));
     await screen.findByText(IDEA.text);
     fireEvent.click(screen.getByRole('button', { name: /Remove captured idea/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Remove' }));
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
       expect.stringContaining('delete refused')
@@ -408,6 +409,7 @@ describe('SuggestionsBacklogScreen copy, export, delete and clear outcomes', () 
     renderScreen(buildPort({ remove: removeNonError }));
     await screen.findByText(IDEA.text);
     fireEvent.click(screen.getByRole('button', { name: /Remove captured idea/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Remove' }));
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
       expect.stringContaining('Could not remove idea.')
@@ -424,6 +426,7 @@ describe('SuggestionsBacklogScreen copy, export, delete and clear outcomes', () 
     const view = renderScreen(buildPort({ remove: removeLate }));
     await screen.findByText(IDEA.text);
     fireEvent.click(screen.getByRole('button', { name: /Remove captured idea/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Remove' }));
     await waitFor(() => expect(removeLate).toHaveBeenCalled());
     view.unmount();
     await act(async () => {

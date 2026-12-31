@@ -310,7 +310,7 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
 
     expect(
       await screen.findByText(
-        'Clipboard access is restricted here. Use Export .MD or Export .JSON instead.'
+        'Clipboard access is restricted here. Use Export .md or Export .json instead.'
       )
     ).toBeTruthy();
   });
@@ -319,7 +319,7 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
     renderScreen(buildPort());
     await screen.findByText(IDEA.text);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Export .MD' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export .md' }));
     await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
     const [mdName, mdBody, mdMime] = mocks.download.mock.calls[0] as unknown as string[];
     expect(mdName).toMatch(/^pedigree-captured-ideas-.*\.md$/);
@@ -333,10 +333,10 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
     // release the button instead of sleeping past it.
     await waitFor(() =>
       expect(
-        (screen.getByRole('button', { name: 'Export .JSON' }) as HTMLButtonElement).disabled
+        (screen.getByRole('button', { name: 'Export .json' }) as HTMLButtonElement).disabled
       ).toBe(false)
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Export .JSON' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Export .json' }));
     await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(2));
     const [jsonName, jsonBody, jsonMime] = mocks.download.mock.calls[1] as unknown as string[];
     expect(jsonName).toMatch(/^pedigree-captured-ideas-.*\.json$/);

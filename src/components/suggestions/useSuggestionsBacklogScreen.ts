@@ -140,28 +140,40 @@ export function useSuggestionsBacklogScreen({ ideasBacklog, backlogMarkdown, sto
           `Copied ${capturedIdeas.length} pending idea(s) as Markdown to clipboard.`
         );
       } else {
-        setIdeasError('Clipboard access is restricted here. Use Export .MD or Export .JSON instead.');
+        setIdeasError('Clipboard access is restricted here. Use Export .md or Export .json instead.');
       }
     });
   }, [capturedIdeas, exportLock, showTransientFeedback]);
 
   const handleExportMarkdown = useCallback(async () => {
     await exportLock.runLocked(async () => {
-      const markdown = buildCapturedIdeasMarkdownExport(capturedIdeas);
-      const filename = `pedigree-captured-ideas-${formatTimestampedBackupSlug()}.md`;
-      await downloadTextFile(filename, markdown, 'text/markdown');
-      if (!isMountedRef.current) return;
-      showTransientFeedback(`Downloaded ${filename} (${capturedIdeas.length} idea(s)).`);
+      try {
+        const markdown = buildCapturedIdeasMarkdownExport(capturedIdeas);
+        const filename = `pedigree-captured-ideas-${formatTimestampedBackupSlug()}.md`;
+        await downloadTextFile(filename, markdown, 'text/markdown');
+        if (!isMountedRef.current) return;
+        showTransientFeedback(`Downloaded ${filename} (${capturedIdeas.length} idea(s)).`);
+      } catch (err) {
+        // Export failure is surfaced to the user as a calm notice; no rethrow needed.
+        if (!isMountedRef.current) return;
+        setIdeasError('Could not export ideas as Markdown. Please try again.');
+      }
     });
   }, [capturedIdeas, exportLock, showTransientFeedback]);
 
   const handleExportJson = useCallback(async () => {
     await exportLock.runLocked(async () => {
-      const jsonText = buildCapturedIdeasJsonExport(capturedIdeas);
-      const filename = `pedigree-captured-ideas-${formatTimestampedBackupSlug()}.json`;
-      await downloadTextFile(filename, jsonText, 'application/json');
-      if (!isMountedRef.current) return;
-      showTransientFeedback(`Downloaded ${filename} (${capturedIdeas.length} idea(s)).`);
+      try {
+        const jsonText = buildCapturedIdeasJsonExport(capturedIdeas);
+        const filename = `pedigree-captured-ideas-${formatTimestampedBackupSlug()}.json`;
+        await downloadTextFile(filename, jsonText, 'application/json');
+        if (!isMountedRef.current) return;
+        showTransientFeedback(`Downloaded ${filename} (${capturedIdeas.length} idea(s)).`);
+      } catch (err) {
+        // Export failure is surfaced to the user as a calm notice; no rethrow needed.
+        if (!isMountedRef.current) return;
+        setIdeasError('Could not export ideas as JSON. Please try again.');
+      }
     });
   }, [capturedIdeas, exportLock, showTransientFeedback]);
 
