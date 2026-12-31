@@ -120,9 +120,9 @@
   },
   "dependencies": {
     "@askkim/binder": "0.1.0-alpha.4",
-    "@askkim/cages": "0.1.0-alpha.6",
+    "@askkim/cages": "0.1.0-alpha.7",
     "@askkim/care-log": "0.1.0-alpha.8",
-    "@askkim/health-reference": "0.1.0-alpha.4",
+    "@askkim/health-reference": "0.1.0-alpha.5",
     "@askkim/offline-pwa-engine": "0.1.0-alpha.5",
     "@askkim/pedigree-admin": "0.1.0-alpha.1",
     "@askkim/pedigree-bench": "0.1.0-alpha.1",
