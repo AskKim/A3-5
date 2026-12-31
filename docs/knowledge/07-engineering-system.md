@@ -36,7 +36,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 <!-- KB:GENERATED:GATES -->
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 35 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 36 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -47,6 +47,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:fixtures`
 - `npm run verify:active-adapter`
 - `npm run verify:docs`
+- `npm run verify:notices`
 - `npm run verify:knowledge-base`
 - `npm run verify:agent-config`
 - `npm run verify:layers`
@@ -82,11 +83,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 <!-- KB:GENERATED:SCRIPTS -->
 
-110 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+111 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (54)**
+**Verification gates (55)**
 
 | Script | Command |
 | --- | --- |
@@ -100,6 +101,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
 | `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check` |
+| `npm run verify:notices` | `tsx scripts/verify-notices.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
 | `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
@@ -410,7 +412,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `src/components/README.md` | 119,980 | `rg` it for the component name |
 | `src/domain/README.md` | 51,914 | `rg` it for the module name |
 | `scripts/README.md` | 50,981 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 36,251 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 36,552 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 <!-- /KB:GENERATED:LARGE_FILES -->
@@ -429,7 +431,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,359 |
+| `docs/knowledge/07-engineering-system.md` | 45,449 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
