@@ -200,12 +200,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'backup-vault',
     title: 'Backup vault',
     summary:
-      'Portable encrypted backup envelopes, rolling snapshots and the restore path behind Import/Export.',
+      'Portable checksummed backup envelopes, rolling snapshots and the restore path behind Import/Export.',
     suite: 'src/domain/__tests__/backupVault.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'The hub loses the local vault panel and its telemetry tile, and the panel is stubbed out of the hub chunk at the next build; the native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery.',
+      'The hub loses the local vault panel and its telemetry tile; the panel stays in the hub chunk. The native JSON/ZIP/SQLite backup and restore stay, because that is the app\'s own disaster recovery.',
   },
   'ics-calendar': {
     id: 'ics-calendar',
