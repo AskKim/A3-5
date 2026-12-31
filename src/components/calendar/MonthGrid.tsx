@@ -19,16 +19,7 @@
  */
 
 import { formatTemperatureForUnit, type BreedingCalendarDayCell, type BreedingCalendarEvent } from '@domain/breedingCalendar';
-
-const WEEKDAY_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-
-/** Long, unambiguous date for a day cell's accessible name, never a bare day number. */
-const DAY_LABEL = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
+import { formatLongDate, weekdayHeaders } from '@domain/localeFormatter';
 
 /**
  * What a screen reader hears for one day cell: the full date and how many events it holds.
@@ -42,7 +33,7 @@ export function monthGridDayLabel(cell: BreedingCalendarDayCell): string {
   const count = cell.events.length;
   const events = count === 0 ? 'no events' : `${count} ${count === 1 ? 'event' : 'events'}`;
   const holidays = cell.holidays.map((h) => h.name);
-  return [DAY_LABEL.format(date), ...holidays, events].join(', ');
+  return [formatLongDate(date), ...holidays, events].join(', ');
 }
 
 /**
@@ -131,10 +122,11 @@ export function MonthGrid({
   showMoonPhases,
   temperatureUnit,
 }: MonthGridProps) {
+  const headers = weekdayHeaders();
   return (
     <div className="min-[40rem]:max-xl:min-w-0 min-w-[760px] max-[24rem]:min-w-[2200px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
       <div className="grid grid-cols-7 gap-1 sm:gap-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
-        {WEEKDAY_HEADERS.map((d) => (
+        {headers.map((d) => (
           <div key={d} className="px-1 py-2 text-center">
             {d}
           </div>

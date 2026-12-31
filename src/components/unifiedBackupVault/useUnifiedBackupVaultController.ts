@@ -14,6 +14,7 @@ import { MAX_ZIP_ARCHIVE_BYTES, hasZipMagic, sanitizeFileName, validateUploadFil
 import { readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import { getTierStoragePolicy } from '../../domain/deviceCapability';
 import { parseIsoUtcMs, readDeclaredSchemaVersion } from '../../domain/models';
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 import { loadBackupDrillStamps, saveBackupDrillStamp } from '../../domain/backupDrillStamps';
 import type { StoredBackupDrillStamp } from '../../domain/snapshotCompare';
 import { inspectSnapshotBeforeRestorePure } from '../../domain/archiveInspector';
@@ -212,7 +213,7 @@ export function useUnifiedBackupVaultController({
         }
         setCompareState({
           title: options.isSandbox ? 'Backup Sandbox Preview' : 'Compare Backup With Current Herd',
-          subtitle: `${VAULT_KIND_LABELS[target.item.kind]} · ${new Date(target.item.createdAtIso).toLocaleString('en-US')}`,
+          subtitle: `${VAULT_KIND_LABELS[target.item.kind]} · ${formatLocalDateTime(target.item.createdAtIso)}`,
           restoreTargetKey: options.isSandbox ? null : rowKey, diff, drillSummary,
           isSandbox: Boolean(options.isSandbox),
         });
@@ -241,7 +242,7 @@ export function useUnifiedBackupVaultController({
         }
         setCompareState({
           title: options.isSandbox ? 'Backup Sandbox Preview' : 'Compare Backup With Current Herd',
-          subtitle: `${ROLLING_BACKUP_KIND_LABEL} · ${new Date(target.item.savedAtIso).toLocaleString('en-US')}`,
+          subtitle: `${ROLLING_BACKUP_KIND_LABEL} · ${formatLocalDateTime(target.item.savedAtIso)}`,
           restoreTargetKey: options.isSandbox ? null : rowKey, diff, drillSummary,
           isSandbox: Boolean(options.isSandbox),
         });

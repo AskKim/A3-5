@@ -12,6 +12,7 @@
  */
 
 import { formatByteSizePure } from './imageOptimizationSpec';
+import { formatReadableDateUtc } from './localeFormatter';
 
 /** One corrupt or set-aside copy that a storage quarantine store preserved. */
 export interface QuarantinedCopy {
@@ -61,12 +62,7 @@ export function formatQuarantineDate(iso: string): string {
   if (!trimmed) return 'Unknown date';
   const parsed = new Date(trimmed);
   if (Number.isNaN(parsed.getTime())) return 'Unknown date';
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC',
-  }).format(parsed);
+  return formatReadableDateUtc(parsed);
 }
 
 /** Plain-English label for a reason code; an unknown code names itself so nothing is guessed. */
