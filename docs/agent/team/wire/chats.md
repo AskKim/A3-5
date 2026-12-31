@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 2: backup copy refusal now names the reason. verifyDownloadedVaultBackupZip: changed-byte case -> 'This Backup Copy was changed after it was saved, so it no longer matches its saved check value. Nothing in your records was changed.'; newer-schema -> '...made by a newer version of the app. Update the app first, then restore it.'; older-schema -> '...made by an older version of the app that this build cannot read, and there is no upgrade path.' Controller restoreVaultOpfs: stored newer-schema case -> 'Could not restore this Backup Copy: it was made by a newer version of the app. Update the app first. Nothing was saved.' Commit b67d1d4fd. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, backupCopyRestore test 2/2 pass.
+- Ref: Compared against backupVault.ts verifyDownloadedVaultBackupZip and controller restoreVaultOpfs. Test expectation updated for the changed-byte case only.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:30 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Job board ready item 3: fix two dead decision citations in src/app/moduleReferenceTableData.ts. growth row now cites 2026-12-21-growth-chart-decision (was HIDE-GROWTH-1). evans row now cites 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 (was Kim's 2026-12-14 rule). Commit f4f1879ee. Table 43965 B (under 46500). Dev preview precache 5045.84 KiB (won back bytes; under 5022 baseline of 5045.87). tsc clean, verify:decisions PASS.
