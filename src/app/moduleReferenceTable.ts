@@ -323,12 +323,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'dashboard',
     title: 'Species Dashboard',
     summary:
-      'The per-species start screen: pregnancies due, today’s tasks, ready-to-breed animals and quick actions.',
+      'Per-species start screen: quick actions, kindling card, open tasks and hub modules.',
     suite: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the screen, its cards and its shortcuts. The change lands at the next build.',
+      'Route id — hiding it removes the screen, nav entry and D shortcut; home cards stay but lose Open Hub. The change lands at the next build.',
   },
   herd: {
     id: 'herd',
