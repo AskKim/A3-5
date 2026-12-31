@@ -33,5 +33,6 @@
   "verify:secret-scan",
   "verify:pages-publication",
   "verify:decisions",
+  "verify:gate-map",
   "verify:audit-budget -- --build"
 ]

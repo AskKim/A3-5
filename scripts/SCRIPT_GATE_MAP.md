@@ -17,7 +17,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/build-audit.ts` | `npm run build:audit`, app `src/domain/__tests__/windowsGates.test.ts` | Builds the all-modules audit bundle (npm run build:audit) on any OS |
 | `scripts/buildIdentity.ts` | `vite.config.ts`, app `src/__tests__/buildIdentity.test.ts`, workflow `ai-studio-1-launch-dev-repo.yml` | The one place that says which commit a build came from |
 | `scripts/buildTargets.ts` | `scripts/verify-browser-floor.ts`, `scripts/verify-syntax-floor.ts`, `vite.config.ts`, app `src/domain/__tests__/modularLayerArchitecture.test.ts`, workflow `ai-studio-1-launch-dev-repo.yml` | The browser versions the app's code is compiled for |
-| `scripts/changelog-modules.ts` | `gates.json` (`verify:changelog-modules`), `npm run changelog:modules`, `npm run verify:changelog-modules`, `scripts/check-generated-files.ts`, app `src/app/adminModuleReference.ts`, app `src/domain/__tests__/generatedFilesCheck.test.ts`, workflow `ci.yml` | Refuses a release note that offers a feature this build switches off |
+| `scripts/changelog-modules.ts` | `npm run changelog:modules`, `npm run verify:changelog-modules`, `scripts/check-generated-files.ts`, app `src/app/adminModuleReference.ts`, app `src/domain/__tests__/generatedFilesCheck.test.ts`, workflow `ci.yml` | Refuses a release note that offers a feature this build switches off |
 | `scripts/check-generated-files.ts` | `npm run check:generated-files`, `scripts/move-no-reader-docs.ts`, `scripts/verify-live-docs.ts`, app `src/domain/__tests__/generatedFilesCheck.test.ts`, workflow `generated-files-check.yml` | The daily check that generated files match fresh main |
 | `scripts/check-worker-update.ts` | `npm run check:worker-update` | Tests what a keeper's copy does when a new build ships |
 | `scripts/chunk-budget.json` | `.gitattributes`, `scripts/lib/chunk-budget-dev-preview.ts`, `scripts/lib/start-here.ts`, `scripts/measure.ts`, `scripts/start-here.ts`, `scripts/verify-audit-budget.ts`, `scripts/verify-chunk-graph.ts`, `scripts/verify-dev-preview-admin.ts`, `scripts/verify-hidden-omission.ts`, `scripts/verify-memory-budget.ts`, app `src/app/__tests__/rescuePrecache.test.ts`, … | no stated purpose |
@@ -131,6 +131,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-facades.ts` | `gates.json` (`verify:static`), `npm run verify:static`, app `src/domain/__tests__/gateScriptsFailClosed.test.ts` | The screens may only talk to the workspace through the typed facades |
 | `scripts/verify-fixtures.ts` | `gates.json` (`verify:fixtures`), `npm run verify:fixtures` | Our import samples were written here by hand, yet one of them… |
 | `scripts/verify-framework-manifest.ts` | `gates.json` (`verify:framework-manifest`), `npm run verify:framework-manifest` | The sharing plan says the framework will become a package of its own |
+| `scripts/verify-gate-map.ts` | `gates.json` (`verify:gate-map`), `npm run verify:gate-map` | Checks that this map agrees with gates.json and the files on disk |
 | `scripts/verify-hidden-boot.ts` | `npm run verify:hidden-boot` | Fails the build when a module marked hidden still sends code to… |
 | `scripts/verify-hidden-builds.ts` | `npm run verify:hidden-builds` | Builds the app with modules hidden, four ways |
 | `scripts/verify-hidden-omission.ts` | `npm run verify:hidden-omission` | A check that a switched-off screen is really gone from the built… |
@@ -172,7 +173,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/weekly-doc-sweep.ts` | app `src/app/adminWorkflows.ts`, app `src/domain/__tests__/weeklyDocSweep.test.ts`, workflow `weekly-doc-sweep.yml` | The work .github/workflows/weekly-doc-sweep.yml does each Sunday on fresh main |
 | `scripts/wire-append.ts` | `npm run wire:append` | The one command an author runs to write on the wire |
 | `scripts/wire-index.ts` | `npm run wire:index`, `scripts/check-generated-files.ts`, `scripts/lib/teamWire.ts`, `scripts/verify-live-docs.ts`, ``, app `src/domain/__tests__/generatedFilesCheck.test.ts`, workflow `ci.yml` | Rebuilds the wire index page from the author files |
-| `scripts/workflow-catalog.ts` | `gates.json` (`verify:workflows-catalog`), `npm run verify:workflows-catalog`, `npm run workflows:write` | Rebuilds the list the Admin Workflows page shows from the real workflow files |
+| `scripts/workflow-catalog.ts` | `npm run verify:workflows-catalog`, `npm run workflows:write` | Rebuilds the list the Admin Workflows page shows from the real workflow files |
 
 ## Nothing calls this
 

@@ -104,7 +104,7 @@ claim to be current.
 - **Source files:** 1402 TypeScript/TSX/CSS files, 292,687 lines.
 - **Tests:** 1114 test files, 323,792 lines, run by Vitest.
 - **Module split:** 1501 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1388 content-specific modules.
-- **npm scripts:** 110 declared in `package.json`.
+- **npm scripts:** 111 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
