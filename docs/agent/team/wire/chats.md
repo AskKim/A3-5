@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 7 first bullet: Bench / Print lands Home when pedigree hidden. src/components/bench/benchEntryCardHeader.tsx: guard the Pedigree / Print button with isAppRouteEnabled('pedigree') (same guard as Herd AnimalProfileHeader). Old behaviour: button showed and navigated to 'pedigree' even when the pedigree module was hidden, landing on Home. New behaviour: button is hidden when pedigree is hidden. Commit f4c450ac7. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, benchScreenActions.render.test.tsx 8/8 pass.
+- Ref: Compared against benchEntryCardHeader.tsx and Herd AnimalProfileHeader.tsx guards. No test expectation change needed.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:43 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Job board ready item 1: Cut ZIP message. externalImporterMessages.ts: a .zip that fails to open now says 'X is damaged or cut short. Nothing changed. Pick CSV, JSON, ZIP.' instead of 'X is not a ZIP file: it does not open as ZIP. Nothing changed. Pick CSV, JSON, ZIP.' Old words: 'is not a ZIP file: it does not open as ZIP.' New words: 'is damaged or cut short.' Commit 48d4ea277. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, externalImporterPanel render test 21/21 pass, importOutcomeMessages 15/15 pass.
