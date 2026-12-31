@@ -8,7 +8,8 @@
  * existing project and project feed-log money validation.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -320,7 +321,7 @@ describe('EconomicsLedgerScreen paths', () => {
     });
     expect(
       await screen.findByText(
-        'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+        'Could not prepare that receipt photo. Try another image file.'
       )
     ).toBeTruthy();
 
@@ -330,7 +331,7 @@ describe('EconomicsLedgerScreen paths', () => {
     });
     expect(
       await screen.findByText(
-        'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+        'Could not prepare that receipt photo. Try another image file.'
       )
     ).toBeTruthy();
   });
