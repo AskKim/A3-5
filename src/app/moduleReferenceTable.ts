@@ -489,7 +489,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides the Tasks screen, its hub launcher and hub task block, the Home task count, task alert and Week Ahead card, the phone More entry, and the calendar export and task alarm controls in Settings; task records stay and nothing is deleted.',
+      'Hides the Tasks screen, hub launcher and task block, the Home task count, task alert and Week Ahead card, the phone More entry, and task naming, calendar export and auto-send controls in Settings; task records stay. /tasks/ falls to Home with no notice.',
   },
   shows: {
     id: 'shows',
