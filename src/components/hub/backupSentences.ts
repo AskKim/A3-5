@@ -117,7 +117,7 @@ function describeDamagedArchiveRefusal(fileName: string, message: string): strin
   if (!/could not open zip archive|corrupted photos\/manifest\.json|is cut short/i.test(message)) {
     return null;
   }
-  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup.${NOTHING_CHANGED_TEXT}`;
+  return `"${fileName}" could not be opened as a backup archive: it is damaged or cut short. Pick the complete .ZIP backup.${NOTHING_CHANGED_TEXT}`;
 }
 
 /** A vault envelope is a backup, but the vault restores it, not this file picker. */
