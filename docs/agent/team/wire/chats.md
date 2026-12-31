@@ -28,10 +28,16 @@ marker, newest first.
 - Ref: Ref: AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md; source trace only, no app run; zero bundle bytes; older 2026-12-19 plan and 2026-12-21 walk noted as history.
 - Do not repeat: Do not repeat: No app-code landing; no src/, scripts/chunk-budget.json, vite.config.ts or src/sw.ts change; build and IDLE_READINGS_2026-12-31.md left as they are.
 - Chat: freebuff/bebbc3fb7728105f32951959
+### 2026-12-31 12:00 CST — chats (chat: red-main-econ-fix-2026-12-31)
+
+- Did: Fixed the stale receipt-photo error expectations in src/components/__tests__/EconomicsLedgerScreen.paths.test.tsx so both the unsafe-URL and non-Error failure cases expect the plugin sentence 'Could not prepare that receipt photo. Try another image file.'. Main e2eb3f22c was red at Verify no unit test fails that is not on the known-red list from this stale sentence (brought in by 0c79fd086). Focused test file 6/6 passed and verify:gates -- --skip-build passed; known-red list stays empty.
+- Ref: Ref: base A3-5 main e2eb3f22c; test commit fc5d8c282; wire row on queue branch; no app code.
+- Do not repeat: Do not repeat: No app code, chunk, ceiling, vite, service worker or known-red-tests.json change; no Merge Train wait beyond this landing.
+- Chat: red-main-econ-fix-2026-12-31
 
 ### 2026-12-31 11:16 CST — chats (chat: tap-targets-look-2026-12-31)
 
-- Did: Idle shape 21 phone-width tap-target and contrast look from styles/classes on origin/main 251cb0cbe (no app code, chunk, ceiling or precache change). Under the touch floor no active control is confirmed under 44 px; named the two radio-label groups with no touch floor (Animal editor Cull kind min-h-[32px]; Import preview Sample parent choice no min-height), the accepted 24x24 Home reorder arrows (3 buttons, 0 px apart), 12 active under-8 px gap clusters (2-6 px), and 2 active terracotta colour pairs that fail 4.5:1 in 4-6 preset/modes (16 base and 8 hover occurrences). Compared with retired 2026-12-27 shape 21 report 0a3fc9031 (no hasTouch stated) and 2026-12-26 touch-on report ac2ca0dae; full findings in the chat reply for staging filing.
+- Did: Idle shape 21 phone-width tap-target and contrast look from styles/classes on origin/main 251cb0cbe (no app code, chunk, ceiling or precache change). Under the touch floor no active control is confirmed under 44 px; named the two radio-label groups with no touch floor (Animal editor Cull kind min-h-[32px]; Import preview Sample parent choice no min-height), the accepted 24x24 Home reorder arrows (3 buttons, 0 px apart), 12 active under-8 px gap clusters (2-6 px), and 2 active terracotta colour pairs that fail 4.5:1 in 4-6 preset/modes (16 base and 7 hover occurrences). Compared with retired 2026-12-27 shape 21 report 0a3fc9031 (no hasTouch stated) and 2026-12-26 touch-on report ac2ca0dae; full findings in the chat reply for staging filing.
 - Ref: Report (to file): AskKim/staging plans/reports/TAP_TARGETS_CONTRAST_PHONE_2026-12-31.md; base A3-5 main 251cb0cbe; docs-only wire commit to land on main.
 - Do not repeat: No src/, chunk, scripts/chunk-budget.json, vite.config.ts, src/sw.ts or parked PrintPreviewModal split change; owner files the report from the reply; wait for Merge Train landing.
 - Chat: tap-targets-look-2026-12-31
