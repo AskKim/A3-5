@@ -907,5 +907,6 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 
 - `src/components/coatExplorer/SandboxGenotypeEditor.tsx` — `pedigree-domain` — Single-genotype editor split from `CoatExplorerSandbox.tsx`: herd seed, variety presets, prediction readout and locus allele picker grid.
 - `src/components/development/RuntimeSyncPanels.tsx` — `pedigree-domain` — Runtime & Sync workspace implementation moved from `RuntimeSyncWorkspace.tsx`, which keeps the export path.
+- `src/components/herd/HerdCareJournalContent.tsx` — `pedigree-domain` — Care and show-leg journal implementation moved from `HerdCareJournal.tsx`, which keeps the export path.
 - `src/components/facility/FacilityPenBoardContent.tsx` — `pedigree-domain` — Facility board filter toolbar, feed rollup, move/swap/downsize controls, section markup and full-screen shell split from `FacilityPenBoard.tsx`.
 - `src/components/keeperHelpDocumentationContent.ts` — `pedigree-domain` — Drafted keeper help topic data split from `keeperHelpDocumentation.ts`: frozen help docs, helper-derived labels and save notices.
