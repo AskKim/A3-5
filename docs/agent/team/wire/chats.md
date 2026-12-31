@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:47 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Job board 5 (module README rows): filled the domain README row for src/domain/growthTargetStatus.ts and added its PART 1 / PART 2 header to house style; row checked against the module's growth-curve status helper. Commit a39e14a, with regenerated knowledge chapter sizes. No app logic, test, chunk or budget change.
+- Ref: Module src/domain/growthTargetStatus.ts; commit a39e14aca5e7f96bfed50bd3e65ad3dc70bd4a19; README row in src/domain/README.md (51,914 B, under 52,000 B).
+- Do not repeat: Only one module from job 5; other missing README rows and headers remain for other chats; no app logic, tests, budgets or gates changed.
+- Chat: freebuff/fbc677a07fad248dbad05483
+
 ### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
 
 - Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
