@@ -10,13 +10,12 @@
  * Embedded in Pedigree Explorer (`mode="pedigree"`) and Breeding Lab (`mode="breeding"`).
  */
 
-import { ArrowRight, BarChart3, Dna, GitBranch, ShieldAlert, TrendingUp } from 'lucide-react';
+import { ArrowRight, BarChart3, Dna, ShieldAlert, TrendingUp } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   Animal,
   BreedingRecord,
   CareLog,
-  chartXAt,
   formatWeight,
   SpeciesProfile,
   WeightUnit,
@@ -29,6 +28,8 @@ import {
   FounderStatusCode,
 } from '../domain/pedigreeAnalytics';
 import { founderDiversityLabel } from '../domain/founderDiversityLabel';
+import { FounderCohortChart } from './founderAndHeritability/FounderCohortChart';
+import { FounderPedigreeSection } from './founderAndHeritability/FounderPedigreeSection';
 
 interface FounderAndHeritabilityPanelProps {
   mode: 'pedigree' | 'breeding';
@@ -139,392 +140,17 @@ export function FounderAndHeritabilityPanel({
     return 'text-[var(--workspace-sage)] font-semibold';
   };
 
-  const renderCohortSvgChart = () => {
-    const cohorts = heritabilityReport.cohorts;
-    if (cohorts.length < 2) {
-      return (
-        <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
-          Record birth dates (`YYYY-MM-DD`) across at least 2 birth years to plot chronological
-          Effective Founders (<span className="font-mono">fe</span>), Mean COI, and Weight{' '}
-          <span className="font-mono">h²</span> trends.
-        </div>
-      );
-    }
-
-    const width = 640;
-    const height = 190;
-    const padL = 42;
-    const padR = 42;
-    const padT = 18;
-    const padB = 30;
-    const plotW = width - padL - padR;
-    const plotH = height - padT - padB;
-
-    const maxFe = Math.max(
-      4,
-      ...cohorts.map((c) => c.meanEffectiveFoundersFe || 0)
-    );
-    const maxCoi = Math.max(
-      12.5,
-      ...cohorts.map((c) => c.meanCoiPercent || 0)
-    );
-
-    const yFe = (val: number) => padT + plotH - (Math.min(maxFe, val) / maxFe) * plotH;
-    const yCoi = (val: number) => padT + plotH - (Math.min(maxCoi, val) / maxCoi) * plotH;
-    const yH2 = (val: number) => padT + plotH - Math.min(1, Math.max(0, val)) * plotH;
-
-    const fePoints = cohorts.map((c, i) => `${chartXAt(cohorts.length, i, padL, plotW).toFixed(1)},${yFe(c.meanEffectiveFoundersFe).toFixed(1)}`).join(' ');
-    const coiPoints = cohorts.map((c, i) => `${chartXAt(cohorts.length, i, padL, plotW).toFixed(1)},${yCoi(c.meanCoiPercent).toFixed(1)}`).join(' ');
-    const h2Coords = cohorts
-      .map((c, i) =>
-        c.cumulativeWeightH2 !== null
-          ? `${chartXAt(cohorts.length, i, padL, plotW).toFixed(1)},${yH2(c.cumulativeWeightH2).toFixed(1)}`
-          : null
-      )
-      .filter((pt): pt is string => pt !== null);
-
-    return (
-      <div className="space-y-3">
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Birth-year cohort trend chart, scrolls sideways"
-          className="rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 overflow-x-auto"
-        >
-          <svg
-            viewBox={`0 0 ${width} ${height}`}
-            role="img"
-            aria-label={`${speciesProfile.name} birth-year cohort trend chart for Effective Founders fe, Mean COI percent, and Cumulative Weight h-squared`}
-            className="w-full min-w-[440px] h-[185px]"
-          >
-            {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
-              const y = padT + plotH * (1 - frac);
-              return (
-                <g key={frac}>
-                  <line
-                    x1={padL}
-                    x2={width - padR}
-                    y1={y}
-                    y2={y}
-                    stroke="var(--workspace-border)"
-                    strokeWidth="1"
-                    strokeDasharray={frac === 0 ? undefined : '3 3'}
-                  />
-                  <text
-                    x={padL - 6}
-                    y={y + 3}
-                    textAnchor="end"
-                    fontSize="10"
-                    fill="var(--workspace-muted)"
-                    className="font-mono"
-                  >
-                    {(maxFe * frac).toFixed(1)}
-                  </text>
-                  <text
-                    x={width - padR + 6}
-                    y={y + 3}
-                    textAnchor="start"
-                    fontSize="10"
-                    fill="var(--workspace-muted)"
-                    className="font-mono"
-                  >
-                    {(maxCoi * frac).toFixed(0)}%
-                  </text>
-                </g>
-              );
-            })}
-
-            <polyline
-              fill="none"
-              stroke="var(--workspace-sage)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              points={fePoints}
-            />
-            <polyline
-              fill="none"
-              stroke="var(--workspace-terracotta)"
-              strokeWidth="2"
-              strokeDasharray="5 3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              points={coiPoints}
-            />
-            {h2Coords.length >= 2 && (
-              <polyline
-                fill="none"
-                stroke="var(--workspace-slate)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={h2Coords.join(' ')}
-              />
-            )}
-
-            {cohorts.map((c, i) => {
-              const x = chartXAt(cohorts.length, i, padL, plotW);
-              return (
-                <g key={c.year}>
-                  <circle cx={x} cy={yFe(c.meanEffectiveFoundersFe)} r="3.5" fill="var(--workspace-sage)" />
-                  <circle cx={x} cy={yCoi(c.meanCoiPercent)} r="3" fill="var(--workspace-terracotta)" />
-                  {c.cumulativeWeightH2 !== null && (
-                    <rect
-                      x={x - 3}
-                      y={yH2(c.cumulativeWeightH2) - 3}
-                      width="6"
-                      height="6"
-                      rx="1"
-                      fill="var(--workspace-slate)"
-                    />
-                  )}
-                  <text
-                    x={x}
-                    y={height - 8}
-                    textAnchor="middle"
-                    fontSize="10"
-                    fill="var(--workspace-muted)"
-                    className="font-mono"
-                  >
-                    {c.year}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[var(--workspace-border)]/70 text-[11px] text-[var(--workspace-muted)]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-[var(--workspace-sage)] inline-block" />
-              Mean Effective Founders (<span className="font-mono">fe</span>, left axis)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-3 h-0.5 bg-[var(--workspace-terracotta)] border-b border-dashed inline-block" />
-              Mean Wright COI % (right axis)
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-xs bg-[var(--workspace-slate)] inline-block" />
-              Cumulative Weight <span className="font-mono">h²</span> (0.00–1.00 normalized)
-            </span>
-          </div>
-        </div>
-
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Founder weight and COI chart data table"
-          className="overflow-x-auto border border-[var(--workspace-border)] rounded-xl"
-        >
-          <table aria-label="Founder weight and COI chart data" className="w-full text-left text-xs">
-            <thead className="bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
-              <tr>
-                <th scope="col" className="px-3 py-2 font-medium">Birth Year</th>
-                <th scope="col" className="px-3 py-2 font-medium text-right">Stock</th>
-                <th scope="col" className="px-3 py-2 font-medium text-right">Mean fe</th>
-                <th scope="col" className="px-3 py-2 font-medium text-right">Mean COI</th>
-                <th scope="col" className="px-3 py-2 font-medium text-right">3-Gen Known</th>
-                <th scope="col" className="px-3 py-2 font-medium text-right">Cumulative Weight h²</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--workspace-border)] font-mono tabular-nums">
-              {cohorts.map((c) => (
-                <tr key={c.year} className="hover:bg-[var(--workspace-subtle)]/50">
-                  <td className="px-3 py-2 font-semibold text-[var(--workspace-ink)]">{c.year}</td>
-                  <td className="px-3 py-2 text-right">{c.animalCount}</td>
-                  <td className="px-3 py-2 text-right">
-                    {c.meanEffectiveFoundersFe > 0 ? c.meanEffectiveFoundersFe.toFixed(2) : '—'}
-                  </td>
-                  <td className="px-3 py-2 text-right">{c.meanCoiPercent.toFixed(2)}%</td>
-                  <td className="px-3 py-2 text-right">{Math.round(c.meanKnownLineagePercent)}%</td>
-                  <td className="px-3 py-2 text-right">
-                    {c.cumulativeWeightH2 !== null
-                      ? `${c.cumulativeWeightH2.toFixed(2)} (n=${c.weightPairCount})`
-                      : 'Insufficient'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
-  };
-
   if (mode === 'pedigree' && subject && subjectAnalysis) {
-    const rows =
-      ancestorScope === 'founders'
-        ? subjectAnalysis.founders
-        : subjectAnalysis.topAncestors.slice(0, 16);
-
     return (
-      <section
-        aria-label={`${subject.name} Founder Contributions & Species Diversity`}
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5"
-      >
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="font-display text-lg font-semibold flex items-center gap-2">
-              <GitBranch className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              Founder Contributions &amp; Genetic Bottleneck Analysis
-            </h2>
-            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-              Exact path-summed ancestor fractions (0.5^depth) and Lacy effective founders (
-              <span className="font-mono">fe = 1 / Σpᵢ²</span>) for{' '}
-              <strong className="text-[var(--workspace-ink)]">{subject.name}</strong>
-            </p>
-          </div>
-
-          <div className="inline-flex flex-wrap max-w-full p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            <button
-              type="button"
-              aria-pressed={ancestorScope === 'founders'}
-              onClick={() => setAncestorScope('founders')}
-              className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                ancestorScope === 'founders'
-                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                  : 'text-[var(--workspace-muted)]'
-              }`}
-            >
-              Founders ({subjectAnalysis.founders.length})
-            </button>
-            <button
-              type="button"
-              aria-pressed={ancestorScope === 'all_ancestors'}
-              onClick={() => setAncestorScope('all_ancestors')}
-              className={`min-h-[32px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
-                ancestorScope === 'all_ancestors'
-                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
-                  : 'text-[var(--workspace-muted)]'
-              }`}
-            >
-              Top Ancestors ({subjectAnalysis.topAncestors.length})
-            </button>
-          </div>
-        </div>
-
-        {/* 4-Metric Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            <div className="text-[11px] text-[var(--workspace-muted)]">Effective Founders (fe)</div>
-            <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
-              {subjectAnalysis.effectiveFoundersFe > 0
-                ? subjectAnalysis.effectiveFoundersFe.toFixed(2)
-                : '0.00'}
-            </div>
-            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
-              of {subjectAnalysis.knownFounderCount} known founders
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            <div className="text-[11px] text-[var(--workspace-muted)]">Founder Balance (fe / Nf)</div>
-            <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
-              {Math.round(subjectAnalysis.founderBalanceRatio * 100)}%
-            </div>
-            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
-              Top share: {subjectAnalysis.dominantFounderSharePercent.toFixed(1)}%
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            <div className="text-[11px] text-[var(--workspace-muted)]">Known vs Unknown Lineage</div>
-            <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
-              {subjectAnalysis.knownLineagePercent.toFixed(1)}%
-            </div>
-            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
-              {subjectAnalysis.unknownOriginPercent.toFixed(1)}% unrecorded branches
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-            <div className="text-[11px] text-[var(--workspace-muted)]">
-              {speciesProfile.name} Founder Loss
-            </div>
-            <div className="font-mono text-xl font-semibold tabular-nums mt-0.5">
-              {founderLossReport.founderLossPercent.toFixed(0)}%
-            </div>
-            <div className="text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
-              {founderLossReport.lostFoundersCount} lost · {founderLossReport.endangeredFoundersCount} endangered
-            </div>
-          </div>
-        </div>
-
-        {/* Ranked Ancestor Contribution Table */}
-        {rows.length === 0 ? (
-          <p className="text-xs text-[var(--workspace-muted)]">
-            {subject.name} has no recorded ancestors in the current {speciesProfile.name} herd map,
-            so it registers as a base founder (100% own line). Link parents in the tree above to trace
-            founder contributions.
-          </p>
-        ) : (
-          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]/50">
-            {rows.map((entry) => {
-              const barWidth = Math.min(100, Math.max(2, entry.contributionPercent));
-              return (
-                <div
-                  key={entry.animal.id}
-                  className="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                >
-                  <div className="min-w-0 space-y-1 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      {onSelectAnimal ? (
-                        <button
-                          type="button"
-                          onClick={() => onSelectAnimal(entry.animal.id)}
-                          className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline decoration-dotted underline-offset-2 truncate inline-flex items-center min-h-[24px]"
-                        >
-                          {entry.animal.name}
-                        </button>
-                      ) : (
-                        <span className="font-semibold text-[var(--workspace-ink)] truncate">
-                          {entry.animal.name}
-                        </span>
-                      )}
-                      {entry.animal.tattoo && (
-                        <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
-                          {entry.animal.tattoo}
-                        </span>
-                      )}
-                      <span className="text-[11px] text-[var(--workspace-muted)]">
-                        {entry.isFounder ? 'Founder' : `Gen ${entry.minDepth}`} ·{' '}
-                        {entry.appearances} path{entry.appearances === 1 ? '' : 's'}
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-[var(--workspace-subtle)] overflow-hidden flex">
-                      {entry.sireLinePercent > 0 && (
-                        <div
-                          className="h-full bg-[var(--workspace-sage)]"
-                          style={{
-                            width: `${Math.min(100, (entry.sireLinePercent / Math.max(0.01, entry.contributionPercent)) * barWidth)}%`,
-                          }}
-                          title={`Sire line: ${entry.sireLinePercent.toFixed(1)}%`}
-                        />
-                      )}
-                      {entry.damLinePercent > 0 && (
-                        <div
-                          className="h-full bg-[var(--workspace-terracotta)]"
-                          style={{
-                            width: `${Math.min(100, (entry.damLinePercent / Math.max(0.01, entry.contributionPercent)) * barWidth)}%`,
-                          }}
-                          title={`Dam line: ${entry.damLinePercent.toFixed(1)}%`}
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="text-right font-mono text-xs tabular-nums shrink-0 space-y-0.5">
-                    <div className="font-semibold text-[var(--workspace-ink)]">
-                      {entry.contributionPercent.toFixed(2)}%
-                    </div>
-                    <div className="text-[10px] text-[var(--workspace-muted)]">
-                      ♂ {entry.sireLinePercent.toFixed(1)}% · ♀ {entry.damLinePercent.toFixed(1)}%
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+      <FounderPedigreeSection
+        subject={subject}
+        speciesProfile={speciesProfile}
+        ancestorScope={ancestorScope}
+        onAncestorScopeChange={setAncestorScope}
+        subjectAnalysis={subjectAnalysis}
+        founderLossReport={founderLossReport}
+        onSelectAnimal={onSelectAnimal}
+      />
     );
   }
 
@@ -575,7 +201,6 @@ export function FounderAndHeritabilityPanel({
         </div>
       </div>
 
-      {/* Projected Pairing Founder Shift Strip when Sire & Dam selected */}
       {pairingShift && (
         <div className="p-4 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/45 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -685,7 +310,7 @@ export function FounderAndHeritabilityPanel({
             })}
           </div>
 
-          {renderCohortSvgChart()}
+          <FounderCohortChart speciesName={speciesProfile.name} cohorts={heritabilityReport.cohorts} />
         </div>
       ) : (
         <div className="space-y-4">
