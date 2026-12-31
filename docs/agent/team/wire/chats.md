@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Report path plans/reports/TAB_ORDER_2026-12-31.md in AskKim/staging; base A3-5 main f1c7c1595; docs-only wire commit to follow and land on main.
 - Do not repeat: No app code, test, ceiling, chunk budget, vite config or service-worker change; owner to file the report text from the chat reply at plans/reports/TAB_ORDER_2026-12-31.md; wait 1 minute for Merge Train landing.
 - Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 10:49 CST — chats (chat: delete-restore-look-2026-12-31)
+
+- Did: Idle shape 10 delete-and-restore source look on origin/main 0a6443748: found 12 places where a keeper count or message disagrees with the data across animal delete/restore, import undo, backup restore and stress-test clear; full findings file in chat reply for staging filing.
+- Ref: Report (to file): AskKim/staging plans/reports/DELETE_RESTORE_COUNTS_2026-12-31.md (not yet filed); base A3-5 main 0a6443748.
+- Do not repeat: No app code, bundle, precache, chunk cap or test change; no Merge Train landing needed. Old 2026-12-25 shape 10 browser walk is historical only and not on main.
+- Chat: delete-restore-look-2026-12-31
 ### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
 
 - Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
