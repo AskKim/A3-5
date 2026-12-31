@@ -154,7 +154,7 @@ const googleCalendarTransport = createGoogleCalendarTransport({
     const ss = getSafeSessionStorage();
     if (!ss)
       throw new Error(
-        'This browser blocks the short sign-in memory. Allow site storage for this page, then try again, or use the offline .ICS download instead.'
+        'This browser blocks sign-in memory. Allow site storage for this page and try again, or use the offline .ICS download.'
       );
     ss.setItem(key, value);
   },
@@ -226,7 +226,7 @@ export async function startGoogleCalendarOAuthRedirect(
   } catch (err) {
     if (err instanceof Error && /session storage is blocked/i.test(err.message)) {
       throw new Error(
-        'This browser blocks the short sign-in memory. Allow site storage for this page, then try again, or use the offline .ICS download instead.'
+        'This browser blocks sign-in memory. Allow site storage for this page and try again, or use the offline .ICS download.'
       );
     }
     throw err;

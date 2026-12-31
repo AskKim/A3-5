@@ -98,7 +98,7 @@ describe('Delta operation merge', () => {
 
     expect(view.result.current.snapshot?.tasks[0].title).toBe('Fresh bedding');
     expect(view.result.current.statusMessage).toBe(
-      'Delta sync checked — no new changes from other devices needed to be applied.'
+      'Delta sync checked — no changes from other devices.'
     );
   });
 
@@ -112,7 +112,7 @@ describe('Delta operation merge', () => {
 
     expect(await adapter.loadSnapshot()).toEqual(before);
     expect(view.result.current.statusMessage).toBe(
-      'Delta sync checked — no new changes from other devices needed to be applied.'
+      'Delta sync checked — no changes from other devices.'
     );
   });
 

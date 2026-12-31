@@ -1172,7 +1172,7 @@ describe('the backup offload push to the sync folder', () => {
     await expect(pushBackupPayloadToSyncFolder('vault.zip', 'text')).resolves.toMatchObject({
       ok: false,
       skippedReason: 'write_failed',
-      error: expect.stringContaining('cannot save files in the connected sync folder'),
+      error: expect.stringContaining('cannot save files in the sync folder'),
     });
 
     setBackupSyncHandleForTest({
@@ -1371,7 +1371,7 @@ describe('the named directory handles and the resumed folder sync', () => {
     await expect(pushBackupPayloadToSyncFolder('vault.zip', 'text')).resolves.toMatchObject({
       ok: false,
       skippedReason: 'write_failed',
-      error: expect.stringContaining('cannot save files in the connected sync folder'),
+      error: expect.stringContaining('cannot save files in the sync folder'),
     });
 
     setBackupSyncHandleForTest({

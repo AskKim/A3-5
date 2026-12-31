@@ -51,7 +51,7 @@ function formatGoogleCalendarError(err: unknown, fallback: string): string {
   if (message === 'GOOGLE_AUTH_EXPIRED')
     return 'The Google session expired; reconnect or paste a fresh access token.';
   if (/short sign-in memory|session storage|site storage/i.test(message))
-    return 'This browser blocks the short sign-in memory. Allow site storage for this page, then try again, or use the offline .ICS download instead.';
+    return 'This browser blocks sign-in memory. Allow site storage for this page and try again, or use the offline .ICS download.';
   return `${fallback} Check your connection, then try again, or use the offline .ICS download instead.`;
 }
 

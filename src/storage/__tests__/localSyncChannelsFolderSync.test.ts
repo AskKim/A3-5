@@ -376,7 +376,7 @@ describe('backup sync folder channel', () => {
     const failed = await pushBackupPayloadToSyncFolder('broken.json', '{}');
     expect(failed).toMatchObject({ ok: false, skippedReason: 'write_failed' });
     expect(failed.error).toBe(
-      'This browser cannot write the backup copy to the sync folder. Reconnect the folder, or download a backup instead.'
+      'This browser cannot write the backup copy to the sync folder. Reconnect the folder, or download a backup.'
     );
     expect((await getPersistedBackupSyncStatus()).lastPushError).toBe(failed.error);
   });

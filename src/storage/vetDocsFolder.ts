@@ -634,7 +634,7 @@ export async function connectVetDocsFolder(
   if (typeof handle.requestPermission === 'function') {
     const permission = await handle.requestPermission({ mode: 'read' });
     if (permission !== 'granted') {
-      throw new Error('Read access was not allowed for the selected vet PDF folder. Allow read access and try again, or open the PDF file directly instead.');
+      throw new Error('Read access was not allowed for the selected vet PDF folder. Allow read access and try again, or open the PDF file directly.');
     }
   }
 
@@ -779,7 +779,7 @@ export async function readVetPdfFromHandle(
   fallbackName: string
 ): Promise<{ blob: Blob; fileName: string; sizeBytes: number }> {
   if (typeof handle.getFile !== 'function') {
-    throw new Error(`Could not open "${fallbackName}" from the connected vet PDF folder. Refresh the list, or open the PDF file directly instead.`);
+    throw new Error(`Could not open "${fallbackName}" from the connected vet PDF folder. Refresh the list, or open the PDF file directly.`);
   }
   const file = await handle.getFile();
   const fileName =

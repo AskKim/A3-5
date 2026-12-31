@@ -1422,7 +1422,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                           {deviceCapability.browserCompatibility
                             .wasmFallbackActive ||
                           /json fallback/i.test(store.engineName)
-                            ? "This browser cannot use the main storage method, so the app saves your records in a simpler storage mode. Your records stay safe. Use Timestamped Backup (.JSON) for full exports."
+                            ? "This browser cannot use the main storage method, so your records save in a simpler storage mode. They stay safe. Use Timestamped Backup (.JSON) for exports."
                             : "You are on an older browser version. Core herd and pedigree tracking remain ready; if large .ZIP exports struggle, use Timestamped Backup (.JSON) instead."}
                         </div>
                       </div>

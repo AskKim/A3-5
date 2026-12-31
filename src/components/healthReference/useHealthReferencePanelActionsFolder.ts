@@ -67,7 +67,7 @@ export function useHealthReferencePanelActionsFolder(
           return;
         }
         setPanelError(
-          'Could not connect the vet PDF folder. Choose the folder again and allow read access, or open PDF files directly instead.'
+          'Could not connect the vet PDF folder. Choose it again and allow read access, or open PDF files directly.'
         );
       }
     });
@@ -88,7 +88,7 @@ export function useHealthReferencePanelActionsFolder(
         // User-canceled picker returns; other errors surface via setPanelError.
         if (err instanceof Error && err.name === 'AbortError') return;
         setPanelError(
-          'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly instead.'
+          'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly.'
         );
       }
     });
@@ -108,7 +108,7 @@ export function useHealthReferencePanelActionsFolder(
       } catch {
         // Surfaced to user via setPanelError.
         setPanelError(
-          'Could not refresh the vet PDF folder list. Try again, or open PDF files directly instead.'
+          'Could not refresh the vet PDF folder list. Try again, or open PDF files directly.'
         );
       }
     });
@@ -226,7 +226,7 @@ export function useHealthReferencePanelActionsFolder(
           const fileHandle = handleMapRef.current.get(entry.id);
           if (!fileHandle) {
             throw new Error(
-              'This PDF is not in the folder list any more. Click "Refresh List" to scan the folder again, or open the PDF file directly instead.'
+              'This PDF is not in the folder list any more. Click "Refresh List" to scan again, or open the PDF file directly.'
             );
           }
           const loaded = await vetDocs.readVetPdfFromHandle(fileHandle, entry.name);
@@ -237,7 +237,7 @@ export function useHealthReferencePanelActionsFolder(
           const picked = pickedFileMapRef.current.get(entry.id);
           if (!picked) {
             throw new Error(
-              'This PDF is no longer open in this tab. Open the PDF file directly instead.'
+              'This PDF is no longer open in this tab. Open the PDF file directly.'
             );
           }
           blob =
@@ -274,7 +274,7 @@ export function useHealthReferencePanelActionsFolder(
         setPanelError(
           plain
             ? message
-            : 'Could not open this PDF from the connected folder. Refresh the list, or open the PDF file directly instead.'
+            : 'Could not open this PDF from the connected folder. Refresh the list, or open the PDF file directly.'
         );
       }
     });
@@ -288,7 +288,7 @@ export function useHealthReferencePanelActionsFolder(
     } catch {
       // Surfaced to user via setPanelError.
       setPanelError(
-        'Could not save a copy of this PDF. Try again, or use your browser share or save option instead.'
+        'Could not save a copy of this PDF. Try again, or use your browser save option.'
       );
     }
   }, [preview, setPanelError, downloadPdf]);

@@ -297,7 +297,7 @@ describe('HealthReferencePanel paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
     expect(
       await screen.findByText(
-        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly instead.'
+        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly.'
       )
     ).toBeTruthy();
 
@@ -305,7 +305,7 @@ describe('HealthReferencePanel paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
     expect(
       await screen.findByText(
-        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly instead.'
+        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly.'
       )
     ).toBeTruthy();
     cleanup();
@@ -323,7 +323,7 @@ describe('HealthReferencePanel paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save / Share Copy' }));
     expect(
       await screen.findByText(
-        'Could not save a copy of this PDF. Try again, or use your browser share or save option instead.'
+        'Could not save a copy of this PDF. Try again, or use your browser save option.'
       )
     ).toBeTruthy();
   });

@@ -286,7 +286,7 @@ describe('sync folder writes and pauses', () => {
       ok: false,
       skippedReason: 'write_failed',
       error:
-        'This browser cannot save files in the connected sync folder. Reconnect the folder, or download a backup instead.',
+        'This browser cannot save files in the sync folder. Reconnect the folder, or download a backup.',
     });
   });
 
@@ -302,7 +302,7 @@ describe('sync folder writes and pauses', () => {
       ok: false,
       skippedReason: 'write_failed',
       error:
-        'This browser cannot write the backup copy to the sync folder. Reconnect the folder, or download a backup instead.',
+        'This browser cannot write the backup copy to the sync folder. Reconnect the folder, or download a backup.',
     });
   });
 

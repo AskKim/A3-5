@@ -634,7 +634,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     await waitForPortSettled(mocks.connect, 0, 'rejected');
     expect(
       await screen.findByText(
-        'Could not connect the vet PDF folder. Choose the folder again and allow read access, or open PDF files directly instead.'
+        'Could not connect the vet PDF folder. Choose it again and allow read access, or open PDF files directly.'
       )
     ).toBeTruthy();
 
@@ -675,7 +675,7 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     await waitForPortSettled(mocks.reauthorize, 1, 'rejected');
     expect(
       await screen.findByText(
-        'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly instead.'
+        'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly.'
       )
     ).toBeTruthy();
   });
