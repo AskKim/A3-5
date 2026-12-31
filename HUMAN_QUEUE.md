@@ -1159,7 +1159,7 @@ Wording and behavior choices for the Import/Export hub and backups.
 - **note:** OWNER-CALLS-2026-12-23 row B4; raised at one-thing-two-names-2026-12-23.md:55; touches src/domain/exporters/registry.ts:146, :235
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | B4 |
-  - `src/domain/exporters/registry/builtinExporters.ts` :: Litter Records Spreadsheet
+  - `src/domain/exporters/registry/builtinExporterBodies.ts` :: Litter Records Spreadsheet
 
 ### Choose one label for the task list print button
 

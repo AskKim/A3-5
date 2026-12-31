@@ -109,7 +109,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/exporters/exporterTypes.ts` — `pedigree-domain` — Binds `GenericExporterDescriptor` to Pedigree snapshot payloads.
 - `src/domain/exporters/registry.ts` — `pedigree-domain` — Delegates exporter catalog/registry mechanics to `@engine/primitives/genericRegistries`.
 - `src/domain/exporters/registry/shared.ts` — `pedigree-domain` — Pure helpers (`getLocalDateSlug`, `buildCsvDocument`) and shared types for the exporter registry split.
-- `src/domain/exporters/registry/builtinExporters.ts` — `pedigree-domain` — Built-in non-native exporter descriptor data table (`BUILTIN_NON_NATIVE_EXPORTERS`, `PLANNED_EXTERNAL_SCHEMA_TARGETS`).
+- `src/domain/exporters/registry/builtinExporters.ts` — `pedigree-domain` — Thin entry for `BUILTIN_NON_NATIVE_EXPORTERS` and `PLANNED_EXTERNAL_SCHEMA_TARGETS`; bodies live in `builtinExporterBodies.ts`.
 - `src/domain/exporters/registry/catalog.ts` — `pedigree-domain` — Exporter catalog, plugin descriptors, and run helpers (`buildExporterCatalog`, `EXTERNAL_EXPORTERS`, `getExternalExporterById`, etc.).
 - `src/domain/importers/importerTypes.ts` — `pedigree-domain` — Binds `GenericPlatformImporter` to Pedigree import previews.
 - `src/domain/importers/pdfScanExtractor.ts` — `pedigree-domain` — Delegates PDF extraction to `@engine/primitives/pdfDocumentExtractor`.
@@ -912,3 +912,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/development/RuntimeSyncPanels.tsx` — `pedigree-domain` — Runtime & Sync workspace implementation moved from `RuntimeSyncWorkspace.tsx`, which keeps the export path.
 - `src/components/keeperHelpDocumentationContent.ts` — `pedigree-domain` — Drafted keeper help topic data split from `keeperHelpDocumentation.ts`: frozen help docs, helper-derived labels and save notices.
 - `src/app/moduleReferenceTableData.ts` — `pedigree-domain` — Raw Admin module reference table and row types split from `moduleReferenceTable.ts`: per-module copy, suite, evidence, hide effect, hide note and checker notes.
+- `src/components/external-importer/ImportMappingColumns.tsx` — `pedigree-domain` — Spreadsheet column-mapping preview, saved recipes and column selects split from `ImportMappingSection.tsx`.
+- `src/domain/exporters/registry/builtinExporterBodies.ts` — `pedigree-domain` — Built-in exporter descriptor metadata and payload bodies split from `builtinExporters.ts`: CSV, pedigree, showcase, binder, report, calendar, HerdBoss, transfer, worksheet and Evans XML exporters.
