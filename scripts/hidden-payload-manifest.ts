@@ -277,6 +277,10 @@ export function auditProvenanceNotices(root: string): string[] {
 function main(): void {
   const root = process.cwd();
   if (process.argv.includes('--write')) {
+    if (process.env.A35_BASELINE_WRITE !== '1') {
+      console.error('[hidden-payload-manifest] FAIL — baseline was not rewritten: --write requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+      process.exit(1);
+    }
     let manifest: HiddenPayloadManifest;
     try {
       manifest = buildManifest(root);
