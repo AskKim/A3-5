@@ -6,4 +6,4 @@
  * PART 2 — FOR AI / DEVELOPERS: Thin Stage 2 wrapper eliminating the duplicate local copy.
  */
 
-export * from '@askkim/pedigree-sample-data/source/src/domain/sampleData/seedSpecs.ts';
+export * from '@askkim/pedigree-sample-data/seedSpecs';
