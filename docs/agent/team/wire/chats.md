@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:48 CST — chats (chat: freebuff/stress-edge-rows)
+
+- Did: Fixed finding 2 of STRESS_COUNTS_2026-12-31: the Find the edge refused line now reports the distinct rows on disk at refusal (completed batches plus the partial batch, shared species profile counted once) instead of the per-batch written sum. In the quoted scenario the panel now says Refused at 9 rows (was Refused at 5 rows), matching Rows marked for Clear: 9; edge.test refusal now 6 (was 7). Shared formatCount in the storage stress chunk won back bytes: StorageStressPage chunk 35,957 to 35,881 B, no new chunk.
+- Ref: Fix commit a4fab2198d208b74bc25d150493ea0cd4645897f; tests: storageStressPage.markedCount.test.tsx:191 updated 5 to 9, storageStressPage.edge.test.tsx refusal 7 to 6; focused storageStressPage suites 8 files / 38 tests pass; tsc --noEmit exit 0; verify:gates --skip-build PASS; verify:landing-tree PASS; gen-preflight --check PASS; verify:bundle-budget PASS both directions: dev preview 115 chunks, 656 static edges, precache 108 entries / 5016 KiB of 5022 KiB; keeper 105 chunks, 582 static edges, precache 99 entries / 4695 KiB of 4699 KiB. No ceiling, vite.config.ts, src/sw.ts or other finding touched.
+- Do not repeat: Lands through the Merge Train in this one landing; nothing else open.
+- Chat: freebuff/stress-edge-rows
+
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
