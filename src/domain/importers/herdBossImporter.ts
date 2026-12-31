@@ -9,8 +9,9 @@
  *
  * Unpacks 1, 2, or more HerdBoss `.zip` (or `.csv`/`.json`) export files simultaneously into a
  * unified workspace, resolves cross-archive Animal / Pedigree / Breeding / Weight / Treatment /
- * Group relationships, auto-creates missing custom `SpeciesProfile` schedules, skips binary
- * photos per Phase 1 guardrails, and generates a privacy-safe QA column diagnostic report.
+ * Group relationships, auto-creates missing custom `SpeciesProfile` schedules, stages
+ * multi-photo animal galleries with storage optimization, and generates a privacy-safe QA column
+ * diagnostic report.
  */
 
 import {

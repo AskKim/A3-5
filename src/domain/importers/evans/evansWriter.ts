@@ -92,6 +92,20 @@ function animalRecordLines(animal: Animal): string[] {
   return lines;
 }
 
+
+/** The species to write, or undefined when the workspace names one nowhere. Never invents Rabbit. */
+function resolveEvansSpecies(
+  snapshot: WorkspaceSnapshot,
+  requested: string | undefined
+): string | undefined {
+  const candidates = [
+    requested?.trim(),
+    snapshot.settings.defaultSpecies?.trim(),
+    snapshot.speciesProfiles[0]?.name?.trim(),
+  ];
+  return candidates.find((name) => name !== undefined && name.length > 0);
+}
+
 /**
  * Builds the Evans XML text for one species of a workspace. The header names the species; the
  * animals are sorted by name, ear number and id so two runs of one workspace write the same file.
@@ -100,11 +114,12 @@ export function buildEvansXml(
   snapshot: WorkspaceSnapshot,
   options: EvansXmlWriteOptions = {}
 ): string {
-  const targetSpecies =
-    options.speciesName?.trim() ||
-    snapshot.settings.defaultSpecies ||
-    snapshot.speciesProfiles[0]?.name ||
-    'Rabbit';
+  const targetSpecies = resolveEvansSpecies(snapshot, options.speciesName);
+  if (targetSpecies === undefined) {
+    throw new Error(
+      'Evans XML export needs a species. Choose a species before you export; no Rabbit default is written.'
+    );
+  }
   const animals = snapshot.animals
     .filter((animal) => !animal.deletedAtIso && isSameSpecies(animal.species, targetSpecies))
     .slice()

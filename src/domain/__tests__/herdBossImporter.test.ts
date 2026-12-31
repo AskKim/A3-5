@@ -214,4 +214,44 @@ describe('herdBossImporter & AnimalStatus archive detection', () => {
     expect(unreadable[0]).toContain('broken.json');
     expect(unreadable[0]).toContain('Every other entry was still imported');
   });
+
+  it('merges two archives, resolves a cross-archive sire, and survives a corrupt photo', () => {
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const dataZip = zipSync({
+      'animals.csv': strToU8(
+        ['ID,Species,Name,Tag,Sex,Status,Sire',
+         '301,Goat,Archive Sire,AS1,Buck,Active,',
+         '303,Goat,Archive Kid,AK3,Doe,Active,301'].join('\n')
+      ),
+      'photos/301/front.jpg': png,
+    });
+    const secondZip = zipSync({
+      'animals.csv': strToU8(
+        ['ID,Species,Name,Tag,Sex,Status,Sire',
+         '302,Goat,Second Archive Doe,SAD2,Doe,Active,'].join('\n')
+      ),
+      'photos/302/broken.jpg': strToU8('not an image at all'),
+    });
+
+    const preview = HerdBossImporter.parse(
+      [
+        { fileName: 'herd-data.zip', bytes: dataZip },
+        { fileName: 'herd-photos.zip', bytes: secondZip },
+      ],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    expect(preview.animals.map((animal) => animal.name).sort()).toEqual([
+      'Archive Kid',
+      'Archive Sire',
+      'Second Archive Doe',
+    ]);
+    const kid = preview.animals.find((animal) => animal.name === 'Archive Kid');
+    const sire = preview.animals.find((animal) => animal.name === 'Archive Sire');
+    expect(kid?.sireId).toBe(sire?.id);
+    expect(preview.speciesDetected).toEqual(['Goat']);
+    expect(preview.newSpeciesProfiles.some((profile) => profile.name === 'Goat')).toBe(true);
+    expect(preview.stagedPhotos.length).toBeGreaterThanOrEqual(1);
+  });
 });

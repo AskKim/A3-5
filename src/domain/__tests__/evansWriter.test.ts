@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { runExternalExporter } from '../exporters/registry';
 import { getPlatformImporterById } from '../importers/registry';
 import { parseEvansXml } from '../importers/evans/evansReader';
-import { makeAnimal, makeEmptySnapshot } from './testFixtures';
+import { buildEvansXml } from '../importers/evans/evansWriter';
+import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 function familySnapshot() {
   const sire = makeAnimal('a-sire', {
@@ -215,5 +216,33 @@ describe('Evans XML export writer', () => {
     // The empty workspace was not written by the preview.
     const empty = makeEmptySnapshot();
     expect(empty.animals).toEqual([]);
+  });
+
+  it('refuses to export without a species and never writes a Rabbit default', () => {
+    const snapshot = makeEmptySnapshot({
+      settings: makeSettings({ defaultSpecies: '' }),
+      speciesProfiles: [],
+    });
+    expect(() => buildEvansXml(snapshot)).toThrow(/needs a species/);
+  });
+
+  it('keeps ear numbers case-exact and strips illegal control characters', () => {
+    const odd = makeAnimal('a-odd', {
+      name: 'ODD\u0001NAME',
+      tattoo: 'k-9x',
+      sex: 'Female',
+      notes: 'tab\there\u0000nul',
+    });
+    const snapshot = makeEmptySnapshot({ animals: [odd] });
+    const xml = buildEvansXml(snapshot, { speciesName: 'Rabbit' });
+
+    expect(xml).not.toContain('\u0000');
+    expect(xml).not.toContain('\u0001');
+    const parsed = parseEvansXml(xml);
+    expect(parsed.ok).toBe(true);
+    expect(parsed.animals).toHaveLength(1);
+    expect(parsed.animals[0].earNumber).toBe('k-9x');
+    expect(parsed.animals[0].name).toBe('ODDNAME');
+    expect(parsed.animals[0].notes).toBe('tab\therenul');
   });
 });

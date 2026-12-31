@@ -418,9 +418,14 @@ export function buildBuiltinExporterDescriptors(
       const { snapshot, speciesName, includeArchived, generations } = context;
       const targetSpecies =
         speciesName?.trim() ||
-        snapshot.settings.defaultSpecies ||
-        snapshot.speciesProfiles[0]?.name ||
-        'Rabbit';
+        snapshot.settings.defaultSpecies?.trim() ||
+        snapshot.speciesProfiles[0]?.name?.trim() ||
+        '';
+      if (targetSpecies.length === 0) {
+        throw new Error(
+          'Evans XML export needs a species. Choose a species in the workspace before you export.'
+        );
+      }
 
       const binderGenerations = normalizeDefaultPedigreeGenerations(
         generations ?? snapshot.settings.defaultGenerations,
