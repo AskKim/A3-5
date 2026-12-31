@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1585
-- **Reusable Framework (non-content-specific):** 113 (7.1%)
+- **Total Non-Test Source Modules:** 1573
+- **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1472 (92.9%)
+- **Content-Specific Modules:** 1460 (92.8%)
   - Domain Engines (`src/domain/`): 378
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 777
+  - UI Screens & Modals (`src/components/`): 765
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1472)
+## 2. Content-Specific Modules (1460)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (378)
 
@@ -883,7 +883,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (777)
+### Content-Specific UI Screens & Modals (`src/components/`) (765)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1323,21 +1323,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/journal/JournalSummaryStats.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/JournalScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeAssignmentModal.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeClubModal.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeClubsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeContractsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeExpenseModal.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeExpensesTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgeHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeModalNotesField.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/judgeNotebookTypes.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/JudgePrintPreviews.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeShowsTab.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judge/judgeStatusTone.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/judgeNotebook/JudgeNotebookDisabledGate.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judgeNotebook/judgeNotebookFormAdapters.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/judgeNotebook/useJudgeNotebookPanels.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/judgeNotebook/useJudgeNotebookState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/JudgeNotebookScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/keeperHelpDocumentation.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/LinebreedingMap.tsx` | Content-specific React screen, panel, or modal component. |
