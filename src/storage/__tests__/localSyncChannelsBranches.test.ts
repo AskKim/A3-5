@@ -272,7 +272,7 @@ describe('sync folder writes and pauses', () => {
         masterBackupJson: '{}',
         dirHandleOverride: { kind: 'directory', name: 'Read Only Folder' },
       })
-    ).rejects.toThrow('Selected sync folder handle does not support writing files');
+    ).rejects.toThrow(/Cannot write files there/);
   });
 
   it('reports a write failure when an archive push has no file handle', async () => {
@@ -285,7 +285,8 @@ describe('sync folder writes and pauses', () => {
     await expect(pushBackupPayloadToSyncFolder('pkg.zip', new Uint8Array([1, 2, 3]))).resolves.toEqual({
       ok: false,
       skippedReason: 'write_failed',
-      error: 'Vault sync directory handle does not support creating files.',
+      error:
+        'Cannot save files to the sync folder. Reconnect or download a backup.',
     });
   });
 
@@ -300,7 +301,8 @@ describe('sync folder writes and pauses', () => {
     await expect(pushBackupPayloadToSyncFolder('pkg.zip', 'payload')).resolves.toEqual({
       ok: false,
       skippedReason: 'write_failed',
-      error: 'Archive sync file handle does not support createWritable().',
+      error:
+        'Cannot write the backup copy. Reconnect or download a backup.',
     });
   });
 

@@ -740,9 +740,11 @@ describe('the folder picker, its re-authorization and its refusals', () => {
 
     expect(outcome.ok).toBe(false);
     expect(outcome.skippedReason).toBe('write_failed');
-    expect(outcome.error).toBe('Vault sync directory handle does not support creating files.');
+    expect(outcome.error).toBe(
+      'Cannot save files to the sync folder. Reconnect or download a backup.'
+    );
     expect((globalThis.localStorage as Storage).getItem(META_KEY)).toContain(
-      'does not support creating files'
+      'save files to the sync folder'
     );
   });
 });
@@ -800,7 +802,7 @@ describe('the directory sync write path', () => {
         localOperations: [],
         masterBackupJson: '{}',
       })
-    ).rejects.toThrow('Selected sync folder delta handle does not support createWritable().');
+    ).rejects.toThrow(/Cannot save sync changes there/);
   });
 
   it('refuses a folder whose master copy cannot be written', async () => {
@@ -822,7 +824,7 @@ describe('the directory sync write path', () => {
         localOperations: [],
         masterBackupJson: '{}',
       })
-    ).rejects.toThrow('Selected sync folder master handle does not support createWritable().');
+    ).rejects.toThrow(/Cannot save the backup copy there/);
   });
 
   it('pauses for the background, at the master write, when the tab hides mid-sync', async () => {

@@ -6,4 +6,4 @@
  * PART 2 — FOR AI / DEVELOPERS: Thin Stage 2 wrapper eliminating the duplicate local copy.
  */
 
-export * from '@askkim/pedigree-admin/source/src/components/storageStress/StorageStressHeader.tsx';
+export * from '@askkim/pedigree-admin/StorageStressHeader';

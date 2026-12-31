@@ -219,7 +219,7 @@ export function evaluateUpgradeGate(params: {
       targetAppVersion,
       targetSchemaVersion,
       headline: 'This update needs a backup first. Make a backup, then update the app.',
-      detail: `Upgrading from schema v${currentSchemaVersion} to v${targetSchemaVersion} spans ${schemaDelta} schema versions. Create and SHA-256 verify a Pre-Upgrade Safety Backup before activating this update.`,
+      detail: 'This update changes the saved data format. Make a safety backup, check that it saved, then start the update.',
     };
   }
 

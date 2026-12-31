@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1586
+- **Total Non-Test Source Modules:** 1583
 - **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1473 (92.9%)
-  - Domain Engines (`src/domain/`): 379
+- **Content-Specific Modules:** 1470 (92.9%)
+  - Domain Engines (`src/domain/`): 375
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 777
+  - UI Screens & Modals (`src/components/`): 778
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1473)
+## 2. Content-Specific Modules (1470)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (379)
+### Domain Engines & Compatibility Facades (`src/domain/`) (375)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -266,11 +266,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/dashboardPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dashboardQuickActions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/animalStructureIssues.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/recordIntegrityIssues.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/repair.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/report.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/dataHealthCheck/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthFixers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deepLinkRoutes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/developmentGuardrails.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -482,6 +477,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/shareablePedigreeCard.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareTargetInbox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/shareTargetIntake.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/showClassTransitions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showEntryCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showHoldStatus.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/showPackingList.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -884,7 +880,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (777)
+### Content-Specific UI Screens & Modals (`src/components/`) (778)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1150,6 +1146,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/external-importer/useExternalImporterSetup.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ExternalImporterPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/facility/FacilityPenAssignment.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/facility/FacilityPenBoardContent.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/facility/FacilityPenCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/facility/FacilityPenEditDraft.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FacilityPenBoard.tsx` | Content-specific React screen, panel, or modal component. |

@@ -1415,14 +1415,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                           {deviceCapability.browserCompatibility
                             .wasmFallbackActive ||
                           /json fallback/i.test(store.engineName)
-                            ? "Compatibility Storage Mode Active (IndexedDB JSON)"
+                            ? "Simpler Storage Mode Active"
                             : "Older Browser Compatibility Mode Active"}
                         </div>
                         <div className={APP_SMALL_MUTED}>
                           {deviceCapability.browserCompatibility
                             .wasmFallbackActive ||
                           /json fallback/i.test(store.engineName)
-                            ? "WebAssembly is unavailable or blocked in this browser, so your workspace data saves safely in IndexedDB JSON mode instead of SQLite. Use Timestamped Backup (.JSON) for full exports."
+                            ? "This browser cannot use main storage, so your records save in a simpler storage mode. Use Timestamped Backup (.JSON) for exports."
                             : "You are on an older browser version. Core herd and pedigree tracking remain ready; if large .ZIP exports struggle, use Timestamped Backup (.JSON) instead."}
                         </div>
                       </div>

@@ -625,7 +625,7 @@ describe('ShowsScreen E-Leg certificate vault', () => {
     attachCertificateFiles(certificateFiles(1));
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Canvas unavailable')
+      expect(screen.getByRole('alert').textContent).toContain('Photo could not be prepared on this browser. Try a smaller JPG/PNG.')
     );
     expect(vaultLabel()).toContain('(0/6)');
     expect(screen.getByText('Attach E-Leg Photo')).toBeTruthy();

@@ -115,7 +115,7 @@ describe('useSyncDeltaActions importDeltaOperations', () => {
     });
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Delta sync checked — no new remote operations needed applying.'
+      'Delta sync checked — no changes from other devices.'
     );
     expect(deps.replaceSyncOperationsWithRetention).not.toHaveBeenCalled();
   });
