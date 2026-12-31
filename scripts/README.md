@@ -74,7 +74,7 @@ test in `src/domain/__tests__/mergeTrain.test.ts`.
 
 | Command | File | What it fails on |
 | --- | --- | --- |
-| `npm run verify:docs` | `verify-structure.ts`, `verify-licence.ts`, `verify-rule-duplication.ts` | Runs the structure-map, dual-licence and rule-duplication checks in that order and fails if any one fails. |
+| `npm run verify:docs` | `verify-structure.ts`, `verify-licence.ts`, `verify-rule-duplication.ts` | Runs the structure-map, dual-licence and rule-duplication checks in that order and fails if any one fails. The last step compares the rules receipt, so run `npm run rules:load` first (and `npm run rules:load -- --landing` before landing). |
 | `npm run verify:static` | `verify-contrast.ts`, `verify-facades.ts` | Runs the theme-contrast and component-facade checks in that order and fails if either fails. |
 | `npm run verify:print-pages` | `verify-blank-print-pages.ts`, `verify-task-list-print-pages.ts` | Runs the blank-pedigree and task-list print-page checks in that order in headless Chromium and fails if either fails. |
 | `npm test` | `src/**/__tests__` | Any failing Vitest suite, including the layer-architecture and barn-store contract tests. |

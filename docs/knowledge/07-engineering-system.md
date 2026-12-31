@@ -99,7 +99,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
 | `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
-| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check --require` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
 | `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
@@ -409,7 +409,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 120,755 | `rg` it for the component name |
 | `src/domain/README.md` | 51,914 | `rg` it for the module name |
-| `scripts/README.md` | 50,981 | `rg` it for the script or npm name |
+| `scripts/README.md` | 51,113 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 36,251 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
@@ -429,7 +429,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,360 |
+| `docs/knowledge/07-engineering-system.md` | 45,370 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
