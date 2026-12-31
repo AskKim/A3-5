@@ -21,7 +21,7 @@ export function SpeciesCagesHeader(props: SpeciesCagesHeaderProps) {
     <PluginSpeciesCagesHeader
       {...props}
       metaClassName={MONO_META_CLASS}
-      renderHeader={({ actions, children }) => (
+      renderHeader={({ actions, children }: any) => (
         <HubCardHeader actionsGap={1.5} actions={actions}>
           {children}
         </HubCardHeader>
