@@ -57,6 +57,9 @@ let calendarClientHooks: GoogleCalendarClientHooks = {};
 let cachedAccessToken: string | null = null;
 let cachedUser: GoogleCalendarUser | null = null;
 
+export const GOOGLE_SIGN_IN_BLOCKED =
+  'This browser blocks sign-in memory. Allow site storage or download .ICS.';
+
 /** Plain keeper sentence used by the read paths and the sign-in callback while offline. */
 export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
 
@@ -154,7 +157,7 @@ const googleCalendarTransport = createGoogleCalendarTransport({
     const ss = getSafeSessionStorage();
     if (!ss)
       throw new Error(
-        'This browser blocks sign-in memory. Allow site storage for this page and try again, or use the offline .ICS download.'
+        GOOGLE_SIGN_IN_BLOCKED
       );
     ss.setItem(key, value);
   },
@@ -218,19 +221,14 @@ export const {
   fetchAllGoogleCalendarData,
 } = googleCalendarTransport;
 
-export async function startGoogleCalendarOAuthRedirect(
+export function startGoogleCalendarOAuthRedirect(
   ...args: Parameters<typeof googleCalendarTransport.startGoogleCalendarOAuthRedirect>
 ): ReturnType<typeof googleCalendarTransport.startGoogleCalendarOAuthRedirect> {
-  try {
-    return await googleCalendarTransport.startGoogleCalendarOAuthRedirect(...args);
-  } catch (err) {
-    if (err instanceof Error && /session storage is blocked/i.test(err.message)) {
-      throw new Error(
-        'This browser blocks sign-in memory. Allow site storage for this page and try again, or use the offline .ICS download.'
-      );
-    }
-    throw err;
-  }
+  return googleCalendarTransport.startGoogleCalendarOAuthRedirect(...args).catch((err) => {
+    throw err instanceof Error && /session storage is blocked/i.test(err.message)
+      ? new Error(GOOGLE_SIGN_IN_BLOCKED)
+      : err;
+  });
 }
 
 /** Builds one standard `.ics` file from the events the connected account fetched. */

@@ -368,7 +368,7 @@ describe('FeedLedgerScreen tag-photo OCR', () => {
 
     expect(
       await screen.findByText(
-        'This photo could not be prepared on this browser. Choose a JPG or PNG photo, or try a smaller one.'
+        'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
       )
     ).toBeTruthy();
     expect(screen.queryByAltText('Captured feed tag preview')).toBeNull();

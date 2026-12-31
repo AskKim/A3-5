@@ -741,10 +741,10 @@ describe('the folder picker, its re-authorization and its refusals', () => {
     expect(outcome.ok).toBe(false);
     expect(outcome.skippedReason).toBe('write_failed');
     expect(outcome.error).toBe(
-      'This browser cannot save files in the sync folder. Reconnect the folder, or download a backup.'
+      'Cannot save files to the sync folder. Reconnect or download a backup.'
     );
     expect((globalThis.localStorage as Storage).getItem(META_KEY)).toContain(
-      'cannot save files in the sync folder'
+      'save files to the sync folder'
     );
   });
 });
@@ -802,7 +802,7 @@ describe('the directory sync write path', () => {
         localOperations: [],
         masterBackupJson: '{}',
       })
-    ).rejects.toThrow(/This browser cannot save sync changes in the selected sync folder/);
+    ).rejects.toThrow(/Cannot save sync changes there/);
   });
 
   it('refuses a folder whose master copy cannot be written', async () => {
@@ -824,7 +824,7 @@ describe('the directory sync write path', () => {
         localOperations: [],
         masterBackupJson: '{}',
       })
-    ).rejects.toThrow(/This browser cannot save the backup copy in the selected sync folder/);
+    ).rejects.toThrow(/Cannot save the backup copy there/);
   });
 
   it('pauses for the background, at the master write, when the tab hides mid-sync', async () => {

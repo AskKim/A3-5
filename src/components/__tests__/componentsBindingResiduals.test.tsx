@@ -1308,7 +1308,7 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
       await result.current.applyGoogleTokenDraft();
     });
     expect(result.current.googleEventsError).toBe(
-      'That access token could not be used. Paste a fresh token, or connect Google Calendar again.'
+      'That token could not be used. Paste a fresh token.'
     );
 
     act(() => result.current.setGoogleTokenDraft('ya29.good'));
@@ -1751,7 +1751,7 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
       } as unknown as ChangeEvent<HTMLInputElement>);
     });
     expect(result.current.modalError).toBe(
-      'This photo could not be prepared on this browser. Choose a JPG or PNG photo, or try a smaller one.'
+      'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
     );
 
     feedOcrPorts.captureFeedTagWithPreCompressionOcr.mockResolvedValueOnce({

@@ -296,7 +296,7 @@ describe('the persisted sync folder answers honestly', () => {
         localOperations: [],
         masterBackupJson: '{}',
       })
-    ).rejects.toThrow(/This browser cannot open a shared folder directly/);
+    ).rejects.toThrow(/Cannot open a shared folder/);
   });
 
   it('resumes nothing when no folder was saved, and stops at a prompt', async () => {

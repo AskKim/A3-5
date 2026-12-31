@@ -1172,7 +1172,7 @@ describe('the backup offload push to the sync folder', () => {
     await expect(pushBackupPayloadToSyncFolder('vault.zip', 'text')).resolves.toMatchObject({
       ok: false,
       skippedReason: 'write_failed',
-      error: expect.stringContaining('cannot save files in the sync folder'),
+      error: expect.stringContaining('save files to the sync folder'),
     });
 
     setBackupSyncHandleForTest({
@@ -1188,7 +1188,7 @@ describe('the backup offload push to the sync folder', () => {
     await expect(pushBackupPayloadToSyncFolder('vault.zip', 'text')).resolves.toMatchObject({
       ok: false,
       skippedReason: 'write_failed',
-      error: expect.stringContaining('cannot write the backup copy to the sync folder'),
+      error: expect.stringContaining('Cannot write the backup copy'),
     });
   });
 });
@@ -1371,7 +1371,7 @@ describe('the named directory handles and the resumed folder sync', () => {
     await expect(pushBackupPayloadToSyncFolder('vault.zip', 'text')).resolves.toMatchObject({
       ok: false,
       skippedReason: 'write_failed',
-      error: expect.stringContaining('cannot save files in the sync folder'),
+      error: expect.stringContaining('save files to the sync folder'),
     });
 
     setBackupSyncHandleForTest({
@@ -1387,7 +1387,7 @@ describe('the named directory handles and the resumed folder sync', () => {
     await expect(pushBackupPayloadToSyncFolder('vault.zip', 'text')).resolves.toMatchObject({
       ok: false,
       skippedReason: 'write_failed',
-      error: expect.stringContaining('cannot write the backup copy to the sync folder'),
+      error: expect.stringContaining('Cannot write the backup copy'),
     });
   });
 
@@ -1475,7 +1475,7 @@ describe('the named directory handles and the resumed folder sync', () => {
         localOperations: [],
         masterBackupJson: '{}',
       })
-    ).rejects.toThrow(/This browser cannot open a shared folder directly/);
+    ).rejects.toThrow(/Cannot open a shared folder/);
   });
 });
 

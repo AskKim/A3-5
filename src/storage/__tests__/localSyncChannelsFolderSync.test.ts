@@ -260,7 +260,7 @@ describe('backup sync folder channel', () => {
   it('refuses to pick a folder when the browser has no directory picker', async () => {
     await expect(
       syncWithPickedDirectory({ deviceId: 'dev-local', localOperations: [], masterBackupJson: '{}' })
-    ).rejects.toThrow('This browser cannot open a shared folder directly');
+    ).rejects.toThrow('Cannot open a shared folder');
 
     await expect(configureBackupSyncFolder()).rejects.toThrow(
       'Persisted folder sync is not supported in this browser'
@@ -376,7 +376,7 @@ describe('backup sync folder channel', () => {
     const failed = await pushBackupPayloadToSyncFolder('broken.json', '{}');
     expect(failed).toMatchObject({ ok: false, skippedReason: 'write_failed' });
     expect(failed.error).toBe(
-      'This browser cannot write the backup copy to the sync folder. Reconnect the folder, or download a backup.'
+      'Cannot write the backup copy. Reconnect or download a backup.'
     );
     expect((await getPersistedBackupSyncStatus()).lastPushError).toBe(failed.error);
   });

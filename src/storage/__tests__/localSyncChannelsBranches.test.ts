@@ -272,7 +272,7 @@ describe('sync folder writes and pauses', () => {
         masterBackupJson: '{}',
         dirHandleOverride: { kind: 'directory', name: 'Read Only Folder' },
       })
-    ).rejects.toThrow('This browser cannot write files in the selected sync folder');
+    ).rejects.toThrow(/Cannot write files there/);
   });
 
   it('reports a write failure when an archive push has no file handle', async () => {
@@ -286,7 +286,7 @@ describe('sync folder writes and pauses', () => {
       ok: false,
       skippedReason: 'write_failed',
       error:
-        'This browser cannot save files in the sync folder. Reconnect the folder, or download a backup.',
+        'Cannot save files to the sync folder. Reconnect or download a backup.',
     });
   });
 
@@ -302,7 +302,7 @@ describe('sync folder writes and pauses', () => {
       ok: false,
       skippedReason: 'write_failed',
       error:
-        'This browser cannot write the backup copy to the sync folder. Reconnect the folder, or download a backup.',
+        'Cannot write the backup copy. Reconnect or download a backup.',
     });
   });
 
