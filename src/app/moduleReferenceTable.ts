@@ -413,7 +413,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden: not in this release. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; Reports still lists 2. Next build stubs screen.',
+      'Hidden: not released. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; Reports still lists 2 reports. Next build stubs screen.',
   },
   crm: {
     id: 'crm',
