@@ -15,6 +15,7 @@ import {
   fetchAllGoogleCalendarData,
   fetchUpcomingGoogleCalendarEvents,
   getGoogleCalendarAccessToken,
+  GOOGLE_SIGN_IN_BLOCKED,
   hasShippedGoogleCalendarClientId,
   setGoogleCalendarAccessToken,
   shareGoogleCalendarIcsFile,
@@ -47,12 +48,12 @@ function toGoogleEventSummaries(events: GoogleCalendarEventRecord[]): GoogleCale
 }
 
 function formatGoogleCalendarError(err: unknown, fallback: string): string {
-  const message = err instanceof Error ? err.message : fallback;
+  const message = err instanceof Error ? err.message : '';
   if (message === 'GOOGLE_AUTH_EXPIRED')
     return 'The Google session expired; reconnect or paste a fresh access token.';
-  if (/Google Calendar/.test(message))
-    return `${message} Check your connection; try again.`;
-  return message;
+  if (/session storage|sign-in memory/i.test(message))
+    return GOOGLE_SIGN_IN_BLOCKED;
+  return `${fallback} Check your connection or download .ICS.`;
 }
 
 type SettingsCalendarIntegrationInput = SettingsAndSyncScreenProps;
@@ -164,9 +165,11 @@ export function useSettingsCalendarIntegration({
 
     try {
       setGoogleCalendarAccessToken(clean);
-    } catch (err) {
+    } catch {
       // Reported, not swallowed: the failure reaches the owner and the draft is kept.
-      setGoogleEventsError(err instanceof Error ? err.message : 'That token could not be used. Paste a fresh token or reconnect.');
+      setGoogleEventsError(
+        'That token could not be used. Paste a fresh token.'
+      );
       return;
     }
     setGoogleTokenDraft('');

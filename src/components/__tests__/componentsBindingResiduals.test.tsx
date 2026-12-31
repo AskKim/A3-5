@@ -1307,7 +1307,9 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
     await act(async () => {
       await result.current.applyGoogleTokenDraft();
     });
-    expect(result.current.googleEventsError).toBe('token refused');
+    expect(result.current.googleEventsError).toBe(
+      'That token could not be used. Paste a fresh token.'
+    );
 
     act(() => result.current.setGoogleTokenDraft('ya29.good'));
     await act(async () => {
@@ -1748,7 +1750,9 @@ describe('useFeedLedgerBindings — batch, allocation and recall writes', () => 
         target: { files: [new File(['x'], 'tag.png')], value: '' },
       } as unknown as ChangeEvent<HTMLInputElement>);
     });
-    expect(result.current.modalError).toBe('blurry tag');
+    expect(result.current.modalError).toBe(
+      'Photo could not be prepared on this browser. Try a smaller JPG/PNG.'
+    );
 
     feedOcrPorts.captureFeedTagWithPreCompressionOcr.mockResolvedValueOnce({
       parsed: { bestLotNumber: 'LOT-9', millCode: 'M-9', detectedBrand: 'Mill Co' },

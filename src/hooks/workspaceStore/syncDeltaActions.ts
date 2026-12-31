@@ -75,7 +75,7 @@ export function useSyncDeltaActions(deps: SyncActionsDeps) {
             result.newConflicts.length === 0 &&
             result.mergedOperations.length <= baseOps.length
           ) {
-            notify('Delta sync checked — no new remote operations needed applying.');
+            notify('Delta sync checked — no changes from other devices.');
             return;
           }
           await requireAdapter(adapterRef).replaceSnapshot(result.nextSnapshot);
