@@ -53,6 +53,11 @@ marker, newest first.
 - Did: Shape 43 look: offline mode on, a keeper's day walked (code read, no src edits). Report: docs/app/admin/OFFLINE_MODE_KEEPER_DAY_2026-12-31.md (full text in chat reply; filed to AskKim/staging by owner).
 - Ref: Compared against shape 44 report docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md and outbox walk docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; no prior shape 43 write-up found on main.
 - Do not repeat: Nothing waits
+### 2026-12-31 12:30 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board item 7 second bullet: Hub / Calendar File Import card hidden when ics-calendar module is hidden. src/components/hub/HubImportsPanel.tsx: guard the Part 2C card with isAppRouteEnabled('ics-calendar'). Old behaviour: card showed and let the keeper open calendar import even when ics-calendar was hidden. New behaviour: card is hidden together with its module. Commit d27e45291.
+- Ref: tsc clean on HubImportsPanel; hubImportsPanel.render.test.tsx 19/19 pass; verify:bundle-budget PASS dev preview 5016 KiB (under 5022), keeper 4695 KiB (under 4699). Guard follows the existing isAppRouteEnabled pattern (bench Pedigree/Print, Herd AnimalProfileHeader).
+- Do not repeat: Train has not drained yet; wire row added pending landing.
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
