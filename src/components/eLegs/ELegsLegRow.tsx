@@ -17,8 +17,10 @@ import type { LegRow } from './eLegsRows';
 import type { ELegsScreenState } from './useELegsScreen';
 
 export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegRow }) {
-  const { baseId, today, loggingAnimalId, openLogForm, closeLogForm, submitLeg, legDateIso, setLegDateIso, legNote, setLegNote, formError, logSubmitLock, onOpenAnimal, vaultViewsOpen, enteredShowsFor, openUpload, addCertButtonRefs, setLightbox } = state;
+  const { baseId, today, loggingAnimalId, openLogForm, closeLogForm, submitLeg, legDateIso, setLegDateIso, legNote, setLegNote, formError, logSubmitLock, onOpenAnimal, vaultViewsOpen, enteredShowsFor, openUpload, addCertButtonRefs, setLightbox, gcPacketAnimalId, gcPacket, openGcPacket, closeGcPacket, gcPacketButtonRefs } = state;
   const panelId = `${baseId}-log-${row.animal.id}`;
+  const gcPacketPanelId = `${baseId}-gc-packet-${row.animal.id}`;
+  const canBuildGcPacket = row.effectiveLegs >= row.legsTarget;
   return (
       <article key={row.animal.id} className="p-3 sm:px-4 space-y-2">
     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -54,6 +56,22 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           Log a leg
         </button>
+        {canBuildGcPacket && (
+          <button
+            type="button"
+            ref={(node) => {
+              gcPacketButtonRefs.current[row.animal.id] = node;
+            }}
+            aria-expanded={gcPacketAnimalId === row.animal.id}
+            aria-controls={gcPacketPanelId}
+            onClick={() =>
+              gcPacketAnimalId === row.animal.id ? closeGcPacket() : openGcPacket(row.animal.id)
+            }
+            className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1"
+          >
+            Build GC Packet
+          </button>
+        )}
       </div>
     </div>
 
@@ -215,6 +233,123 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
           </button>
         </div>
       </div>
+    )}
+
+    {gcPacketAnimalId === row.animal.id && gcPacket && (
+      <section
+        id={gcPacketPanelId}
+        aria-label={`Grand Champion application packet for ${row.animal.name}`}
+        className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-sm font-semibold break-words">
+            Grand Champion packet — {gcPacket.summary.registeredName || row.animal.name}
+          </h3>
+          <button
+            type="button"
+            onClick={closeGcPacket}
+            className="min-h-11 min-w-11 px-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1"
+          >
+            Close packet
+          </button>
+        </div>
+
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+          {(
+            [
+              ['Registered name', gcPacket.summary.registeredName],
+              ['Ear number', gcPacket.summary.earNumber],
+              ['Sex', gcPacket.summary.sex],
+              ['Variety', gcPacket.summary.variety],
+              ['Date of birth', gcPacket.summary.dateOfBirth],
+              ['Breeder', gcPacket.summary.breeder],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="min-w-0">
+              <dt className="text-[11px] text-[var(--workspace-muted)]">{label}</dt>
+              <dd className="font-medium break-words">{value || 'Not recorded'}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="space-y-1">
+          <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+            Legs
+          </h4>
+          <ul className="space-y-1 text-xs">
+            {gcPacket.legs.map((leg) => (
+              <li key={leg.legNumber} className="break-words">
+                Leg {leg.legNumber}: show date {leg.showDate || 'not recorded'} · judge{' '}
+                {leg.judgeName || 'not recorded'} · certificate{' '}
+                {leg.certificateNumber || 'not recorded'}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="space-y-1">
+          <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+            Certificate photos ({gcPacket.certificatePhotos.length})
+          </h4>
+          {gcPacket.certificatePhotos.length === 0 ? (
+            <p className="text-xs text-[var(--workspace-muted)]">
+              No certificate photos in the packet.
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {gcPacket.certificatePhotos.map((ref, index) => {
+                const attachment = row.attachments.find(
+                  (item) => (item.dataUrl || item.thumbnailDataUrl) === ref
+                );
+                const caption = [
+                  attachment?.fileName || `Certificate photo ${index + 1}`,
+                  attachment && attachment.width > 0 && attachment.height > 0
+                    ? `${attachment.width} × ${attachment.height} px`
+                    : '',
+                  attachment && attachment.storedBytes > 0
+                    ? `${Math.max(1, Math.round(attachment.storedBytes / 1024))} KB`
+                    : '',
+                  'full size',
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                return (
+                  <figure key={`${index}-${ref.slice(0, 24)}`} className="space-y-1">
+                    <img
+                      src={ref}
+                      alt={attachment?.fileName || 'Certificate photo'}
+                      className="max-w-full h-auto rounded-lg border border-[var(--workspace-border)]"
+                    />
+                    <figcaption className="text-[11px] text-[var(--workspace-muted)] break-words">
+                      {caption}
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div role="status" aria-live="polite" className="text-xs space-y-1">
+          {gcPacket.readiness.status === 'ready' ? (
+            <p className="font-semibold">
+              Ready to submit — {gcPacket.legs.length} legs and {gcPacket.certificatePhotos.length}{' '}
+              certificate photo{gcPacket.certificatePhotos.length === 1 ? '' : 's'}.
+            </p>
+          ) : (
+            <>
+              <p className="font-semibold">Not ready to submit. Still missing:</p>
+              <ul className="list-disc pl-5 space-y-0.5 text-[var(--workspace-danger)]">
+                {gcPacket.readiness.missing.map((line, index) => (
+                  <li key={`${index}-${line}`} className="break-words">
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </section>
     )}
   </article>
   );
