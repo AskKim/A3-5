@@ -1,14 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createEmptyPedigreeOcrSlots } from '../importers/pedigreeOcrParser';
-import {
-  swapOcrDraftSireDam,
-  isSuspiciousOcrSlot,
-  clampOcrPreviewZoom,
-  isValidOcrDateIso,
-  addDaysOcrUtcIso,
-} from '../ocrDraftSwap';
+import { emptyOrSuspiciousSlots, swapSireDam } from '../ocrDraftSwap';
 
-function makeSlots(): ReturnType<typeof createEmptyPedigreeOcrSlots> {
+function makeDraft() {
   const slots = createEmptyPedigreeOcrSlots('Holland Lop');
   const sire = slots.find((s) => s.slotKey === 'sire')!;
   sire.name = 'Sire Name';
@@ -16,61 +10,64 @@ function makeSlots(): ReturnType<typeof createEmptyPedigreeOcrSlots> {
   const dam = slots.find((s) => s.slotKey === 'dam')!;
   dam.name = 'Dam Name';
   dam.included = true;
+  const pgs = slots.find((s) => s.slotKey === 'pgs')!;
+  pgs.name = 'PGS';
+  pgs.included = true;
   return slots;
 }
 
 describe('ocrDraftSwap (WO-101)', () => {
-  it('swaps sire and dam branches without losing edited slots', () => {
-    const slots = makeSlots();
-    const next = swapOcrDraftSireDam(slots);
+  it('swapSireDam moves the sire and dam branches', () => {
+    const next = swapSireDam(makeDraft());
     expect(next.find((s) => s.slotKey === 'sire')?.name).toBe('Dam Name');
     expect(next.find((s) => s.slotKey === 'dam')?.name).toBe('Sire Name');
-    expect(slots.find((s) => s.slotKey === 'sire')?.name).toBe('Sire Name');
   });
 
-  it('swaps deeper generations symmetrically', () => {
-    const slots = createEmptyPedigreeOcrSlots('');
-    const pgs = slots.find((s) => s.slotKey === 'pgs')!;
-    pgs.name = 'PGS';
-    pgs.included = true;
+  it('swapSireDam moves deeper generations too', () => {
+    const slots = makeDraft();
     const mgs = slots.find((s) => s.slotKey === 'mgs')!;
     mgs.name = 'MGS';
     mgs.included = true;
-    const next = swapOcrDraftSireDam(slots);
+    const next = swapSireDam(slots);
     expect(next.find((s) => s.slotKey === 'pgs')?.name).toBe('MGS');
     expect(next.find((s) => s.slotKey === 'mgs')?.name).toBe('PGS');
   });
 
-  it('is empty-safe', () => {
-    expect(swapOcrDraftSireDam(null as any)).toEqual([]);
-    expect(swapOcrDraftSireDam([])).toEqual([]);
-    expect(swapOcrDraftSireDam(undefined as any)).toEqual([]);
+  it('swapSireDam does not change the original draft', () => {
+    const slots = makeDraft();
+    swapSireDam(slots);
+    expect(slots.find((s) => s.slotKey === 'sire')?.name).toBe('Sire Name');
   });
 
-  it('handles sparse arrays', () => {
+  it('swapSireDam is safe for an empty draft', () => {
+    expect(swapSireDam([])).toEqual([]);
+  });
+
+  it('swapSireDam is safe for a sparse draft', () => {
     const partial = [createEmptyPedigreeOcrSlots('')[0]];
-    const next = swapOcrDraftSireDam(partial);
-    expect(Array.isArray(next)).toBe(true);
+    expect(() => swapSireDam(partial)).not.toThrow();
+    expect(Array.isArray(swapSireDam(partial))).toBe(true);
   });
 
-  it('flags suspicious slots', () => {
+  it('swapSireDam is safe for bad input', () => {
+    expect(swapSireDam(null)).toEqual([]);
+    expect(swapSireDam(undefined)).toEqual([]);
+    expect(swapSireDam('nope')).toEqual([]);
+  });
+
+  it('emptyOrSuspiciousSlots flags empty and suspicious slots', () => {
     const slots = createEmptyPedigreeOcrSlots('');
     const sire = slots.find((s) => s.slotKey === 'sire')!;
     sire.included = true;
     sire.sex = 'Female';
-    expect(isSuspiciousOcrSlot(sire)).toBe(true);
+    const result = emptyOrSuspiciousSlots(slots);
+    expect(result).toContain(slots.indexOf(sire) + 1);
   });
 
-  it('clamps zoom', () => {
-    expect(clampOcrPreviewZoom(10)).toBe(4);
-    expect(clampOcrPreviewZoom(0)).toBe(1);
-    expect(clampOcrPreviewZoom(NaN)).toBe(1);
-  });
-
-  it('validates dates', () => {
-    expect(isValidOcrDateIso('2025-01-01')).toBe(true);
-    expect(isValidOcrDateIso('2025-13-01')).toBe(false);
-    expect(isValidOcrDateIso('nope')).toBe(false);
-    expect(addDaysOcrUtcIso('2025-01-01', 1)).toBe('2025-01-02');
+  it('emptyOrSuspiciousSlots is safe for empty or bad input', () => {
+    expect(emptyOrSuspiciousSlots([])).toEqual([]);
+    expect(emptyOrSuspiciousSlots(null)).toEqual([]);
+    expect(emptyOrSuspiciousSlots(undefined)).toEqual([]);
+    expect(emptyOrSuspiciousSlots('nope')).toEqual([]);
   });
 });

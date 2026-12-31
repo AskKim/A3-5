@@ -254,6 +254,27 @@ export function getOcrSideBySideColumns(constrainedDevice?: boolean): 1 | 2 {
   return constrainedDevice ? 1 : 2;
 }
 
+// Simple names requested by WO-101.
+export function swapSireDam(draft: unknown): PedigreeOcrSlotDraft[] {
+  if (!Array.isArray(draft)) return [];
+  if (draft.length < 1) return [];
+  return swapOcrDraftSireDam(draft as readonly PedigreeOcrSlotDraft[]);
+}
+
+export function emptyOrSuspiciousSlots(draft: unknown): number[] {
+  if (!Array.isArray(draft) || draft.length === 0) return [];
+  const out: number[] = [];
+  draft.forEach((slot, idx) => {
+    const s = slot as PedigreeOcrSlotDraft | null | undefined;
+    if (!s) {
+      out.push(idx + 1);
+      return;
+    }
+    if (isEmptyOcrSlot(s) || isSuspiciousOcrSlot(s)) out.push(idx + 1);
+  });
+  return out;
+}
+
 // Aliases (swap)
 export const swapOcrDraftSireAndDam = swapOcrDraftSireDam;
 export const swapSireAndDamOcrDraft = swapOcrDraftSireDam;
