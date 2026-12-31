@@ -87,7 +87,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden in the keeper build: Admin is the dev team’s tool and is meant to stay out of release builds; only the owner’s dev preview compiles it on. Route id — hiding removes the page, the Admin item in the header menu, its Settings launcher, and owned screens: Prompts Directory, Suggestion Backlog, Workflows and Hide Module Helper (holding the module chart). The change lands at the next build.',
+      'Hidden in the keeper build: Admin is the dev team’s tool and is meant to stay out of release builds; only the owner’s dev preview compiles it on. Route id — hiding removes the page, the Admin item in the header menu, its Settings launcher, and owned screens: Prompts Directory, Suggestion Backlog, Workflows and Hide Module Helper (holding the module chart). Lands next build.',
   },
   development: {
     id: 'development',
@@ -189,12 +189,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   'csv-exporter': {
     id: 'csv-exporter',
     title: 'CSV exporter',
-    summary: 'Writes animals, ledger and care records as spreadsheet-safe CSV, plus one animal as a transfer file.',
+    summary: 'Writes spreadsheet-safe herd, litter, task and registry/show CSV, a Handover Pack and one animal transfer file.',
     suite: 'src/domain/__tests__/csvExport.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Three exporter cards leave the hub: Herd, Breed Registry & Show Worksheets and Animal Transfer File. The exporter section is stubbed only once every export format is hidden.',
+      'Six cards leave the hub: Herd, Litter Records Spreadsheet, Task List Spreadsheet, Handover Pack, Breed Registry & Show Worksheets and Animal Transfer File. Section stays; stubs once other formats hide.',
   },
   'backup-vault': {
     id: 'backup-vault',
@@ -599,7 +599,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'WOOL-HIDE-1 ruling. No route; panel/save/delete are build stubs, unmounted. Panel drops Wool / Fiber Harvests & IAGARB Scoring, description, Log Wool Harvest, Save Harvest, Delete wool harvest, No wool harvests recorded for this animal yet. Print drops both IAGARB German Angora controls (Layout:, quick style preset); preview loses Wool / Fiber: 750g total (...) line. Show Entry Form drops Enter Fur / Wool, FUR/WOOL, Fur / Wool Entries: 0 (Total Entries stays); Remark Cards lose ☐ Fur / Wool Quality. Stored wool records, backups and restores stay untouched.',
+      'WOOL-HIDE-1 ruling. No route; panel/save/delete are build stubs, unmounted. Panel drops Wool / Fiber Harvests & IAGARB Scoring, description, Log Wool Harvest, Save Harvest, Delete wool harvest, No wool harvests recorded for this animal yet. Print drops both IAGARB German Angora controls (Layout:, quick style preset); preview loses Wool / Fiber: 750g total (...) line. Show Entry Form drops Enter Fur / Wool, FUR/WOOL, Fur / Wool Entries: 0 (Total Entries stays); Remark Cards lose ☐ Fur / Wool Quality. Stored wool records, backups and restores stay.',
   },
   'storage-forecast': {
     id: 'storage-forecast',
