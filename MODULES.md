@@ -7,14 +7,14 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1586
+- **Total Non-Test Source Modules:** 1587
 - **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1473 (92.9%)
+- **Content-Specific Modules:** 1474 (92.9%)
   - Domain Engines (`src/domain/`): 375
-  - App Composition & Configs (`src/app/`): 69
+  - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1473)
+## 2. Content-Specific Modules (1474)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (375)
 
@@ -548,7 +548,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing/speciesProfiles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (69)
+### Application Composition & Configs (`src/app/`, `@app/*`) (70)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -575,6 +575,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleHiderIds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleReferenceTable.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleReferenceTableData.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleSharedCode.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pdfPrintWarningStore.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |

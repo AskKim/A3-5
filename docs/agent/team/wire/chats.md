@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Report (to file): AskKim/staging plans/reports/TAP_TARGETS_CONTRAST_PHONE_2026-12-31.md; base A3-5 main 251cb0cbe; docs-only wire commit to land on main.
 - Do not repeat: No src/, chunk, scripts/chunk-budget.json, vite.config.ts, src/sw.ts or parked PrintPreviewModal split change; owner files the report from the reply; wait for Merge Train landing.
 - Chat: tap-targets-look-2026-12-31
+### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
+- Ref: AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md; job board job 4 owner line names Buffy, chat freebuff/bebbc3fb7728105f32951959 (AskKim/buffy commit a0940e08); shape 28 not started; shape 42 open for later daily readings and trend.
+- Do not repeat: Next daily readings for shape 42 remain open; report holds Day 1 only and no trend yet.
+- Chat: freebuff/bebbc3fb7728105f32951959
+### 2026-12-31 11:05 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Raised keeper precache ceiling 4695 to 4699 KiB (Kim's word, 4 KiB room for BenchQuickAddModal R10(b) split); anchors updated in data.json and HUMAN_QUEUE.md
+- Ref: merge sha 251cb0cbe3904799d8b4826207ae3110b7949acc (raise commit de1e635e0); keeper precacheKiB 4699; measured keeper 4697.02 KiB; dev preview 5022 KiB unchanged
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-31 10:47 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 
@@ -41,6 +53,13 @@ marker, newest first.
 - Ref: Report (to file): AskKim/staging plans/reports/DELETE_RESTORE_COUNTS_2026-12-31.md (not yet filed); base A3-5 main 0a6443748.
 - Do not repeat: No app code, bundle, precache, chunk cap or test change; no Merge Train landing needed. Old 2026-12-25 shape 10 browser walk is historical only and not on main.
 - Chat: delete-restore-look-2026-12-31
+### 2026-12-31 10:47 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Job board 5 (module README rows): filled the domain README row for src/domain/growthTargetStatus.ts and added its PART 1 / PART 2 header to house style; row checked against the module's growth-curve status helper. Commit a39e14a, with regenerated knowledge chapter sizes. No app logic, test, chunk or budget change.
+- Ref: Module src/domain/growthTargetStatus.ts; commit a39e14aca5e7f96bfed50bd3e65ad3dc70bd4a19; README row in src/domain/README.md (51,914 B, under 52,000 B).
+- Do not repeat: Only one module from job 5; other missing README rows and headers remain for other chats; no app logic, tests, budgets or gates changed.
+- Chat: freebuff/fbc677a07fad248dbad05483
+
 ### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
 
 - Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
