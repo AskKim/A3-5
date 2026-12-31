@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1585
+- **Total Non-Test Source Modules:** 1586
 - **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1472 (92.9%)
-  - Domain Engines (`src/domain/`): 378
+- **Content-Specific Modules:** 1473 (92.9%)
+  - Domain Engines (`src/domain/`): 379
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1472)
+## 2. Content-Specific Modules (1473)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (378)
+### Domain Engines & Compatibility Facades (`src/domain/`) (379)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -539,6 +539,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/vetVisitPacket.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/voiceDictationSupport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/weanSplitPlan.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/weatherOverlaySeries.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/weightRangeCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupHeader.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
