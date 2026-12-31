@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1582
+- **Total Non-Test Source Modules:** 1583
 - **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1469 (92.9%)
-  - Domain Engines (`src/domain/`): 376
+- **Content-Specific Modules:** 1470 (92.9%)
+  - Domain Engines (`src/domain/`): 377
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1469)
+## 2. Content-Specific Modules (1470)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (376)
+### Domain Engines & Compatibility Facades (`src/domain/`) (377)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -295,6 +295,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/freshShellReloadKeys.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/fullBinderPack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/ganttPrintSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/gcApplicationPacket.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/gcLegProgress.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/geneticGoalFinder.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/genetics/alleleInference.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
