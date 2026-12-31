@@ -41,6 +41,13 @@ marker, newest first.
 - Ref: Report path plans/reports/STRESS_COUNTS_2026-12-31.md in AskKim/staging; base A3-5 main 4f3c61198; full report text in chat reply for owner to file; docs-only wire commit to follow and land on main.
 - Do not repeat: No app code, src/, test, chunk budget, vite.config.ts, src/sw.ts or precache change; owner to file the report at plans/reports/STRESS_COUNTS_2026-12-31.md; wait for Merge Train landing.
 - Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 11:30 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 3: fix two dead decision citations in src/app/moduleReferenceTableData.ts. growth row now cites 2026-12-21-growth-chart-decision (was HIDE-GROWTH-1). evans row now cites 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 (was Kim's 2026-12-14 rule). Commit f4f1879ee. Table 43965 B (under 46500). Dev preview precache 5045.84 KiB (won back bytes; under 5022 baseline of 5045.87). tsc clean, verify:decisions PASS.
+- Ref: Compared against decisions.json (both ids present). Wording left as-is; only citation ids changed. Won back bytes by trimming two redundant clauses.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:25 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Shape 25 look: crash report a keeper can produce with no terminal. Already written up on main (commit 615a6fb5e, later moved to buffy): buffy/docs/agent/state/crash-report-without-terminal-2026-12-18.md. No new report produced this turn.
