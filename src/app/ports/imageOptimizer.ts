@@ -60,6 +60,9 @@ export function resetImageOptimizerPort(): void {
 export const PHOTO_OFF_DEVICE_SENTENCE =
   'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
 
+export const PHOTO_PREPARE_FAILED_SENTENCE =
+  'This photo could not be prepared on this browser. Choose a JPG or PNG photo, or try a smaller one.';
+
 /** True only on Tier 1, the very small phone. Tiers 2 to 5 keep photos. */
 function photosAreOffForTier(
   tier: ReturnType<typeof detectCurrentDeviceTierForPhotos>

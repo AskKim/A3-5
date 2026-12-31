@@ -289,7 +289,7 @@ describe('vetDocsFolder — status, permissions and folder lifecycle', () => {
 
     const unreadable: SyncFileHandleLike = { kind: 'file', name: 'ghost.pdf' };
     await expect(readVetPdfFromHandle(unreadable, 'ghost.pdf')).rejects.toThrow(
-      'Cannot read "ghost.pdf"'
+      'Could not open "ghost.pdf"'
     );
   });
 

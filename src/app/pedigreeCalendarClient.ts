@@ -152,7 +152,10 @@ const googleCalendarTransport = createGoogleCalendarTransport({
   readSessionItem: (key) => getSafeSessionStorage()?.getItem(key) ?? null,
   writeSessionItem: (key, value) => {
     const ss = getSafeSessionStorage();
-    if (!ss) throw new Error('Session storage is blocked here');
+    if (!ss)
+      throw new Error(
+        'This browser blocks the short sign-in memory. Allow site storage for this page, then try again, or use the offline .ICS download instead.'
+      );
     ss.setItem(key, value);
   },
   removeSessionItem: (key) => {
@@ -207,7 +210,6 @@ export function setGoogleCalendarAccessToken(accessToken: string): void {
 
 export const {
   shouldTrySilentGoogleCalendarAuth,
-  startGoogleCalendarOAuthRedirect,
   consumeGoogleCalendarOAuthCallback,
   listWritableGoogleCalendars,
   pushGenericTasksToGoogleCalendar,
@@ -215,6 +217,21 @@ export const {
   listGoogleCalendars,
   fetchAllGoogleCalendarData,
 } = googleCalendarTransport;
+
+export async function startGoogleCalendarOAuthRedirect(
+  ...args: Parameters<typeof googleCalendarTransport.startGoogleCalendarOAuthRedirect>
+): ReturnType<typeof googleCalendarTransport.startGoogleCalendarOAuthRedirect> {
+  try {
+    return await googleCalendarTransport.startGoogleCalendarOAuthRedirect(...args);
+  } catch (err) {
+    if (err instanceof Error && /session storage is blocked/i.test(err.message)) {
+      throw new Error(
+        'This browser blocks the short sign-in memory. Allow site storage for this page, then try again, or use the offline .ICS download instead.'
+      );
+    }
+    throw err;
+  }
+}
 
 /** Builds one standard `.ics` file from the events the connected account fetched. */
 export function buildGoogleCalendarIcsExport(params: {

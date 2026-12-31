@@ -320,7 +320,7 @@ describe('EconomicsLedgerScreen paths', () => {
     });
     expect(
       await screen.findByText(
-        'Could not encode receipt image safely. Please try a JPG, PNG, or WebP.'
+        'This photo could not be prepared on this browser. Choose a JPG or PNG photo, or try a smaller one.'
       )
     ).toBeTruthy();
 
@@ -328,7 +328,11 @@ describe('EconomicsLedgerScreen paths', () => {
     fireEvent.change(fileInput, {
       target: { files: [new File(['img'], 'fail.png', { type: 'image/png' })] },
     });
-    expect(await screen.findByText('Could not compress receipt photo.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'This photo could not be prepared on this browser. Choose a JPG or PNG photo, or try a smaller one.'
+      )
+    ).toBeTruthy();
   });
 
   it('rejects bad money input on processing, projects and project feed logs', async () => {

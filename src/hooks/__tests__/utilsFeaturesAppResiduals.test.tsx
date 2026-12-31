@@ -905,7 +905,7 @@ describe('googleCalendarClient', () => {
       configurable: true,
     });
     await expect(startGoogleCalendarOAuthRedirect('client')).rejects.toThrow(
-      'Session storage is blocked here'
+      'This browser blocks the short sign-in memory. Allow site storage for this page, then try again, or use the offline .ICS download instead.'
     );
     Object.defineProperty(window, 'sessionStorage', { value: realStorage, configurable: true });
   });

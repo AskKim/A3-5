@@ -296,7 +296,7 @@ describe('the persisted sync folder answers honestly', () => {
         localOperations: [],
         masterBackupJson: '{}',
       })
-    ).rejects.toThrow(/Folder Sync API is not supported/);
+    ).rejects.toThrow(/This browser cannot open a shared folder directly/);
   });
 
   it('resumes nothing when no folder was saved, and stops at a prompt', async () => {

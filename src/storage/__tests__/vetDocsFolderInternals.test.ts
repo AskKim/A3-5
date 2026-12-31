@@ -161,7 +161,7 @@ describe('asking the browser for a folder', () => {
     );
 
     await expect(connectVetDocsFolder()).rejects.toThrow(
-      'Read permission was not granted for the selected veterinary PDF folder.'
+      'Read access was not allowed for the selected vet PDF folder. Allow read access and try again, or open the PDF file directly instead.'
     );
     expect(readLocalVetDocsMeta().folderName).toBeNull();
     expect(readLocalVetDocsMeta().pdfCount).toBeNull();
