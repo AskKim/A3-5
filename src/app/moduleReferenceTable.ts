@@ -397,12 +397,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'feed',
     title: 'Feed Ledger',
     summary:
-      'Feed batches, allocations and cost per animal, with inventory tracking and consumption history.',
+      'Feed inventory & lots: batch purchases, tag scans, allocations, cost per animal per day and biosecurity purge.',
     suite: 'src/components/__tests__/feedLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Feed stays off for now; it is intertwined with the other four and returning alone will be messy, so it needs its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s 2026-12-14 decision: Feed stays off; intertwined with the other four, so returning alone needs proof. Route id — hides screen, nav, F shortcut, dashboard/home feed cards, Cages feedlot controls; links go Home; data stays.',
   },
   economics: {
     id: 'economics',
