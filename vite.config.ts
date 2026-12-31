@@ -1443,7 +1443,7 @@ export default defineConfig(() => {
                 // leave the Import/Export hub chunk while reusing this chunk's existing edges to
                 // the icons and shared foundations chunks.
                 name: 'ir',
-                test: /[\\/]src[\\/](?:components[\\/](?:external-importer[\\/](?:ImportReviewSection|ImportReviewSectionBody|ImportMappingSection|ImportMappingColumns)\.tsx|backup[\\/]BackupCompareModal\.tsx)|domain[\\/](?:importers[\\/]csvMappingRecipes\.ts|snapshotCompare\.ts))$/,
+                test: /[\\/]src[\\/](?:components[\\/](?:external-importer[\\/](?:(?:ImportReviewSection|ImportReviewSectionBody|ImportMappingSection|ImportMappingColumns)\.tsx|importReview[\\/][A-Za-z0-9]+\.tsx?)|backup[\\/]BackupCompareModal\.tsx)|domain[\\/](?:importers[\\/]csvMappingRecipes\.ts|snapshotCompare\.ts))$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },
