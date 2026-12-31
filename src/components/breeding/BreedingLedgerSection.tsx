@@ -76,11 +76,12 @@ type BreedingLedgerSectionProps = Pick<
   | 'windowedBreedings'
 > & {
   onGoToHerd?: () => void;
+  onCompareLitter?: (animalIds: string[]) => void;
   onRebreedPair?: (pairing: RebreedPairRequest) => void;
 };
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onRebreedPair, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onCompareLitter, onRebreedPair, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   const returnFocusBreedingIdRef = useRef<string | null>(null);
   return (
     <>
@@ -346,6 +347,16 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             {stalePostBirthByBreedingId.get(b.id) === 1 ? '' : 's'}
                           </button>
                         )}
+                      {onCompareLitter && existingKits.length > 0 && (
+                        <button
+                          type="button"
+                          aria-label={`Compare this litter for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
+                          onClick={() => onCompareLitter(existingKits.map((k) => k.id))}
+                          className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                        >
+                          Compare This Litter
+                        </button>
+                      )}
                       <button
                         type="button"
                         aria-label={`Record births / counts for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
