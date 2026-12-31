@@ -26,7 +26,7 @@ export function WarningSection({ context, latest, rolling, corrupt, wsName, mark
           <div className="space-y-1">
             <h2 id="wiped-recovery-title" className={`font-display text-lg ${CN6}`}>
               {corrupt
-                ? 'Local Database Corrupted — Choose a Recovery Option'
+                ? 'Saved Data Could Not Be Opened Safely — Choose a Recovery Option'
                 : marker
                   ? 'Could Not Find Your Herd'
                   : 'Browser Storage Cleared — Restore Your Herd?'}
@@ -34,10 +34,8 @@ export function WarningSection({ context, latest, rolling, corrupt, wsName, mark
             <p className={`text-xs ${CL1}`}>
               {corrupt ? (
                 <>
-                  The primary local SQLite database failed integrity checks
-                  {context.corruptionError ? ` (${context.corruptionError})` : ''}. Automatic
-                  starter seeding was paused so your stored backups or recovery options are not
-                  silently overwritten.
+                  The saved data could not be opened safely. Your stored backups were kept, and
+                  sample data was not added. Choose a recovery option below.
                 </>
               ) : marker ? (
                 <>

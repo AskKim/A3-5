@@ -33,7 +33,7 @@ function looksLikeCertificateNumber(token: string): boolean {
 }
 
 /** Splits the one "Judge, club or certificate number" field into its judge words and certificate numbers. */
-function splitJudgeOrCertificate(raw: string): {
+export function splitJudgeOrCertificate(raw: string): {
   judgeName: string;
   certificateNumbers: string[];
 } {

@@ -22,6 +22,101 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
+- Ref: AskKim/staging plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md (commit 1ae5d74, pushed in 439ceb4).
+- Do not repeat: No app code or bundle change; report is source walk only, no follow-up code fix opened.
+- Chat: freebuff/fbc677a07fad248dbad05483
+### 2026-12-31 10:42 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle shape 35 restore-onto-used-device source look on A3-5 main 7880d811c: report AskKim/staging plans/reports/RESTORE_ONTO_EXISTING_2026-12-31.md (staging commit 34712d4); main keeper doors warn overwrite or merge before confirm, with gaps: photos-only ZIP refused only after Confirm, Merge box names only animals and photos while newer file copies also replace settings and many record tables, hidden Admin rescue replaces with no warning. No src/ edits, no chunks, chunk budget, Vite config, service worker or precache change.
+- Ref: AskKim/staging plans/reports/RESTORE_ONTO_EXISTING_2026-12-31.md; source trace only, no app run; no app code change and no Merge Train landing for app code.
+- Do not repeat: Nothing waits; owner to read the report and decide on fixes.
+- Chat: freebuff/bebbc3fb7728105f32951959
+
+### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Read the keeper menu against MODULE_STATUS (shape 70) and wrote findings to AskKim/staging plans/reports/MENU_VS_MODULE_STATUS_2026-12-31.md (staging commit 9582ea6). No src/ edits, no chunks, budget, Vite config, service worker, or precache change; shape 67 fallback not needed.
+- Ref: AskKim/A3-5 origin/main fb0a4ef40 source read; report pushed to AskKim/staging main 9582ea6; no app checks needed because no app file changed.
+- Do not repeat: Mismatches named in report: Home and Settings shell screens have no module word; Documentation hidden menu item remains visible; chart hideNote lacks why-hidden lines for documentation, youth-ffa-books, qr-codes, wool.
+- Chat: freebuff/bebbc3fb7728105f32951959
+
+### 2026-12-31 10:14 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Did idle shape 23 one-thing-two-names look on A3-5 main fb0a4ef40: 50 keeper term pairs, worst Registration / GC vs Registration # / ARBA Reg / ARBA number / Reg #. Report path AskKim/staging plans/reports/KEEPER_TERM_PAIRS_2026-12-31.md.
+- Ref: AskKim/staging plans/reports/KEEPER_TERM_PAIRS_2026-12-31.md; no app code, test, budget or chunk changed.
+- Do not repeat: Nothing; staging report is pushed and this wire row waits only on the landing.
+- Chat: freebuff/fbc677a07fad248dbad05483
+### 2026-12-31 10:24 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 4 Every empty state look on origin/main fb0a4ef40: inspected all 27 route screens plus keeper dialogs, sheets, tabs and panels; found 23 failing empty states (19 keeper-facing, 4 Admin/Developer tooling) with exact words and files in AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md. No app code, src files, chunks, chunk budget, vite.config.ts or src/sw.ts changed.
+- Ref: Report path AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; could not push to AskKim/staging (public read-only, no token), so the whole report text is in the chat reply. Zero bundle bytes changed; no Merge Train landing needed for code.
+- Do not repeat: Owner to copy the report text into AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; nothing else waits.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 10:17 CST — chats (chat: error-look-2026-12-31)
+
+- Did: Idle shape 5 look on A3-5 main fb0a4ef40: walked keeper error, warning and refusal messages in imports, backups, storage, photos, print and sync; the report names 19 findings (F01-F19) with exact words, screens and files; no app code changed.
+- Ref: AskKim/staging plans/reports/KEEPER_ERROR_MESSAGES_2026-12-31.md (staging commit 7c682d6; push to AskKim/staging failed without credentials, so the report text is in the chat reply); base AskKim/A3-5 fb0a4ef40.
+- Do not repeat: Do not duplicate the retired 2026-12-21 state page; read the new report before a copy-fix round; no app code, tests, budgets or gates changed.
+- Chat: error-look-2026-12-31
+
+### 2026-12-31 09:48 CST — chats (chat: freebuff/1f6b8daf2546f14a1c3540c4)
+
+- Did: Built WO-110 show class age-out alerts on A3-5: pure src/domain/showClassTransitions.ts (Junior 6-month and Intermediate 8-month change dates, upcoming transitions sorted by date with animal id and plain sentence, safe empty/missing/bad-date handling) plus 8 tests, EXTRACTION_INVENTORY.md row, and a role=status aria-live=polite Show class changes notice in CalendarScreen.tsx. Calendar and shows stay hidden in the keeper build; manifest untouched.
+- Ref: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission and build PASS; 8 tests pass; dev-server browser at 360 and 1280 showed the notice with the empty state and no console errors.
+- Do not repeat: Nothing waits; owner may delete claim/plan from staging.
+- Chat: freebuff/1f6b8daf2546f14a1c3540c4
+
+### 2026-12-31 09:12 CST — chats (chat: freebuff/b51fb8feb4449d5c083ee1bb)
+
+- Did: Built WO-113 Slice A on A3-5: added pure src/domain/weatherOverlaySeries.ts (daily weather note builder/validator, UTC extreme-weather day detection with heat/cold thresholds, and point overlay flags/labels) with 8 unit tests, its own row in EXTRACTION_INVENTORY.md
+- Ref: verify:fast, verify:layers, verify:hidden-omission and build PASS; 8 tests pass
+- Do not repeat: nothing
+- Chat: freebuff/b51fb8feb4449d5c083ee1bb
+
+### 2026-12-31 08:24 CST — chats (chat: freebuff/73c449186a91d95650c0df74)
+
+- Did: Built WO-108 on A3-5: added pure src/domain/showHoldStatus.ts (hold record builder/validator, UTC YYYY-MM-DD active-hold lookup, plain warning sentence, safe localStorage helpers) with 10 unit tests, its own row in EXTRACTION_INVENTORY.md, a calm role=status aria-live=polite warning line in PairingLoggerSection for an active doe or buck hold that never blocks saving, and a small Show hold control on ShowsScreen (animal, show name, show date, min-h-11 targets, focus-visible states, explicit labels); code commit d41fc7ca18.
+- Ref: Checks on branch: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission and build all PASS. Browser at 360 and 1280 with console open on the dev server: Shows hold control set Spring Classic on 01/15 for Copper Creek Rabbitry Ivy, status line confirmed the hold, Pairing Logger showed 'Show hold for the Dam (Doe): Entered in Spring Classic on 01/15 — avoid breeding until after. This is a warning only — you can still log the pairing.'; a doe without a hold showed no warning line; zero console errors; scrollWidth 350 = clientWidth 350 at 360 px and 1270 = 1270 at 1280 px.
+- Do not repeat: Nothing waits; shows is hidden in the release build, so the browser look used the dev server with the shows sandbox override active.
+- Chat: freebuff/73c449186a91d95650c0df74
+
+### 2026-12-31 05:41 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the read-only-safe-mode row at 1280x900 and 390x844 with safe mode on and off and the module hidden. Default hidden/off: no banner; Developer page Read-Only Safe Mode panel still shows Safe Mode off and Turn on Safe Mode. On via panel: top banner appears with message, Export Backup, Open Developer Tools and Exit Safe Mode; Save Rabbit is refused with the Read-Only Safe Mode message and not saved; exit asks Turn off safe mode? with Cancel focused, Escape cancels, Yes, allow saves clears banner, override and stored reason. ?safe=1 sets override active and reason recovery-link and shows the banner. Hidden override while active removes the banner and lets saves through while the Developer panel stays. Changed summary herd data writes -> workspace writes; hideEffect launcher -> controls because hiding removes the shell banner overlay and write guard, no launcher buttons; hideNote now says no build stub, hidden turns write guard off and banner leaves, Developer panel stays, toggle or ?safe=1 override turns safe mode and banner on, exit clears override. Suite and evidence (untested) stay. Decision check: decisions.json has no 2026-12-27 rule about new features beyond small quality-of-life; only 2026-12-27-never-drop-the-ball-tell-them-first; same citation sits in 8 other rows and was left as is.
+- Ref: Ref: src/app/moduleReferenceTable.ts read-only-safe-mode row; 46475 bytes; focused tests 38 passed across 7 files; walk at 1280x900 and 390x844.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; decision citation for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 05:16 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Correction to the csv-exporter landing: concurrent queues pushed src/app/moduleReferenceTable.ts to 46,518 bytes on main. Trimmed one redundant phrase in the healthReference hideNote (out of the build at the next build -> out next build); file is 46,497 bytes. No other rows or csv-exporter wording changed.
+- Ref: Ref: follow-up commit on origin/main; csv-exporter row unchanged from be3cc9aae.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; nothing waits on Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 05:01 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the csv-exporter row at 1280x900 and 390x844 active and hidden: active hub section 03 shows eight cards including Herd, Litter Records Spreadsheet, Task List Spreadsheet, Handover Pack, Breed Registry & Show Worksheets and Animal Transfer File; hidden csv-exporter removes those six cards and keeps Formal Pedigree and Tasks & Breeding Calendar plus the exporter section. Fixed summary (was animals, ledger and care records; ledger is not offered) to spreadsheet-safe herd, litter, task and registry/show CSV, a Handover Pack and one animal transfer file. Fixed hideNote from three cards to all six leaving and section staying, stubbing once other formats hide. Title, suite, evidence (untested) and hideEffect (launcher) stay. Trimmed the admin hideNote sentence and wool hideNote tail to stay under 46,500 bytes.
+- Ref: Ref: src/app/moduleReferenceTable.ts csv-exporter row; 46494 bytes; focused tests 25 passed in 2 files; walk at 1280x900 and 390x844.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; nothing waits on Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 04:13 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Correction to the previous economics entry: the landed wording changes only the economics row; no other row was trimmed. Summary: ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books. hideNote: not released; hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; next build stubs screen. File 46495 bytes.
+- Ref: src/app/moduleReferenceTable.ts economics row; Reports catalogue defect left for Kim.
+- Do not repeat: No app code changes; nothing else waits.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
+### 2026-12-31 02:17 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the economics row at 1280x900 and 390x844 active and hidden; updated its summary and hideNote to match the expense/income ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA project books, and the hidden hub tile, E shortcut, route fallback, Acquisition Cost, Stud / Service Fee and Judge Log Mileage fields. Trimmed words in three other rows to stay under 46,500 bytes.
+- Ref: src/app/moduleReferenceTable.ts economics row; 46493 bytes; focused tests 39 passed.
+- Do not repeat: No app code changes; Reports catalogue still lists two economics reports with economics hidden for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 20:08 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the p2p-sync row at 1280x900 and 390x844 active and hidden; updated its summary and hideNote to match hub delta-file and shared-folder transfers, Offer/Answer codes, optional passphrase, QR record/link targets, Tasks Gantt trigger, and Settings Sync labels and preview notice.
@@ -49,6 +144,13 @@ marker, newest first.
 - Ref: admin row in src/app/moduleReferenceTable.ts; main 266dc95ae; walk in dev preview at 1280x900 and 390x844; queue branch to follow.
 - Do not repeat: Land the admin row through the Merge Train; no other rows changed.
 - Chat: freebuff/156372fd3acb2278f423c9e5
+### 2026-12-31 12:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 19 look job: swept defect and findings records for items marked done without a check. 34 entries swept (29 closed FLOOR rows + 5 linked-page items); 1 lacks a check (M5, 404 viewport meta), and no keeper can still hit it. Report at AskKim/staging plans/reports/DONE_WITHOUT_A_CHECK_2026-12-31.md.
+- Ref: AskKim/staging commit a65c205; AskKim/buffy agent/FRIEND_READY_FLOOR.md (32 rows, unchanged); A3-5 origin/main 266dc95ae.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 
 ### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 

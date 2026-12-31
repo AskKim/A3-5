@@ -11,6 +11,8 @@
 import { useDeferredValue, useEffect, useId, useMemo, useState } from 'react';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import { getSpeciesParentLabels, type SpeciesProfile } from '../../domain/models';
+import { analyzeAnimalFounderContributions } from '../../domain/pedigreeAnalytics';
+import { founderDiversityLabel } from '../../domain/founderDiversityLabel';
 import { foldSearchText } from '../../domain/inputSanitization';
 import {
   buildPairingComparisonMatrix,
@@ -38,6 +40,7 @@ export function PairingComparisonMatrix({
   males,
   females,
   herdById,
+  breedings,
   activeSireId,
   activeDamId,
   onLoadPairingInLogger,
@@ -151,6 +154,33 @@ export function PairingComparisonMatrix({
     const val = Number(maxCoiFilter);
     return Number.isFinite(val) ? val : null;
   }, [maxCoiFilter]);
+
+  const siteFounderUsage = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (!breedings) return counts;
+    for (const b of breedings) {
+      const sire = herdById.get(b.sireId);
+      const dam = herdById.get(b.damId);
+      if (!sire || !dam) continue;
+      const ids = new Set<string>();
+      try {
+        analyzeAnimalFounderContributions(sire, herdById).founders.forEach((f) =>
+          ids.add(f.animal.id)
+        );
+      } catch {
+        // Founder analysis can throw on incomplete lineage; skip this animal's founders.
+      }
+      try {
+        analyzeAnimalFounderContributions(dam, herdById).founders.forEach((f) =>
+          ids.add(f.animal.id)
+        );
+      } catch {
+        // Founder analysis can throw on incomplete lineage; skip this animal's founders.
+      }
+      for (const id of ids) counts[id] = (counts[id] || 0) + 1;
+    }
+    return counts;
+  }, [breedings, herdById]);
 
   const matrixResult = useMemo(() => {
     if (!anchorAnimal || selectedCandidates.length === 0) return null;
@@ -356,6 +386,8 @@ export function PairingComparisonMatrix({
             onLoadPairingInLogger={onLoadPairingInLogger}
             anchorRole={anchorRole}
             speciesProfile={speciesProfile}
+            herdById={herdById}
+            siteFounderUsage={siteFounderUsage}
           />
         </>
       )}

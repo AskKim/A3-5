@@ -12,7 +12,11 @@
  */
 import { useRef, useState } from 'react';
 import { resolveImageOptimizationPreset, type ImageOptimizationPresetId, type OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
-import { optimizePhotoFiles, validatePhotoFiles } from '../../app/ports/imageOptimizer';
+import {
+  optimizePhotoFiles,
+  PHOTO_PREPARE_FAILED_SENTENCE,
+  validatePhotoFiles,
+} from '../../app/ports/imageOptimizer';
 import type { Animal } from '../../domain/models';
 import { resolveDefaultPhotoTargetId } from '../../domain/quickSnapPhotoTarget';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -81,9 +85,9 @@ export function QuickSnapPhotoButton({
         setCaption('');
         return;
       }
-      if (error) setErrorMessage(error);
-    } catch (err) {
-      setErrorMessage(err instanceof Error && err.message ? err.message : 'Could not read that photo. Try again.');
+      if (error) setErrorMessage(PHOTO_PREPARE_FAILED_SENTENCE);
+    } catch {
+      setErrorMessage(PHOTO_PREPARE_FAILED_SENTENCE);
     }
   };
 

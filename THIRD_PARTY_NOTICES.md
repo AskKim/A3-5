@@ -6,7 +6,7 @@ AGPL requires that its complete corresponding source be offered to every user of
 service: <https://github.com/AskKim/Pedigree>.
 
 This file lists the packages in the production dependency tree resolved from `package-lock.json`
-(50 packages on 2026-12-30) and the runtime assets distributed outside npm. Each component remains
+(62 packages on 2026-12-31) and the runtime assets distributed outside npm. Each component remains
 under its own licence; nothing here relicenses it.
 
 ## Third-Party Components
@@ -19,9 +19,13 @@ under its own licence; nothing here relicenses it.
 | @askkim/health-reference | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/offline-pwa-engine | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/pedigree-admin | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-bench | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pedigree-cage-cards | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pedigree-calendar | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pedigree-cards | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pedigree-charts | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/pedigree-crm | 0.1.0-alpha.3 | AGPL-3.0-or-later |
+| @askkim/pedigree-docs | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pedigree-economics | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-elegs | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-evans | 0.1.0-alpha.1 | AGPL-3.0-or-later |
@@ -29,13 +33,20 @@ under its own licence; nothing here relicenses it.
 | @askkim/pedigree-genetics | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-growth | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-herdboss | 0.1.0-alpha.1 | AGPL-3.0-or-later |
-| @askkim/pedigree-host | 0.1.0-alpha.10 | AGPL-3.0-or-later |
+| @askkim/pedigree-host | 0.1.0-alpha.13 | AGPL-3.0-or-later |
 | @askkim/pedigree-journal | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-judge | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pedigree-memo | 0.1.0-alpha.4 | AGPL-3.0-or-later |
+| @askkim/pedigree-ownership | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/pedigree-reports | 0.1.0-alpha.3 | AGPL-3.0-or-later |
+| @askkim/pedigree-sample-data | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pedigree-shows | 0.1.0-alpha.3 | AGPL-3.0-or-later |
+| @askkim/pedigree-tasks | 0.1.0-alpha.1 | AGPL-3.0-or-later |
+| @askkim/pwa-cloud-sync | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pwa-diagnostics | 0.1.0-alpha.5 | AGPL-3.0-or-later |
+| @askkim/pwa-docs | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/pwa-import-export | 0.1.0-alpha.2 | AGPL-3.0-or-later |
+| @askkim/pwa-p2p-sync | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/qr-codes | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/wool | 0.1.0-alpha.7 | AGPL-3.0-or-later |
 | @askkim/youth-4h-books | 0.1.0-alpha.1 | AGPL-3.0-or-later |

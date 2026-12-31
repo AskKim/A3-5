@@ -93,7 +93,9 @@ export function useMileageTaxPanelActions(
         notes: form.notes.trim(),
       });
       if (!normalized) {
-        setFormError('Unable to validate trip entry.');
+        setFormError(
+          'The trip entry is missing a detail or has a wrong value. Check the date, miles, rate, destination, odometer and parking or tolls, then try again.'
+        );
         return;
       }
       const res = await submitLock.runLocked(async () => {

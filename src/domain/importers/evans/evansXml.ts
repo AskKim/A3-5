@@ -6,4 +6,4 @@
  * PART 2 — FOR AI / DEVELOPERS: Thin Stage 2 wrapper eliminating the duplicate local copy.
  */
 
-export * from '@askkim/pedigree-evans/source/src/domain/importers/evans/evansXml.ts';
+export * from '@askkim/pedigree-evans/evansXml';

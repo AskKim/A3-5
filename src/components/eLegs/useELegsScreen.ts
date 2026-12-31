@@ -11,14 +11,86 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { getImageOptimizerPort } from '@app/ports/imageOptimizer';
+import { getImageOptimizerPort, PHOTO_PREPARE_FAILED_SENTENCE } from '@app/ports/imageOptimizer';
 import { isImageFileLike, sanitizeFileName } from '../../domain/inputSanitization';
 import { randomHexToken } from '@engine/primitives/randomToken';
 import { nowEpochMs } from '../../domain/models/helpers';
 import type { Animal, CareLog, ShowELegAttachment, ShowEvent, SpeciesProfile, WorkspaceSettings } from '../../domain/models';
-import { MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '@askkim/pedigree-shows/showResults';
+import { computeAnimalShowSummary, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '@askkim/pedigree-shows/showResults';
 import { countELegVaultFilterRows, rowMatchesELegVaultFilter, type ELegVaultFilter } from '@askkim/pedigree-elegs/eLegFilters';
-import { buildLegRows, type LegRow } from './eLegsRows';
+import {
+  buildGcApplicationPacket,
+  type GcApplicationInput,
+  type GcApplicationLegInput,
+  type GcApplicationPacket,
+} from '../../domain/gcApplicationPacket';
+import { buildLegRows, splitJudgeOrCertificate, type LegRow } from './eLegsRows';
+
+/**
+ * Turns one animal row into the pure GC packet input: registration fields plus up to three leg
+ * slots read from show results and logged legs. Nothing is invented; missing details stay blank.
+ */
+function buildGcPacketInput(row: LegRow, shows: ShowEvent[], careLogs: CareLog[]): GcApplicationInput {
+  const animal = row.animal;
+  const summary = computeAnimalShowSummary(animal, shows, careLogs);
+  const legs: GcApplicationLegInput[] = [];
+
+  for (const entry of summary.entries) {
+    const result = entry.result;
+    if (!result || !(result.legsEarned > 0)) continue;
+    const slotCount = Math.max(1, Math.floor(result.legsEarned));
+    const photos = (result.eLegAttachments ?? [])
+      .map((att) => att.dataUrl || att.thumbnailDataUrl)
+      .filter(Boolean);
+    for (let slot = 0; slot < slotCount; slot += 1) {
+      const slotPhotos = slotCount === 1 ? photos : photos[slot] ? [photos[slot]] : [];
+      legs.push({
+        showDateIso: entry.eventDateIso,
+        judgeName: result.judgeName ?? '',
+        certificateNumber: result.legCertificateNumber ?? '',
+        certificatePhotos: slotPhotos,
+      });
+    }
+  }
+
+  for (const log of careLogs) {
+    if (log.animalId !== animal.id || !log.showLegEarned || log.type !== 'Show / Leg') continue;
+    const label = (log.title || '').trim();
+    let judgeName = '';
+    let certificateNumber = '';
+    if (label && label !== 'Show leg' && label !== `Show leg \u2014 ${animal.name}`) {
+      const parsed = splitJudgeOrCertificate(label);
+      judgeName = parsed.judgeName;
+      certificateNumber = parsed.certificateNumbers[0] ?? '';
+    }
+    legs.push({
+      showDateIso: log.dateIso,
+      judgeName,
+      certificateNumber,
+      certificatePhotos: [],
+    });
+  }
+
+  legs.sort((a, b) => {
+    const left = (a.showDateIso || '').trim();
+    const right = (b.showDateIso || '').trim();
+    if (!left) return right ? 1 : 0;
+    if (!right) return -1;
+    return left.localeCompare(right);
+  });
+
+  return {
+    animal: {
+      registeredName: animal.name,
+      earNumber: animal.tattoo,
+      sex: animal.sex,
+      variety: animal.variety,
+      dateOfBirthIso: animal.birthDateIso,
+      breeder: animal.breederName,
+    },
+    legs: legs.slice(0, 3),
+  };
+}
 
 type LegLightbox = { imageUrl: string; title: string; subtitle?: string };
 interface PendingCertificate {
@@ -43,6 +115,9 @@ export function useELegsScreen(
   const [legNote, setLegNote] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const logSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
+
+  const [gcPacketAnimalId, setGcPacketAnimalId] = useState<string | null>(null);
+  const gcPacketButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const [uploadAnimalId, setUploadAnimalId] = useState<string | null>(null);
   const [uploadShowId, setUploadShowId] = useState('');
@@ -91,6 +166,35 @@ export function useELegsScreen(
       ),
     [animals, shows, careLogs]
   );
+
+  const gcPacket = useMemo<GcApplicationPacket | null>(() => {
+    if (!gcPacketAnimalId) return null;
+    const row = rows.find((item) => item.animal.id === gcPacketAnimalId);
+    if (!row) return null;
+    return buildGcApplicationPacket(buildGcPacketInput(row, shows, careLogs), today || undefined);
+  }, [gcPacketAnimalId, rows, shows, careLogs, today]);
+
+  const openGcPacket = useCallback((animalId: string) => setGcPacketAnimalId(animalId), []);
+  const closeGcPacket = useCallback(() => {
+    const closingId = gcPacketAnimalId;
+    setGcPacketAnimalId(null);
+    if (closingId) {
+      const button = gcPacketButtonRefs.current[closingId];
+      button?.focus({ preventScroll: true });
+      button?.scrollIntoView?.({ block: 'center' });
+    }
+  }, [gcPacketAnimalId]);
+
+  useEffect(() => {
+    if (!gcPacketAnimalId) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      closeGcPacket();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [gcPacketAnimalId, closeGcPacket]);
 
   const filterCounts = useMemo(
     () => countELegVaultFilterRows(rows.map((row) => row.legChecks)),
@@ -234,11 +338,9 @@ export function useELegsScreen(
       if (added.length > 0) {
         setPendingCertificates((prev) => [...prev, ...added]);
       }
-    } catch (err) {
+    } catch {
       // Surfaced to the owner in the upload form's error line below, not swallowed.
-      setUploadError(
-        err instanceof Error ? err.message : 'Unable to process the certificate image.'
-      );
+      setUploadError(PHOTO_PREPARE_FAILED_SENTENCE);
     } finally {
       setUploadBusy(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -295,6 +397,7 @@ export function useELegsScreen(
   const vaultViewsOpen = isAppRouteEnabled('e-legs');
   return {
     animals, speciesProfile, openHerd, addRabbit, baseId, today, setLightbox, vaultFilter, filterAnnouncement, lightbox, loggingAnimalId, legDateIso, setLegDateIso, legNote, setLegNote, formError, logSubmitLock,
+    gcPacketAnimalId, gcPacket, openGcPacket, closeGcPacket, gcPacketButtonRefs,
     uploadAnimalId, uploadShowId, setUploadShowId, pendingCertificates, setPendingCertificates, uploadBusy, uploadError, fileInputRef, uploadPanelRef, uploadShowSelectRef, addCertButtonRefs,
     closeLightbox, lightboxRef, enteredShowsFor, rows, filterCounts, filteredRows, selectVaultFilter, gcCount, certificateCount, openLogForm, closeLogForm, submitLeg,
     openUpload, closeUpload, uploadShows, uploadShow, remainingSlots, handleUploadFiles, saveCertificates, vaultViewsOpen, onOpenAnimal,

@@ -18,6 +18,30 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-31 07:42 CST — bo
+
+- Did: Built WO-107 Slice B on A3-5: wired the pure GC packet helper into the E-Legs screen. Any animal at 3 of 3 legs now shows a min-h-11 Build GC Packet button in src/components/eLegs/ELegsLegRow.tsx; the panel (state in useELegsScreen.ts, leg input built from show results and logged legs in eLegsRows.ts) shows the animal summary, three leg lines, full-size certificate photo refs with size hints, and a role=status aria-live=polite readiness line that says Ready to submit with counts only when the helper is ready, else lists each plain missing-item line. Escape closes the panel and returns focus to the row button. Code commit a7d4c4519a landed on main through Merge Train merge a4dcce4717.
+- Ref: Checks on merged tree: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission, verify:test-baseline (11512 tests) and build all PASS. Browser at 360 and 1280 with console open: 3-leg Buck showed Build GC Packet (44 px) and Ready to submit with 3 legs and 3 certificate photos; Doe showed Not ready to submit with leg 2 has no judge name and never the ready text; Escape closed the panel and focused the same row button; no console errors; scrollWidth 350 = clientWidth 350 at 360 px, no clipped content.
+- Do not repeat: Nothing waits; preset sticky note: e-legs is hidden in release builds, so the browser check used the dev server with the e-legs sandbox override active.
+
+### 2026-12-31 07:02 CST — bo
+
+- Did: Built WO-107 Slice A on A3-5: added pure src/domain/gcApplicationPacket.ts (animal summary, three leg lines with UTC YYYY-MM-DD show dates, full-size certificate photo references, plain-English ready/notReady result that invents nothing) with 6 unit tests, its envelope row in EXTRACTION_INVENTORY.md as pedigree-domain, and refreshed MODULES.md and docs/knowledge counts; code commit 2de6b832d0 landed on main through Merge Train merge 0abe849e1.
+- Ref: Checks on merged tree before landing: verify:fast, verify:layers, verify:test-baseline (11512 tests) and build all PASS; no UI, schema, manifest or known-red change.
+- Do not repeat: Nothing waits; WO-107 Slice B (button and panel in src/components/ELegsScreen.tsx) comes in a later message.
+
+### 2026-12-31 06:21 CST — bo
+
+- Did: Built WO-106 on A3-5: added pure src/domain/showTableCard.ts (ear number, class, variety, sex, weight, placement state none/1st/2nd/BOB/leg, UTC YYYY-MM-DD age maths, no invented values) with 7 unit tests, its envelope row in EXTRACTION_INVENTORY.md as pedigree-domain, and Show-Table Mode on ShowsScreen with big-text cards, 44px 1st/2nd/BOB/Leg buttons, colour-free state words and symbols, role=status aria-live=polite feedback and Escape return focus to the toggle; code commit 009694c48 landed on main through Merge Train merge 3a1e903e6.
+- Ref: Checks on merged tree: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission, verify:test-baseline (11506 tests) and build all PASS; 360 px and 1280 px browser look on the audit build with shows active showed two entered animal cards, 44 px tall 1st/2nd/BOB/Leg buttons, status text 'Copper Creek Rabbitry Ember Cross: 1st place marked ✓', Escape closed the mode and focused the toggle (aria-pressed false), zero console errors and no sideways scroll at 360 px (scrollWidth 360 = clientWidth 360).
+- Do not repeat: Nothing waits; preset sticky note: shows is hidden in the release build, so the browser look used the audit build with the shows override.
+
+### 2026-12-31 05:31 CST — bo
+
+- Did: Built WO-105 on A3-5: added pure src/domain/litterGrowthRace.ts (4/6/8-week fastest gainer, runt and spread, UTC YYYY-MM-DD maths, no invented weights) with 6 unit tests, registered it in EXTRACTION_INVENTORY.md as pedigree-domain (also restored the two rows origin/main had for breederShowcaseContent and founderDiversityLabel), added a one-tap Compare This Litter button on each Breeding ledger litter row that opens the Growth Lab with those kits preselected, and rendered the 4/6/8-week race in a role=status aria-live=polite panel with a plain empty-state line; code commit babae88349 landed on main through Merge Train merge 04bd3dc78d.
+- Ref: Checks on merged tree: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission, verify:test-baseline (11499 tests) and build all PASS; 360 px and 1280 px browser look showed the button (44 px tall, focusable), the Growth Lab route preloaded with 2 kits and the 6-week line 'only Copper Creek Ruby Rose has a weigh-in, at 4 lb 1 oz. There is no spread to compare yet.', zero console messages and no sideways scroll at 360 px (scrollWidth 350 = clientWidth 350).
+- Do not repeat: Nothing waits; no walk/state page exists for WO-105 so none was edited.
+
 ### 2026-12-29 11:13 CST — bo
 
 - Did: Daily retired-docs sweep on A3-5 main: deleted 16 retired findings pages under docs/agent/findings/, dropped their rows from docs/README.md and docs/agent/LIVE_DOCS.txt, and removed the empty findings index section.

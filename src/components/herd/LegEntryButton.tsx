@@ -2,33 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The E-Legs button on the herd screen. It belongs to the `e-legs` module, so
- * one switch turns on the E-Legs screen and this door together. The module is hidden today.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * `e-legs` owns the button (`docs/agent/rules/MODULE_FIELD_HOMES.md`: a field or a button belongs to
- * the module that displays it). The button was extracted from `HerdScreen` so it is a component the
- * build can stub: `MODULE_MOUNTED_PANELS['e-legs']` replaces this file's export with `() => null`
- * when the module is hidden. `HerdScreen` also wraps it in `ModuleOwned`, which nulls it at runtime
- * in `npm run dev`.
+ * PART 1 — FOR HUMANS: Re-exports this module from `@askkim/pedigree-elegs`.
+ * PART 2 — FOR AI / DEVELOPERS: Thin Stage 2 wrapper eliminating the duplicate local copy.
  */
 
-import { Award } from 'lucide-react';
-
-interface LegEntryButtonProps {
-  readonly onOpen: () => void;
-}
-
-export function LegEntryButton({ onOpen }: LegEntryButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      title="Open the E-Leg certificates for every animal"
-      className="min-h-[42px] max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center justify-center gap-1.5"
-    >
-      <Award className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-      <span>E-Legs</span>
-    </button>
-  );
-}
+export * from '@askkim/pedigree-elegs/LegEntryButton';
