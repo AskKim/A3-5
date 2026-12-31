@@ -35,7 +35,7 @@ afterEach(() => {
   HIDDEN_MODULES.clear();
 });
 
-function renderHub() {
+function renderHub(initialSection: 'imports' | 'exporters' = 'imports') {
   const store = new Map<string, string>();
   Object.defineProperty(globalThis, 'localStorage', {
     value: {
@@ -79,7 +79,7 @@ function renderHub() {
             engineName="SQLite WASM + IndexedDB"
             activeSpeciesName={snapshot.speciesProfiles[0]?.name ?? 'Rabbit'}
             deviceId="render-test-device"
-            initialSection="imports"
+            initialSection={initialSection}
             onOpenSettings={vi.fn()}
             recordBackupExport={vi.fn()}
             onUpdateSettings={vi.fn()}
@@ -115,5 +115,14 @@ describe('Evans XML entry behind the evans module', () => {
         name: /Evans XML/i,
       })
     ).toBeNull();
+  });
+
+  it('names the Evans XML export heading once and shows the ExportedData XML target row', () => {
+    renderHub('exporters');
+    const heading = screen.getByRole('heading', { name: 'Evans XML export' });
+    const card = heading.closest('article');
+    expect(card).not.toBeNull();
+    expect(within(card as HTMLElement).getAllByText('Evans XML export')).toEqual([heading]);
+    expect(within(card as HTMLElement).getByText('ExportedData XML')).toBeTruthy();
   });
 });

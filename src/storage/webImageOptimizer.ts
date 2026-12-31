@@ -822,7 +822,7 @@ export async function optimizePhotoFilesWith(
   const error = hasFailures
     ? failedReasons.slice(0, 3).join(' ') +
       (failedNames.length > 0
-        ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. ${failedNames.length === 1 ? 'This file is not a readable image.' : 'These files are not readable images.'}`
+        ? `${failedReasons.length > 0 ? ' ' : ''}Could not decode ${failedNames.length} file(s): ${failedNames.slice(0, 3).join(', ')}. ${failedNames.length === 1 ? 'This file is not a readable image.' : 'These files are not readable images.'} Try JPG or PNG.`
         : '')
     : null;
   return { optimizedBatch, error };

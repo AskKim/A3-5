@@ -22,6 +22,27 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 16:35 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Did: Landed the photos-only ZIP restore warning before confirm and the Show-Table Mode empty-state next step. The Hub restore preview now warns before confirm, in the existing refusal words, that a photos-only ZIP cannot replace records; the confirm action and import behavior are unchanged. The Shows Show-Table empty state now reuses the existing Shows wording and says Press Results to add them. No new copy string, chunk or ceiling change.
+- Ref: Ref: Fix commits 4a2f11fdd and 399c6e49e; merge shas c42e19f68 (photos-only ZIP warning) and 1812af6ba (Show-Table empty state). tsc --noEmit exit 0; focused tests: importExportHubBackupRestore + importRestorePlainSentences 80 passed, showsScreen render test passed; revert proof failed the focused test in both cases; verify:bundle-budget PASS both directions (dev preview 115 chunks / 658 edges / 5016 KiB of 5022 KiB; keeper 105 chunks / 584 edges / 4699 KiB of 4699 KiB). Both commits verified ancestors of origin/main.
+- Do not repeat: Do not repeat: No branches from this chat remain unlanded; main is green with these fixes.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
+### 2026-12-31 15:54 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Landed this chat's remaining keeper fixes through the Merge Train in oldest-first order: Add Photos decode next step, Photo Compare offline next step, Calendar import .ics next step, Health Watch local day, and Wrap-Up local day. Also recorded the earlier hidden-route, Evans card, and stress-count landings from this chat. No code changes in this docs-only entry.
+- Ref: Merge shas: decode f2c2c7c96 -> 053fda7f6; compare b9dc74352 -> b414db28d; calendar d3d347b8c -> b4ffb2c3a; health 0cd6eace2 -> e40f4794f; wrap-up 626a7af64 -> 29054ce50. Earlier: hidden route 4fd9f3ba6 -> 025eec613; Evans card 33b7525ab -> 63ce34e80; stress counts ffc10c166 -> ad199d1da. All verified ancestors of origin/main ef109e98f.
+- Do not repeat: No branches from this chat remain unlanded; main is green with these fixes.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
+### 2026-12-31 15:34 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Job board item 7: the Evans exporter card repeated Evans XML export in both its heading and target row. The heading stays Evans XML export and the target row now reuses ExportedData XML from the card description, so the title row reads once; no new copy, chunk or ceiling change.
+- Ref: Fix commit 33b7525ab; npx tsc --noEmit exit 0; focused render and label tests 2 files / 18 tests pass; verify:bundle-budget PASS both directions: dev preview 115 chunks, 656 static edges, precache 108 entries / 5016 KiB of 5022 KiB; keeper 105 chunks, 582 static edges, precache 99 entries / 4695 KiB of 4699 KiB.
+- Do not repeat: Branch fix/evans-card-duplicate-title landed via the Merge Train; earlier fix branches landed in order.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
 ### 2026-12-31 15:24 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 
 - Did: Job board item 7: hidden route paths /tasks/, /bench/, /reports/ and the /hide-module/ alias now reuse the existing hidden-module notice and open Home instead of landing silently. Startup refuses disabled path routes through explainUnavailableRouteHint, hidden refusals always land Home, and /hide-module/ names Hide Module Helper. No new copy, chunk or ceiling change.

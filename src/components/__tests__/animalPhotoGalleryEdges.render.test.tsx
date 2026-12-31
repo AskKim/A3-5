@@ -28,6 +28,10 @@ import type { AnimalPhoto } from '../../domain/models';
 import { AnimalPhotoGallery, MAX_DECODED_GALLERY_PHOTOS } from '../AnimalPhotoGallery';
 import { PHOTO_OFF_DEVICE_SENTENCE } from '../../app/ports/imageOptimizer';
 
+vi.mock('../PhotoCompareDialog', () => {
+  throw new Error('offline');
+});
+
 const snapshot = buildFullPredefinedSampleSnapshot();
 const animal = snapshot.animals[0];
 
@@ -253,9 +257,34 @@ describe('AnimalPhotoGallery — upload guards', () => {
 
     expect(
       await screen.findByText(
-        'Could not decode 1 file(s): broken.heic. This file is not a readable image.'
+        'Could not decode 1 file(s): broken.heic. This file is not a readable image. Try JPG or PNG.'
       )
     ).toBeTruthy();
+  });
+
+  it('keeps the format next step when Add Photos cannot read a file', async () => {
+    optimizeImageFile.mockRejectedValue(new Error('cannot decode'));
+    const { input } = renderGallery();
+
+    chooseFiles(input, [imageFile('notes.png')]);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Try JPG or PNG.');
+  });
+
+  it('gives a plain next step when Compare 2 Photos cannot load offline', async () => {
+    const photos = [
+      makePhoto('p1', { isPrimary: true }),
+      makePhoto('p2', { sortOrder: 1 }),
+    ];
+    renderGallery({ photos });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compare 2 Photos' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(
+      'Photo Compare needs internet. Go online, then try again.'
+    );
   });
 
   it('shows a plain message when saving the optimized photo fails and keeps the animal page', async () => {
