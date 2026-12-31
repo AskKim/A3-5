@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md; job board job 4 owner line names Buffy, chat freebuff/bebbc3fb7728105f32951959 (AskKim/buffy commit a0940e08); shape 28 not started; shape 42 open for later daily readings and trend.
 - Do not repeat: Next daily readings for shape 42 remain open; report holds Day 1 only and no trend yet.
 - Chat: freebuff/bebbc3fb7728105f32951959
+### 2026-12-31 11:05 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Raised keeper precache ceiling 4695 to 4699 KiB (Kim's word, 4 KiB room for BenchQuickAddModal R10(b) split); anchors updated in data.json and HUMAN_QUEUE.md
+- Ref: merge sha 251cb0cbe3904799d8b4826207ae3110b7949acc (raise commit de1e635e0); keeper precacheKiB 4699; measured keeper 4697.02 KiB; dev preview 5022 KiB unchanged
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-31 10:47 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 

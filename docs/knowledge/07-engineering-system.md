@@ -244,13 +244,13 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/health-reference` | `0.1.0-alpha.4` | 13 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.4` | 7 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
-| `@askkim/pedigree-bench` | `0.1.0-alpha.1` | 3 | Extracted `bench` plugin package (working bench route, queue cards, quick-add modal, treatment preset chips, session helpers), pinned exact on npm. |
-| `@askkim/pedigree-cage-cards` | `0.1.0-alpha.2` | 5 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
+| `@askkim/pedigree-bench` | `0.1.0-alpha.3` | 3 | Extracted `bench` plugin package (working bench route, queue cards, quick-add modal, treatment preset chips, session helpers), pinned exact on npm. |
+| `@askkim/pedigree-cage-cards` | `0.1.0-alpha.4` | 5 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
 | `@askkim/pedigree-calendar` | `0.1.0-alpha.2` | 21 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
-| `@askkim/pedigree-cards` | `0.1.0-alpha.1` | 3 | Extracted `pedigree-cards` plugin package (shareable pedigree cards, breeder showcase/for-sale catalog, photo watermarking), pinned exact on npm. |
+| `@askkim/pedigree-cards` | `0.1.0-alpha.3` | 3 | Extracted `pedigree-cards` plugin package (shareable pedigree cards, breeder showcase/for-sale catalog, photo watermarking), pinned exact on npm. |
 | `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
 | `@askkim/pedigree-crm` | `0.1.0-alpha.3` | 15 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
-| `@askkim/pedigree-docs` | `0.1.0-alpha.1` | 3 | Extracted `documentation` content pack (pedigree/species guide catalog and drafted placeholder docs for `@askkim/pwa-docs`), pinned exact on npm. |
+| `@askkim/pedigree-docs` | `0.1.0-alpha.2` | 3 | Extracted `documentation` content pack (pedigree/species guide catalog and drafted placeholder docs for `@askkim/pwa-docs`), pinned exact on npm. |
 | `@askkim/pedigree-economics` | `0.1.0-alpha.2` | 12 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.3` | 6 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
 | `@askkim/pedigree-evans` | `0.1.0-alpha.2` | 4 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
@@ -261,17 +261,17 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-host` | `0.1.0-alpha.13` | 8 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
 | `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
 | `@askkim/pedigree-judge` | `0.1.0-alpha.5` | 16 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
-| `@askkim/pedigree-memo` | `0.1.0-alpha.4` | 4 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
-| `@askkim/pedigree-ownership` | `0.1.0-alpha.2` | 3 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
+| `@askkim/pedigree-memo` | `0.1.0-alpha.6` | 4 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
+| `@askkim/pedigree-ownership` | `0.1.0-alpha.3` | 3 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
 | `@askkim/pedigree-reports` | `0.1.0-alpha.3` | 16 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
-| `@askkim/pedigree-sample-data` | `0.1.0-alpha.2` | 7 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
+| `@askkim/pedigree-sample-data` | `0.1.0-alpha.3` | 7 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
 | `@askkim/pedigree-shows` | `0.1.0-alpha.4` | 44 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
-| `@askkim/pedigree-tasks` | `0.1.0-alpha.2` | 6 | Extracted `tasks` plugin package (species task list route, hub task block, print helpers, CSV import, snooze/zone filters, seasonal task packs), pinned exact on npm. |
-| `@askkim/pwa-cloud-sync` | `0.1.0-alpha.1` | 3 | Generic `cloud-sync` PWA plugin package (Drive AppFolder / OneDrive AppRoot sync, delta chunking, rolling backups, quota circuit breaker), pinned exact on npm. |
+| `@askkim/pedigree-tasks` | `0.1.0-alpha.4` | 6 | Extracted `tasks` plugin package (species task list route, hub task block, print helpers, CSV import, snooze/zone filters, seasonal task packs), pinned exact on npm. |
+| `@askkim/pwa-cloud-sync` | `0.1.0-alpha.2` | 3 | Generic `cloud-sync` PWA plugin package (Drive AppFolder / OneDrive AppRoot sync, delta chunking, rolling backups, quota circuit breaker), pinned exact on npm. |
 | `@askkim/pwa-diagnostics` | `0.1.0-alpha.6` | 8 | Extracted generic PWA diagnostics, recovery, storage forecast, scoped cache reset, rescue bundle, safe mode, capability matrix, and photo pruner plugin package, pinned exact on npm. |
-| `@askkim/pwa-docs` | `0.1.0-alpha.1` | 3 | Generic `pwa-docs` PWA plugin package (reusable in-app help documentation modal viewer shell), pinned exact on npm. |
+| `@askkim/pwa-docs` | `0.1.0-alpha.2` | 3 | Generic `pwa-docs` PWA plugin package (reusable in-app help documentation modal viewer shell), pinned exact on npm. |
 | `@askkim/pwa-import-export` | `0.1.0-alpha.3` | 4 | Extracted generic React import/export hub hooks, backup/restore action types, directory sync hooks, and reusable hub sections plugin package, pinned exact on npm. |
-| `@askkim/pwa-p2p-sync` | `0.1.0-alpha.2` | 3 | Generic `p2p-sync` PWA plugin package (zero-server WebRTC DataChannel and local LAN delta-exchange sync protocol and UI), pinned exact on npm. |
+| `@askkim/pwa-p2p-sync` | `0.1.0-alpha.3` | 3 | Generic `p2p-sync` PWA plugin package (zero-server WebRTC DataChannel and local LAN delta-exchange sync protocol and UI), pinned exact on npm. |
 | `@askkim/qr-codes` | `0.1.0-alpha.5` | 11 | Extracted route-less `qr-codes` plugin package (QR scanner modal, deep-link parser, thermal barn card), pinned exact on npm. |
 | `@askkim/wool` | `0.1.0-alpha.7` | 13 | Extracted route-less `wool` plugin package (wool/fiber harvest panel and IAGARB scorecard), pinned exact on npm. |
 | `@askkim/youth-4h-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-4h-books` plugin package (4-H youth project book contract and helpers), pinned exact on npm. |
@@ -390,12 +390,12 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 127,678 | grep the file path you care about |
-| `MODULES.md` | 186,806 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 127,709 | grep the file path you care about |
+| `MODULES.md` | 186,929 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,278 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,080,392 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,080,877 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,305 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
@@ -410,7 +410,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `src/components/README.md` | 120,755 | `rg` it for the component name |
 | `src/domain/README.md` | 51,914 | `rg` it for the module name |
 | `scripts/README.md` | 50,981 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 40,522 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 36,251 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 <!-- /KB:GENERATED:LARGE_FILES -->
