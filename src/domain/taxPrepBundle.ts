@@ -214,13 +214,7 @@ export function buildTaxPrepBundle(
       bundle.totalIncomeCents += amt as number;
     } else {
       // Categorize expense
-      let category = rec.category;
-      let normalized = 'other';
-      try {
-        normalized = normalizeLedgerCategory(category, 'other');
-      } catch {
-        normalized = 'other';
-      }
+      const normalized = normalizeLedgerCategory(rec.category, 'other');
       let group: 'feed' | 'vet' | 'show' | 'equipment' | 'other' = 'other';
       const n = String(normalized).toLowerCase();
       if (n === 'feed' || n === 'bedding') group = 'feed';
