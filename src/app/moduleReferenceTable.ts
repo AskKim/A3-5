@@ -157,12 +157,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'hide-module',
     title: 'Hide Module (Module Hider)',
     summary:
-      'Four-part module-hiding engine: runtime surface filter (moduleHiderIds.ts / ModuleHider.ts), build-time screen/panel stubber (vite-plugin-omit-hidden-screens.ts), public/ payload pruner (vite-plugin-omit-hidden-payloads.ts), and changelog synchronizer (changelog-modules.ts).',
+      'Four-part module-hiding engine: runtime filter (moduleHiderIds.ts / ModuleHider.ts), build-time screen/panel stubber (vite-plugin-omit-hidden-screens.ts), payload pruner (vite-plugin-omit-hidden-payloads.ts) and changelog sync (changelog-modules.ts).',
     suite: 'src/app/__tests__/moduleHider.test.ts',
     evidence: 'untested',
     hideEffect: 'none',
     hideNote:
-      'Not hideable: this is the switchboard itself. It stays active in every build so it can keep admin (including hider-helper) and other hidden modules turned off.',
+      'Not hideable: the switchboard itself; a dev override changes nothing. It stays active in every build, keeping admin (hider-helper) and other hidden modules off.',
   },
   suggestions: {
     id: 'suggestions',
