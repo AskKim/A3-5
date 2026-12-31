@@ -439,6 +439,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `DevelopmentScreen.tsx` | The developer/troubleshooting console workspaces. |
 | `DevelopmentErrorBoundary.tsx` | Fault containment for those developer screens. |
 | `DevelopmentErrorBoundaryImpl.tsx` | Contains faults inside the developer screens, so a problem there cannot take down the rest of the app; logs crash telemetry and lets the keeper recover locally or exit safely. |
+| `development/useDevelopmentScreenHandlers.ts` | The Developer screen's action handlers: storage quota probe, OPFS export canary, orphan temporary-file sweep, vault sync flush, idle worker stop, update policy choice, test diagnostic event, pre-reset backup download, and the guarded purge, clear, wipe and factory-restore actions. |
 | `development/RescueBundlePanel.tsx` | The one-tap Rescue Bundle controls on the Developer page and the quiet link in Backup Copies: one read-only button gathers the diagnostics, error logs, database image, JSON mirror, rolling safety copies and storage lane summary into one zip. |
 | `development/RescueBundlePanelPluginProps.ts` | Standalone prop contract for the `rescue-bundle` plugin package: the inputs the Rescue Bundle card and backup link take from the app, with only types crossing the boundary. |
 | `BootLogPanel.tsx` | The "Boot and crash log" card beside Logs & Support: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
