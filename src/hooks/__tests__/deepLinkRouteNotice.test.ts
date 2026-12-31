@@ -54,6 +54,10 @@ describe('routeHintFromPathname', () => {
     expect(routeHintFromPathname('/judge', '/')).toBe('judge');
   });
 
+  it('names the Hide Module Helper for its hide-module path alias', () => {
+    expect(routeHintFromPathname('/hide-module/', '/')).toBe('hider-helper');
+  });
+
   it('stays quiet for the landing page, a foreign segment and a nested path', () => {
     expect(routeHintFromPathname('/', '/')).toBeNull();
     expect(routeHintFromPathname('/not-a-screen/', '/')).toBeNull();
@@ -173,6 +177,36 @@ describe('the startup notice follows the screen that opened', () => {
     const { setRoute, setStatusMessage } = mountBootAt('/not-a-screen/');
 
     await waitFor(() => expect(setRoute).toHaveBeenCalledWith('home'));
+    expect(setStatusMessage).not.toHaveBeenCalled();
+  });
+
+  const hiddenNotice =
+    'That link needs a screen this app does not include. It opens on the home screen instead.';
+
+  it.each([
+    ['/tasks/', 'tasks'],
+    ['/bench/', 'bench'],
+    ['/hide-module/', 'hider-helper'],
+    ['/reports/', 'reports'],
+  ] as const)(
+    'says the module is hidden on %s and opens Home',
+    async (pathname, moduleId) => {
+      setSandboxModuleOverride(moduleId, 'hidden');
+      try {
+        const { setRoute, setStatusMessage } = mountBootAt(pathname, true);
+
+        await waitFor(() => expect(setStatusMessage).toHaveBeenCalledWith(hiddenNotice));
+        expect(setRoute).toHaveBeenCalledWith('home');
+      } finally {
+        setSandboxModuleOverride(moduleId, null);
+      }
+    }
+  );
+
+  it('still opens /tasks/ without a notice while the module is active', async () => {
+    const { setRoute, setStatusMessage } = mountBootAt('/tasks/', true);
+
+    await waitFor(() => expect(setRoute).toHaveBeenCalledWith('tasks'));
     expect(setStatusMessage).not.toHaveBeenCalled();
   });
 });
