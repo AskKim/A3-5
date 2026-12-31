@@ -22,6 +22,25 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:47 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 6 look on fresh origin/main f1c7c1595 (no app code or bundle bytes changed): worked out the longest keeper form, Edit Animal (AnimalEditorModal), from current code with both optional folds open — 38 tab stops (28 closed) for the sample edit, including the two new Breed/Variety arrow buttons and the Sire/Dam Clear buttons; found invalid role=st on the Active Medication Withdrawal notice (invisible to screen readers), hidden aria-hidden birth date focused in the no-showPicker fallback, focus lost after save when the Sold/Deceased offload prompt replaces the form, focus lost when save warning Keep Editing or conflict Reload This Animal buttons unmount, Ear Number collision Edit focus overwritten by useAccessibleDialog cleanup, stale field focus after unsaved-changes Keep editing (buttons not tracked), native date fields taking four Tab presses, closed folds skipping 10 controls, and the current stop order still placing the optional owner/cost/sale fold before Breed/Variety/Birth/Weight; carried open owner calls A11/A12 with current paths; full report text delivered in chat for AskKim/staging.
+- Ref: Report path plans/reports/TAB_ORDER_2026-12-31.md in AskKim/staging; base A3-5 main f1c7c1595; docs-only wire commit to follow and land on main.
+- Do not repeat: No app code, test, ceiling, chunk budget, vite config or service-worker change; owner to file the report text from the chat reply at plans/reports/TAB_ORDER_2026-12-31.md; wait 1 minute for Merge Train landing.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 10:49 CST — chats (chat: delete-restore-look-2026-12-31)
+
+- Did: Idle shape 10 delete-and-restore source look on origin/main 0a6443748: found 12 places where a keeper count or message disagrees with the data across animal delete/restore, import undo, backup restore and stress-test clear; full findings file in chat reply for staging filing.
+- Ref: Report (to file): AskKim/staging plans/reports/DELETE_RESTORE_COUNTS_2026-12-31.md (not yet filed); base A3-5 main 0a6443748.
+- Do not repeat: No app code, bundle, precache, chunk cap or test change; no Merge Train landing needed. Old 2026-12-25 shape 10 browser walk is historical only and not on main.
+- Chat: delete-restore-look-2026-12-31
+### 2026-12-31 10:47 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Job board 5 (module README rows): filled the domain README row for src/domain/growthTargetStatus.ts and added its PART 1 / PART 2 header to house style; row checked against the module's growth-curve status helper. Commit a39e14a, with regenerated knowledge chapter sizes. No app logic, test, chunk or budget change.
+- Ref: Module src/domain/growthTargetStatus.ts; commit a39e14aca5e7f96bfed50bd3e65ad3dc70bd4a19; README row in src/domain/README.md (51,914 B, under 52,000 B).
+- Do not repeat: Only one module from job 5; other missing README rows and headers remain for other chats; no app logic, tests, budgets or gates changed.
+- Chat: freebuff/fbc677a07fad248dbad05483
+
 ### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
 
 - Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
