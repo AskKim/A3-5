@@ -249,7 +249,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden: cloud app-folder sync is not released. The cloud panel leaves the hub; with peer sync hidden too, Sync / Multi-Device is stubbed out of the hub chunk next build. Settings loses the cloud quota alert, Sync labels and preview notice; the App loses its cloud pause banner. The folder adapter stays for store cloud actions.',
+      'Hidden: cloud app-folder sync is not released. The cloud panel leaves the hub; with peer sync hidden too, Sync / Multi-Device is stubbed out of the hub chunk next build. Settings loses the cloud quota alert, Sync labels and peer/cloud preview notice; the App loses the global cloud pause banner. The folder adapter stays for store cloud actions.',
   },
   herdboss: {
     id: 'herdboss',
@@ -293,7 +293,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden: sales/showcase documents were never proven on a device; the core promise is the ordinary pedigree. Two shareable cards leave the hub; the herd toolbar loses For-Sale Catalog, the animal page Showcase, the animal editor For Sale block, the pedigree screen Share Card and preview Shareable Card (.HTML). The Formal Certificate keeps Share HTML File, Save HTML File, Save PDF and Print. The exporter section is stubbed once every format is hidden.',
+      'Hidden because the sales/showcase documents were never proven on a device; the core promise is the ordinary pedigree. Two shareable cards leave the hub; the herd toolbar loses For-Sale Catalog, the animal page Showcase, the animal editor For Sale block, the pedigree screen Share Card and preview Shareable Card (.HTML). The Formal Certificate keeps Share HTML File, Save HTML File, Save PDF and Print. The exporter section is stubbed once every format is hidden.',
   },
   'cage-cards': {
     id: 'cage-cards',
@@ -408,12 +408,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'economics',
     title: 'Economics & 4-H Ledger',
     summary:
-      'Expense/income ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books.',
+      'Ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books.',
     suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden: not released. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go; Reports still lists 2 reports. Next build stubs screen.',
+      'Hidden: not released. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go. Next build stubs screen.',
   },
   crm: {
     id: 'crm',
@@ -430,12 +430,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'reports',
     title: 'Reports',
     summary:
-      'Generated herd, breeding and financial reports, plus the report catalogue and its export formats.',
+      'Per-species reports for herd, breeding, health, sales and finance, with filters, CSV and print/PDF export.',
     suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden for this release as a scope cut, not a fault (off 2026-12-07 in commit d8a2db74b; REPORTS_MODULE_OFF_BY_DEFAULT). Route id — hiding it removes the reports screen, its report catalogue and its nav entry. The change lands at the next build.',
+      'Switched off 2026-12-07 (commit d8a2db74b); CHANGELOG says Reports is not in this build; no decision row. Route id — removes screen, report catalogue, O shortcut, nav entries and Import/Export hub Printable Reports button; change lands at the next build.',
   },
   memo: {
     id: 'memo',
@@ -456,7 +456,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s choice (2026-12-12) for the lean V3 release; turning it on needs a real door in the same change. Route id — also removed from dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s choice (2026-12-12) for the lean V3 release; turning it on needs a real door in the same change. Route id — also removed from the dashboard cards. The change lands at the next build.',
   },
   judge: {
     id: 'judge',
