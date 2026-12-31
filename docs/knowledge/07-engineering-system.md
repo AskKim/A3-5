@@ -246,7 +246,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-admin` | `0.1.0-alpha.1` | 7 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
 | `@askkim/pedigree-bench` | `0.1.0-alpha.1` | 3 | Extracted `bench` plugin package (working bench route, queue cards, quick-add modal, treatment preset chips, session helpers), pinned exact on npm. |
 | `@askkim/pedigree-cage-cards` | `0.1.0-alpha.1` | 5 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
-| `@askkim/pedigree-calendar` | `0.1.0-alpha.2` | 21 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
+| `@askkim/pedigree-calendar` | `0.1.0-alpha.4` | 22 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
 | `@askkim/pedigree-cards` | `0.1.0-alpha.1` | 3 | Extracted `pedigree-cards` plugin package (shareable pedigree cards, breeder showcase/for-sale catalog, photo watermarking), pinned exact on npm. |
 | `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
 | `@askkim/pedigree-crm` | `0.1.0-alpha.3` | 15 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
@@ -259,7 +259,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-growth` | `0.1.0-alpha.2` | 10 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
 | `@askkim/pedigree-herdboss` | `0.1.0-alpha.1` | 3 | Extracted `herdboss` plugin package (HerdBoss table reader, normalizer, secondary/photo importer, and run state; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
 | `@askkim/pedigree-host` | `0.1.0-alpha.11` | 5 | Shared host domain models, sanitization, alerts, genetics helpers, `DialogShell`, and web file actions for the 24 extracted `@askkim/*` plugin packages, pinned exact on npm. |
-| `@askkim/pedigree-journal` | `0.1.0-alpha.2` | 14 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
+| `@askkim/pedigree-journal` | `0.1.0-alpha.4` | 9 | Extracted `journal` plugin package (dated Personal Journal entries per species, distinct from `@askkim/care-log`), pinned exact on npm. |
 | `@askkim/pedigree-judge` | `0.1.0-alpha.2` | 16 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
 | `@askkim/pedigree-memo` | `0.1.0-alpha.1` | 5 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
 | `@askkim/pedigree-ownership` | `0.1.0-alpha.1` | 4 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
@@ -278,8 +278,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 326 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 536 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `1.96.0` | 314 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `19.3.1` | 526 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -391,7 +391,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 126,699 | grep the file path you care about |
-| `MODULES.md` | 186,842 | `npm run list:modules` |
+| `MODULES.md` | 184,675 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,278 | `npm run owner:queue` |
@@ -429,7 +429,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,362 |
+| `docs/knowledge/07-engineering-system.md` | 45,361 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |

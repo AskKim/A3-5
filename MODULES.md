@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1586
-- **Reusable Framework (non-content-specific):** 113 (7.1%)
+- **Total Non-Test Source Modules:** 1567
+- **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1473 (92.9%)
+- **Content-Specific Modules:** 1454 (92.8%)
   - Domain Engines (`src/domain/`): 379
   - App Composition & Configs (`src/app/`): 69
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 777
+  - UI Screens & Modals (`src/components/`): 758
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1473)
+## 2. Content-Specific Modules (1454)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (379)
 
@@ -884,7 +884,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (777)
+### Content-Specific UI Screens & Modals (`src/components/`) (758)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1020,11 +1020,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/calendarImportWrite.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarIntegrationModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/calendarScreen/CalendarAgenda.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/calendarScreen/CalendarDayPanel.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/calendarScreen/CalendarMonthGrid.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/calendarScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/calendarScreen/useCalendarScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/CarrierTraitCombobox.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/BuyerMessagesPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/client-crm/ClientCrmHeader.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1307,21 +1302,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExportHubStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/InstallTapNotice.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/editorState.ts` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEditorActions.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEditorAttachments.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEditorForm.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEditorToolbar.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEmptyState.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEntryCard.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEntryDeleteControl.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEntryPhotoControl.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalEntryTimeline.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalHeaderSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/journal/JournalOnThisDayCard.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalRichTextBody.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalSearchFilterSection.tsx` | Content-specific React screen, panel, or modal component. |
-| `src/components/journal/JournalSummaryStats.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/JournalScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeAssignmentModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/JudgeClubModal.tsx` | Content-specific React screen, panel, or modal component. |
