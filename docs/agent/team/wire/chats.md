@@ -28,12 +28,25 @@ marker, newest first.
 - Ref: AskKim/staging plans/reports/KEEPER_ERROR_MESSAGES_2026-12-31.md (staging commit 7c682d6; push to AskKim/staging failed without credentials, so the report text is in the chat reply); base AskKim/A3-5 fb0a4ef40.
 - Do not repeat: Do not duplicate the retired 2026-12-21 state page; read the new report before a copy-fix round; no app code, tests, budgets or gates changed.
 - Chat: error-look-2026-12-31
+### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Read the keeper menu against MODULE_STATUS (shape 70) and wrote findings to AskKim/staging plans/reports/MENU_VS_MODULE_STATUS_2026-12-31.md (staging commit 9582ea6). No src/ edits, no chunks, budget, Vite config, service worker, or precache change; shape 67 fallback not needed.
+- Ref: AskKim/A3-5 origin/main fb0a4ef40 source read; report pushed to AskKim/staging main 9582ea6; no app checks needed because no app file changed.
+- Do not repeat: Mismatches named in report: Home and Settings shell screens have no module word; Documentation hidden menu item remains visible; chart hideNote lacks why-hidden lines for documentation, youth-ffa-books, qr-codes, wool.
+- Chat: freebuff/bebbc3fb7728105f32951959
+
 ### 2026-12-31 10:14 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
 
 - Did: Did idle shape 23 one-thing-two-names look on A3-5 main fb0a4ef40: 50 keeper term pairs, worst Registration / GC vs Registration # / ARBA Reg / ARBA number / Reg #. Report path AskKim/staging plans/reports/KEEPER_TERM_PAIRS_2026-12-31.md.
 - Ref: AskKim/staging plans/reports/KEEPER_TERM_PAIRS_2026-12-31.md; no app code, test, budget or chunk changed.
 - Do not repeat: Nothing; staging report is pushed and this wire row waits only on the landing.
 - Chat: freebuff/fbc677a07fad248dbad05483
+### 2026-12-31 10:24 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 4 Every empty state look on origin/main fb0a4ef40: inspected all 27 route screens plus keeper dialogs, sheets, tabs and panels; found 23 failing empty states (19 keeper-facing, 4 Admin/Developer tooling) with exact words and files in AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md. No app code, src files, chunks, chunk budget, vite.config.ts or src/sw.ts changed.
+- Ref: Report path AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; could not push to AskKim/staging (public read-only, no token), so the whole report text is in the chat reply. Zero bundle bytes changed; no Merge Train landing needed for code.
+- Do not repeat: Owner to copy the report text into AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; nothing else waits.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
 
 ### 2026-12-31 09:48 CST — chats (chat: freebuff/1f6b8daf2546f14a1c3540c4)
 
