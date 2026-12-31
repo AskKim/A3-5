@@ -75,6 +75,7 @@ export function BreedingLabsPanels(props: BreedingLabsPanelsProps) {
         males={males}
         females={females}
         herdById={herdById}
+        breedings={breedings}
         activeSireId={selectedSire?.id}
         activeDamId={selectedDam?.id}
         onLoadPairingInLogger={handleLoadPairingFromMatrix}
