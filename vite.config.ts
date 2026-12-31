@@ -773,18 +773,20 @@ export default defineConfig(() => {
           },
           // The worker reads `runtime-cache-names.json` from the precache at activate so the prune
           // works offline; one tiny entry buys per-entry retention of the visit caches.
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
+          globPatterns: ['**/*.{js,css,html,txt,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
           globIgnores: [
             'screenshots/**',
             'social-card.png',
-            // The static privacy page is opened online from Settings and About; it is not a screen
-            // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
-            'privacy.html',
-            // The Windows shell's static print page and its script: only the Tauri print window
-            // loads them, never the browser app, so they stay out of the precache and install budget.
-            'desktop-print.html',
-            'desktop-print.js',
+            // OFFLINE-STATIC-PAGES-2026-12-26: the static privacy page, the third-party notices
+            // and the Windows desktop print page and its script are cached for offline reading.
+            // They are still not app screens: no route or screen boots them. The unlinked static
+            // files (robots.txt, llms.txt and the sandbox chooser) stay out of the precache.
+            'robots.txt',
+            'llms.txt',
+            // The font licence text is not a keeper page; it stays out so adding `txt` to the glob
+            // only brings in THIRD_PARTY_NOTICES.txt.
+            'fonts/OFL.txt',
             'desktop-sandbox-chooser.html',
             'desktop-sandbox-chooser.js',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
