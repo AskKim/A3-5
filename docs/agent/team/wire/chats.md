@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 20:08 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the p2p-sync row at 1280x900 and 390x844 active and hidden; updated its summary and hideNote to match hub delta-file and shared-folder transfers, Offer/Answer codes, optional passphrase, QR record/link targets, Tasks Gantt trigger, and Settings Sync labels and preview notice.
+- Ref: src/app/moduleReferenceTable.ts p2p-sync row; 46499 bytes; focused tests 29 passed.
+- Do not repeat: No app code changes; hidden hub intro still advertises zero-cloud sync for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-30 19:33 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Walked the ocr-parser row at 1280x900 and 390x844. Hidden default: Import/Export 2B heading is 'OTHER PLATFORM SPREADSHEETS & JSON'; no Offline Paper & PDF Pedigree Scanner, Snap Pedigree Photo or Scan PDF, Take Pedigree Photo, Upload Photo or PDF Scan, Blank 3-Gen Entry, or OCR engine request; the external importer stays (Import from a file, File type selector 'Spreadsheet or backup file', Choose files to import). Active: scanner block appears in 2B under heading 'OTHER PLATFORM SPREADSHEETS, JSON & PAPER / PDF SCANNER' with Snap Pedigree Photo or Scan PDF, text 'extract up to 3 generations into an editable draft before merging into your workspace', buttons Take Pedigree Photo, Upload Photo or PDF Scan, Blank 3-Gen Entry, Print Blank Intake Sheet; Blank 3-Gen Entry opens 3 Generations · 15 Slots review grid with animal fields and Stage ... to Import Review Queue. No vet-document OCR is offered anywhere. Fixed one wrong summary phrase: 'pedigree cards and vet documents' -> 'paper pedigree cards and PDF scans'. hideNote checked true: launch removal, importer stays, payload folder public/ocr 6.7M omitted by MODULE_BUILD_PAYLOADS, panel stubbed by MODULE_BUILD_STUBS. Evidence tested stays: pedigreeOcrParser.test.ts has 6 tests covering line fields, 2D tree, manual_empty, searchable/scan PDFs and PlatformImportPreview; scanner panel suite drives UI staging. File 46,496 -> 46,498 B; verify:gates passed. No test, gate, finding page, state page or screenshot added. No app problem found outside row.
