@@ -441,6 +441,18 @@ describe('MileageTaxPanel delete and exports', () => {
     expect(allYearsCsv).toContain('Feed Mill');
   });
 
+  it('shows a plain error when the CSV download fails', async () => {
+    downloadTextFileMock.mockRejectedValueOnce(new Error('blocked by the browser'));
+    renderPanel({ mileageLogs: defaultLogs() });
+
+    fireEvent.click(screen.getByRole('button', { name: /Export Tax CSV/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toContain(
+        'The mileage CSV could not be saved. Check the download settings in your browser, then try again.'
+      )
+    );
+  });
+
   it('opens the printable annual report with the year totals and closes it', () => {
     renderPanel({ mileageLogs: defaultLogs() });
 

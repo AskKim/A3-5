@@ -185,7 +185,7 @@ function importJsonPedigreeEntry(
       }
       if (stringParents > 0) {
         warnings.push(
-          `${stringParents} parent link(s) in "${entry.baseName}" named a sire/dam as plain text, which this reader cannot link; those parents were not imported. Use nested sire/dam objects or a CSV with Sire/Dam columns.`
+          `${stringParents} parent link(s) in "${entry.baseName}" were saved as text instead of full records, so this reader could not link them; those parents were not imported. Use parent records, or a CSV with Sire and Dam columns.`
         );
       }
       if (truncatedDepth > 0) {
@@ -398,8 +398,12 @@ function stageZipPhotos(
 
   let left = 0;
   for (const image of remaining) {
-    const parts = image.baseName.replace(/\.[^.]+$/, '').split(/[_\s]+/);
-    const owner = parts
+    const stem = image.baseName.replace(/\.[^.]+$/, '');
+    // Ear tags can hold a hyphen (`C-9`) while a photo often joins the tag to a caption with one
+    // (`T12-side`), so every candidate reading is tried: whole words on any separator, then whole
+    // words on underscores and spaces only, so a hyphen inside a tag stays inside it.
+    const candidates = [...stem.split(/[_\s-]+/), ...stem.split(/[_\s]+/)];
+    const owner = candidates
       .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
       .find((animal) => animal);
     if (!owner || !image.imageBytes) {

@@ -27,6 +27,7 @@ interface KindlingImportResult {
   existing: number;
   skipped: KindlingImportSkip[];
   sampleParentRecords?: number;
+  placeholderParents?: number;
   error?: string;
   errorIsStorageFull?: boolean;
 }
@@ -39,10 +40,14 @@ export function describeKindlingImport(result: KindlingImportResult): string {
     sampleParents > 0
       ? ` ${formatCountNoun(sampleParents, 'imported litter')} had a sample parent — offspring will be sample data too.`
       : '';
+  const placeholderNote =
+    (result.placeholderParents ?? 0) > 0
+      ? ` ${formatCountNoun(result.placeholderParents ?? 0, 'new parent')} added as Needs Attention.`
+      : '';
   if (imported > 0 && existing > 0) {
-    return `Imported ${formatCountNoun(imported, 'row')}. ${existing} already here.${sampleNote}`;
+    return `Imported ${formatCountNoun(imported, 'row')}. ${existing} already here.${sampleNote}${placeholderNote}`;
   }
-  if (imported > 0) return `Imported ${formatCountNoun(imported, 'row')}.${sampleNote}`;
+  if (imported > 0) return `Imported ${formatCountNoun(imported, 'row')}.${sampleNote}${placeholderNote}`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
   if (result.skipped.length > 0) {
     return `No rows imported. ${formatCountNoun(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
@@ -58,12 +63,14 @@ export function KindlingCsvImportCard({
 }: {
   animals: Animal[];
   breedings: BreedingRecord[];
-  onSave: (records: BreedingRecord[]) => Promise<void>;
+  onSave: (records: BreedingRecord[], animals?: Animal[]) => Promise<void>;
   onOpenRecoveryBackups?: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [result, setResult] = useState<KindlingImportResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fileText, setFileText] = useState<string | null>(null);
+  const [creatingPlaceholders, setCreatingPlaceholders] = useState(false);
   const saveSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   // A plan with sample-parent rows waits here for the keeper's choice; nothing is saved yet.
   const [pendingPlan, setPendingPlan] = useState<ReturnType<typeof planKindlingImport> | null>(
@@ -93,7 +100,7 @@ export function KindlingCsvImportCard({
       : plan.records;
     await saveSubmitLock.runLocked(async () => {
       try {
-        await onSave(records);
+        await onSave(records, plan.placeholderAnimals);
       } catch (err) {
         // Shown to the keeper by failKindlingImport(); nothing else is logged here.
         failKindlingImport(err, true);
@@ -104,6 +111,7 @@ export function KindlingCsvImportCard({
         existing: plan.existing,
         skipped: plan.skipped,
         sampleParentRecords: skipSampleParentRows ? 0 : plan.sampleParentRecords,
+        placeholderParents: plan.placeholderAnimals.length,
       });
       setPendingPlan(null);
     });
@@ -122,11 +130,13 @@ export function KindlingCsvImportCard({
         'the Litter Records Spreadsheet'
       );
       if (!sizeCheck.ok) throw new Error(file.size === 0 ? sizeCheck.error : KINDLING_CSV_TOO_LARGE);
-      const plan = planKindlingImport(await file.text(), animals, breedings, {
+      const text = await file.text();
+      setFileText(text);
+      const plan = planKindlingImport(text, animals, breedings, {
         nowIso: new Date().toISOString(),
         newId: () => generateUuid(),
       });
-      if (plan.records.length > 0) {
+      if (plan.records.length > 0 || plan.missingParentSkips > 0) {
         // Preview before anything is written: choosing the file is not the
         // commit. The keeper sees counts and refusals, then confirms.
         setPendingPlan(plan);
@@ -142,6 +152,22 @@ export function KindlingCsvImportCard({
     }
   };
 
+  const addPlaceholderParents = () => {
+    if (!fileText) return;
+    setCreatingPlaceholders(true);
+    try {
+      const plan = planKindlingImport(fileText, animals, breedings, {
+        nowIso: new Date().toISOString(),
+        newId: () => generateUuid(),
+      }, { createPlaceholderParents: true });
+      setPendingPlan(plan);
+    } catch (err) {
+      failKindlingImport(err);
+    } finally {
+      setCreatingPlaceholders(false);
+    }
+  };
+
   const fileLabel = busy ? 'Reading the file...' : 'Choose Litter Records Spreadsheet';
   return (
     <details className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-4 py-3">
@@ -150,7 +176,8 @@ export function KindlingCsvImportCard({
       </summary>
       <div className="space-y-2 pt-2">
         <p className="text-[11px] text-[var(--workspace-muted)]">
-          Load the Litter Records Spreadsheet from Exporters. Both parents must already be in the herd.
+          Load the Litter Records Spreadsheet from Exporters. A parent that is not in the herd can be
+          added as a placeholder marked Needs Attention.
         </p>
         <button
           type="button"
@@ -193,6 +220,30 @@ export function KindlingCsvImportCard({
                 </li>
               ))}
             </ul>
+          )}
+          {pendingPlan.missingParentSkips > 0 && pendingPlan.placeholderAnimals.length === 0 && (
+            <div className="space-y-1">
+              <p>
+                <strong>Missing parents:</strong> {formatCountNoun(pendingPlan.missingParentSkips, 'row')}{' '}
+                name a parent that is not in the herd. You can add each one as a placeholder marked
+                Needs Attention, or import without those rows.
+              </p>
+              <button
+                type="button"
+                disabled={busy || creatingPlaceholders || saveSubmitLock.isSubmitting}
+                onClick={addPlaceholderParents}
+                className="min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-medium"
+              >
+                Create placeholder parents
+              </button>
+            </div>
+          )}
+          {pendingPlan.placeholderAnimals.length > 0 && (
+            <p>
+              <strong>Placeholder parents:</strong>{' '}
+              {formatCountNoun(pendingPlan.placeholderAnimals.length, 'new animal')} will be added and
+              marked Needs Attention.
+            </p>
           )}
           {pendingPlan.sampleParentRecords > 0 && (
             <p>

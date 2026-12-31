@@ -25,7 +25,7 @@ export const breedingRoute = {
       settings={snapshot.settings}
       onLogBreeding={(params) => store.logBreedingWithCascade(params)}
       onUpdateOutcome={(existing, patch) => store.updateBreedingOutcome(existing, patch)}
-      onSaveImportedBreedings={(records) => store.saveImportedBreedings(records)}
+      onSaveImportedBreedings={(records, animals) => store.saveImportedBreedings(records, animals)}
       onOpenRecoveryBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
       onGoToHerd={() => navigate('herd')}
       onRecalculatePostBirthTasks={(breedingId) =>

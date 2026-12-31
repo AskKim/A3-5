@@ -186,7 +186,7 @@ export function describeUnreadableBackup(
     return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup.${PICK_APP}`;
   }
   if (/\.html?$/i.test(fileName)) {
-    const chartExt = /\.html$/i.test(fileName) ? '.HTML' : '.HTM';
+    const chartExt = /\.html$/i.test(fileName) ? '.html' : '.htm';
     return `"${fileName}" is an Evans ${chartExt} pedigree chart, not an app backup. The ${chartExt} reader is not built yet. Pick a .JSON, .ZIP or .SQLITE backup instead.${NOTHING_CHANGED_TEXT}`;
   }
   const renamed = /^file bytes are (.+)$/.exec(message);
