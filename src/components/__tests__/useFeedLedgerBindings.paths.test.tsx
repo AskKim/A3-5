@@ -88,7 +88,14 @@ function makeProps(overrides: { batch?: FeedBatch | null; animals?: ReturnType<t
     onRunBiosecurityPurge: vi.fn(async () => ({ purgedCount: 0, reclaimedBytes: 0 })),
     onUpdateSettings: vi.fn(),
     onLoadFullTagPhoto: vi.fn(async () => null),
-    captureFeedTagWithPreCompressionOcr: vi.mocked(captureFeedTagWithPreCompressionOcr),
+    captureFeedTagWithPreCompressionOcr: (
+      file: File,
+      onProgress?: (stage: string, pct: number) => void
+    ) =>
+      vi.mocked(captureFeedTagWithPreCompressionOcr)(
+        file,
+        onProgress ? (stageLabel, progressPct) => onProgress(stageLabel, progressPct ?? 0) : undefined
+      ),
   };
 }
 

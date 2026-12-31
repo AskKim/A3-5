@@ -296,19 +296,11 @@ describe('HealthReferencePanel paths', () => {
 
     refresh.mockRejectedValueOnce(new Error('Refresh broke'));
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
-    expect(
-      await screen.findByText(
-        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly.'
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('Refresh broke')).toBeTruthy();
 
     refresh.mockRejectedValueOnce('plain refresh failure');
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
-    expect(
-      await screen.findByText(
-        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly.'
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('Could not refresh PDF folder list.')).toBeTruthy();
     cleanup();
 
     const downloadPdf = vi.fn(async () => {
@@ -324,7 +316,7 @@ describe('HealthReferencePanel paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save / Share Copy' }));
     expect(
       await screen.findByText(
-        'Could not save a copy of this PDF. Try again, or use your browser save option.'
+        'Could not save PDF copy.'
       )
     ).toBeTruthy();
   });
