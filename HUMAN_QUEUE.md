@@ -487,7 +487,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** A processed harvest row no longer shows a later Scheduled date, or the findings page records the chosen data rule.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/components/economics/ProcessingTab.tsx` :: Scheduled: {formatReadableDate(log.scheduledDateIso)}
+  - `src/components/EconomicsLedgerScreen.tsx` :: @askkim/pedigree-economics/EconomicsLedgerScreen
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: Processed-harvest scheduled date
 
 ### Decide the empty sentence Reports shows for each report
@@ -511,7 +511,7 @@ Choices about which reports show, what they say, and how Economics and youth-pro
 - **done when:** The ProjectsTab heading and button name only the youth organization whose switch is on.
 - **note:** Raised by the 2026-12-15 Reports and Economics keeper walk.
 - **evidence:**
-  - `src/components/economics/ProjectsTab.tsx` :: No {youthBooksLabel} Project Record Books Yet
+  - `src/components/EconomicsLedgerScreen.tsx` :: @askkim/pedigree-economics/EconomicsLedgerScreen
   - `docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md` :: ProjectsTab one-organisation wording
 
 ## Imports and offline
