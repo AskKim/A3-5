@@ -126,5 +126,5 @@ None.
 
 Regenerate the component table from `package-lock.json` after any dependency change, using the
 production dependency tree reachable from the root. A new package must appear here in the same commit
-that adds it; a removed package must disappear. `public/THIRD_PARTY_NOTICES.txt` is the plain-text
-copy of this file (same wording without Markdown markup) and ships in the app.
+that adds it; a removed package must disappear. The plain-text copy of this file ships in the app on
+the privacy page (`public/privacy.html`).

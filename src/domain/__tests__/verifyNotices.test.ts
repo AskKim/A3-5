@@ -20,7 +20,6 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   MD_PATH,
-  TXT_PATH,
   checkNotices,
   noticesProblems,
   writeNotices,
@@ -64,29 +63,11 @@ const MD_SKELETON = [
   '',
 ].join('\n');
 
-const TXT_SKELETON = [
-  'Third-Party Notices',
-  '',
-  'This file lists packages (0 packages on 2000-01-01) and the runtime assets distributed outside npm.',
-  '',
-  'Third-Party Components',
-  '',
-  'Package\tVersion\tLicence',
-  'old\t0.1.0\tMIT',
-  '',
-  'Non-NPM Runtime Assets',
-  '',
-  '- unchanged prose',
-  '',
-].join('\n');
-
 function fixture(): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-notices-'));
   roots.push(root);
   fs.writeFileSync(path.join(root, 'package-lock.json'), `${JSON.stringify(LOCK, null, 2)}\n`, 'utf8');
-  fs.mkdirSync(path.join(root, 'public'), { recursive: true });
   fs.writeFileSync(path.join(root, MD_PATH), MD_SKELETON, 'utf8');
-  fs.writeFileSync(path.join(root, TXT_PATH), TXT_SKELETON, 'utf8');
   return root;
 }
 
@@ -110,42 +91,35 @@ describe('verify:notices', () => {
     expect(result.count).toBe(2);
 
     const md = fs.readFileSync(path.join(root, MD_PATH), 'utf8');
-    const txt = fs.readFileSync(path.join(root, TXT_PATH), 'utf8');
-    for (const text of [md, txt]) {
-      expect(text).toContain('alpha');
-      expect(text).toContain('beta');
-      expect(text).not.toContain('vite');
-      expect(text).not.toContain('topdev');
-      expect(text).not.toContain('| old |');
-      expect(text).toContain('(2 packages on 2026-12-31)');
-    }
+    expect(md).toContain('alpha');
+    expect(md).toContain('beta');
+    expect(md).not.toContain('vite');
+    expect(md).not.toContain('topdev');
+    expect(md).not.toContain('| old |');
+    expect(md).toContain('(2 packages on 2026-12-31)');
     expect(md).toContain('- unchanged prose');
-    expect(txt).toContain('- unchanged prose');
     expect(noticesProblems(root)).toEqual([]);
   });
 
   it('fails a missing package, a wrong version, a wrong licence and a file disagreement', () => {
     const root = cleanRoot();
     const mdPath = path.join(root, MD_PATH);
-    const txtPath = path.join(root, TXT_PATH);
 
     fs.writeFileSync(mdPath, fs.readFileSync(mdPath, 'utf8').replace('| alpha | 1.0.0 | MIT |\n', ''), 'utf8');
     let problems = noticesProblems(root).join('\n');
     expect(problems).toContain('missing package "alpha"');
-    expect(problems).toContain('disagree: "alpha" is missing from ' + MD_PATH);
 
     const rebuilt = fixture();
     writeNotices(rebuilt, '2026-12-31');
-    const rebuiltTxt = path.join(rebuilt, TXT_PATH);
+    const rebuiltMd = path.join(rebuilt, MD_PATH);
     fs.writeFileSync(
-      rebuiltTxt,
-      fs.readFileSync(rebuiltTxt, 'utf8').replace('beta\t2.0.0\tApache-2.0', 'beta\t1.9.0\tGPL-3.0'),
+      rebuiltMd,
+      fs.readFileSync(rebuiltMd, 'utf8').replace('| beta | 2.0.0 | Apache-2.0 |', '| beta | 1.9.0 | GPL-3.0 |'),
       'utf8'
     );
     problems = noticesProblems(rebuilt).join('\n');
     expect(problems).toContain('"beta" version is 1.9.0, but package-lock.json has 2.0.0');
     expect(problems).toContain('"beta" licence is GPL-3.0, but package-lock.json has Apache-2.0');
-    expect(problems).toContain('disagree on "beta"');
   });
 
   it('fails an extra package row, a dev-only row and a duplicate row', () => {
@@ -163,7 +137,6 @@ describe('verify:notices', () => {
     const problems = noticesProblems(root).join('\n');
     expect(problems).toContain('package "ghost" is not in the production dependency tree');
     expect(problems).toContain('package "vite" is not in the production dependency tree');
-    expect(problems).toContain('disagree: "ghost" is missing from ' + TXT_PATH);
 
     const duplicateRoot = cleanRoot();
     const duplicatePath = path.join(duplicateRoot, MD_PATH);
@@ -183,15 +156,14 @@ describe('verify:notices', () => {
     expect(noticesProblems(countRoot).join('\n')).toContain('stamp says 3 package(s) but the table has 2 row(s)');
 
     const dateRoot = cleanRoot();
-    const dateTxt = path.join(dateRoot, TXT_PATH);
+    const dateMd = path.join(dateRoot, MD_PATH);
     fs.writeFileSync(
-      dateTxt,
-      fs.readFileSync(dateTxt, 'utf8').replace('(2 packages on 2026-12-31)', '(2 packages on 2026-02-30)'),
+      dateMd,
+      fs.readFileSync(dateMd, 'utf8').replace('(2 packages on 2026-12-31)', '(2 packages on 2026-02-30)'),
       'utf8'
     );
     const dateProblems = noticesProblems(dateRoot).join('\n');
     expect(dateProblems).toContain('stamp date "2026-02-30" is not a real calendar date');
-    expect(dateProblems).toContain('disagree on the stamp');
 
     const missingRoot = cleanRoot();
     const missingMd = path.join(missingRoot, MD_PATH);
