@@ -48,6 +48,7 @@ import type {
   LogBreedingParams,
 } from './breedingTypes';
 export type { BreedingAdapter, BreedingDeps, LogBreedingParams } from './breedingTypes';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 import {
   buildTaskDeleteOperations,
   createOutboxOperation,
@@ -198,8 +199,10 @@ export async function updateBreedingOutcomeAction(
       return false;
     }
     const ops: SyncOperation[] = [];
+    const pending = await loadPendingKeeperAction();
 
     try {
+      await pending.b('save', currentSnapshot);
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
       const existingKits = listBreedingLitterKits(
@@ -381,6 +384,8 @@ export async function updateBreedingOutcomeAction(
     } catch (err) {
       deps.reportPersistenceFailure('save litter outcome', err);
       return false;
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -416,7 +421,9 @@ export async function recalculateBreedingPostBirthTasksAction(
       return true;
     }
 
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       const ops: SyncOperation[] = [];
       await persistTaskBatch(deps, prevTaskById, updatedTasks, ts, ops);
       await deps.recordOutboxOps(ops);
@@ -432,6 +439,8 @@ export async function recalculateBreedingPostBirthTasksAction(
     } catch (err) {
       deps.reportPersistenceFailure('recalculate post-birth tasks', err);
       return false;
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -457,7 +466,9 @@ export async function completeBreedingTaskWithOutcomeAction(
     if (outcome.kind === 'undo_recorded') {
       const currentTask = currentSnapshot.tasks.find((row) => row.id === task.id);
       if (!currentTask) return true;
+      const pendingUndo = await loadPendingKeeperAction();
       try {
+        await pendingUndo.b('save', currentSnapshot);
         const taskRev = deps.nextEntityRev(currentTask.id, currentTask._rev);
         const reopenedTask: WorkspaceTask = {
           ...currentTask,
@@ -486,10 +497,14 @@ export async function completeBreedingTaskWithOutcomeAction(
       } catch (err) {
         deps.reportPersistenceFailure('revert breeding outcome task', err);
         return false;
+      } finally {
+        await pendingUndo.c();
       }
     }
 
+    const pending = await loadPendingKeeperAction();
     try {
+      await pending.b('save', currentSnapshot);
       const breeding = task.linkedBreedingId
         ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
         : undefined;
@@ -670,6 +685,8 @@ export async function completeBreedingTaskWithOutcomeAction(
     } catch (err) {
       deps.reportPersistenceFailure('complete breeding outcome task', err);
       return false;
+    } finally {
+      await pending.c();
     }
   });
 }
@@ -772,13 +789,20 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     saveImportedBreedings: async (records: BreedingRecord[]) => {
       if (!records.length) return;
       await runMutation(deps, async () => {
-        // One batch write keeps a failed import from leaving the first rows committed.
-        if (deps.adapter.saveBreedingsBatch) {
-          await deps.adapter.saveBreedingsBatch(records);
-        } else {
-          for (const record of records) await deps.adapter.saveBreeding(record);
+        const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+        const pending = await loadPendingKeeperAction();
+        try {
+          if (currentSnapshot) await pending.b('save', currentSnapshot);
+          // One batch write keeps a failed import from leaving the first rows committed.
+          if (deps.adapter.saveBreedingsBatch) {
+            await deps.adapter.saveBreedingsBatch(records);
+          } else {
+            for (const record of records) await deps.adapter.saveBreeding(record);
+          }
+          void deps.reloadFromAdapter();
+        } finally {
+          await pending.c();
         }
-        void deps.reloadFromAdapter();
       });
     },
     recalculateBreedingPostBirthTasks,
