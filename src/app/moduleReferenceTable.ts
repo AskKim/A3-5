@@ -233,23 +233,23 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'p2p-sync',
     title: 'LAN device-to-device sync',
     summary:
-      'LAN/WebRTC delta sync plus file and shared-folder delta transfers: two devices on a network pair with Offer/Answer codes, swap changes, no server; passphrase optional. Not printed QR path: QR opens records or links, never a herd.',
+      'LAN/WebRTC delta sync plus file and shared-folder delta transfers: two devices on a network pair with Offer/Answer codes, swap changes, no server; passphrase optional. QR opens records or links, never a herd.',
     suite: 'src/domain/__tests__/p2pSyncProtocol.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden: LAN device-to-device sync is not released. Shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk next build once cloud folder sync is hidden too — and Tasks Gantt loses LAN P2P Outbox trigger and drawer. Settings drops Sync labels and peer/cloud preview notice. Delta outbox/protocol facades stay for store and scheduler.',
+      'Hidden: LAN device-to-device sync is not released. Shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk next build once cloud-sync is hidden too — and Tasks Gantt loses LAN P2P Outbox trigger and drawer. Settings drops Sync labels and peer/cloud preview notice. Delta outbox/protocol facades stay for store and scheduler.',
   },
   'cloud-sync': {
     id: 'cloud-sync',
     title: 'Cloud folder sync',
     summary:
-      'Optional sync through a user-chosen cloud folder (Drive or a local folder), including permission re-confirmation.',
+      'Opt-in Google Drive AppFolder or OneDrive AppRoot sync: delta chunks, rolling backups, memory-only token, 403/507 quota pause.',
     suite: 'src/domain/__tests__/cloudAppFolderSync.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because cloud folder sync is not part of this release. The shared Sync / Multi-Device panel leaves the hub — stubbed out of the hub chunk at the next build because its peer half is hidden too — and Settings loses the cloud quota alert and the peer/cloud preview notice; the folder adapter stays for the Settings actions.',
+      'Hidden: cloud app-folder sync is not released. The cloud panel leaves the hub; with peer sync hidden too, Sync / Multi-Device is stubbed out of the hub chunk next build. Settings loses the cloud quota alert, Sync labels and peer/cloud preview notice; the App loses the global cloud pause banner. The folder adapter stays for store cloud actions.',
   },
   herdboss: {
     id: 'herdboss',
