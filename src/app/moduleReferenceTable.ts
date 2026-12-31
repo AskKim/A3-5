@@ -408,12 +408,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'economics',
     title: 'Economics & 4-H Ledger',
     summary:
-      'Income and expenses, per-animal profitability, processing schedules and the youth project book.',
+      'Ledger with receipts, animal/litter P&L, meat/pelt yields, mileage tax log and 4-H/FFA books.',
     suite: 'src/components/__tests__/economicsLedger.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden because the Economics ledger is not part of this release. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden: not released. Route id — hub tile, E shortcut and route go; Acquisition Cost, Stud / Service Fee and Judge Log Mileage go. Next build stubs screen.',
   },
   crm: {
     id: 'crm',
