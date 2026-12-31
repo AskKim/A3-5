@@ -8,7 +8,8 @@
  * editing, client create/edit/delete and the per-tab CSV export.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClientCrmScreen } from '../ClientCrmScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -17,8 +18,6 @@ import { todayDateIso } from '../../domain/models';
 import { parseWorkspaceBackupJson } from '../../domain/syncAndExports';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
-import { DialogShell as RealDialogShell } from '../DialogShell';
-import { PrintPreviewModal as RealPrintPreviewModal } from '../PrintPreviewModal';
 
 const mocks = vi.hoisted(() => ({
   downloadTextFile: vi.fn(async (): Promise<void> => undefined),
@@ -26,23 +25,6 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@utils/webFileActions')>();
-  return { ...actual, downloadTextFile: mocks.downloadTextFile };
-});
-
-vi.mock('@askkim/pedigree-host/ui', () => ({
-  usePedigreeHostUi: () => ({
-    DialogShell: RealDialogShell,
-    HubPageHeader: ({ title }: any) => title,
-    PrintPreviewModal: RealPrintPreviewModal,
-    downloadTextFile: mocks.downloadTextFile,
-    isAppRouteEnabled: () => true,
-  }),
-  useOptionalPedigreeHostUi: () => null,
-  PedigreeHostUiProvider: ({ children }: any) => children,
-}));
-
-vi.mock('@askkim/pedigree-host/utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions')>();
   return { ...actual, downloadTextFile: mocks.downloadTextFile };
 });
 
@@ -178,7 +160,7 @@ afterEach(() => {
 });
 
 describe('ClientCrmScreen navigation and exports', () => {
-  it('returns to the species, opens reports and exports the active tab as CSV', () => {
+  it('returns to the species, opens reports and exports the active tab as CSV', async () => {
     const { handlers } = renderCrm();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Rabbit' }));
     expect(handlers.onBackToHub).toHaveBeenCalledTimes(1);
@@ -186,26 +168,32 @@ describe('ClientCrmScreen navigation and exports', () => {
     expect(handlers.onOpenReports).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: /Export Reservations \(\.CSV\)/ }));
-    expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
-      `rabbit-reservations-${TODAY}.csv`,
-      expect.stringContaining('SA-0001'),
-      'text/csv;charset=utf-8'
+    await waitFor(() =>
+      expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
+        `rabbit-reservations-${TODAY}.csv`,
+        expect.stringContaining('SA-0001'),
+        'text/csv;charset=utf-8'
+      )
     );
 
     fireEvent.click(screen.getByRole('tab', { name: /Buyer Waitlist/ }));
     fireEvent.click(screen.getByRole('button', { name: /Export Waitlist \(\.CSV\)/ }));
-    expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
-      `rabbit-waitlist-${TODAY}.csv`,
-      expect.stringContaining('New Zealand'),
-      'text/csv;charset=utf-8'
+    await waitFor(() =>
+      expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
+        `rabbit-waitlist-${TODAY}.csv`,
+        expect.stringContaining('New Zealand'),
+        'text/csv;charset=utf-8'
+      )
     );
 
     fireEvent.click(screen.getByRole('tab', { name: /Client Directory/ }));
     fireEvent.click(screen.getByRole('button', { name: /Export Clients \(\.CSV\)/ }));
-    expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
-      `rabbit-clients-${TODAY}.csv`,
-      expect.stringContaining('Ada Lovelace'),
-      'text/csv;charset=utf-8'
+    await waitFor(() =>
+      expect(mocks.downloadTextFile).toHaveBeenLastCalledWith(
+        `rabbit-clients-${TODAY}.csv`,
+        expect.stringContaining('Ada Lovelace'),
+        'text/csv;charset=utf-8'
+      )
     );
   });
 });

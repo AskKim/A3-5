@@ -13,7 +13,8 @@
  * PDF list with its preview/download errors.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   PreferredWikiSource,
@@ -25,8 +26,6 @@ import { HealthReferencePanel } from '../HealthReferencePanel';
 import type { HealthReferenceVetDocsPort } from '../HealthReferencePanelPluginProps';
 
 const speciesName = buildFullPredefinedSampleSnapshot().speciesProfiles[0].name;
-
-
 const TS = '2026-11-29T10:00:00.000Z';
 
 const baseMeta = () => ({
@@ -480,7 +479,7 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     expect(
       await screen.findByText(
-        /PDF file handle is unavailable\. Click "Refresh List" to re-scan the folder\./
+        'PDF file handle is unavailable. Click "Refresh List" to re-scan the folder.'
       )
     ).toBeTruthy();
 
@@ -511,7 +510,7 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     expect(
       await screen.findByText(
-         'File read failed'
+        'File read failed'
       )
     ).toBeTruthy();
 

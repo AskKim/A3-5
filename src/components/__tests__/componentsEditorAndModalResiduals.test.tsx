@@ -9,7 +9,8 @@
  * breeder would see; the modules are real, only the ports and handlers are spies.
  */
 
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import {
@@ -493,9 +494,7 @@ describe('HealthReferencePanel residual arms', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Save \/ Share Copy/ }));
     await screen.findByRole('alert');
-    expect(screen.getByRole('alert').textContent).toContain(
-       'disk full'
-    );
+    expect(screen.getByRole('alert').textContent).toContain('disk full');
 
     view.unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:vet-preview');

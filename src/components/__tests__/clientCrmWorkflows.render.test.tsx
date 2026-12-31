@@ -10,7 +10,8 @@
  * active-withdrawal disclosure.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClientCrmScreen } from '../ClientCrmScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';

@@ -9,7 +9,8 @@
  * deletes are covered by `judgeNotebook.render.test.tsx` and are not repeated here.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JudgeNotebookScreen } from '../JudgeNotebookScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -26,8 +27,6 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
-import { DialogShell as RealDialogShell } from '../DialogShell';
-import { PrintPreviewModal as RealPrintPreviewModal } from '../PrintPreviewModal';
 
 const mocks = vi.hoisted(() => ({
   download: vi.fn(async (..._args: unknown[]) => undefined),
@@ -39,17 +38,10 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
   return { ...actual, downloadTextFile: mocks.download };
 });
 
-vi.mock('@askkim/pedigree-host/ui', () => ({
-  usePedigreeHostUi: () => ({
-    DialogShell: RealDialogShell,
-    HubPageHeader: ({ title }: any) => title,
-    PrintPreviewModal: RealPrintPreviewModal,
-    downloadTextFile: mocks.download,
-    isAppRouteEnabled: () => true,
-  }),
-  useOptionalPedigreeHostUi: () => null,
-  PedigreeHostUiProvider: ({ children }: any) => children,
-}));
+vi.mock('@askkim/pedigree-host/utils/webFileActions.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions.ts')>();
+  return { ...actual, downloadTextFile: mocks.download };
+});
 
 const TS = '2026-01-15T12:00:00.000Z';
 
@@ -260,14 +252,14 @@ describe('JudgeNotebookScreen contracts pipeline', () => {
     expect(harness.onSaveJudgeAssignment).not.toHaveBeenCalled();
   });
 
-  it('previews and closes a printable judging agreement', () => {
+  it('previews and closes a printable judging agreement', async () => {
     renderJudge();
     fireEvent.click(screen.getByRole('tab', { name: /Contracts & Pipeline/ }));
 
     const row = screen.getByText('Autumn Harvest Show').closest('tr');
     fireEvent.click(within(row as HTMLElement).getByRole('button', { name: 'View Agreement' }));
 
-    expect(screen.getByText('Judging Agreement — Autumn Harvest Show')).toBeTruthy();
+    expect(await screen.findByText('Judging Agreement — Autumn Harvest Show')).toBeTruthy();
     fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
     expect(screen.queryByText('Judging Agreement — Autumn Harvest Show')).toBeNull();
   });
@@ -422,14 +414,14 @@ describe('JudgeNotebookScreen year scope, report and exports', () => {
     renderJudge();
 
     fireEvent.click(screen.getByRole('button', { name: 'Shows CSV' }));
-    expect(mocks.download).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
     const [showFile, showBody, showType] = mocks.download.mock.calls[0];
     expect(String(showFile)).toMatch(/^judge-assignments-rabbit-\d{4}-\d{2}-\d{2}\.csv$/);
     expect(String(showBody)).toContain('Tri-County Spring');
     expect(showType).toBe('text/csv;charset=utf-8');
 
     fireEvent.click(screen.getByRole('button', { name: 'Expenses CSV' }));
-    expect(mocks.download).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(2));
     expect(String(mocks.download.mock.calls[1][0])).toMatch(
       /^judge-expenses-rabbit-\d{4}-\d{2}-\d{2}\.csv$/
     );

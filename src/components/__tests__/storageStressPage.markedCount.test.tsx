@@ -188,7 +188,7 @@ describe('STRESS-MARKED-COUNT-MIXUP-1 marked and Clear counts after Clear then E
     deps.refuseSecondPhoto = true;
     await runEdgeToRefusal();
 
-    expect(screen.getByText(/Refused at 5 rows, in the 3-animal batch\./)).toBeTruthy();
+    expect(screen.getByText(/Refused at 9 rows, in the 3-animal batch\./)).toBeTruthy();
     // Wrote on disk: batch 1 = 5 distinct rows; batch 2 = 3 animals + 1 breeding = 4 new rows.
     // The species profile is one row, not one per batch, and the unwritten photo is not counted.
     const removeSection = screen.getByRole('region', { name: 'Remove the set' });

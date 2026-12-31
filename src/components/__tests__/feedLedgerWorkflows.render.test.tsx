@@ -9,7 +9,8 @@
  * and species filters, and the editor's bag maths.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedLedgerScreen } from '../FeedLedgerScreen';
 import {
@@ -44,11 +45,6 @@ vi.mock('../../app/ports/feedTagOcr', () => ({
 }));
 
 vi.mock('@utils/webFileActions', () => ({
-  downloadTextFile: (...args: unknown[]) => mocks.download(...args),
-  copyTextWithFallback: (...args: unknown[]) => mocks.copy(...args),
-}));
-
-vi.mock('@askkim/pedigree-host/utils/webFileActions', () => ({
   downloadTextFile: (...args: unknown[]) => mocks.download(...args),
   copyTextWithFallback: (...args: unknown[]) => mocks.copy(...args),
 }));
@@ -376,11 +372,7 @@ describe('FeedLedgerScreen tag-photo OCR', () => {
     });
     chooseTagPhoto(dialog);
 
-    expect(
-      await screen.findByText(
-        'No text found on that tag photo.'
-      )
-    ).toBeTruthy();
+    expect(await screen.findByText('No text found on that tag photo.')).toBeTruthy();
     expect(screen.queryByAltText('Captured feed tag preview')).toBeNull();
     expect(spies.onSaveFeedBatch).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Feed Brand / Manufacturer *') as HTMLInputElement).value).toBe(

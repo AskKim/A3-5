@@ -10,7 +10,8 @@
  * port so the storage singleton and the user's real folder never run.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformShellType } from '@engine/bridge/index';
 import type {
@@ -751,7 +752,11 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.state.meta = { ...mocks.state.meta, folderName: 'Vet PDFs', pdfCount: 1 };
     renderPanel();
     fireEvent.click(await screen.findByRole('button', { name: 'Open PDF' }));
-    expect(await screen.findByText(/PDF file handle is unavailable. Click "Refresh List" to re-scan the folder./)).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'PDF file handle is unavailable. Click "Refresh List" to re-scan the folder.'
+      )
+    ).toBeTruthy();
     expect(screen.queryByTitle(/PDF preview/)).toBeNull();
   });
 
