@@ -345,12 +345,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'bench',
     title: 'Bench',
     summary:
-      'Bench: pairing plans, litters in progress and side-by-side comparisons used while breeding.',
+      'Bench: fast weights, BCS, trims and notes in a queue with quick-add, auto-advance, Cards/Table view.',
     suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
     evidence: 'untested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hiding it removes the bench screen and its nav entry; the dashboard keeps no bench card. The change lands at the next build.',
+      'Route id — hides Bench, nav/More entries, Dashboard quick action and Bench Mode tile, Herd Bench button, K shortcut; records stay. /bench/ goes Home with no notice. The change lands next build.',
   },
   breeding: {
     id: 'breeding',
@@ -424,7 +424,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s 2026-12-14 decision: Client CRM stays off for now; not a bundle, it may return on its own with its own proof. Route id — removes hub CRM card, mobile nav and C shortcut; the change lands at the next build.',
+      'Hidden by Kim’s 2026-12-14 decision: Client CRM stays off; not a bundle, it may return with its own proof. Route id — removes hub CRM card, mobile nav and C shortcut; the change lands at the next build.',
   },
   reports: {
     id: 'reports',
@@ -435,7 +435,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Switched off 2026-12-07 (commit d8a2db74b); CHANGELOG says Reports is not in this build; no decision row. Route id — removes screen, report catalogue, O shortcut, nav entries and Import/Export hub Printable Reports button; change lands at the next build.',
+      'Switched off 2026-12-07 (d8a2db74b); CHANGELOG says Reports is not in this build; no decision row. Route id — removes screen, report catalogue, O shortcut, nav entries and Import/Export hub Printable Reports button; change lands at the next build.',
   },
   memo: {
     id: 'memo',
