@@ -1,161 +1,110 @@
 import { describe, expect, it } from 'vitest';
-import { todayDateIso } from '../models/helpers/dates';
-import {
-  downsizePreview,
-  cagesFreed,
-  estimatedFeedSavedPerMonth,
-  projectedSaleValue,
-  projectedSaleValueCents,
-} from '../downsizePreview';
-import { makeAnimal, makeCage } from './testFixtures';
+import { previewDownsize } from '../downsizePreview';
 
-describe('downsizePreview (WO-102)', () => {
-  const animals = [
-    makeAnimal('a1', { cageLocation: 'R-1', askingPriceCents: 10000 }),
-    makeAnimal('a2', { cageLocation: 'R-2', askingPriceCents: 5000 }),
-    makeAnimal('a3', { cageLocation: 'R-2', askingPriceCents: 2500 }),
-  ];
-  const cages = [
-    makeCage('c1', { label: 'R-1', capacity: 1 }),
-    makeCage('c2', { label: 'R-2', capacity: 2 }),
-  ];
-  const batches = [
-    {
-      id: 'b1',
-      species: 'Rabbit',
-      brand: 'Acme',
-      productName: 'Pellets',
-      lotNumber: 'L1',
-      millCode: '',
-      manufactureDateIso: '',
-      purchaseDateIso: '2026-01-01',
-      bagCount: 2,
-      bagWeightValue: 50,
-      bagWeightUnit: 'lbs',
-      totalQuantity: 100,
-      remainingQuantity: 50,
-      lowStockThreshold: 10,
-      totalCostCents: 20000,
-      supplierName: '',
-      notes: '',
-      createdAt: '2026-01-01T00:00:00.000Z',
-      updatedAt: '2026-01-01T00:00:00.000Z',
-    },
-  ];
-  const allocations = [
-    {
-      id: 'al1',
-      species: 'Rabbit',
-      feedBatchId: 'b1',
-      targetType: 'general' as const,
-      targetId: '',
-      targetLabel: 'General',
-      dateIso: '2026-01-02',
-      quantity: 10,
-      unit: 'lbs',
-      notes: '',
-      createdAt: '2026-01-02T00:00:00.000Z',
-      updatedAt: '2026-01-02T00:00:00.000Z',
-    },
-    {
-      id: 'al2',
-      species: 'Rabbit',
-      feedBatchId: 'b1',
-      targetType: 'general' as const,
-      targetId: '',
-      targetLabel: 'General',
-      dateIso: '2026-01-03',
-      quantity: 10,
-      unit: 'lbs',
-      notes: '',
-      createdAt: '2026-01-03T00:00:00.000Z',
-      updatedAt: '2026-01-03T00:00:00.000Z',
-    },
-  ];
-
-  it('computes preview for normal flow', () => {
-    const r = downsizePreview({
-      animals,
-      plannedAnimalIds: ['a1'],
-      cages,
-      batches,
-      allocations,
-    });
-    // a1 alone in R-1 -> cage freed
-    expect(r.cagesFreed).toBe(1);
-    // 1 of 3 animals planned -> 1/3 of daily burn (10) * 30
-    expect(r.feedSavedPerMonth).toBeCloseTo((10 / 3) * 30, 5);
-    expect(r.projectedSaleValue).toBe(100);
-    expect(r.projectedSaleValueCents).toBe(10000);
-    expect(r.plannedCount).toBe(1);
-    expect(r.totalAnimals).toBe(3);
+describe('previewDownsize (WO-102)', () => {
+  it('normal flow', () => {
+    const input = {
+      animals: [
+        { id: 'a1', cageId: 'c1', plannedSaleDownsize: true, salePrice: 100 },
+        { id: 'a2', cageId: 'c2', plannedSaleDownsize: false, salePrice: 50 },
+        { id: 'a3', cageId: 'c1', plannedSaleDownsize: true, salePrice: 25 },
+      ],
+      feedLogs: [
+        { dateIso: '2026-01-10', quantity: 30 },
+        { dateIso: '2026-01-12', quantity: 10 },
+      ],
+      asOfDate: '2026-01-15',
+    };
+    const r = previewDownsize(input);
+    expect(r.cagesFreed).toBe(1); // only c1? wait both planned in c1 distinct c1 -> 1? actually c1 only. c? a3 also c1. So 1
+    expect(r.feedSavedPerMonth).toBeCloseTo(40 * (2 / 3), 5);
+    expect(r.projectedSaleValue).toBe(125);
+    expect(r.plannedAnimalIds).toEqual(['a1', 'a3']);
   });
 
-  it('is empty-state safe', () => {
-    const r = downsizePreview({ animals: [], cages: [], batches: [], allocations: [] });
+  it('empty arrays', () => {
+    const r = previewDownsize({ animals: [], feedLogs: [], asOfDate: '2026-01-15' });
     expect(r.cagesFreed).toBe(0);
     expect(r.feedSavedPerMonth).toBe(0);
     expect(r.projectedSaleValue).toBe(0);
-    expect(r.projectedSaleValueCents).toBe(0);
-    expect(r.totalAnimals).toBe(0);
+    expect(r.plannedAnimalIds).toEqual([]);
   });
 
-  it('handles sparse records', () => {
-    const r = downsizePreview({
-      animals: [animals[0], animals[1]],
-      plannedAnimalIds: ['a1'],
-      allocations: [allocations[0]],
-    });
-    expect(r.cagesFreed).toBe(1);
-    expect(r.feedSavedPerMonth).toBeGreaterThan(0);
+  it('all planned', () => {
+    const input = {
+      animals: [
+        { id: 'a1', cageId: 'c1', plannedSaleDownsize: true, salePrice: 10 },
+        { id: 'a2', cageId: 'c2', plannedSaleDownsize: true, salePrice: 20 },
+      ],
+      feedLogs: [{ dateIso: '2026-01-14', quantity: 100 }],
+      asOfDate: '2026-01-15',
+    };
+    const r = previewDownsize(input);
+    expect(r.cagesFreed).toBe(2);
+    expect(r.feedSavedPerMonth).toBe(100);
+    expect(r.projectedSaleValue).toBe(30);
+    expect(r.plannedAnimalIds).toEqual(['a1', 'a2']);
   });
 
-  it('handles boundary values', () => {
-    // plan all animals in R-2 -> cage freed
-    const r = downsizePreview({
-      animals,
-      plannedAnimalIds: ['a2', 'a3'],
-    });
-    expect(r.cagesFreed).toBe(1);
-    // all planned in a shared cage? R-2 becomes empty
-    const r2 = downsizePreview({
-      animals: [makeAnimal('x', { cageLocation: 'R-9', askingPriceCents: 0 })],
-      plannedAnimalIds: ['x'],
-    });
-    expect(r2.cagesFreed).toBe(1);
-    expect(r2.projectedSaleValue).toBe(0);
-  });
-
-  it('handles invalid inputs', () => {
-    const r = downsizePreview(null as any, 'bad' as any, 'not-a-date' as any);
+  it('none planned', () => {
+    const input = {
+      animals: [
+        { id: 'a1', cageId: 'c1', plannedSaleDownsize: false, salePrice: 10 },
+      ],
+      feedLogs: [{ dateIso: '2026-01-14', quantity: 100 }],
+      asOfDate: '2026-01-15',
+    };
+    const r = previewDownsize(input);
     expect(r.cagesFreed).toBe(0);
     expect(r.feedSavedPerMonth).toBe(0);
     expect(r.projectedSaleValue).toBe(0);
-    expect(r.todayIso).toBe(todayDateIso());
-    expect(cagesFreed(null as any, 'bad' as any)).toBe(0);
-    expect(estimatedFeedSavedPerMonth(null as any, 'bad' as any)).toBe(0);
-    expect(projectedSaleValue(null as any, 'bad' as any)).toBe(0);
-    expect(projectedSaleValueCents(null as any, 'bad' as any)).toBe(0);
+    expect(r.plannedAnimalIds).toEqual([]);
   });
 
-  it('accepts positional arguments', () => {
-    const r = downsizePreview(animals, ['a1'], cages, batches, allocations);
-    expect(r.cagesFreed).toBe(1);
-    expect(r.projectedSaleValue).toBe(100);
+  it('bad sale price', () => {
+    const input = {
+      animals: [
+        { id: 'a1', cageId: 'c1', plannedSaleDownsize: true, salePrice: 'nope' },
+        { id: 'a2', cageId: 'c2', plannedSaleDownsize: true, salePrice: NaN },
+        { id: 'a3', cageId: 'c3', plannedSaleDownsize: true, salePrice: null },
+        { id: 'a4', cageId: 'c4', plannedSaleDownsize: true, salePrice: 5 },
+      ],
+      feedLogs: [],
+      asOfDate: '2026-01-15',
+    };
+    const r = previewDownsize(input);
+    expect(r.projectedSaleValue).toBe(5);
   });
 
-  it('marks planned via animal flags', () => {
-    const flagged = [
-      makeAnimal('f1', { cageLocation: 'R-5', forSale: true, askingPriceCents: 1234 }),
-    ];
-    const r = downsizePreview({ animals: flagged });
-    expect(r.plannedCount).toBe(1);
-    expect(r.cagesFreed).toBe(1);
-    expect(r.projectedSaleValueCents).toBe(1234);
+  it('null input', () => {
+    const r = previewDownsize(null);
+    expect(r.cagesFreed).toBe(0);
+    expect(r.feedSavedPerMonth).toBe(0);
+    expect(r.projectedSaleValue).toBe(0);
+    expect(r.plannedAnimalIds).toEqual([]);
   });
 
-  it('uses UTC date math (no crash on invalid dates)', () => {
-    const r = downsizePreview({ animals, plannedAnimalIds: ['a1'], todayIso: 'not-a-date' });
-    expect(r.todayIso).toBe(todayDateIso());
+  it('bad date', () => {
+    const input = {
+      animals: [
+        { id: 'a1', cageId: 'c1', plannedSaleDownsize: true, salePrice: 5 },
+      ],
+      feedLogs: [{ dateIso: '2026-01-14', quantity: 100 }],
+      asOfDate: 'not-a-date',
+    };
+    const r = previewDownsize(input);
+    expect(r.feedSavedPerMonth).toBe(0);
+  });
+
+  it('no feed logs', () => {
+    const input = {
+      animals: [
+        { id: 'a1', cageId: 'c1', plannedSaleDownsize: true, salePrice: 5 },
+      ],
+      feedLogs: [],
+      asOfDate: '2026-01-15',
+    };
+    const r = previewDownsize(input);
+    expect(r.feedSavedPerMonth).toBe(0);
   });
 });
