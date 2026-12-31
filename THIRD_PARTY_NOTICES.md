@@ -37,7 +37,7 @@ under its own licence; nothing here relicenses it.
 | @askkim/pwa-diagnostics | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/pwa-import-export | 0.1.0-alpha.2 | AGPL-3.0-or-later |
 | @askkim/qr-codes | 0.1.0-alpha.5 | AGPL-3.0-or-later |
-| @askkim/wool | 0.1.0-alpha.4 | AGPL-3.0-or-later |
+| @askkim/wool | 0.1.0-alpha.7 | AGPL-3.0-or-later |
 | @askkim/youth-4h-books | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @askkim/youth-ffa-books | 0.1.0-alpha.1 | AGPL-3.0-or-later |
 | @sqlite.org/sqlite-wasm | 3.55.0-build1 | Apache-2.0 |
