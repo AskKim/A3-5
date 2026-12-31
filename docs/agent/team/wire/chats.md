@@ -41,6 +41,19 @@ marker, newest first.
 - Ref: Report path plans/reports/STRESS_COUNTS_2026-12-31.md in AskKim/staging; base A3-5 main 4f3c61198; full report text in chat reply for owner to file; docs-only wire commit to follow and land on main.
 - Do not repeat: No app code, src/, test, chunk budget, vite.config.ts, src/sw.ts or precache change; owner to file the report at plans/reports/STRESS_COUNTS_2026-12-31.md; wait for Merge Train landing.
 - Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 11:25 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 25 look: crash report a keeper can produce with no terminal. Already written up on main (commit 615a6fb5e, later moved to buffy): buffy/docs/agent/state/crash-report-without-terminal-2026-12-18.md. No new report produced this turn.
+- Ref: Compared against the existing shape 25 page (crash-report-without-terminal-2026-12-18.md, now in buffy) and the crash report code (CrashErrorBoundary.tsx, crashLogger.ts, crashLogStore.ts). Shape already done; not duplicated.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 43 look: offline mode on, a keeper's day walked (code read, no src edits). Report: docs/app/admin/OFFLINE_MODE_KEEPER_DAY_2026-12-31.md (full text in chat reply; filed to AskKim/staging by owner).
+- Ref: Compared against shape 44 report docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md and outbox walk docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; no prior shape 43 write-up found on main.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
