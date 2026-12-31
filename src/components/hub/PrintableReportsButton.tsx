@@ -6,4 +6,4 @@
  * PART 2 — FOR AI / DEVELOPERS: Thin Stage 2 wrapper eliminating the duplicate local copy.
  */
 
-export * from '@askkim/pwa-import-export/source/src/components/hub/PrintableReportsButton.tsx';
+export * from '@askkim/pwa-import-export/PrintableReportsButton';
