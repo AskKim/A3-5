@@ -32,6 +32,7 @@ import {
   captureFeedTagWithPreCompressionOcr,
   FeedTagCaptureResult,
 } from '../../app/ports/feedTagOcr';
+import { PHOTO_PREPARE_FAILED_SENTENCE } from '../../app/ports/imageOptimizer';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
@@ -378,13 +379,9 @@ export function useFeedLedgerBindings({
               : ''),
         };
       });
-    } catch (err) {
+    } catch {
       // The tag-photo modal shows this line, so the failure is reported to the keeper here.
-      setModalError(
-        err instanceof Error
-          ? err.message
-          : 'Could not read that tag image. Choose a JPG or PNG photo.'
-      );
+      setModalError(PHOTO_PREPARE_FAILED_SENTENCE);
     } finally {
       setOcrProgress({ busy: false, stage: '', pct: 0 });
     }

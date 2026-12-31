@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `6e5ba8addcb0f18b5c4f66344f063689d92cbba9612c88a13eb59d749aee397f`
+- `src/App.tsx` — SHA-256: `6dcaf30d07e0be229fffce453c737dc892d699e7665f69bddb8800b7079c70b0`
 - `index.html` — SHA-256: `f1315fbddec105706f5aa28cccb939499e606b475bc0e91fdda43d6b79f041c2`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -305,8 +305,8 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/linebreedingMap.ts` — `pedigree-domain` — Shared-ancestor linebreeding map calculations behind the hidden Linebreeding Map view.
 - `src/domain/litterGrowthRace.ts` — `pedigree-domain` — Pure 4/6/8-week litter growth race helper for WO-105.
 - `src/domain/showTableCard.ts` — `pedigree-domain` — Pure Show-Table Mode card helper for WO-106: ear number, class, variety, sex, weight and placement state, with UTC YYYY-MM-DD date maths and no invented values.
-- `src/domain/weatherOverlaySeries.ts` — `pedigree-domain` — Pure daily barn weather log helper (WO-113 Slice A): daily weather note builder/validator, UTC extreme-weather day detection, and point overlay flags/labels.
 - `src/domain/showHoldStatus.ts` — `pedigree-domain` — Pure show-hold warning helper for WO-108: validates one hold, finds active holds with UTC YYYY-MM-DD date maths, and builds the plain-English warning line for the Pairing Logger.
+- `src/domain/showClassTransitions.ts` — `pedigree-domain` — Pure show class age-out transition helper (WO-110): computes Junior/Intermediate change dates from a birth date and lists upcoming transitions within a window.
 - `src/domain/litterKitCount.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/lostAndFound.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/mileageTaxLog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -831,6 +831,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 ### 8.8 AI Studio sync domain additions
 
 - `src/domain/animalTimeline.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/weatherOverlaySeries.ts` — `pedigree-domain` — Daily barn weather log validation and extreme heat/cold overlay series pure helper (WO-113).
 - `src/domain/animalExit.ts` — `pedigree-domain` — Pure exit patch helper for the Record Exit dialog (WO-78).
 - `src/domain/fosterPairing.ts` — `pedigree-domain` — Foster-kit pairing helper between simultaneous litters (WO-80).
 - `src/domain/animalEditorGeneticsSectionTypes.ts` — `pedigree-domain` — Prop and state types for the animal editor genetics section parts (R10(b)).
@@ -905,3 +906,6 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 ### 8.9 Read-cost component splits
 
 - `src/components/coatExplorer/SandboxGenotypeEditor.tsx` — `pedigree-domain` — Single-genotype editor split from `CoatExplorerSandbox.tsx`: herd seed, variety presets, prediction readout and locus allele picker grid.
+- `src/components/development/RuntimeSyncPanels.tsx` — `pedigree-domain` — Runtime & Sync workspace implementation moved from `RuntimeSyncWorkspace.tsx`, which keeps the export path.
+- `src/components/facility/FacilityPenBoardContent.tsx` — `pedigree-domain` — Facility board filter toolbar, feed rollup, move/swap/downsize controls, section markup and full-screen shell split from `FacilityPenBoard.tsx`.
+- `src/components/keeperHelpDocumentationContent.ts` — `pedigree-domain` — Drafted keeper help topic data split from `keeperHelpDocumentation.ts`: frozen help docs, helper-derived labels and save notices.

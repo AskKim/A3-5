@@ -302,7 +302,7 @@ describe('folder handle status, picker, permission and IDB persistence', () => {
     await expect(connectVetDocsFolder()).rejects.toThrow(/cannot keep a folder link/);
 
     const denied = dirWith('Denied Folder', [], 'prompt');
-    await expect(connectVetDocsFolder(denied)).rejects.toThrow(/permission was not granted/i);
+    await expect(connectVetDocsFolder(denied)).rejects.toThrow(/Read access was not allowed/);
   });
 
   it('reauthorizes through the picker when no handle is stored, and returns no scan when permission is refused', async () => {
@@ -397,7 +397,7 @@ describe('scan and preview-handle edge cases', () => {
   it('rejects a handle that cannot read a file at all', async () => {
     const handle = { kind: 'file', name: 'missing-getfile.pdf' } as unknown as SyncFileHandleLike;
     await expect(readVetPdfFromHandle(handle, 'missing-getfile.pdf')).rejects.toThrow(
-      /Cannot read "missing-getfile.pdf"/,
+      /Could not open "missing-getfile.pdf"/,
     );
   });
 

@@ -15,7 +15,7 @@ when you need them, the pages you can skip, and where each rule lives.
 The runner loads `AGENTS.md` on its own. At startup, read `prompts/master_system_prompt.md`,
 `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, and open
 `docs/agent/rules/GUARDRAILS.md` now; read `docs/user-terms/LANDING.md` before queuing and
-`docs/agent/rules/REPORTING_RULES.md` before saving. Run `npm run rules:load` once per session: it
+`docs/agent/platforms/freebuff.md` §5 before saving. Run `npm run rules:load` once per session: it
 hashes all six files and writes a receipt. Do not open a file again once read.
 A Gemini session opens `GEMINI.md` directly. Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
 
@@ -35,27 +35,27 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 120,614 | grep the file path you care about |
-| `MODULES.md` | 180,249 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 157,410 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
-| `docs/decisions/decisions.json` | 147,451 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 124,696 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,031,382 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `EXTRACTION_INVENTORY.md` | 127,482 | grep the file path you care about |
+| `MODULES.md` | 186,682 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 1,366 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `HUMAN_QUEUE.md` | 125,278 | `npm run owner:queue` |
+| `docs/agent/team/wire/chats.md` | 1,074,776 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
-| `docs/agent/team/wire/bo.md` | 455,517 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
+| `docs/agent/team/wire/bo.md` | 460,305 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
-| `docs/agent/team/wire/dana.md` | 283,838 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 288,970 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
 | `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
 | `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
 | `docs/agent/team/wire/terry.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
-| `docs/agent/rules/COVERAGE.md` | 176,368 | `rg` it for one test or area — never read the whole page |
-| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,219 | `rg` it for the finding or surface you care about |
-| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 29,858 | `rg` it for one platform or finding |
-| `src/components/README.md` | 113,150 | `rg` it for the component name |
-| `src/domain/README.md` | 49,786 | `rg` it for the module name |
-| `scripts/README.md` | 50,599 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 41,165 | `rg` it for the gate name |
+| `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
+| `src/components/README.md` | 120,755 | `rg` it for the component name |
+| `src/domain/README.md` | 51,679 | `rg` it for the module name |
+| `scripts/README.md` | 50,981 | `rg` it for the script or npm name |
+| `scripts/SCRIPT_GATE_MAP.md` | 40,522 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,

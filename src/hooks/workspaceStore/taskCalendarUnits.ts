@@ -301,7 +301,9 @@ export async function connectGoogleCalendarAction(
         ? GOOGLE_OFFLINE_MESSAGE
         : String(err).includes('GOOGLE_AUTH_EXPIRED')
           ? 'The Google session expired; reconnect or paste a fresh access token.'
-          : 'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
+          : /blocks sign-in memory/.test(String(err))
+            ? String(err)
+            : 'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
     );
     return false;
   } finally {

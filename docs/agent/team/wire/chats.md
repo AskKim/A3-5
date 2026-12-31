@@ -22,6 +22,46 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
+- Ref: AskKim/staging plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md (commit 1ae5d74, pushed in 439ceb4).
+- Do not repeat: No app code or bundle change; report is source walk only, no follow-up code fix opened.
+- Chat: freebuff/fbc677a07fad248dbad05483
+
+### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Read the keeper menu against MODULE_STATUS (shape 70) and wrote findings to AskKim/staging plans/reports/MENU_VS_MODULE_STATUS_2026-12-31.md (staging commit 9582ea6). No src/ edits, no chunks, budget, Vite config, service worker, or precache change; shape 67 fallback not needed.
+- Ref: AskKim/A3-5 origin/main fb0a4ef40 source read; report pushed to AskKim/staging main 9582ea6; no app checks needed because no app file changed.
+- Do not repeat: Mismatches named in report: Home and Settings shell screens have no module word; Documentation hidden menu item remains visible; chart hideNote lacks why-hidden lines for documentation, youth-ffa-books, qr-codes, wool.
+- Chat: freebuff/bebbc3fb7728105f32951959
+
+### 2026-12-31 10:14 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Did idle shape 23 one-thing-two-names look on A3-5 main fb0a4ef40: 50 keeper term pairs, worst Registration / GC vs Registration # / ARBA Reg / ARBA number / Reg #. Report path AskKim/staging plans/reports/KEEPER_TERM_PAIRS_2026-12-31.md.
+- Ref: AskKim/staging plans/reports/KEEPER_TERM_PAIRS_2026-12-31.md; no app code, test, budget or chunk changed.
+- Do not repeat: Nothing; staging report is pushed and this wire row waits only on the landing.
+- Chat: freebuff/fbc677a07fad248dbad05483
+### 2026-12-31 10:24 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 4 Every empty state look on origin/main fb0a4ef40: inspected all 27 route screens plus keeper dialogs, sheets, tabs and panels; found 23 failing empty states (19 keeper-facing, 4 Admin/Developer tooling) with exact words and files in AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md. No app code, src files, chunks, chunk budget, vite.config.ts or src/sw.ts changed.
+- Ref: Report path AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; could not push to AskKim/staging (public read-only, no token), so the whole report text is in the chat reply. Zero bundle bytes changed; no Merge Train landing needed for code.
+- Do not repeat: Owner to copy the report text into AskKim/staging plans/reports/EMPTY_STATES_2026-12-31.md; nothing else waits.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 10:17 CST — chats (chat: error-look-2026-12-31)
+
+- Did: Idle shape 5 look on A3-5 main fb0a4ef40: walked keeper error, warning and refusal messages in imports, backups, storage, photos, print and sync; the report names 19 findings (F01-F19) with exact words, screens and files; no app code changed.
+- Ref: AskKim/staging plans/reports/KEEPER_ERROR_MESSAGES_2026-12-31.md (staging commit 7c682d6; push to AskKim/staging failed without credentials, so the report text is in the chat reply); base AskKim/A3-5 fb0a4ef40.
+- Do not repeat: Do not duplicate the retired 2026-12-21 state page; read the new report before a copy-fix round; no app code, tests, budgets or gates changed.
+- Chat: error-look-2026-12-31
+
+### 2026-12-31 09:48 CST — chats (chat: freebuff/1f6b8daf2546f14a1c3540c4)
+
+- Did: Built WO-110 show class age-out alerts on A3-5: pure src/domain/showClassTransitions.ts (Junior 6-month and Intermediate 8-month change dates, upcoming transitions sorted by date with animal id and plain sentence, safe empty/missing/bad-date handling) plus 8 tests, EXTRACTION_INVENTORY.md row, and a role=status aria-live=polite Show class changes notice in CalendarScreen.tsx. Calendar and shows stay hidden in the keeper build; manifest untouched.
+- Ref: verify:fast, verify:a11y-targets, verify:reflow, verify:layers, verify:hidden-omission and build PASS; 8 tests pass; dev-server browser at 360 and 1280 showed the notice with the empty state and no console errors.
+- Do not repeat: Nothing waits; owner may delete claim/plan from staging.
+- Chat: freebuff/1f6b8daf2546f14a1c3540c4
+
 ### 2026-12-31 09:12 CST — chats (chat: freebuff/b51fb8feb4449d5c083ee1bb)
 
 - Did: Built WO-113 Slice A on A3-5: added pure src/domain/weatherOverlaySeries.ts (daily weather note builder/validator, UTC extreme-weather day detection with heat/cold thresholds, and point overlay flags/labels) with 8 unit tests, its own row in EXTRACTION_INVENTORY.md
@@ -98,6 +138,13 @@ marker, newest first.
 - Ref: admin row in src/app/moduleReferenceTable.ts; main 266dc95ae; walk in dev preview at 1280x900 and 390x844; queue branch to follow.
 - Do not repeat: Land the admin row through the Merge Train; no other rows changed.
 - Chat: freebuff/156372fd3acb2278f423c9e5
+### 2026-12-31 12:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 19 look job: swept defect and findings records for items marked done without a check. 34 entries swept (29 closed FLOOR rows + 5 linked-page items); 1 lacks a check (M5, 404 viewport meta), and no keeper can still hit it. Report at AskKim/staging plans/reports/DONE_WITHOUT_A_CHECK_2026-12-31.md.
+- Ref: AskKim/staging commit a65c205; AskKim/buffy agent/FRIEND_READY_FLOOR.md (32 rows, unchanged); A3-5 origin/main 266dc95ae.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 
 ### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
