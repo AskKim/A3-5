@@ -134,6 +134,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `growthAnalytics/chartModel.ts` | Comparative growth chart model and shared chart colours. |
 | `growthAnalytics/dayMath.ts` | Signed and non-negative day differences and meteorological season resolution. |
 | `growthAnalytics/growthSeries.ts` | Target-weight interpolation, per-animal growth series and the workspace cohort benchmark curve. |
+| `growthTargetStatus.ts` | Compares an animal's weight with a target growth curve for its age: returns the interpolated target, the shortfall and one status — no target, no weight, on track or behind — without changing records. |
 | `healthReferenceConcerns/vetDocsFolder.ts` | Vet PDF folder metadata normalization and PDF list filtering; moved out of the former module. |
 | `healthReferenceConcerns/vetDocsReminder.ts` | The external vet PDF backup reminder schedule and messages; moved out of the former module. |
 | `healthReferenceConcerns/wikiReferences.ts` | Curated health reading links, with filtering and per-species matching; moved out of the former module. |
