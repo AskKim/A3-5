@@ -125,6 +125,13 @@ marker, newest first.
 - Ref: admin row in src/app/moduleReferenceTable.ts; main 266dc95ae; walk in dev preview at 1280x900 and 390x844; queue branch to follow.
 - Do not repeat: Land the admin row through the Merge Train; no other rows changed.
 - Chat: freebuff/156372fd3acb2278f423c9e5
+### 2026-12-31 12:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 19 look job: swept defect and findings records for items marked done without a check. 34 entries swept (29 closed FLOOR rows + 5 linked-page items); 1 lacks a check (M5, 404 viewport meta), and no keeper can still hit it. Report at AskKim/staging plans/reports/DONE_WITHOUT_A_CHECK_2026-12-31.md.
+- Ref: AskKim/staging commit a65c205; AskKim/buffy agent/FRIEND_READY_FLOOR.md (32 rows, unchanged); A3-5 origin/main 266dc95ae.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 
 ### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
