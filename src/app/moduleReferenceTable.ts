@@ -260,7 +260,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden and stubbed out of the keeper build as an unproven import until a real export proves it; the 2026-12-21 Evans ruling names HerdBoss as the same unproven-import case (EVANS-READER-1). Both directions leave together — the HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
+      'Hidden and stubbed out of the keeper build as an unproven import until a real export proves it; the 2026-12-21 Evans ruling names HerdBoss the same unproven-import case (EVANS-READER-1). The HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub together; the keeper build stubs its reader, taking its HerdBoss-only tables and passes, and the normalizer stays for the shared import engine. The transfer-table exporter descriptor stays in the shared exporters registry, but the hub drops its card.',
   },
   evans: {
     id: 'evans',
