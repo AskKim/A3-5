@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1508
+- **Total Non-Test Source Modules:** 1509
 - **Reusable Framework (non-content-specific):** 113 (7.5%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1395 (92.5%)
+- **Content-Specific Modules:** 1396 (92.5%)
   - Domain Engines (`src/domain/`): 378
   - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 109
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 698
+  - UI Screens & Modals (`src/components/`): 699
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1395)
+## 2. Content-Specific Modules (1396)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (378)
 
@@ -885,7 +885,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (698)
+### Content-Specific UI Screens & Modals (`src/components/`) (699)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1064,6 +1064,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/developmentScreenPorts.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/developmentScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/DeviceCapabilityCard.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/DeviceCapabilityCardBody.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/DiagnosticsLogViewer.tsx` | Content-specific React screen, panel, or modal component. |

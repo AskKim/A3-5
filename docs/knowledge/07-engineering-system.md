@@ -244,7 +244,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `@askkim/binder` | `0.1.0-alpha.4` | 5 | Extracted route-less `binder` plugin package (printable binder options, divider tabs, ink-saver controls), pinned exact on npm. |
 | `@askkim/cages` | `0.1.0-alpha.7` | 13 | Extracted route-less `cages` plugin package (facility pen board, occupant chips, new-cage form, cage editor field), pinned exact on npm. |
-| `@askkim/care-log` | `0.1.0-alpha.8` | 5 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
+| `@askkim/care-log` | `0.1.0-alpha.9` | 5 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
 | `@askkim/health-reference` | `0.1.0-alpha.5` | 7 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
 | `@askkim/pedigree-admin` | `0.1.0-alpha.4` | 7 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
@@ -267,7 +267,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-judge` | `0.1.0-alpha.5` | 11 | Extracted `judge` plugin package (self-contained Judge Notebook: assignments, bids, contracts, clubs, expenses, mileage), pinned exact on npm. |
 | `@askkim/pedigree-memo` | `0.1.0-alpha.6` | 4 | Extracted `memo` plugin package (species memo pad route, pinned dashboard card, memo templates, store actions), pinned exact on npm. |
 | `@askkim/pedigree-ownership` | `0.1.0-alpha.3` | 3 | Extracted `ownership` plugin package (sole, co-owned, leased, and stud-service attribution logic and editor section), pinned exact on npm. |
-| `@askkim/pedigree-reports` | `0.1.0-alpha.3` | 16 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
+| `@askkim/pedigree-reports` | `0.1.0-alpha.4` | 16 | Extracted `reports` plugin package (reports directory, preview tables, report catalog, report generators), pinned exact on npm. |
 | `@askkim/pedigree-sample-data` | `0.1.0-alpha.3` | 7 | Extracted `sample-data` plugin package (sample herd datasets, inline placeholder photo, UI notices, test fixture builders), pinned exact on npm. |
 | `@askkim/pedigree-shows` | `0.1.0-alpha.4` | 44 | Extracted `shows` plugin package (shows management, show results editor, show documents, transfer card), pinned exact on npm. |
 | `@askkim/pedigree-tasks` | `0.1.0-alpha.4` | 6 | Extracted `tasks` plugin package (species task list route, hub task block, print helpers, CSV import, snooze/zone filters, seasonal task packs), pinned exact on npm. |
@@ -395,11 +395,11 @@ These files are large or generated. Read the smallest part you need, with the co
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 129,393 | grep the file path you care about |
-| `MODULES.md` | 177,770 | `npm run list:modules` |
+| `MODULES.md` | 177,880 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,293 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,097,587 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,098,798 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |

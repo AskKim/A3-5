@@ -123,7 +123,7 @@
   "dependencies": {
     "@askkim/binder": "0.1.0-alpha.4",
     "@askkim/cages": "0.1.0-alpha.7",
-    "@askkim/care-log": "0.1.0-alpha.8",
+    "@askkim/care-log": "0.1.0-alpha.9",
     "@askkim/health-reference": "0.1.0-alpha.5",
     "@askkim/offline-pwa-engine": "0.1.0-alpha.5",
     "@askkim/pedigree-admin": "0.1.0-alpha.4",
@@ -146,7 +146,7 @@
     "@askkim/pedigree-judge": "0.1.0-alpha.5",
     "@askkim/pedigree-memo": "0.1.0-alpha.6",
     "@askkim/pedigree-ownership": "0.1.0-alpha.3",
-    "@askkim/pedigree-reports": "0.1.0-alpha.3",
+    "@askkim/pedigree-reports": "0.1.0-alpha.4",
     "@askkim/pedigree-sample-data": "0.1.0-alpha.3",
     "@askkim/pedigree-shows": "0.1.0-alpha.4",
     "@askkim/pedigree-tasks": "0.1.0-alpha.4",
