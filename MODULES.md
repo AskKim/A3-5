@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1587
+- **Total Non-Test Source Modules:** 1588
 - **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1474 (92.9%)
-  - Domain Engines (`src/domain/`): 375
+- **Content-Specific Modules:** 1475 (92.9%)
+  - Domain Engines (`src/domain/`): 376
   - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 108
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1474)
+## 2. Content-Specific Modules (1475)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (375)
+### Domain Engines & Compatibility Facades (`src/domain/`) (376)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -524,6 +524,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/taskSnooze.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/tasksScreenPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskZoneFilter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/taxPrepBundle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalette.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePaletteGoogle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalettePrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
