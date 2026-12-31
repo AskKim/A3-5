@@ -151,9 +151,10 @@ describe('Find the edge stops at the refusal', () => {
 
     await waitFor(() => expect(screen.getByText(/Where this phone stopped/)).toBeTruthy());
     expect(deps.animalBatches).toEqual([2, 3, 4]);
-    // Batch 1 wrote 1 species row and 2 animals; batch 2 wrote 1 species row and 3 animals.
+    // Batch 1 wrote the species row and 2 animals; batch 2 rewrote the same species row and wrote
+    // 3 animals, so 6 distinct rows are on disk.
     expect(
-      screen.getByText(/Refused at 7 rows, in the 4-animal batch\./)
+      screen.getByText(/Refused at 6 rows, in the 4-animal batch\./)
     ).toBeTruthy();
     expect(screen.getByText(/2 of 3 batches written in/)).toBeTruthy();
     expect(screen.getByText(/Bytes written by this run \(includes rewrites\): 50 MiB\./)).toBeTruthy();
