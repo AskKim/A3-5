@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 10:37 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Idle shape 34 look job on origin/main 5daace9fd: source walk of time zone and clock shifts, report plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md on AskKim/staging; two wrong-day defects found (Health Watch UTC start day, Today's Wrap-Up task UTC day), no app code or bundle change.
+- Ref: AskKim/staging plans/reports/TIME_ZONE_SHIFTS_2026-12-31.md (commit 1ae5d74, pushed in 439ceb4).
+- Do not repeat: No app code or bundle change; report is source walk only, no follow-up code fix opened.
+- Chat: freebuff/fbc677a07fad248dbad05483
+
 ### 2026-12-31 10:18 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Read the keeper menu against MODULE_STATUS (shape 70) and wrote findings to AskKim/staging plans/reports/MENU_VS_MODULE_STATUS_2026-12-31.md (staging commit 9582ea6). No src/ edits, no chunks, budget, Vite config, service worker, or precache change; shape 67 fallback not needed.
