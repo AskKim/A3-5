@@ -417,14 +417,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   crm: {
     id: 'crm',
-    title: 'Client CRM & Waitlist',
+    title: 'Client CRM, Waitlist & Deposits',
     summary:
-      'Buyer contacts, waitlist entries and reservations, so a litter can be spoken for before it is born.',
+      'Buyer contacts, ranked waitlist matching, animal/litter reservations with deposits, sales agreements and buyer messages.',
     suite: 'src/components/__tests__/clientCrm.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s decision of 2026-12-14: Client CRM stays off for now, not ready; it is not bundled with the other four and may return on its own with its own proof. Route id — also removed from the dashboard cards. The change lands at the next build.',
+      'Hidden by Kim’s 2026-12-14 decision: Client CRM stays off for now; not a bundle, it may return on its own with its own proof. Route id — removes hub CRM card, mobile nav and C shortcut; the change lands at the next build.',
   },
   reports: {
     id: 'reports',
