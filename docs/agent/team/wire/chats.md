@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchEntryCard split: host 179 lines / 5,836 B (was 764 / 29,366 B), plus benchEntryCardHeader 189 / 9,479, benchEntryCardBody 51 / 1,690, benchEntryCardWeight 97 / 5,054, benchEntryCardBcs 108 / 5,222, benchEntryCardTrim 76 / 3,819, benchEntryCardCage 120 / 5,783, benchEntryCardNotes 89 / 4,736, benchEntryCardFooter 106 / 5,221, benchEntryCardContext 6 / 124. All under 300 lines and the 30,834 B cap. BenchScreen.paths (5), benchQuickAddModal, benchScreenActions, benchScreenFlows (33), benchTableMode, reportsJournalBench all pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:gates --skip-build, verify:bundle-budget green.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,121,814 B before -> 5,121,814? measured post-build 5011 KiB (108 entries); spare room 20,714 B under the 5,142,528 B ceiling; byte cap 30,834 B per file.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-30 17:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: BenchScreen split: host 296 lines / 7,? B, useBenchScreenCoreState 299 / ?, useBenchScreenDraftState 204, useBenchScreenHandlers 194, useBenchScreenState 16, plus benchScreenTypes leaf. All under 300 lines and the 31,188 B cap. BenchScreen.paths (5), benchQuickAddModal, benchScreenActions, benchScreenFlows (33), benchTableMode, reportsJournalBench all pass unchanged (90 tests). tsc, verify:layers, verify:gates --skip-build, verify:bundle-budget green.
