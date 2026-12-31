@@ -16,6 +16,9 @@
 # aborts the commit that would have carried the stale render. Every step's exit status is checked
 # rather than discarded, which is how a merge kept the pre-merge ledger while printing success.
 set -u
+# Trusted local hook: it rebuilds generated baselines from merged sources. It is not a package.json
+# script, so setting this here does not let a queue branch rewrite a gate's baseline.
+export A35_BASELINE_WRITE=1
 
 if ! TOPLEVEL=$(git rev-parse --show-toplevel); then
   echo "" >&2
