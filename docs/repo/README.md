@@ -42,7 +42,7 @@ One line per page: its path, its reader, and why it stays.
 | `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md` | `src/domain/humanAttentionRegister.ts` (`verify:human-register`) | The human queue cites this release procedure; the queue check verifies the path. |
 | `docs/MISSION_GOALS.md` | `prompts/master_system_prompt.md` §1 | The paste-ready mission form named by the protected master prompt. |
 | `docs/RECEIPTS_SKILL.md` | `AGENTS.md` *Receipts* | The receipts block spec named by the canonical rules. |
-| `docs/agent/README.md` | `scripts/audit-docs.ts` and `scripts/check-doc-index.ts` | The agent docs index; its state and findings tables are checked by `verify:agent-index`. |
+| `docs/agent/README.md` | `scripts/audit-docs.ts` (and the pruned `scripts/check-doc-index.ts` / `verify:agent-index`) | The agent docs index; its state and findings tables were checked by `verify:agent-index`, which was pruned in `78c9839bf`. |
 | `docs/agent/V3_TAG.md` | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | The release-readiness rule points to this tag state page. |
 | `docs/agent/platforms/claude.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `CLAUDE.md`; the check requires the generated primer to match it. |
 | `docs/agent/platforms/cline.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `.clinerules`; the check requires the generated primer to match it. |
@@ -52,7 +52,7 @@ One line per page: its path, its reader, and why it stays.
 | `docs/agent/platforms/gemini.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `GEMINI.md`; the check requires the generated primer to match it. |
 | `docs/agent/platforms/roo.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `.roorules` and `.roo/rules/project.md`; the check requires both primers to match it. |
 | `docs/agent/platforms/windsurf.md` | `scripts/regen-agent-config.ts` (`verify:agent-config`) | Source delta for `.windsurfrules`; the check requires the generated primer to match it. |
-| `docs/agent/rules/` (40 Markdown pages) | `scripts/check-doc-index.ts` (`verify:agent-index`), `scripts/regen-agent-config.ts` (`verify:agent-config`), and the reading cycle | Agents load the rules from this folder; its pages explain `AGENTS.md` and feed the generated platform primers. It stays at `docs/agent/rules/`. |
+| `docs/agent/rules/` (40 Markdown pages) | `scripts/regen-agent-config.ts` (`verify:agent-config`) and the reading cycle | Agents load the rules from this folder; its pages explain `AGENTS.md` and feed the generated platform primers. It stays at `docs/agent/rules/`. (`scripts/check-doc-index.ts` / `verify:agent-index` was pruned in `78c9839bf`.) |
 | `AGENTS.md` | `scripts/agent-rules.ts` (`rules:load`), `scripts/verify-agent-config.ts`, and every platform instruction file | The canonical rules file; it is loaded on every task and every platform primer names it as the source. |
 | `GEMINI.md` | `scripts/verify-agent-config.ts` and `scripts/regen-agent-config.ts` | Gemini loads its rule file at the repo root; it is generated from `AGENTS.md` plus the Gemini delta. |
 | `FREEBUFF.md` | `scripts/verify-agent-config.ts` and `AGENTS.md` §1 | The Freebuff runner reads its rules from the repo root; `AGENTS.md` points to this file. |

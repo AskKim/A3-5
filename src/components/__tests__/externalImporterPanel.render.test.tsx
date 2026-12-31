@@ -806,7 +806,7 @@ describe('ExternalImporterPanel', () => {
     });
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      `"notes-renamed.zip" is not a ZIP file: it does not open as ZIP. Nothing changed. Pick CSV, JSON, ZIP.`
+      `"notes-renamed.zip" is damaged or cut short. Nothing changed. Pick CSV, JSON, ZIP.`
     );
     expect(screen.queryByRole('button', { name: /Merge/i })).toBeNull();
     expect(onCommitImport).not.toHaveBeenCalled();

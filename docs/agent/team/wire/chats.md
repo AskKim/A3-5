@@ -22,6 +22,90 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:20 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
+
+- Did: Idle shape 13 handoff source trace on A3-5 main 124e78924: report AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md (staging commit 06d16b5); transfer packet brings one animal plus 3/4-generation ancestors as fresh copies; backup file brings the full workspace; the keeper sync folder only copies full-workspace Backup Copy .vault.zip files into pedigree-vault-archive/ and B must open one manually for a replace-only restore; real Sync/Multi-Device panel is hidden. No src edits, chunks, chunk budget, Vite config, service worker or build change.
+- Ref: Ref: AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md; source trace only, no app run; zero bundle bytes; older 2026-12-19 plan and 2026-12-21 walk noted as history.
+- Do not repeat: Do not repeat: No app-code landing; no src/, scripts/chunk-budget.json, vite.config.ts or src/sw.ts change; build and IDLE_READINGS_2026-12-31.md left as they are.
+- Chat: freebuff/bebbc3fb7728105f32951959
+### 2026-12-31 12:00 CST — chats (chat: red-main-econ-fix-2026-12-31)
+
+- Did: Fixed the stale receipt-photo error expectations in src/components/__tests__/EconomicsLedgerScreen.paths.test.tsx so both the unsafe-URL and non-Error failure cases expect the plugin sentence 'Could not prepare that receipt photo. Try another image file.'. Main e2eb3f22c was red at Verify no unit test fails that is not on the known-red list from this stale sentence (brought in by 0c79fd086). Focused test file 6/6 passed and verify:gates -- --skip-build passed; known-red list stays empty.
+- Ref: Ref: base A3-5 main e2eb3f22c; test commit fc5d8c282; wire row on queue branch; no app code.
+- Do not repeat: Do not repeat: No app code, chunk, ceiling, vite, service worker or known-red-tests.json change; no Merge Train wait beyond this landing.
+- Chat: red-main-econ-fix-2026-12-31
+
+### 2026-12-31 11:16 CST — chats (chat: tap-targets-look-2026-12-31)
+
+- Did: Idle shape 21 phone-width tap-target and contrast look from styles/classes on origin/main 251cb0cbe (no app code, chunk, ceiling or precache change). Under the touch floor no active control is confirmed under 44 px; named the two radio-label groups with no touch floor (Animal editor Cull kind min-h-[32px]; Import preview Sample parent choice no min-height), the accepted 24x24 Home reorder arrows (3 buttons, 0 px apart), 12 active under-8 px gap clusters (2-6 px), and 2 active terracotta colour pairs that fail 4.5:1 in 4-6 preset/modes (16 base and 7 hover occurrences). Compared with retired 2026-12-27 shape 21 report 0a3fc9031 (no hasTouch stated) and 2026-12-26 touch-on report ac2ca0dae; full findings in the chat reply for staging filing.
+- Ref: Report (to file): AskKim/staging plans/reports/TAP_TARGETS_CONTRAST_PHONE_2026-12-31.md; base A3-5 main 251cb0cbe; docs-only wire commit to land on main.
+- Do not repeat: No src/, chunk, scripts/chunk-budget.json, vite.config.ts, src/sw.ts or parked PrintPreviewModal split change; owner files the report from the reply; wait for Merge Train landing.
+- Chat: tap-targets-look-2026-12-31
+### 2026-12-31 11:12 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Idle shape 12 (Counts after a stress run) code look on fresh origin/main 4f3c61198: found 6 disagreements — Storage Stress Clear's batch delete cascades keeper photos/care logs/wool/reservations/tasks attached to stress rows while reporting only 361 stress rows; Find the edge says Refused at 5 rows while 9 are on disk after a partial batch; failed Clear keeps showing 361 marked and retry reports 361 removed when 331 remain; Last numbers 'already on disk' reads stale snapshot (0 vs 361, or 361 vs 0 after Clear); Admin Quick Add Clear quick-add rabbits (42) counts 25 rabbits + 17 photos; keeper species profile gives own-records 0 vs blocking 1. Clear ownership checked for Storage Stress, Admin Quick Add, Tasks, Hub Clear Non-Testing. No app code, no src/ edit, zero bundle change.
+- Ref: Report path plans/reports/STRESS_COUNTS_2026-12-31.md in AskKim/staging; base A3-5 main 4f3c61198; full report text in chat reply for owner to file; docs-only wire commit to follow and land on main.
+- Do not repeat: No app code, src/, test, chunk budget, vite.config.ts, src/sw.ts or precache change; owner to file the report at plans/reports/STRESS_COUNTS_2026-12-31.md; wait for Merge Train landing.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 11:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 7 first bullet: Bench / Print lands Home when pedigree hidden. src/components/bench/benchEntryCardHeader.tsx: guard the Pedigree / Print button with isAppRouteEnabled('pedigree') (same guard as Herd AnimalProfileHeader). Old behaviour: button showed and navigated to 'pedigree' even when the pedigree module was hidden, landing on Home. New behaviour: button is hidden when pedigree is hidden. Commit f4c450ac7. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, benchScreenActions.render.test.tsx 8/8 pass.
+- Ref: Compared against benchEntryCardHeader.tsx and Herd AnimalProfileHeader.tsx guards. No test expectation change needed.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:43 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 1: Cut ZIP message. externalImporterMessages.ts: a .zip that fails to open now says 'X is damaged or cut short. Nothing changed. Pick CSV, JSON, ZIP.' instead of 'X is not a ZIP file: it does not open as ZIP. Nothing changed. Pick CSV, JSON, ZIP.' Old words: 'is not a ZIP file: it does not open as ZIP.' New words: 'is damaged or cut short.' Commit 48d4ea277. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, externalImporterPanel render test 21/21 pass, importOutcomeMessages 15/15 pass.
+- Ref: Compared against describeExternalImportFailure in externalImporterMessages.ts and its tests. Test expectation updated for the notes-renamed.zip case only.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 2: backup copy refusal now names the reason. verifyDownloadedVaultBackupZip: changed-byte case -> 'This Backup Copy was changed after it was saved, so it no longer matches its saved check value. Nothing in your records was changed.'; newer-schema -> '...made by a newer version of the app. Update the app first, then restore it.'; older-schema -> '...made by an older version of the app that this build cannot read, and there is no upgrade path.' Controller restoreVaultOpfs: stored newer-schema case -> 'Could not restore this Backup Copy: it was made by a newer version of the app. Update the app first. Nothing was saved.' Commit b67d1d4fd. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, backupCopyRestore test 2/2 pass.
+- Ref: Compared against backupVault.ts verifyDownloadedVaultBackupZip and controller restoreVaultOpfs. Test expectation updated for the changed-byte case only.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:30 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 3: fix two dead decision citations in src/app/moduleReferenceTableData.ts. growth row now cites 2026-12-21-growth-chart-decision (was HIDE-GROWTH-1). evans row now cites 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 (was Kim's 2026-12-14 rule). Commit f4f1879ee. Table 43965 B (under 46500). Dev preview precache 5045.84 KiB (won back bytes; under 5022 baseline of 5045.87). tsc clean, verify:decisions PASS.
+- Ref: Compared against decisions.json (both ids present). Wording left as-is; only citation ids changed. Won back bytes by trimming two redundant clauses.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:25 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 25 look: crash report a keeper can produce with no terminal. Already written up on main (commit 615a6fb5e, later moved to buffy): buffy/docs/agent/state/crash-report-without-terminal-2026-12-18.md. No new report produced this turn.
+- Ref: Compared against the existing shape 25 page (crash-report-without-terminal-2026-12-18.md, now in buffy) and the crash report code (CrashErrorBoundary.tsx, crashLogger.ts, crashLogStore.ts). Shape already done; not duplicated.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:23 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 43 look: offline mode on, a keeper's day walked (code read, no src edits). Report: docs/app/admin/OFFLINE_MODE_KEEPER_DAY_2026-12-31.md (full text in chat reply; filed to AskKim/staging by owner).
+- Ref: Compared against shape 44 report docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md and outbox walk docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; no prior shape 43 write-up found on main.
+- Do not repeat: Nothing waits
+### 2026-12-31 12:30 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board item 7 second bullet: Hub / Calendar File Import card hidden when ics-calendar module is hidden. src/components/hub/HubImportsPanel.tsx: guard the Part 2C card with isAppRouteEnabled('ics-calendar'). Old behaviour: card showed and let the keeper open calendar import even when ics-calendar was hidden. New behaviour: card is hidden together with its module. Commit d27e45291.
+- Ref: tsc clean on HubImportsPanel; hubImportsPanel.render.test.tsx 19/19 pass; verify:bundle-budget PASS dev preview 5016 KiB (under 5022), keeper 4695 KiB (under 4699). Guard follows the existing isAppRouteEnabled pattern (bench Pedigree/Print, Herd AnimalProfileHeader).
+- Do not repeat: Train has not drained yet; wire row added pending landing.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+### 2026-12-31 11:48 CST — chats (chat: freebuff/stress-edge-rows)
+
+- Did: Fixed finding 2 of STRESS_COUNTS_2026-12-31: the Find the edge refused line now reports the distinct rows on disk at refusal (completed batches plus the partial batch, shared species profile counted once) instead of the per-batch written sum. In the quoted scenario the panel now says Refused at 9 rows (was Refused at 5 rows), matching Rows marked for Clear: 9; edge.test refusal now 6 (was 7). Shared formatCount in the storage stress chunk won back bytes: StorageStressPage chunk 35,957 to 35,881 B, no new chunk.
+- Ref: Fix commit a4fab2198d208b74bc25d150493ea0cd4645897f; tests: storageStressPage.markedCount.test.tsx:191 updated 5 to 9, storageStressPage.edge.test.tsx refusal 7 to 6; focused storageStressPage suites 8 files / 38 tests pass; tsc --noEmit exit 0; verify:gates --skip-build PASS; verify:landing-tree PASS; gen-preflight --check PASS; verify:bundle-budget PASS both directions: dev preview 115 chunks, 656 static edges, precache 108 entries / 5016 KiB of 5022 KiB; keeper 105 chunks, 582 static edges, precache 99 entries / 4695 KiB of 4699 KiB. No ceiling, vite.config.ts, src/sw.ts or other finding touched.
+- Do not repeat: Lands through the Merge Train in this one landing; nothing else open.
+- Chat: freebuff/stress-edge-rows
+### 2026-12-31 11:18 CST — chats (chat: freebuff/fbc677a07fad248dbad05483)
+
+- Did: Job board 5 (module README rows): filled the components README row for src/components/development/useDevelopmentScreenHandlers.ts and added its PART 1 / PART 2 header to house style; row checked against the module's Developer action handlers. Commit cf2d05d. No app logic, chunk or budget change.
+- Ref: Module src/components/development/useDevelopmentScreenHandlers.ts; commit cf2d05d4ee60a82d114b54099f9851605abbb4ff; README row in src/components/README.md (121,089 B).
+- Do not repeat: Only one module from job 5; other missing README rows and headers remain for other chats; no app logic, tests, budgets or gates changed.
+- Chat: freebuff/fbc677a07fad248dbad05483
+
 ### 2026-12-31 11:02 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Idle reading job 4 started for shape 42 (app left open, daily memory reading) with local keeper build commit 8798117e, entry assets/index-a_hICxxc.js, builtAt 2026-12-31T16:53:07.668Z: Day 1 2026-12-31 retained JS heap 15,101,027 B (14.401 MiB) after forced GC on Herd with the sample Rabbit herd, headless Chrome 161.0.8219.4 at 1280x900; report AskKim/staging plans/reports/IDLE_READINGS_2026-12-31.md (staging commit 19ea95e). No src edits, no chunk, budget, Vite config or service worker change; local build not landed.
@@ -183,6 +267,19 @@ marker, newest first.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
+### 2026-12-30 18:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchQuickAddModal split: host 48 lines / 2,161 B (was 603 / 22,885 B), plus benchQuickAddModalTop 185 / 7,407, benchQuickAddModalBottom 175 / 8,797, useBenchQuickAddModalState 299 / 11,003. All under 300 lines and the 24,029 B cap. benchQuickAddModal.render (18) plus the six bench tests pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:a11y-keyboard, verify:gates --skip-build, verify:bundle-budget green. Added tabIndex/aria-label to the scrollable form to keep the a11y gate green after extraction.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,014 KiB (108 entries) vs 5,011 KiB before (+3 KiB); keeper 4,690 KiB (99 entries); under the ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-30 18:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: BenchQuickAddModal split: host 48 lines / 2,161 B (was 603 / 22,885 B), plus benchQuickAddModalTop 185 / 7,407, benchQuickAddModalBottom 175 / 8,797, useBenchQuickAddModalState 299 / 11,003. All under 300 lines and the 24,029 B cap. benchQuickAddModal.render (18) plus the six bench tests pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:a11y-keyboard, verify:gates --skip-build, verify:bundle-budget green. Added tabIndex/aria-label to the scrollable form to keep the a11y gate green after extraction.
+- Ref: Split lands on origin/main via Merge Train; dev preview code precache 5,014 KiB (108 entries) vs 5,011 KiB before (+3 KiB); keeper 4,690 KiB (99 entries); under the ceiling.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
 
 ### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 

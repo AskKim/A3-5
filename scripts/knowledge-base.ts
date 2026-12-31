@@ -869,6 +869,10 @@ function main(): void {
   }
 
   if (writeMode) {
+    if (process.env.A35_BASELINE_WRITE !== '1') {
+      console.error('[knowledge-base] FAIL — baseline was not rewritten: --write requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+      process.exit(1);
+    }
     for (const relative of CHAPTERS) {
       const expected = outputs.chapters.get(relative)!;
       if (readIfExists(relative) !== expected) fs.writeFileSync(path.join(ROOT, relative), expected, 'utf8');

@@ -14,9 +14,9 @@ under its own licence; nothing here relicenses it.
 | Package | Version | Licence |
 | --- | --- | --- |
 | @askkim/binder | 0.1.0-alpha.4 | AGPL-3.0-or-later |
-| @askkim/cages | 0.1.0-alpha.6 | AGPL-3.0-or-later |
+| @askkim/cages | 0.1.0-alpha.7 | AGPL-3.0-or-later |
 | @askkim/care-log | 0.1.0-alpha.8 | AGPL-3.0-or-later |
-| @askkim/health-reference | 0.1.0-alpha.4 | AGPL-3.0-or-later |
+| @askkim/health-reference | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/offline-pwa-engine | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/pedigree-admin | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/pedigree-bench | 0.1.0-alpha.1 | AGPL-3.0-or-later |

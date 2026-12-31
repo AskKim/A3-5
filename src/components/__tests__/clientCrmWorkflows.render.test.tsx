@@ -10,7 +10,8 @@
  * active-withdrawal disclosure.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClientCrmScreen } from '../ClientCrmScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -649,7 +650,7 @@ describe('ClientCrmScreen reservation writer', () => {
       within(reservationArticle('SA-0004')).getByRole('button', { name: 'Sales Agreement' })
     );
 
-    const preview = screen.getByRole('dialog', { name: /Sales Agreement — SA-0004/ });
+    const preview = await screen.findByRole('dialog', { name: /Sales Agreement — SA-0004/ });
     const html = preview.querySelector('iframe')?.getAttribute('srcdoc') ?? '';
     expect(html).toContain('Riley');
     expect(html).toContain('Daisy');
@@ -659,12 +660,12 @@ describe('ClientCrmScreen reservation writer', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('discloses an active medication withdrawal on the agreement and the sale form', () => {
+  it('discloses an active medication withdrawal on the agreement and the sale form', async () => {
     renderCrm();
     fireEvent.click(
       within(reservationArticle('SA-0001')).getByRole('button', { name: 'Sales Agreement' })
     );
-    const preview = screen.getByRole('dialog', { name: /Sales Agreement — SA-0001/ });
+    const preview = await screen.findByRole('dialog', { name: /Sales Agreement — SA-0001/ });
     const html = preview.querySelector('iframe')?.getAttribute('srcdoc') ?? '';
     expect(html).toContain('ACTIVE MEDICATION WITHDRAWAL DISCLOSURE');
     expect(html).toContain('Oxytetracycline');

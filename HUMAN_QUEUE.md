@@ -1159,7 +1159,7 @@ Wording and behavior choices for the Import/Export hub and backups.
 - **note:** OWNER-CALLS-2026-12-23 row B4; raised at one-thing-two-names-2026-12-23.md:55; touches src/domain/exporters/registry.ts:146, :235
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | B4 |
-  - `src/domain/exporters/registry/builtinExporters.ts` :: Litter Records Spreadsheet
+  - `src/domain/exporters/registry/builtinExporterBodies.ts` :: Litter Records Spreadsheet
 
 ### Choose one label for the task list print button
 
@@ -1455,10 +1455,10 @@ Label, word and keyboard choices on the animal form and record.
 - **summary:** The journal is `Weights & Care Journal` on the record and `Care Log` in the Bench quick-note label — which word?
 - **action:** Reply with one word: `Journal` or `Log` (or `Keep`). Then the affected screens follow your answer.
 - **done when:** You have answered A7 with one word, and the affected screens match your answer.
-- **note:** OWNER-CALLS-2026-12-23 row A7; raised at one-thing-two-names-2026-12-23.md:69; touches src/components/herd/HerdCareJournal.tsx:202; src/components/BenchScreen.tsx:1251
+- **note:** OWNER-CALLS-2026-12-23 row A7; raised at one-thing-two-names-2026-12-23.md:69; touches src/components/herd/HerdCareJournalContent.tsx:241; src/components/BenchScreen.tsx:1251
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | A7 |
-  - `src/components/herd/HerdCareJournal.tsx` :: Weights & Care Journal
+  - `src/components/herd/HerdCareJournalContent.tsx` :: Weights & Care Journal
 
 ### Decide whether Herd Status and age filter names match
 
