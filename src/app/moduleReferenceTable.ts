@@ -354,14 +354,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   breeding: {
     id: 'breeding',
-    title: 'Breeding lab',
+    title: 'Breeding Record',
     summary:
-      'Breeding records, due-date maths, pairing matrix and the genetics prediction behind a planned litter.',
+      'Pairing logger, due-date tasks, calendar and litter ledger.',
     suite: 'src/components/__tests__/breedingScreen.deep.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — also removed from the dashboard quick actions. The change lands at the next build.',
+      'Route id — nav entry, B shortcut, dashboard quick action go; links go Home, Growth Lab hides too. The change lands at the next build.',
   },
   growth: {
     id: 'growth',
