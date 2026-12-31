@@ -22,6 +22,14 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 12:00 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Shape 19 look job: swept defect and findings records for items marked done without a check. 34 entries swept (29 closed FLOOR rows + 5 linked-page items); 1 lacks a check (M5, 404 viewport meta), and no keeper can still hit it. Report at AskKim/staging plans/reports/DONE_WITHOUT_A_CHECK_2026-12-31.md.
+- Ref: AskKim/staging commit a65c205; AskKim/buffy agent/FRIEND_READY_FLOOR.md (32 rows, unchanged); A3-5 origin/main 266dc95ae.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+
 ### 2026-12-30 18:10 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: BenchEntryCard split: host 179 lines / 5,836 B (was 764 / 29,366 B), plus benchEntryCardHeader 189 / 9,479, benchEntryCardBody 51 / 1,690, benchEntryCardWeight 97 / 5,054, benchEntryCardBcs 108 / 5,222, benchEntryCardTrim 76 / 3,819, benchEntryCardCage 120 / 5,783, benchEntryCardNotes 89 / 4,736, benchEntryCardFooter 106 / 5,221, benchEntryCardContext 6 / 124. All under 300 lines and the 30,834 B cap. BenchScreen.paths (5), benchQuickAddModal, benchScreenActions, benchScreenFlows (33), benchTableMode, reportsJournalBench all pass unchanged (90 tests). tsc, verify:layers, verify:silent-catches, verify:naming, verify:engine-name, verify:gates --skip-build, verify:bundle-budget green.
