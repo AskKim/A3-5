@@ -220,7 +220,7 @@ export function describeFailedRestore(fileName: string, cause?: unknown): string
     return `"${fileName}" could not be restored because storage is full. Nothing in your records was changed. Free some space, then try that file again.`;
   }
   const message = cause instanceof Error ? cause.message : '';
-  if (/contains only animal photos|photos\/manifest\.json without herd tables/i.test(message)) {
+  if (/contains only animal photos/i.test(message)) {
     return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos.${NOTHING_CHANGED_TEXT}`;
   }
   if (message === BACKUP_MISMATCH_REFUSAL || message === SQLITE_BACKUP_SEAL_MISMATCH_ERROR) {

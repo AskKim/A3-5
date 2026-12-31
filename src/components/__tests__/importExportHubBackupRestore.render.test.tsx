@@ -1176,6 +1176,45 @@ describe('restore preview and commit', () => {
     );
   });
 
+  it('warns before confirm that a photos-only ZIP cannot replace records', async () => {
+    const onImportBackupArchive = vi.fn(async () => undefined);
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'pedigree-photos-2026-11-28.zip',
+      sourceFormat: 'zip',
+      isPhotosOnly: true,
+      animalCount: 0,
+      activeAnimalCount: 0,
+      archivedAnimalCount: 0,
+      photoCount: 24,
+      photoBytes: 900_000,
+      replaceImpact: null,
+      mergeImpact: {
+        newAnimalsToAdd: 0,
+        existingAnimalsMatched: 12,
+        newPhotosToAdd: 18,
+        existingPhotosMatched: 6,
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportBackupArchive });
+
+    const inputs = document.querySelectorAll('input[type="file"]');
+    const file = new File([new Uint8Array([80, 75, 3, 4])], 'pedigree-photos-2026-11-28.zip', {
+      type: 'application/zip',
+    });
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await flushUi(() => screen.getByRole('region', { name: /Backup check/i }));
+    const warning = within(region).getByText(
+      '"pedigree-photos-2026-11-28.zip" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records was changed.'
+    );
+    const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
+    expect(
+      warning.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(onImportBackupArchive).not.toHaveBeenCalled();
+  });
+
   it('previews a raw .SQLITE database and restores it on confirm', async () => {
     const onImportSqliteBytes = vi.fn(async () => undefined);
     const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
