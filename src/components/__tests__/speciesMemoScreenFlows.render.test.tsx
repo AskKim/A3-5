@@ -8,7 +8,7 @@
  * the owner reads, the clear confirmation, and the formatted preview with its checklist toggle.
  */
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesMemoScreen } from '../SpeciesMemoScreen';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -161,6 +161,20 @@ describe('SpeciesMemoScreen editor', () => {
       />
     );
     expect(notes.value).toBe('Line one🐇');
+  });
+
+  it('offers Close and a next step from the empty Feed Run List', async () => {
+    renderMemo();
+    fireEvent.click(screen.getByRole('button', { name: 'Build Feed Run List' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Rabbit Feed Run List' });
+    const emptyState = within(dialog).getByText(/No low-stock feed or pinned Memo items yet\. Close this list, write a memo, and press Pin excerpt to Dashboard\./).closest('div');
+    expect(emptyState).toBeTruthy();
+
+    fireEvent.click(within(emptyState as HTMLElement).getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Rabbit Feed Run List' })).toBeNull();
+    expect(screen.getByLabelText('Rabbit Memo Pad')).toBeTruthy();
   });
 
   it('cancels or confirms clearing the pad', () => {
