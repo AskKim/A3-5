@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 05:41 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
+
+- Did: Walked the read-only-safe-mode row at 1280x900 and 390x844 with safe mode on and off and the module hidden. Default hidden/off: no banner; Developer page Read-Only Safe Mode panel still shows Safe Mode off and Turn on Safe Mode. On via panel: top banner appears with message, Export Backup, Open Developer Tools and Exit Safe Mode; Save Rabbit is refused with the Read-Only Safe Mode message and not saved; exit asks Turn off safe mode? with Cancel focused, Escape cancels, Yes, allow saves clears banner, override and stored reason. ?safe=1 sets override active and reason recovery-link and shows the banner. Hidden override while active removes the banner and lets saves through while the Developer panel stays. Changed summary herd data writes -> workspace writes; hideEffect launcher -> controls because hiding removes the shell banner overlay and write guard, no launcher buttons; hideNote now says no build stub, hidden turns write guard off and banner leaves, Developer panel stays, toggle or ?safe=1 override turns safe mode and banner on, exit clears override. Suite and evidence (untested) stay. Decision check: decisions.json has no 2026-12-27 rule about new features beyond small quality-of-life; only 2026-12-27-never-drop-the-ball-tell-them-first; same citation sits in 8 other rows and was left as is.
+- Ref: Ref: src/app/moduleReferenceTable.ts read-only-safe-mode row; 46475 bytes; focused tests 38 passed across 7 files; walk at 1280x900 and 390x844.
+- Do not repeat: Do not repeat: No app code, tests, gates, findings page or state page changed; decision citation for Kim.
+- Chat: freebuff/156372fd3acb2278f423c9e5
+
 ### 2026-12-31 05:16 CST — chats (chat: freebuff/156372fd3acb2278f423c9e5)
 
 - Did: Correction to the csv-exporter landing: concurrent queues pushed src/app/moduleReferenceTable.ts to 46,518 bytes on main. Trimmed one redundant phrase in the healthReference hideNote (out of the build at the next build -> out next build); file is 46,497 bytes. No other rows or csv-exporter wording changed.
