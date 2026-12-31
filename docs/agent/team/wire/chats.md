@@ -28,10 +28,16 @@ marker, newest first.
 - Ref: Ref: AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md; source trace only, no app run; zero bundle bytes; older 2026-12-19 plan and 2026-12-21 walk noted as history.
 - Do not repeat: Do not repeat: No app-code landing; no src/, scripts/chunk-budget.json, vite.config.ts or src/sw.ts change; build and IDLE_READINGS_2026-12-31.md left as they are.
 - Chat: freebuff/bebbc3fb7728105f32951959
+### 2026-12-31 12:00 CST — chats (chat: red-main-econ-fix-2026-12-31)
+
+- Did: Fixed the stale receipt-photo error expectations in src/components/__tests__/EconomicsLedgerScreen.paths.test.tsx so both the unsafe-URL and non-Error failure cases expect the plugin sentence 'Could not prepare that receipt photo. Try another image file.'. Main e2eb3f22c was red at Verify no unit test fails that is not on the known-red list from this stale sentence (brought in by 0c79fd086). Focused test file 6/6 passed and verify:gates -- --skip-build passed; known-red list stays empty.
+- Ref: Ref: base A3-5 main e2eb3f22c; test commit fc5d8c282; wire row on queue branch; no app code.
+- Do not repeat: Do not repeat: No app code, chunk, ceiling, vite, service worker or known-red-tests.json change; no Merge Train wait beyond this landing.
+- Chat: red-main-econ-fix-2026-12-31
 
 ### 2026-12-31 11:16 CST — chats (chat: tap-targets-look-2026-12-31)
 
-- Did: Idle shape 21 phone-width tap-target and contrast look from styles/classes on origin/main 251cb0cbe (no app code, chunk, ceiling or precache change). Under the touch floor no active control is confirmed under 44 px; named the two radio-label groups with no touch floor (Animal editor Cull kind min-h-[32px]; Import preview Sample parent choice no min-height), the accepted 24x24 Home reorder arrows (3 buttons, 0 px apart), 12 active under-8 px gap clusters (2-6 px), and 2 active terracotta colour pairs that fail 4.5:1 in 4-6 preset/modes (16 base and 8 hover occurrences). Compared with retired 2026-12-27 shape 21 report 0a3fc9031 (no hasTouch stated) and 2026-12-26 touch-on report ac2ca0dae; full findings in the chat reply for staging filing.
+- Did: Idle shape 21 phone-width tap-target and contrast look from styles/classes on origin/main 251cb0cbe (no app code, chunk, ceiling or precache change). Under the touch floor no active control is confirmed under 44 px; named the two radio-label groups with no touch floor (Animal editor Cull kind min-h-[32px]; Import preview Sample parent choice no min-height), the accepted 24x24 Home reorder arrows (3 buttons, 0 px apart), 12 active under-8 px gap clusters (2-6 px), and 2 active terracotta colour pairs that fail 4.5:1 in 4-6 preset/modes (16 base and 7 hover occurrences). Compared with retired 2026-12-27 shape 21 report 0a3fc9031 (no hasTouch stated) and 2026-12-26 touch-on report ac2ca0dae; full findings in the chat reply for staging filing.
 - Ref: Report (to file): AskKim/staging plans/reports/TAP_TARGETS_CONTRAST_PHONE_2026-12-31.md; base A3-5 main 251cb0cbe; docs-only wire commit to land on main.
 - Do not repeat: No src/, chunk, scripts/chunk-budget.json, vite.config.ts, src/sw.ts or parked PrintPreviewModal split change; owner files the report from the reply; wait for Merge Train landing.
 - Chat: tap-targets-look-2026-12-31
@@ -41,6 +47,34 @@ marker, newest first.
 - Ref: Report path plans/reports/STRESS_COUNTS_2026-12-31.md in AskKim/staging; base A3-5 main 4f3c61198; full report text in chat reply for owner to file; docs-only wire commit to follow and land on main.
 - Do not repeat: No app code, src/, test, chunk budget, vite.config.ts, src/sw.ts or precache change; owner to file the report at plans/reports/STRESS_COUNTS_2026-12-31.md; wait for Merge Train landing.
 - Chat: freebuff/4abe23ba6fad3258ba397a7b
+### 2026-12-31 11:45 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 7 first bullet: Bench / Print lands Home when pedigree hidden. src/components/bench/benchEntryCardHeader.tsx: guard the Pedigree / Print button with isAppRouteEnabled('pedigree') (same guard as Herd AnimalProfileHeader). Old behaviour: button showed and navigated to 'pedigree' even when the pedigree module was hidden, landing on Home. New behaviour: button is hidden when pedigree is hidden. Commit f4c450ac7. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, benchScreenActions.render.test.tsx 8/8 pass.
+- Ref: Compared against benchEntryCardHeader.tsx and Herd AnimalProfileHeader.tsx guards. No test expectation change needed.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:43 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 1: Cut ZIP message. externalImporterMessages.ts: a .zip that fails to open now says 'X is damaged or cut short. Nothing changed. Pick CSV, JSON, ZIP.' instead of 'X is not a ZIP file: it does not open as ZIP. Nothing changed. Pick CSV, JSON, ZIP.' Old words: 'is not a ZIP file: it does not open as ZIP.' New words: 'is damaged or cut short.' Commit 48d4ea277. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, externalImporterPanel render test 21/21 pass, importOutcomeMessages 15/15 pass.
+- Ref: Compared against describeExternalImportFailure in externalImporterMessages.ts and its tests. Test expectation updated for the notes-renamed.zip case only.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:39 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 2: backup copy refusal now names the reason. verifyDownloadedVaultBackupZip: changed-byte case -> 'This Backup Copy was changed after it was saved, so it no longer matches its saved check value. Nothing in your records was changed.'; newer-schema -> '...made by a newer version of the app. Update the app first, then restore it.'; older-schema -> '...made by an older version of the app that this build cannot read, and there is no upgrade path.' Controller restoreVaultOpfs: stored newer-schema case -> 'Could not restore this Backup Copy: it was made by a newer version of the app. Update the app first. Nothing was saved.' Commit b67d1d4fd. Measured dev preview 5020 KiB (under 5022), keeper 4695 KiB (under 4699). tsc clean, backupCopyRestore test 2/2 pass.
+- Ref: Compared against backupVault.ts verifyDownloadedVaultBackupZip and controller restoreVaultOpfs. Test expectation updated for the changed-byte case only.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
+### 2026-12-31 11:30 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
+
+- Did: Job board ready item 3: fix two dead decision citations in src/app/moduleReferenceTableData.ts. growth row now cites 2026-12-21-growth-chart-decision (was HIDE-GROWTH-1). evans row now cites 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 (was Kim's 2026-12-14 rule). Commit f4f1879ee. Table 43965 B (under 46500). Dev preview precache 5045.84 KiB (won back bytes; under 5022 baseline of 5045.87). tsc clean, verify:decisions PASS.
+- Ref: Compared against decisions.json (both ids present). Wording left as-is; only citation ids changed. Won back bytes by trimming two redundant clauses.
+- Do not repeat: Nothing waits
+- Chat: freebuff/2cd3e7faa97e48a1c9ce1052
+
 ### 2026-12-31 11:25 CST — chats (chat: freebuff/2cd3e7faa97e48a1c9ce1052)
 
 - Did: Shape 25 look: crash report a keeper can produce with no terminal. Already written up on main (commit 615a6fb5e, later moved to buffy): buffy/docs/agent/state/crash-report-without-terminal-2026-12-18.md. No new report produced this turn.

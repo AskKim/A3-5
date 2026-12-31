@@ -11,6 +11,7 @@ import { OLD_BODY_CONDITION_NOTE } from '../../domain/bodyConditionScale';
 import { describeRepeatLastTemplate, type BenchLastEntryTemplate } from '../../domain/benchSession';
 import { resolveAnimalAgeBadge } from '../../domain/ageBadge';
 import { benchAvatarCode, BUTTON_PROPS, ICON_PROPS } from './benchHelpers';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { CLASSES } from './benchClasses';
 import { WeightField } from '../WeightUnitSelect';
 import { ActionNotice } from '../ActionNotice';
@@ -150,7 +151,7 @@ export function renderBenchEntryCardHeader(ctx: BenchEntryCardContext) {
             <span>Open Profile</span>
             <ExternalLink className="w-3.5 h-3.5" {...ICON_PROPS} />
           </button>
-          {onOpenPedigree && (
+          {onOpenPedigree && isAppRouteEnabled('pedigree') && (
             <button
               {...BUTTON_PROPS}
               onClick={() => onOpenPedigree(activeAnimal.id)}
