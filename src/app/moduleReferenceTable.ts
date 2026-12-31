@@ -264,14 +264,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   evans: {
     id: 'evans',
-    title: 'Evans XML import and export',
+    title: 'Evans XML export',
     summary:
-      'Reads an Evans XML export (ExportedData .XML file, not a .XPEDX file) into a review, installs animals with their sire and dam links, and writes the same XML shape back out.',
+      'Reads an Evans XML export (ExportedData .XML file, not a .XPEDX file) into a review, installs animals with their sire and dam links, and writes an Animals-only file for one species, other eight sections empty.',
     suite: 'src/domain/__tests__/importerHelpers.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden until a real Evans XML export proves the import (Bea, 2026-12-21, under Kim’s 2026-12-14 rule). The Evans XML entry leaves the File type selector and the export card leaves the hub; the reader, preview and writer are stubbed out of the keeper build, so the keeper precache carries none of its bytes. Unhiding is a separate landing after the real-file proof.',
+      'Hidden until a real export proves the import (Bea, 2026-12-21, Kim’s 2026-12-14 rule). The Evans XML export option and card leave the File type selector and hub; the keeper build stubs the importer and writer, so reader and preview leave too, but the export descriptor stays in the shared registry. Unhiding is a later landing after the proof.',
   },
   'pedigree-print': {
     id: 'pedigree-print',
