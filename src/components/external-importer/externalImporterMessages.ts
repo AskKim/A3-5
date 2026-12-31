@@ -44,7 +44,8 @@ export type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commi
 export function describeExternalImportFailure(
   stage: ExternalImportFailureStage,
   fileName: string,
-  err: unknown
+  err: unknown,
+  zipMagic?: boolean
 ): string {
   const raw = err instanceof Error ? err.message : '';
   if (stage === 'parse' && READER_OWNED_REFUSALS.some((pattern) => pattern.test(raw))) {
@@ -79,8 +80,16 @@ export function describeExternalImportFailure(
       if (BACKUP_COPY_NAME.test(fileName)) {
         return `${named} is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.`;
       }
-      if (/\.zip$/i.test(fileName) && /^Could not open ZIP archive/i.test(raw)) {
-        return `${named} is damaged or cut short.${RENAMED_TAIL}`;
+      if (/\.zip$/i.test(fileName)) {
+        const zipDamaged =
+          /truncat|damaged|cut short|end-of-central-directory|central directory|unexpected end/i.test(raw) ||
+          (zipMagic === true && /^Could not open ZIP archive/i.test(raw));
+        if (zipDamaged) {
+          return `${named} is damaged or cut short.${RENAMED_TAIL}`;
+        }
+        if (/^Could not open ZIP archive/i.test(raw)) {
+          return `${named} is not a ZIP file: it does not open as ZIP.${RENAMED_TAIL}`;
+        }
       }
       return `Could not read ${named} as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.`;
     case 'template':

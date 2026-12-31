@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-31 15:34 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Job board item 7: the Evans exporter card repeated Evans XML export in both its heading and target row. The heading stays Evans XML export and the target row now reuses ExportedData XML from the card description, so the title row reads once; no new copy, chunk or ceiling change.
+- Ref: Fix commit 33b7525ab; npx tsc --noEmit exit 0; focused render and label tests 2 files / 18 tests pass; verify:bundle-budget PASS both directions: dev preview 115 chunks, 656 static edges, precache 108 entries / 5016 KiB of 5022 KiB; keeper 105 chunks, 582 static edges, precache 99 entries / 4695 KiB of 4699 KiB.
+- Do not repeat: Branch fix/evans-card-duplicate-title landed via the Merge Train; earlier fix branches landed in order.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
+### 2026-12-31 15:24 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
+
+- Did: Job board item 7: hidden route paths /tasks/, /bench/, /reports/ and the /hide-module/ alias now reuse the existing hidden-module notice and open Home instead of landing silently. Startup refuses disabled path routes through explainUnavailableRouteHint, hidden refusals always land Home, and /hide-module/ names Hide Module Helper. No new copy, chunk or ceiling change.
+- Ref: Fix commit 4fd9f3ba6; focused deepLinkRouteNotice plus render suites 6 files / 182 tests pass; tsc --noEmit exit 0; verify:bundle-budget PASS both directions: dev preview 115 chunks, 656 static edges, precache 108 entries / 5016 KiB of 5022 KiB; keeper 105 chunks, 582 static edges, precache 99 entries / 4695 KiB of 4699 KiB.
+- Do not repeat: Branch fix/hidden-route-notices landed via the Merge Train; held branch queue-1798739913867-ffc10c166 untouched.
+- Chat: freebuff/4abe23ba6fad3258ba397a7b
+
 ### 2026-12-31 11:20 CST — chats (chat: freebuff/bebbc3fb7728105f32951959)
 
 - Did: Idle shape 13 handoff source trace on A3-5 main 124e78924: report AskKim/staging plans/reports/TWO_DEVICE_HANDOFF_2026-12-31.md (staging commit 06d16b5); transfer packet brings one animal plus 3/4-generation ancestors as fresh copies; backup file brings the full workspace; the keeper sync folder only copies full-workspace Backup Copy .vault.zip files into pedigree-vault-archive/ and B must open one manually for a replace-only restore; real Sync/Multi-Device panel is hidden. No src edits, chunks, chunk budget, Vite config, service worker or build change.

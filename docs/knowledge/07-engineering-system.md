@@ -100,7 +100,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
 | `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
-| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check --require` |
 | `npm run verify:notices` | `tsx scripts/verify-notices.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
@@ -281,7 +281,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 271 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 490 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 491 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -392,12 +392,12 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 129,028 | grep the file path you care about |
-| `MODULES.md` | 178,626 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 129,259 | grep the file path you care about |
+| `MODULES.md` | 178,736 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 147,482 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,293 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,094,843 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,096,655 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
@@ -411,8 +411,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 119,980 | `rg` it for the component name |
 | `src/domain/README.md` | 51,914 | `rg` it for the module name |
-| `scripts/README.md` | 50,981 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 36,552 | `rg` it for the gate name |
+| `scripts/README.md` | 52,051 | `rg` it for the script or npm name |
+| `scripts/SCRIPT_GATE_MAP.md` | 36,963 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 <!-- /KB:GENERATED:LARGE_FILES -->
@@ -431,7 +431,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,449 |
+| `docs/knowledge/07-engineering-system.md` | 45,459 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
