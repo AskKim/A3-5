@@ -387,11 +387,6 @@ export function CalendarImportModal({
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
-    if (!/\.ics$/i.test(file.name) && !/^text\/calendar$/i.test(file.type.trim())) {
-      setReadBusy(null);
-      setReadError(`“${safeName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`);
-      return;
-    }
     if (file.size > MAX_ICS_FILE_BYTES) {
       setReadBusy(null);
       setReadError(icsRefusal(safeName, 'is over the 2 MB calendar file limit.'));
@@ -422,6 +417,15 @@ export function CalendarImportModal({
         setEmptyCalendarKind(null);
         return;
       }
+      // A renamed phone calendar may carry any extension, so the file's own text can prove it.
+      const namedCalendar =
+        /\.(?:ics|cal)$/i.test(file.name) || /^text\/calendar$/i.test(file.type.trim());
+      if (!namedCalendar && !/BEGIN:VCALENDAR/i.test(text)) {
+        setReadError(`“${safeName}” is not a calendar file. Choose an .ics or .cal calendar export.`);
+        setSourceEvents([]);
+        setEmptyCalendarKind(null);
+        return;
+      }
       const entries = eventsFromIcs(text);
       setSourceEvents(entries);
       setEmptyCalendarKind(entries.length === 0 ? emptyCalendarKindFor(text) : null);
@@ -431,7 +435,7 @@ export function CalendarImportModal({
       setReadError(
         timedOut
           ? `“${safeName}” took too long to read. Choose the calendar file again.`
-          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is a .ics export.`
+          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is an .ics or .cal export.`
       );
     } finally {
       if (timer !== undefined) clearTimeout(timer);

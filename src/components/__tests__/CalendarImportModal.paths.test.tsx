@@ -156,7 +156,7 @@ describe('CalendarImportModal remaining paths', () => {
     Object.defineProperty(rejects, 'text', { value: () => Promise.reject(new Error('read failed')) });
     fireEvent.change(input, { target: { files: [rejects] } });
     expect(
-      await screen.findByText('Could not read “bad.ics”. Choose another calendar file, or check that this one is a .ics export.')
+      await screen.findByText('Could not read “bad.ics”. Choose another calendar file, or check that this one is an .ics or .cal export.')
     ).toBeTruthy();
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });

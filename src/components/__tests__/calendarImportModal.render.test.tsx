@@ -697,7 +697,7 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
   });
 
-  it('refuses a non-.ics pick before reading and sanitizes its name', async () => {
+  it('opens a renamed phone calendar by its BEGIN:VCALENDAR text and sanitizes its name', async () => {
     render(<Harness />);
     openFromTheButton();
     await screen.findByRole('dialog');
@@ -705,12 +705,23 @@ describe('CalendarImportModal', () => {
     const file = new File([ICS], 'C:\\secret\\notes.txt', { type: 'text/plain' });
     const read = vi.spyOn(file, 'text');
     fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() => expect(document.body.textContent).toContain('notes.txt'));
+    expect(screen.queryByText(/is not a calendar file/)).toBeNull();
+    expect(read).toHaveBeenCalled();
+  });
+
+  it('refuses a renamed file with no calendar text and sanitizes its name', async () => {
+    render(<Harness />);
+    openFromTheButton();
+    await screen.findByRole('dialog');
+    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const file = new File(['just some notes'], 'C:\\secret\\notes.txt', { type: 'text/plain' });
+    fireEvent.change(input, { target: { files: [file] } });
     expect(
       await screen.findByText(
-        '“C:secretnotes.txt” is not a calendar export, so pick a .ics calendar file from your calendar app.'
+        '“C:secretnotes.txt” is not a calendar file. Choose an .ics or .cal calendar export.'
       )
     ).toBeTruthy();
-    expect(read).not.toHaveBeenCalled();
   });
 
   it('says a file that is not a calendar export, instead of going blank', async () => {

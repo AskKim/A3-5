@@ -145,7 +145,7 @@ describe('CalendarImportModal file refusals', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      'Could not read “broken.ics”. Choose another calendar file, or check that this one is a .ics export.'
+      'Could not read “broken.ics”. Choose another calendar file, or check that this one is an .ics or .cal export.'
     );
   });
 

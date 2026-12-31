@@ -207,7 +207,7 @@ describe('CalendarImportModal file reads', () => {
     pickFile(broken);
     expect(
       await screen.findByText(
-        'Could not read “broken.ics”. Choose another calendar file, or check that this one is a .ics export.'
+        'Could not read “broken.ics”. Choose another calendar file, or check that this one is an .ics or .cal export.'
       )
     ).toBeTruthy();
   });
