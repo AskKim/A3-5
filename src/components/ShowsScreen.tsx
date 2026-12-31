@@ -14,6 +14,7 @@ import { mergeEnteredAnimalIdsWithResults } from '@askkim/pedigree-shows/showRes
 import { buildMileageDraftFromShow } from '../domain/favoriteTrips';
 import { summarizeGcLegProgress } from '../domain/gcLegProgress';
 import { buildShowTableCard } from '../domain/showTableCard';
+import { formatShowHoldDate, saveShowHold } from '../domain/showHoldStatus';
 import { SpeciesShowsHeader } from './speciesDashboard/SpeciesShowsHeader';
 import { SpeciesShowsList } from './speciesDashboard/SpeciesShowsList';
 import { ShowsTransferCard } from './shows/ShowsTransferCard';
@@ -30,6 +31,13 @@ import type {
   SpeciesProfile,
   WorkspaceSettings,
 } from '../domain/models';
+
+function showHoldAnimalLabel(animal: Animal): string {
+  const name = (animal.name || '').trim();
+  const tattoo = (animal.tattoo || '').trim();
+  if (name && tattoo) return `${name} (${tattoo})`;
+  return name || tattoo || animal.id;
+}
 
 function emptyShowResult(animalId: string): ShowAnimalResult {
   return {
@@ -95,6 +103,37 @@ export function ShowsScreen({
   const [showTableShowId, setShowTableShowId] = useState<string>(shows[0]?.id ?? '');
   const [showTableStatus, setShowTableStatus] = useState<string>('');
   const showTableToggleRef = useRef<HTMLButtonElement>(null);
+  const [holdAnimalId, setHoldAnimalId] = useState<string>('');
+  const [holdShowName, setHoldShowName] = useState<string>('');
+  const [holdShowDateIso, setHoldShowDateIso] = useState<string>('');
+  const [holdStatus, setHoldStatus] = useState<string>('');
+
+  const handleSaveShowHold = () => {
+    const result = saveShowHold({
+      animalId: holdAnimalId,
+      showName: holdShowName,
+      showDateIso: holdShowDateIso,
+    });
+    if (result.ok) {
+      const animal = herdById.get(result.hold.animalId);
+      const animalLabel = animal?.name || animal?.tattoo || result.hold.animalId;
+      setHoldStatus(
+        `Show hold set for ${animalLabel}: ${result.hold.showName} on ${formatShowHoldDate(result.hold.showDateIso)}. The Pairing Logger will show a gentle warning.`
+      );
+      return;
+    }
+    if (result.reason === 'blank-animal-id') {
+      setHoldStatus('Choose an animal for the show hold.');
+    } else if (result.reason === 'blank-show-name') {
+      setHoldStatus('Type a show name for the show hold.');
+    } else if (result.reason === 'blank-show-date') {
+      setHoldStatus('Choose a show date for the show hold.');
+    } else if (result.reason === 'bad-show-date') {
+      setHoldStatus('Type a real show date, like 2026-04-12.');
+    } else {
+      setHoldStatus('Could not save the show hold on this device.');
+    }
+  };
 
   useEffect(() => {
     if (!showTableMode) return;
@@ -209,6 +248,71 @@ export function ShowsScreen({
             )}
           </ul>
         )}
+      </section>
+
+      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-3">
+        <div className="space-y-1">
+          <h2 className="font-display text-base font-semibold">Show hold</h2>
+          <p className="text-base text-[var(--workspace-muted)]">
+            Flag an animal entered in a show. The Pairing Logger shows a gentle warning until the
+            show date has passed.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-end gap-2">
+          <div className="flex flex-col gap-1 min-w-0">
+            <label htmlFor="shows-hold-animal" className="text-xs font-medium text-[var(--workspace-muted)]">
+              Animal
+            </label>
+            <select
+              id="shows-hold-animal"
+              value={holdAnimalId}
+              onChange={(e) => setHoldAnimalId(e.target.value)}
+              className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+            >
+              <option value="">Select an animal</option>
+              {animals.map((animal) => (
+                <option key={animal.id} value={animal.id}>
+                  {showHoldAnimalLabel(animal)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1 min-w-0">
+            <label htmlFor="shows-hold-name" className="text-xs font-medium text-[var(--workspace-muted)]">
+              Show name
+            </label>
+            <input
+              id="shows-hold-name"
+              type="text"
+              value={holdShowName}
+              onChange={(e) => setHoldShowName(e.target.value)}
+              placeholder="e.g. Spring Classic"
+              className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+            />
+          </div>
+          <div className="flex flex-col gap-1 min-w-0">
+            <label htmlFor="shows-hold-date" className="text-xs font-medium text-[var(--workspace-muted)]">
+              Show date
+            </label>
+            <input
+              id="shows-hold-date"
+              type="date"
+              value={holdShowDateIso}
+              onChange={(e) => setHoldShowDateIso(e.target.value)}
+              className="min-h-11 px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleSaveShowHold}
+            className="min-h-11 px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          >
+            Set Show Hold
+          </button>
+        </div>
+        <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-muted)] break-words">
+          {holdStatus || 'Pick an animal, a show name and a show date to set a hold.'}
+        </p>
       </section>
 
       <section className="shw bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
