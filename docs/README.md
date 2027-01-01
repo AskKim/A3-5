@@ -313,6 +313,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/eLegs/README.md`](../src/components/eLegs/README.md) — the E-Legs ledger, leg row, row builder and state hook, their data owner, their module flag and their import rules.
 - [`../src/components/judge/README.md`](../src/components/judge/README.md) — the Judge Notebook assignment modal, shows tab, notes field and shared types, their data owner, their module flag and their import rules.
 - [`../src/components/suggestions/README.md`](../src/components/suggestions/README.md) — the Suggestions Backlog sections view, idea capture composer, shared classes and state hook, their data owner, their module flag and their import rules.
+- [`../src/components/economics/README.md`](../src/components/economics/README.md) — the Economics & Yields ledger header bar, modals and form-draft helpers, their data owner, their module flag and their import rules.
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.
