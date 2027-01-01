@@ -144,7 +144,7 @@ export function useAnimalPhotoGalleryHandlers(s: S, props: AnimalPhotoGalleryPro
   const openCompare = () => {
     void import('../PhotoCompareDialog').then(
       (module) => s.setCompareDialog(() => module.default),
-      () => s.setUploadError('Photo Compare needs internet.')
+      () => s.setUploadError('Photo Compare needs internet. Go online, then try again.')
     );
   };
 

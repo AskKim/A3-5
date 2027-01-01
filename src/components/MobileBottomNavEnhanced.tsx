@@ -174,7 +174,7 @@ export function MobileBottomNavEnhanced({
             >
               <span
                 className={`px-2 py-0.5 rounded-full transition-colors ${
-                  active ? 'bg-(--workspace-accent-fill) text-(--workspace-accent-on-fill)' : ''
+                  active ? 'bg-(--workspace-sage-tint) text-(--workspace-ink)' : ''
                 }`}
               >
                 <Icon className="w-4 h-4" aria-hidden="true" />
@@ -198,7 +198,7 @@ export function MobileBottomNavEnhanced({
           <span
             className={`px-2 py-0.5 rounded-full border transition-colors ${
               moreOpen || activeIsInMore
-                ? 'bg-(--workspace-accent-fill) text-(--workspace-accent-on-fill) border-(--workspace-sage)'
+                ? 'bg-(--workspace-sage-tint) text-(--workspace-ink) border-(--workspace-sage)'
                 : 'border-transparent'
             }`}
           >
@@ -318,6 +318,7 @@ export function MobileBottomNavEnhanced({
                         <select
                           id={selectId}
                           value={slotRouteId}
+                          disabled={idx === 0}
                           onChange={(e) =>
                             handleSwapSlot(idx, e.target.value as WorkspaceRoute)
                           }

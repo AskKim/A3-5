@@ -720,7 +720,7 @@ describe('AnimalEditorModal save failures', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
+      'Could not save this record. Your typed entries are still here. Rescue Toolbox to export a backup or free space, then try again.'
     );
     expect(alert.textContent).not.toContain('Storage quota exceeded');
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow II');
@@ -743,7 +743,7 @@ describe('AnimalEditorModal save failures', () => {
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
+      'Could not save this record. Your typed entries are still here. Rescue Toolbox to export a backup or free space, then try again.'
     );
     expect(alert.textContent).not.toContain('Storage quota exceeded');
     expect(onClose).not.toHaveBeenCalled();
@@ -786,7 +786,7 @@ describe('AnimalEditorModal save failures', () => {
       expect(alert.textContent).toContain('Could not save record to browser storage');
       await waitFor(() => expect(scrolled).toContain(alert.parentElement));
 
-      fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Rescue Toolbox' }));
       expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
     } finally {
       if (original) {

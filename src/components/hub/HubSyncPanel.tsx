@@ -25,6 +25,22 @@ import type {
 import { StorageProtectionStatus } from '../../app/ports/storageProtection';
 import { CloudAppFolderSyncPanel } from '../CloudAppFolderSyncPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
+
+/** Turns an internal field key into the words a keeper reads on the animal card. */
+export function humanFieldLabel(fieldName: string): string {
+  const spaced = fieldName
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!spaced) return 'Value';
+  const words = spaced.split(' ').map((word) =>
+    word.toLowerCase() === 'id' || word.toLowerCase() === 'iso'
+      ? word.toUpperCase()
+      : word.charAt(0).toUpperCase() + word.slice(1)
+  );
+  return words.join(' ');
+}
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { SyncConflictSide } from '../../hooks/workspaceStore/useSyncConflictResolution';
 
@@ -226,8 +242,8 @@ export function HubSyncPanel({
             <KeyRound className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
             <span>Protect shared sync files with a passphrase</span>
           </label>
-          <span className={`text-[11px] ${CLASSES.I}`}>
-            AES-256-GCM · Memory-only key
+          <span className={`text-xs ${CLASSES.I}`}>
+            The passphrase is kept only in this app's memory while it runs.
           </span>
         </div>
         {(encryptOutgoingSync || syncPassphrase.length > 0) && (
@@ -454,25 +470,27 @@ export function HubSyncPanel({
           )}
         </div>
         <div className="space-y-2.5 max-h-64 overflow-y-auto scrollbar-themed">
-          {syncConflictsProp.slice(0, 10).map((c) => (
+          {syncConflictsProp.map((c) => (
             <div
               key={c.conflict_id}
               className={`p-3.5 ${CLASSES.O} ${CLASSES.a} space-y-2.5 text-xs`}
             >
               <div className={CLASSES.s}>
                 <span className={CLASSES.h}>
-                  {c.entity_label} · <code className="font-mono">{c.field_name}</code>
+                  {c.entity_label} · {humanFieldLabel(c.field_name)}
                 </span>
                 <span className={`text-[11px] ${CLASSES.I}`}>
                   {c.resolved ? 'Resolved' : 'Needs Review'}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
-                <div className={`p-2.5 rounded-lg ${CLASSES.e} border-[var(--workspace-sage)]/50 truncate`}>
-                  Applied ({c.winning_device_id}): {String(c.winning_value)}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div className={`p-2.5 rounded-lg ${CLASSES.e} border-[var(--workspace-sage)]/50 break-words whitespace-pre-wrap`}>
+                  <span className="block font-semibold">Kept from {c.winning_device_id}</span>
+                  {String(c.winning_value)}
                 </div>
-                <div className={`p-2.5 rounded-lg bg-[var(--workspace-canvas)] ${CLASSES.a} truncate`}>
-                  Alternate ({c.losing_device_id}): {String(c.losing_value)}
+                <div className={`p-2.5 rounded-lg bg-[var(--workspace-canvas)] ${CLASSES.a} break-words whitespace-pre-wrap`}>
+                  <span className="block font-semibold">Other value from {c.losing_device_id}</span>
+                  {String(c.losing_value)}
                 </div>
               </div>
               {!c.resolved && (
@@ -485,7 +503,7 @@ export function HubSyncPanel({
                         resolveSyncConflict(c.conflict_id, 'winning')
                       )
                     }
-                    className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg ${CLASSES.r} text-xs ${CLASSES.S}`}
+                    className={`min-h-[44px] px-3 py-1.5 rounded-lg ${CLASSES.r} text-xs ${CLASSES.S}`}
                   >
                     Keep Applied
                   </button>
@@ -497,7 +515,7 @@ export function HubSyncPanel({
                         resolveSyncConflict(c.conflict_id, 'losing')
                       )
                     }
-                    className={`min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border ${CLASSES.g} text-xs font-medium ${CLASSES.Q}`}
+                    className={`min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.g} text-xs font-medium ${CLASSES.Q}`}
                   >
                     Use Alternate
                   </button>
@@ -509,7 +527,7 @@ export function HubSyncPanel({
                         dismissSyncConflict(c.conflict_id)
                       )
                     }
-                    className={`min-h-[40px] sm:min-h-[36px] px-2.5 py-1.5 text-xs ${M} underline disabled:opacity-60`}
+                    className={`min-h-[44px] px-2.5 py-1.5 text-xs ${M} underline disabled:opacity-60`}
                   >
                     Dismiss
                   </button>

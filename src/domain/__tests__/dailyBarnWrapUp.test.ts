@@ -129,6 +129,36 @@ describe('buildDailyBarnWrapUp (WO-84)', () => {
     expect(result.isQuietDay).toBe(false);
   });
 
+  it('counts a late-evening Central completed task on the keeper local day', () => {
+    const originalTz = process.env.TZ;
+    process.env.TZ = 'America/Chicago';
+    try {
+      const lateEveningIso = new Date('2026-12-31T23:30:00-06:00').toISOString();
+      expect(lateEveningIso).toBe('2027-01-01T05:30:00.000Z');
+      const common = {
+        animals,
+        tasks: [
+          {
+            id: 't1',
+            title: 'Late chore',
+            completed: true,
+            dueDateIso: '2026-12-31',
+            updatedAt: lateEveningIso,
+          },
+        ],
+        breedings: [],
+      };
+      const dec31 = buildDailyBarnWrapUp({ todayIso: '2026-12-31', ...common });
+      expect(dec31.loggedToday.tasksCompleted.count).toBe(1);
+      expect(dec31.loggedToday.tasksCompleted.items).toEqual(['Late chore']);
+      const jan1 = buildDailyBarnWrapUp({ todayIso: '2027-01-01', ...common });
+      expect(jan1.loggedToday.tasksCompleted.count).toBe(0);
+    } finally {
+      if (originalTz === undefined) delete process.env.TZ;
+      else process.env.TZ = originalTz;
+    }
+  });
+
   it('keeps a day with nothing logged calm and neutral', () => {
     const result = buildDailyBarnWrapUp({
       todayIso: TODAY,

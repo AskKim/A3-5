@@ -25,7 +25,11 @@ import {
   resolveDeepLinkableRouteName,
   type AppDeepLinkTarget,
 } from '../../domain/deepLinkRoutes';
-import { explainUnavailableRouteHint, routeHintFromPathname } from './deepLinkRouteNotice';
+import {
+  explainUnavailableRouteHint,
+  isHiddenModuleRouteHint,
+  routeHintFromPathname,
+} from './deepLinkRouteNotice';
 import { routeHrefFor, routeNameFromPathname } from '../../domain/routePaths';
 import { readRememberedRoute, shouldRestoreRememberedRoute } from '../useLastRouteMemory';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -184,10 +188,14 @@ export function useStartupHydration(deps: StartupHydrationDeps): {
       // alias QR codes, share targets and the Android wrapper still emit. The path wins when both
       // are present, because the path is the canonical address. A hint is honoured only when it
       // names a workspace this build still ships; unknown or module-hidden names are ignored.
-      const pathRouteName =
+      const pathRouteCandidate =
         typeof window !== 'undefined'
           ? routeNameFromPathname(window.location.pathname, import.meta.env.BASE_URL)
           : null;
+      // A path names a screen only while its module still ships; a hidden module's path is refused
+      // like a hidden `?route=` alias so the existing notice can explain the fallback.
+      const pathRouteName =
+        pathRouteCandidate && isAppRouteEnabled(pathRouteCandidate) ? pathRouteCandidate : null;
       const aliasRouteName = resolveDeepLinkableRouteName(deepTarget.route, isAppRouteEnabled);
       // A notice explains a link that opened nothing, so only a refused request earns one. Computing
       // it on every boot is what told a keeper that `?route=herd` "cannot be opened" while Herd was
@@ -206,19 +214,23 @@ export function useStartupHydration(deps: StartupHydrationDeps): {
           ? (pathHintName ?? deepTarget.route?.trim() ?? null)
           : null;
       const unavailableRouteNotice = explainUnavailableRouteHint(refusedRouteName);
+      const hiddenRouteRefused = isHiddenModuleRouteHint(refusedRouteName);
       const requestedRoute: Parameters<typeof resolveStartupLanding>[2] =
         pathRouteName ??
         aliasRouteName ??
-        // No route hint in the link or the path: resume the screen the user was last on, so a
+        // A refused hidden route opens Home, never a pinned or remembered screen. Otherwise, with
+        // no route hint in the link or the path: resume the screen the user was last on, so a
         // refresh mid-workflow returns there. Only a refresh, a Back/Forward return or an installed
         // cold start counts — a link tapped from another app lands on the landing screen instead of
         // whatever screen this device happened to be left on. A link that names an animal, cage or
         // chore still decides the screen itself, and an emergency reset never restores anything.
-        (deepTarget.hasDeepLink || deepTarget.emergencyReset
-          ? null
-          : shouldRestoreRememberedRoute()
-            ? readRememberedRoute()
-            : null);
+        (hiddenRouteRefused
+          ? 'home'
+          : deepTarget.hasDeepLink || deepTarget.emergencyReset
+            ? null
+            : shouldRestoreRememberedRoute()
+              ? readRememberedRoute()
+              : null);
       const landing = resolveStartupLanding(initial, deepTarget, requestedRoute);
       setActiveSpeciesName(landing.activeSpeciesName);
       setSelectedAnimalId(landing.selectedAnimalId);

@@ -19,6 +19,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useId, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   buildWithdrawalByAnimalMap,
   evaluateSpeciesActiveWithdrawalsAlert,
@@ -38,6 +39,8 @@ import { HomeSpeciesCard } from './home/HomeSpeciesCard';
 import { ALERT_ICON, ALERT_ROW, HEADING, MUTED_XS, ROW_GAP, SAGE_ICON } from './home/homeClasses';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
+import { SimpleModeCard } from './SimpleModeCard';
+import { useConnectivityStatus } from '../app/ports/storageProtection';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
@@ -84,6 +87,7 @@ export function HomeSpeciesScreen({
   // named the workspace for the keeper.
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
   const [backupSaving, setBackupSaving] = useState(false);
+  const [noticesExpanded, setNoticesExpanded] = useState(false);
   const [savingFarmName, setSavingFarmName] = useState(false);
   const speciesHeadingRef = useRef<HTMLHeadingElement>(null);
   const [blockedFarmNameKey, setBlockedFarmNameKey] = useState<string | null>(null);
@@ -118,6 +122,7 @@ export function HomeSpeciesScreen({
         ? backupStatus.showDismissibleBanner
         : backupStatus.hasRealData && backupStatus.needsReminder && !backupSnoozed)
   );
+  const connectivity = useConnectivityStatus();
   const handleSaveVaultBackup = () => {
     if (backupSaving || !onSaveVaultBackup) return;
     setBackupSaving(true);
@@ -268,10 +273,118 @@ export function HomeSpeciesScreen({
     setDragOverSpeciesId(null);
   };
 
+  const homeNotices: Array<{ key: string; priority: number; node: ReactNode }> = [];
+  if (deviceCapability && showOnboarding) {
+    homeNotices.push({
+      key: 'device',
+      priority: 0,
+      node: (
+        <DeviceCapabilityCard
+          location="home"
+          controller={deviceCapability}
+          settings={snapshot.settings}
+          totalWorkspaceRecords={totalWorkspaceRecords}
+          isOnboardingActive={showOnboarding}
+          onApplyLowMemorySettings={onApplyLowMemorySettings}
+          onOpenSettings={onOpenSettings}
+        />
+      ),
+    });
+  }
+  if (connectivity.manualOffline) {
+    homeNotices.push({
+      key: 'updates',
+      priority: 1,
+      node: (
+        <div
+          role="status"
+          aria-label="Pause App Updates"
+          className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-3 py-2 text-xs flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className={ALERT_ROW}>
+            <ShieldAlert className={ALERT_ICON} aria-hidden="true" />
+            <p className="font-semibold leading-snug text-[var(--workspace-ink)]">
+              Pause App Updates
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => connectivity.setManualOffline(false)}
+            className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap self-start sm:self-auto"
+          >
+            Turn Updates Back On
+          </button>
+        </div>
+      ),
+    });
+  }
+  if (showHomeBackupNotice && backupStatus) {
+    homeNotices.push({
+      key: 'backup',
+      priority: 2,
+      node: (
+        <div
+          role="status"
+          aria-label="Backup reminder"
+          className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className={ALERT_ROW}>
+            <ShieldAlert
+              className={ALERT_ICON}
+              aria-hidden="true"
+            />
+            <p
+              className="font-semibold leading-snug text-[var(--workspace-ink)]"
+              title={backupStatus.detail}
+            >
+              {backupStatus.headline}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+            {opfsSupported && onSaveVaultBackup && (
+              <button
+                type="button"
+                disabled={backupSaving}
+                aria-busy={backupSaving}
+                onClick={handleSaveVaultBackup}
+                className="min-h-[48px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+              >
+                {backupSaving ? 'Saving...' : 'Save a backup'}
+              </button>
+            )}
+            {onOpenImportExportHub && (
+              <button
+                type="button"
+                onClick={() => onOpenImportExportHub('backup')}
+                className="min-h-[48px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+              >
+                Open Backups
+              </button>
+            )}
+            {onSnoozeBackupReminder && (
+              <button
+                type="button"
+                onClick={() => void onSnoozeBackupReminder(24)}
+                className="min-h-[48px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+              >
+                Remind me in 24 hours
+              </button>
+            )}
+          </div>
+        </div>
+      ),
+    });
+  }
+  homeNotices.sort((a, b) => a.priority - b.priority);
+  const primaryNotice = homeNotices[0];
+  const extraNotices = homeNotices.slice(1);
+
   return (
     <div className="flex flex-col gap-4">
       {/* Slim sample bar: not dismissible; Delete dropdown removes per species or all. */}
       <SampleDataNotice snapshot={snapshot} slim onRemoveAllSampleData={onRemoveAllSampleData} onRemoveSpeciesSampleData={onRemoveSpeciesSampleData} />
+      {/* One clear tap back to Full Mode while Simple 3-Screen Mode is on. */}
+      <SimpleModeCard variant="home" />
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
@@ -295,6 +408,30 @@ export function HomeSpeciesScreen({
             </span>
           </div>
         </div>
+      </section>
+
+      <section aria-label="Home notices" className="flex flex-col gap-2">
+        {primaryNotice && (
+          <div className="flex flex-col gap-2">
+            {primaryNotice.node}
+            {extraNotices.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={noticesExpanded}
+                onClick={() => setNoticesExpanded((expanded) => !expanded)}
+                className="self-start min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold text-[var(--workspace-ink)]"
+              >
+                {noticesExpanded
+                  ? 'Show fewer notices'
+                  : `${extraNotices.length} more notice${extraNotices.length === 1 ? '' : 's'}`}
+              </button>
+            )}
+            {noticesExpanded &&
+              extraNotices.map((notice) => (
+                <div key={notice.key}>{notice.node}</div>
+              ))}
+          </div>
+        )}
       </section>
 
       {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}
@@ -483,73 +620,6 @@ export function HomeSpeciesScreen({
         </div>
       </section>
 
-      <section aria-label="Home notices" className="flex flex-col gap-2">
-        {showHomeBackupNotice && backupStatus && (
-          <div
-            role="status"
-            aria-label="Backup reminder"
-            className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className={ALERT_ROW}>
-              <ShieldAlert
-                className={ALERT_ICON}
-                aria-hidden="true"
-              />
-              <p
-                className="font-semibold leading-snug text-[var(--workspace-ink)]"
-                title={backupStatus.detail}
-              >
-                {backupStatus.headline}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-              {opfsSupported && onSaveVaultBackup && (
-                <button
-                  type="button"
-                  disabled={backupSaving}
-                  aria-busy={backupSaving}
-                  onClick={handleSaveVaultBackup}
-                  className="min-h-[48px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
-                >
-                  {backupSaving ? 'Saving...' : 'Save a backup'}
-                </button>
-              )}
-              {onOpenImportExportHub && (
-                <button
-                  type="button"
-                  onClick={() => onOpenImportExportHub('backup')}
-                  className="min-h-[48px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
-                >
-                  Open Backups
-                </button>
-              )}
-              {onSnoozeBackupReminder && (
-                <button
-                  type="button"
-                  onClick={() => void onSnoozeBackupReminder(24)}
-                  className="min-h-[48px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
-                >
-                  Remind me in 24 hours
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-
-        {/* Device Capability Onboarding & Low-Memory Protection Box: shown with Getting Started only. */}
-        {deviceCapability && showOnboarding && (
-          <DeviceCapabilityCard
-            location="home"
-            controller={deviceCapability}
-            settings={snapshot.settings}
-            totalWorkspaceRecords={totalWorkspaceRecords}
-            isOnboardingActive={showOnboarding}
-            onApplyLowMemorySettings={onApplyLowMemorySettings}
-            onOpenSettings={onOpenSettings}
-          />
-        )}
-      </section>
 
       <footer className="text-xs text-[var(--workspace-muted)]">
         Your records stay on this device; export anytime from Import / Export. Rescue tools live under Developer in Settings.

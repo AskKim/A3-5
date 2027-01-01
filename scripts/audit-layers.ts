@@ -297,12 +297,20 @@ const allowlist = new Set<string>(
 );
 
 if (process.argv.includes('--write-allowlist')) {
+  if (process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[verify:layers] FAIL — baseline was not rewritten: --write-allowlist requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   fs.writeFileSync(ALLOWLIST_PATH, `${JSON.stringify([...violations].sort(), null, 2)}\n`);
   console.log(`[verify:layers] Wrote ${violations.size} allowlisted violations.`);
   process.exit(0);
 }
 
 if (process.argv.includes('--write-ui-budget')) {
+  if (process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[verify:layers] FAIL — baseline was not rewritten: --write-ui-budget requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   fs.writeFileSync(
     UI_COUPLING_BUDGET_PATH,
     `${JSON.stringify([...uiStorageEdges].sort(), null, 2)}\n`

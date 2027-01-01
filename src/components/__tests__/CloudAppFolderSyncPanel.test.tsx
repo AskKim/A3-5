@@ -135,7 +135,7 @@ describe('CloudAppFolderSyncPanel', () => {
     fireEvent.click(screen.getByText('Connect Token'));
 
     expect(screen.getByRole('alert').textContent).toContain(
-      'Paste a valid OAuth Bearer access token',
+      'Paste the access token from your provider',
     );
     expect(onConnectToken).not.toHaveBeenCalled();
   });
@@ -146,12 +146,12 @@ describe('CloudAppFolderSyncPanel', () => {
       const onStartPkce = vi.fn(async () => undefined);
       renderPanel(enabledState(), { onStartPkce });
       fireEvent.click(
-        screen.getByText('Or sign in directly using your own OAuth2 Client ID (PKCE)'),
+        screen.getByText('Or sign in with your own client ID'),
       );
       fireEvent.change(screen.getByPlaceholderText(/OAuth2 Client ID/i), {
         target: { value: 'client-abc' },
       });
-      fireEvent.click(screen.getByText('Authorize via PKCE'));
+      fireEvent.click(screen.getByText('Sign in'));
 
       expect((await screen.findByRole('alert')).textContent).toContain(
         'No connection. Reconnect, then press Connect to try again.',
@@ -206,7 +206,7 @@ describe('CloudAppFolderSyncPanel', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
-        'Synced 5 delta op(s) across 2',
+        'Sent 5 changes in 2 batches',
       ),
     );
 
@@ -236,10 +236,10 @@ describe('CloudAppFolderSyncPanel', () => {
     const onResetAndRetry = vi.fn(() => retryAnswer.promise);
     const { onDismissWarning } = renderPanel(tripped, { onResetAndRetry });
 
-    expect(screen.getByRole('alert').textContent).toContain('HTTP 507');
+    expect(screen.getByRole('alert').textContent).toContain('The cloud folder stopped taking files');
     expect(screen.getByText('Drive folder is full.')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('Reset Circuit Breaker & Retry Sync'));
+    fireEvent.click(screen.getByText('Try the sync again'));
     await waitFor(() => expect(onResetAndRetry).toHaveBeenCalledTimes(1));
     const retryResult = syncResult();
     retryAnswer.resolve(retryResult);
@@ -324,7 +324,7 @@ describe('CloudAppFolderSyncPanel', () => {
     );
     renderPanel(tripped, { onResetAndRetry });
 
-    fireEvent.click(screen.getByText('Reset Circuit Breaker & Retry Sync'));
+    fireEvent.click(screen.getByText('Try the sync again'));
     expect(
       await screen.findByText(
         'Retry did not finish. Check your sign-in and connection, then try again.'
@@ -352,7 +352,7 @@ describe('CloudAppFolderSyncPanel', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
-        'Synced 5 delta op(s) across 2 tight-storage incremental chunk(s) and pulled 3 remote op(s).'
+        'Sent 5 changes in 2 batches and brought back 3 from the cloud folder.'
       )
     );
   });
@@ -378,11 +378,11 @@ describe('CloudAppFolderSyncPanel', () => {
     const onStartPkce = vi.fn(() => pkceAttempt);
     renderPanel(enabledState(), { onStartPkce });
 
-    fireEvent.click(screen.getByText(/sign in directly using your own OAuth2 Client ID/i));
+    fireEvent.click(screen.getByText(/sign in with your own client id/i));
     fireEvent.change(screen.getByPlaceholderText(/OAuth2 Client ID$/), {
       target: { value: 'client-123' },
     });
-    fireEvent.click(screen.getByText('Authorize via PKCE'));
+    fireEvent.click(screen.getByText('Sign in'));
 
     await waitFor(() => expect(onStartPkce).toHaveBeenCalledTimes(1));
     expect(onStartPkce).toHaveBeenCalledWith('google_drive', 'client-123');

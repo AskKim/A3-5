@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: A calm one-time reminder suggesting you save a safety backup once you have
- * at least 5 real animals on this device and no verified backup yet.
+ * PART 1 — FOR HUMANS: A calm one-time reminder that turns the first backup into one easy,
+ * checkable habit once you have at least 5 real animals on this device and no verified backup yet.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Inline dismissible reminder card for WO-19 (`src/components/speciesDashboard/FirstRunBackupCard.tsx`).
@@ -34,6 +34,12 @@ import {
 } from './dashboardClasses';
 
 export const FIRST_RUN_BACKUP_STORAGE_KEY = 'pedigree.firstRunBackupReminder.v1';
+
+/** The two-step first-backup habit shown on the card. */
+export const FIRST_RUN_BACKUP_HABIT_STEPS = [
+  'Save one backup copy.',
+  'Check that it opens and your herd is inside.',
+] as const;
 
 type FirstRunBackupVariant = 'none' | 'unverified' | 'failed';
 
@@ -183,10 +189,10 @@ export function FirstRunBackupCard({
     ? 'Verify your backup copy'
     : 'Save a safety copy of your herd';
   const body = isUnverified
-    ? 'You have an older backup on file. Run a quick check or save a fresh copy so you know it restores cleanly.'
+    ? 'You have an older backup on file. Save a fresh copy and check that it opens, so you know your herd restores cleanly.'
     : isFailed
-    ? 'Your last automatic backup attempt did not finish. Save a fresh backup copy so your records stay protected.'
-    : `You now have ${eligibility.totalRealAnimals} real animals saved on this device. Keeping one backup file safe protects your records if your phone is lost or reset.`;
+    ? 'Your last automatic backup attempt did not finish. Save a fresh backup copy and check that it opens, so your records stay protected.'
+    : `You now have ${eligibility.totalRealAnimals} real animals saved on this device. One easy habit protects them: save a backup copy, then check it opens.`;
 
   return (
     <section
@@ -204,6 +210,25 @@ export function FirstRunBackupCard({
             {heading}
           </h2>
           <p className="text-sm text-[var(--workspace-muted)]">{body}</p>
+          <ol
+            aria-label="First backup habit"
+            className="space-y-1 pt-1 text-xs text-[var(--workspace-muted)]"
+          >
+            {FIRST_RUN_BACKUP_HABIT_STEPS.map((step, index) => (
+              <li key={step} className="flex items-start gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[var(--workspace-sage)] text-[10px] font-semibold text-[var(--workspace-sage)]"
+                >
+                  {index + 1}
+                </span>
+                <span>{step}</span>
+              </li>
+            ))}
+          </ol>
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            This reminder clears once this browser records a verified backup copy.
+          </p>
         </div>
       </div>
 

@@ -15,12 +15,14 @@ import {
   MAX_EXTERNAL_IMPORT_FILES,
   MAX_EXTERNAL_IMPORT_TOTAL_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
+  hasZipMagic,
   validateUploadFileSize,
 } from '../../domain/inputSanitization';
 import {
   describeExternalImportFailure,
   type ExternalImportFailureStage,
 } from './externalImporterMessages';
+import { sniffBackupBytes } from '../hub/hubBackupMessages';
 
 export async function stageExternalImporterFiles(
   fileList: FileList | null,
@@ -41,6 +43,7 @@ export async function stageExternalImporterFiles(
   // screen, belongs to the attempt that raised it and goes now.
   onImportAttempted?.();
   let stagedFileName = '';
+  let lastStagedBytes: Uint8Array | undefined;
   try {
     const pickedFiles = Array.from(fileList);
     const emptyFiles = pickedFiles.filter((f) => f.size === 0);
@@ -69,7 +72,13 @@ export async function stageExternalImporterFiles(
       ? 0
       : stagedArchives.reduce((sum, item) => sum + item.bytes.byteLength, 0);
     for (const f of readableFiles) {
-      const isZip = f.name.toLowerCase().endsWith('.zip');
+      const head = new Uint8Array(
+        await readBlobAsArrayBuffer(f.slice(0, 64)).catch(() => new ArrayBuffer(0))
+      );
+      // The bytes decide the size budget a file is held to, so a .ZIP renamed without its
+      // extension is still read as an archive and a table renamed .zip is not.
+      const sniffed = sniffBackupBytes(head);
+      const isZip = sniffed === 'zip' || f.name.toLowerCase().endsWith('.zip');
       const check = validateUploadFileSize(
         f.name,
         f.size,
@@ -93,9 +102,11 @@ export async function stageExternalImporterFiles(
     for (const f of readableFiles) {
       stagedFileName = f.name;
       const buf = await readBlobAsArrayBuffer(f);
+      const bytes = new Uint8Array(buf);
+      lastStagedBytes = bytes;
       additions.push({
         fileName: f.name,
-        bytes: new Uint8Array(buf),
+        bytes,
       });
     }
     onClearExternalOcrPreview?.();
@@ -116,6 +127,6 @@ export async function stageExternalImporterFiles(
   } catch (err: unknown) {
     // The staging tray's error line shows this; it is the app's own sentence, never the reader's.
     const stage: ExternalImportFailureStage = 'stage';
-    setParseError(describeExternalImportFailure(stage, stagedFileName, err));
+    setParseError(describeExternalImportFailure(stage, stagedFileName, err, lastStagedBytes ? hasZipMagic(lastStagedBytes) : undefined));
   }
 }

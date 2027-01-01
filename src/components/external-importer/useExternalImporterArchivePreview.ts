@@ -21,6 +21,7 @@ import type {
 import type { CsvDateWindow } from '../../domain/importers/csvDateWindow';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { describeExternalImportFailure } from './externalImporterMessages';
+import { hasZipMagic } from '../../domain/inputSanitization';
 
 export function useExternalImporterArchivePreview(
   stagedArchives: RawArchiveInput[],
@@ -87,11 +88,13 @@ export function useExternalImporterArchivePreview(
         setArchivePreview(null);
         // The sentence names the file the keeper just added, the one whose parse this is; naming
         // the first staged file told them a file that had already parsed was the broken one.
+        const failingBytes = stagedArchives[stagedArchives.length - 1]?.bytes;
         setPreviewParseError(
           describeExternalImportFailure(
             'parse',
             stagedArchives[stagedArchives.length - 1]?.fileName ?? '',
-            err
+            err,
+            failingBytes ? hasZipMagic(failingBytes) : undefined
           )
         );
       })

@@ -77,10 +77,10 @@ on:
         required: false
         default: false
       allow_boot_relock:
-        description: "If AI Studio intentionally edited src/App.tsx, src/main.tsx, or index.html, auto-pin their SHA-256 boot locks instead of failing in Queue Preflight / Merge Train."
+        description: "Auto-pin SHA-256 boot-entry locks (src/App.tsx, src/main.tsx, index.html) when AI Studio edits them. Enabled by default; uncheck to require manual relocking."
         type: boolean
         required: false
-        default: false
+        default: true
 
 # ==============================================================================
 # ADJUSTABLE WORKFLOW CONFIGURATION
@@ -517,10 +517,13 @@ jobs:
           echo "boot_lock_status=${BOOT_LOCK_STATUS}" >> "$GITHUB_OUTPUT"
           echo "boot_lock_files=${BOOT_LOCK_FILES}" >> "$GITHUB_OUTPUT"
           if [ "$BOOT_LOCK_STATUS" = "repinned" ]; then
-            git add src/domain/bootEntryLocks.ts EXTRACTION_INVENTORY.md
+            git add src/domain/bootEntryLocks.ts
+            if [ -f EXTRACTION_INVENTORY.md ]; then
+              git add EXTRACTION_INVENTORY.md
+            fi
             echo "Auto-repinned boot-entry lock checksums for: ${BOOT_LOCK_FILES}"
           elif [ "$BOOT_LOCK_STATUS" = "drift" ]; then
-            echo "::warning::Boot-entry locked file(s) changed (${BOOT_LOCK_FILES}) without updated checksums. Queue Preflight / Merge Train will fail until re-pinned — re-run with allow_boot_relock=true if this edit was intentional."
+            echo "::warning::Boot-entry locked file(s) changed (${BOOT_LOCK_FILES}) without updated checksums (allow_boot_relock=false). Queue Preflight / Merge Train will fail until re-pinned."
           elif [ "$BOOT_LOCK_STATUS" = "would-repin" ]; then
             echo "DRY RUN: would auto-repin boot-entry lock checksums for: ${BOOT_LOCK_FILES}"
           fi

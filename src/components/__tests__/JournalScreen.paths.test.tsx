@@ -9,7 +9,8 @@
  * All Categories reset, and refused quick updates.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JournalScreen, type JournalScreenProps } from '../JournalScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -251,10 +252,10 @@ describe('JournalScreen remaining paths', () => {
     expect(onSaveJournalEntry.mock.calls[0][0]).toMatchObject({ id: 'e1', starRating: 3 });
   });
 
-  it('falls back to default workspace and breeder names in the plantable HTML', () => {
+  it('falls back to default workspace and breeder names in the plantable HTML', async () => {
     renderJournal({ settings: makeSettings({ workspaceName: '', breederName: '' }) });
     fireEvent.click(screen.getByRole('button', { name: 'Print Journal' }));
-    expect(screen.getByTestId('print-preview')).toBeTruthy();
+    expect(await screen.findByTestId('print-preview')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close print preview' }));
     expect(screen.queryByTestId('print-preview')).toBeNull();
   });

@@ -169,7 +169,7 @@ export function AsyncErrorToastHost({
                     }}
                     className="min-h-11 sm:min-h-8 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold hover:opacity-95"
                   >
-                    Open Recovery &amp; Backups
+                    Rescue Toolbox
                   </button>
                 )}
                 {notice.canOpenDiagnostics && !isOnSettingsRoute && (

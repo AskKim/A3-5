@@ -41,7 +41,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'admin',
     title: 'Admin',
     summary:
-      'Operator tools in one place. Registered as a framework module so it appears in its own hide list.',
+      'The owner\'s tools in one place. It is built as a framework module, so it shows in the hide list as well.',
     suite: 'src/components/__tests__/adminScreen.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
@@ -51,7 +51,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   development: {
     id: 'development',
     title: 'Development console',
-    summary: 'Storage, runtime, logs and the armed maintenance resets.',
+    summary: 'Storage, the app runtime, logs and the maintenance resets you can turn on.',
     suite: 'src/components/__tests__/developmentConsole.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
@@ -61,7 +61,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'read-only-safe-mode',
     title: 'Read-Only Safe Mode',
     summary:
-      'Blocks all workspace writes while browsing and exporting stay available, with persistent top banner and explicit exit.',
+      'Blocks every write to the workspace while browsing and exporting still work. A banner stays at the top, and you leave it on purpose.',
     suite: 'src/domain/__tests__/readOnlySafeMode.test.ts',
     evidence: 'untested',
     hideEffect: 'controls',
@@ -105,7 +105,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'hider-helper',
     title: 'Hide Module Helper',
     summary:
-      'The read-only Admin helper for the hide-module system: the module reference chart and the live switch list with the copyable MODULE_STATUS block. Owned by Admin, so it leaves with it.',
+      'The read-only Admin helper for the hide-module system: the module reference chart and the live switch list, with the status block you can copy. Owned by Admin, so it leaves with it.',
     suite: 'src/components/__tests__/hideModuleHelperPage.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
@@ -116,7 +116,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'hide-module',
     title: 'Hide Module (Module Hider)',
     summary:
-      'Four-part module-hiding engine: runtime filter (moduleHiderIds.ts / ModuleHider.ts), build-time screen/panel stubber (vite-plugin-omit-hidden-screens.ts), payload pruner (vite-plugin-omit-hidden-payloads.ts) and changelog sync (changelog-modules.ts).',
+      'The hiding engine, in four parts: a filter at run time that drops hidden modules, a build step that stubs out their screens and panels, a build step that prunes their payload, and the module changelog kept in step.',
     suite: 'src/app/__tests__/moduleHider.test.ts',
     evidence: 'untested',
     hideEffect: 'none',
@@ -159,7 +159,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'backup-vault',
     title: 'Backup vault',
     summary:
-      'Portable checksummed backup envelopes, rolling snapshots and the restore path behind Import/Export.',
+      'Backup files with a checksum that you can carry between devices, rolling snapshots, and the restore path behind Import/Export.',
     suite: 'src/domain/__tests__/backupVault.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
@@ -192,7 +192,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'p2p-sync',
     title: 'LAN device-to-device sync',
     summary:
-      'LAN/WebRTC delta sync plus file and shared-folder delta transfers: two devices on a network pair with Offer/Answer codes, swap changes, no server; passphrase optional. QR opens records or links, never a herd.',
+      'Two devices on one network pair with an offer code and an answer code, then swap only what changed; no server, and a passphrase is optional. Files and shared folders move the same way. QR opens records or links, never a herd.',
     suite: 'src/domain/__tests__/p2pSyncProtocol.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
@@ -203,7 +203,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'cloud-sync',
     title: 'Cloud folder sync',
     summary:
-      'Opt-in Google Drive AppFolder or OneDrive AppRoot sync: delta chunks, rolling backups, memory-only token, 403/507 quota pause.',
+      'Optional sync to the app\'s own folder in Google Drive or OneDrive: only what changed moves, backups roll, the sign-in token stays in memory, and a full or blocked drive pauses sync instead of failing it.',
     suite: 'src/domain/__tests__/cloudAppFolderSync.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
@@ -230,7 +230,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden until a real export proves the import (Bea, 2026-12-21, Kim’s 2026-12-14 rule). The Evans XML export option and card leave the File type selector and hub; the keeper build stubs the importer and writer, so reader and preview leave too, but the export descriptor stays in the shared registry. Unhiding is a later landing after the proof.',
+      'Hidden until a real export proves the import (Bea, 2026-12-21, Kim’s 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 rule). The Evans XML export option and card leave the File type selector and hub; the keeper build stubs the importer and writer, so reader and preview leave too, but the export descriptor stays in the shared registry. ',
   },
   'pedigree-print': {
     id: 'pedigree-print',
@@ -331,7 +331,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hidden by Kim’s HIDE-GROWTH-1 ruling (2026-12-15). Route id — owned by breeding; hides the screen, Breeding page button, top-bar/More links, animal-page Growth Chart button and weight trend chart, herd Compare Rate of Gain button and Litter Weight-Gain Milestones card. Weights, care entries, target curves, milestones stay in backups and imports; Log weight or care stays.',
+      'Hidden by Kim’s 2026-12-21-growth-chart-decision ruling (2026-12-15). Route id — owned by breeding; hides the screen, Breeding page button, top-bar/More links, animal-page Growth Chart button and weight trend chart, herd Compare Rate of Gain button and Litter Weight-Gain Milestones card. Weights and care stay in backups; Log weight or care stays.',
   },
   pedigree: {
     id: 'pedigree',
@@ -575,7 +575,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'rescue-bundle',
     title: 'Rescue Bundle',
     summary:
-      'One-tap Download Rescue Bundle button on the Developer page and quiet link in Backup Copies pack the database image, JSON mirror, rolling safety copies, diagnostics, recent error log and storage lane summary in a zip with honest MANIFEST.txt. Home footer points to Developer.',
+      'One-tap Download Rescue Bundle button on the Developer page and quiet link in Backup Copies pack the database copy, a JSON copy of the same records, rolling safety copies, diagnostics, the recent error log and the storage summary in a zip with honest MANIFEST.txt. Home footer points to Developer.',
     suite: 'src/domain/__tests__/rescueBundleManifest.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
@@ -597,12 +597,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'scoped-cache-reset',
     title: 'Scoped Cache Reset',
     summary:
-      'Path-scoped Scoped Cache Reset panel in Database Health, Photo Pruner & Cache Recovery. Counts workers: “Service workers for this path: 1 to unregister; 1 other-scope worker(s) stay.” Clear App Shell Cache opens a warning that herd records, photos and browser database data are not touched; Confirm Clear App Cache or Cancel (Escape) follows, then “Cleared … Left … Herd records, photos and browser database data were not changed.” Sibling deployments and the pedigree-manual-offline cache stay.',
+      'A cache reset panel in Database Health and Photo Pruner & Cache Recovery that clears only the cache for the page\'s own path. Counts workers: “Service workers for this path: 1 to unregister; 1 other-scope worker(s) stay.” Clear App Shell Cache opens a warning that herd records, photos and browser database data are not touched; Confirm Clear App Cache or Cancel (Escape) follows, then “Cleared … Left … Herd records, photos and browser database data were not changed.” Sibling deployments and the pedigree-manual-offline cache stay.',
     suite: 'src/domain/__tests__/scopedCacheFilter.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden Database Health, Photo Pruner & Cache Recovery omits the Scoped Cache Reset preview and button, and the panel module is stubbed out of the keeper build. Reset DB Connection (Keep Data), Purge Stale Caches + Retain Backup and Purge & Rebuild Local DB (Auto-Backup First) stay. Clearing is path-scoped and never deletes IndexedDB, OPFS or localStorage herd data.',
+      'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route: while hidden Database Health, Photo Pruner & Cache Recovery omits the Scoped Cache Reset preview and button, and the panel is left out of the keeper build. Reset DB Connection (Keep Data), Purge Stale Caches + Retain Backup and Purge & Rebuild Local DB (Auto-Backup First) stay. Clearing stays inside the cache paths it names and never deletes IndexedDB, OPFS or localStorage herd data.',
   },
   'linebreeding-map': {
     id: 'linebreeding-map',

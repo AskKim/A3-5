@@ -389,7 +389,7 @@ export function CalendarImportModal({
     setSourceEvents([]);
     if (!/\.ics$/i.test(file.name) && !/^text\/calendar$/i.test(file.type.trim())) {
       setReadBusy(null);
-      setReadError(`“${safeName}” is not a calendar .ics file.`);
+      setReadError(`“${safeName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`);
       return;
     }
     if (file.size > MAX_ICS_FILE_BYTES) {

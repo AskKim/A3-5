@@ -236,6 +236,10 @@ describe('WO-14 SampleHerdTourCard & WO-19 FirstRunBackupCard', () => {
       />
     );
     expect(screen.getByText('Save a safety copy of your herd')).toBeTruthy();
+    const habit = screen.getByRole('list', { name: 'First backup habit' });
+    expect(habit.textContent).toContain('Save one backup copy.');
+    expect(habit.textContent).toContain('Check that it opens and your herd is inside.');
+    expect(screen.getByRole('button', { name: 'Open Backup & Save Copy' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(screen.queryByRole('region', { name: 'Backup setup reminder' })).toBeNull();
