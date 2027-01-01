@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Read this before your first landing.** Direct pushes to `main` are blocked, and a green local run can still be quarantined by the train. Everything you need to land cleanly on the first try is on this page.
 
+**Run the gates on your branch before you queue it (Kim, 2026-12-31).** A `queue-*` branch is not a test run. Pushing a branch the gates have never seen is the commonest way a branch goes red: it lands in `failed-*`, and every other branch waits while someone fixes it. Run the checks the train runs, on your branch with `origin/main` merged in, and fix what fails before you push. Section 2 has the list.
+
 ## PART 1 — FOR HUMANS
 
 `main` accepts changes from one process only: the **Merge Train**. Instead of pushing to `main` or waiting for a pull request review, an agent runs `npm run land`. That pushes the commit to a temporary `queue-*` branch, runs a quick parallel pre-check, and wakes the Merge Train.
@@ -30,22 +32,35 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
 
 ### 2. Before you queue (hygiene & pre-flight)
 
+**The gates come first, as a test on your branch.** The queue exists to land a branch that already passes, and the train's own run is the last check, not the first one. Run the gate commands below locally, on your branch with `origin/main` merged in, and read their output. When a gate fails, fix it on the branch, commit, and run the gates again. Only then push the `queue-*` branch. A branch that skipped this step is what turns `main` red and quarantines a whole batch (Kim, 2026-12-31).
+
 `npm run land` refuses a dirty tree, conflict markers (`<<<<<<<`), stray artifacts (`verify:landing-tree`), a missing or stale startup `npm run rules:load` receipt, and a missing or stale separate landing receipt from `npm run rules:load -- --landing` (covering this page). Do these five things before queuing so your branch lands cleanly instead of bouncing to `failed-*`:
 
 1. **Keep the tree clean:** Keep scratch/temp files in `/tmp`, never inside the repo. Delete any stray downloads, screenshots, demo ZIPs, exported backups, temporary worktrees, or background dev servers before committing (`git status` must be clean).
 2. **Confirm prior landings & sync with `origin/main`:** Confirm your previous commit is on `origin/main` before starting new work. Before queuing, run `git fetch origin main && git merge origin/main`, resolve conflicts per file (never `-s ours` or `git checkout --ours .`), and commit the regenerated files that `scripts/post-git-merge.sh` rebuilds.
 3. **One branch, one slice:** Batch small edits into one landing per finished slice instead of queuing many tiny commits.
 4. **Inspect UI changes first:** If your branch changes what users see, load the changed route in a browser (phone + desktop widths, console open) before queuing (`AGENTS.md` §5.3).
-5. **Run the pre-queue checks (especially what local habits miss):**
+5. **Run the gates on the branch before queuing, and make each one pass:**
    ```bash
    npm run rules:load
    npm run rules:load -- --landing
    npm run verify:landing-tree
    node prompts/preflight/uni/scripts/gen-preflight.mjs --check
+   npm run preflight:lint
    npm run verify:gates -- --skip-build   # add --docs-only for strictly non-bundled docs
    ```
+   - For code/config changes, run what the train runs after its fast gates, and make each pass before queuing:
+     ```bash
+     npm run verify:fast
+     npm run verify:audit-budget -- --build
+     npm run verify:syntax-floor
+     npm run verify:bundle-budget -- --reuse-keeper-dist
+     npm run verify:test-baseline
+     ```
+     Add `npm run relock:boot` if a boot-locked file was intentionally changed, and `npm run build` if you need the full build.
    - `gen-preflight.mjs` without `--check` prints `drifted:` and still exits 0; use `--check` locally (the train's `preflight:lint` catches drift).
-   - For code/config changes, also run `npm run verify:fast` and `npm run build` (and `npm run relock:boot` if a boot-locked file was intentionally changed).
+   - A generated file the train rebuilds (see `scripts/merge-integrity.json#regeneratedPaths`) must be regenerated on the branch and committed, or a gate that counts it fails in the train. A new test file is one example: it changes the inventory counts in `docs/knowledge/01-system-overview.md`.
+   - Report what you ran and what it printed. "The gates passed locally" means these commands ran on this branch and passed.
 
 ### 3. What the train actually runs
 
