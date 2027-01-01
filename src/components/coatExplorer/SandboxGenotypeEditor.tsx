@@ -16,6 +16,7 @@ import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import {
   buildPresetGenotypeWithConfirmations,
   parseGenotypeString,
+  parseGenotypeStringWithUnmatchedTokens,
   setLocusInGenotypeString,
   type SpeciesGeneticsSpec,
   type VarietyPresetDefinition,
@@ -25,7 +26,7 @@ import type { Animal, BiologicalSex, SpeciesProfile } from '../../domain/models'
 import { VarietyIdentifierModal } from '../common/VarietyIdentifierModal';
 
 const LOCUS_SELECT_CLASS: string =
-  'flex-1 min-w-0 min-h-[32px] px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono';
+  'flex-1 min-w-0 min-h-11 px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono';
 
 interface SandboxGenotypeEditorProps {
   idPrefix: string;
@@ -75,6 +76,31 @@ export function SandboxGenotypeEditor({
     return map;
   }, [genotypeRaw, speciesProfile.name]);
 
+  const commitGenotypeEdit = (next: string) => {
+    setStagedPreset(null);
+    setStagedChecks({});
+    onChangeGenotype(next);
+  };
+
+  const commitLocusEdit = (locus: string, allele1: string, allele2: string) => {
+    const rewritten = setLocusInGenotypeString(
+      genotypeRaw,
+      locus,
+      allele1,
+      allele2,
+      speciesProfile.name,
+      sex
+    );
+    const { unmatchedTokens } = parseGenotypeStringWithUnmatchedTokens(
+      genotypeRaw,
+      speciesProfile.name
+    );
+    const preserved = unmatchedTokens.length
+      ? `${rewritten}${rewritten ? ' ' : ''}${unmatchedTokens.join(' ')}`
+      : rewritten;
+    commitGenotypeEdit(preserved);
+  };
+
   const handleSelectPreset = (varietyName: string) => {
     if (!varietyName) return;
     const preset = varietyPresets.find((p) => p.variety === varietyName);
@@ -83,9 +109,7 @@ export function SandboxGenotypeEditor({
       setStagedPreset(preset);
       setStagedChecks({});
     } else {
-      setStagedPreset(null);
-      setStagedChecks({});
-      onChangeGenotype(preset.conservativeGenotype);
+      commitGenotypeEdit(preset.conservativeGenotype);
     }
   };
 
@@ -94,19 +118,16 @@ export function SandboxGenotypeEditor({
     const confirmedLoci = Object.entries(stagedChecks)
       .filter(([, checked]) => checked)
       .map(([locus]) => locus);
-    onChangeGenotype(
+    commitGenotypeEdit(
       buildPresetGenotypeWithConfirmations(stagedPreset, confirmedLoci, speciesProfile.name)
     );
-    setStagedPreset(null);
-    setStagedChecks({});
   };
 
   const handleSeedFromHerd = (animalId: string) => {
     if (!animalId) return;
     const picked = herdPool.find((a) => a.id === animalId);
-    if (!picked) return;
-    setStagedPreset(null);
-    onChangeGenotype(picked.genotypeRaw || '');
+    if (!picked || !picked.genotypeRaw?.trim()) return;
+    commitGenotypeEdit(picked.genotypeRaw);
   };
 
   const borderClass =
@@ -133,7 +154,7 @@ export function SandboxGenotypeEditor({
               aria-label={`Copy genotype from ${speciesProfile.name} herd for ${title}`}
               value=""
               onChange={(e) => handleSeedFromHerd(e.target.value)}
-              className="min-h-[32px] max-w-[190px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px]"
+              className="min-h-11 max-w-[190px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
             >
               <option value="">Seed from herd...</option>
               {herdPool.map((a) => (
@@ -149,7 +170,7 @@ export function SandboxGenotypeEditor({
               <button
                 type="button"
                 onClick={() => setVarietyHelperOpen(true)}
-                className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
               >
                 <HelpCircle className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 Help identify color
@@ -158,7 +179,7 @@ export function SandboxGenotypeEditor({
                 aria-label={`Load variety preset for ${title}`}
                 value=""
                 onChange={(e) => handleSelectPreset(e.target.value)}
-                className="min-h-11 max-w-[200px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px]"
+                className="min-h-11 max-w-[200px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
               >
                 <option value="">Variety preset...</option>
                 {varietyPresets.map((preset) => (
@@ -179,11 +200,8 @@ export function SandboxGenotypeEditor({
           {genotypeRaw.trim() && (
             <button
               type="button"
-              onClick={() => {
-                setStagedPreset(null);
-                onChangeGenotype('');
-              }}
-              className="min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1"
+              onClick={() => commitGenotypeEdit('')}
+              className="min-h-11 px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" aria-hidden="true" />
               Clear
@@ -197,7 +215,7 @@ export function SandboxGenotypeEditor({
           <div className="font-semibold text-[var(--workspace-ink)]">
             Verify Optional Modifiers for &ldquo;{stagedPreset.variety}&rdquo;
           </div>
-          <div className="text-[11px] text-[var(--workspace-muted)]">
+          <div className="text-xs text-[var(--workspace-muted)]">
             Preview:{' '}
             <code className="font-mono text-[var(--workspace-ink)]">
               {buildPresetGenotypeWithConfirmations(
@@ -212,7 +230,7 @@ export function SandboxGenotypeEditor({
           {(stagedPreset.optionalConfirmations || []).map((opt) => (
             <label
               key={opt.locus}
-              className="flex items-start gap-2 p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] cursor-pointer"
+              className="flex items-start gap-2 min-h-11 p-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] cursor-pointer"
             >
               <input
                 type="checkbox"
@@ -227,7 +245,7 @@ export function SandboxGenotypeEditor({
               />
               <span>
                 <strong className="text-[var(--workspace-ink)]">{opt.label}</strong>
-                <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                <span className="block text-xs text-[var(--workspace-muted)] mt-0.5">
                   {opt.explanation}
                 </span>
               </span>
@@ -240,14 +258,14 @@ export function SandboxGenotypeEditor({
                 setStagedPreset(null);
                 setStagedChecks({});
               }}
-              className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
+              className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={applyCoatExplorerPreset}
-              className="min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+              className="min-h-11 px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
             >
               Apply Preset
             </button>
@@ -268,15 +286,18 @@ export function SandboxGenotypeEditor({
               spec.loci.map(() => '__').join(' ')
             }
             value={genotypeRaw}
-            onChange={(e) => onChangeGenotype(e.target.value)}
-            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            onChange={(e) => commitGenotypeEdit(e.target.value)}
+            className="w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
           />
         </div>
         <button
           type="button"
           onClick={() => setShowLocusGrid((v) => !v)}
           aria-expanded={showLocusGrid}
-          className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+          className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
         >
           {showLocusGrid ? 'Hide Loci' : `Edit ${spec.loci.length} Loci`}
         </button>
@@ -285,7 +306,7 @@ export function SandboxGenotypeEditor({
       <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2 text-xs">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <span className="text-[11px] text-[var(--workspace-muted)]">Predicted Coat:</span>{' '}
+            <span className="text-xs text-[var(--workspace-muted)]">Estimated coat:</span>{' '}
             <span
               className={`font-semibold ${
                 evaluation.hasInsufficientLoci
@@ -297,29 +318,29 @@ export function SandboxGenotypeEditor({
             </span>
           </div>
           {!evaluation.hasInsufficientLoci && evaluation.normalizedGenotype && (
-            <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
+            <span className="font-mono text-xs text-[var(--workspace-muted)]">
               {evaluation.normalizedGenotype}
             </span>
           )}
         </div>
 
         {!evaluation.hasInsufficientLoci && evaluation.unverifiedCoreLoci.length > 0 && (
-          <div className="text-[11px] text-[var(--workspace-terracotta)]">
-            Unverified core loci ({evaluation.unverifiedCoreLoci.join(', ')}) — prediction assumes
+          <div className="text-xs text-[var(--workspace-terracotta)]">
+            Unverified core loci ({evaluation.unverifiedCoreLoci.join(', ')}) — estimate assumes
             dominant/default expression where blank.
           </div>
         )}
 
         {evaluation.recessiveCarriers.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[10px] font-medium text-[var(--workspace-muted)]">
+            <span className="text-xs font-medium text-[var(--workspace-muted)]">
               Hidden / Heterozygous Carriers:
             </span>
             {evaluation.recessiveCarriers.map((c) => (
               <span
                 key={`${c.locus}-${c.allele}`}
                 title={`${c.locusName} (${c.pair}): ${c.description}`}
-                className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 font-mono text-[10px] text-[var(--workspace-ink)]"
+                className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 font-mono text-xs text-[var(--workspace-ink)]"
               >
                 {c.locus}: carries {c.allele} ({c.pair})
               </span>
@@ -332,7 +353,7 @@ export function SandboxGenotypeEditor({
             {evaluation.healthAlerts.map((alert, idx) => (
               <div
                 key={`${alert.title}-${idx}`}
-                className={`p-2 rounded-lg border text-[11px] ${
+                className={`p-2 rounded-lg border text-xs ${
                   alert.severity === 'danger'
                     ? 'bg-[var(--workspace-danger)]/10 border-[var(--workspace-danger)] text-[var(--workspace-ink)]'
                     : alert.severity === 'warning'
@@ -353,7 +374,7 @@ export function SandboxGenotypeEditor({
                   )}
                   <span>{alert.title}</span>
                 </div>
-                <p className="text-[10px] text-[var(--workspace-muted)] mt-0.5">{alert.detail}</p>
+                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">{alert.detail}</p>
               </div>
             ))}
           </div>
@@ -393,7 +414,7 @@ export function SandboxGenotypeEditor({
                 title={locusDef.description}
                 className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1"
               >
-                <div className="flex items-center justify-between gap-1 text-[11px]">
+                <div className="flex items-center justify-between gap-1 text-xs">
                   <span className="font-semibold text-[var(--workspace-ink)] truncate">
                     <span className="font-mono">{locusDef.locus}</span> · {locusDef.name}
                   </span>
@@ -402,42 +423,20 @@ export function SandboxGenotypeEditor({
                   <select
                     aria-label={`${title} ${locusDef.name} allele 1`}
                     value={a1}
-                    onChange={(e) =>
-                      onChangeGenotype(
-                        setLocusInGenotypeString(
-                          genotypeRaw,
-                          locusDef.locus,
-                          e.target.value,
-                          a2,
-                          speciesProfile.name,
-                          sex
-                        )
-                      )
-                    }
+                    onChange={(e) => commitLocusEdit(locusDef.locus, e.target.value, a2)}
                     className={LOCUS_SELECT_CLASS}
                   >
                     {renderSandboxAlleleOptions()}
                   </select>
                   {isXLinkedMale ? (
-                    <span className="min-h-[32px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono text-[var(--workspace-muted)] inline-flex items-center">
+                    <span className="min-h-11 px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono text-[var(--workspace-muted)] inline-flex items-center">
                       Y
                     </span>
                   ) : (
                     <select
                       aria-label={`${title} ${locusDef.name} allele 2`}
                       value={a2}
-                      onChange={(e) =>
-                        onChangeGenotype(
-                          setLocusInGenotypeString(
-                            genotypeRaw,
-                            locusDef.locus,
-                            a1,
-                            e.target.value,
-                            speciesProfile.name,
-                            sex
-                          )
-                        )
-                      }
+                      onChange={(e) => commitLocusEdit(locusDef.locus, a1, e.target.value)}
                       className={LOCUS_SELECT_CLASS}
                     >
                       {renderSandboxAlleleOptions()}
