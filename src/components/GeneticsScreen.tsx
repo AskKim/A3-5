@@ -119,7 +119,7 @@ export function GeneticsScreen({
           </button>
         </div>
 
-        <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
           {showTestCandidatesOnly
             ? `Showing ${testCandidates.length} active test ${testCandidates.length === 1 ? 'candidate' : 'candidates'} ranked by offspring count.`
             : `${carrierRows.length} carrier ${carrierRows.length === 1 ? 'record' : 'records'} shown · ${testCandidates.length} active test ${testCandidates.length === 1 ? 'candidate' : 'candidates'}.`}
@@ -187,10 +187,10 @@ export function GeneticsScreen({
             </p>
             <div className="flex flex-wrap items-center gap-2">
               {openHerd && (
-                <button type="button" onClick={openHerd} className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Open Herd</button>
+                <button type="button" onClick={openHerd} className="min-h-11 px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5">Open Herd</button>
               )}
               {addRabbit && (
-                <button type="button" onClick={addRabbit} className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-white text-xs font-semibold inline-flex items-center gap-1.5">Add Rabbit</button>
+                <button type="button" onClick={addRabbit} className="min-h-11 px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-white text-xs font-semibold inline-flex items-center gap-1.5">Add {speciesProfile.name}</button>
               )}
             </div>
             <SampleDataModuleNote />

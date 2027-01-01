@@ -137,11 +137,13 @@ export function CoatExplorerSandbox({
     return simulatePairingGenetics(hypoSire, hypoDam, speciesProfile.name);
   }, [spec, mode, speciesProfile.name, speciesProfile.maleLabel, speciesProfile.femaleLabel, sireRaw, damRaw]);
 
-  const canSeedFromActiveLogger = Boolean(activeSire?.genotypeRaw || activeDam?.genotypeRaw);
+  const canSeedFromActiveLogger = Boolean(
+    activeSire?.genotypeRaw?.trim() || activeDam?.genotypeRaw?.trim()
+  );
 
   const handleSeedBothFromLogger = () => {
-    if (activeSire) setSireRaw(activeSire.genotypeRaw || '');
-    if (activeDam) setDamRaw(activeDam.genotypeRaw || '');
+    if (activeSire?.genotypeRaw?.trim()) setSireRaw(activeSire.genotypeRaw);
+    if (activeDam?.genotypeRaw?.trim()) setDamRaw(activeDam.genotypeRaw);
     setMode('cross');
     setIsExpanded(true);
   };
@@ -168,8 +170,8 @@ export function CoatExplorerSandbox({
             <ColorGeneticsNotice compact />
           </div>
           <p className="text-xs text-[var(--workspace-muted)]">
-            What-If genotype playground for {speciesProfile.name} — experiment with hypothetical
-            loci, presets, and test crosses with zero database writes or temporary animal records.
+            Experimental estimate playground for {speciesProfile.name} — try hypothetical loci,
+            presets, and test crosses. Results are estimates, not facts, and nothing is saved.
           </p>
         </div>
 
@@ -187,7 +189,7 @@ export function CoatExplorerSandbox({
                   setMode('single');
                   setIsExpanded(true);
                 }}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${sandboxModeButtonClass(mode === 'single')}`}
+                className={`min-h-11 px-3 py-1 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${sandboxModeButtonClass(mode === 'single')}`}
               >
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
                 Single Genotype
@@ -199,7 +201,7 @@ export function CoatExplorerSandbox({
                   setMode('cross');
                   setIsExpanded(true);
                 }}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${sandboxModeButtonClass(mode === 'cross')}`}
+                className={`min-h-11 px-3 py-1 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5 ${sandboxModeButtonClass(mode === 'cross')}`}
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
                 What-If Cross
@@ -211,7 +213,7 @@ export function CoatExplorerSandbox({
             type="button"
             aria-expanded={isExpanded}
             onClick={() => setIsExpanded((v) => !v)}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+            className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
           >
             {isExpanded ? (
               <>
@@ -230,7 +232,7 @@ export function CoatExplorerSandbox({
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs">
           <p className="text-[var(--workspace-muted)]">
             <strong className="text-[var(--workspace-ink)]">{speciesProfile.name}</strong> uses custom
-            species rules — built-in coat color locus presets and Rabbit Punnett rules are not
+            species rules — built-in coat color locus presets and built-in Punnett rules are not
             applied. You can still jot temporary DNA or color notes below without saving an animal
             record.
           </p>
@@ -244,7 +246,7 @@ export function CoatExplorerSandbox({
               value={customNotesRaw}
               onChange={(e) => setCustomNotesRaw(e.target.value)}
               placeholder={`Temporary ${speciesProfile.name} color / DNA scratchpad (not saved)...`}
-              className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
+              className="w-full min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
             />
           </div>
         </div>
@@ -268,7 +270,7 @@ export function CoatExplorerSandbox({
                     type="button"
                     aria-pressed={singleSex === sexOpt}
                     onClick={() => setSingleSex(sexOpt)}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
+                    className={`min-h-11 px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${
                       singleSex === sexOpt
                         ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
                         : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -309,7 +311,7 @@ export function CoatExplorerSandbox({
                 <button
                   type="button"
                   onClick={handleSeedBothFromLogger}
-                  className="min-h-11 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-ink)] hover:brightness-95 sm:min-h-[32px]"
+                  className="min-h-11 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] px-2.5 py-1 text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95"
                 >
                   Copy Active Logger Parents
                 </button>
@@ -317,7 +319,7 @@ export function CoatExplorerSandbox({
               <button
                 type="button"
                 onClick={handleSwapParents}
-                className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[11px] font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 sm:min-h-[32px]"
+                className="min-h-11 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
               >
                 <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
                 Swap Sire &amp; Dam
@@ -359,11 +361,16 @@ export function CoatExplorerSandbox({
           {crossSimulation && (
             <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
-                  What-If {crossSimulation.speciesName} Offspring Projections
-                </h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
+                    What-If {crossSimulation.speciesName} Offspring Projections
+                  </h3>
+                  <span className="text-xs font-medium text-[var(--workspace-muted)]">
+                    Estimate only — not a fact
+                  </span>
+                </div>
                 {crossSimulation.hasUnknownAlleles && (
-                  <span className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
+                  <span className="text-xs text-[var(--workspace-terracotta)] font-medium">
                     Contains unverified &lsquo;_&rsquo; allele slots
                   </span>
                 )}
@@ -383,7 +390,7 @@ export function CoatExplorerSandbox({
                       }`}
                     >
                       <div className="font-semibold text-[var(--workspace-ink)]">{alert.title}</div>
-                      <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">{alert.detail}</p>
+                      <p className="text-xs text-[var(--workspace-muted)] mt-0.5">{alert.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -394,7 +401,7 @@ export function CoatExplorerSandbox({
                   <div className="font-semibold text-[var(--workspace-ink)]">
                     Provisional &lsquo;_&rsquo; Loci Uncertainty ({crossSimulation.uncertainLociNotes.length})
                   </div>
-                  <ul className="space-y-0.5 text-[11px] text-[var(--workspace-muted)] list-disc pl-4">
+                  <ul className="space-y-0.5 text-xs text-[var(--workspace-muted)] list-disc pl-4">
                     {crossSimulation.uncertainLociNotes.map((note) => (
                       <li key={note}>{note}</li>
                     ))}
@@ -418,7 +425,7 @@ export function CoatExplorerSandbox({
                         >
                           <div className="min-w-0">
                             {ph.sexGroup && (
-                              <><span className="font-mono text-[11px] text-[var(--workspace-slate)]">
+                              <><span className="font-mono text-xs text-[var(--workspace-slate)]">
                                 [{ph.sexGroup}]
                               </span>{' '}</>
                             )}
@@ -427,7 +434,7 @@ export function CoatExplorerSandbox({
                               {ph.genotypeSummary}
                             </span>
                             {ph.hasUnknownCarrier && (
-                              <>{' '}<span className="text-[11px] text-[var(--workspace-terracotta)]">
+                              <>{' '}<span className="text-xs text-[var(--workspace-terracotta)]">
                                 (provisional &lsquo;_&rsquo;)
                               </span></>
                             )}
@@ -453,7 +460,7 @@ export function CoatExplorerSandbox({
                           </span>
                         </div>
                         {lb.sexSplitOutcomes ? (
-                          <div className="font-mono text-[11px] text-[var(--workspace-muted)] space-y-1 tabular-nums">
+                          <div className="font-mono text-xs text-[var(--workspace-muted)] space-y-1 tabular-nums">
                             <div>
                               <span className="font-sans font-medium text-[var(--workspace-slate)]">
                                 Male (XY):
@@ -468,7 +475,7 @@ export function CoatExplorerSandbox({
                             </div>
                           </div>
                         ) : (
-                          <div className="font-mono text-[11px] text-[var(--workspace-muted)] space-y-0.5 tabular-nums">
+                          <div className="font-mono text-xs text-[var(--workspace-muted)] space-y-0.5 tabular-nums">
                             {lb.outcomes.map((o) => (
                               <div key={o.genotype} className="flex justify-between gap-2">
                                 <span className="truncate" title={o.displayLabel || o.genotype}>
