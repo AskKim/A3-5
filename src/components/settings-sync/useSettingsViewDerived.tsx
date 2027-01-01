@@ -84,7 +84,7 @@ export function useSettingsViewDerived(
   // Each jump label is the exact heading the link opens. The backup heading is built from the
   // same module flags its section uses, so the label matches in keeper and dev-preview builds.
   const backupSectionHeading = buildBackupInstallShortcutsLabels({
-    hasBackupHub: Boolean(onOpenImportExportHub),
+    hasBackupHub: isAppRouteEnabled('importExport') && Boolean(onOpenImportExportHub),
     hasSync: peerSyncModuleEnabled || cloudFoldersEnabled,
     hasInstall: smartInstallEnv.kind !== 'hidden' && !isDesktopTauriShell(),
     hasShortcuts: true,

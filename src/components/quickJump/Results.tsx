@@ -28,6 +28,9 @@ function GroupIcon({ group }: { group: QuickJumpItem['group'] }) {
 
 interface QuickJumpResultsProps {
   results: QuickJumpItem[];
+  totalCount: number;
+  expanded: boolean;
+  onExpand: () => void;
   indexed: { byId: Map<string, IndexedEntry> };
   clampedIndex: number;
   optionPrefix: string;
@@ -38,6 +41,9 @@ interface QuickJumpResultsProps {
 
 export function QuickJumpResults({
   results,
+  totalCount,
+  expanded,
+  onExpand,
   indexed,
   clampedIndex,
   optionPrefix,
@@ -111,6 +117,15 @@ export function QuickJumpResults({
           </button>
         );
       })}
+      {!expanded && totalCount > results.length && (
+        <button
+          type="button"
+          onClick={onExpand}
+          className="w-full min-h-12 px-3.5 py-3 text-left text-sm font-medium text-(--workspace-ink) hover:bg-(--workspace-subtle) border-t border-(--workspace-border) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--workspace-sage)"
+        >
+          {`Show all ${totalCount} matches`}
+        </button>
+      )}
     </>
   );
 }

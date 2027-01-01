@@ -20,6 +20,10 @@ import { useSettingsSyncFormState } from './useSettingsSyncFormState';
 import { useSettingsCalendarIntegration } from './useSettingsCalendarIntegration';
 import { buildSettingsSaveFeedback } from './useSettingsSaveFeedback';
 import { buildSettingsAppearanceBindings } from './useSettingsAppearanceBindings';
+import {
+  consumePendingSettingsSection,
+  subscribeSettingsSection,
+} from '@utils/quickJumpTrigger';
 
 export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const {
@@ -122,6 +126,13 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     },
     [baseId]
   );
+
+  useEffect(() => {
+    const openSection = (sectionId: string) => jumpToSection(sectionId as SettingsSectionId);
+    const pending = consumePendingSettingsSection();
+    if (pending) openSection(pending);
+    return subscribeSettingsSection(openSection);
+  }, [jumpToSection]);
 
   const [
     workspaceName, setWorkspaceName, breederName, setBreederName, breederEmail, setBreederEmail,

@@ -23,10 +23,38 @@ import {
 } from '../../domain/quickJumpIndex';
 import { ROUTE_TITLES, type WorkspaceRoute } from '../../hooks/workspaceStore/workspaceRoutes';
 
-import { ACTIVE_SCREEN_KEYWORDS, ALL_ROUTE_IDS, type IndexedEntry, type QuickJumpTarget } from './shared';
+import { ACTIVE_SCREEN_KEYWORDS, ALL_ROUTE_IDS, SETTINGS_SECTION_ENTRIES, type IndexedEntry } from './shared';
 
 function stripLeadingHash(raw: string): string {
   return raw.replace(/^#+/, '').trim();
+}
+
+function multiSpeciesKeywords(
+  route: string,
+  profiles: WorkspaceSnapshot['speciesProfiles']
+): string {
+  if (profiles.length === 0) return '';
+  const names = profiles.map((p) => p.name).join(' ');
+  const births = profiles.map((p) => `${p.birthEventLabel} ${p.offspringLabel}`).join(' ');
+  const parents = profiles.map((p) => `${p.maleLabel} ${p.femaleLabel}`).join(' ');
+  const breeds = profiles.flatMap((p) => p.exampleBreeds ?? []).join(' ');
+  if (route === 'herd') return `${names} ear tag tattoo id ${breeds} ${parents}`;
+  if (route === 'breeding' || route === 'growth' || route === 'calendar') {
+    return `${names} ${births} ${parents}`;
+  }
+  if (
+    route === 'pedigree' ||
+    route === 'genetics' ||
+    route === 'shows' ||
+    route === 'e-legs' ||
+    route === 'reports'
+  ) {
+    return `${names} ${parents} ear tag tattoo id ${breeds}`;
+  }
+  if (route === 'tasks' || route === 'memo' || route === 'journal' || route === 'dashboard') {
+    return `${names} ${births}`;
+  }
+  return names;
 }
 
 export function useQuickJumpIndex(
@@ -44,7 +72,7 @@ export function useQuickJumpIndex(
       if (route === 'judge' && !snapshot.settings.enableJudgeNotebook) continue;
       const id = `screen:${route}`;
       const title = ROUTE_TITLES[route];
-      const extraKeywords = ACTIVE_SCREEN_KEYWORDS[route] ?? '';
+      const extraKeywords = `${ACTIVE_SCREEN_KEYWORDS[route] ?? ''} ${multiSpeciesKeywords(route, snapshot.speciesProfiles)}`.trim();
       const item: QuickJumpItem = {
         id,
         group: 'screen',
@@ -54,6 +82,22 @@ export function useQuickJumpIndex(
       };
       items.push(item);
       byId.set(id, { item, target: { kind: 'screen', route } });
+    }
+
+    if (isRouteEnabled('settings')) {
+      for (const section of SETTINGS_SECTION_ENTRIES) {
+        if (section.id === 'calendar' && !isRouteEnabled('calendar')) continue;
+        const id = `settings:${section.id}`;
+        const item: QuickJumpItem = {
+          id,
+          group: 'screen',
+          title: section.title,
+          subtitle: 'Settings section',
+          keywords: `${section.title} ${section.keywords}`.toLowerCase(),
+        };
+        items.push(item);
+        byId.set(id, { item, target: { kind: 'settings', sectionId: section.id } });
+      }
     }
 
     if (isRouteEnabled('herd')) {

@@ -18,6 +18,36 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed T2-07a on A3-5 main: calm Home alert slot, Pause App Updates wording, Bench label clarity, 44px shortcut controls and shortcut grid; fix commit d7f61dc51a, merge 580737462e.
+- Ref: T2-07a; fix d7f61dc51a, merge 580737462e.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed pending save mark work on A3-5 main: breeding save mark in useBreeding.ts and breeding tests, merge b2dd6170c0.
+- Ref: pending save mark; b2dd6170c0.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed dana fifth order slice T2-07d on A3-5 main: Simple 3-Screen Mode and a checkable first-backup habit (867d47144), merge d0241f72a.
+- Ref: dana-fifth-t207d; d0241f72a.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed dana fifth order slice T2-07b on A3-5 main; merge commit 5bc5e9eea.
+- Ref: dana-fifth-t207b; 5bc5e9eea.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Merged dana fifth orders work to A3-5 main; merge commit ae7402a35.
+- Ref: dana-fifth-orders; merge ae7402a35.
+- Do not repeat: Nothing.
+
 ### 2026-12-30 09:12 CST — dana
 
 - Did: R10(b) split src/components/SuggestionsBacklogScreen.tsx (924 lines / 37,686 B) into host SuggestionsBacklogScreen.tsx (261 lines / 15,250 B; keeps exported SuggestionsBacklogScreen and SuggestionsBacklogScreenProps) plus new folder src/components/suggestions/: IdeaCaptureComposer.tsx (200 lines / 7,827 B; composer and props interface), BacklogSectionsView.tsx (105 lines / 4,302 B; sections view and props interface), shared.ts (29 lines / 1,858 B; SHARED_CLASS_1..15 as short-keyed CLASSES table plus fieldLengthHint), useSuggestionsBacklogScreen.ts (200 lines / 8,296 B; state, refs and handlers). Folder total 795 lines / 37,533 B vs 39,570 B cap; every file under 300 lines; pure move with no behaviour, copy, styling or dependency change; contentPluginManifest.ts and chunk-budget.json untouched; header JSX stayed in host to keep cached bytes flat. Checks: tsc PASS; focused suggestions backlog/port/paths and component residual tests 87 PASS; verify:fast PASS (19 test files / 296 tests + gates green); verify:layers PASS; verify-bundle-budget PASS (dev preview budget 115 chunks, 656 edges, precache 109 entries / 5020 KiB, boot 17 chunks / 1181 KiB; keeper 105 chunks, 582 edges, precache 99 entries / 4668 KiB, boot 16 chunks / 1178 KiB; main 1ef125e27 measured the same 5020 KiB precache). Split commit aa9c6eea6; merge-up 55a1675ab; landing merge cf2c6f49b3f78d1effddfb1a2c38ead73b8eb1f7.
