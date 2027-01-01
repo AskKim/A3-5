@@ -64,33 +64,6 @@ export interface FullBinderPackPedigreeRow {
   readonly text: string;
 }
 
-export interface FullBinderPackInput {
-  readonly animals?: readonly unknown[];
-  readonly records?: readonly unknown[];
-  readonly careLogs?: readonly CareLog[] | readonly unknown[];
-  readonly logs?: readonly unknown[];
-  readonly cages?: readonly CageLocation[] | readonly unknown[];
-  readonly locations?: readonly unknown[];
-  readonly animalPhotos?: readonly AnimalPhoto[] | readonly unknown[];
-  readonly photos?: readonly unknown[];
-  readonly speciesName?: string;
-  readonly species?: string;
-  readonly workspaceName?: string;
-  readonly workspace?: string;
-  readonly settings?: Partial<WorkspaceSettings> | null;
-  readonly snapshot?: WorkspaceSnapshot | null;
-  readonly todayIso?: string;
-  readonly printedOnIso?: string;
-  readonly dateIso?: string;
-  readonly includePedigrees?: boolean;
-  readonly include3GenPedigrees?: boolean;
-  readonly pedigrees?: boolean;
-  readonly generations?: number;
-  readonly farmName?: string;
-  readonly emergencyContacts?: readonly FullBinderPackEmergencyContact[] | readonly unknown[];
-  readonly contacts?: readonly unknown[];
-}
-
 export interface FullBinderPackDocument {
   readonly title: string;
   readonly filename: string;

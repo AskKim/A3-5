@@ -18,6 +18,35 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed T2-07a on A3-5 main: calm Home alert slot, Pause App Updates wording, Bench label clarity, 44px shortcut controls and shortcut grid; fix commit d7f61dc51a, merge 580737462e.
+- Ref: T2-07a; fix d7f61dc51a, merge 580737462e.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed pending save mark work on A3-5 main: breeding save mark in useBreeding.ts and breeding tests, merge b2dd6170c0.
+- Ref: pending save mark; b2dd6170c0.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed dana fifth order slice T2-07d on A3-5 main: Simple 3-Screen Mode and a checkable first-backup habit (867d47144), merge d0241f72a.
+- Ref: dana-fifth-t207d; d0241f72a.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Landed dana fifth order slice T2-07b on A3-5 main; merge commit 5bc5e9eea.
+- Ref: dana-fifth-t207b; 5bc5e9eea.
+- Do not repeat: Nothing.
+
+### 2027-01-01 00:22 CST — dana
+
+- Did: Merged dana fifth orders work to A3-5 main; merge commit ae7402a35.
+- Ref: dana-fifth-orders; merge ae7402a35.
+- Do not repeat: Nothing.
 ### 2027-01-01 11:37 CST — dana
 
 - Did: T3-02c built on branch dana-fifth-t302c: the 3-2-1 guide covers iPhone/iPad iOS Safari (Save to Files, AirDrop, Email to yourself), Android and Windows; vault cards say browser-stored copies can disappear when browser data is cleared, pass the real last backup export date, and give non-OPFS Open Backup Copy a read-only count preview; StorageForecastCard shows honest space ranges and a Bounce Right Back readiness check from the shared storageForecast math.

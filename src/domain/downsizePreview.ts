@@ -9,31 +9,6 @@
  * Pure helper for a read-only "what if I sell or downsize" preview.
  */
 
-export interface DownsizeAnimal {
-  readonly id?: unknown;
-  readonly cageId?: unknown;
-  readonly cageLocation?: unknown;
-  readonly cage?: unknown;
-  readonly plannedSaleDownsize?: unknown;
-  readonly salePrice?: unknown;
-  readonly [key: string]: unknown;
-}
-
-export interface DownsizeFeedLog {
-  readonly date?: unknown;
-  readonly dateIso?: unknown;
-  readonly quantity?: unknown;
-  readonly amount?: unknown;
-  readonly value?: unknown;
-  readonly [key: string]: unknown;
-}
-
-export interface DownsizePreviewInput {
-  readonly animals?: readonly unknown[] | null;
-  readonly feedLogs?: readonly unknown[] | null;
-  readonly asOfDate?: unknown;
-}
-
 export interface DownsizePreviewResult {
   readonly cagesFreed: number;
   readonly feedSavedPerMonth: number;

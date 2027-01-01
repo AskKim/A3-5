@@ -31,6 +31,7 @@ import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
+import type { ImportExportHubSection } from '../ImportExportHubScreen';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
@@ -258,7 +259,7 @@ const backupStatus: BackupStatusEvaluation = {
   latestChangeLabel: 'Yesterday',
 };
 
-function renderSettings() {
+function renderSettings(onOpenImportExportHub?: (section?: ImportExportHubSection) => void) {
   render(
     <SettingsAndSyncScreen
       snapshot={snapshot}
@@ -272,6 +273,7 @@ function renderSettings() {
       onDeleteSpecies={vi.fn()}
       onDownloadTimestampedSpeciesBackup={vi.fn()}
       onOpenHealthReference={vi.fn()}
+      onOpenImportExportHub={onOpenImportExportHub}
     />
   );
 }
@@ -538,6 +540,19 @@ describe('module gating — wiki / local library', () => {
     FORCED_ENABLED.delete(HEALTH_MODULE_ID);
     FORCED_ENABLED.delete('growth');
     HIDDEN_MODULES.add(HIDDEN_MODULE_ID);
+  });
+
+  it('drops Import/Export buttons in Settings when the importExport module is hidden', () => {
+    HIDDEN_MODULES.add('importExport');
+    renderSettings(vi.fn());
+    expect(screen.queryByRole('button', { name: 'Import/Export' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open Import/Export' })).toBeNull();
+    cleanup();
+
+    HIDDEN_MODULES.delete('importExport');
+    renderSettings(vi.fn());
+    expect(screen.getByRole('button', { name: 'Import/Export' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open Import/Export' })).toBeTruthy();
   });
 
   it('drops both Settings entry points', () => {

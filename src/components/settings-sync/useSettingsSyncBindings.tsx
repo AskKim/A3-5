@@ -123,6 +123,15 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     [baseId]
   );
 
+  useEffect(() => {
+    window._s = jumpToSection as Window['_s'];
+    if (window._q) window._s!(window._q);
+    window._q = undefined;
+    return () => {
+      window._s = undefined;
+    };
+  }, [jumpToSection]);
+
   const [
     workspaceName, setWorkspaceName, breederName, setBreederName, breederEmail, setBreederEmail,
     breederPhone, setBreederPhone, breederAddress, setBreederAddress, breederLocation,
