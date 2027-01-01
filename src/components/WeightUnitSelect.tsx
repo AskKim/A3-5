@@ -73,7 +73,7 @@ export function WeightField({
         placeholder={placeholder}
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
-        className="flex-1 basis-full min-w-[44px] min-h-[48px] px-1 sm:px-2.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs sm:text-sm font-mono tabular-nums"
+        className="flex-1 min-w-[7rem] min-h-[48px] px-2.5 sm:px-3 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs sm:text-sm font-mono tabular-nums"
       />
       <select
         id={`${id}-unit`}
@@ -84,7 +84,7 @@ export function WeightField({
           onValueChange(convertWeightInputUnit(value, unit, nextUnit));
           onUnitChange(nextUnit);
         }}
-        className="basis-full min-h-[48px] min-w-[44px] shrink-0 pl-1 pr-3.5 sm:pl-2 sm:pr-5 py-2 rounded-xl border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
+        className="shrink-0 min-h-[48px] min-w-[44px] pl-3 pr-8 sm:pl-3 sm:pr-9 py-2 rounded-xl border border-[var(--workspace-border)] text-[11px] sm:text-sm font-medium"
       >
         {WEIGHT_UNIT_OPTIONS.map((option) => (
           <option key={option.value} value={option.value} aria-label={option.label}>
