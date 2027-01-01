@@ -374,6 +374,8 @@ export function validateCommunityStarterPackText(text: string): CommunityStarter
   try {
     parsed = JSON.parse(trimmed) as unknown;
   } catch {
+    // A damaged file is the whole answer here: the refusal below names it for the keeper, and the
+    // parser's own message would only repeat that, so nothing is logged.
     return {
       ok: false,
       issues: [{ path: 'file', message: 'This file is not valid JSON. It may be damaged.' }],
