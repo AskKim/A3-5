@@ -46,7 +46,7 @@ export const ADMIN_MODULE_REFERENCE_SCREENS_ROWS = {
     evidence: 'untested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hides Bench, nav/More entries, Dashboard quick action and Bench Mode tile, Herd Bench button, K shortcut; records stay. /bench/ goes Home with no notice. The change lands next build.',
+      'Route id — hides Bench, nav/More entries, Dashboard quick action and Bench Mode tile, Herd Bench button, K shortcut; records stay. /bench/ goes Home with the hidden-module notice. The change lands next build.',
   },
   breeding: {
     id: 'breeding',
@@ -185,7 +185,7 @@ export const ADMIN_MODULE_REFERENCE_SCREENS_ROWS = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Hides Tasks, hub launcher and task block, Home task count, task alert and Week Ahead card, phone More entry, and task naming, calendar export and auto-send controls in Settings; records stay. /tasks/ goes Home without notice.',
+      'Hides Tasks, hub launcher and task block, Home task count, task alert and Week Ahead card, phone More entry, and task naming, calendar export and auto-send controls in Settings; records stay. /tasks/ goes Home with the hidden-module notice.',
   },
   shows: {
     id: 'shows',
