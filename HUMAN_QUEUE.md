@@ -951,7 +951,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N1; raised at one-thing-two-names-2026-12-23.md:32; touches src/components/PrimaryNav.tsx:18; src/components/settings-sync/BackupInstallShortcutsSection.tsx:55
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N1 |
-  - `src/components/PrimaryNav.tsx` :: All Species
+  - `src/app/activeNavParent.ts` :: All Species
 
 ### Choose one name for Herd in the menu and shortcut list
 
@@ -963,7 +963,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N2; raised at one-thing-two-names-2026-12-23.md:30; touches src/components/PrimaryNav.tsx:20; src/components/settings-sync/BackupInstallShortcutsSection.tsx:57
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N2 |
-  - `src/components/PrimaryNav.tsx` :: Herd
+  - `src/app/activeNavParent.ts` :: Herd
 
 ### Choose one name for Pedigree in the menu and shortcut list
 
@@ -975,7 +975,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N3; raised at one-thing-two-names-2026-12-23.md:31; touches src/components/PrimaryNav.tsx:24; src/components/settings-sync/BackupInstallShortcutsSection.tsx:59
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N3 |
-  - `src/components/PrimaryNav.tsx` :: Pedigree
+  - `src/app/activeNavParent.ts` :: Pedigree
 
 ### Choose one name for Dashboard in the menu and shortcut list
 
@@ -987,7 +987,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N4; raised at one-thing-two-names-2026-12-23.md:29; touches src/components/PrimaryNav.tsx:19; src/components/settings-sync/BackupInstallShortcutsSection.tsx:56
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N4 |
-  - `src/components/PrimaryNav.tsx` :: Dashboard
+  - `src/app/activeNavParent.ts` :: Dashboard
 
 ### Choose one name for Bench in the menu and Dashboard card
 
@@ -999,7 +999,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N5; raised at one-thing-two-names-2026-12-23.md:36; touches src/components/PrimaryNav.tsx:21; src/components/speciesDashboard/SpeciesPulseStrip.tsx:175
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N5 |
-  - `src/components/PrimaryNav.tsx` :: Bench
+  - `src/app/activeNavParent.ts` :: Bench
 
 ### Choose one word for the Settings button and page title
 
@@ -1046,7 +1046,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N9; raised at one-thing-two-names-2026-12-23.md:28; touches src/components/PrimaryNav.tsx:19; src/hooks/workspaceStore/workspaceRoutes.ts:64
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N9 |
-  - `src/components/PrimaryNav.tsx` :: Dashboard
+  - `src/app/activeNavParent.ts` :: Dashboard
 
 ### Choose one name for the memo feature
 
@@ -1058,7 +1058,7 @@ Wording choices for the menu, shortcuts, home and Settings doors.
 - **note:** OWNER-CALLS-2026-12-23 row N10; raised at one-thing-two-names-2026-12-23.md:33; touches src/components/PrimaryNav.tsx:25; src/components/SpeciesMemoScreen.tsx:284
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | N10 |
-  - `src/components/PrimaryNav.tsx` :: Memo
+  - `src/app/activeNavParent.ts` :: Memo
 
 ### Choose one word for the System Backup section and buttons
 
@@ -1604,7 +1604,7 @@ Wording choices for breeding statuses, task verbs and Breeding Record.
 - **note:** OWNER-CALLS-2026-12-23 row R6; raised at one-thing-two-names-2026-12-23.md:34; touches src/components/PrimaryNav.tsx:22; src/components/breeding/PairingLoggerSection.tsx:210; src/components/breeding/BreedingLedgerSection.tsx:83
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | R6 |
-  - `src/components/PrimaryNav.tsx` :: Breeding Record
+  - `src/app/activeNavParent.ts` :: Breeding Record
 
 ## E-Legs screen
 

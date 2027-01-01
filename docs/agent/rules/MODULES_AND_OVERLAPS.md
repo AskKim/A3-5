@@ -67,6 +67,17 @@ One list in the repo says what is off, what it is waiting for and who decided. W
 
 Modules may hold things that do not strictly belong together. Kim accepts that on purpose: the alternative is losing work nobody can find again.
 
+## The two local-network sync lanes that are not built
+
+Checked on `main` `76b6fbb`, 2027-01-01. No page under `docs/` and no keeper copy offers sync over a phone hotspot, through a travel mini-router, or a "drawer phone". Both lanes are plans:
+
+- **Phone hotspot.** One phone shares its connection and the two devices trade records over that local network, with no router and no server between them.
+- **Travel mini-router.** A small router joins the devices on one local network away from the house, and they sync the same way.
+
+Both lanes would ride the engine's sync contracts (`@engine/*` sync transports and the delta protocol behind `p2pLanChannel` and `localSyncChannels`), and neither needs a cloud account. Neither is built. `p2p-sync` and `cloud-sync` stay hidden by default, so no keeper reaches a sync screen today and no copy may name either lane as something a keeper can use. Advertising either lane needs two real devices proved on a phone hotspot and on a travel router, then Kim's decision.
+
+The check behind this note: a search of `docs/`, `README.md`, `ARCHITECTURE.md` and `src/` for hotspot, mini-router, travel router, drawer phone, device-to-device and local-network words. The only "hotspot" hits mean a busy part of the code. The `p2p-sync` row in the Admin module reference describes the LAN protocol in the present tense because it is built and tested behind a hidden switch, and the same row says it is not released.
+
 ## Cross-check against the Admin charts
 
 Kim pointed at the charts in the Hide Module Helper. They are real, they are three tables in the code, and checking my page against them changed three things. Measured on `73e3177db`.
