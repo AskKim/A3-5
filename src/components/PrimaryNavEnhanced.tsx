@@ -12,6 +12,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { ChevronDown, Search } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
 import { routeHrefFor } from '../domain/routePaths';
 import { resolveActiveNavRoute } from '../app/activeNavParent';
 import { requestQuickJumpOpen } from '@utils/quickJumpTrigger';
@@ -44,6 +45,8 @@ export function PrimaryNavEnhanced({
   onNavigate: (route: WorkspaceRoute) => void;
 }) {
   const activeRoute = resolveActiveNavRoute(route);
+  // Subscribe to browser-local sandbox module overrides so nav entries re-render on toggle.
+  const sandboxOverrides = useSandboxModuleOverrides();
   const menuId = useId();
   const moreBtnRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -52,7 +55,7 @@ export function PrimaryNavEnhanced({
 
   const enabledItems = useMemo(
     () => PRIMARY_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id)),
-    []
+    [sandboxOverrides]
   );
   const tabletMoreItems = useMemo(
     () => enabledItems.filter(([id]) => TABLET_MORE_ROUTES.has(id)),
