@@ -30,6 +30,8 @@
   var EVENT = 'pedigree:desktop-update-state';
   var BANNER_ID = 'pedigree-desktop-update-line';
   var POLL_MS = 1000;
+  var MANUAL_OFFLINE_KEY_SUFFIX = 'pedigree_manual_offline_v1';
+  var OFFLINE_UPDATE_SENTENCE = 'Update check waits until Manual Offline Mode is off.';
   var BUSY_TEXT = {
     saving: 'the save in progress',
     dialog: 'an open dialog',
@@ -90,8 +92,36 @@
     return Boolean(root.__TAURI_INTERNALS__ || root.__TAURI__);
   }
 
+  function isManualOffline() {
+    var storage = root.localStorage;
+    if (!storage) return false;
+    try {
+      if (storage.getItem(MANUAL_OFFLINE_KEY_SUFFIX) === 'true') return true;
+      for (var i = 0; i < storage.length; i += 1) {
+        var key = storage.key(i);
+        if (
+          key &&
+          key !== MANUAL_OFFLINE_KEY_SUFFIX &&
+          key.slice(-MANUAL_OFFLINE_KEY_SUFFIX.length) === MANUAL_OFFLINE_KEY_SUFFIX &&
+          storage.getItem(key) === 'true'
+        ) {
+          return true;
+        }
+      }
+    } catch (err) {
+      // Blocked storage: keep the browser-online answer.
+    }
+    return false;
+  }
+
   function isOffline() {
-    return root.navigator && root.navigator.onLine === false;
+    return Boolean(root.navigator && root.navigator.onLine === false) || isManualOffline();
+  }
+
+  function offlineResult() {
+    if (isManualOffline()) return { status: 'offline', manualOffline: true };
+    if (root.navigator && root.navigator.onLine === false) return { status: 'offline' };
+    return null;
   }
 
   function parseCheck(raw) {
@@ -149,7 +179,8 @@
   }
 
   function checkUpdate() {
-    if (isOffline()) return Promise.resolve({ status: 'offline' });
+    var offline = offlineResult();
+    if (offline) return Promise.resolve(offline);
     var invoke = currentInvoke();
     if (!invoke) {
       return Promise.resolve({ status: 'failed', error: 'The desktop update bridge is unavailable.' });
@@ -161,11 +192,15 @@
       .then(
         function (raw) {
           var parsed = parseCheck(raw);
-          if (parsed.status === 'failed' && isOffline()) return { status: 'offline' };
+          if (parsed.status === 'failed') {
+            var offlineAfterCheck = offlineResult();
+            if (offlineAfterCheck) return offlineAfterCheck;
+          }
           return parsed;
         },
         function (err) {
-          if (isOffline()) return { status: 'offline' };
+          var offlineAfterError = offlineResult();
+          if (offlineAfterError) return offlineAfterError;
           return {
             status: 'failed',
             error: err && err.message ? err.message : 'Could not check for updates.',
@@ -282,6 +317,13 @@
     if (!doc || !doc.body) return;
     ensureBanner();
     if (!banner || !titleEl || !detailEl || !buttonEl) return;
+    if (state.phase === 'offline') {
+      titleEl.textContent = OFFLINE_UPDATE_SENTENCE;
+      detailEl.textContent = '';
+      buttonEl.style.display = 'none';
+      return;
+    }
+    buttonEl.style.display = '';
     var version = state.version || '';
     var applying = state.phase === 'applying';
     var busy = applying ? 'applying' : state.busyReason;
@@ -394,6 +436,21 @@
         void refreshShellBusy();
         void refreshBusy();
         return 'available';
+      }
+      if (result.status === 'offline' && result.manualOffline) {
+        state = {
+          phase: 'offline',
+          version: null,
+          notes: null,
+          date: null,
+          busyReason: null,
+          applyError: null,
+        };
+        stopPolling();
+        stopWatchers();
+        publishDomState();
+        render();
+        return 'offline';
       }
       state = idleState();
       stopPolling();
