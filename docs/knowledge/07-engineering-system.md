@@ -284,7 +284,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/youth-ffa-books` | `0.1.0-alpha.1` | 3 | Extracted route-less `youth-ffa-books` plugin package (FFA youth project book contract and helpers), pinned exact on npm. |
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `1.96.0` | 276 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `lucide-react` | `1.96.0` | 277 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `19.3.1` | 503 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
@@ -397,10 +397,10 @@ These files are large or generated. Read the smallest part you need, with the co
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 130,087 | grep the file path you care about |
-| `MODULES.md` | 181,589 | `npm run list:modules` |
+| `MODULES.md` | 181,689 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 125,305 | `npm run owner:queue` |
+| `HUMAN_QUEUE.md` | 125,281 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,098,798 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |

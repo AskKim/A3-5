@@ -9,21 +9,36 @@ import { Suspense, lazy } from 'react';
  * MobileBottomNav — the phone bar. The enabled list is filtered once and the track count comes from it, so a hidden module leaves no empty column; zero entries render no bar. A nested route lights its parent. Safe-area and 44px targets come from the shell CSS.
  */
 
-import { CalendarCheck, FileBarChart2, GitFork, Home, ListFilter, Sparkles } from 'lucide-react';
+import {
+  CalendarCheck,
+  FileBarChart2,
+  GitFork,
+  Home,
+  ListFilter,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { resolveActiveNavRoute } from '../app/activeNavParent';
-import { ROUTES } from './routes';
+import {
+  isNavDestinationEnabled,
+  listNavDestinations,
+  resolveActiveNavRoute,
+  type NavIconKey,
+} from '../app/activeNavParent';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
 const MobileBottomNavEnhanced = lazy(() => import('./MobileBottomNavEnhanced'));
 
-const MOBILE_NAV_ITEMS = [
-  [ROUTES.home, 'All Species', Home],
-  [ROUTES.dashboard, 'Dashboard', CalendarCheck],
-  [ROUTES.herd, 'Herd', ListFilter],
-  [ROUTES.breeding, 'Breeding', Sparkles],
-  [ROUTES.pedigree, 'Pedigree', GitFork],
-  [ROUTES.reports, 'Reports', FileBarChart2],
-] as const;
+const MOBILE_NAV_DESTINATIONS = listNavDestinations('mobile').filter(
+  (entry) => entry.mobileFallback
+);
+const FALLBACK_ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
+  home: Home,
+  calCheck: CalendarCheck,
+  filter: ListFilter,
+  sparkles: Sparkles,
+  fork: GitFork,
+  chart: FileBarChart2,
+};
 
 export function MobileBottomNav(props: { route: WorkspaceRoute; onNavigate: (route: WorkspaceRoute) => void }) {
   return (
@@ -41,7 +56,9 @@ function MobileBottomNavFallback({
   onNavigate: (route: WorkspaceRoute) => void;
 }) {
   const activeRoute = resolveActiveNavRoute(route);
-  const items = MOBILE_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id));
+  const items = MOBILE_NAV_DESTINATIONS.filter((entry) =>
+    isNavDestinationEnabled(entry, isAppRouteEnabled)
+  );
   if (items.length === 0) return null;
 
   return (
@@ -54,7 +71,10 @@ function MobileBottomNavFallback({
       // One track per rendered button: the bar always fills its width, whatever is hidden.
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
     >
-      {items.map(([id, label, Icon]) => {
+      {items.map((entry) => {
+        const id = entry.id as WorkspaceRoute;
+        const { label } = entry;
+        const Icon = FALLBACK_ICONS[entry.icon];
         const active = activeRoute === id;
         return (
           <button
@@ -71,7 +91,7 @@ function MobileBottomNavFallback({
                 active ? 'bg-(--workspace-accent-fill) text-(--workspace-accent-on-fill)' : ''
               }`}
             >
-              <Icon className="w-4 h-4" aria-hidden="true" />
+              {Icon ? <Icon className="w-4 h-4" aria-hidden="true" /> : null}
             </span>
             {/* No `truncate`: "All Species" needs two lines at 320px. */}
             <span className="max-w-full text-center leading-[1.15]">{label}</span>

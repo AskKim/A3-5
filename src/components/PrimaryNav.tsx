@@ -11,22 +11,15 @@ import { Suspense, lazy } from 'react';
 
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { routeHrefFor } from '../domain/routePaths';
-import { resolveActiveNavRoute } from '../app/activeNavParent';
-import { ROUTES } from './routes';
+import {
+  isNavDestinationEnabled,
+  listNavDestinations,
+  resolveActiveNavRoute,
+} from '../app/activeNavParent';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
 const PrimaryNavEnhanced = lazy(() => import('./PrimaryNavEnhanced'));
 
-const PRIMARY_NAV_ITEMS = [
-  [ROUTES.home, 'All Species', 'h'],
-  [ROUTES.dashboard, 'Dashboard', 'd'],
-  [ROUTES.herd, 'Herd', 'r'],
-  [ROUTES.bench, 'Bench', 'k'],
-  [ROUTES.breeding, 'Breeding Record', 'b'],
-  [ROUTES.growth, 'Growth', null],
-  [ROUTES.pedigree, 'Pedigree', 'p'],
-  [ROUTES.memo, 'Memo Pad', null],
-  [ROUTES.reports, 'Reports', 'o'],
-] as const;
+const PRIMARY_NAV_DESTINATIONS = listNavDestinations('primary');
 
 export function PrimaryNav(props: { route: WorkspaceRoute; onNavigate: (route: WorkspaceRoute) => void }) {
   return (
@@ -50,14 +43,15 @@ function PrimaryNavFallback({
       aria-label="Primary Navigation"
       className="hidden md:flex items-center md:gap-2.5 xl:gap-5 text-xs lg:text-sm font-medium shrink-0"
     >
-      {PRIMARY_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id)).map(([id, label, shortcut]) => {
+      {PRIMARY_NAV_DESTINATIONS.filter((entry) =>
+        isNavDestinationEnabled(entry, isAppRouteEnabled)
+      ).map((entry) => {
+        const id = entry.id as WorkspaceRoute;
+        const { label, shortcut } = entry;
         const active = activeRoute === id;
         // Bench, Growth and Memo only fit from xl (1280 px). At 1024 the Manual Offline pill grows
         // the right zone to 391 px, so the five original links stay alone with the 10 px gap.
-        const responsiveClass =
-          id === ROUTES.bench || id === ROUTES.growth || id === ROUTES.memo
-            ? 'hidden xl:inline-block'
-            : '';
+        const responsiveClass = entry.tabletMore ? 'hidden xl:inline-block' : '';
         return (
           <a
             key={id}
