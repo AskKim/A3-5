@@ -87,7 +87,9 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
-    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
+    const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
+    expect(goat.disabled).toBe(true);
+    expect(goat.checked).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
@@ -126,7 +128,7 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
+    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
 
     const trim = await screen.findByRole('button', { name: 'Keep only the smallest sample herd' });
