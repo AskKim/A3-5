@@ -456,7 +456,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,099 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,068 |
 | `docs/agent/rules/MEASURING.md` | 24,176 |
-| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 13,897 |
+| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,549 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
 | `docs/agent/rules/NIGHTLY_UPKEEP.md` | 2,423 |
 | `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,717 |
