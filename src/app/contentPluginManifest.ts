@@ -8,9 +8,10 @@
  * Declarative Content-Plugin Manifest (`src/app/contentPluginManifest.ts`).
  *
  * Consolidates metadata (`id`, `kind`, `defaultStatus`, `routePath`, `deepLinkable`, `modulePath`,
- * `exportName`) for all 29 content modules — both the 18 route-backed screens and the 11 route-less
+ * `exportName`) for all 30 content modules — both the 18 route-backed screens and the 12 route-less
  * panels (`healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`,
- * `cages`, `storage-forecast`, `rescue-bundle`, `withdrawal-poster`, `scoped-cache-reset`).
+ * `cages`, `storage-forecast`, `rescue-bundle`, `withdrawal-poster`, `scoped-cache-reset`,
+ * `barn-sitter`).
  *
  * Kept free of `src/components/` and `moduleHiderIds.ts` imports (reading only `deepLinkRoutes.ts`)
  * so `moduleHiderIds.ts`, route registration, and Node build scripts can read it without layer
@@ -36,6 +37,7 @@ export const ROUTELESS_CONTENT_PLUGIN_IDS = [
   'rescue-bundle',
   'withdrawal-poster',
   'scoped-cache-reset',
+  'barn-sitter',
 ] as const;
 
 type RoutelessContentPluginId = (typeof ROUTELESS_CONTENT_PLUGIN_IDS)[number];
@@ -115,6 +117,7 @@ const RAW_CONTENT_PLUGIN_MANIFEST_ROWS: readonly ManifestRow[] = [
   ['rescue-bundle', 'panel', 'hidden', null, 'src/components/development/RescueBundlePanel', 'RescueBundlePanel'],
   ['withdrawal-poster', 'panel', 'hidden', null, 'src/components/WithdrawalPoster', 'WithdrawalPoster'],
   ['scoped-cache-reset', 'panel', 'hidden', null, 'src/components/diagnostics/ScopedCacheResetPanel', 'ScopedCacheResetPanel'],
+  ['barn-sitter', 'panel', 'hidden', null, null, null],
 ];
 
 export const CONTENT_PLUGIN_MANIFEST: readonly ContentPluginDescriptor[] = Object.freeze(
@@ -166,4 +169,3 @@ export function listDeepLinkableContentPluginIds(): readonly RouteContentPluginI
       entry.kind === 'route' && DEEP_LINKABLE_ROUTE_SET.has(entry.id)
   ).map((entry) => entry.id);
 }
-
