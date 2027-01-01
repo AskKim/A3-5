@@ -203,11 +203,11 @@ describe('DevelopmentErrorBoundary', () => {
 
     const actionBox = await screen.findByLabelText(/What were you doing\?/i);
     expect(screen.getByText(/Optional\. Type what you did\. It goes in the report\./)).toBeTruthy();
-    fireEvent.change(actionBox, { target: { value: 'I opened Logs & Support.' } });
+    fireEvent.change(actionBox, { target: { value: 'I opened Self-Check Reports.' } });
     fireEvent.click(screen.getByRole('button', { name: /Download Crash Logs/ }));
 
     await waitFor(() => expect(downloadTextFile).toHaveBeenCalled());
     const content = vi.mocked(downloadTextFile).mock.calls.at(-1)?.[1] as string;
-    expect(content).toContain('What you were doing: I opened Logs & Support.');
+    expect(content).toContain('What you were doing: I opened Self-Check Reports.');
   });
 });

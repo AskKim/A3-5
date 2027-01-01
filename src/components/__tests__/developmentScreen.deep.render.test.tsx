@@ -629,7 +629,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('rejects a short diagnostic message and then records a validated event', async () => {
     renderConsole();
-    openWorkspace(/Logs & Support/);
+    openWorkspace(/Self-Check Reports/);
 
     const message = screen.getByPlaceholderText('Manual heap / storage verification breadcrumb');
     fireEvent.change(message, { target: { value: 'no' } });
@@ -662,7 +662,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('seeds sample testing herds without arming the destructive lab', async () => {
     const { onSeedAllSpecies } = renderConsole();
-    openWorkspace(/Logs & Support/);
+    openWorkspace(/Self-Check Reports/);
     expect(
       screen.getByRole('heading', { level: 2, name: 'Testing Fixture Generator' })
     ).toBeTruthy();

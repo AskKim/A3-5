@@ -14,10 +14,7 @@ import {
   getDiagnosticsPort,
   type LogRetentionDays,
 } from '../../app/ports/diagnostics';
-import {
-  validateLogRetentionDaysOverride,
-  validateSupportRecipientEmail,
-} from '../../domain/developmentGuardrails';
+import { validateLogRetentionDaysOverride } from '../../domain/developmentGuardrails';
 import type { DiagnosticsAndSupportPanelProps } from './diagnosticsTypes';
 import { useDiagnosticsLogTransfer } from './useDiagnosticsLogTransfer';
 
@@ -37,10 +34,6 @@ export function useDiagnosticsSupportLogActions(
   onLogsDownloaded: DiagnosticsSupportLogParams['onLogsDownloaded']
 ) {
   const [keeperAction, setKeeperAction] = useState('');
-  const [recipientEmail, setRecipientEmail] = useState(
-    () => getDiagnosticsPort().getDiagnosticConfig().supportEmail
-  );
-  const [recipientEmailError, setRecipientEmailError] = useState<string | null>(null);
   const actionLock = useAsyncSubmitLock();
   const busyAction = actionLock.isSubmitting;
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -77,17 +70,6 @@ export function useDiagnosticsSupportLogActions(
     void refreshDiagnostics();
   };
 
-  const handleSupportEmailChange = (email: string) => {
-    setRecipientEmail(email);
-    const check = validateSupportRecipientEmail(email);
-    setRecipientEmailError(check.ok ? null : check.error);
-    // Persist the address the user was given, so the draft is addressed next time too. An empty
-    // field is a valid state and keeps the draft unaddressed.
-    if (check.ok) {
-      setConfig(getDiagnosticsPort().updateDiagnosticConfig({ supportEmail: email }));
-    }
-  };
-
   const { handleDownloadLogsTxt, handleDownloadLogsJson, handleCopySupportText } =
     useDiagnosticsLogTransfer(
       snapshot,
@@ -105,10 +87,6 @@ export function useDiagnosticsSupportLogActions(
     busyAction,
     keeperAction,
     setKeeperAction,
-    recipientEmail,
-    setRecipientEmail,
-    recipientEmailError,
-    setRecipientEmailError,
     copiedSummary,
     setCopiedSummary,
     copiedTimerRef,
@@ -116,7 +94,6 @@ export function useDiagnosticsSupportLogActions(
     setManualCopyBox,
     handleToggleVerbose,
     handleRetentionChange,
-    handleSupportEmailChange,
     handleDownloadLogsTxt,
     handleDownloadLogsJson,
     handleCopySupportText,

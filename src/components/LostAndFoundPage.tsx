@@ -69,9 +69,9 @@ const LOCAL_LOG_KEY = 'pedigree.adminLostAndFound.seen.v1';
 const CARD_CLASS =
   'rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5';
 const BUTTON_CLASS =
-  'min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap';
+  'min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap';
 const BADGE_CLASS =
-  'inline-flex items-center rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap text-[var(--workspace-muted)]';
+  'inline-flex items-center rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-[var(--workspace-muted)]';
 
 /**
  * Reads the browser log, dropping ids this version no longer has and surviving dead storage.
@@ -117,8 +117,8 @@ function DemoFrame({
 }) {
   return (
     <div className="space-y-1.5">
-      <p className="text-[11px] font-semibold text-[var(--workspace-muted)]">{label}</p>
-                    <div
+      <p className="text-xs font-semibold text-[var(--workspace-muted)]">{label}</p>
+      <div
         tabIndex={0}
         role="group"
         aria-label={label}
@@ -191,7 +191,7 @@ function StructuredDataDemo() {
   }
   return (
     <div className="space-y-2 p-4">
-      <p className="text-[11px] text-[var(--workspace-muted)]">
+      <p className="text-xs text-[var(--workspace-muted)]">
         {state.blocks.length} block(s), read from {`${window.location.origin}${window.location.pathname}`}.
       </p>
       {state.blocks.map((block, index) => (
@@ -199,7 +199,7 @@ function StructuredDataDemo() {
           key={block}
           tabIndex={0}
           aria-label={`Structured data block ${index + 1}`}
-          className="max-h-40 overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 text-[10px] leading-relaxed text-[var(--workspace-ink)]"
+          className="max-h-40 overflow-auto rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2 text-xs leading-relaxed text-[var(--workspace-ink)]"
         >
           {block}
         </pre>
@@ -231,7 +231,7 @@ function OfflineDemo() {
         />
         This browser reports: {online ? 'online' : 'offline'}
       </p>
-      <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+      <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
         With the network off, the installed copy answers from its own cache: the landing page, the
         default page for each screen, and the 404 page. Turn the network off in the browser&apos;s
         developer tools and reload this row to see the state change.
@@ -276,7 +276,7 @@ function DemoView({ demo }: { demo: LostAndFoundDemo }) {
   if (demo === 'storage-stress') {
     return (
       <DemoFrame label="Where the tool lives" heightClass="h-[10rem]">
-        <div className="space-y-1.5 p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
+        <div className="space-y-1.5 p-3 text-xs leading-relaxed text-[var(--workspace-ink)]">
           <p>
             Open <strong>Admin → Storage Stress</strong>. The page is a full-screen view inside the
             Admin room, with the four sizes, Clear, Export and the device report.
@@ -316,8 +316,8 @@ function ItemRow({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 space-y-0.5">
           <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">{item.title}</h3>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">{item.summary}</p>
-          <p className="text-[11px] italic leading-relaxed text-[var(--workspace-muted)]">
+          <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">{item.summary}</p>
+          <p className="text-xs italic leading-relaxed text-[var(--workspace-muted)]">
             {item.when}
           </p>
         </div>
@@ -356,7 +356,7 @@ function ItemRow({
           </button>
         </div>
       </div>
-      <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--workspace-muted)]">
+      <p className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--workspace-muted)]">
         <span className={BADGE_CLASS}>
           {entry
             ? `Seen ${entry.seenOn} · ${entry.by}${entry.verdict ? ` · ${entry.verdict}` : ''}`
@@ -437,10 +437,10 @@ export function LostAndFoundPage({ onBackToAdmin, snapshot, onOpenRoute }: LostA
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
             The screens and error states you almost never see. Look, then mark seen.
           </p>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
             {seenInWindow} of {total} seen in the last {LOST_AND_FOUND_WINDOW_DAYS} days.
           </p>
-          <p className="max-w-2xl text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+          <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
             Marks stay in this browser; the newer of them and{' '}
             <span className="font-mono">src/domain/adminSeenLog.json</span> shows.
           </p>
@@ -463,13 +463,13 @@ export function LostAndFoundPage({ onBackToAdmin, snapshot, onOpenRoute }: LostA
 
       {copied ? (
         <div className="space-y-2 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5">
-          <p role="status" className="text-[11px] text-[var(--workspace-ink)]">
+          <p role="status" className="text-xs text-[var(--workspace-ink)]">
             {copied}
           </p>
           <textarea
             readOnly
             aria-label="The exported log block"
-            className="h-40 w-full resize-y rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2 font-mono text-[10px] text-[var(--workspace-ink)]"
+            className="h-40 w-full resize-y rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-2 font-mono text-xs text-[var(--workspace-ink)]"
             value={exportedBlock}
           />
         </div>
