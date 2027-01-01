@@ -7,15 +7,15 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1561
+- **Total Non-Test Source Modules:** 1563
 - **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1448 (92.8%)
+- **Content-Specific Modules:** 1450 (92.8%)
   - Domain Engines (`src/domain/`): 385
   - App Composition & Configs (`src/app/`): 73
-  - Storage Adapters & Workers (`src/storage/`): 111
+  - Storage Adapters & Workers (`src/storage/`): 113
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
   - UI Screens & Modals (`src/components/`): 739
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1448)
+## 2. Content-Specific Modules (1450)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (385)
 
@@ -636,7 +636,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/vetDocsReminderShell.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (111)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (113)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -745,6 +745,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/webSqliteAdapter/recoverySync.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/webSqliteAdapter/shared.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/webSqliteAdapter/snapshotReplacement.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyBase.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyRecords.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/webSqliteEntityWrites.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/webSqliteEntityWritesBody.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/webSqlitePhotoReads.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |

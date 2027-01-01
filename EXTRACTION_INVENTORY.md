@@ -692,6 +692,8 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/webSqliteAdapter/rawBytes.ts` — `pedigree-domain` — Raw SQLite byte export/import and connection reset mixin.
 - `src/storage/webSqliteEntityWrites.ts` — `pedigree-domain` — The abstract base class for the adapter's entity writes: every `save*`/`delete*` method, the shared write helpers and the fallback snapshot mergers (IMP-555).
 - `src/storage/webSqliteEntityWritesBody.ts` — `pedigree-domain` — Entity-write base class methods split from `webSqliteEntityWrites.ts`: shared write helpers, fallback mergers and save/delete methods.
+- `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyBase.ts` — `pedigree-domain` — Shared entity-write helpers, fallback mergers and settings-through-ledger save/delete methods split from `webSqliteEntityWritesBody.ts`.
+- `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyRecords.ts` — `pedigree-domain` — Processing, contact, reservation, wool, mileage, journal and judge entity save/delete methods split from `webSqliteEntityWritesBody.ts`.
 - `src/storage/webSqliteSchema.ts` — `pedigree-domain` — The schema version, the forward-only `ALTER TABLE ... ADD COLUMN` ladder, `applySchemaMigrations`, `readSqliteUserVersion` and the newer-build guard, re-exported through the adapter (IMP-552).
 - `src/storage/webSqliteRuntime.ts` — `pedigree-domain` — The memoized lazy `sql.js` runtime and WASM URL loader the adapter opens on its first storage call (IMP-552).
 - `src/storage/webSqlitePhotoReads.ts` — `pedigree-domain` — The six photo data-URL readers for animal galleries, feed-bag tags and ledger receipts, taking `db` and the fallback snapshot as parameters (IMP-552).
