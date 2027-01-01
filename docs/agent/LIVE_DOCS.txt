@@ -129,6 +129,11 @@ docs/plans/README.md — rule: moved to AskKim/staging plans/README.md; plans st
 docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims folder read by plan-claim and scripts/lib/plans-root.ts
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it
 docs/agent/state/windows-shell-phase2-2026-12-21.md — live reader: src/domain/humanAttentionRegister.ts
+docs/agent/state/DOCS-ONLY-CI-NARROW-2027-01-01.md — live reader: dated state page for the ready docs-only CI narrowing patch; literal globs, Docs & Secret Checks job, CI cost and quoted patch; ci.yml not changed pending Kim's decision; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/CLOUD-OAUTH-OFFLINE-CALLBACK-2027-01-01.md — live reader: dated state page for the cloud OAuth callback offline gate; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/PEDIGREE-TASKS-TAG-SYNC-2027-01-01.md — live reader: dated state page for the @askkim/pedigree-tasks trailing-tag sync plan; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/T1-TRANSFER-SHAPES-WALK-2027-01-01.md — live reader: dated state page for the T1 transfer-shapes two-device walk; indexed in docs/README.md and docs/agent/README.md
+docs/agent/findings/DATA-DICTIONARY-SETTINGS-2026-12-31.md — live reader: data dictionary for Settings and identity fields; indexed in docs/README.md
 docs/decisions/INDEX.md — live reader: short index of the decision ledger, one line per row; kept in A3-5 by the no-reader-docs plan Tier 2
 
 
