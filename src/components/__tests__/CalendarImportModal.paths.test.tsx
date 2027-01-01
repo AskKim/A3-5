@@ -397,8 +397,11 @@ describe('CalendarImportModal remaining paths', () => {
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Create 1 pairing' }));
+    // The refusal names what was not written, and the count of skipped entries is still reported.
     expect(
-      await screen.findByText('Nothing was written because the pairings could not be created. Try again.')
+      await screen.findByText(
+        'Nothing was written because the pairings could not be created. Try again. 1 entry skipped.'
+      )
     ).toBeTruthy();
     first.unmount();
 

@@ -37,7 +37,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { todayDateIso, type Animal, type BreedingRecord, type SpeciesProfile, type WorkspaceTask } from '../domain/models';
-import { calendarImportDateWindowPreset, countCalendarImportEventsLeftOut, isCalendarImportDateInWindow, isCalendarImportDateUnreadable, matchCalendarEvents, type CalendarImportDateWindow, type CalendarImportEventInput, type CalendarImportRow } from '../domain/calendarImportMatching';
+import { calendarImportDateWindowPreset, countCalendarImportEventsLeftOut, isCalendarImportDateInWindow, isCalendarImportDateUnreadable, matchCalendarEvents, matchCalendarTaskEvents, type CalendarImportDateWindow, type CalendarImportEventInput, type CalendarImportRow, type CalendarImportTaskRow } from '../domain/calendarImportMatching';
 import { CALENDAR_IMPORT_DUPLICATE_REASON, findExistingBreeding, resolveCalendarImportPlan, type CalendarImportRowAnswer, type CalendarImportRowChoice } from '../domain/calendarImportApply';
 import { selectOutdatedTasks } from '../domain/calendarImportTasks';
 import type { CalendarImportSettings } from '../domain/calendarImportSettings';
@@ -46,7 +46,8 @@ import { parseIcsEntries } from '@features/ics-calendar/icsReader';
 import { sanitizeFileName } from '../domain/inputSanitization';
 import renderCalendarImportDialog, { emptyCalendarKindFor, icsRefusal, icsTextCapRefusal } from './calendarImport/CalendarImportSections';
 import { buildCalendarImportTaskPlans } from './calendarImport/tasks';
-import { ICS_READ_TIMEOUT_MS, MAX_ICS_EVENTS, MAX_ICS_FILE_BYTES, type CalendarImportApplyRow, type CalendarImportSourceEvent, type EmptyCalendarKind, type ManualPick } from './calendarImport/shared';
+
+import { ICS_READ_TIMEOUT_MS, MAX_ICS_EVENTS, MAX_ICS_FILE_BYTES, type CalendarImportApplyRow, type CalendarImportSourceEvent, type CalendarImportTaskApplyRow, type EmptyCalendarKind, type ManualPick } from './calendarImport/shared';
 
 export { MAX_ICS_EVENTS, MAX_ICS_FILE_BYTES } from './calendarImport/shared';
 export type { CalendarImportApplyRow, CalendarImportSourceEvent } from './calendarImport/shared';
@@ -69,6 +70,12 @@ interface CalendarImportModalProps {
    * panel so this dialog owns no storage path; when it is absent the review is read-only.
    */
   onCreateBreedings?: (rows: CalendarImportApplyRow[]) => Promise<number>;
+  /**
+   * Writes the dated chores the keeper confirmed, and resolves with how many tasks were created.
+   * Injected by the host panel, so this dialog owns no storage path; when it is absent the task
+   * section is read-only.
+   */
+  onCreateTasks?: (rows: CalendarImportTaskApplyRow[]) => Promise<number>;
   /**
    * The workspace's chores. A chore already on that animal and that day is linked by the row and
    * skipped by the write, so an import never doubles one the keeper already has.
@@ -98,6 +105,7 @@ export function CalendarImportModal({
   initialIcsText,
   initialEvents,
   onCreateBreedings,
+  onCreateTasks,
   tasks = [],
   breedings = [],
   todayIso,
@@ -164,6 +172,9 @@ export function CalendarImportModal({
   const [showAll, setShowAll] = useState(false);
   const [picks, setPicks] = useState<Record<string, ManualPick>>({});
   const [choices, setChoices] = useState<Record<string, CalendarImportRowChoice>>({});
+  // The task list has its own answers, so a chore is never confused with a pairing row.
+  const [taskChoices, setTaskChoices] = useState<Record<string, CalendarImportRowChoice>>({});
+  const [taskSpecies, setTaskSpecies] = useState<Record<string, string>>({});
   const [applyBusy, setApplyBusy] = useState(false);
   const [applyMessage, setApplyMessage] = useState('');
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
@@ -212,6 +223,8 @@ export function CalendarImportModal({
     setFileName(seeded ? (initialIcsText ? 'Sample calendar' : 'Google Calendar') : '');
     setPicks({});
     setChoices({});
+    setTaskChoices({});
+    setTaskSpecies({});
     setShowAll(false);
     setApplyMessage('');
     setClearConfirmOpen(false);
@@ -277,6 +290,54 @@ export function CalendarImportModal({
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
 
 
+  // The dated chores the pairing matcher leaves alone, read from the same entries and the same date
+  // window. They are candidates only: the review decides, and nothing here is written.
+  const taskRows = useMemo(
+    () =>
+      matchCalendarTaskEvents({
+        events: sourceEvents,
+        speciesProfiles,
+        animals,
+        settings,
+        dateWindow,
+        existingTasks: tasks.map((task) => ({
+          id: task.id,
+          title: task.title,
+          dueDateIso: task.dueDateIso,
+          species: task.species,
+        })),
+      }),
+    [sourceEvents, speciesProfiles, animals, settings, dateWindow, tasks]
+  );
+  // A title that named no species waits for the keeper's pick, so the row starts on Skip until one
+  // is chosen; a chore the herd already has on that day starts on Skip too.
+  const taskSpeciesFor = (row: CalendarImportTaskRow): string =>
+    (row.speciesName || taskSpecies[row.eventId] || '').trim();
+  const taskRowChoice = (row: CalendarImportTaskRow): CalendarImportRowChoice =>
+    taskChoices[row.eventId] ??
+    (row.existingTaskId || !taskSpeciesFor(row) ? 'skip' : 'create');
+  // Without a task writer the list is a read-only view: it is shown, but nothing is offered for
+  // writing, so the Create button can never promise a task it cannot save.
+  const pendingTaskRows: CalendarImportTaskApplyRow[] = (onCreateTasks ? taskRows : []).flatMap((row) => {
+    if (taskRowChoice(row) !== 'create') return [];
+    const speciesName = taskSpeciesFor(row);
+    if (!speciesName) return [];
+    return [
+      {
+        eventId: row.eventId,
+        title: row.title,
+        speciesName,
+        dueDateIso: row.dateIso,
+        linkedAnimalId: row.animalId,
+        linkedAnimalName: row.animalId
+          ? (animalsById.get(row.animalId)?.name ?? row.animalHint)
+          : '',
+        existingTaskId: row.existingTaskId,
+      },
+    ];
+  });
+
+
   const { plan, savedMatchByEvent } = useMemo(() => {
     // The keeper's three answers become pairings and a named skip list. A row with no species, no date,
     // or an answer whose animals do not resolve is reported rather than silently left out. A row
@@ -327,54 +388,94 @@ export function CalendarImportModal({
   );
 
   const applyConfirmed = async () => {
-    if (!onCreateBreedings || applyBusy || pendingRows.length === 0) return;
+    const writesPairings = !!onCreateBreedings && pendingRows.length > 0;
+    const writesTasks = !!onCreateTasks && pendingTaskRows.length > 0;
+    if (applyBusy || (!writesPairings && !writesTasks)) return;
     setApplyBusy(true);
     setApplyMessage('');
-    try {
-      const created = await onCreateBreedings(pendingRows);
-      if (created >= pendingRows.length) {
-        const applied = new Set(pendingRows.map((row) => row.eventId));
-        // A Bred entry's matching Due entry (or a repeated title on the same day) is skipped as a
-        // duplicate of a row that is now saved. Remove it too, or re-planning the rows left in the
-        // dialog would see it as the first of its pairing and offer to create it a second time.
-        const duplicateIds = new Set(
-          plan.skipped
-            .filter((skipped) => skipped.reason === CALENDAR_IMPORT_DUPLICATE_REASON)
-            .map((skipped) => skipped.eventId)
+    // Each kind is written and counted on its own, so a refused pairing never reads as a refused
+    // task, and the closing line names exactly what was created.
+    const notes: string[] = [];
+    const failed: string[] = [];
+    let pairingsCreated = 0;
+    let tasksCreated = 0;
+    if (writesPairings) {
+      try {
+        pairingsCreated = await onCreateBreedings(pendingRows);
+        if (pairingsCreated >= pendingRows.length) {
+          const applied = new Set(pendingRows.map((row) => row.eventId));
+          // A Bred entry's matching Due entry (or a repeated title on the same day) is skipped as a
+          // duplicate of a row that is now saved. Remove it too, or re-planning the rows left in the
+          // dialog would see it as the first of its pairing and offer to create it a second time.
+          const duplicateIds = new Set(
+            plan.skipped
+              .filter((skipped) => skipped.reason === CALENDAR_IMPORT_DUPLICATE_REASON)
+              .map((skipped) => skipped.eventId)
+          );
+          const consumed = new Set([...applied, ...duplicateIds]);
+          setSourceEvents((current) => current.filter((event) => !consumed.has(event.eventId)));
+          setPicks((current) => {
+            const next = { ...current };
+            consumed.forEach((eventId) => delete next[eventId]);
+            return next;
+          });
+          setChoices((current) => {
+            const next = { ...current };
+            consumed.forEach((eventId) => delete next[eventId]);
+            return next;
+          });
+        }
+        notes.push(
+          pairingsCreated === 1
+            ? 'Created 1 breeding record'
+            : pairingsCreated >= pendingRows.length
+              ? `Created ${pairingsCreated} breeding records`
+              : `Created ${pairingsCreated} of ${pendingRows.length} breeding records`
         );
-        const consumed = new Set([...applied, ...duplicateIds]);
-        setSourceEvents((current) => current.filter((event) => !consumed.has(event.eventId)));
-        setPicks((current) => {
-          const next = { ...current };
-          consumed.forEach((eventId) => delete next[eventId]);
-          return next;
-        });
-        setChoices((current) => {
-          const next = { ...current };
-          consumed.forEach((eventId) => delete next[eventId]);
-          return next;
-        });
+      } catch {
+        // Silent by design: the store already reports a persistence failure to the keeper, and the
+        // status line below is this dialog's whole error surface.
+        failed.push('the pairings');
       }
-      // The closing count names the rows that stayed behind: a skipped entry is reported here, never
-      // dropped in silence.
-      const skippedNote =
-        skippedRows.length === 0
-          ? ''
-          : ` ${skippedRows.length} entr${skippedRows.length === 1 ? 'y' : 'ies'} skipped.`;
-      setApplyMessage(
-        (created === 1
-          ? 'Created 1 breeding record.'
-          : created >= pendingRows.length
-            ? `Created ${created} breeding records.`
-            : `Created ${created} of ${pendingRows.length} breeding records.`) + skippedNote
-      );
-    } catch {
-      // Silent by design: the store already reports a persistence failure to the keeper, and the
-      // status line below is this dialog's whole error surface.
-      setApplyMessage('Nothing was written because the pairings could not be created. Try again.');
-    } finally {
-      setApplyBusy(false);
     }
+    if (writesTasks) {
+      try {
+        tasksCreated = await onCreateTasks(pendingTaskRows);
+        if (tasksCreated >= pendingTaskRows.length && tasksCreated > 0) {
+          const consumed = new Set(pendingTaskRows.map((row) => row.eventId));
+          setSourceEvents((current) => current.filter((event) => !consumed.has(event.eventId)));
+          setTaskChoices((current) => {
+            const next = { ...current };
+            consumed.forEach((eventId) => delete next[eventId]);
+            return next;
+          });
+        }
+        notes.push(
+          tasksCreated === 1
+            ? 'created 1 task'
+            : tasksCreated >= pendingTaskRows.length
+              ? `created ${tasksCreated} tasks`
+              : `created ${tasksCreated} of ${pendingTaskRows.length} tasks`
+        );
+      } catch {
+        // Silent by design: the store reports the persistence failure itself, and the status line
+        // below is this dialog's whole error surface.
+        failed.push('the tasks');
+      }
+    }
+    // The closing count names the rows that stayed behind: a skipped entry is reported here, never
+    // dropped in silence.
+    const skippedNote =
+      skippedRows.length === 0
+        ? ''
+        : ` ${skippedRows.length} entr${skippedRows.length === 1 ? 'y' : 'ies'} skipped.`;
+    const written = notes.length > 0 ? `${notes.join(' and ')}.` : '';
+    const refused =
+      failed.length === 0
+        ? ''
+        : ` Nothing was written because ${failed.join(' and ')} could not be created. Try again.`;
+    setApplyMessage(`${written}${refused}${skippedNote}`.trim());
+    setApplyBusy(false);
   };
 
   const readFile = async (file: File | undefined) => {
@@ -384,6 +485,8 @@ export function CalendarImportModal({
     setFileName(safeName);
     setPicks({});
     setChoices({});
+    setTaskChoices({});
+    setTaskSpecies({});
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
@@ -446,6 +549,18 @@ export function CalendarImportModal({
   if (!open) return null;
 
   return renderCalendarImportDialog(
-    dialogRef, onClose, notice, dateWindow, setDateWindow, recentWindow, widerWindow, sourceEvents, leftOutMessage, leftOutEvents, outdatedTasks, onDeleteTask, onDeleteTasks, clearBusy, clearConfirmOpen, setClearConfirmOpen, setClearBusy, setClearMessage, clearMessage, fileInputRef, readBusy, readFile, readError, fileName, applyMessage, emptyCalendarKind, rows, pendingRows, skippedRows, showAll, setShowAll, unknownAnimalNames, animals, animalsById, picks, savedMatchByEvent, choices, setChoices, setPicks, taskPlans, onCreateBreedings, applyBusy, applyConfirmed
+    dialogRef, onClose, notice, dateWindow, setDateWindow, recentWindow, widerWindow, sourceEvents, leftOutMessage, leftOutEvents, outdatedTasks, onDeleteTask, onDeleteTasks, clearBusy, clearConfirmOpen, setClearConfirmOpen, setClearBusy, setClearMessage, clearMessage, fileInputRef, readBusy, readFile, readError, fileName, applyMessage, emptyCalendarKind, rows, pendingRows, skippedRows, showAll, setShowAll, unknownAnimalNames, animals, animalsById, picks, savedMatchByEvent, choices, setChoices, setPicks, taskPlans, onCreateBreedings, applyBusy, applyConfirmed,
+    {
+      rows: taskRows,
+      choices: taskChoices,
+      setChoices: setTaskChoices,
+      species: taskSpecies,
+      setSpecies: setTaskSpecies,
+      speciesOptions: speciesProfiles.map((profile) => profile.name),
+      rowChoice: taskRowChoice,
+      speciesFor: taskSpeciesFor,
+      pending: pendingTaskRows,
+      onCreateTasks,
+    }
   );
 }

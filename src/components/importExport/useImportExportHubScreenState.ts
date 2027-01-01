@@ -32,7 +32,7 @@ import type {
   PlatformImportPreview,
 } from '../../domain/importers/importerTypes';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
-import { buildCalendarImportBreedingWriter } from '../calendarImportWrite';
+import { buildCalendarImportBreedingWriter, buildCalendarImportTaskWriter } from '../calendarImportWrite';
 import { clearRestoreDraft, readRestoreDraft } from '../hub/hubBackupImportActions';
 import type { RestoreDraft } from '../hub/hubBackupActionTypes';
 import { describeImportApplied } from '../hub/HubImportsPanel';
@@ -49,7 +49,8 @@ export function useImportExportHubScreenState(
   initialSection: ImportExportHubSection,
   onConsumedInitialSection: (() => void) | undefined,
   saveCalendarAnimal: WorkspaceStore['saveAnimal'] | undefined,
-  writeCalendarBreeding: WorkspaceStore['logBreedingWithCascade'] | undefined
+  writeCalendarBreeding: WorkspaceStore['logBreedingWithCascade'] | undefined,
+  saveCalendarTask: WorkspaceStore['saveTask'] | undefined
 ) {
   const [sectionView, setSectionView] = useState<ImportExportHubSection>(initialSection);
   /** The region the section tabs control: the chosen section is brought into view inside it. */
@@ -167,6 +168,12 @@ export function useImportExportHubScreenState(
         logBreedingWithCascade: writeCalendarBreeding,
       }),
     [saveCalendarAnimal, writeCalendarBreeding]
+  );
+  // The same review's dated chores land through the store's task door, so a task imported here is
+  // the same record the Tasks page shows.
+  const createCalendarTasks = useMemo(
+    () => buildCalendarImportTaskWriter({ saveTask: saveCalendarTask }),
+    [saveCalendarTask]
   );
   const [exporterFeedback, setExporterFeedback] = useState<{
     message: string;
@@ -368,6 +375,7 @@ export function useImportExportHubScreenState(
         open: showCalendarImport,
         onClose: () => setShowCalendarImport(false),
         onCreateBreedings: createCalendarBreedings,
+        onCreateTasks: createCalendarTasks,
       },
       // ColdStoreModal partial props
       k: {

@@ -14,12 +14,14 @@ import type {
   CalendarImportDateWindow,
   CalendarImportEventInput,
   CalendarImportRow,
+  CalendarImportTaskRow,
 } from '../../domain/calendarImportMatching';
+
 import { defaultCalendarImportChoice, type CalendarImportRowChoice } from '../../domain/calendarImportApply';
 import type { CalendarImportTaskPlan } from '../../domain/calendarImportTasks';
 import { DialogShell } from '../DialogShell';
 import { ModuleBadge } from '../ModuleBadgeInspectorHost';
-import { MAX_ICS_EVENTS, MAX_ICS_LINES, type CalendarImportApplyRow, type CalendarImportPlan, type CalendarImportSkippedRow, type EmptyCalendarKind, type ManualPick } from './shared';
+import { MAX_ICS_EVENTS, MAX_ICS_LINES, type CalendarImportApplyRow, type CalendarImportPlan, type CalendarImportSkippedRow, type CalendarImportTaskApplyRow, type EmptyCalendarKind, type ManualPick } from './shared';
 
 export function icsRefusal(fileName: string, problem: string): string {
   return `“${fileName}” ${problem} Pick a smaller .ics file.`;
@@ -70,6 +72,24 @@ const IC = 'items-center';
 const SAGE_BUTTON = `inline-flex ${IC} min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs ${FS} disabled:opacity-60`;
 const ROW_BETWEEN = `flex flex-wrap ${IC} justify-between gap-2`;
 
+/**
+ * The dated-task half of the review: the chore rows read from the same entries, the keeper's answer
+ * for each, and the writer the host injected. Passed as one object so the pairing signature stays
+ * readable.
+ */
+export interface CalendarImportTaskReview {
+  rows: CalendarImportTaskRow[];
+  choices: Record<string, CalendarImportRowChoice>;
+  setChoices: Dispatch<SetStateAction<Record<string, CalendarImportRowChoice>>>;
+  species: Record<string, string>;
+  setSpecies: Dispatch<SetStateAction<Record<string, string>>>;
+  speciesOptions: string[];
+  rowChoice: (row: CalendarImportTaskRow) => CalendarImportRowChoice;
+  speciesFor: (row: CalendarImportTaskRow) => string;
+  pending: CalendarImportTaskApplyRow[];
+  onCreateTasks: ((rows: CalendarImportTaskApplyRow[]) => Promise<number>) | undefined;
+}
+
 export default (
   dialogRef: RefObject<HTMLDivElement | null>,
   onClose: () => void,
@@ -113,7 +133,8 @@ export default (
   taskPlans: Map<string, CalendarImportTaskPlan>,
   onCreateBreedings: ((rows: CalendarImportApplyRow[]) => Promise<number>) | undefined,
   applyBusy: boolean,
-  applyConfirmed: () => Promise<void>
+  applyConfirmed: () => Promise<void>,
+  taskReview: CalendarImportTaskReview
 ) => {
   const outdatedLabel = `${outdatedTasks.length} outdated ${outdatedTasks.length === 1 ? 'task' : 'tasks'}`;
   // What the picker shows: the confirmed animal, else the suggestion, so a near miss is one click
@@ -226,6 +247,32 @@ export default (
       );
     }
   }
+  // The two bulk answers for the task list: Skip all, and Select new (every chore the herd does not
+  // already have on that day, leaving the duplicates on Skip).
+  const skipAllTasks = () => {
+    taskReview.setChoices(() => {
+      const next: Record<string, CalendarImportRowChoice> = {};
+      for (const taskRow of taskReview.rows) next[taskRow.eventId] = 'skip';
+      return next;
+    });
+  };
+  const selectNewTasks = () => {
+    taskReview.setChoices(() => {
+      const next: Record<string, CalendarImportRowChoice> = {};
+      for (const taskRow of taskReview.rows) {
+        next[taskRow.eventId] = taskRow.existingTaskId ? 'skip' : 'create';
+      }
+      return next;
+    });
+  };
+  const taskReadyCount = taskReview.pending.length;
+  // The button says exactly what it will write, and stays a plain Create when neither list has a
+  // confirmed row (it is disabled then, so it can never write nothing by surprise).
+  const createCounts = [
+    pendingRows.length > 0 ? `${pendingRows.length} pairing${pendingRows.length === 1 ? '' : 's'}` : '',
+    taskReadyCount > 0 ? `${taskReadyCount} task${taskReadyCount === 1 ? '' : 's'}` : '',
+  ].filter(Boolean);
+
   return (
     <DialogShell
       dialogRef={dialogRef}
@@ -243,13 +290,13 @@ export default (
               Import from a calendar file
             </h2>
             <p className={`${T11} ${WM} mt-1 leading-relaxed`}>
-              Only pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
+              Pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
               <code>Bred - Dam x Sire</code>, <code>Due - Dam x Sire</code> or{' '}
-              <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
-              tasks such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —
-              stay unread for now and are not imported as tasks. Missing animals can be added when
-              you choose Create. Nothing is written to your records here until you press Create
-              or Clear.
+              <code>T033 - Due (Jake)</code> — become breeding records. A dated title that is not a
+              pairing, such as <code>Palpation Check: Briar</code>, can become a task on that day in
+              the Dated tasks list below. Shows, kindled notes and pen labels stay out of both
+              lists. Missing animals can be added when you choose Create. Nothing is written to
+              your records here until you press Create or Clear.
             </p>
           </div>
           <button
@@ -317,7 +364,7 @@ export default (
           )}
           {leftOutEvents.length > 0 && (
             <details className={MUTED_11}>
-              <summary className={`cursor-pointer ${FS} ${WI}`}>
+              <summary className={`cursor-pointer inline-flex ${IC} min-h-11 ${FS} ${WI}`}>
                 Entries left out by the date window ({leftOutEvents.length})
               </summary>
               <ul className="mt-1 space-y-0.5">
@@ -486,7 +533,7 @@ export default (
               )}
               {unknownAnimalNames.length > 0 && (
                 <details className={MUTED_11}>
-                  <summary className={`cursor-pointer ${FS} ${WI}`}>
+                  <summary className={`cursor-pointer inline-flex ${IC} min-h-11 ${FS} ${WI}`}>
                     Names not in your herd ({unknownAnimalNames.length})
                   </summary>
                   <p className="mt-1">
@@ -668,28 +715,144 @@ export default (
               })}
             </ul>
 
+            {taskReview.rows.length > 0 && (
+              <div className={`space-y-2 border-t ${WB} pt-2`} aria-label="Dated tasks in the calendar">
+                <div className={ROW_BETWEEN}>
+                  <h3 className={`text-xs ${FS} ${WI}`}>
+                    Dated tasks ({taskReadyCount} ready of {taskReview.rows.length})
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={skipAllTasks}
+                      className={`min-h-11 px-3 rounded-lg border ${WB} ${WS} text-xs ${FS} ${WI}`}
+                    >
+                      Skip all
+                    </button>
+                    <button
+                      type="button"
+                      onClick={selectNewTasks}
+                      className={`min-h-11 px-3 rounded-lg border ${WB} ${WS} text-xs ${FS} ${WI}`}
+                    >
+                      Select new
+                    </button>
+                  </div>
+                </div>
+                <p className={MUTED_11}>
+                  A dated title that is not a pairing can become a task on that day. The chore keeps
+                  the title, the day it names and the animal it names. Nothing is written until you
+                  press Create.
+                </p>
+                <ul className="space-y-2">
+                  {taskReview.rows.map((taskRow) => {
+                    const taskChoice = taskReview.rowChoice(taskRow);
+                    const settledSpecies = taskReview.speciesFor(taskRow);
+                    return (
+                      <li
+                        key={taskRow.eventId}
+                        className={`rounded-xl border ${WB} ${WS} p-3 space-y-1.5`}
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className={`text-xs ${FS} ${WI}`}>{taskRow.title}</span>
+                          <span className={MUTED_11}>{taskRow.dateIso}</span>
+                        </div>
+                        <p className={MUTED_11}>
+                          {settledSpecies || 'No species yet'}
+                          {taskRow.animalHint ? ` · ${taskRow.animalHint}` : ''}
+                          {taskRow.note ? ` · ${taskRow.note}` : ''}
+                        </p>
+                        {taskRow.existingTaskId && (
+                          <p className={`${T11} text-[var(--workspace-terracotta)]`}>
+                            A task with this title is already on this day. It starts on Skip;
+                            choose Create task to add a second one.
+                          </p>
+                        )}
+                        {!taskRow.speciesName && taskReview.speciesOptions.length > 1 && (
+                          <label className={MUTED_11}>
+                            Species
+                            <select
+                              value={taskReview.species[taskRow.eventId] ?? ''}
+                              onChange={(event) =>
+                                taskReview.setSpecies((current) => ({
+                                  ...current,
+                                  [taskRow.eventId]: event.target.value,
+                                }))
+                              }
+                              className={`mt-1 w-full min-h-11 px-2 rounded-lg border ${WB} ${WC} text-xs`}
+                            >
+                              <option value="">Choose a species…</option>
+                              {taskReview.speciesOptions.map((name) => (
+                                <option key={name} value={name}>
+                                  {name}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            aria-pressed={taskChoice === 'create'}
+                            onClick={() =>
+                              taskReview.setChoices((current) => ({
+                                ...current,
+                                [taskRow.eventId]: 'create',
+                              }))
+                            }
+                            className={`min-h-11 px-3 rounded-lg border ${WB} text-xs ${FS} ${
+                              taskChoice === 'create' ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]' : `${WS} ${WI}`
+                            }`}
+                          >
+                            Create task
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={taskChoice === 'skip'}
+                            onClick={() =>
+                              taskReview.setChoices((current) => ({
+                                ...current,
+                                [taskRow.eventId]: 'skip',
+                              }))
+                            }
+                            className={`min-h-11 px-3 rounded-lg border ${WB} text-xs ${FS} ${
+                              taskChoice === 'skip' ? 'bg-[var(--workspace-subtle)] ' + WI : `${WS} ${WI}`
+                            }`}
+                          >
+                            Skip
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
             {!showAll && visibleRows.length === 0 && (
               <p className={MUTED_11}>
                 Tick “Show every calendar entry” to see each title and its reason.
               </p>
             )}
 
-            {onCreateBreedings ? (
+            {onCreateBreedings || taskReview.onCreateTasks ? (
               <div className={`space-y-2 border-t ${WB} pt-2`}>
                 <button
                   type="button"
                   onClick={applyConfirmed}
-                  disabled={applyBusy || pendingRows.length === 0}
+                  disabled={applyBusy || (pendingRows.length === 0 && taskReadyCount === 0)}
                   className={SAGE_BUTTON}
                 >
                   {applyBusy
                     ? 'Creating…'
-                    : `Create ${pendingRows.length} pairing${pendingRows.length === 1 ? '' : 's'}`}
+                    : createCounts.length > 0
+                      ? `Create ${createCounts.join(' and ')}`
+                      : 'Create'}
                 </button>
                 <p className={MUTED_11}>
-                  Only the rows you confirmed become breeding records: the calendar entry&rsquo;s date
-                  is the bred date, the title&rsquo;s verb sets the status, and the species
-                  profile&rsquo;s gestation sets the due date.
+                  Only the rows you confirmed are written. A pairing takes the calendar
+                  entry&rsquo;s date as the bred date, the title&rsquo;s verb as the status and the
+                  species profile&rsquo;s gestation as the due date. A task keeps the title, the day
+                  and the animal it names, so the same chore is never saved twice.
                 </p>
                 {skippedRows.length > 0 && (
                   <ul aria-label="Skipped calendar entries" className="space-y-1">
@@ -712,8 +875,8 @@ export default (
               </div>
             ) : (
               <p className={`${T11} ${WM} border-t ${WB} pt-2`}>
-                Creating pairings from these rows is the next step; nothing is written here
-                until you press Clear.
+                Creating records from these rows is the next step; nothing is written here until
+                you press Clear.
               </p>
             )}
           </div>

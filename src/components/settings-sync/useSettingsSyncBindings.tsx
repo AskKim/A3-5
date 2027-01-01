@@ -36,6 +36,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   onExportTasksToCalendar,
   writeCalendarBreeding,
   saveCalendarAnimal,
+  saveCalendarTask,
   googleAuthConnected = false,
   googleUserEmail = null,
   googleCalendars = [],
@@ -70,6 +71,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     cloudFoldersEnabled,
     peerSyncModuleEnabled,
     createCalendarBreedings,
+    createCalendarTasks,
     ...calendarRest
   } = calendar;
   const openDatedTasks = tasksEnabled
@@ -235,6 +237,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     cloudSyncState,
     cloudSyncBusy,
     onCreateCalendarBreedings: createCalendarBreedings,
+    onCreateCalendarTasks: createCalendarTasks,
     calendarModuleEnabled,
     cloudFoldersEnabled,
     peerSyncModuleEnabled,

@@ -141,7 +141,10 @@ describe('CalendarImportModal', () => {
     expect(bodyText()).toContain('Daisy');
     expect(bodyText()).toContain('3 entries');
     expect(bodyText()).toContain('1 matched');
-    expect(bodyText()).not.toContain('Vet visit');
+    // A dated chore is not a pairing row, so the pairing list leaves it out; it now has its own
+    // Dated tasks list, which is where the keeper reviews it.
+    expect(bodyText()).toContain('Dated tasks (0 ready of 1)');
+    expect(bodyText()).toContain('Vet visit');
   });
 
   it('reveals every entry, including the unreadable one, when asked', () => {
@@ -165,7 +168,7 @@ describe('CalendarImportModal', () => {
     const { onClose } = renderModal();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(screen.getByText(/Creating pairings from these rows is the next step/)).toBeTruthy();
+    expect(screen.getByText(/Creating records from these rows is the next step/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Create .* pairing/ })).toBeNull();
   });
 
@@ -240,7 +243,7 @@ describe('CalendarImportModal', () => {
       expect(label?.className).toContain('px-2');
     }
     expect(bodyText()).toContain('Read 3 entries in Sample calendar — no breeding pairings ready.');
-    const zero = screen.getByRole('button', { name: 'Create 0 pairings' });
+    const zero = screen.getByRole('button', { name: 'Create' });
     expect(zero.hasAttribute('disabled')).toBe(true);
 
     const herdRadio = Array.from(container.querySelectorAll('label')).find(
@@ -516,7 +519,7 @@ describe('CalendarImportModal', () => {
     expect(pickRadio(decision, 'Create the animals the title names').disabled).toBe(true);
     expect(pickRadio(decision, 'Skip').checked).toBe(true);
     expect(
-      (screen.getByRole('button', { name: 'Create 0 pairings' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'Create' }) as HTMLButtonElement).disabled
     ).toBe(true);
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(screen.getByRole('group', { name: 'Decision for Vet visit' })).toBeTruthy();

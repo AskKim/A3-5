@@ -49,6 +49,7 @@ function baseProps(
     importGoogleCalendarEvents: vi.fn(),
     onDisconnectGoogleCalendar: vi.fn(),
     onCreateCalendarBreedings: vi.fn(),
+    onCreateCalendarTasks: vi.fn(),
     onExportTasksToCalendar: vi.fn(),
     onRefreshGoogleCalendars: vi.fn(),
     onUpdateSettings: vi.fn(),

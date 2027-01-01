@@ -240,7 +240,8 @@ export function ImportExportHubScreen({
     initialSection,
     onConsumedInitialSection,
     saveCalendarAnimal,
-    writeCalendarBreeding
+    writeCalendarBreeding,
+    saveTask
   );
 
   // Async submit locks
