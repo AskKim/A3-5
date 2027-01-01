@@ -422,7 +422,10 @@ export async function recalculateBreedingPostBirthTasksAction(
       return true;
     }
 
+    let pending: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
     try {
+      pending = await loadPendingKeeperAction();
+      await pending.b('save', currentSnapshot);
       const ops: SyncOperation[] = [];
       await persistTaskBatch(deps, prevTaskById, updatedTasks, ts, ops);
       await deps.recordOutboxOps(ops);
@@ -438,6 +441,8 @@ export async function recalculateBreedingPostBirthTasksAction(
     } catch (err) {
       deps.reportPersistenceFailure('recalculate post-birth tasks', err);
       return false;
+    } finally {
+      if (pending) await pending.c();
     }
   });
 }
@@ -463,7 +468,10 @@ export async function completeBreedingTaskWithOutcomeAction(
     if (outcome.kind === 'undo_recorded') {
       const currentTask = currentSnapshot.tasks.find((row) => row.id === task.id);
       if (!currentTask) return true;
+      let pendingUndo: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
       try {
+        pendingUndo = await loadPendingKeeperAction();
+        await pendingUndo.b('save', currentSnapshot);
         const taskRev = deps.nextEntityRev(currentTask.id, currentTask._rev);
         const reopenedTask: WorkspaceTask = {
           ...currentTask,
@@ -492,10 +500,15 @@ export async function completeBreedingTaskWithOutcomeAction(
       } catch (err) {
         deps.reportPersistenceFailure('revert breeding outcome task', err);
         return false;
+      } finally {
+        if (pendingUndo) await pendingUndo.c();
       }
     }
 
+    let pending: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
     try {
+      pending = await loadPendingKeeperAction();
+      await pending.b('save', currentSnapshot);
       const breeding = task.linkedBreedingId
         ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
         : undefined;
@@ -676,6 +689,8 @@ export async function completeBreedingTaskWithOutcomeAction(
     } catch (err) {
       deps.reportPersistenceFailure('complete breeding outcome task', err);
       return false;
+    } finally {
+      if (pending) await pending.c();
     }
   });
 }
@@ -778,13 +793,23 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     saveImportedBreedings: async (records: BreedingRecord[]) => {
       if (!records.length) return;
       await runMutation(deps, async () => {
-        // One batch write keeps a failed import from leaving the first rows committed.
-        if (deps.adapter.saveBreedingsBatch) {
-          await deps.adapter.saveBreedingsBatch(records);
-        } else {
-          for (const record of records) await deps.adapter.saveBreeding(record);
+        const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+        let pending: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
+        try {
+          if (currentSnapshot) {
+            pending = await loadPendingKeeperAction();
+            await pending.b('save', currentSnapshot);
+          }
+          // One batch write keeps a failed import from leaving the first rows committed.
+          if (deps.adapter.saveBreedingsBatch) {
+            await deps.adapter.saveBreedingsBatch(records);
+          } else {
+            for (const record of records) await deps.adapter.saveBreeding(record);
+          }
+          void deps.reloadFromAdapter();
+        } finally {
+          if (pending) await pending.c();
         }
-        void deps.reloadFromAdapter();
       });
     },
     recalculateBreedingPostBirthTasks,

@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Lifecycle list, custom-species card, conflict resolver, photo optimisation notices and progress bar.
+ * PART 2 — FOR AI / DEVELOPERS: Lifecycle list, custom-species card, conflict resolver, photo optimisation notices and progress bar.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

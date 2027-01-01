@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Runtime & Sync workspace entry; the panel bodies live in sibling files.
+ * PART 2 — FOR AI / DEVELOPERS: Runtime & Sync workspace entry; the panel bodies live in sibling files.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Matched existing animal summary shown in the import review.
+ * PART 2 — FOR AI / DEVELOPERS: Matched existing animal summary shown in the import review.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
