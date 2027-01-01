@@ -25,6 +25,7 @@ import {
   TemperatureUnit,
   todayDateIso,
 } from './models';
+import { firstDayOfWeek, formatMonthYear } from './localeFormatter';
 
 export { isValidYmdIso } from './models';
 
@@ -495,21 +496,6 @@ export function normalizeWeatherForecastBundle(raw: unknown): WeatherForecastBun
   };
 }
 
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
 function parseMonthKey(monthKey: string): { year: number; month: number } {
   const m = /^(\d{4})-(\d{2})$/.exec((monthKey || '').trim());
   if (m) {
@@ -564,10 +550,11 @@ export function buildBreedingCalendarMonth(params: {
   const showHolidays = params.showHolidays !== false;
 
   const firstOfMonth = new Date(Date.UTC(year, month - 1, 1));
-  const startDow = firstOfMonth.getUTCDay(); // 0=Sun
+  const weekStartsOn = firstDayOfWeek();
+  const startOffset = positiveMod(firstOfMonth.getUTCDay() - weekStartsOn, 7);
   const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
-  const gridStartIso = formatYmd(year, month, 1 - startDow);
+  const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+  const gridStartIso = formatYmd(year, month, 1 - startOffset);
   const gridEndIso = addDaysIso(gridStartIso, totalCells - 1);
 
   const weatherByDate = new Map<string, WeatherForecastDay>();
@@ -778,7 +765,7 @@ export function buildBreedingCalendarMonth(params: {
     year,
     month,
     monthKey: currentMonthKey,
-    monthLabel: `${MONTH_NAMES[month - 1]} ${year}`,
+    monthLabel: formatMonthYear(new Date(Date.UTC(year, month - 1, 1))),
     prevMonthKey: shiftMonthKey(currentMonthKey, -1),
     nextMonthKey: shiftMonthKey(currentMonthKey, 1),
     weeks,

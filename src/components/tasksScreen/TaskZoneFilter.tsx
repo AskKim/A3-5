@@ -16,6 +16,8 @@ interface TaskZoneFilterProps {
   hasUnassignedTasks: boolean;
 }
 
+const ZONE_BUTTON_CLASS = 'min-h-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]';
+
 export function TaskZoneFilter({
   distinctZones,
   zoneFilter,
@@ -34,7 +36,7 @@ export function TaskZoneFilter({
           type="button"
           aria-pressed={zoneFilter === TASK_ZONE_ALL}
           onClick={() => setZoneFilter(TASK_ZONE_ALL)}
-          className={`min-h-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+          className={`${ZONE_BUTTON_CLASS} ${
             zoneFilter === TASK_ZONE_ALL
               ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
               : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
@@ -50,7 +52,7 @@ export function TaskZoneFilter({
               type="button"
               aria-pressed={selected}
               onClick={() => setZoneFilter(selected ? TASK_ZONE_ALL : zone)}
-              className={`min-h-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+              className={`${ZONE_BUTTON_CLASS} ${
                 selected
                   ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
                   : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'
@@ -67,7 +69,7 @@ export function TaskZoneFilter({
             onClick={() =>
               setZoneFilter(zoneFilter === TASK_ZONE_UNASSIGNED ? TASK_ZONE_ALL : TASK_ZONE_UNASSIGNED)
             }
-            className={`min-h-11 px-3 py-1 rounded-xl border text-xs font-semibold inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)] ${
+            className={`${ZONE_BUTTON_CLASS} ${
               zoneFilter === TASK_ZONE_UNASSIGNED
                 ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
                 : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]'

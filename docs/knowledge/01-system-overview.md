@@ -101,18 +101,18 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1406 TypeScript/TSX/CSS files, 290,948 lines.
-- **Tests:** 1124 test files, 327,271 lines, run by Vitest.
-- **Module split:** 1505 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1392 content-specific modules.
-- **npm scripts:** 111 declared in `package.json`.
+- **Source files:** 1438 TypeScript/TSX/CSS files, 293,131 lines.
+- **Tests:** 1131 test files, 328,003 lines, run by Vitest.
+- **Module split:** 1537 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1424 content-specific modules.
+- **npm scripts:** 112 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 697 | 129,951 |
-| `src/domain/` | 376 | 91,701 |
+| `src/components/` | 725 | 131,333 |
+| `src/domain/` | 380 | 92,363 |
 | `src/storage/` | 109 | 26,853 |
-| `src/hooks/` | 131 | 23,461 |
-| `src/app/` | 70 | 9,895 |
+| `src/hooks/` | 131 | 23,444 |
+| `src/app/` | 70 | 10,051 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,346 |
 | `src/App.tsx/` | 1 | 1,660 |
@@ -131,17 +131,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.1% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.0% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 376 | 25.0% |
-| App composition (`src/app/`) | 70 | 4.7% |
-| Storage adapters (`src/storage/`) | 109 | 7.2% |
+| Domain engines (`src/domain/`) | 380 | 24.7% |
+| App composition (`src/app/`) | 70 | 4.6% |
+| Storage adapters (`src/storage/`) | 109 | 7.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
-| State hooks (`src/hooks/`) | 131 | 8.7% |
-| UI screens (`src/components/`) | 697 | 46.3% |
+| State hooks (`src/hooks/`) | 131 | 8.5% |
+| UI screens (`src/components/`) | 725 | 47.2% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1505 | 100% |
+| **Total** | 1537 | 100% |
 
 <!-- /KB:GENERATED:MODULE_SPLIT -->
 

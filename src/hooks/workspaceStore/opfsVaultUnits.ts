@@ -107,7 +107,7 @@ export async function saveManualOpfsVaultBackupAction(
         await (await loadPendingKeeperAction()).c();
         clearStorageFullKnown();
         deps.notify(
-          'Saved Backup Copy (Fallback) to browser storage. Open Recovery & Backups to see it.'
+          'Saved Backup Copy (Fallback) to browser storage. Rescue Toolbox to see it.'
         );
         return null;
       }

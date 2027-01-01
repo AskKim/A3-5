@@ -22,6 +22,7 @@ import {
   describeExternalImportFailure,
   type ExternalImportFailureStage,
 } from './externalImporterMessages';
+import { sniffBackupBytes } from '../hub/hubBackupMessages';
 
 export async function stageExternalImporterFiles(
   fileList: FileList | null,
@@ -71,7 +72,13 @@ export async function stageExternalImporterFiles(
       ? 0
       : stagedArchives.reduce((sum, item) => sum + item.bytes.byteLength, 0);
     for (const f of readableFiles) {
-      const isZip = f.name.toLowerCase().endsWith('.zip');
+      const head = new Uint8Array(
+        await readBlobAsArrayBuffer(f.slice(0, 64)).catch(() => new ArrayBuffer(0))
+      );
+      // The bytes decide the size budget a file is held to, so a .ZIP renamed without its
+      // extension is still read as an archive and a table renamed .zip is not.
+      const sniffed = sniffBackupBytes(head);
+      const isZip = sniffed === 'zip' || f.name.toLowerCase().endsWith('.zip');
       const check = validateUploadFileSize(
         f.name,
         f.size,

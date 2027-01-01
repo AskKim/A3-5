@@ -971,6 +971,8 @@ describe('ShowsScreen show hold, mileage and Show-Table Mode', () => {
     const emptyShow = showFixture({ id: 'show-empty-table', name: 'County Fair Empty' });
     renderShows({ shows: [emptyShow] });
     fireEvent.click(screen.getByRole('button', { name: 'Show-Table Mode' }));
-    expect(screen.getByText('No animals are entered in County Fair Empty yet.')).toBeTruthy();
+    expect(
+      screen.getByText('No animals are entered in County Fair Empty yet. Press Results to add them.')
+    ).toBeTruthy();
   });
 });

@@ -102,8 +102,8 @@ describe('shortEventLabel', () => {
 
 describe('day cell names', () => {
   it('names each day with its full date and its event count, never a bare number', () => {
-    expect(monthGridDayLabel(dayCell(10, [event({})]))).toBe('Thu, 10 December 2026, 1 event');
-    expect(monthGridDayLabel(dayCell(11, []))).toBe('Fri, 11 December 2026, no events');
+    expect(monthGridDayLabel(dayCell(10, [event({})]))).toBe('Thu, December 10, 2026, 1 event');
+    expect(monthGridDayLabel(dayCell(11, []))).toBe('Fri, December 11, 2026, no events');
     expect(monthGridDayLabel(dayCell(11, [event({}), event({ id: 'ev-2' })]))).toContain('2 events');
   });
 
@@ -112,7 +112,7 @@ describe('day cell names', () => {
     christmas.holidays = [
       { id: 'christmas-2026', dateIso: '2026-12-25', name: 'Christmas Day', shortLabel: 'Christmas', category: 'holiday' },
     ];
-    expect(monthGridDayLabel(christmas)).toBe('Fri, 25 December 2026, Christmas Day, no events');
+    expect(monthGridDayLabel(christmas)).toBe('Fri, December 25, 2026, Christmas Day, no events');
   });
 
   it('gives every rendered cell that full-date label', () => {
@@ -121,10 +121,10 @@ describe('day cell names', () => {
     expect(cells).toHaveLength(7);
     for (const cell of cells) {
       const label = cell.getAttribute('aria-label') ?? '';
-      expect(label).toMatch(/^[A-Z][a-z]{2}, \d{1,2} [A-Z][a-z]+ 20\d\d, /);
+      expect(label).toMatch(/^[A-Z][a-z]{2}, [A-Z][a-z]+ \d{1,2}, 20\d\d, /);
     }
     const dueCell = cells.find((cell) => cell.getAttribute('aria-description') === '2026-12-10');
-    expect(dueCell?.getAttribute('aria-label')).toBe('Thu, 10 December 2026, 1 event');
+    expect(dueCell?.getAttribute('aria-label')).toBe('Thu, December 10, 2026, 1 event');
   });
 });
 
@@ -172,7 +172,7 @@ describe('phone month grid', () => {
       />
     );
     for (const [label, title, aria] of [
-      ['Christmas', 'Christmas Day', 'Fri, 25 December 2026, Christmas Day, no events'],
+      ['Christmas', 'Christmas Day', 'Fri, December 25, 2026, Christmas Day, no events'],
       ['Winter Solstice', 'Winter Solstice', null],
     ] as const) {
       const chip = screen.getByText(label);

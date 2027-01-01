@@ -24,6 +24,7 @@ import { Search, X } from 'lucide-react';
 import { AdminBuildStamp } from './AdminBuildStamp';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { SampleDataNotice } from './SampleDataNotice';
+import { SimpleModeCard } from './SimpleModeCard';
 import { SpeciesEditorModal } from './SpeciesEditorModal';
 import { AboutModal } from './AboutModal';
 
@@ -472,6 +473,9 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
         onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
         onLoadSampleData={onLoadSampleData}
       />
+
+      {/* Keeper-side Simple 3-Screen Mode toggle: hides screens, never records. */}
+      <SimpleModeCard variant="settings" />
 
       {/* Tripped Cloud Sync Quota Alert */}
       {cloudFoldersEnabled && cloudSyncState && cloudSyncState.circuitBreaker.tripped && (

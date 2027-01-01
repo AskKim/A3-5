@@ -125,7 +125,7 @@ export const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
           </h2>
           <p id={helpId} className="text-xs text-[var(--workspace-muted)]">
             Entries are sanitized (HTML stripped/escaped, whitespace normalized, max{' '}
-            {MAX_CAPTURED_IDEA_LENGTH.toLocaleString()} characters) and saved offline to your
+            {MAX_CAPTURED_IDEA_LENGTH.toLocaleString('en-US')} characters) and saved offline to your
             ongoing pending ideas list.
           </p>
         </div>
@@ -134,7 +134,7 @@ export const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
           type="button"
           onClick={handleCancel}
           aria-label="Close new idea form"
-          className="min-h-[44px] min-w-[44px] sm:min-h-[44px] sm:min-w-[36px] rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+          className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -152,9 +152,6 @@ export const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
             value={draftText}
             maxLength={MAX_CAPTURED_IDEA_LENGTH + 200}
             aria-describedby={helpId}
-            autoCorrect="off"
-            autoCapitalize="none"
-            spellCheck={false}
             onChange={(e) => {
               setDraftText(e.target.value);
               if (formError) setFormError(null);
@@ -171,8 +168,8 @@ export const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
           <div role="alert" className={`${CLASSES.c} space-y-2`}>
             <p>{formError}</p>
             {formError === storageFullBannerMessage && onOpenRecoveryBackups && (
-              <button type="button" onClick={onOpenRecoveryBackups} className="min-h-11 sm:min-h-[44px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold">
-                Open Recovery &amp; Backups
+              <button type="button" onClick={onOpenRecoveryBackups} className="min-h-11 sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold">
+                Rescue Toolbox
               </button>
             )}
           </div>
@@ -180,7 +177,7 @@ export const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className={`font-mono text-[11px] tabular-nums ${ isOverLimit ? 'text-[var(--workspace-terracotta)] font-semibold' : CLASSES.l }`} >
-            {draftText.length.toLocaleString()} / {MAX_CAPTURED_IDEA_LENGTH.toLocaleString()} chars
+            {draftText.length.toLocaleString('en-US')} / {MAX_CAPTURED_IDEA_LENGTH.toLocaleString('en-US')} chars
             {isOverLimit ? ' (will be trimmed cleanly on save)' : ''}
           </span>
 
@@ -189,7 +186,7 @@ export const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
               type="button"
               onClick={handleCancel}
               disabled={submitLock.isSubmitting}
-              className="min-h-[44px] sm:min-h-[44px] flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)]"
+              className="min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-initial px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)]"
             >
               Cancel
             </button>
@@ -197,7 +194,7 @@ export const IdeaCaptureComposer = memo(function IdeaCaptureComposer({
               type="submit"
               disabled={submitLock.isSubmitting || trimmedLen < MIN_CAPTURED_IDEA_LENGTH}
               aria-busy={submitLock.isSubmitting}
-              className="min-h-[44px] sm:min-h-[44px] flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{submitLock.isSubmitting ? 'Saving Offline...' : 'Submit Idea'}</span>

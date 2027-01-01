@@ -40,12 +40,12 @@ describe('mobileNavPrefs (WO-46)', () => {
       ['unknown', 'herd', 'herd', 42, null, 'reports'],
       enabled
     );
-    expect(pinnedSlots).toEqual(['herd', 'reports', 'dashboard', 'breeding']);
-    expect(moreRoutes).toEqual(['home', 'pedigree']);
+    expect(pinnedSlots).toEqual(['home', 'herd', 'reports', 'dashboard']);
+    expect(moreRoutes).toEqual(['breeding', 'pedigree']);
 
     const nonArray = resolveMobileNavLayout({ bad: true }, enabled);
-    expect(nonArray.pinnedSlots).toEqual(['dashboard', 'herd', 'breeding', 'pedigree']);
-    expect(nonArray.moreRoutes).toEqual(['home', 'reports']);
+    expect(nonArray.pinnedSlots).toEqual(['home', 'dashboard', 'herd', 'breeding']);
+    expect(nonArray.moreRoutes).toEqual(['pedigree', 'reports']);
   });
 
   it('swaps cleanly when nextRouteId is already pinned and preserves copy for out-of-bounds index', () => {

@@ -8,7 +8,7 @@
 import { CLASSES } from '../hub/hubClasses';
 import { Suspense, useEffect, useRef, type ComponentProps } from 'react';
 import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
-import { STARTER_CSV_REAL_ANIMALS_SENTENCE } from '../../domain/importers/csvStarterTemplate';
+import { STARTER_CSV_REAL_ANIMALS_SENTENCE, matchesStarterCsvHeaders } from '../../domain/importers/csvStarterTemplate';
 import { ImportCommitSection } from './ImportCommitSection';
 
 // Both sections render only after a file is staged into a preview, so they load together on that
@@ -96,9 +96,17 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
         .filter((row): row is NonNullable<typeof row> => row !== null)
     : [];
   const replacingSampleData = sampleReplacementRows.length > 0;
+  // The 15 starter headers decide. A file name is only a fallback for a preview built before the
+  // column headers were kept, so a renamed starter file is still recognised.
+  const starterHeadersFound =
+    preview?.csvTables?.some((table) =>
+      matchesStarterCsvHeaders(table.columns.map((column) => column.header))
+    ) ?? false;
   const isStarterTemplatePreview =
     preview !== null &&
-    preview.archiveNames.some((name) => /^free-pedigree-.*template\.csv$/i.test(name));
+    (starterHeadersFound ||
+      ((preview.csvTables?.length ?? 0) === 0 &&
+        preview.archiveNames.some((name) => /^free-pedigree-.*template\.csv$/i.test(name))));
   const hasOtherSpeciesSampleData =
     preview !== null &&
     snapshot.speciesProfiles.some(
@@ -172,7 +180,8 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
                 <div className={CLASSES.b}>
                   {label === 'Breedings / Litters' ? (
                     <>
-                      {detail.split('/')[0]}/<wbr />{detail.split('/')[1]}
+                      {detail.slice(0, detail.indexOf('/'))}/<wbr />
+                      {detail.slice(detail.indexOf('/') + 1)}
                     </>
                   ) : detail}
                 </div>
