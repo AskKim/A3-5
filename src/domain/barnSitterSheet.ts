@@ -49,6 +49,24 @@ export interface BarnSitterSheetRow {
   readonly medications: readonly BarnSitterMedication[];
 }
 
+/**
+ * The Vet / Emergency / Barn sitter contacts saved in Settings, in that order, ready for the care
+ * sheet. A saved contact with no name still prints under its plain label.
+ */
+export function buildCareSheetContacts(
+  settings: Partial<WorkspaceSettings> | null | undefined
+): BarnSitterEmergencyContact[] {
+  if (!settings) return [];
+  const contacts: BarnSitterEmergencyContact[] = [];
+  const vet = normalizeContact(settings.vetContact);
+  if (vet) contacts.push({ ...vet, name: vet.name || 'Vet' });
+  const emergency = normalizeContact(settings.emergencyContact);
+  if (emergency) contacts.push({ ...emergency, name: emergency.name || 'Emergency contact' });
+  const sitter = normalizeContact(settings.backupSitterContact);
+  if (sitter) contacts.push({ ...sitter, name: sitter.name || 'Barn sitter' });
+  return contacts;
+}
+
 export interface BarnSitterSheetInput {
   readonly animals?: readonly Animal[] | readonly unknown[];
   readonly records?: readonly unknown[];
@@ -83,6 +101,17 @@ export interface BarnSitterSheetDocument {
 }
 
 const APP_NAME = 'The Free Pedigree Project';
+
+/**
+ * Printed when no Vet / Emergency / Sitter contact is saved: blank lines the keeper fills in by hand.
+ * The sheet never fills these in from the owner's own breeder details.
+ */
+const WRITE_IN_CONTACTS_HTML = ['Vet', 'Emergency contact', 'Barn sitter']
+  .map(
+    (label) =>
+      `<li><strong>${label}:</strong> <span class="care-writein">Phone / name</span></li>`
+  )
+  .join('');
 
 function trimmed(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -207,15 +236,11 @@ function normalizeInput(input: unknown, rest: unknown[]): BarnSitterSheetInput {
     merged.printedOnIso ?? merged.todayIso ?? merged.dateIso ?? strings[0];
   const printedOnIso = validYmd(printedOnIsoCandidate) || todayDateIso();
 
-  // Emergency contacts from settings if none supplied.
+  // Emergency contacts from the optional Settings contacts if none supplied (T4-00). The owner's
+  // own breeder details are never copied onto the sheet as an emergency vet.
   if (contacts.length === 0 && settings) {
-    const c = normalizeContact({
-      name: settings.breederName,
-      phone: settings.breederPhone,
-      email: settings.breederEmail,
-      address: settings.breederAddress,
-    });
-    if (c) contacts = [c];
+    const fromSettings = buildCareSheetContacts(settings);
+    if (fromSettings.length > 0) contacts = fromSettings;
   }
 
   return {
@@ -467,7 +492,7 @@ function buildDocument(normalized: BarnSitterSheetInput): BarnSitterSheetDocumen
           </li>`
           )
           .join('')
-      : '<li>None recorded</li>';
+      : WRITE_IN_CONTACTS_HTML;
 
   const bodyCards =
     rows.length > 0
@@ -501,6 +526,7 @@ function buildDocument(normalized: BarnSitterSheetInput): BarnSitterSheetDocumen
   .care-contacts { border-top: 1px solid #000000; margin-top: 10px; padding-top: 6px; }
   .care-contacts h2 { font-size: 14px; margin: 0 0 4px; }
   .care-contacts ul { margin: 0; padding-left: 18px; font-size: 12px; }
+  .care-writein { display: inline-block; min-width: 190px; border-bottom: 1px solid #000000; height: 14px; }
   .care-empty { font-size: 14px; font-weight: bold; border: 2px solid #000000; padding: 12px; }
   .care-footer { border-top: 1px solid #000000; margin-top: 10px; padding-top: 4px; font-size: 9.5px; }
 `,
