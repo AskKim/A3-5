@@ -233,7 +233,7 @@ export function DestructiveResetLab({
                       !isDestructiveActionConfirmationValid('purge_opfs_tmp', tmpPurgePhrase)
                     }
                     onClick={() => void handlePurgeTmpAction()}
-                    className={`min-h-[34px] px-3 ${CLASSES.P} gap-1`}
+                    className={`min-h-[44px] px-3 ${CLASSES.P} gap-1`}
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Purge /tmp
@@ -279,7 +279,7 @@ export function DestructiveResetLab({
                       !isDestructiveActionConfirmationValid('clear_sync_outbox', syncResetPhrase)
                     }
                     onClick={() => void handleClearSyncOutboxAction()}
-                    className={`min-h-[34px] px-3 ${CLASSES.P} gap-1`}
+                    className={`min-h-[44px] px-3 ${CLASSES.P} gap-1`}
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     Reset Sync Outbox
@@ -325,7 +325,7 @@ export function DestructiveResetLab({
                       !isDestructiveActionConfirmationValid('wipe_all_animals', wipePhrase)
                     }
                     onClick={() => void handleWipeAllRecordsAction()}
-                    className={`min-h-[34px] px-3 ${CLASSES.K} gap-1`}
+                    className={`min-h-[44px] px-3 ${CLASSES.K} gap-1`}
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     Wipe All Records
@@ -371,7 +371,7 @@ export function DestructiveResetLab({
                       !isDestructiveActionConfirmationValid('factory_restore', factoryResetPhrase)
                     }
                     onClick={() => void handleFactoryRestoreAction()}
-                    className={`min-h-[34px] px-3 ${CLASSES.K} gap-1`}
+                    className={`min-h-[44px] px-3 ${CLASSES.K} gap-1`}
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                     Factory Reset App

@@ -56,6 +56,11 @@ export interface DiagnosticsAndSupportPanelProps extends DiagnosticsHandlerProps
   collapsible?: boolean;
   expanded?: boolean;
   onToggleExpanded?: () => void;
+  onCreateVerifiedPreUpgradeBackup?: () => Promise<{
+    verified: boolean;
+    checksumSha256: string;
+    fileName: string;
+  } | null>;
 }
 
 export type LogFilterTab = 'all' | 'errors' | 'memory';

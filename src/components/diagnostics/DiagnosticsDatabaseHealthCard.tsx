@@ -174,7 +174,7 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
                       }
                     })
                   }
-                  className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                  className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                 >
                   Save Snapshot &amp; Auto-Repair (Zero Data Loss)
                 </button>
@@ -205,7 +205,7 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
                         <button
                           type="button"
                           onClick={onLocateConflicts}
-                          className="min-h-11 max-w-full rounded-lg bg-[var(--workspace-sage)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-on-sage)] sm:min-h-[30px]"
+                          className="min-h-11 max-w-full rounded-lg bg-[var(--workspace-sage)] px-2.5 py-1 text-[11px] font-semibold text-[var(--workspace-on-sage)]"
                         >
                           Locate Conflicts in Herd
                         </button>

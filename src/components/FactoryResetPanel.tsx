@@ -241,6 +241,8 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               onChange={(event) => setPhrase(event.target.value)}
               placeholder={DESTRUCTIVE_CONFIRM_PHRASES.erase_everything}
               autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
               spellCheck={false}
               disabled={busy}
               className="w-full min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs"
