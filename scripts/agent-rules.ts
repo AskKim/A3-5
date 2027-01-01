@@ -21,7 +21,9 @@
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
  *             digest is stale or the receipt is missing. A missing receipt is always a failure:
  *             run `npm run rules:load` (and `npm run rules:load -- --landing` before landing)
- *             first. `--require` is retained for callers that want the stricter wording.
+ *             first. `--require` is retained for callers that want the stricter wording. On a CI
+ *             runner (`CI` set) no session exists, so `--check` reads every scoped rule file and
+ *             passes with a plain note instead of failing every commit.
  *   `--landing` selects the landing receipt (`docs/user-terms/LANDING.md`) instead of the startup
  *             receipt; combine it with `--load` or `--check`.
  *
@@ -132,6 +134,16 @@ function check(requireReceipt: boolean, landing: boolean): number {
   try {
     receiptText = fs.readFileSync(target, 'utf8');
   } catch {
+    // A CI runner starts a fresh checkout with no working session, so a receipt can never exist
+    // there. Check that every required rule file still reads, then pass with a plain note instead
+    // of failing every commit on main. A real session without a receipt still fails below.
+    if (process.env.CI) {
+      for (const rule of rules) if (readRule(rule) === undefined) return 1;
+      console.log(
+        `[rules:load] PASS — CI runner, so no ${landing ? 'landing' : 'session'} receipt can exist; all ${rules.length} ${label} file(s) read. Run \`${loadCommand}\` in a working session to record one.`
+      );
+      return 0;
+    }
     console.error(
       `[rules:load] FAIL — no ${landing ? 'landing' : 'session'} receipt at ${target}. Run \`${loadCommand}\` and read all required ${label} files before ${landing ? 'landing' : 'working'}:`
     );
