@@ -79,6 +79,7 @@ export function useAnimalPhotoGalleryHandlers(s: S, props: AnimalPhotoGalleryPro
     if (!s.activePhoto) return;
     const trimmed = s.captionDraft.trim();
     if (trimmed === s.activePhoto.caption) return;
+    s.setUploadError(null);
     try {
       await onUpdateCaption(s.activePhoto.id, trimmed);
       s.setCaptionSavedPulse(true);
@@ -89,9 +90,11 @@ export function useAnimalPhotoGalleryHandlers(s: S, props: AnimalPhotoGalleryPro
         s.captionPulseTimerRef.current = null;
         s.setCaptionSavedPulse(false);
       }, BRIEF_FEEDBACK_MS);
-    } catch {
-      // Surfaced to user via setUploadError.
-      s.setUploadError('Could not save the photo caption. Try again.');
+    } catch (err) {
+      // The alert below reports the failure to the keeper.
+      s.setCaptionSavedPulse(false);
+      const why = errorText(err, '');
+      s.setUploadError(`Caption not saved${why ? `: ${why}` : ''}. Try again.`);
     }
   };
 

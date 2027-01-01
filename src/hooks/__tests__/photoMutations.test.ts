@@ -334,11 +334,14 @@ describe('updateAnimalPhotoCaptionAction', () => {
       new Error('read-only store')
     );
 
-    await updateAnimalPhotoCaptionAction(deps, 'p1', 'Best doe');
+    await expect(updateAnimalPhotoCaptionAction(deps, 'p1', 'Best doe')).rejects.toThrow(
+      'read-only store'
+    );
 
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
       'update photo caption',
-      expect.any(Error)
+      expect.any(Error),
+      { partial: false }
     );
     expect(deps.recordOutboxOps).not.toHaveBeenCalled();
     expect(deps.reloadFromAdapter).not.toHaveBeenCalled();

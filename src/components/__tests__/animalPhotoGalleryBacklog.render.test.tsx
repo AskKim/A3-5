@@ -299,7 +299,7 @@ describe('AnimalPhotoGallery — caption, primary and delete edges', () => {
       fireEvent.change(caption, { target: { value: 'New angle' } });
       fireEvent.blur(caption);
 
-      expect(await screen.findByText('Could not save the photo caption. Try again.')).toBeTruthy();
+      expect(await screen.findByText('Caption not saved. Try again.')).toBeTruthy();
       cleanup();
     }
   });

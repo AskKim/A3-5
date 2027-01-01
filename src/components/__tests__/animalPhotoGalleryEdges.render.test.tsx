@@ -444,7 +444,7 @@ describe('AnimalPhotoGallery — caption and primary writes', () => {
     await expect(captionPortAnswer).rejects.toThrow('Caption write refused');
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Could not save the photo caption. Try again.'
+      'Caption not saved: Caption write refused. Try again.'
     );
   });
 
