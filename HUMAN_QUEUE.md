@@ -373,7 +373,7 @@ Choices about which tasks show and how a task row behaves.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
   - `src/components/home/HomeWeekAheadAgenda.tsx` :: !task.linkedBreedingId
-  - `src/components/tasksScreen/TasksScreen.tsx` :: linkedBreedingId: editingTask.linkedBreedingId
+  - `src/components/tasksScreen/taskFormActions.ts` :: linkedBreedingId: editingTask.linkedBreedingId
 
 ### Decide the control size on the Tasks screen with a mouse
 
@@ -407,7 +407,7 @@ Choices about which tasks show and how a task row behaves.
 - **done when:** The delete result shows the notice you chose, or the findings page records that no notice is wanted.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
-  - `src/components/tasksScreen/TasksScreen.tsx` :: onDeleteTask(task.id);
+  - `src/components/tasksScreen/useOverdueTaskActions.ts` :: onDeleteTask(task.id);
 
 ## Dashboard hub
 
