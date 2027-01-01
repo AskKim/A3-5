@@ -834,6 +834,7 @@ function everyFieldSettings(): WorkspaceSettings {
     ignoredTaskIds: ['task-1'],
     dismissedTaskGroupKeys: { Rabbit: ['group-one'] },
     dismissedMemoAlertSignatures: { Rabbit: 'sig-one' },
+    recurringChoreDays: { 'task-feed-rabbits': 7 },
     allSpeciesMemoText: 'All species note.',
     allSpeciesMemoUpdatedAt: '2026-01-02T00:00:00.000Z',
     speciesHubBlockOrder: { Rabbit: ['tasks', 'breedings'] },
