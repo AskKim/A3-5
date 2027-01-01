@@ -179,8 +179,8 @@ export function AboutModal({
               records live in this browser on this device and do not go to a company. This browser
               can clear its storage, so keep a backup file somewhere safe outside it. Open
               Import/Export and choose Complete Backup (.ZIP) or Timestamped Full Backup
-              (.JSON). The file goes to your browser&apos;s Downloads folder; on a phone, open Files
-              → Downloads.
+              (.JSON). The file goes to your device&apos;s Downloads or Files area. You can move it
+              somewhere safe from there.
             </p>
             <p>
               <strong className={SHARED_CLASS_10}>License:</strong> Free and Open Source under the <strong className={SHARED_CLASS_10}>GNU Affero General Public License v3.0 (AGPL-3.0-or-later)</strong>. You have the right to inspect, modify, run, and host the software independently.
