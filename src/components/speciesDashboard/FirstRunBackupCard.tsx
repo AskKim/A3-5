@@ -227,7 +227,7 @@ export function FirstRunBackupCard({
             ))}
           </ol>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            This reminder clears once this browser records a verified backup copy.
+            Test This Backup Safely checks it; this clears once a backup is recorded.
           </p>
         </div>
       </div>
