@@ -9,17 +9,36 @@ import { Suspense, lazy } from 'react';
  * MobileBottomNav — the phone bar. The enabled list is filtered once and the track count comes from it, so a hidden module leaves no empty column; zero entries render no bar. A nested route lights its parent. Safe-area and 44px targets come from the shell CSS.
  */
 
+import {
+  CalendarCheck,
+  FileBarChart2,
+  GitFork,
+  Home,
+  ListFilter,
+  Sparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   isNavDestinationEnabled,
   listNavDestinations,
   resolveActiveNavRoute,
+  type NavIconKey,
 } from '../app/activeNavParent';
-import { NAV_ICONS } from './navCatalogIcons';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
 const MobileBottomNavEnhanced = lazy(() => import('./MobileBottomNavEnhanced'));
 
-const MOBILE_NAV_DESTINATIONS = listNavDestinations('mobile');
+const MOBILE_NAV_DESTINATIONS = listNavDestinations('mobile').filter(
+  (entry) => entry.mobileFallback
+);
+const FALLBACK_ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
+  home: Home,
+  calendarCheck: CalendarCheck,
+  listFilter: ListFilter,
+  sparkles: Sparkles,
+  gitFork: GitFork,
+  fileBarChart: FileBarChart2,
+};
 
 export function MobileBottomNav(props: { route: WorkspaceRoute; onNavigate: (route: WorkspaceRoute) => void }) {
   return (
@@ -55,7 +74,7 @@ function MobileBottomNavFallback({
       {items.map((entry) => {
         const id = entry.id as WorkspaceRoute;
         const { label } = entry;
-        const Icon = NAV_ICONS[entry.icon];
+        const Icon = FALLBACK_ICONS[entry.icon];
         const active = activeRoute === id;
         return (
           <button
@@ -72,7 +91,7 @@ function MobileBottomNavFallback({
                 active ? 'bg-(--workspace-accent-fill) text-(--workspace-accent-on-fill)' : ''
               }`}
             >
-              <Icon className="w-4 h-4" aria-hidden="true" />
+              {Icon ? <Icon className="w-4 h-4" aria-hidden="true" /> : null}
             </span>
             {/* No `truncate`: "All Species" needs two lines at 320px. */}
             <span className="max-w-full text-center leading-[1.15]">{label}</span>

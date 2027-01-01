@@ -14,6 +14,7 @@ import { ChevronDown, Search } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
 import { routeHrefFor } from '../domain/routePaths';
+import { ROUTES } from './routes';
 import {
   isNavDestinationEnabled,
   listNavDestinations,
@@ -134,7 +135,7 @@ export function PrimaryNavEnhanced({
     >
       <div className="flex items-center md:gap-2.5 xl:gap-5 min-w-0 overflow-x-auto scrollbar-themed">
       {enabledItems.map((entry) => {
-        const id = entry.id as WorkspaceRoute;
+        const id = ROUTES[entry.id as WorkspaceRoute];
         const { label, shortcut } = entry;
         const active = activeRoute === id;
         // Bench, Growth and Memo only fit from xl (1280 px). At 1024 the Manual Offline pill grows

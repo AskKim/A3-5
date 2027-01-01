@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: The icons for the phone bottom bar, matched by key to the single nav catalog.
  * PART 2 — FOR AI / DEVELOPERS: Icon component map for `NavIconKey` from `@app/activeNavParent`;
- * shared by the mobile nav fallback and the full mobile bar so icon metadata has one home.
+ * shared by the full mobile bar so icon metadata has one home.
  */
 import {
   ArrowDownUp,

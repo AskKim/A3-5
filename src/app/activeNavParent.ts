@@ -56,6 +56,8 @@ export interface NavDestination {
   readonly tabletMore: boolean;
   /** Nav bars that show this destination. */
   readonly surfaces: readonly NavSurface[];
+  /** Whether the phone bar's Suspense fallback shows this entry before the full bar loads. */
+  readonly mobileFallback: boolean;
 }
 
 function navDestination(entry: NavDestination): NavDestination {
@@ -79,6 +81,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'home',
     shortcut: 'h',
     tabletMore: false,
+    mobileFallback: true,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -90,6 +93,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'calendarCheck',
     shortcut: 'd',
     tabletMore: false,
+    mobileFallback: true,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -101,6 +105,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'listFilter',
     shortcut: 'r',
     tabletMore: false,
+    mobileFallback: true,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -112,6 +117,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'sparkles',
     shortcut: 'b',
     tabletMore: false,
+    mobileFallback: true,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -123,6 +129,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'gitFork',
     shortcut: 'p',
     tabletMore: false,
+    mobileFallback: true,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -134,6 +141,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'fileBarChart',
     shortcut: 'o',
     tabletMore: false,
+    mobileFallback: true,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -145,6 +153,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'listChecks',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -156,6 +165,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'calendar',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -167,6 +177,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'trophy',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -178,6 +189,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'trendingUp',
     shortcut: null,
     tabletMore: true,
+    mobileFallback: false,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -189,6 +201,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'scale',
     shortcut: 'k',
     tabletMore: true,
+    mobileFallback: false,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -200,6 +213,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'stickyNote',
     shortcut: null,
     tabletMore: true,
+    mobileFallback: false,
     surfaces: ['primary', 'mobile'],
   }),
   navDestination({
@@ -211,6 +225,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'dna',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -222,6 +237,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'package',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -233,6 +249,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'dollarSign',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -244,6 +261,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'users',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -255,6 +273,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'bookOpen',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -266,6 +285,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'arrowDownUp',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
   navDestination({
@@ -277,6 +297,7 @@ export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
     icon: 'settings',
     shortcut: null,
     tabletMore: false,
+    mobileFallback: false,
     surfaces: ['mobile'],
   }),
 ]);

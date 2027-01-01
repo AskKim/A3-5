@@ -20,6 +20,7 @@ import {
 } from '../app/activeNavParent';
 import { NAV_ICONS } from './navCatalogIcons';
 import { requestQuickJumpOpen } from '@utils/quickJumpTrigger';
+import { ROUTES } from './routes';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import {
   DEFAULT_MOBILE_PINNED_SLOTS,
@@ -75,7 +76,7 @@ export function MobileBottomNavEnhanced({
       MOBILE_NAV_DESTINATIONS.filter((entry) =>
         isNavDestinationEnabled(entry, isAppRouteEnabled)
       ).map((entry) => ({
-        id: entry.id as WorkspaceRoute,
+        id: ROUTES[entry.id as WorkspaceRoute],
         label: entry.label,
         Icon: NAV_ICONS[entry.icon],
       })),

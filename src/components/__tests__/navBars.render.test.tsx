@@ -70,20 +70,8 @@ describe('nav bars — one track per rendered button', () => {
       within(phone)
         .getAllByRole('button')
         .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
-    ).toEqual([
-      'All Species',
-      'Dashboard',
-      'Herd',
-      'Breeding Record',
-      'Pedigree',
-      'Tasks',
-      'Bench',
-      'Memo Pad',
-      'Import',
-      'Settings',
-    ]);
-    // Growth is hidden (HIDE-GROWTH-1), so its mobile button leaves with the module.
-    expect(within(phone).queryByRole('button', { name: 'Growth' })).toBeNull();
+    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding Record', 'Pedigree']);
+    expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
   });
 
   it('keeps Settings pressable in the 1024 header with the Manual Offline pill showing (C21 follow-up)', () => {
