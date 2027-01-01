@@ -39,6 +39,8 @@ import { ALERT_ICON, ALERT_ROW, HEADING, MUTED_XS, ROW_GAP, SAGE_ICON } from './
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SimpleModeCard } from './SimpleModeCard';
+import { evaluateSetupState } from '../domain/onboarding';
+import { SampleHerdTourCard } from './speciesDashboard/SampleHerdTourCard';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
@@ -269,6 +271,10 @@ export function HomeSpeciesScreen({
     setDragOverSpeciesId(null);
   };
 
+  const homeTourState = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
+  const homeTourSpeciesName = homeTourState.sampleSpeciesNames[0] ?? snapshot.speciesProfiles[0]?.name ?? '';
+  const showHomeTour = homeTourState.sampleRecordCount > 0 && Boolean(homeTourSpeciesName);
+
   return (
     <div className="flex flex-col gap-4">
       {/* Slim sample bar: not dismissible; Delete dropdown removes per species or all. */}
@@ -299,6 +305,13 @@ export function HomeSpeciesScreen({
           </div>
         </div>
       </section>
+
+      {showHomeTour && (
+        <SampleHerdTourCard
+          isSampleMode
+          onNavigate={(route) => onOpenSpecies(homeTourSpeciesName, route)}
+        />
+      )}
 
       {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}
       {snapshot.speciesProfiles.length > 0 && (
