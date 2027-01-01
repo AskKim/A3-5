@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1549
+- **Total Non-Test Source Modules:** 1551
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1436 (92.7%)
-  - Domain Engines (`src/domain/`): 382
+- **Content-Specific Modules:** 1438 (92.7%)
+  - Domain Engines (`src/domain/`): 384
   - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 109
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1436)
+## 2. Content-Specific Modules (1438)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (382)
+### Domain Engines & Compatibility Facades (`src/domain/`) (384)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -279,6 +279,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/exporters/exporterTypes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/builtinExporterBodies.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/exporters/registry/builtinExporterBodiesDocuments.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/exporters/registry/builtinExporterBodiesExternalSchemas.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/builtinExporters.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/catalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/exporters/registry/shared.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

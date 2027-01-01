@@ -171,7 +171,7 @@ export function SpeciesEditorFormFields({
                 maxLength={3}
                 value={calendarCode}
                 onChange={(e) => setCalendarCode(e.target.value.toUpperCase())}
-                placeholder="RAB"
+                placeholder="ABC"
                 className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono uppercase"
               />
               <p className={`text-[11px] ${MUTED_TEXT_CLASS} leading-relaxed`}>
@@ -237,7 +237,7 @@ export function SpeciesEditorFormFields({
               type="number"
               min={1}
               max={24}
-              placeholder="Auto (rabbit 6, cavy 4)"
+              placeholder="Auto (species default)"
               value={juniorAgeMonths}
               onChange={(e) => setJuniorAgeMonths(e.target.value)}
               className={INPUT_CODE_CLASS}
