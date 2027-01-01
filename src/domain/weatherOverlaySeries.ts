@@ -471,10 +471,6 @@ export function getExtremeWeatherDayDetails(
   return out;
 }
 
-function isExtremeDate(date: string, extremeDates: Set<string>): boolean {
-  return extremeDates.has(date);
-}
-
 function extremeLabelForDate(
   date: string,
   notes: DailyWeatherNote[],
