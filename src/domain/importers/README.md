@@ -30,6 +30,7 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `herdBossRunState.ts` | The first half of a HerdBoss import: opens the export, sorts what is a table, a photo or an attachment, and allocates the lists the later passes fill. |
 | `herdBossTables.ts` | The first two ordered import passes that turn classified HerdBoss tables into animals and lineage. |
 | `herdBossSecondaryAndPhotos.ts` | The last two HerdBoss passes: care, breeding, weight, show and note records, then photo staging and the preview summary. |
+| `herdBossSecondaryRecordRows.ts` | Secondary record rows for the HerdBoss importer. |
 | `importerTypes.ts` | The rules every import format has to follow. |
 | `pdfScanExtractor.ts` | The older entry point for reading a scanned pedigree, kept so existing code still works. |
 | `pedigreeImportEngine.ts` | What the pedigree reader shares: the import state, species resolution, parent links, the ancestor-cell parser and the preview builder. |

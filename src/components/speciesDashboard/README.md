@@ -26,6 +26,7 @@ The presentational parts moved out earlier are described in [`../README.md`](../
 `SpeciesAttentionAlerts.tsx`, `SpeciesBreedingsBlock.tsx`, `SpeciesCagesHeader.tsx`,
 `SpeciesCagesList.tsx`, `SpeciesDashboardOverlays.tsx`, `SpeciesFeedBlock.tsx`,
 `SpeciesPulseStrip.tsx`, `SpeciesShowEditorHeader.tsx`, `SpeciesShowFieldsGrid.tsx`,
-`SpeciesShowFooter.tsx`, `SpeciesShowResultsEditor.tsx`, `SpeciesShowWithdrawalWarning.tsx`,
-`SpeciesShowsHeader.tsx`, `SpeciesShowsList.tsx`, `SpeciesTaskListPrintButton.tsx`,
+`SpeciesShowFooter.tsx`, `SpeciesShowResultsEditor.tsx`, `SpeciesShowWithdrawalWarning.tsx`, `SpeciesShowsHeader.tsx`, `SpeciesShowsList.tsx`, `SpeciesTaskListPrintButton.tsx`,
 `TaskCheckoffTray.tsx` and `TaskRowChrome.tsx`.
+
+Copy helpers: `speciesShowResultsEditorCopy.ts` and `speciesShowsListCopy.ts`.
