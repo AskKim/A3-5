@@ -467,6 +467,7 @@ export function ImportExportHubScreen({
           allPhotos,
           backupStatus,
           backupVaultEnabled,
+          cloudSyncEnabled,
           hubSections,
           opfsSupported,
           opfsVaultBackups,
