@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../models';
 import {
   buildSpeciesZipBackupFileName,
@@ -259,7 +259,17 @@ describe('parseWorkspaceBackupJson sanitization', () => {
 });
 
 describe('CRM reports over normalized client data', () => {
-  const snapshot = parsedMessySnapshot();
+  // Pin the calendar date before parsing, because a missing reservation date falls back to today.
+  // The report window is fixed to 2026, so a fallback on the real clock would leave the window.
+  let snapshot: WorkspaceSnapshot;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-01T12:00:00.000Z'));
+    snapshot = parsedMessySnapshot();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   const range = { referenceDateIso: '2026-06-01', dateFromIso: '2026-01-01', dateToIso: '2026-12-31' };
   const metric = (report: ReturnType<typeof generateSpeciesReport>, label: string) =>
     report.summaryMetrics.find((m) => m.label === label)?.value;
