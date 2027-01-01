@@ -152,5 +152,5 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 - **Canonical `/grill-me` specs:** `AskKim/buffy` `PRODUCT_CHARTER.md`, `AskKim/buffy` `specs/BARN_UX_SPEC.md`, `AskKim/buffy` `specs/LOSSLESS_IMPORTS_SPEC.md`, `AskKim/buffy` `specs/BACKUP_RECOVERY_SPEC.md`, `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`, `AskKim/buffy` `specs/SPECIES_AND_SHARING_SPEC.md`, `AskKim/buffy` `CONTRIBUTING_VISION.md`.
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
-engine/features/app layers, 06 the build and the shells, 07 the engineering system and every
+engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
 dependency, 08 the bugs that shaped the rules, and 09 the evaluation this document was written from.
