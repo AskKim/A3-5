@@ -39,9 +39,7 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
   const [watermark, setWatermark] = useState('');
   const [card, setCard] = useState<ShowcaseCardState | undefined>();
   const localizeCard = (html: string) => (card ? card.l(html) : html);
-  const [thermalLabelPreset, setThermalLabelPreset] = useState<ThermalLabelPresetId | null>(() =>
-    loadThermalLabelPreset()
-  );
+  const [thermalLabelPreset, setThermalLabelPreset] = useState<ThermalLabelPresetId | null>(loadThermalLabelPreset);
   const qrCodesEnabled = isAppRouteEnabled('qr-codes');
   const thermalQrAllowed = qrCodesEnabled && Boolean(deps.appBaseUrl);
   const handleSelectThermalPreset = (presetId: ThermalLabelPresetId) => {
@@ -99,19 +97,16 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
     : resolvedBirthCertSubject
       ? birthCertOptions.includePrimaryPhoto
       : false;
-  const resolvedSubjectPhoto =
+  const primarySubjectPhoto =
     resolvedSubjectForPhoto && shouldUseSubjectPhoto
-      ? (() => {
-          const primaryRec = deps.primaryPhotoByAnimalId.get(resolvedSubjectForPhoto.id);
-          if (!primaryRec) return undefined;
-          return (
-            primaryRec.dataUrl ||
-            (hydratedPedigreePhoto?.photoId === primaryRec.id
-              ? hydratedPedigreePhoto.dataUrl
-              : primaryRec.thumbnailDataUrl)
-          );
-        })()
+      ? deps.primaryPhotoByAnimalId.get(resolvedSubjectForPhoto.id)
       : undefined;
+  const resolvedSubjectPhoto = primarySubjectPhoto
+    ? primarySubjectPhoto.dataUrl ||
+      (hydratedPedigreePhoto?.photoId === primarySubjectPhoto.id
+        ? hydratedPedigreePhoto.dataUrl
+        : primarySubjectPhoto.thumbnailDataUrl)
+    : undefined;
   const resolvedPedigreePhoto = resolvedPedigreeSubject ? resolvedSubjectPhoto : undefined;
   const isShareableCard =
     Boolean(resolvedPedigreeSubject) && pedigreeDocMode === 'shareable_card';
