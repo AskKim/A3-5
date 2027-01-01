@@ -19,6 +19,7 @@ import {
   type DailyBarnWrapUpGroup,
 } from '../domain/dailyBarnWrapUp';
 import type { SpeciesDashboardState } from './speciesDashboard/useSpeciesDashboardState';
+import { MorningBarnBriefingCard } from './MorningBarnBriefingCard';
 
 export interface DailyBarnWrapUpSheetProps {
   state: SpeciesDashboardState;
@@ -144,6 +145,16 @@ export default function DailyBarnWrapUpSheet({
             Close
           </button>
         </div>
+
+        <MorningBarnBriefingCard
+          todayIso={todayIso}
+          speciesProfile={activeData.speciesProfile}
+          animals={animals}
+          tasks={tasks}
+          breedings={breedings}
+          careLogs={careLogs}
+          snapshot={liveSnapshot}
+        />
 
         {wrapUp.isQuietDay ? (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3">
