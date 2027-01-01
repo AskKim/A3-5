@@ -49,7 +49,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
     setMigrationModalState,
     primaryPhotoByAnimalId,
   } = deps;
-  const { setShowColdStoreModal, onOpenImportExportHub, showSampleBeforeAdd, showColdStoreModal, finishSampleAsk, animals, eLegLightbox, shows } = deps;
+  const { setShowColdStoreModal, onOpenImportExportHub, showSampleBeforeAdd, showColdStoreModal, finishSampleAsk, animals, eLegLightbox } = deps;
   // The sample question is a real dialog, so it takes the same trap, `inert` background, scroll lock
   // and focus restore as the Add Rabbit editor behind it. Escape closes the question and returns
   // focus to Add Rabbit, leaving the sample records in place. The hook returns early while closed.
@@ -117,6 +117,9 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
     setShowAnimalModal(false);
     openHub();
   };
+  const sampleRecordCountLabel = speciesSampleRecordCount.toLocaleString();
+  const sampleRecordNoun = speciesSampleRecordCount === 1 ? 'record' : 'records';
+  const sampleSpeciesName = speciesProfile.name.toLowerCase();
   return (
     <>
 {showSampleBeforeAdd && (
@@ -124,16 +127,15 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
     <DialogShell
       dialogRef={sampleBeforeAddDialogRef}
       ariaLabelledBy="sample-before-add-title"
-      tabIndex={undefined}
       className="w-full max-w-md rounded-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-5 space-y-3"
     >
       <h2 id="sample-before-add-title" className="font-display text-lg font-semibold">
-        Sample {speciesProfile.name.toLowerCase()} data is still here
+        Sample {sampleSpeciesName} data is still here
       </h2>
       <p className="text-xs text-[var(--workspace-muted)]">
-        This species holds {speciesSampleRecordCount.toLocaleString()} sample{' '}
-        {speciesSampleRecordCount === 1 ? 'record' : 'records'}. Remove them before you add your
-        own {speciesProfile.name.toLowerCase()}, or keep both? Only records that came with the
+        This species holds {sampleRecordCountLabel} sample{' '}
+        {sampleRecordNoun}. Remove them before you add your
+        own {sampleSpeciesName}, or keep both? Only records that came with the
         sample herd are removed — your own are never touched.
       </p>
       <div className="flex flex-col gap-2 pt-1">
@@ -142,8 +144,8 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
           onClick={() => void finishSampleAsk(true)}
           className="min-h-[44px] rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
         >
-          Remove {speciesSampleRecordCount.toLocaleString()} sample{' '}
-          {speciesSampleRecordCount === 1 ? 'record' : 'records'}, then add
+          Remove {sampleRecordCountLabel} sample{' '}
+          {sampleRecordNoun}, then add
         </button>
         <button
           ref={keepBothRef}
@@ -171,7 +173,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
       speciesAnimals={animals}
       speciesCages={deps.cages}
       animalCareLogs={deps.editingAnimalCareLogs}
-      animalShows={shows}
+      animalShows={deps.shows}
       preferredUnit={deps.effectiveWeightUnit}
       currencyCode={settings.currencyCode}
       optimizationPresetId={settings.imageOptimizationPreset}

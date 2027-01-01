@@ -47,9 +47,9 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
   const handleSelectThermalPreset = (presetId: ThermalLabelPresetId) => {
     setThermalLabelPreset(presetId);
     saveThermalLabelPreset(presetId);
-    if (presetId === 'qr-barn-card' && thermalQrAllowed) {
-      deps.setIncludeThermalCageCardQr(true);
-    } else if (presetId !== 'qr-barn-card') {
+    if (presetId === 'qr-barn-card') {
+      if (thermalQrAllowed) deps.setIncludeThermalCageCardQr(true);
+    } else {
       deps.setIncludeThermalCageCardQr(false);
     }
   };
@@ -68,16 +68,13 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
     settings,
     birthCertOptions,
     speciesProfiles,
-    speciesProfile,
     allAnimals,
     appBaseUrl,
     snapshot,
     pedigreeIncludePhotoOverride,
     showcaseHydratedPhotos,
-    primaryPhotoByAnimalId,
     pedigreePrintOptions,
     pedigreeDocMode,
-    shows,
     hydratedPedigreePhoto,
     onUpdateSettings,
     setPreviewDoc,
@@ -88,6 +85,11 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
     showcaseOptions,
     includeThermalCageCardQr,
   } = deps;
+  const closePreview = () => {
+    setPreviewDoc(null);
+    setHydratedPedigreePhoto(null);
+    setFamilyPortraitPhotosByAnimalId({});
+  };
   const resolvedPedigreeSubject = previewDoc.pedigreeSubject;
   const previewFilename = previewDoc.filename;
   const resolvedBirthCertSubject = previewDoc.birthCertSubject;
@@ -100,7 +102,7 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
   const resolvedSubjectPhoto =
     resolvedSubjectForPhoto && shouldUseSubjectPhoto
       ? (() => {
-          const primaryRec = primaryPhotoByAnimalId.get(resolvedSubjectForPhoto.id);
+          const primaryRec = deps.primaryPhotoByAnimalId.get(resolvedSubjectForPhoto.id);
           if (!primaryRec) return undefined;
           return (
             primaryRec.dataUrl ||
@@ -116,7 +118,7 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
   const woolModuleVisible = isModulePanelOn('wool');
   const effectivePedigreeOptions: PedigreePrintOptions = buildEffectivePedigreePrintOptions(
     pedigreePrintOptions,
-    shows,
+    deps.shows,
     deps.careLogs,
     deps.woolHarvests,
     woolModuleVisible,
@@ -134,16 +136,12 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
     : null;
   const showcaseSpeciesFilter = showcaseOptions.scopeAllSpecies
     ? undefined
-    : speciesProfile.name;
+    : deps.speciesProfile.name;
   return (
     <HerdModalSuspenseBoundary
       routeKey="herd-print-preview"
       label="Print Preview"
-      onClose={() => {
-        setPreviewDoc(null);
-        setHydratedPedigreePhoto(null);
-        setFamilyPortraitPhotosByAnimalId({});
-      }}
+      onClose={closePreview}
     >
       <PrintPreviewModal
         title={
@@ -417,11 +415,7 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
             ? <ColorGeneticsNotice compact />
             : undefined
         }
-        onClose={() => {
-          setPreviewDoc(null);
-          setHydratedPedigreePhoto(null);
-          setFamilyPortraitPhotosByAnimalId({});
-        }}
+        onClose={closePreview}
       />
     </HerdModalSuspenseBoundary>
   );
