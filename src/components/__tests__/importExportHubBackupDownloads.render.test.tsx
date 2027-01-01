@@ -3,6 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
+import 'fake-indexeddb/auto';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
