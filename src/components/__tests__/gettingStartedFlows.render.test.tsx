@@ -78,22 +78,20 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
       />
     );
 
-    expect(screen.getByText(/^3\. Start$/i)).toBeTruthy();
+    expect(screen.getByText(/^2\. Start$/i)).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
     expect(
       (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
     ).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
-    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Choose your species' })).toBeNull();
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
     expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
-    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
+    expect((screen.getByRole('button', { name: /^Back$/i }) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('ignores a stale draft and opens on step 1', () => {
+  it('ignores a stale draft and opens on the first step', () => {
     localStorage.setItem(
       DRAFT_KEY,
       JSON.stringify({
@@ -110,8 +108,10 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
       />
     );
 
-    expect(screen.getByText(/^1\. Farm$/)).toBeTruthy();
-    expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('');
+    expect(screen.getByText(/^1\. Species$/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Welcome to The Free Pedigree Project' })).toBeTruthy();
+    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByLabelText(/^Name$/i)).toBeNull();
   });
 
   it('warns and starts empty when the device cannot hold the Rabbit sample', async () => {
@@ -125,26 +125,21 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
 
     const trim = await screen.findByRole('button', { name: 'Keep only the smallest sample herd' });
+    expect(trim.className).toContain('min-h-[44px]');
     expect(screen.getByText(/sample herd is about/i)).toBeTruthy();
     await waitFor(() =>
       expect(
         (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
       ).toBe(true)
     );
+    expect(screen.getByRole('button', { name: 'Keep default' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Finish with empty workspace' })).toBeNull();
 
-    fireEvent.click(trim);
-    await waitFor(() =>
-      expect(
-        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-      ).toBe(true)
-    );
-    expect(screen.queryByRole('button', { name: 'Finish with sample herd' })).toBeNull();
-
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     await waitFor(() =>
       expect(
         (screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled
@@ -173,12 +168,13 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
       />
     );
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('button', { name: /Finish setup/i }));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
-    expect(screen.getByText(/^3\. Start$/i)).toBeTruthy();
+    expect(screen.getByText(/^3\. Farm$/i)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Name your farm' })).toBeTruthy();
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: /Saving/i })).toBeNull()
     );

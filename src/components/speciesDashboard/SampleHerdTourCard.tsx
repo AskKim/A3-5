@@ -16,9 +16,11 @@
  */
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
-import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
-import { CARD_TITLE_CLASS, ROW_BETWEEN_CLASS } from './dashboardClasses';
+const CARD_TITLE_CLASS = 'font-display text-base font-semibold text-[var(--workspace-ink)]';
+const ROW_BETWEEN_CLASS = 'flex flex-wrap items-center justify-between gap-2';
+const FOCUS_CLASS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]';
+const BTN_CLASS = `min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1 ${FOCUS_CLASS}`;
 
 export const SAMPLE_TOUR_STORAGE_KEY = 'pedigree.sampleTour.v1';
 
@@ -28,7 +30,6 @@ interface SampleTourState {
 }
 
 interface SampleTourStep {
-  id: string;
   title: string;
   body: string;
   actionLabel: string;
@@ -37,54 +38,40 @@ interface SampleTourStep {
 
 const ALL_SAMPLE_TOUR_STEPS: readonly SampleTourStep[] = [
   {
-    id: 'herd',
     title: 'Meet your sample animals',
     body: "Tap Herd to open an animal's card, photo, and pedigree.",
     actionLabel: 'Open Herd',
     route: 'herd',
   },
   {
-    id: 'bench',
     title: 'Walk the barn with Bench',
     body: 'Bench lets you log weights, nail trims, and quick notes down a row.',
     actionLabel: 'Try Bench',
     route: 'bench',
   },
   {
-    id: 'breeding',
     title: 'Check a breeding pair',
     body: 'See estimated due dates and inbreeding (COI) before pairing two animals.',
     actionLabel: 'Open Breeding',
     route: 'breeding',
   },
   {
-    id: 'ready',
     title: 'Ready for your real herd?',
-    body: 'Sample animals (and any edits or offspring from them) clear together when you remove the sample herd in Settings or Getting Started.',
+    body: 'Sample animals (and any edits or offspring from them) clear together when you remove the sample herd in Settings.',
     actionLabel: 'Got it, close tour',
   },
 ];
 
-export function filterActiveSampleTourSteps(
-  isRouteEnabled: (route: WorkspaceRoute) => boolean = (r) => isAppRouteEnabled(r)
-): SampleTourStep[] {
-  return ALL_SAMPLE_TOUR_STEPS.filter((step) => !step.route || isRouteEnabled(step.route));
-}
-
 function loadSampleTourState(): SampleTourState {
   try {
-    if (typeof localStorage === 'undefined') return { dismissed: false, step: 0 };
-    const raw = localStorage.getItem(SAMPLE_TOUR_STORAGE_KEY);
-    if (!raw) return { dismissed: false, step: 0 };
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return { dismissed: false, step: 0 };
-    const rec = parsed as { dismissed?: unknown; step?: unknown };
+    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(SAMPLE_TOUR_STORAGE_KEY);
+    const rec = raw ? (JSON.parse(raw) as { dismissed?: unknown; step?: unknown } | null) : null;
     return {
-      dismissed: rec.dismissed === true,
-      step: typeof rec.step === 'number' && Number.isInteger(rec.step) && rec.step >= 0 ? rec.step : 0,
+      dismissed: rec?.dismissed === true,
+      step: typeof rec?.step === 'number' && Number.isInteger(rec.step) && rec.step >= 0 ? rec.step : 0,
     };
   } catch {
-    // The failure is shown to the user in this panel's error message.
+    // A corrupt or blocked store opens the tour at step one.
     return { dismissed: false, step: 0 };
   }
 }
@@ -101,7 +88,7 @@ function saveSampleTourState(state: SampleTourState): void {
 interface SampleHerdTourCardProps {
   isSampleMode: boolean;
   onNavigate: (route: WorkspaceRoute) => void;
-  isRouteEnabled?: (route: WorkspaceRoute) => boolean;
+  isRouteEnabled: (route: WorkspaceRoute) => boolean;
 }
 
 export function SampleHerdTourCard({
@@ -110,7 +97,7 @@ export function SampleHerdTourCard({
   isRouteEnabled,
 }: SampleHerdTourCardProps) {
   const steps = useMemo(
-    () => filterActiveSampleTourSteps(isRouteEnabled),
+    () => ALL_SAMPLE_TOUR_STEPS.filter((step) => !step.route || isRouteEnabled(step.route)),
     [isRouteEnabled]
   );
   const [state, setState] = useState<SampleTourState>(() => loadSampleTourState());
@@ -150,10 +137,10 @@ export function SampleHerdTourCard({
       aria-label="Sample herd quick tour"
       className="rounded-2xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] p-4 space-y-3"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
-            Quick Tour · Step {safeIndex + 1} of {steps.length}
+            Step 4 · Optional Home tour
           </p>
           <h2 className={CARD_TITLE_CLASS}>
             {current.title}
@@ -164,7 +151,7 @@ export function SampleHerdTourCard({
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss quick tour"
-          className="min-h-11 min-w-11 px-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center gap-1 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          className={`min-h-11 min-w-11 px-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] inline-flex items-center justify-center gap-1 shrink-0 ${FOCUS_CLASS}`}
         >
           <X className="w-4 h-4" aria-hidden="true" />
           <span className="max-sm:sr-only">Dismiss tour</span>
@@ -172,7 +159,7 @@ export function SampleHerdTourCard({
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
-        {`Step ${safeIndex + 1} of ${steps.length}: ${current.title}`}
+        {`Tour step ${safeIndex + 1} of ${steps.length}: ${current.title}`}
       </p>
 
       <div className={ROW_BETWEEN_CLASS}>
@@ -181,7 +168,7 @@ export function SampleHerdTourCard({
             type="button"
             disabled={isFirst}
             onClick={() => handleStepChange(safeIndex - 1)}
-            className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1 disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+            className={`${BTN_CLASS} disabled:opacity-45`}
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Back</span>
@@ -190,7 +177,7 @@ export function SampleHerdTourCard({
             <button
               type="button"
               onClick={() => handleStepChange(safeIndex + 1)}
-              className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+              className={BTN_CLASS}
             >
               <span>Next</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -209,7 +196,7 @@ export function SampleHerdTourCard({
                 handleDismiss();
               }
             }}
-            className="min-h-11 min-w-11 px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+            className={`min-h-11 min-w-11 px-4 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center ${FOCUS_CLASS}`}
           >
             {current.actionLabel}
           </button>
