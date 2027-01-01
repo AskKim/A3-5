@@ -107,7 +107,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
     preview !== null &&
     (starterHeadersFound ||
       ((preview.csvTables?.length ?? 0) === 0 &&
-        preview.archiveNames.some((name) => /^free-pedigree-.*template\\.csv$/i.test(name))));
+        preview.archiveNames.some((name) => /^free-pedigree-.*template\.csv$/i.test(name))));
   const hasOtherSpeciesSampleData =
     preview !== null &&
     snapshot.speciesProfiles.some(
@@ -116,9 +116,9 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
         countSpeciesTestingRecords(snapshot, profile.name) > 0
     );
 
-  // \"Litters\" is rabbit wording. A file with one species takes that species' own birth word
+  // "Litters" is rabbit wording. A file with one species takes that species' own birth word
   // (Kidding, Calving, Lambing); a file with several species, or a species with no profile yet,
-  // says \"Births\".
+  // says "Births".
   const previewBirthLabel = (() => {
     const names = preview?.speciesDetected ?? [];
     if (names.length !== 1) return 'Births';
@@ -146,9 +146,9 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
         <div
           ref={previewRef}
           tabIndex={-1}
-          className=\"border-t border-[var(--workspace-border)] pt-4 space-y-3.5 scroll-mt-20\"
+          className="border-t border-[var(--workspace-border)] pt-4 space-y-3.5 scroll-mt-20"
         >
-          <div className=\"grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-base\">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-base">
             {(
               [
                 [
@@ -187,8 +187,8 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
                 key={label}
                 className={`p-3 ${CLASSES.m} ${CLASSES.a}`}
               >
-                <div className=\"text-[var(--workspace-muted)]\">{label}</div>
-                <div className=\"font-mono text-lg font-semibold tabular-nums mt-0.5\">{value}</div>
+                <div className="text-[var(--workspace-muted)]">{label}</div>
+                <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">{value}</div>
                 <div className={CLASSES.b}>{detail}</div>
               </div>
             ))}
@@ -197,7 +197,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           {preview.speciesDetected.length > 0 && (
             <div className={CLASSES.b}>
               <strong>Species in this file:</strong>{' '}
-              <span className=\"text-[var(--workspace-ink)]\">
+              <span className="text-[var(--workspace-ink)]">
                 {preview.speciesDetected.join(', ')}
               </span>
             </div>
@@ -205,7 +205,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
 
           {isStarterTemplatePreview && (
             <div
-              role=\"note\"
+              role="note"
               className={`p-3 rounded-xl ${CLASSES.c} text-base ${CLASSES.R}`}
             >
               {STARTER_CSV_REAL_ANIMALS_SENTENCE}
@@ -215,7 +215,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
           {/* Said before the commit, not after: an import replaces that species' sample herd. */}
           {replacingSampleData && (
             <div
-              role=\"note\"
+              role="note"
               className={`p-3 rounded-xl ${CLASSES.k} ${CLASSES.x}`}
             >
               <strong>Sample data will be replaced:</strong> importing{' '}
@@ -245,8 +245,8 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
             (preview.sampleParentImpact.animals.length > 0 ||
               preview.sampleParentImpact.breedingCount > 0) && (
               <div
-                role=\"group\"
-                aria-label=\"Sample parent choice\"
+                role="group"
+                aria-label="Sample parent choice"
                 className={`p-3 rounded-xl ${CLASSES.c} space-y-2`}
               >
                 <p>{preview.sampleParentImpact.warning}</p>
@@ -269,14 +269,14 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
                     ],
                   ] as const
                 ).map(([value, label, detail]) => (
-                  <label key={value} className=\"flex gap-2 items-start cursor-pointer\">
+                  <label key={value} className="flex gap-2 items-start cursor-pointer">
                     <input
-                      type=\"radio\"
-                      name=\"sample-parent-choice\"
+                      type="radio"
+                      name="sample-parent-choice"
                       value={value}
                       checked={sampleParentChoice === value}
                       onChange={() => setSampleParentChoice(value)}
-                      className=\"mt-1\"
+                      className="mt-1"
                     />
                     <span>
                       <strong>{label}.</strong> {detail}
@@ -286,7 +286,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               </div>
             )}
 
-          <InlineChunkBoundary label=\"the import preview sections\">
+          <InlineChunkBoundary label="the import preview sections">
             <Suspense fallback={null}>
               <ImportPreviewSections
                 mapping={{ snapshot, deviceCapabilityAssessment, baseId, csvColumnMapping, setCsvColumnMapping, createPlaceholdersForUnlinked, setCreatePlaceholdersForUnlinked, importAndOptimizePhotos, importPreset, setImportPreset, preview, previewDataIntegritySummary, handleCsvColumnSelectionChange }}
