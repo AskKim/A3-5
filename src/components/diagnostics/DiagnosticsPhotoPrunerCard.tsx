@@ -79,9 +79,9 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                 <span>Photo Storage &amp; Orphan Attachment Pruner</span>
               </div>
               <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Audits per-species photo byte usage, cleans orphan images left by deleted animals,
-                re-compresses oversized photos under your active preset, or compacts full-res
-                copies down to crisp thumbnails.
+                Shows how much space photos use and what they belong to. Removes images left behind
+                by deleted animals, shrinks oversized photos to your saved size setting, or replaces
+                full-size copies with small thumbnails.
               </p>
             </div>
             <button
@@ -100,7 +100,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   }
                 })
               }
-              className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-55"
+              className="min-h-[44px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-55"
             >
               <ImageIcon className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Analyze Photo Storage</span>
@@ -183,7 +183,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                         );
                       })
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                     Remove Orphan Photos ({photoFootprint.orphanPhotoIds.length})
@@ -219,7 +219,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                         );
                       })
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     Re-Optimize Oversized ({photoFootprint.oversizedPhotoIds.length})
@@ -231,7 +231,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                     type="button"
                     disabled={busyAction || photoFootprint.fullResPrunableIds.length === 0}
                     onClick={() => setConfirmPruneFullRes(true)}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
                   >
                     Compact Full-Res to Thumbnails ({photoFootprint.fullResPrunableIds.length} · ~
                     {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)})
@@ -245,11 +245,10 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   className="p-3 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-[11px]"
                 >
                   <p className={INK_MED}>
-                    A Backup Copy will be saved automatically first. Full-resolution image
-                    payloads will be replaced with their crisp thumbnails while keeping every animal
-                    photo entry and caption intact (~
+                    The app saves a backup copy first. Then it replaces each full-size photo with
+                    its thumbnail. Every photo entry and caption stays as it is (~
                     {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)}{' '}
-                    reclaimable).
+                    can be freed).
                   </p>
                   <div className={ROW}>
                     <button
@@ -257,25 +256,48 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                       disabled={busyAction}
                       onClick={() =>
                         void actionLock.runLocked(async () => {
-                          const res = await onPruneFullResPhotoPayloads();
-                          setConfirmPruneFullRes(false);
-                          const refreshed = await onAnalyzePhotoFootprint();
-                          if (refreshed) setPhotoFootprint(refreshed);
-                          setPhotoMaintenanceFeedback(
-                            res.prunedCount > 0
-                              ? `Compacted ${res.prunedCount} full-res photo(s) to thumbnails, reclaiming ${formatByteSizePure(res.reclaimedBytes)}.`
-                              : 'No full-resolution photo payloads needed compacting.'
-                          );
+                          const preflight = await verifyStorageQuotaForDiagnosticAction({
+                            operation: 'photo_reoptimize',
+                            operationLabel: 'Full-Size Photo Compaction',
+                            estimatedRequiredBytes: Math.min(
+                              Math.max(
+                                photoFootprint.estimatedReclaimableFullResBytes,
+                                1024 * 1024
+                              ),
+                              5 * 1024 * 1024
+                            ),
+                          });
+                          if (!preflight.allowed) {
+                            setPhotoMaintenanceFeedback(`${preflight.headline} — ${preflight.detail}`);
+                            return;
+                          }
+                          try {
+                            const res = await onPruneFullResPhotoPayloads();
+                            setConfirmPruneFullRes(false);
+                            const refreshed = await onAnalyzePhotoFootprint();
+                            if (refreshed) setPhotoFootprint(refreshed);
+                            if (onRefreshStorageStatus) void onRefreshStorageStatus();
+                            setPhotoMaintenanceFeedback(
+                              res.prunedCount > 0
+                                ? `Compacted ${res.prunedCount} full-size photo(s) to thumbnails, freeing ${formatByteSizePure(res.reclaimedBytes)}.`
+                                : 'No full-size photos needed compacting.'
+                            );
+                          } catch {
+                            setConfirmPruneFullRes(false);
+                            setPhotoMaintenanceFeedback(
+                              'Compaction stopped before it finished. The backup copy or the save did not go through. Run Analyze Photo Storage to see what is left.'
+                            );
+                          }
                         })
                       }
-                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white font-semibold disabled:opacity-60"
+                      className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-[var(--workspace-accent-on-fill)] font-semibold disabled:opacity-60"
                     >
                       Confirm Compact to Thumbnails
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmPruneFullRes(false)}
-                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
+                      className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
                     >
                       Cancel
                     </button>
