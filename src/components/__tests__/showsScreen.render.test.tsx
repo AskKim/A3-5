@@ -926,6 +926,12 @@ describe('ShowsScreen show hold, mileage and Show-Table Mode', () => {
       .mockRejectedValueOnce(new Error('disk full'));
     renderShows({ animals: [animal], shows: [placed], onSaveShow });
 
+    expect(
+      screen.getByText(/The app counts only what is on record in the herd/).textContent
+    ).toContain('ARBA rules for GC, 6/8 and leg eligibility');
+    expect(
+      screen.getAllByRole('button').filter((button) => (button as HTMLButtonElement).disabled)
+    ).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: 'Show-Table Mode' }));
     expect(screen.getByText('Show-Table Mode is on.')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Rosie' })).toBeTruthy();

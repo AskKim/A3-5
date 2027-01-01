@@ -84,6 +84,9 @@ export function ELegsScreen({
           {gcLegSummary.atOneThird} at 1/3 · {gcLegSummary.atTwoThirds} at 2/3 ·{' '}
           {gcLegSummary.atThreeThirds} at 3/3 · YTD shows: {gcLegSummary.ytdShowCount}
         </p>
+        <p className="text-sm text-[var(--workspace-muted)]">
+          The app counts only what is on record in the herd. Check the club&apos;s current ARBA rules for GC, 6/8 and leg eligibility.
+        </p>
       </section>
       <ELegsLedgerAndVault state={state} />
     </div>
