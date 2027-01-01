@@ -62,8 +62,8 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
       }
     }
   };
-  if (!deps.previewDoc) return null;
   const previewDoc = deps.previewDoc;
+  if (!previewDoc) return null;
   const {
     settings,
     birthCertOptions,
