@@ -328,7 +328,7 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
 
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`${speciesProfile.name} Herd`) }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`${speciesProfile.birthEventLabel}s`) }));
-    fireEvent.click(screen.getByRole('button', { name: /Bench Mode/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Clipboard/ }));
     fireEvent.click(screen.getByRole('button', { name: /Memo Pad/ }));
     fireEvent.click(screen.getByRole('button', { name: /Personal Journal/ }));
     fireEvent.click(screen.getByRole('button', { name: /Feed & Lot Ledger/ }));
@@ -403,7 +403,7 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(screen.getByText('0 shows · 0 clubs')).toBeTruthy();
     expect(screen.getByText('0 ledger · 0 yield')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Bench Mode/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Clipboard/ }));
     fireEvent.click(screen.getByRole('button', { name: /Feed & Lot Ledger/ }));
     fireEvent.click(screen.getByRole('button', { name: /Economics & Yields/ }));
     fireEvent.click(screen.getByRole('button', { name: /Client CRM & Deposits/ }));
@@ -490,7 +490,7 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
 });
 
 describe('SpeciesPulseStrip mobile labels and targets', () => {
-  it('uses clear Bench wording, one bold Memo Pad title, 44px controls, and a grouped shortcut grid', () => {
+  it('uses clear Clipboard wording, one bold Memo Pad title, 44px controls, and a grouped shortcut grid', () => {
     ENABLED_ROUTES.add('bench');
     ENABLED_ROUTES.add('memo');
     const { container } = renderStrip(vi.fn(), {
@@ -498,7 +498,8 @@ describe('SpeciesPulseStrip mobile labels and targets', () => {
       openBinder: vi.fn(),
     });
 
-    const bench = screen.getByRole('button', { name: /Bench Mode/ });
+    const bench = screen.getByRole('button', { name: /Clipboard/ });
+    expect(screen.queryByRole('button', { name: /Bench Mode/ })).toBeNull();
     expect(bench.textContent).toContain('body condition scores');
     expect(bench.textContent).not.toMatch(/\bBCS\b/);
 

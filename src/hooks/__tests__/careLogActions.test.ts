@@ -279,7 +279,7 @@ describe('commitBenchEntryAction', () => {
 
     expect(result.ok).toBe(false);
     expect(h.reportPersistenceFailure).toHaveBeenCalledWith(
-      `save Bench entry for ${h.animal.name}`,
+      `save Clipboard entry for ${h.animal.name}`,
       expect.any(Error)
     );
     expect(h.notify).not.toHaveBeenCalled();

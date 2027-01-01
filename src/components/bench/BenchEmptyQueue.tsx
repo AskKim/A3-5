@@ -49,15 +49,15 @@ export function renderBenchEmptyQueue([
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
       <h2 className="font-display text-lg font-semibold">
         {benchFiltersActive
-          ? `No ${speciesProfile.name} Animals Match This Bench Filter`
-          : `No ${speciesProfile.name.toLowerCase()} records are ready for Bench yet`}
+          ? `No matching ${speciesProfile.name}`
+          : `No ${speciesProfile.name.toLowerCase()} records yet`}
       </h2>
       <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
         {benchFiltersActive
           ? cagesEnabled
-            ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
-            : 'Try switching back to All animals, clearing your search filter, or picking All breeds.'
-          : `Use Add ${speciesProfile.name} to add your first ${speciesProfile.name.toLowerCase()}.`}
+            ? 'Try All Rows & Cages or clear search.'
+            : 'Try All animals or clear search.'
+          : `Use Add ${speciesProfile.name} to start.`}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
         {!benchFiltersActive && onQuickAddAnimal && (
@@ -81,7 +81,7 @@ export function renderBenchEmptyQueue([
             }}
             className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
           >
-            Reset Bench Filters
+            Reset Filters
           </button>
         )}
       </div>

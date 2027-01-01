@@ -109,7 +109,7 @@ describe('WO-14 SampleHerdTourCard & WO-19 FirstRunBackupCard', () => {
     expect(screen.getByRole('region', { name: 'Sample herd quick tour' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(screen.getByText('Walk the barn with Bench')).toBeTruthy();
+    expect(screen.getByText('Walk the barn with Clipboard')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss quick tour' }));
     expect(screen.queryByRole('region', { name: 'Sample herd quick tour' })).toBeNull();

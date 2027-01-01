@@ -42,7 +42,7 @@ interface DashboardQuickActionDef {
 }
 
 export const ALL_DASHBOARD_QUICK_ACTIONS: readonly DashboardQuickActionDef[] = [
-  { id: 'bench', label: 'Bench', routeId: 'bench' },
+  { id: 'bench', label: 'Clipboard', routeId: 'bench' },
   { id: 'herd', label: 'Herd', routeId: 'herd' },
   { id: 'breeding', label: 'Breeding', routeId: 'breeding' },
   { id: 'pedigree', label: 'Pedigree', routeId: 'pedigree' },

@@ -78,7 +78,7 @@ export function BenchViewModeToggle({
   onChange: (mode: BenchViewMode) => void;
 }) {
   return (
-    <div className="flex items-center gap-2" role="group" aria-label="Bench view">
+    <div className="flex items-center gap-2" role="group" aria-label="Clipboard view">
       <button
         type="button"
         aria-pressed={viewMode === 'cards'}
@@ -143,14 +143,14 @@ export function BenchTableMode({
 
   return (
     <section
-      aria-label="Bench batch weight table"
+      aria-label="Clipboard batch weight table"
       className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-3 sm:p-5 space-y-3 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-base font-semibold">Batch Weight Table</h2>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            Type New Wt and press Enter to move to the next animal. Blank New Wt rows are skipped.
+            Type New Wt, press Enter for next animal. Blank rows skip.
           </p>
         </div>
         <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
@@ -161,7 +161,7 @@ export function BenchTableMode({
       <div className="overflow-x-auto max-w-full">
         <table className="w-full min-w-[620px] border-collapse text-left text-xs">
           <caption className="sr-only">
-            One editable row per animal: cage, name, last weight, new weight, BCS and notes
+            One row per animal: cage, name, weights, BCS and notes
           </caption>
           <thead>
             <tr className="border-b border-[var(--workspace-border)]">
@@ -405,7 +405,7 @@ export function useBenchTable({
       const failedName = failedRow?.animal.name ?? 'one animal';
       actionNotice.showError(
         failureReason ||
-          `Could not save ${failedName}; your table drafts are still here. Check your device storage and try again.`
+          `Could not save ${failedName}; drafts are still here. Check storage and retry.`
       );
     }
   };

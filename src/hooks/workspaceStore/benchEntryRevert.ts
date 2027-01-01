@@ -34,7 +34,7 @@ export async function revertBenchEntryAction(
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) {
-      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone. Wait a moment, then try again.' };
+      return { ok: false, reason: 'Storage is not ready yet. Nothing was undone. Try again.' };
     }
     for (const created of token.createdCareLogs) {
       const currentLog = currentSnapshot.careLogs.find((l) => l.id === created.id);
@@ -50,7 +50,7 @@ export async function revertBenchEntryAction(
       currentAnimal = currentSnapshot.animals.find((a) => a.id === token.animalId);
       if (!currentAnimal || currentAnimal._rev !== token.animalExpectedRev) {
         const message =
-          `${token.animalName} changed or was removed in another tab. Nothing was undone.`;
+          `${token.animalName} changed or was removed in another tab.`;
         deps.notify(message);
         return { ok: false, conflict: true, reason: message };
       }
@@ -98,10 +98,10 @@ export async function revertBenchEntryAction(
       await deps.reloadFromAdapter();
       return { ok: true };
     } catch (err) {
-      deps.reportPersistenceFailure(`undo Bench entry for ${token.animalName}`, err);
+      deps.reportPersistenceFailure(`undo Clipboard entry for ${token.animalName}`, err);
       return {
         ok: false,
-        reason: `Could not undo the entry for ${token.animalName}. Please check the current record.`,
+        reason: `Could not undo the entry for ${token.animalName}. Check the current record.`,
       };
     }
   });

@@ -435,7 +435,7 @@ describe('module gating in the shell', () => {
     // The shortcuts dialog is a lazy chunk now, so wait for it before reading its rows.
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).queryByText(/breeding/i)).toBeNull();
-    expect(within(dialog).getByText('Bench')).toBeTruthy();
+    expect(within(dialog).getByText('Clipboard')).toBeTruthy();
   });
 
   it('withdraws the import/export shortcut-help row', async () => {
@@ -505,7 +505,7 @@ describe('module gating — wiki / local library', () => {
 
     renderHub();
     expect(screen.queryByText(/health wikis/i)).toBeNull();
-    expect(screen.getAllByText(/bench mode/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/clipboard/i).length).toBeGreaterThan(0);
     cleanup();
 
     renderHub({ activeData: emptyActiveData() });

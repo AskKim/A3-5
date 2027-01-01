@@ -111,7 +111,7 @@ export const NAV_CATALOG: readonly NavDestination[] = (
     navDestination('calendar', 'calendar'),
     navDestination('shows', 'trophy'),
     navDestination('growth', 'trend', { p: 'breeding', t: true, s: BOTH_SURFACES }),
-    navDestination('bench', 'scale', { k: 'k', t: true, s: BOTH_SURFACES }),
+    navDestination('bench', 'scale', { l: 'Clipboard', k: 'k', t: true, s: BOTH_SURFACES }),
     navDestination('memo', 'note', { l: 'Memo Pad', t: true, s: BOTH_SURFACES }),
     navDestination('genetics', 'dna'),
     navDestination('feed', 'package'),

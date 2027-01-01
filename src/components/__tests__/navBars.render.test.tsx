@@ -49,7 +49,7 @@ describe('nav bars — one track per rendered button', () => {
     const desktop = screen.getByRole('navigation', { name: 'Primary Navigation' });
 
     for (const [label, id] of [
-      ['Bench', 'bench'],
+      ['Clipboard', 'bench'],
       ['Memo Pad', 'memo'],
     ] as const) {
       const link = within(desktop).getByRole('link', { name: label });
@@ -71,7 +71,7 @@ describe('nav bars — one track per rendered button', () => {
         .getAllByRole('button')
         .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
     ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding Record', 'Pedigree']);
-    expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
+    expect(within(phone).queryByRole('button', { name: /^(Clipboard|Growth|Memo)$/ })).toBeNull();
   });
 
   it('keeps Settings pressable in the 1024 header with the Pause App Updates pill showing (C21 follow-up)', () => {
@@ -89,7 +89,7 @@ describe('nav bars — one track per rendered button', () => {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).not.toContain('hidden');
     }
-    for (const label of ['Bench', 'Memo Pad']) {
+    for (const label of ['Clipboard', 'Memo Pad']) {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).toContain('hidden xl:inline-block');
     }
