@@ -74,6 +74,28 @@ describe('WO-14 SampleHerdTourCard & WO-19 FirstRunBackupCard', () => {
     expect(filtered[filtered.length - 1].id).toBe('ready');
   });
 
+  it('keeps the mobile close button in the same non-wrapping row and labels the optional Step 4 Home tour', () => {
+    render(
+      <SampleHerdTourCard
+        isSampleMode={true}
+        onNavigate={vi.fn()}
+        isRouteEnabled={() => true}
+      />
+    );
+    const label = screen.getByText('Step 4 · Optional Home tour');
+    const headerRow = label.closest('div')?.parentElement as HTMLElement;
+    const dismiss = screen.getByRole('button', { name: 'Dismiss quick tour' });
+    expect(headerRow.className).not.toContain('flex-wrap');
+    expect(dismiss.parentElement).toBe(headerRow);
+    expect(dismiss.className).toContain('shrink-0');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/remove the sample herd in Settings\./)).toBeTruthy();
+    expect(screen.queryByText(/Getting Started/)).toBeNull();
+  });
+
   it('persists dismissal across sample herd reload and hides when sample mode ends', () => {
     const onNavigate = vi.fn();
     const { rerender } = render(

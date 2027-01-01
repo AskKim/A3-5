@@ -32,14 +32,15 @@ vi.mock('../../domain/sampleData', () => ({
       breedings: list(1),
       tasks: list(1),
       careLogs: list(1),
-      shows: list(1),
-      woolHarvests: list(1),
+      shows: list(3),
+      woolHarvests: list(4),
       feedBatches: list(1),
       feedAllocations: list(1),
     };
   },
 }));
 
+import { clearSandboxModuleOverrides, resetSandboxModuleOverridesCache, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { GettingStartedScreen } from '../GettingStartedScreen';
 
 function capabilityWithBudget(maxRecommendedRecords: number): DeviceCapabilityController {
@@ -101,6 +102,8 @@ beforeEach(() => {
   estimateState.shouldThrow = false;
   localStorage.removeItem('pedigree.formDraft.getting-started');
   window.history.replaceState(null, '', '/');
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   Object.defineProperty(Element.prototype, 'scrollIntoView', {
     configurable: true,
     writable: true,
@@ -112,6 +115,8 @@ afterEach(() => {
   cleanup();
   localStorage.removeItem('pedigree.formDraft.getting-started');
   window.history.replaceState(null, '', '/');
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
   vi.restoreAllMocks();
 });
@@ -121,13 +126,14 @@ describe('GettingStartedScreen paths', () => {
     estimateState.shouldThrow = true;
     renderScreen();
 
-    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy());
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
     await waitFor(() =>
       expect(screen.getAllByText('Sample herd size not calculated yet').length).toBeGreaterThan(0)
     );
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     expect(await screen.findByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(screen.getByRole('heading', { name: 'Name your farm' })).toBeTruthy();
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Finish with empty workspace' })).toBeTruthy()
     );
@@ -135,7 +141,6 @@ describe('GettingStartedScreen paths', () => {
 
   it('drops one of several species, keeps the last one, and switches the radio to sample', async () => {
     renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     const rabbit = screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement;
     const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
 
@@ -148,9 +153,7 @@ describe('GettingStartedScreen paths', () => {
     expect(goat.checked).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Finish with sample herd' })).toBeTruthy()
-    );
+    await screen.findByRole('heading', { name: 'Choose how to start' });
     fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
     expect(
       (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
@@ -163,7 +166,6 @@ describe('GettingStartedScreen paths', () => {
 
   it('keeps only the smallest sample herd when the full sample is over budget', async () => {
     renderScreen({ deviceCapability: capabilityWithBudget(100) });
-    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
 
@@ -171,7 +173,9 @@ describe('GettingStartedScreen paths', () => {
       () => expect(screen.getByRole('button', { name: 'Keep only the smallest sample herd' })).toBeTruthy(),
       { timeout: 10000 }
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Keep only the smallest sample herd' }));
+    const trimButton = screen.getByRole('button', { name: 'Keep only the smallest sample herd' });
+    expect(trimButton.className).toContain('min-h-[44px]');
+    fireEvent.click(trimButton);
 
     await waitFor(
       () =>
@@ -183,7 +187,7 @@ describe('GettingStartedScreen paths', () => {
     expect(screen.queryByRole('button', { name: 'Keep only the smallest sample herd' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     await waitFor(
-      () => expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy(),
+      () => expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true),
       { timeout: 10000 }
     );
     expect(screen.getByText(/1 of \d+ selected\. At least one species is required/)).toBeTruthy();
@@ -210,16 +214,22 @@ describe('GettingStartedScreen paths', () => {
     expect(window.history.state.keepMe).toBe('yes');
   });
 
-  it('handles Back on step 2, pending popstate, popstate to step 3 and popstate home', async () => {
+  it('handles Back on the Start step, popstate to Farm, popstate forward and popstate home', async () => {
     renderScreen();
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
 
     vi.spyOn(window.history, 'back').mockImplementation(() => {
-      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeSetupStep: 1 } }));
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeSetupStep: 2 } }));
     });
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
-    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
+
+    await act(async () => {
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeSetupStep: 1 } }));
+    });
+    expect(screen.getByRole('heading', { name: 'Name your farm' })).toBeTruthy();
 
     await act(async () => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: { pedigreeSetupStep: 3 } }));
@@ -229,18 +239,19 @@ describe('GettingStartedScreen paths', () => {
     await act(async () => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
     });
-    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
   });
 
   it('keeps the step change when history.back throws', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
     vi.spyOn(window.history, 'back').mockImplementation(() => {
       throw new Error('history blocked');
     });
 
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
-    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
   });
 
   it('leaves the screen on a failed finish without clearing or opening imports', async () => {
@@ -257,7 +268,7 @@ describe('GettingStartedScreen paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Finish with sample herd' }));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Name your farm' })).toBeTruthy();
     expect(onOpenImport).not.toHaveBeenCalled();
   });
 
@@ -276,5 +287,28 @@ describe('GettingStartedScreen paths', () => {
     expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
     expect(document.activeElement).toBe(banner);
     banner.remove();
+  });
+
+  it('counts shows and wool harvests only when those features are on', async () => {
+    const readRecords = async () => {
+      localStorage.removeItem('pedigree.formDraft.getting-started');
+      renderScreen();
+      fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
+      await waitFor(() => expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull());
+      const description = screen.getByText(/sample animals · .* sample records across 2 species/i);
+      const records = Number(
+        description.textContent?.match(/([\d,]+) sample records/)?.[1].replace(/,/g, '')
+      );
+      cleanup();
+      localStorage.removeItem('pedigree.formDraft.getting-started');
+      return records;
+    };
+
+    const hiddenCount = await readRecords();
+    setSandboxModuleOverride('shows', 'active');
+    setSandboxModuleOverride('wool', 'active');
+    const shownCount = await readRecords();
+    expect(shownCount - hiddenCount).toBe(14);
   });
 });

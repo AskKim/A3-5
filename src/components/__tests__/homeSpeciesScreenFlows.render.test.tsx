@@ -1113,6 +1113,22 @@ describe('HomeSpeciesScreen — sample herd bar', () => {
     expect(handlers.onRemoveAllSampleData).not.toHaveBeenCalled();
   });
 
+  it('shows the optional Step 4 Home tour for a sample herd and opens the sample species route', () => {
+    localStorage.removeItem('pedigree.sampleTour.v1');
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({
+        speciesProfiles: [memoRabbit],
+        animals: [makeAnimal('seed-rabbit-1', { name: 'Sample Willow', species: 'Rabbit' })],
+      }),
+    });
+
+    const tour = screen.getByRole('region', { name: 'Sample herd quick tour' });
+    expect(within(tour).getByText('Step 4 · Optional Home tour')).toBeTruthy();
+    expect(within(tour).getByRole('button', { name: 'Dismiss quick tour' })).toBeTruthy();
+    fireEvent.click(within(tour).getByRole('button', { name: 'Open Herd' }));
+    expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'herd');
+  });
+
   it('removes all sample data from the same Delete dropdown, even when herd is hidden', () => {
     HIDDEN_MODULES.add('herd');
     const { handlers } = renderHome({

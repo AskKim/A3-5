@@ -60,7 +60,7 @@ const ALL_SAMPLE_TOUR_STEPS: readonly SampleTourStep[] = [
   {
     id: 'ready',
     title: 'Ready for your real herd?',
-    body: 'Sample animals (and any edits or offspring from them) clear together when you remove the sample herd in Settings or Getting Started.',
+    body: 'Sample animals (and any edits or offspring from them) clear together when you remove the sample herd in Settings.',
     actionLabel: 'Got it, close tour',
   },
 ];
@@ -150,10 +150,10 @@ export function SampleHerdTourCard({
       aria-label="Sample herd quick tour"
       className="rounded-2xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] p-4 space-y-3"
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 space-y-1">
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1 space-y-1">
           <p className="text-xs font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
-            Quick Tour · Step {safeIndex + 1} of {steps.length}
+            Step 4 · Optional Home tour
           </p>
           <h2 className={CARD_TITLE_CLASS}>
             {current.title}
@@ -172,7 +172,7 @@ export function SampleHerdTourCard({
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
-        {`Step ${safeIndex + 1} of ${steps.length}: ${current.title}`}
+        {`Tour step ${safeIndex + 1} of ${steps.length}: ${current.title}`}
       </p>
 
       <div className={ROW_BETWEEN_CLASS}>
