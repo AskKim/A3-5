@@ -65,7 +65,7 @@ function parentBirthError(
       : [];
   });
   return late.length > 0
-    ? `Birth date ${birthDateIso} is before its ${late.join(' and ')}. Fix the birth date or choose another parent.`
+    ? `Birth date ${birthDateIso} is before its ${late.join(' and ')}. Choose another parent or date.`
     : null;
 }
 
@@ -249,7 +249,7 @@ export function useBenchQuickAddModalState(props: BenchQuickAddModalProps) {
     const result = await submitLock.runLocked(() => onSaveAnimal(draft));
     if (result.skipped) return;
     if (!result.value) {
-      setErrorMessage('Could not save animal. Please try again.');
+      setErrorMessage('Could not save animal. Try again.');
       return;
     }
     if (shouldClone) {
@@ -273,7 +273,7 @@ export function useBenchQuickAddModalState(props: BenchQuickAddModalProps) {
       setCageLocation(cloned.cageLocation);
       setWeightInput('');
       setErrorMessage('');
-      setCloneStatusMessage(`Saved ${draft.name}. Ready to add littermate.`);
+      setCloneStatusMessage(`Saved ${draft.name}. Add littermate?`);
       requestAnimationFrame(() => nameInputRef.current?.focus());
       return;
     }

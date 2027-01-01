@@ -84,7 +84,7 @@ export function renderBenchEntryCardNotes(ctx: BenchEntryCardContext) {
             type="text"
             value={notesInput}
             onChange={(e) => setNotesInput(e.target.value)}
-            placeholder="e.g. Slight molt, trimmed dewclaws, clean hocks..."
+            placeholder="e.g. Molt, trimmed dewclaws, clean hocks"
             className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
           />
         </div>

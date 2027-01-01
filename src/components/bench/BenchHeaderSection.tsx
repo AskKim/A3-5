@@ -165,8 +165,8 @@ export function renderBenchHeaderSection([
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
             {cagesEnabled
-              ? 'Log weights, condition scores, trims or cage moves as you walk each row.'
-              : 'Log weights, condition scores and trims for each animal.'}
+              ? 'Log weights, BCS, trims or cage moves per row.'
+              : 'Log weights, BCS and trims per animal.'}
           </p>
         </div>
 

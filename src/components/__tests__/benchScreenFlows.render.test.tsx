@@ -684,7 +684,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     const alert = screen.getByRole('alert');
     expect(
       within(alert).getByText(
-        'Could not save Maple; your entries are still here, so check your device storage and try again.'
+        'Could not save Maple; entries are still here. Check device storage and retry.'
       )
     ).toBeTruthy();
     expect(alert.getAttribute('data-notice-tone')).toBe('error');

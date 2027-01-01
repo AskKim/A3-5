@@ -182,7 +182,7 @@ describe('BenchQuickAddModal', () => {
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'Birth date 2026-05-01 is before its Dam Clover (born 2026-06-01). Fix the birth date or choose another parent.'
+      'Birth date 2026-05-01 is before its Dam Clover (born 2026-06-01). Choose another parent or date.'
     );
     expect(onSaveAnimal).not.toHaveBeenCalled();
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Early Kit');
@@ -198,7 +198,7 @@ describe('BenchQuickAddModal', () => {
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'Could not save animal. Please try again.'
+      'Could not save animal. Try again.'
     );
     expect(onClose).not.toHaveBeenCalled();
   });
