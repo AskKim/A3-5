@@ -13,10 +13,10 @@ import { defaultStorage } from './models';
 export const MOBILE_NAV_SLOTS_STORAGE_KEY = 'pedigree.mobileNavSlots.v1';
 const MAX_MOBILE_PINNED_SLOTS = 4;
 export const DEFAULT_MOBILE_PINNED_SLOTS = [
+  'home',
   'dashboard',
   'herd',
   'breeding',
-  'pedigree',
 ] as const;
 
 interface MobileNavStorageLike {
@@ -53,6 +53,12 @@ export function resolveMobileNavLayout<T extends string>(
     pinnedSlots.push(candidate as T);
     pinnedSet.add(candidate);
   };
+
+  // Home is permanently locked in slot 1: it is always pinned first, even when the
+  // saved slot list omits it or a user tried to swap it out.
+  if (enabledSet.has('home')) {
+    tryAdd('home');
+  }
 
   if (Array.isArray(savedSlots)) {
     for (const item of savedSlots) {

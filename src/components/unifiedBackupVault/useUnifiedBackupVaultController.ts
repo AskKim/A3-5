@@ -14,6 +14,7 @@ import { MAX_ZIP_ARCHIVE_BYTES, hasZipMagic, sanitizeFileName, validateUploadFil
 import { readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import { getTierStoragePolicy } from '../../domain/deviceCapability';
 import { parseIsoUtcMs, readDeclaredSchemaVersion } from '../../domain/models';
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 import { loadBackupDrillStamps, saveBackupDrillStamp } from '../../domain/backupDrillStamps';
 import type { StoredBackupDrillStamp } from '../../domain/snapshotCompare';
 import { inspectSnapshotBeforeRestorePure } from '../../domain/archiveInspector';
@@ -141,9 +142,12 @@ export function useUnifiedBackupVaultController({
     runVaultAction(key, onRestoreOpfsBackup, (err) => {
       const rawErr = String(err);
       const v = /older version.*?v(\d+)/.exec(rawErr);
+      const newer = /newer version/i.test(rawErr);
       const damaged = /could not open zip archive|vault-backup\.json|checksum|sha-256|truncat|corrupt|damaged|malformed|json|notreadable|invalid state|could not be read|unable to read|read error/i.test(rawErr);
       return v
         ? `Could not restore this Backup Copy: it was written by an older version (schema v${v[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`
+        : newer
+        ? 'Could not restore this Backup Copy: it was made by a newer version of the app. Update the app first. Nothing was saved.'
         : damaged
         ? 'Could not restore this Backup Copy: the file is damaged and cannot be read. Nothing was saved. If you have another Backup Copy, pick that one.'
         : 'Could not restore this Backup Copy. Try again, or pick another backup.';
@@ -212,7 +216,7 @@ export function useUnifiedBackupVaultController({
         }
         setCompareState({
           title: options.isSandbox ? 'Backup Sandbox Preview' : 'Compare Backup With Current Herd',
-          subtitle: `${VAULT_KIND_LABELS[target.item.kind]} · ${new Date(target.item.createdAtIso).toLocaleString('en-US')}`,
+          subtitle: `${VAULT_KIND_LABELS[target.item.kind]} · ${formatLocalDateTime(target.item.createdAtIso)}`,
           restoreTargetKey: options.isSandbox ? null : rowKey, diff, drillSummary,
           isSandbox: Boolean(options.isSandbox),
         });
@@ -241,7 +245,7 @@ export function useUnifiedBackupVaultController({
         }
         setCompareState({
           title: options.isSandbox ? 'Backup Sandbox Preview' : 'Compare Backup With Current Herd',
-          subtitle: `${ROLLING_BACKUP_KIND_LABEL} · ${new Date(target.item.savedAtIso).toLocaleString('en-US')}`,
+          subtitle: `${ROLLING_BACKUP_KIND_LABEL} · ${formatLocalDateTime(target.item.savedAtIso)}`,
           restoreTargetKey: options.isSandbox ? null : rowKey, diff, drillSummary,
           isSandbox: Boolean(options.isSandbox),
         });

@@ -37,7 +37,7 @@ export function mapSettingsRow(
   if (!sRow) {
     return {
       id: 'workspace_settings',
-      workspaceName: 'Copper Creek',
+      workspaceName: 'My Workspace',
       breederName: '',
       preferredUnit: 'lbs_oz',
       currencyCode: 'USD',

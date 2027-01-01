@@ -447,7 +447,7 @@ export function ShowsScreen({
             )}
             {showTableShow && showTableEnteredIds.length === 0 && (
               <p className="text-base text-[var(--workspace-muted)]">
-                No animals are entered in {showTableShow.name} yet.
+                No animals are entered in {showTableShow.name} yet. Press Results to add them.
               </p>
             )}
             {showTableShow && showTableEnteredIds.length > 0 && (

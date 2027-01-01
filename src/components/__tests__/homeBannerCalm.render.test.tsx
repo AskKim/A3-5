@@ -23,6 +23,10 @@ import {
 } from '../../domain/deviceCapability';
 import type { DeviceCapabilityController } from '../../storage/deviceCapabilityDetector';
 import {
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection/connectivity';
+import {
   makeAnimal,
   makeEmptySnapshot,
   makeSettings,
@@ -124,6 +128,7 @@ function renderHome(overrides: Partial<HomeProps> = {}) {
 
 afterEach(() => {
   cleanup();
+  resetConnectivityStateForTests();
   vi.restoreAllMocks();
 });
 
@@ -145,6 +150,43 @@ describe('HOME-BANNER-CALM-1 home notices', () => {
 
     fireEvent.click(within(backupRow).getByRole('button', { name: 'Remind me in 24 hours' }));
     expect(handlers.onSnoozeBackupReminder).toHaveBeenCalledWith(24);
+  });
+
+  it('collapses three active notices into one calm slot with an expandable count and Pause App Updates wording', () => {
+    setManualOfflineMode(true);
+    renderHome({
+      snapshot: makeEmptySnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: false, workspaceName: '' }),
+        speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      }),
+    });
+    const notices = screen.getByRole('region', { name: 'Home notices' });
+    // One calm slot: only the highest-priority notice shows until expanded.
+    expect(within(notices).getByLabelText('Device Capability & Memory Profile')).toBeTruthy();
+    expect(within(notices).queryByRole('status', { name: 'Backup reminder' })).toBeNull();
+    expect(within(notices).queryByRole('status', { name: 'Pause App Updates' })).toBeNull();
+    expect(notices.textContent ?? '').not.toMatch(/Updates paused|Manual Offline Mode/);
+    const toggle = within(notices).getByRole('button', { name: '2 more notices' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(within(notices).getByRole('status', { name: 'Pause App Updates' })).toBeTruthy();
+    expect(within(notices).getByRole('status', { name: 'Backup reminder' })).toBeTruthy();
+    expect(within(notices).getByRole('button', { name: 'Show fewer notices' })).toBeTruthy();
+  });
+
+  it('shows 1 more notice when two Home alerts are active', () => {
+    renderHome({
+      snapshot: makeEmptySnapshot({
+        settings: makeSettings({ workspaceNameOnboarded: false, workspaceName: '' }),
+        speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      }),
+    });
+    const notices = screen.getByRole('region', { name: 'Home notices' });
+    const toggle = within(notices).getByRole('button', { name: '1 more notice' });
+    fireEvent.click(toggle);
+    expect(within(notices).getByRole('status', { name: 'Backup reminder' })).toBeTruthy();
   });
 
   it('keeps the sample bar slim and non-dismissible, with a per-species Delete dropdown', () => {

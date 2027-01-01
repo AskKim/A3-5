@@ -102,18 +102,18 @@ describe('the factory reset panel', () => {
     await waitFor(() => expect(screen.getByText(/Backup saved/)).toBeTruthy());
   });
 
-  it('dates the pre-reset backup file name from the keeper’s local time, not UTC', async () => {
+  it('dates the pre-reset backup file name in UTC with a Z suffix', async () => {
     const originalTz = process.env.TZ;
     process.env.TZ = 'America/Chicago';
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
-      vi.setSystemTime(new Date('2026-12-15T02:00:00Z')); // Dec 14, 20:00 CST
+      vi.setSystemTime(new Date('2026-12-15T02:00:00Z')); // Dec 14, 20:00 CST = Dec 15, 02:00 UTC
       renderPanel();
       fireEvent.click(screen.getByRole('button', { name: /Erase everything in this browser/ }));
       fireEvent.click(screen.getByRole('button', { name: /Download a backup first/ }));
       await waitFor(() => expect(mocks.download).toHaveBeenCalledTimes(1));
       expect(mocks.download.mock.calls[0][0]).toMatch(
-        /^pedigree-before-reset-2026-12-14-200000-[0-9a-z]{4}\.JSON$/
+        /^pedigree-before-reset-2026-12-15-020000Z-[0-9a-z]{4}\.JSON$/
       );
     } finally {
       vi.useRealTimers();

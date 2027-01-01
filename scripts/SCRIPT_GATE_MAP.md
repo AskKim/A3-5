@@ -53,6 +53,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/lib/__tests__/frameworkPaths.test.ts` | `npm test` (vitest) | These tests prove that the one place naming the framework's three folders… |
 | `scripts/lib/__tests__/landingMerge.test.ts` | `npm test` (vitest) | These tests build real throwaway git repositories and prove the fast landing-merge… |
 | `scripts/lib/__tests__/mergeIntegrityLegs.test.ts` | `npm test` (vitest) | These tests build real throwaway git repositories and prove each leg of… |
+| `scripts/lib/__tests__/secretScan.test.ts` | `npm test` (vitest) | Builds throwaway git repositories and proves the secret scan fails on a planted fake secret and on a hidden skip list without printing values |
 | `scripts/lib/__tests__/stagingClaims.test.ts` | `npm test` (vitest) | These tests prove the staging claim reader |
 | `scripts/lib/architecture-scan.ts` | `scripts/lib/__tests__/architectureScanArms.test.ts`, app `src/domain/__tests__/modularLayerArchitecture.test.ts` | src/domain/__tests__/modularLayerArchitecture.test.ts walks the app tree with this helper |
 | `scripts/lib/buildAudit.ts` | `scripts/build-audit.ts`, app `src/domain/__tests__/windowsGates.test.ts` | Builds every hidden module on purpose for the audit bundle |
@@ -81,6 +82,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/merge-chunk-budget.mjs` | `scripts/install-git-hooks.mjs` | Resolves a conflicted scripts/chunk-budget.json by keeping the larger measurement for every budget |
 | `scripts/merge-hook-guard.ts` | `scripts/verify-agent-config.ts`, app `src/domain/__tests__/mergeHookGuard.test.ts` | After main moves, scripts/post-git-merge.sh is the only thing that rebuilds the ledgers… |
 | `scripts/merge-integrity.json` | `scripts/lib/merge-integrity-landing.ts`, `scripts/lib/merge-integrity.ts`, `scripts/merge-train.ts`, `scripts/verify-landing-merge.ts`, `scripts/verify-merge-integrity.ts`, app `src/domain/__tests__/mergeIntegrityAudit.test.ts`, app `src/domain/__tests__/mergeTrain.test.ts` | no stated purpose |
+| `scripts/locale-formatter-allowlist.json` | `scripts/verify-locale-formatter.ts` | Exact-path allowlist of app files allowed to keep a direct date/time format call, each with a one-line reason |
 | `scripts/merge-train.ts` | `scripts/land.ts`, ``, `scripts/verify-pages-publication.ts`, app `src/domain/__tests__/mergeTrain.test.ts`, hook `.githooks/pre-push`, workflow `deploy-pages.yml`, workflow `land-queue.yml`, workflow `queue-preflight.yml`, workflow `report-failed-branches.yml` | Drains all queue-* branches onto main one at a time in FIFO… |
 | `scripts/module-hidability.ts` | `scripts/knowledge-base.ts`, `scripts/verify-module-hidability.ts`, app `src/app/__tests__/moduleHidability.test.ts`, workflow `ci.yml` | Every module must be able to leave the build |
 | `scripts/move-no-reader-docs.ts` | app `src/domain/__tests__/moveNoReaderDocs.test.ts` | Moves one batch of old no-reader state or findings pages from AskKim/A3-5… |
@@ -105,7 +107,7 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/run-gates.ts` | `npm run verify:gates`, `prompts/preflight/uni/scripts/preflight-lint.mjs`, ``, app `src/domain/__tests__/runGatesSpawn.test.ts` | npm run verify:gates runs every static gate from one list, in parallel |
 | `scripts/scan-duplicate-helpers.ts` | `npm run scan:duplicate-helpers` | Lists helper names that two or more files define with different bodies |
 | `scripts/screens-walk.mjs` | `npm run screens:walk` | One command that drives the app in a real browser and prints… |
-| `scripts/secret-scan-allowlist.json` | `scripts/verify-secret-scan.ts` | Exact-path allowlist of harmless example secret strings with a one-line reason each |
+| `scripts/secret-scan-allowlist.json` | `scripts/verify-secret-scan.ts` | Exact-path allowlist of harmless secret examples and exact-string allowlist of intentional contact addresses, each with a short specific reason; dead entries fail the gate |
 | `scripts/silent-catch-baseline.json` | `scripts/verify-silent-catches.ts` | no stated purpose |
 | `scripts/siteIdentity.ts` | `index.html`, `scripts/prerender.ts`, `scripts/verify-chunk-graph.ts`, `scripts/verify-dev-preview-admin.ts`, `scripts/verify-hidden-boot.ts`, `scripts/verify-indexability.ts`, `scripts/verify-offline-deep-links.ts`, `scripts/verify-reflow-browser.ts`, `scripts/verify-site-identity.ts`, `scripts/vite-plugin-llms-alternate.ts`, `vite.config.ts`, app `src/domain/__tests__/builtSiteBase.test.ts`, … | Resolves the site's public address once |
 | `scripts/sites-stage.mjs` | `npm run sites:stage` | Copies the built app into the folder Freebuff Sites uploads, leaving out… |
@@ -141,16 +143,18 @@ the app's own shell calls. Data files and fixtures without a header comment show
 | `scripts/verify-landing-tree.ts` | `gates.json` (`verify:landing-tree`), `npm run verify:landing-tree`, `scripts/land.ts`, `scripts/move-no-reader-docs.ts`, `scripts/verify-live-docs.ts` | A landing must not carry a file that a test or a… |
 | `scripts/verify-licence.ts` | `gates.json` (`verify:docs`), `npm run verify:docs` | Checks the repository still carries both halves of its licence — the AGPL-3.0-or-later LICENSE |
 | `scripts/verify-live-docs.ts` | `npm run verify:live-docs` | A3-5 keeps only docs pages another platform AI needs or something in the repo reads; restored 2026-12-26, manual and not in `gates.json`. |
+| `scripts/verify-locale-formatter.ts` | `gates.json` (`verify:locale-formatter`), `npm run verify:locale-formatter`, app `src/domain/__tests__/verifyLocaleFormatter.test.ts` | Fails direct app date/time formatting outside `src/domain/localeFormatter.ts`; numbers and exact allowlisted paths pass |
 | `scripts/verify-memory-budget.ts` | `gates.json` (`verify:memory`), `npm run verify:memory`, app `src/domain/__tests__/windowsGates.test.ts` | Checks the memory-saving promises this app makes to cheap phones |
 | `scripts/verify-merge-integrity.ts` | `npm run verify:merge-integrity` | A landing can record that it merged main and still keep its own tree |
 | `scripts/verify-module-hidability.ts` | `gates.json` (`verify:module-hidability`), `npm run verify:module-hidability` | A check that every module can actually leave the build |
 | `scripts/verify-naming.ts` | `gates.json` (`verify:naming`), `npm run verify:naming`, app `src/domain/__tests__/runGatesSpawn.test.ts` | Blocks the app's retired old name from creeping back into files |
+| `scripts/verify-notices.ts` | `gates.json` (`verify:notices`), `npm run verify:notices`, app `src/domain/__tests__/verifyNotices.test.ts` | Checks the third-party notices table and its count and date stamp against the production dependency tree in `package-lock.json`; `--write` rebuilds it |
 | `scripts/verify-offline-deep-links.ts` | `npm run check:offline-deep-links` | npm run check:offline-deep-links answers "does a deep link still open with the… |
 | `scripts/verify-pages-publication.ts` | `gates.json` (`verify:pages-publication`), `npm run verify:pages-publication` | Protects the live GitHub Pages publish path from being simplified or switched off |
 | `scripts/verify-reflow-browser.ts` | `npm run verify:reflow-browser` | Opens the built app at 400% and 200% zoom and fails if… |
 | `scripts/verify-reflow.ts` | `gates.json` (`verify:reflow`), `npm run verify:reflow` | Stops a form control from pushing its neighbour off screen at 400% zoom |
 | `scripts/verify-rule-duplication.ts` | `gates.json` (`verify:docs`), `npm run verify:docs`, app `src/domain/__tests__/ruleDuplication.test.ts` | The rules an assistant reads live in AGENTS.md, the pages under docs/agent/… |
-| `scripts/verify-secret-scan.ts` | `gates.json` (`verify:secret-scan`), `npm run verify:secret-scan` | Scans tracked text files for high-confidence committed secrets without printing the value |
+| `scripts/verify-secret-scan.ts` | `gates.json` (`verify:secret-scan`), `npm run verify:secret-scan` | Scans tracked text files for high-confidence secrets and narrow personal data without printing the value; fails when skip rules hide the tree, allowlist entries go dead, or the allowlist is malformed |
 | `scripts/verify-silent-catches.ts` | `gates.json` (`verify:silent-catches`), `npm run verify:silent-catches`, `scripts/count-long-functions.ts`, app `src/domain/__tests__/verifySilentCatches.test.ts` | Stops a new catch from swallowing an error without saying why |
 | `scripts/verify-site-identity.ts` | `npm run verify:site-identity`, `scripts/verify-pages-publication.ts`, workflow `deploy-pages.yml` | Checks a finished build's canonical links, sitemap and 404 redirect all agree… |
 | `scripts/verify-structure.ts` | `gates.json` (`verify:docs`), `npm run verify:docs`, app `src/domain/__tests__/verifyStructure.test.ts` | Fails when .github/structure.txt and the real tree disagree |

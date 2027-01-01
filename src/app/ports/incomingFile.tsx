@@ -34,6 +34,7 @@ import {
 } from '../../domain/shareTargetIntake';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import {
+  MAX_CSV_TEXT_BYTES,
   MAX_JSON_BACKUP_BYTES,
   MAX_SQLITE_DB_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
@@ -99,13 +100,34 @@ function bytesToFile(bytes: Uint8Array, name: string, type: string): File {
   return new File([new Blob([copy.buffer], { type })], name, { type });
 }
 
-type IncomingKind = 'json' | 'zip' | 'sqlite';
+/**
+ * Every file kind another app may hand over. A spreadsheet, an XML pedigree, a GEDCOM file and a
+ * calendar file can be checked here; reading them stays in the importer that owns that format.
+ */
+type IncomingKind = 'json' | 'zip' | 'sqlite' | 'csv' | 'xml' | 'ged' | 'ics';
 
-function refuseIncoming(
-  safeName: string,
-      message = `Incoming file "${safeName}" was refused`
-): null {
-  logDiagnosticEvent({ level: 'warn', category: 'storage', message });
+/** What a keeper reads when a file of this kind cannot be opened, in plain words. */
+const INCOMING_KIND_LABEL: Record<IncomingKind, string> = {
+  json: 'a JSON backup file',
+  zip: 'a backup .ZIP archive',
+  sqlite: 'a SQLite database',
+  csv: 'a spreadsheet table',
+  xml: 'an XML pedigree file',
+  ged: 'a GEDCOM pedigree file',
+  ics: 'a calendar file',
+};
+
+const INCOMING_REFUSAL_TAIL =
+  'Open a backup (.json, .zip, .sqlite), a spreadsheet (.csv), an XML pedigree (.xml), a GEDCOM file (.ged) or a calendar file (.ics). Nothing in your records was changed.';
+
+function refuseIncoming(safeName: string, message?: string): null {
+  logDiagnosticEvent({
+    level: 'warn',
+    category: 'storage',
+    message:
+      message ??
+      `"${safeName}" cannot be opened as an incoming file here. ${INCOMING_REFUSAL_TAIL}`,
+  });
   return null;
 }
 
@@ -113,15 +135,54 @@ function incomingSafeName(rawName: string, size: number): [string, IncomingKind]
   const safeName = sanitizeFileName(rawName);
   const lower = safeName.toLowerCase();
   const spec: [number, string, IncomingKind] | null = lower.endsWith('.json')
-    ? [MAX_JSON_BACKUP_BYTES, 'a JSON backup file', 'json']
+    ? [MAX_JSON_BACKUP_BYTES, INCOMING_KIND_LABEL.json, 'json']
     : lower.endsWith('.zip') || lower.endsWith('.pedigree')
-      ? [MAX_ZIP_ARCHIVE_BYTES, 'a backup .ZIP archive', 'zip']
+      ? [MAX_ZIP_ARCHIVE_BYTES, INCOMING_KIND_LABEL.zip, 'zip']
       : /\.(sqlite3?|db)$/.test(lower)
-        ? [MAX_SQLITE_DB_BYTES, 'a SQLite database', 'sqlite']
-        : null;
+        ? [MAX_SQLITE_DB_BYTES, INCOMING_KIND_LABEL.sqlite, 'sqlite']
+        : lower.endsWith('.csv')
+          ? [MAX_CSV_TEXT_BYTES, INCOMING_KIND_LABEL.csv, 'csv']
+          : lower.endsWith('.xml')
+            ? [MAX_CSV_TEXT_BYTES, INCOMING_KIND_LABEL.xml, 'xml']
+            : lower.endsWith('.ged')
+              ? [MAX_CSV_TEXT_BYTES, INCOMING_KIND_LABEL.ged, 'ged']
+              : lower.endsWith('.ics') || lower.endsWith('.cal')
+                ? [MAX_CSV_TEXT_BYTES, INCOMING_KIND_LABEL.ics, 'ics']
+                : null;
   if (!spec) return refuseIncoming(safeName);
   const check = validateUploadFileSize(safeName, size, spec[0], spec[1]);
   return check.ok ? [safeName, spec[2]] : refuseIncoming(safeName, check.error);
+}
+
+/** Plain text holds no NUL byte; a table, a pedigree file and a calendar file are all text. */
+function looksLikeText(bytes: Uint8Array): boolean {
+  for (const byte of bytes) {
+    if (byte === 0) return false;
+  }
+  return true;
+}
+
+/** A calendar file starts with `BEGIN:VCALENDAR` after any byte-order mark and blank lines. */
+function hasCalendarMagic(bytes: Uint8Array): boolean {
+  const head = new TextDecoder('utf-8').decode(bytes.subarray(0, 256));
+  return /^\uFEFF?\s*BEGIN:VCALENDAR/i.test(head);
+}
+
+/** The first bytes decide the kind, so a renamed file is refused by its real content. */
+function headMatchesKind(head: Uint8Array, kind: IncomingKind): boolean {
+  switch (kind) {
+    case 'json':
+      return hasJsonMagic(head);
+    case 'zip':
+      return hasZipMagic(head);
+    case 'ics':
+      return hasCalendarMagic(head);
+    case 'sqlite':
+      // Checked on the whole file by `validateSqliteFileHeader`.
+      return true;
+    default:
+      return looksLikeText(head);
+  }
 }
 
 function validateIncomingBytes(bytes: Uint8Array, rawName: string, type: string): File | null {
@@ -131,9 +192,8 @@ function validateIncomingBytes(bytes: Uint8Array, rawName: string, type: string)
   if (kind === 'sqlite') {
     const headerCheck = validateSqliteFileHeader(bytes, safeName);
     if (!headerCheck.ok) return refuseIncoming(safeName, headerCheck.error);
-  } else {
-    const head = bytes.subarray(0, 64);
-    if (kind === 'json' ? !hasJsonMagic(head) : !hasZipMagic(head)) return refuseIncoming(safeName);
+  } else if (!headMatchesKind(bytes.subarray(0, 256), kind)) {
+    return refuseIncoming(safeName);
   }
   return bytesToFile(bytes, safeName, type);
 }
@@ -149,8 +209,8 @@ async function validateIncomingWebFile(file: File, rawName: string): Promise<Fil
       file.type || 'application/octet-stream'
     );
   }
-  const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
-  if (kind === 'json' ? !hasJsonMagic(head) : !hasZipMagic(head)) return refuseIncoming(safeName);
+  const head = new Uint8Array(await file.slice(0, 256).arrayBuffer());
+  if (!headMatchesKind(head, kind)) return refuseIncoming(safeName);
   return safeName === file.name
     ? file
     : new File([file], safeName, {
@@ -236,6 +296,10 @@ function guessMimeType(fileName: string): string {
   if (lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')) {
     return 'application/vnd.sqlite3';
   }
+  if (lower.endsWith('.csv')) return 'text/csv';
+  if (lower.endsWith('.xml')) return 'application/xml';
+  if (lower.endsWith('.ged')) return 'text/plain';
+  if (lower.endsWith('.ics') || lower.endsWith('.cal')) return 'text/calendar';
   return 'application/octet-stream';
 }
 

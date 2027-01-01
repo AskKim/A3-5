@@ -9,6 +9,7 @@
  */
 import { normalizeCalendarImportSettings } from '../calendarImportSettings';
 import {
+  CareContact,
   WorkspaceSettings,
   normalizeCalendarSyncSettings,
   normalizeCurrencyCode,
@@ -30,6 +31,18 @@ import {
   readLastBackupMeta,
   readLastRestoreMeta,
 } from './shared';
+
+/** Reads one optional care contact, dropping empty fields and treating an empty contact as absent. */
+function readCareContact(raw: unknown): CareContact | undefined {
+  if (!isObj(raw)) return undefined;
+  const contact: CareContact = {
+    name: sanitizeSingleLineText(raw.name, 120) || undefined,
+    phone: sanitizeSingleLineText(raw.phone, 80) || undefined,
+    email: sanitizeSingleLineText(raw.email, 160) || undefined,
+    notes: sanitizeSingleLineText(raw.notes, 400) || undefined,
+  };
+  return contact.name || contact.phone || contact.email || contact.notes ? contact : undefined;
+}
 
 /** Normalizes the workspace settings, falling back to the current settings field by field. */
 export function parseWorkspaceBackupSettings(
@@ -194,6 +207,18 @@ export function parseWorkspaceBackupSettings(
       rawSettings.showcaseTagline !== undefined
         ? sanitizeSingleLineText(rawSettings.showcaseTagline, 240) || undefined
         : fallbackSettings.showcaseTagline,
+    vetContact:
+      rawSettings.vetContact !== undefined
+        ? readCareContact(rawSettings.vetContact)
+        : fallbackSettings.vetContact,
+    emergencyContact:
+      rawSettings.emergencyContact !== undefined
+        ? readCareContact(rawSettings.emergencyContact)
+        : fallbackSettings.emergencyContact,
+    backupSitterContact:
+      rawSettings.backupSitterContact !== undefined
+        ? readCareContact(rawSettings.backupSitterContact)
+        : fallbackSettings.backupSitterContact,
     calendarImport: rawSettings.calendarImport
       ? normalizeCalendarImportSettings(rawSettings.calendarImport)
       : undefined,

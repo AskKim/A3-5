@@ -22,6 +22,7 @@ import {
   TaskPriority,
   todayDateIso,
 } from './models';
+import { formatShortMonth, formatShortWeekday } from './localeFormatter';
 import { bumpRecordRevision } from './syncOutbox';
 import { isTaskOpen, isValidYmdIso, selectOpenTasks } from './models';
 
@@ -102,9 +103,6 @@ const PRIORITY_RANK: Record<TaskPriority, number> = {
   Normal: 2,
   High: 3,
 };
-
-const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 /**
  * Evaluates smart priority escalation rules for a single `WorkspaceTask` relative to `todayIso`.
@@ -330,8 +328,8 @@ export function buildGanttTimeline(params: {
     days.push({
       dateIso,
       dayOfMonth: String(d),
-      weekdayShort: WEEKDAY_NAMES[dow],
-      monthShort: MONTH_NAMES[m - 1],
+      weekdayShort: formatShortWeekday(dt),
+      monthShort: formatShortMonth(dt),
       isToday: dateIso === todayIso,
       isWeekend: dow === 0 || dow === 6,
     });

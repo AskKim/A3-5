@@ -5,10 +5,12 @@
  * PART 1 — FOR HUMANS: Stores short "Watch Closely" pins for animals so a keeper can follow a small
  * health concern for 3 or 7 days without adding a formal task. Pins stay until the keeper clears
  * them, even after the check-in date passes.
- * PART 2 — FOR AI / DEVELOPERS: Pure helper for WO-86. Zero DOM/React imports. Date math uses UTC
- * calendar dates only, and every localStorage call sits inside try/catch so blocked storage or a
- * full quota never crashes the screen. Pins are species-scoped and capped at 50 active pins.
+ * PART 2 — FOR AI / DEVELOPERS: Pure helper for WO-86. Zero DOM/React imports. The start day is
+ * the keeper's local calendar day and day arithmetic uses UTC calendar dates on that day, and every
+ * localStorage call sits inside try/catch so blocked storage or a full quota never crashes the
+ * screen. Pins are species-scoped and capped at 50 active pins.
  */
+import { localDateIsoFromDate } from '@engine/primitives/localDate';
 
 export type HealthWatchDurationDays = 3 | 7;
 
@@ -121,7 +123,7 @@ function sanitizePin(raw: unknown, fallbackSpecies: string): HealthWatchPin | nu
   const durationDays = record.durationDays === 7 ? 7 : record.durationDays === 3 ? 3 : null;
   if (durationDays === null) return null;
   const checkInPart = utcDatePart(record.checkInIso);
-  const computedCheckIn = addUtcDaysIso(startedIso, durationDays);
+  const computedCheckIn = addUtcDaysIso(localDateIsoFromDate(new Date(startedIso)), durationDays);
   const checkInIso = checkInPart || computedCheckIn;
   if (!checkInIso) return null;
   const reason = coerceText(record.reason) || 'Watch closely';
@@ -214,7 +216,7 @@ export function upsertHealthWatchPin(
   }
   const rawStarted = coerceText(nowIso ?? input.startedIso) || new Date().toISOString();
   const startedIso = Number.isNaN(Date.parse(rawStarted)) ? new Date().toISOString() : rawStarted;
-  const checkInIso = addUtcDaysIso(startedIso, durationDays);
+  const checkInIso = addUtcDaysIso(localDateIsoFromDate(new Date(startedIso)), durationDays);
   if (!checkInIso) return { pins: existing, saved: false };
   const speciesLabel =
     typeof species === 'string' && species.trim() ? species.trim() : 'default';

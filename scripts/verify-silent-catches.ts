@@ -299,6 +299,10 @@ function main(): void {
   const measurement = measure();
 
   if (writeFlag) {
+    if (process.env.A35_BASELINE_WRITE !== '1') {
+      console.error('[verify:silent-catches] FAIL — baseline was not rewritten: --write-baseline requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+      process.exit(1);
+    }
     writeBaseline(measurement);
     return;
   }

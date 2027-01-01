@@ -230,7 +230,7 @@ describe('HubImportsPanel states', () => {
     fireEvent.click(screen.getByRole('button', { name: /Import Herd/ }));
 
     const inputs = Array.from(document.querySelectorAll('input[type="file"]')) as HTMLInputElement[];
-    expect(inputs).toHaveLength(4);
+    expect(inputs).toHaveLength(5);
     // A change event with an empty file list passes no file to any handler.
     for (const input of inputs) {
       fireEvent.change(input, { target: { files: [] } });

@@ -25,7 +25,11 @@ import { BOOT_ENTRY_LOCK_CHECKSUMS } from '../src/domain/bootEntryLocks';
 const ROOT = path.resolve(import.meta.dirname, '..');
 const LOCKS_PATH = path.join(ROOT, 'src/domain/bootEntryLocks.ts');
 const INVENTORY_PATH = path.join(ROOT, 'EXTRACTION_INVENTORY.md');
-const WRITE = process.argv.includes('--write');
+const WRITE = process.argv.includes('--write') && process.env.A35_BASELINE_WRITE === '1';
+if (process.argv.includes('--write') && process.env.A35_BASELINE_WRITE !== '1') {
+  console.error('[relock:boot] FAIL — baseline was not rewritten: --write requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+  process.exit(1);
+}
 
 interface BootLockRow {
   relPath: string;

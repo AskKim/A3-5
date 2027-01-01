@@ -180,7 +180,7 @@ Choices about build behavior, the space a new feature may take, and which browse
 - **action:** Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.
 - **done when:** The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.
 - **evidence:**
-  - `scripts/chunk-budget.json` :: "precacheKiB": 4699
+  - `scripts/chunk-budget.json` :: "precacheKiB": 4726
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
 ## First-run and phone wording
@@ -373,7 +373,7 @@ Choices about which tasks show and how a task row behaves.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
   - `src/components/home/HomeWeekAheadAgenda.tsx` :: !task.linkedBreedingId
-  - `src/components/tasksScreen/TasksScreen.tsx` :: linkedBreedingId: editingTask.linkedBreedingId
+  - `src/components/tasksScreen/taskFormActions.ts` :: linkedBreedingId: editingTask.linkedBreedingId
 
 ### Decide the control size on the Tasks screen with a mouse
 
@@ -407,7 +407,7 @@ Choices about which tasks show and how a task row behaves.
 - **done when:** The delete result shows the notice you chose, or the findings page records that no notice is wanted.
 - **note:** Raised by the 2026-12-22 Tasks screen keeper walk (WALK-TASKS-1).
 - **evidence:**
-  - `src/components/tasksScreen/TasksScreen.tsx` :: onDeleteTask(task.id);
+  - `src/components/tasksScreen/useOverdueTaskActions.ts` :: onDeleteTask(task.id);
 
 ## Dashboard hub
 
@@ -1159,7 +1159,7 @@ Wording and behavior choices for the Import/Export hub and backups.
 - **note:** OWNER-CALLS-2026-12-23 row B4; raised at one-thing-two-names-2026-12-23.md:55; touches src/domain/exporters/registry.ts:146, :235
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | B4 |
-  - `src/domain/exporters/registry/builtinExporters.ts` :: Litter Records Spreadsheet
+  - `src/domain/exporters/registry/builtinExporterBodies.ts` :: Litter Records Spreadsheet
 
 ### Choose one label for the task list print button
 

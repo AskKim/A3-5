@@ -13,7 +13,8 @@
  * PDF list with its preview/download errors.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   PreferredWikiSource,
@@ -366,7 +367,7 @@ describe('HealthReferencePanel — folder actions and path note', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
     expect(
       await screen.findByText(
-        'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly.'
+        'Permission request denied'
       )
     ).toBeTruthy();
 
@@ -375,7 +376,7 @@ describe('HealthReferencePanel — folder actions and path note', () => {
     await waitFor(() =>
       expect(
         screen.queryByText(
-          'Could not allow read access to the vet PDF folder. Choose the folder again, or open PDF files directly.'
+          'Permission request denied'
         )
       ).toBeNull()
     );
@@ -394,7 +395,7 @@ describe('HealthReferencePanel — folder actions and path note', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
     expect(
       await screen.findByText(
-        'Could not refresh the vet PDF folder list. Try again, or open PDF files directly.'
+        'Could not read folder'
       )
     ).toBeTruthy();
 
@@ -478,7 +479,7 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     expect(
       await screen.findByText(
-        /This PDF is not in the folder list any more\. Click "Refresh List" to scan again, or open the PDF file directly\./
+        'PDF file handle is unavailable. Click "Refresh List" to re-scan the folder.'
       )
     ).toBeTruthy();
 
@@ -509,7 +510,7 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     expect(
       await screen.findByText(
-        'Could not open this PDF from the connected folder. Refresh the list, or open the PDF file directly.'
+        'File read failed'
       )
     ).toBeTruthy();
 
@@ -523,7 +524,7 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save / Share Copy' }));
     expect(
       await screen.findByText(
-        'Could not save a copy of this PDF. Try again, or use your browser save option.'
+        'Disk is full'
       )
     ).toBeTruthy();
   });

@@ -142,12 +142,14 @@ export function buildReference(entry: string): string {
 }
 
 function formatBuiltAt(value: unknown): string | null {
+  // build.json records `builtAt` in UTC. Show that same instant with its zone label instead of
+  // shifting it into the device's local zone, so two devices read the same build time.
   if (typeof value !== 'string') return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())} ${padTwoDigits(
-    date.getHours()
-  )}:${padTwoDigits(date.getMinutes())}`;
+  return `${date.getUTCFullYear()}-${padTwoDigits(date.getUTCMonth() + 1)}-${padTwoDigits(
+    date.getUTCDate()
+  )} ${padTwoDigits(date.getUTCHours())}:${padTwoDigits(date.getUTCMinutes())} UTC`;
 }
 
 /**

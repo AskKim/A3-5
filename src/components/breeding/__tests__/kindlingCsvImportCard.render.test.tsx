@@ -135,7 +135,7 @@ describe('KindlingCsvImportCard', () => {
     expect(screen.getByRole('alert').textContent).not.toContain('disk full');
     expect(screen.queryByRole('status')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rescue Toolbox' }));
     expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
   });
 

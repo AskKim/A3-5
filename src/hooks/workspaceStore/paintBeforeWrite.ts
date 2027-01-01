@@ -16,13 +16,33 @@
  */
 import { UI_YIELD_MS } from '@utils/timingConstants';
 
+// Captured before any test framework can replace the globals, so `nextPaint` keeps
+// resolving even when a suite has left fake timers switched on.
+const realSetTimeout = globalThis.setTimeout.bind(globalThis);
+// requestAnimationFrame is intentionally read from the global at call time, so tests can
+// mock/spy on `window.requestAnimationFrame` and observe the call.
+
 export function nextPaint(): Promise<void> {
   return new Promise((resolve) => {
-    const afterFrame = () => setTimeout(resolve, UI_YIELD_MS);
-    if (typeof requestAnimationFrame === 'function') {
-      requestAnimationFrame(afterFrame);
-      return;
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    // Guaranteed to resolve even if a suite has left fake timers on, because the
+    // timer below is the real one captured at module load.
+    realSetTimeout(finish, UI_YIELD_MS);
+    const raf =
+      typeof globalThis.requestAnimationFrame === 'function'
+        ? globalThis.requestAnimationFrame.bind(globalThis)
+        : null;
+    if (raf) {
+      try {
+        raf(() => realSetTimeout(finish, 0));
+      } catch {
+        /* ignore: the real timer above still resolves */
+      }
     }
-    setTimeout(resolve, UI_YIELD_MS);
   });
 }

@@ -42,6 +42,8 @@ import {
   FRAMEWORK_MODULE_IDS,
   getEffectiveModuleStatus,
   getSandboxModuleOverrides,
+  isHiddenInSimpleMode,
+  isSimpleModeEnabled,
   MODULE_STATUS,
   ownerChainOf,
   SHELL_ROUTE_IDS,
@@ -60,12 +62,19 @@ export {
   CONTENT_MODULE_IDS,
   FRAMEWORK_MODULE_IDS,
   HIDDEN_MODULE_IDS,
+  isHiddenInSimpleMode,
   isModulePanelOn,
+  isSimpleModeEnabled,
   MODULE_MOUNTED_PANELS,
   MODULE_OWNERS,
   MODULE_STATUS,
   ownerChainOf,
   moduleStatusForBuild,
+  setSimpleModeEnabled,
+  SIMPLE_MODE_HIDDEN_MODULE_IDS,
+  SIMPLE_MODE_KEPT_CONTENT_MODULE_IDS,
+  SIMPLE_MODE_STORAGE_KEY,
+  subscribeSimpleMode,
 } from './moduleHiderIds';
 export type { AppModuleId, AppModuleStatus } from './moduleHiderIds';
 import type { AppModuleId } from './moduleHiderIds';
@@ -183,6 +192,7 @@ export function isRouteVisibleIn(config: IPedigreeAppConfiguration, routeId: str
  */
 export function isAppRouteEnabled(routeId: string): boolean {
   if (SHELL_ROUTE_IDS.includes(routeId)) return true;
+  if (isSimpleModeEnabled() && isHiddenInSimpleMode(routeId)) return false;
   if (Object.prototype.hasOwnProperty.call(MODULE_STATUS, routeId)) {
     const overrides = getSandboxModuleOverrides();
     const id = routeId as AppModuleId;

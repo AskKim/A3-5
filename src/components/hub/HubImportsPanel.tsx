@@ -16,6 +16,7 @@ import { countLabel } from './HubHeader';
 import { HubCalendarImportSection } from './HubCalendarImportSection';
 import { HubExternalImportsSection } from './HubExternalImportsSection';
 import { HubImportsHeader } from './HubImportsHeader';
+import { QuickFileConverterPanel } from '../incoming/QuickFileConverterPanel';
 import type { HubImportsPanelProps } from './hubImportsTypes';
 import { HubNativeRestoreSection } from './HubNativeRestoreSection';
 
@@ -98,6 +99,7 @@ export function HubImportsPanel({
 }: HubImportsPanelProps) {
   const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
+  const icsCalendarEnabled = isAppRouteEnabled('ics-calendar');
   const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
   const youthBooksLabel = youth4hBooksEnabled
     ? youthFfaBooksEnabled
@@ -268,8 +270,11 @@ export function HubImportsPanel({
       stagedOcrPreview={stagedOcrPreview}
     />
 
+    {/* Part 2B2: Convert a file without saving it, the last step after a handed-off file. */}
+    <QuickFileConverterPanel snapshot={snapshot} />
+
     {/* Part 2C: Calendar File Import */}
-    <HubCalendarImportSection onOpenCalendarImport={onOpenCalendarImport} />
+    {icsCalendarEnabled && <HubCalendarImportSection onOpenCalendarImport={onOpenCalendarImport} />}
   </section>
 )}
 

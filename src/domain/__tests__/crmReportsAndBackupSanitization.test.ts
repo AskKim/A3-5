@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceSnapshot } from '../models';
 import {
   buildSpeciesZipBackupFileName,
@@ -8,6 +8,11 @@ import {
 } from '../syncAndExports';
 import { generateSpeciesReport } from '../reportGenerators';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from './testFixtures';
+
+vi.mock('../models/helpers/dates', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../models/helpers/dates')>();
+  return { ...actual, todayDateIso: () => '2026-11-01' };
+});
 
 const TS = '2026-11-01T12:00:00.000Z';
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -254,7 +259,17 @@ describe('parseWorkspaceBackupJson sanitization', () => {
 });
 
 describe('CRM reports over normalized client data', () => {
-  const snapshot = parsedMessySnapshot();
+  // Pin the calendar date before parsing, because a missing reservation date falls back to today.
+  // The report window is fixed to 2026, so a fallback on the real clock would leave the window.
+  let snapshot: WorkspaceSnapshot;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-06-01T12:00:00.000Z'));
+    snapshot = parsedMessySnapshot();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   const range = { referenceDateIso: '2026-06-01', dateFromIso: '2026-01-01', dateToIso: '2026-12-31' };
   const metric = (report: ReturnType<typeof generateSpeciesReport>, label: string) =>
     report.summaryMetrics.find((m) => m.label === label)?.value;

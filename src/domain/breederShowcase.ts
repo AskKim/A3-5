@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Builds a stand-alone breeder showcase page.
+ * PART 2 — FOR AI / DEVELOPERS: Builds a stand-alone breeder showcase page.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
