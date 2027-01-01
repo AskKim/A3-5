@@ -77,6 +77,44 @@ describe('ActiveSpeciesSwitcher (WO-15)', () => {
     expect(onSelectSpecies).toHaveBeenCalledWith('Goat');
   });
 
+  it('hides the switcher when the workspace has only one species (IDEA-235)', () => {
+    render(
+      <ActiveSpeciesSwitcher
+        route="herd"
+        activeSpeciesName="Rabbit"
+        speciesProfiles={[{ id: 'sp-rabbit', name: 'Rabbit' }]}
+        profile={PROFILE}
+        dueCountsBySpecies={{}}
+        onSelectSpecies={vi.fn()}
+        onSwitchSpeciesHome={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByLabelText('Species:')).toBeNull();
+    expect(screen.queryByRole('combobox')).toBeNull();
+  });
+
+  it('shows the switcher for a two-species workspace and switches species', () => {
+    const onSelectSpecies = vi.fn();
+    render(
+      <ActiveSpeciesSwitcher
+        route="herd"
+        activeSpeciesName="Rabbit"
+        speciesProfiles={SPECIES}
+        profile={PROFILE}
+        dueCountsBySpecies={{}}
+        onSelectSpecies={onSelectSpecies}
+        onSwitchSpeciesHome={vi.fn()}
+      />
+    );
+
+    const select = screen.getByLabelText('Species:') as HTMLSelectElement;
+    expect([...select.options].map((option) => option.value)).toContain('Rabbit');
+    expect([...select.options].map((option) => option.value)).toContain('Goat');
+    fireEvent.change(select, { target: { value: 'Goat' } });
+    expect(onSelectSpecies).toHaveBeenCalledWith('Goat');
+  });
+
   it('truncates very long species names without cutting off due/overdue counts', () => {
     render(
       <ActiveSpeciesSwitcher
@@ -84,6 +122,7 @@ describe('ActiveSpeciesSwitcher (WO-15)', () => {
         activeSpeciesName="Extraordinarily Long Heritage Rabbit Breed"
         speciesProfiles={[
           { id: 'sp-long', name: 'Extraordinarily Long Heritage Rabbit Breed' },
+          { id: 'sp-other', name: 'Goat' },
         ]}
         profile={PROFILE}
         dueCountsBySpecies={{
