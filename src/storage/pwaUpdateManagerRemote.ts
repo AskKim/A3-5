@@ -7,7 +7,7 @@
  *
  * Split out of `pwaUpdateManager.ts`: uncached manifest polls, upgrade gate reads, deployed build
  * check, worker registration and precache purge, reload handshake and the React status hook.
- * Shared state, policy and guards live in `pwaUpdateManagerCore.ts`.
+ * Shared state, policy and guards live in `pwaUpdateManagerState.ts`.
  */
 
 import { useEffect, useState } from 'react';
@@ -58,7 +58,7 @@ import {
   rearmDismissedUpdateNotice,
   resetPwaUpdateStateForTests,
   setState,
-} from './pwaUpdateManagerCore';
+} from './pwaUpdateManagerState';
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
 const UPDATE_CHECK_TIMEOUT_MS = 8_000;

@@ -6,27 +6,27 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Thin entry for the PWA update manager: state, policy and guards live in
- * `pwaUpdateManagerCore.ts`; remote checks, worker registration and apply paths live in
+ * `pwaUpdateManagerState.ts`; remote checks, worker registration and apply paths live in
  * `pwaUpdateManagerRemote.ts`. This file re-exports the same names in the same order.
  */
 
-export type { PwaUpdatePolicy } from './pwaUpdateManagerCore';
-export { UPDATE_NOTICE_REARM_MS } from './pwaUpdateManagerCore';
+export type { PwaUpdatePolicy } from './pwaUpdateManagerState';
+export { UPDATE_NOTICE_REARM_MS } from './pwaUpdateManagerState';
 export { APPLY_UPDATE_TIMEOUT_MS } from './pwaUpdateManagerRemote';
-export { getPwaUpdateState } from './pwaUpdateManagerCore';
-export { getPwaUpdatePolicy } from './pwaUpdateManagerCore';
+export { getPwaUpdateState } from './pwaUpdateManagerState';
+export { getPwaUpdatePolicy } from './pwaUpdateManagerState';
 export { setPwaUpdatePolicy } from './pwaUpdateManagerRemote';
-export { markPreUpgradeBackupVerified } from './pwaUpdateManagerCore';
+export { markPreUpgradeBackupVerified } from './pwaUpdateManagerState';
 export { resetPwaUpdateManagerForTests } from './pwaUpdateManagerRemote';
 export { attachControllerChangeReloadGuard } from './pwaUpdateManagerRemote';
 export { refreshPrecacheThroughServiceWorker } from './pwaUpdateManagerRemote';
-export { fetchUpgradeGateDecision } from './pwaUpdateManagerCore';
+export { fetchUpgradeGateDecision } from './pwaUpdateManagerState';
 export { checkForPwaUpdateNow } from './pwaUpdateManagerRemote';
 export { unregisterServiceWorkersAndClearCaches } from './pwaUpdateManagerRemote';
 export { purgePrecacheCaches } from './pwaUpdateManagerRemote';
 export { initPwaUpdater } from './pwaUpdateManagerRemote';
-export { dismissPwaUpdateBanner } from './pwaUpdateManagerCore';
-export { rearmDismissedUpdateNotice } from './pwaUpdateManagerCore';
-export { hasBlockingModalOpen } from './pwaUpdateManagerCore';
+export { dismissPwaUpdateBanner } from './pwaUpdateManagerState';
+export { rearmDismissedUpdateNotice } from './pwaUpdateManagerState';
+export { hasBlockingModalOpen } from './pwaUpdateManagerState';
 export { applyPwaUpdateNow } from './pwaUpdateManagerRemote';
 export { usePwaUpdateStatus } from './pwaUpdateManagerRemote';
