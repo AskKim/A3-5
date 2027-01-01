@@ -415,7 +415,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 125,231 | `rg` it for the component name |
 | `src/domain/README.md` | 53,047 | `rg` it for the module name |
-| `scripts/README.md` | 52,784 | `rg` it for the script or npm name |
+| `scripts/README.md` | 53,000 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
