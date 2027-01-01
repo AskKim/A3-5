@@ -919,6 +919,8 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/herd/HerdCareJournalHeader.tsx` — `pedigree-domain` — Care journal heading, action buttons and weight trend split from `HerdCareJournalContent.tsx`.
 - `src/components/herd/HerdCareJournalHistory.tsx` — `pedigree-domain` — Care journal history rows, delete prompt and paging split from `HerdCareJournalContent.tsx`.
 - `src/components/herd/herdCareJournalShared.ts` — `pedigree-domain` — Care journal props type and shared class tokens split from `HerdCareJournalContent.tsx`.
+- `src/components/herd/HerdPrintPreviewOverlay.tsx` — `pedigree-domain` — Print preview overlay markup, document choice and toolbar controls split from `HerdOverlaysContent.tsx`.
+- `src/components/herd/HerdOverlaysTypes.ts` — `pedigree-domain` — Shared herd overlay prop and preview document types split from `HerdOverlaysContent.tsx`.
 - `src/components/keeperHelpDocumentationContent.ts` — `pedigree-domain` — Drafted keeper help topic data split from `keeperHelpDocumentation.ts`: frozen help docs, helper-derived labels and save notices.
 - `src/app/moduleReferenceTableData.ts` — `pedigree-domain` — Raw Admin module reference table and row types split from `moduleReferenceTable.ts`: per-module copy, suite, evidence, hide effect, hide note and checker notes.
 - `src/components/external-importer/ImportMappingColumns.tsx` — `pedigree-domain` — Spreadsheet column-mapping preview, saved recipes and column selects split from `ImportMappingSection.tsx`.
