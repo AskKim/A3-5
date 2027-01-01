@@ -38,6 +38,7 @@ import { HomeSpeciesCard } from './home/HomeSpeciesCard';
 import { ALERT_ICON, ALERT_ROW, HEADING, MUTED_XS, ROW_GAP, SAGE_ICON } from './home/homeClasses';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
+import { SimpleModeCard } from './SimpleModeCard';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
@@ -272,6 +273,8 @@ export function HomeSpeciesScreen({
     <div className="flex flex-col gap-4">
       {/* Slim sample bar: not dismissible; Delete dropdown removes per species or all. */}
       <SampleDataNotice snapshot={snapshot} slim onRemoveAllSampleData={onRemoveAllSampleData} onRemoveSpeciesSampleData={onRemoveSpeciesSampleData} />
+      {/* One clear tap back to Full Mode while Simple 3-Screen Mode is on. */}
+      <SimpleModeCard variant="home" />
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
