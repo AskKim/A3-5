@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The animal editor save-time messages: withdrawal st, withdrawal and capacity warnings, concurrent-conflict alert and save-failure alert.
+ * PART 1 — FOR HUMANS: The animal editor save-time messages: withdrawal status, withdrawal and capacity warnings, concurrent-conflict alert and save-failure alert.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Presentational only; the modal keeps the conflict reload closure and save handlers and passes props.
@@ -76,7 +76,7 @@ export function AnimalEditorSaveFeedback({
             ((st === 'Sold' && ia?.status !== 'Sold') ||
               (cu && !ia?.culled)) && (
               <div
-                role="st"
+                role="status"
                 className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)]/75 border border-[var(--workspace-terracotta)]/70 flex items-start gap-2.5 text-xs"
               >
                 <ShieldAlert
@@ -162,7 +162,7 @@ export function AnimalEditorSaveFeedback({
                       type="button"
                       disabled={is}
                       onClick={orca}
-                      className={`min-h-[36px] ${SECONDARY_BUTTON_REST}`}
+                      className={`min-h-[44px] ${SECONDARY_BUTTON_REST}`}
                     >
                       Reload This Animal
                     </button>
@@ -199,7 +199,7 @@ export function AnimalEditorSaveFeedback({
                       type="button"
                       disabled={is}
                       onClick={orca}
-                      className={`min-h-[36px] ${SECONDARY_BUTTON_REST}`}
+                      className={`min-h-[44px] ${SECONDARY_BUTTON_REST}`}
                     >
                       Reload This Animal
                     </button>
@@ -207,7 +207,7 @@ export function AnimalEditorSaveFeedback({
                       type="button"
                       disabled={is}
                       onClick={ooca}
-                      className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
+                      className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
                     >
                       {is ? 'Saving...' : 'Overwrite With My Edits'}
                     </button>

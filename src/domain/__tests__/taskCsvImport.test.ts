@@ -69,6 +69,19 @@ describe('task CSV round trip', () => {
     });
   });
 
+  it('keeps a task start date and zone through a round trip', () => {
+    const planned = task({ startDateIso: '2026-09-10', assigneeZone: 'Nursery' });
+    const plan = planTaskCsvImport(exportTasksCsv([planned]), 'Rabbit', {
+      nowIso: '2026-12-27T00:00:00.000Z',
+      newId: () => 'imported-id',
+    });
+    expect(plan.tasks[0]).toMatchObject({
+      startDateIso: '2026-09-10',
+      dueDateIso: '2026-09-16',
+      assigneeZone: 'Nursery',
+    });
+  });
+
   it('accepts a missing optional column and fills safe defaults', () => {
     const plan = planTaskCsvImport(
       `${UTF8_BOM}Task\r\nOnly a title\r\n`,
@@ -87,6 +100,7 @@ describe('task CSV round trip', () => {
         linkedAnimalId: '',
         linkedAnimalName: '',
         linkedBreedingId: '',
+        assigneeZone: '',
         completed: false,
         _rev: 1,
         createdAt: '2026-12-27T00:00:00.000Z',

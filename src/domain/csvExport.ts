@@ -386,7 +386,7 @@ export function exportAnimalsCsv(
 
 /** The task list's columns, in the order a keeper checks the chores. */
 export const TASK_CSV_HEADERS =
-  'Species,Task,Due,Category,Priority,Status,Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At';
+  'Species,Task,Due,Category,Priority,Status,Animal,Linked_Animal_ID,Linked_Breeding_ID,Created_At,Updated_At,Start,Zone';
 
 /** One row per chore — open or done — with its due date, link and status. */
 export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): string {
@@ -414,6 +414,10 @@ export function exportTasksCsv(tasks: WorkspaceTask[], speciesName?: string): st
       task.linkedBreedingId || '',
       task.createdAt || '',
       task.updatedAt || '',
+      // Start and zone are written last so a file this app wrote before they existed keeps its
+      // column order and still imports: the reader matches columns by header name.
+      task.startDateIso || '',
+      task.assigneeZone || '',
     ];
     lines.push(cells.map(escapeCsvCell).join(','));
   }
