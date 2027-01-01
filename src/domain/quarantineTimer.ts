@@ -37,23 +37,6 @@ const SPECIES_QUARANTINE_DEFAULTS: Readonly<Record<string, number>> = {
 
 export type QuarantineStatus = 'none' | 'active' | 'released' | 'invalid';
 
-export interface QuarantineTimerInput {
-  readonly startDateIso?: string;
-  readonly startIso?: string;
-  readonly quarantinedOnIso?: string;
-  readonly quarantineStartIso?: string;
-  readonly start?: string;
-  readonly durationDays?: number;
-  readonly days?: number;
-  readonly quarantineDays?: number;
-  readonly isolationDays?: number;
-  readonly duration?: number;
-  readonly todayIso?: string;
-  readonly nowIso?: string;
-  readonly referenceIso?: string;
-  readonly today?: string;
-}
-
 export interface QuarantineTimerResult {
   readonly startDateIso: string;
   readonly startIso: string;
