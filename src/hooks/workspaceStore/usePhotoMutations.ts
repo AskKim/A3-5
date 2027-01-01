@@ -55,7 +55,7 @@ export interface PhotoMutationDeps {
   recordOutboxOps: (operations: SyncOperation[]) => Promise<void>;
   reloadFromAdapter: () => Promise<void>;
   notify: (message: string) => void;
-  reportPersistenceFailure: (action: string, error: unknown) => void;
+  reportPersistenceFailure: (action: string, error: unknown, options?: { partial?: boolean }) => void;
   rememberPhoto: (photoId: string, dataUrl: string) => void;
   forgetPhoto: (photoId: string) => void;
 }
@@ -235,9 +235,11 @@ export async function updateAnimalPhotoCaptionAction(
       updatedAt: ts,
     };
     const pending = await loadPendingKeeperAction();
+    let photoStored = false;
     try {
       await pending.b('save', currentSnapshot);
       await deps.adapter.saveAnimalPhoto(nextPhoto);
+      photoStored = true;
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations({
           entityType: 'photo',
@@ -252,7 +254,8 @@ export async function updateAnimalPhotoCaptionAction(
       );
       await deps.reloadFromAdapter();
     } catch (err) {
-      deps.reportPersistenceFailure('update photo caption', err);
+      deps.reportPersistenceFailure('update photo caption', err, { partial: photoStored });
+      throw err;
     } finally {
       await pending.c();
     }
