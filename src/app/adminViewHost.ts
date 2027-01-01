@@ -79,7 +79,6 @@ import {
   getEffectiveModuleStatus,
   MODULE_OWNERS,
   MODULE_STATUS,
-  resetSandboxModuleOverridesCache,
   setSandboxModuleOverride,
   type AppModuleId,
   type AppModuleStatus,
@@ -284,10 +283,4 @@ export function buildAdminPluginProps(): AdminPluginProps {
     saveBackupNow: saveBackupNowAction,
     ...buildAdminSubViewPluginProps(),
   };
-}
-
-/** Test helper for resetting the host module overrides before a render. */
-function resetAdminHiderHelperOverridesForTest(): void {
-  clearSandboxModuleOverrides();
-  resetSandboxModuleOverridesCache();
 }
