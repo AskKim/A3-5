@@ -20,6 +20,7 @@ import { clearPhotoCache } from './usePhotoCache';
 import { isSameSpecies, type WorkspaceSnapshot } from '../../domain/models';
 import type { ReloadSelections, SnapshotReloadDeps } from './snapshotReloadDeps';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
+import { hydrateRecurringChoreDaysFromSettings } from '../../domain/recurringChoreBackup';
 
 export interface SnapshotReloadEpochRefs {
   latestDatabaseEpochRef: MutableRefObject<number>;
@@ -60,6 +61,9 @@ export async function reloadFromAdapterAction(
   deps.pedigreeAncestorCacheRef.current.clear();
   deps.loadedPedigreeArchiveKeysRef.current.clear();
   snapshotRef.current = fresh;
+  // The repeat rules for chores travel in settings, so put them back on this device after a load
+  // or a restore. A device that already holds rules keeps its own intervals for the same tasks.
+  hydrateRecurringChoreDaysFromSettings(fresh.settings.recurringChoreDays);
   deps.setSnapshot(fresh);
   reconcileReloadSelectionsIntoState(fresh, deps);
   refs.lastAppliedDatabaseEpochRef.current = refs.latestDatabaseEpochRef.current;

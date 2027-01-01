@@ -32,6 +32,7 @@ import {
   sanitizeSpeciesMemo,
 } from './shared';
 import { saveUnknownFields, extractUnknownFields, isKnownAnimalField, isKnownSettingsField, knownFieldsFromColumns, attachUnknownFields } from './judgeRows';
+import { sanitizeRecurringChoreDays } from '../../domain/recurringChoreBackup';
 
 export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
   const extraSettings: Record<string, unknown> = {
@@ -40,6 +41,7 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
     ignoredTaskIds: s.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
+    recurringChoreDays: sanitizeRecurringChoreDays(s.recurringChoreDays),
     allSpeciesMemoText: sanitizeSpeciesMemo(s.allSpeciesMemoText ?? ''),
     allSpeciesMemoUpdatedAt: s.allSpeciesMemoUpdatedAt ?? undefined,
     speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
@@ -282,5 +284,4 @@ export function upsertCageRow(db: Database, c: CageLocation): void {
   );
   saveUnknownFields(db, 'cages', c);
 }
-
 
