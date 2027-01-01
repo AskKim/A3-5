@@ -364,7 +364,9 @@ describe('EconomicsModals remaining interaction paths', () => {
     fireEvent.change(within(project).getByLabelText('Youth Organization'), {
       target: { value: 'FFA' },
     });
-    fireEvent.change(within(project).getByDisplayValue('2026'), { target: { value: '2027' } });
+    const currentYear = String(new Date().getFullYear());
+    const nextYear = String(new Date().getFullYear() + 1);
+    fireEvent.change(within(project).getByDisplayValue(currentYear), { target: { value: nextYear } });
     fireEvent.change(within(project).getByDisplayValue('Active'), {
       target: { value: 'Completed' },
     });
