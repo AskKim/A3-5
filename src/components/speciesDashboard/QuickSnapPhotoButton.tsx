@@ -141,7 +141,7 @@ export function QuickSnapPhotoButton({
       </button>
 
       {errorMessage && !pending && (
-        <p role="alert">{errorMessage}</p>
+        <p role="alert" className="text-xs font-medium text-[var(--workspace-danger)]">{errorMessage}</p>
       )}
       {statusMessage && (
         <p role="status" aria-live="polite">{statusMessage}</p>
@@ -154,7 +154,7 @@ export function QuickSnapPhotoButton({
           className="fixed inset-0 z-(--z-modal) flex items-end justify-center bg-black/60"
         >
           <div className="w-full max-w-md space-y-3 rounded-t-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4">
-            <h2 >Attach Photo to Animal</h2>
+            <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">Attach Photo to Animal</h2>
             <img
               src={pending.thumbnailDataUrl || pending.dataUrl}
               alt="New photo preview"
