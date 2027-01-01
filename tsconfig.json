@@ -65,6 +65,9 @@
       ],
       "@askkim/pedigree-host/domain/*": [
         "./src/domain/*"
+      ],
+      "@askkim/pedigree-feed/FeedRunListSheet": [
+        "./src/components/FeedRunListSheet.tsx"
       ]
     },
     "allowImportingTsExtensions": true,
