@@ -18,6 +18,7 @@ const drillInput = () =>
 const drillButton = () =>
   screen.getByRole('button', { name: 'Test This Backup Safely' });
 
+
 describe('T3-02d Test This Backup Safely drill', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -43,7 +44,8 @@ describe('T3-02d Test This Backup Safely drill', () => {
       },
     });
 
-    expect(drillButton().className).toContain('min-h-[44px]');
+    const button = await screen.findByRole('button', { name: 'Test This Backup Safely' });
+    expect(button.className).toContain('min-h-[44px]');
 
     const idbOpen = vi.spyOn(indexedDB, 'open');
     const idbPut = vi.spyOn(IDBObjectStore.prototype, 'put');

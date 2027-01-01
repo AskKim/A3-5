@@ -881,9 +881,9 @@ export default defineConfig(() => {
             // open, so they stay off the precache and are fetched on first use.
             'assets/TreatmentPresetStrip-*.js',
             'assets/BenchTreatmentPresetChips-*.js',
-            // WO-83 recurring chore templates and WO-85 printable Gantt sheet controls are
-            // lazy-loaded on first use from one shared excluded chunk, so neither reaches the
-            // precache.
+            // WO-83 recurring chore templates, WO-85 printable Gantt sheet controls and T3-02d's
+            // safe backup drill are lazy-loaded on first use from one shared excluded chunk, so
+            // none reaches the precache.
             'assets/Px-*.js',
             // WO-75 owner fallback step 3: the deferred herd bulk/dialog chunk (Assign Cage, Set Status, Log Group Care, Sale Sheet, Compare two animals) was added on 2026-12-29 behind dynamic `import()` and React.lazy; it loads on first press of those dialogs, not on an offline boot, so it stays out of the precache and frees room for the memorial keepsake.
             'assets/HerdDeferredDialogs-*.js',
@@ -1204,11 +1204,11 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
-                // WO-85 printable Gantt wall sheet controls ride in the existing excluded lazy
-                // chunk for RecurringChoreControls, so they add no chunk, no precache entry and a
-                // short preload list.
+                // WO-85 printable Gantt wall sheet controls and T3-02d's safe backup drill ride in
+                // the existing excluded lazy chunk for RecurringChoreControls, so they add no chunk,
+                // no precache entry, no static edge and a short preload list.
                 name: 'Px',
-                test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton|hub[\\/]HubBackupSafeDrill)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },

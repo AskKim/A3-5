@@ -12,7 +12,6 @@
 import { CLASSES } from './hubClasses';
 import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info, Loader2, Lock, ShieldCheck } from 'lucide-react';
 
-import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import {
   ColdStoreIndexEntry,
@@ -24,10 +23,11 @@ import { BackupSyncStatus } from '../../app/ports/localSyncChannels';
 import type { OpfsPruneSyncWarning } from '../../app/ports/opfsStorage';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
-import { HubBackupSafeDrill } from './HubBackupSafeDrill';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
-import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+import { Suspense, lazy, useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
+
+const HubBackupSafeDrill = lazy(() => import('./HubBackupSafeDrill'));
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '@engine/primitives/deviceCapabilityProfile';
 
@@ -71,7 +71,6 @@ interface HubBackupPanelProps {
   onDeleteOpfsVaultBackup: (key: string) => Promise<void>;
   onDisconnectBackupSync: (() => Promise<unknown>) | undefined;
   onDismissPruneWarning: (() => void) | undefined;
-  onInspectSqliteRestoreBytes?: ((bytes: Uint8Array, fileName?: string) => Promise<PreRestoreArchiveInspection>) | undefined;
   onReauthorizeBackupSync: (() => Promise<unknown>) | undefined;
   onRestoreOpfsVaultBackup: (key: string) => Promise<void>;
   onRestoreRollingBackup: (key: string) => Promise<void>;
@@ -143,7 +142,6 @@ export function HubBackupPanel({
   onDeleteOpfsVaultBackup,
   onDisconnectBackupSync,
   onDismissPruneWarning,
-  onInspectSqliteRestoreBytes,
   onReauthorizeBackupSync,
   onRestoreOpfsVaultBackup,
   onRestoreRollingBackup,
@@ -570,10 +568,9 @@ export function HubBackupPanel({
       )}
 
       {snapshot && (
-        <HubBackupSafeDrill
-          snapshot={snapshot}
-          onInspectSqliteRestoreBytes={onInspectSqliteRestoreBytes}
-        />
+        <Suspense>
+          <HubBackupSafeDrill snapshot={snapshot} />
+        </Suspense>
       )}
 
       <p className={HUB_MUTED_TEXT_CLASS}>
