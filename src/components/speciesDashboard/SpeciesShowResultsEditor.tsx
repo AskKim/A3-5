@@ -12,6 +12,7 @@
 import { useRef } from 'react';
 import { Camera, Loader2, X } from 'lucide-react';
 import { formatLegCount, MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT } from '@askkim/pedigree-shows/showResults';
+import { SHOW_RESULTS_EDITOR_COPY } from './speciesShowResultsEditorCopy';
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
 import type { Animal, ShowAnimalResult, ShowAwardCode } from '../../domain/models';
 import { SHOW_AWARD_OPTIONS } from '../../domain/models';
@@ -58,7 +59,7 @@ export function SpeciesShowResultsEditor({
               {showAnimalIds.length > 0 && (
                 <div className="space-y-3 pt-1">
                   <div className="font-semibold text-[var(--workspace-ink)]">
-                    Entered Animal Placements, Awards &amp; E-Leg Vault
+                    {SHOW_RESULTS_EDITOR_COPY.enteredPlacementsHeading}
                   </div>
                   {showAnimalIds.map((animalId) => {
                     const animal = herdById.get(animalId);
@@ -104,7 +105,7 @@ export function SpeciesShowResultsEditor({
                             }
                             className="inline-flex items-center min-h-[44px] min-w-[44px] text-base text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] underline"
                           >
-                            Remove from Show
+                            {SHOW_RESULTS_EDITOR_COPY.removeFromShowLabel}
                           </button>
                         </div>
 
@@ -112,7 +113,7 @@ export function SpeciesShowResultsEditor({
                           <input
                             type="text"
                             aria-label={`Class placement for ${animal?.name || animalId}`}
-                            placeholder="Class Placement (e.g. 1st Sr. Buck of 8)"
+                            placeholder={SHOW_RESULTS_EDITOR_COPY.classPlacementPlaceholder}
                             value={res.classPlacement}
                             onChange={(e) =>
                               updateAnimalShowResult(animalId, (p) => ({
@@ -125,7 +126,7 @@ export function SpeciesShowResultsEditor({
                           <input
                             type="text"
                             aria-label={`Judge name for ${animal?.name || animalId}`}
-                            placeholder="Judge Name"
+                            placeholder={SHOW_RESULTS_EDITOR_COPY.judgeNamePlaceholder}
                             value={res.judgeName || ''}
                             onChange={(e) =>
                               updateAnimalShowResult(animalId, (p) => ({
@@ -138,7 +139,7 @@ export function SpeciesShowResultsEditor({
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-base text-[var(--workspace-muted)] mr-1">Awards:</span>
+                          <span className="text-base text-[var(--workspace-muted)] mr-1">{SHOW_RESULTS_EDITOR_COPY.awardsLabel}</span>
                           {SHOW_AWARD_OPTIONS.map((opt) => {
                             const selected = res.awards.includes(opt.code);
                             return (
@@ -166,7 +167,7 @@ export function SpeciesShowResultsEditor({
                               htmlFor={`${baseId}-legs-${animalId}`}
                               className="block text-base text-[var(--workspace-muted)] mb-0.5"
                             >
-                              Legs Earned
+                              {SHOW_RESULTS_EDITOR_COPY.legsEarnedLabel}
                             </label>
                             <input
                               id={`${baseId}-legs-${animalId}`}
@@ -191,7 +192,7 @@ export function SpeciesShowResultsEditor({
                               htmlFor={`${baseId}-pts-${animalId}`}
                               className="block text-base text-[var(--workspace-muted)] mb-0.5"
                             >
-                              Show Points
+                              {SHOW_RESULTS_EDITOR_COPY.showPointsLabel}
                             </label>
                             <input
                               id={`${baseId}-pts-${animalId}`}
@@ -218,12 +219,12 @@ export function SpeciesShowResultsEditor({
                               htmlFor={`${baseId}-cert-${animalId}`}
                               className="block text-base text-[var(--workspace-muted)] mb-0.5"
                             >
-                              E-Leg Cert #
+                              {SHOW_RESULTS_EDITOR_COPY.eLegCertLabel}
                             </label>
                             <input
                               id={`${baseId}-cert-${animalId}`}
                               type="text"
-                              placeholder="e.g. E-48219"
+                              placeholder={SHOW_RESULTS_EDITOR_COPY.eLegCertPlaceholder}
                               value={res.legCertificateNumber || ''}
                               onChange={(e) =>
                                 updateAnimalShowResult(animalId, (p) => ({
@@ -239,7 +240,7 @@ export function SpeciesShowResultsEditor({
                         <textarea
                           rows={2}
                           aria-label={`Judge remarks for ${animal?.name || animalId}`}
-                          placeholder="Judge remarks (type, fur/fleece, hindquarters, condition...)"
+                          placeholder={SHOW_RESULTS_EDITOR_COPY.judgeRemarksPlaceholder}
                           value={res.judgeNotes}
                           onChange={(e) =>
                             updateAnimalShowResult(animalId, (p) => ({
@@ -254,7 +255,7 @@ export function SpeciesShowResultsEditor({
                         <div className="pt-1 space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-base font-medium text-[var(--workspace-muted)]">
-                              E-Leg Certificate Vault ({res.eLegAttachments.length}/
+                              {SHOW_RESULTS_EDITOR_COPY.eLegVaultLabel} ({res.eLegAttachments.length}/
                               {MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT})
                             </span>
                             <button
@@ -272,7 +273,7 @@ export function SpeciesShowResultsEditor({
                                 <Camera className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                               )}
                               <span>
-                                {isUploading ? 'Compressing...' : 'Attach E-Leg Photo'}
+                                {isUploading ? SHOW_RESULTS_EDITOR_COPY.compressingLabel : SHOW_RESULTS_EDITOR_COPY.attachELegPhotoLabel}
                               </span>
                             </button>
                             <input
@@ -283,7 +284,7 @@ export function SpeciesShowResultsEditor({
                               accept="image/*"
                               multiple
                               tabIndex={-1}
-                              aria-label={isUploading ? 'Compressing...' : 'Attach E-Leg Photo'}
+                              aria-label={isUploading ? SHOW_RESULTS_EDITOR_COPY.compressingLabel : SHOW_RESULTS_EDITOR_COPY.attachELegPhotoLabel}
                               disabled={
                                 isUploading ||
                                 res.eLegAttachments.length >= MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT
@@ -314,7 +315,7 @@ export function SpeciesShowResultsEditor({
                                       })
                                     }
                                     className="w-12 h-12 rounded-md overflow-hidden border border-[var(--workspace-border)] shrink-0"
-                                    title="View full E-Leg certificate"
+                                    title={SHOW_RESULTS_EDITOR_COPY.viewFullCertificateTitle}
                                   >
                                     <img
                                       src={att.thumbnailDataUrl || att.dataUrl}
@@ -326,7 +327,7 @@ export function SpeciesShowResultsEditor({
                                     <input
                                       type="text"
                                       aria-label={`Caption for ${att.fileName}`}
-                                      placeholder="Caption / Remark card note"
+                                      placeholder={SHOW_RESULTS_EDITOR_COPY.captionPlaceholder}
                                       value={att.caption || ''}
                                       onChange={(e) =>
                                         updateAnimalShowResult(animalId, (p) => ({
