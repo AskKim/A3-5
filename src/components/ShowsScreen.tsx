@@ -399,6 +399,9 @@ export function ShowsScreen({
           <span>Weight on file: {gcLegSummary.weightEligibleCount}</span>
           <span>YTD shows: {gcLegSummary.ytdShowCount}</span>
         </div>
+        <p className="text-sm text-[var(--workspace-muted)]">
+          The app counts only what is on record in the herd. Check the club&apos;s current ARBA rules for GC, 6/8 and leg eligibility.
+        </p>
       </section>
 
       <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">

@@ -28,18 +28,18 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
         <button
           type="button"
           onClick={() => onOpenAnimal(row.animal.id)}
-          className="min-h-[28px] text-sm font-semibold text-[var(--workspace-ink)] underline-offset-2 hover:underline text-left"
+          className="min-h-11 text-sm font-semibold text-[var(--workspace-ink)] underline-offset-2 hover:underline text-left"
         >
           {row.animal.name}
         </button>
-        <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap gap-1.5">
+        <div className="text-xs text-[var(--workspace-muted)] flex flex-wrap gap-1.5">
           <span className="font-mono">{row.animal.tattoo || 'No ID'}</span>
           <span>·</span>
           <span>{row.statusLabel}</span>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-[10px] font-semibold">
+        <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-xs font-semibold">
           {formatLegCount(row.effectiveLegs)}
         </span>
         <button
@@ -51,7 +51,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
               ? closeLogForm()
               : openLogForm(row.animal.id)
           }
-          className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold inline-flex items-center gap-1.5"
+          className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold inline-flex items-center gap-1.5"
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           Log a leg
@@ -89,7 +89,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
       />
     </div>
 
-    <div className="text-[11px] text-[var(--workspace-muted)] flex flex-wrap gap-x-3 gap-y-1">
+    <div className="text-xs text-[var(--workspace-muted)] flex flex-wrap gap-x-3 gap-y-1">
       <span>
         Judges: {row.judgeNames.length > 0 ? row.judgeNames.join(', ') : 'none yet'}
       </span>
@@ -103,7 +103,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
 
     <div className="flex flex-wrap items-center gap-2">
       {row.attachments.length === 0 ? (
-        <span className="text-[11px] text-[var(--workspace-muted)]">
+        <span className="text-xs text-[var(--workspace-muted)]">
           No E-Leg certificates stored.
         </span>
       ) : (
@@ -114,7 +114,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
             return (
               <div
                 key={checkKey}
-                className="px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-[11px] text-[var(--workspace-terracotta)] max-w-full break-words"
+                className="px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs text-[var(--workspace-terracotta)] max-w-full break-words"
               >
                 {attachment.fileName}: {check.reason ?? 'Invalid certificate photo.'}
               </div>
@@ -164,13 +164,13 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
             }}
             onClick={() => openUpload(row)}
             disabled={enteredShowsFor(row.animal.id).length === 0}
-            className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="min-h-11 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
           >
             <Upload className="w-3.5 h-3.5" aria-hidden="true" />
             Add certificate
           </button>
           {enteredShowsFor(row.animal.id).length === 0 && (
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               No certificate is in the vault yet. Add a certificate after you enter this animal in a show.
             </p>
           )}
@@ -184,7 +184,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
         className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2"
       >
         <div className="flex flex-wrap items-end gap-2">
-          <label className="text-[11px] font-semibold flex flex-col gap-1">
+          <label className="text-xs font-semibold flex flex-col gap-1">
             Show date
             <input
               type="date"
@@ -192,17 +192,17 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
               onChange={(event) => setLegDateIso(event.target.value)}
               aria-invalid={formError === 'Pick the show date first.' || undefined}
               aria-describedby={formError ? `${panelId}-error` : undefined}
-              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              className="min-h-11 px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
           </label>
-          <label className="text-[11px] font-semibold flex flex-col gap-1 flex-1 min-w-[160px]">
+          <label className="text-xs font-semibold flex flex-col gap-1 flex-1 min-w-[160px]">
             Judge, club or certificate number (optional)
             <input
               type="text"
               value={legNote}
               onChange={(event) => setLegNote(event.target.value)}
               aria-describedby={formError ? `${panelId}-error` : undefined}
-              className="min-h-[34px] px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              className="min-h-11 px-2 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
           </label>
         </div>
@@ -210,7 +210,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
           <p
             id={`${panelId}-error`}
             role="alert"
-            className="text-[11px] text-[var(--workspace-danger)]"
+            className="text-xs text-[var(--workspace-danger)]"
           >
             {formError}
           </p>
@@ -220,14 +220,14 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
             type="button"
             onClick={() => void submitLeg(row.animal)}
             disabled={logSubmitLock.isSubmitting}
-            className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-white text-xs font-semibold disabled:opacity-60"
+            className="min-h-11 px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-white text-xs font-semibold disabled:opacity-60"
           >
             {logSubmitLock.isSubmitting ? 'Saving…' : 'Save leg'}
           </button>
           <button
             type="button"
             onClick={closeLogForm}
-            className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium"
+            className="min-h-11 px-3 py-1 rounded-lg border border-[var(--workspace-border)] text-xs font-medium"
           >
             Cancel
           </button>
@@ -266,14 +266,14 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
             ] as const
           ).map(([label, value]) => (
             <div key={label} className="min-w-0">
-              <dt className="text-[11px] text-[var(--workspace-muted)]">{label}</dt>
+              <dt className="text-xs text-[var(--workspace-muted)]">{label}</dt>
               <dd className="font-medium break-words">{value || 'Not recorded'}</dd>
             </div>
           ))}
         </dl>
 
         <div className="space-y-1">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Legs
           </h4>
           <ul className="space-y-1 text-xs">
@@ -288,7 +288,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
         </div>
 
         <div className="space-y-1">
-          <h4 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
+          <h4 className="text-xs font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
             Certificate photos ({gcPacket.certificatePhotos.length})
           </h4>
           {gcPacket.certificatePhotos.length === 0 ? (
@@ -320,7 +320,7 @@ export function ELegsLegRow({ state, row }: { state: ELegsScreenState; row: LegR
                       alt={attachment?.fileName || 'Certificate photo'}
                       className="max-w-full h-auto rounded-lg border border-[var(--workspace-border)]"
                     />
-                    <figcaption className="text-[11px] text-[var(--workspace-muted)] break-words">
+                    <figcaption className="text-xs text-[var(--workspace-muted)] break-words">
                       {caption}
                     </figcaption>
                   </figure>

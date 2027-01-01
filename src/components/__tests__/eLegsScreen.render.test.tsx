@@ -173,6 +173,12 @@ describe('ELegsScreen leg ledger', () => {
     expect(screen.getByRole('heading', { name: `E-Legs — ${species.name}` })).toBeTruthy();
     expect(screen.getByText('2 legs')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('2');
+    expect(
+      screen.getByText(/The app counts only what is on record in the herd/).textContent
+    ).toContain('ARBA rules for GC, 6/8 and leg eligibility');
+    expect(
+      screen.getAllByRole('button').filter((button) => (button as HTMLButtonElement).disabled)
+    ).toHaveLength(0);
   });
 
   it('lists the judges who gave legs and the certificate numbers', () => {
