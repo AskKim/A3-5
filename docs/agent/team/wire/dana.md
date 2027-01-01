@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2027-01-01 11:37 CST — dana
+
+- Did: T3-02c built on branch dana-fifth-t302c: the 3-2-1 guide covers iPhone/iPad iOS Safari (Save to Files, AirDrop, Email to yourself), Android and Windows; vault cards say browser-stored copies can disappear when browser data is cleared, pass the real last backup export date, and give non-OPFS Open Backup Copy a read-only count preview; StorageForecastCard shows honest space ranges and a Bounce Right Back readiness check from the shared storageForecast math.
+- Ref: T3-02c; src/components/backup/BackupSafetyCheckCard.tsx, src/components/speciesDashboard/BackupDrillReminderStrip.tsx, src/components/unifiedBackupVault/UnifiedBackupVaultCards.tsx, src/components/unifiedBackupVault/useUnifiedBackupVaultController.ts, src/components/settings-sync/StorageForecastCard.tsx, src/components/__tests__/StorageForecastCard.render.test.tsx.
+- Do not repeat: Do not describe browser-stored vault copies as true off-device backups; keep the iOS/Android/Windows copy steps, honest estimate ranges and the read-only non-OPFS preview.
+
 ### 2026-12-31 21:47 CST — dana
 
 - Did: T2-07a landed on A3-5 main. Branch commit d7f61dc51 changed src/components/HomeSpeciesScreen.tsx: the stacked Home notices became one calm slot that shows the highest-priority notice plus an expandable count (N more notices / Show fewer notices), and a manual-offline notice reads Pause App Updates with a Turn Updates Back On button. SpeciesPulseStrip.tsx: Bench Mode subtitle now reads Fast row weights, body condition scores & trims; Memo Pad subtitle uses the muted label style; shortcut controls get 44px minimum height and sit in a 1-column / 2-column grid. Tests added/updated: homeBannerCalm.render.test.tsx (+42), speciesPulseStrip.render.test.tsx (+25), homeSpeciesScreenFlows.render.test.tsx (12 lines changed). Named merge/registry commit f284fe132 itself only changed docs/knowledge/01-system-overview.md (3 lines), no app code; the real change is d7f61dc51 under merge 580737462.

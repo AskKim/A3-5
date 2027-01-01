@@ -9,7 +9,7 @@
  * restore, delete, compare and latest-backup test handlers and returns the panel model.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { VAULT_KIND_LABELS, type VaultBackupMetadata } from '../../domain/backupVault';
+import { VAULT_KIND_LABELS, verifyDownloadedVaultBackupZip, type VaultBackupMetadata } from '../../domain/backupVault';
 import { MAX_ZIP_ARCHIVE_BYTES, hasZipMagic, sanitizeFileName, validateUploadFileSize } from '../../domain/inputSanitization';
 import { readBlobAsArrayBuffer } from '@utils/es2018Shims';
 import { getTierStoragePolicy } from '../../domain/deviceCapability';
@@ -92,6 +92,15 @@ export function useUnifiedBackupVaultController({
         return;
       }
       const bytes = new Uint8Array(await readBlobAsArrayBuffer(file));
+      if (!opfsSupported) {
+        if (!currentSnapshot) throw Error();
+        const inspection = inspectSnapshotBeforeRestorePure(
+          verifyDownloadedVaultBackupZip(bytes, safeName, currentSnapshot.settings).migrated.snapshot,
+          currentSnapshot
+        );
+        setDrillStatusNotice(`Backup Copy preview: ${inspection.workspaceName} · ${inspection.animalCount} animals. Nothing saved.`);
+        return;
+      }
       const imported = await importDownloadedOpfsVaultBackupAction(bytes, safeName);
       try {
         if (!currentSnapshot) throw Error();
