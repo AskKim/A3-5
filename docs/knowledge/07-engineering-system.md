@@ -448,7 +448,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/BROWSER_EVIDENCE.md` | 24,932 |
 | `docs/agent/rules/COVERAGE.md` | 176,348 |
 | `docs/agent/rules/DOC_CLAIMS.md` | 5,839 |
-| `docs/agent/rules/DOC_INDEX_ROWS.md` | 4,587 |
+| `docs/agent/rules/DOC_INDEX_ROWS.md` | 4,580 |
 | `docs/agent/rules/ENGINE_DIGEST.md` | 1,971 |
 | `docs/agent/rules/ENGINE_REPO_SETUP.md` | 6,257 |
 | `docs/agent/rules/FRIEND_TEST_KIT.md` | 12,699 |
@@ -456,7 +456,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/HIDE_MODULE.md` | 6,693 |
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,099 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,068 |
-| `docs/agent/rules/MEASURING.md` | 24,176 |
+| `docs/agent/rules/MEASURING.md` | 24,169 |
 | `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,549 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
 | `docs/agent/rules/NIGHTLY_UPKEEP.md` | 2,423 |

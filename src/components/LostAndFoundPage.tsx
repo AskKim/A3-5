@@ -53,6 +53,7 @@ import type { WorkspaceSnapshot } from './routes/types';
 import type { WipedStorageRecoveryContext } from '../app/ports/opfsStorage';
 import { getSafeLocalStorage } from '../app/ports/storageProbes';
 import { copyTextWithFallback } from '@utils/webFileActions';
+import { getEffectiveOnlineStatus } from '../app/PlatformBridgeContext';
 
 interface LostAndFoundPageProps {
   onBackToAdmin: () => void;
@@ -138,7 +139,7 @@ function StructuredDataDemo() {
   useEffect(() => {
     let live = true;
     const loadServedPage = async () => {
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (!getEffectiveOnlineStatus()) {
         if (live) {
           setState({
             status: 'error',

@@ -10,6 +10,7 @@
  * same order and keeps the same guards and formatting.
  */
 import { CLASSES } from './hubClasses';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { BackControl } from '../BackControl';
 import { ModuleOwned } from '../ModuleOwned';
 import { PrintableReportsButton } from './PrintableReportsButton';
@@ -38,6 +39,8 @@ interface HubHeaderProps {
   coldStorePhotoCount?: number;
   backupStatus: BackupStatusEvaluation | null;
   backupVaultEnabled: boolean;
+  /** Same module switch the Import/Export screen reads for its cloud sync panel. */
+  cloudSyncEnabled?: boolean;
   hubSections: { id: ImportExportHubSection; label: string; hint: string; }[];
   opfsSupported: boolean;
   opfsVaultBackups: VaultBackupMetadata[];
@@ -74,6 +77,7 @@ export function HubHeader({
   coldStorePhotoCount = 0,
   backupStatus,
   backupVaultEnabled,
+  cloudSyncEnabled = isAppRouteEnabled('cloud-sync'),
   hubSections,
   opfsSupported,
   opfsVaultBackups,
@@ -130,7 +134,7 @@ export function HubHeader({
         Import/<wbr />Export
       </h1>
       <p className={`text-base sm:text-base ${CLASSES.N}`}>
-        Collaborate across multiple devices with zero-cloud sync, safeguard your records with
+        {cloudSyncEnabled && 'Collaborate across multiple devices with zero-cloud sync, '}safeguard your records with
         redundant system backups, restore or import pedigree files, and export open formats.
       </p>
     </div>

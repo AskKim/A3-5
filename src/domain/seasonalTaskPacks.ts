@@ -10,7 +10,7 @@
  * `TaskPriority` unions from `src/domain/models/primitives.ts` and strict `Date.UTC` date math.
  */
 
-import { isSameSpecies } from './models/helpers';
+import { isSameSpecies, stripTrailingSpeciesTag } from './models/helpers';
 import type { WorkspaceTask } from './models/herdRecords';
 import type { TaskCategory, TaskPriority } from './models/primitives';
 
@@ -105,7 +105,7 @@ export const SEASONAL_TASK_PACKS: readonly SeasonalPackDef[] = [
 const STRICT_YMD = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 function normalizeTitle(title: string): string {
-  return typeof title === 'string' ? title.trim().toLowerCase().replace(/\s+/g, ' ') : '';
+  return typeof title === 'string' ? stripTrailingSpeciesTag(title).toLowerCase().replace(/\s+/g, ' ') : '';
 }
 
 function parseStrictYmd(todayIso: string): { year: number; month: number; day: number } | null {
