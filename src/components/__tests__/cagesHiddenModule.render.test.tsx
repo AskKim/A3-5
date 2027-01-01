@@ -341,12 +341,12 @@ describe('HIDE-CAGES-1: cage fields on the animal profile and editor while hidde
       />
     );
     const text = document.body.textContent ?? '';
-    expect(text).toContain('Interactive 3–8 generation ancestry tree');
+    expect(text).toContain('3–8 generation ancestry tree');
     expect(text).not.toContain('3–6 generation');
     expect(text).not.toMatch(/Punnett/);
-    expect(text).toMatch(/record births/);
+    expect(text).toMatch(/births/);
     expect(text).not.toMatch(/native restores, sync/);
-    expect(text).toMatch(/native restores & external exporters/);
+    expect(text).toMatch(/restores & exports/);
     expect(text).not.toMatch(/calendar sync/);
     unmount();
   });
@@ -434,7 +434,7 @@ describe('HIDE-CAGES-1: Bench non-cage lane while cages are hidden', () => {
     expect(screen.getByLabelText('Row / Section')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Cage Move/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Save & Next Cage/ })).toBeTruthy();
-    expect(document.body.textContent).toMatch(/Walk down each cage row/);
+    expect(document.body.textContent).toMatch(/Log weights, condition scores, trims or cage moves/);
     expect(document.body.textContent).toMatch(/Hutch R-07/);
   });
 });

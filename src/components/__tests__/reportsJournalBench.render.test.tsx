@@ -508,7 +508,7 @@ describe('BenchScreen', () => {
     const queueCount = document.body.textContent?.match(/Clipboard Queue: (\d+) animals/)?.[1];
     expect(queueCount).toBeDefined();
     expect(document.body.textContent).toMatch(
-      new RegExp(`0 / ${queueCount} logged this session`)
+      new RegExp(`0 / ${queueCount} logged`)
     );
 
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '4.8' } });

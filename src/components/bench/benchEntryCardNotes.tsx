@@ -43,7 +43,7 @@ export function renderBenchEntryCardNotes(ctx: BenchEntryCardContext) {
               htmlFor={`${baseId}-notes`}
               className="block text-xs font-medium text-[var(--workspace-muted)]"
             >
-              Quick Clipboard Note (optional — saves to this animal&apos;s Care Log)
+              Quick Clipboard Note (optional — saves to Care Log)
             </label>
             {lastEntryTemplate && currentInputsBlank && (
               <button
@@ -61,7 +61,7 @@ export function renderBenchEntryCardNotes(ctx: BenchEntryCardContext) {
                   if (lastEntryTemplate.actionTag === 'Nail trim') {
                     setNailTrimDone(true);
                   }
-                  setRepeatAnnouncement('Filled from last entry — tap Save to record.');
+                  setRepeatAnnouncement('Filled from last entry — tap Save.');
                 }}
                 className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
@@ -84,7 +84,7 @@ export function renderBenchEntryCardNotes(ctx: BenchEntryCardContext) {
             type="text"
             value={notesInput}
             onChange={(e) => setNotesInput(e.target.value)}
-            placeholder="e.g. Slight molt on rump, trimmed dewclaws, clean hocks..."
+            placeholder="e.g. Slight molt, trimmed dewclaws, clean hocks..."
             className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
           />
         </div>

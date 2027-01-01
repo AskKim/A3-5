@@ -45,19 +45,19 @@ const ALL_SAMPLE_TOUR_STEPS: readonly SampleTourStep[] = [
   },
   {
     title: 'Walk the barn with Clipboard',
-    body: 'Clipboard lets you log weights, nail trims, and quick notes down a row.',
+    body: 'Clipboard logs weights, nail trims & quick notes down a row.',
     actionLabel: 'Try Clipboard',
     route: 'bench',
   },
   {
     title: 'Check a breeding pair',
-    body: 'See estimated due dates and inbreeding (COI) before pairing two animals.',
+    body: 'See due dates and inbreeding (COI) before pairing.',
     actionLabel: 'Open Breeding',
     route: 'breeding',
   },
   {
     title: 'Ready for your real herd?',
-    body: 'Sample animals (and any edits or offspring from them) clear together when you remove the sample herd in Settings.',
+    body: 'Sample animals, edits and offspring clear when you remove the sample herd in Settings.',
     actionLabel: 'Got it, close tour',
   },
 ];

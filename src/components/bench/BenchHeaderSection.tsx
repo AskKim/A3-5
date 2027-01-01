@@ -165,8 +165,8 @@ export function renderBenchHeaderSection([
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
             {cagesEnabled
-              ? 'Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.'
-              : 'Log weights, body condition scores, and nail trims for each animal with auto-advance.'}
+              ? 'Log weights, condition scores, trims or cage moves as you walk each row.'
+              : 'Log weights, condition scores and trims for each animal.'}
           </p>
         </div>
 
@@ -215,7 +215,7 @@ export function renderBenchHeaderSection([
                 undoToast.dismiss();
                 clearBenchSessionFn(speciesProfile.name);
               }}
-              title="Clear green session checkmarks (saved records remain untouched)"
+              title="Clear session checkmarks (saved records stay)"
               className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" {...ICON_PROPS} />
@@ -386,8 +386,8 @@ export function renderBenchHeaderSection([
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 hasCagesInUse
-                  ? `Filter by cage, name, or ${idLabels.shortLabel.toLowerCase()}...`
-                  : `Filter by name or ${idLabels.shortLabel.toLowerCase()}...`
+                  ? `Search cage, name or ${idLabels.shortLabel.toLowerCase()}...`
+                  : `Search name or ${idLabels.shortLabel.toLowerCase()}...`
               }
               className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             />
@@ -489,8 +489,8 @@ export function renderBenchHeaderSection([
           />
           <span>
             {hasCagesInUse
-              ? 'Auto-advance to next unlogged cage'
-              : 'Auto-advance to next unlogged animal'}
+              ? 'Auto-advance to next unlogged'
+              : 'Auto-advance to next unlogged'}
           </span>
         </label>
       </div>
@@ -503,7 +503,7 @@ export function renderBenchHeaderSection([
             animal{queue.length === 1 ? '' : 's'}
           </span>
           <span className="tabular-nums font-medium">
-            <strong className="text-[var(--workspace-sage)]">{loggedInQueueCount}</strong> / {queue.length} logged this session ({progressPercent}%)
+            <strong className="text-[var(--workspace-sage)]">{loggedInQueueCount}</strong> / {queue.length} logged ({progressPercent}%)
           </span>
         </div>
         <div

@@ -405,7 +405,7 @@ export function useBenchTable({
       const failedName = failedRow?.animal.name ?? 'one animal';
       actionNotice.showError(
         failureReason ||
-          `Could not save ${failedName}; your table drafts are still here. Check your device storage and try again.`
+          `Could not save ${failedName}; drafts are still here. Check storage and try again.`
       );
     }
   };

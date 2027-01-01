@@ -53,23 +53,23 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   desc: string;
   route?: string;
 }> = [
-  { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list', route: 'home' },
-  { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks', route: 'dashboard' },
-  { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)', route: 'herd' },
-  { key: 'K', label: 'Clipboard', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: 'bench' },
-  { key: 'B', label: 'Breeding Record', desc: 'COI pairing check, Punnett predictions & births', route: 'breeding' },
-  { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–8 generation ancestry tree', route: 'pedigree' },
-  { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: 'feed' },
-  { key: 'E', label: 'Economics & Yields', desc: 'Expenses, receipts, P&L margins, meat/pelt yields & mileage tax', route: 'economics' },
-  { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyer contacts, ranked waitlist matching, deposits & sales agreements', route: 'crm' },
-  { key: 'J', label: 'Personal Journal', desc: 'Date-organized journal with rich notes, color tags, ratings & search', route: 'journal' },
-  { key: 'G', label: "The Judge's Notebook", desc: 'Optional show judge schedule, bids, contracts, club directory & travel expenses', route: 'judge' },
-  { key: 'O', label: 'Reports', desc: 'Reports, printable herd rosters & inventory summaries', route: 'reports' },
-  { key: 'I', label: 'Import/Export', desc: 'System backups, native restores, sync & external exporters', route: 'importExport' },
-  { key: 'S', label: 'Settings', desc: 'App preferences, calendar sync, appearance & diagnostics', route: 'settings' },
-  { key: '/ or Ctrl+K', label: 'Quick-Jump Finder', desc: 'Search active screens, animals, open tasks & memo notes' },
+  { key: 'H', label: 'All Species Home', desc: 'Workspace summary & species hub', route: 'home' },
+  { key: 'D', label: 'Species Dashboard', desc: 'Species overview & tasks', route: 'dashboard' },
+  { key: 'R', label: 'Herd Registry', desc: 'Open Herd', route: 'herd' },
+  { key: 'K', label: 'Clipboard', desc: 'Fast cage-row entry for weights, BCS, trims & moves', route: 'bench' },
+  { key: 'B', label: 'Breeding Record', desc: 'Pairing check, Punnett squares & births', route: 'breeding' },
+  { key: 'P', label: 'Pedigree Explorer', desc: '3–8 generation ancestry tree', route: 'pedigree' },
+  { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, lot tags & biosecurity', route: 'feed' },
+  { key: 'E', label: 'Economics & Yields', desc: 'Receipts, P&L, yields & mileage tax', route: 'economics' },
+  { key: 'C', label: 'Client CRM & Waitlist', desc: 'Buyers, waitlist, deposits & sales', route: 'crm' },
+  { key: 'J', label: 'Personal Journal', desc: 'Dated notes, tags, ratings & search', route: 'journal' },
+  { key: 'G', label: "The Judge's Notebook", desc: 'Judge schedule, bids, contracts & expenses', route: 'judge' },
+  { key: 'O', label: 'Reports', desc: 'Printable rosters & summaries', route: 'reports' },
+  { key: 'I', label: 'Import/Export', desc: 'Backups, restores, sync & exports', route: 'importExport' },
+  { key: 'S', label: 'Settings', desc: 'Preferences, calendar, appearance & diagnostics', route: 'settings' },
+  { key: '/ or Ctrl+K', label: 'Quick-Jump Finder', desc: 'Search screens, animals, tasks & notes' },
   { key: '?', label: 'Shortcuts Help', desc: 'Open this quick keyboard reference' },
-  { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle controls inside modals or press Esc to close' },
+  { key: 'Tab / Esc', label: 'Dialog Controls', desc: 'Cycle dialog controls or press Esc' },
 ];
 
 export function ShortcutsHelpDialog({
@@ -90,17 +90,17 @@ export function ShortcutsHelpDialog({
   ).map((entry) => {
     let desc = entry.desc;
     if (entry.route === 'bench' && !isRouteEnabled('cages')) {
-      desc = 'Fast sequential animal entry for weights, BCS & nail trims';
+      desc = 'Fast entry for weights, BCS & nail trims';
     } else if (entry.route === 'breeding' && !isRouteEnabled('genetics')) {
-      desc = 'Log pairings, record births & schedule tasks';
+      desc = 'Pairings, births & tasks';
     } else if (
       entry.route === 'importExport' &&
       !isRouteEnabled('p2p-sync') &&
       !isRouteEnabled('cloud-sync')
     ) {
-      desc = 'System backups, native restores & external exporters';
+      desc = 'Backups, restores & exports';
     } else if (entry.route === 'settings' && !isRouteEnabled('calendar')) {
-      desc = 'App preferences, appearance & diagnostics';
+      desc = 'Preferences & appearance';
     }
     return desc === entry.desc ? entry : { ...entry, desc };
   });
