@@ -34,9 +34,11 @@ import {
 } from '../../domain/shareTargetIntake';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import {
+  MAX_ICS_FILE_BYTES,
   MAX_JSON_BACKUP_BYTES,
   MAX_SQLITE_DB_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
+  hasIcsCalendarMagic,
   hasJsonMagic,
   hasZipMagic,
   sanitizeFileName,
@@ -99,7 +101,7 @@ function bytesToFile(bytes: Uint8Array, name: string, type: string): File {
   return new File([new Blob([copy.buffer], { type })], name, { type });
 }
 
-type IncomingKind = 'json' | 'zip' | 'sqlite';
+type IncomingKind = 'json' | 'zip' | 'sqlite' | 'ics';
 
 function refuseIncoming(
   safeName: string,
@@ -118,7 +120,9 @@ function incomingSafeName(rawName: string, size: number): [string, IncomingKind]
       ? [MAX_ZIP_ARCHIVE_BYTES, 'a backup .ZIP archive', 'zip']
       : /\.(sqlite3?|db)$/.test(lower)
         ? [MAX_SQLITE_DB_BYTES, 'a SQLite database', 'sqlite']
-        : null;
+        : /\.(ics|cal)$/.test(lower)
+          ? [MAX_ICS_FILE_BYTES, 'a calendar file', 'ics']
+          : null;
   if (!spec) return refuseIncoming(safeName);
   const check = validateUploadFileSize(safeName, size, spec[0], spec[1]);
   return check.ok ? [safeName, spec[2]] : refuseIncoming(safeName, check.error);
@@ -131,11 +135,15 @@ function validateIncomingBytes(bytes: Uint8Array, rawName: string, type: string)
   if (kind === 'sqlite') {
     const headerCheck = validateSqliteFileHeader(bytes, safeName);
     if (!headerCheck.ok) return refuseIncoming(safeName, headerCheck.error);
+  } else if (kind === 'ics') {
+    if (!hasIcsCalendarMagic(bytes.subarray(0, 512))) {
+      return refuseIncoming(safeName, `Incoming file "${safeName}" is not a calendar file`);
+    }
   } else {
     const head = bytes.subarray(0, 64);
     if (kind === 'json' ? !hasJsonMagic(head) : !hasZipMagic(head)) return refuseIncoming(safeName);
   }
-  return bytesToFile(bytes, safeName, type);
+  return bytesToFile(bytes, safeName, type || guessMimeType(safeName));
 }
 
 async function validateIncomingWebFile(file: File, rawName: string): Promise<File | null> {
@@ -148,6 +156,15 @@ async function validateIncomingWebFile(file: File, rawName: string): Promise<Fil
       safeName,
       file.type || 'application/octet-stream'
     );
+  }
+  if (kind === 'ics') {
+    if (!hasIcsCalendarMagic(new Uint8Array(await file.slice(0, 512).arrayBuffer()))) {
+      return refuseIncoming(safeName, `Incoming file "${safeName}" is not a calendar file`);
+    }
+    return new File([file], safeName, {
+      type: file.type || guessMimeType(safeName),
+      lastModified: file.lastModified,
+    });
   }
   const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
   if (kind === 'json' ? !hasJsonMagic(head) : !hasZipMagic(head)) return refuseIncoming(safeName);
@@ -236,6 +253,7 @@ function guessMimeType(fileName: string): string {
   if (lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')) {
     return 'application/vnd.sqlite3';
   }
+  if (lower.endsWith('.ics') || lower.endsWith('.cal')) return 'text/calendar';
   return 'application/octet-stream';
 }
 
