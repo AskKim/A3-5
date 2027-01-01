@@ -15,7 +15,7 @@ import { FacilityPenBoard } from '../FacilityPenBoard';
 import { PrintPreviewModal } from '../PrintPreviewModal';
 import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
-import { useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
+import { useState, type Dispatch, type SetStateAction } from 'react';
 import type { Animal } from '../../domain/models';
 import { countSpeciesRecordBreakdown } from '../../domain/models';
 import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
@@ -53,13 +53,7 @@ type CageCardPreviewDocument = {
   html: string;
 };
 
-type DialogRef = RefObject<HTMLDivElement | null>;
-type SubmitLock = ReturnType<
-  typeof import('@utils/useAsyncSubmitLock').useAsyncSubmitLock
->;
-
 /** Every value the extracted settings section and overlays read from the screen. */
-type ELegLightboxState = { imageUrl: string; title: string; subtitle?: string } | null;
 
 export interface SpeciesDashboardOverlayDeps {
   activeData: SpeciesDashboardStoreProps['activeData'];

@@ -24,7 +24,6 @@ interface DevBuildState {
   readonly offline?: boolean;
 }
 
-const BUILT_COMMIT = String(import.meta.env.VITE_BUILD_COMMIT ?? 'unknown');
 const DEV_BANNER_CLASS = 'w-full bg-(--workspace-terracotta-tint) text-(--workspace-ink) border-b border-(--workspace-terracotta) px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1';
 
 export function DevBuildBanner() {
