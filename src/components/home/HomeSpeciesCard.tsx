@@ -130,7 +130,7 @@ export function HomeSpeciesCard(
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'memo')}
                           aria-label={`Open ${sp.name} memo pad`}
-                          className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-terracotta)] hover:opacity-90 whitespace-nowrap shrink-0"
+                          className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-terracotta)] hover:opacity-90 whitespace-nowrap shrink-0"
                         >
                           Memo
                         </button>

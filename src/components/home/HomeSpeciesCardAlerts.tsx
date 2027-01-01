@@ -12,7 +12,7 @@ import { AlertCircle, AlertTriangle, Baby, ShieldAlert, X } from 'lucide-react';
 import React from 'react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { formatSystemTaskTitle } from '@askkim/pedigree-calendar/calendarExport';
-import { formatReadableDate, linkedAnimalStatusLabel, pluralizeSpeciesLabel, type SpeciesProfile, type WorkspaceSnapshot, type WorkspaceTask } from '../../domain/models';
+import { formatWithdrawalHoldLabel, linkedAnimalStatusLabel, pluralizeSpeciesLabel, type SpeciesProfile, type WorkspaceSnapshot, type WorkspaceTask } from '../../domain/models';
 import { evaluateSpeciesArrivingBabiesAlert, evaluateSpeciesActiveWithdrawalsAlert, evaluateSpeciesCagesOccupancy, evaluateSpeciesDueTasksAlert, evaluateSpeciesMemoReminderAlert, evaluateSpeciesNeedsAttentionAlert } from '../../domain/alerts';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
 import { ALERT_BOX, ALERT_HEAD, ALERT_ICON, ALERT_NAME, ALERT_ROW, ALERT_TEXT, ALERT_TITLE } from './homeClasses';
@@ -79,7 +79,7 @@ export function HomeSpeciesCardAlerts(
                                 .slice(0, 2)
                                 .map(
                                   (item) =>
-                                    `${item.animal.name} (${item.evaluation.shortCountdownLabel} · clears ${formatReadableDate(item.evaluation.clearDateIso)})`
+                                    `${item.animal.name} (${item.evaluation.shortCountdownLabel} · ${formatWithdrawalHoldLabel(item.evaluation.clearDateIso)})`
                                 )
                                 .join(' · ')}
                               {withdrawalAlert.items.length > 2
@@ -97,7 +97,7 @@ export function HomeSpeciesCardAlerts(
                                   ? onOpenWithdrawalHerd(sp.name)
                                   : onOpenSpecies(sp.name, 'herd')
                               }
-                              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                              className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
                             >
                               View Herd
                             </button>
@@ -108,7 +108,7 @@ export function HomeSpeciesCardAlerts(
                               onClick={() => onDismissWithdrawalAlert(sp.name)}
                               title="Close withdrawal alert until reload"
                               aria-label={`Close ${sp.name} withdrawal alert`}
-                              className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+                              className="min-h-[44px] min-w-[44px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
                               <X className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -153,7 +153,7 @@ export function HomeSpeciesCardAlerts(
                         <button
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'breeding')}
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                          className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
                         >
                           View Breeding
                         </button>
@@ -191,7 +191,7 @@ export function HomeSpeciesCardAlerts(
                           <button
                             type="button"
                             onClick={() => onOpenSpecies(sp.name, 'herd')}
-                            className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                            className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-terracotta)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
                           >
                             Review
                           </button>
@@ -236,7 +236,7 @@ export function HomeSpeciesCardAlerts(
                           onClick={() =>
                             onOpenSpecies(sp.name, dashboardEnabled ? 'dashboard' : 'herd')
                           }
-                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                          className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/50 text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap shrink-0"
                         >
                           Inspect Cages
                         </button>
@@ -262,7 +262,7 @@ export function HomeSpeciesCardAlerts(
                               type="button"
                               onClick={() => onOpenSpecies(sp.name, 'tasks')}
                               aria-label={`Go to ${sp.name} tasks`}
-                              className="min-h-[28px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-bold whitespace-nowrap shrink-0"
+                              className="min-h-[44px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-bold whitespace-nowrap shrink-0"
                             >
                               Tasks →
                             </button>
