@@ -341,6 +341,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/models/speciesPresets.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/weightInput.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/moduleCatalog.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/morningBarnBriefing.ts` — `pedigree-domain` — Pure text builder for the Morning Barn Briefing, reusing the existing task, litter, withdrawal-hold and backup selectors.
 - `src/domain/namingPolicy.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/onboarding.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/ownershipAttribution.ts` — `pedigree-domain` — Co-ownership, lease and stud-service attribution formatter with real-date validation (WO-69).
