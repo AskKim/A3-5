@@ -18,7 +18,8 @@ import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, X } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
-import { CARD_TITLE_CLASS, ROW_BETWEEN_CLASS } from './dashboardClasses';
+const CARD_TITLE_CLASS = 'font-display text-base font-semibold text-[var(--workspace-ink)]';
+const ROW_BETWEEN_CLASS = 'flex flex-wrap items-center justify-between gap-2';
 
 export const SAMPLE_TOUR_STORAGE_KEY = 'pedigree.sampleTour.v1';
 
