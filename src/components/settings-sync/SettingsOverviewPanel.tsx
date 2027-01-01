@@ -348,18 +348,17 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
         </div>
       </div>
 
-      {/* Tools for troubleshooting: helper tools kept apart from the everyday settings, with a warning */}
+      {/* Rescue toolbox and admin tools: kept apart from the everyday settings, with a warning */}
       {(isAppRouteEnabled('development') && onOpenDevelopment) ||
       (isAppRouteEnabled('admin') && onOpenAdmin) ? (
         <div className="space-y-2 pt-3 border-t border-dashed border-[var(--workspace-border)]">
           <div className={`text-[11px] ${CLASSES.l}`}>
-            Tools for troubleshooting
+            Troubleshooting
           </div>
           <p className={`flex items-start gap-1.5 ${CLASSES.E}`}>
             <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
             <span>
-              For someone helping you. These can reset the app and erase records in this browser.
-              Do not use them for your usual settings.
+              These can reset the app and erase records in this browser. Use only to fix a problem.
             </span>
           </p>
           <div className={`flex ${CLASSES.C}`}>
@@ -368,9 +367,9 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
                 type="button"
                 onClick={onOpenDevelopment}
                 className={TROUBLESHOOTING_BUTTON_CLASS}
-                title="Open Development Developer & Diagnostic Console"
+                title="Open Rescue Toolbox"
               >
-                Developer
+                Rescue Toolbox
               </button>
             )}
 

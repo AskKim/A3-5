@@ -21,6 +21,11 @@ import {
 } from '../../storage/deviceCapabilityDetector';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { DevelopmentScreen } from '../DevelopmentScreen';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 // Every icon in the console and its child workspaces is decorative and no test asserts the SVG
 // artwork. Stubbing the icon components keeps the same labels, roles and DOM hooks without
@@ -336,6 +341,8 @@ function openEverything() {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
   portState.verifyQuota.mockReset();
   portState.inspectOpfs.mockResolvedValue(opfsReport());
@@ -345,6 +352,8 @@ afterEach(() => {
 });
 
 beforeEach(() => {
+  setSandboxModuleOverride('admin', 'active');
+  resetSandboxModuleOverridesCache();
   portState.syncCommitHandlers.length = 0;
   portState.loadSyncOps.mockReset();
   portState.loadSyncOps.mockResolvedValue([]);
@@ -364,7 +373,7 @@ beforeEach(() => {
 describe('DevelopmentScreen storage workspaces', () => {
   it('renders host telemetry, the quota probe verdict and the OPFS namespace inventory', async () => {
     const { onRefreshStorageStatus } = renderConsole();
-    openWorkspace(/Storage & OPFS/);
+    openWorkspace(/Storage is full/);
 
     expect(screen.getByText('Detected Hardware Class')).toBeTruthy();
     expect(screen.getByText(/Storage & Quota Headroom/)).toBeTruthy();
@@ -402,7 +411,7 @@ describe('DevelopmentScreen storage workspaces', () => {
 
   it('runs the canary, sweeps orphan temp files and flushes vaults to the sync folder', async () => {
     renderConsole();
-    openWorkspace(/Storage & OPFS/);
+    openWorkspace(/Storage is full/);
 
     fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
     // Each OPFS action writes through its port; wait on the call and its settled answer, then read the feedback.
@@ -439,7 +448,7 @@ describe('DevelopmentScreen storage workspaces', () => {
       .mockResolvedValueOnce({ ok: false, skipped: true, reason: 'tab hidden' })
       .mockResolvedValueOnce({ ok: false, skipped: false, reason: 'checksum mismatch' });
     renderConsole();
-    openWorkspace(/Storage & OPFS/);
+    openWorkspace(/Storage is full/);
 
     fireEvent.click(screen.getByRole('button', { name: /Run Export Canary Probe/i }));
     await waitFor(() => expect(portState.runCanary).toHaveBeenCalledTimes(1));
@@ -472,7 +481,7 @@ describe('DevelopmentScreen storage workspaces', () => {
     }));
     const onSaveManualOpfsVaultBackup = vi.fn(async () => undefined);
     renderConsole({ onCreateVerifiedPreUpgradeBackup, onSaveManualOpfsVaultBackup });
-    openWorkspace(/Storage & OPFS/);
+    openWorkspace(/Storage is full/);
 
     expect(screen.getByText(/OPFS Prune Offload Notice \(not_configured\)/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss Warning' }));
@@ -503,7 +512,7 @@ describe('DevelopmentScreen storage workspaces', () => {
   it('surfaces a failed pre-upgrade verification as feedback rather than a silent no-op', async () => {
     const onCreateVerifiedPreUpgradeBackup = vi.fn(async () => null);
     renderConsole({ onCreateVerifiedPreUpgradeBackup });
-    openWorkspace(/Storage & OPFS/);
+    openWorkspace(/Storage is full/);
     fireEvent.click(screen.getByRole('button', { name: 'Create & Verify Pre-Upgrade Backup' }));
     await waitFor(() => expect(onCreateVerifiedPreUpgradeBackup).toHaveBeenCalledTimes(1));
     await expect(onCreateVerifiedPreUpgradeBackup.mock.results[0]?.value).resolves.toBeNull();
@@ -519,7 +528,7 @@ describe('DevelopmentScreen storage workspaces', () => {
 describe('DevelopmentScreen runtime workspaces', () => {
   it('drives the update policy, release-gate check and the apply action', async () => {
     renderConsole();
-    openWorkspace(/Runtime & Sync/);
+    openWorkspace(/App won't load \/ looks old/);
 
     expect(screen.getByText(/v9\.9\.9/)).toBeTruthy();
     expect(screen.getByText(/Gate Decision: Schema gate holds the swap/)).toBeTruthy();
@@ -544,7 +553,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('toggles manual offline, probes reachability and reclaims the idle worker', async () => {
     const { deviceCapability } = renderConsole();
-    openWorkspace(/Runtime & Sync/);
+    openWorkspace(/App won't load \/ looks old/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Enable Manual Offline Mode' }));
     expect(portState.setManualOffline).toHaveBeenCalledWith(true);
@@ -563,7 +572,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('says at the switch what can still use the network under Manual Offline Mode', () => {
     renderConsole();
-    openWorkspace(/Runtime & Sync/);
+    openWorkspace(/App won't load \/ looks old/);
 
     const notice = within(
       screen.getByRole('note', { name: 'What Manual Offline Mode does not hold back' })
@@ -583,7 +592,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
   it('lists the paused freeze queue, resumes a job and reloads the sync counters', async () => {
     const onOpenImportExportHub = vi.fn();
     renderConsole({ onOpenImportExportHub });
-    openWorkspace(/Runtime & Sync/);
+    openWorkspace(/App won't load \/ looks old/);
 
     expect(screen.getByText(/Photo re-optimization/)).toBeTruthy();
     expect(screen.getByText(/Interrupted twice by tab freeze/)).toBeTruthy();
@@ -609,7 +618,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
     const queued = [{ op_id: 'op-1' }, { op_id: 'op-2' }] as never;
     portState.loadSyncOps.mockResolvedValue(queued);
     renderConsole({ syncOperations: [] });
-    openWorkspace(/Runtime & Sync/);
+    openWorkspace(/App won't load \/ looks old/);
 
     await waitFor(() =>
       expect(screen.getAllByText(/2 ops · 0 conflicts/).length).toBeGreaterThan(0)
@@ -629,7 +638,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('rejects a short diagnostic message and then records a validated event', async () => {
     renderConsole();
-    openWorkspace(/Logs & Support/);
+    openWorkspace(/Check or save a backup/);
 
     const message = screen.getByPlaceholderText('Manual heap / storage verification breadcrumb');
     fireEvent.change(message, { target: { value: 'no' } });
@@ -662,7 +671,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
 
   it('seeds sample testing herds without arming the destructive lab', async () => {
     const { onSeedAllSpecies } = renderConsole();
-    openWorkspace(/Logs & Support/);
+    openWorkspace(/Check or save a backup/);
     expect(
       screen.getByRole('heading', { level: 2, name: 'Testing Fixture Generator' })
     ).toBeTruthy();
@@ -688,7 +697,7 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
   it('downloads a pre-reset JSON snapshot and records the export', async () => {
     const onHydrateSnapshotForExport = vi.fn(async () => makeCompactSampleSnapshot());
     const { recordBackupExport } = renderConsole({ onHydrateSnapshotForExport });
-    openWorkspace(/Maintenance & Resets/);
+    openWorkspace(/Start over/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Download Pre-Reset JSON' }));
     // The snapshot export port's call and settled snapshot are the write signal; the status is read after it.
@@ -858,7 +867,7 @@ describe('DevelopmentScreen maintenance resets', { timeout: RESET_LAB_TIMEOUT_MS
       throw new Error('SQLite handle is locked by another tab.');
     });
     renderConsole({ onClearAllRecords });
-    openWorkspace(/Maintenance & Resets/);
+    openWorkspace(/Start over/);
 
     fireEvent.click(screen.getByRole('button', { name: /Arm Destructive Controls/i }));
     fireEvent.change(screen.getByPlaceholderText('WIPE RECORDS'), {

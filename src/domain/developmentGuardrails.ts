@@ -321,24 +321,24 @@ interface DeveloperConsoleTabDefinition {
 
 export const DEVELOPER_CONSOLE_TABS: readonly DeveloperConsoleTabDefinition[] = [
   {
-    id: 'storage',
-    label: 'Storage & OPFS',
-    shortDescription: 'Quota pre-flight, OPFS namespaces, Vault, and DB footprint',
+    id: 'runtime',
+    label: "App won't load / looks old",
+    shortDescription: 'Check loading, updates and old data',
   },
   {
-    id: 'runtime',
-    label: 'Runtime & Sync',
-    shortDescription: 'Connectivity, clock skew, release gate, browser APIs & outbox',
+    id: 'storage',
+    label: 'Storage is full',
+    shortDescription: 'See what uses space and free up room',
   },
   {
     id: 'logs',
-    label: 'Logs & Support',
-    shortDescription: 'Crash logs, bug report files and the boot log',
+    label: 'Check or save a backup',
+    shortDescription: 'Save a support bundle or read logs',
   },
   {
     id: 'maintenance',
-    label: 'Maintenance & Resets',
-    shortDescription: 'Photo pruner, DB self-repair, cache recovery & guarded resets',
+    label: 'Start over',
+    shortDescription: 'Repair data or reset the app',
   },
 ] as const;
 
@@ -396,7 +396,7 @@ export function normalizeDeveloperConsoleTab(value: unknown): DeveloperConsoleTa
   ) {
     return value;
   }
-  return 'storage';
+  return 'runtime';
 }
 
 interface SnapshotCollectionFootprintRow {
