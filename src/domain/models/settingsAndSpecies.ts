@@ -327,6 +327,11 @@ export interface WorkspaceSettings extends CareContactsSettings {
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;
+  /**
+   * Repeat interval in days for each chore that repeats, keyed by task id. Kept here so a backup or
+   * another device still knows the rule: the task row itself never carries the interval.
+   */
+  recurringChoreDays?: Record<string, number>;
   /** All-species memo pad text, shared across every species on this device. */
   allSpeciesMemoText?: string;
   allSpeciesMemoUpdatedAt?: string;
