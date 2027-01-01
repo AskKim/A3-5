@@ -310,10 +310,17 @@ describe('GettingStartedScreen residuals', () => {
     ).toBe(true);
 
     const keep = screen.getByRole('button', { name: /Keep only the smallest sample herd/i });
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
     fireEvent.click(keep);
-    expect(
-      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
   });
 });
 

@@ -166,13 +166,17 @@ describe('GettingStartedScreen paths', () => {
       () => expect(screen.getByRole('button', { name: 'Keep only the smallest sample herd' })).toBeTruthy(),
       { timeout: 10000 }
     );
-    expect(
-      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Keep only the smallest sample herd' }));
-    expect(
-      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     await waitFor(
       () => expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy(),

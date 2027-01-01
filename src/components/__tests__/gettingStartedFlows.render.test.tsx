@@ -131,14 +131,18 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
 
     const trim = await screen.findByRole('button', { name: 'Keep only the smallest sample herd' });
     expect(screen.getByText(/sample herd is about/i)).toBeTruthy();
-    expect(
-      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
 
     fireEvent.click(trim);
-    expect(
-      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
     expect(screen.queryByRole('button', { name: 'Finish with sample herd' })).toBeNull();
 
     await waitFor(() =>
