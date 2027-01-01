@@ -406,7 +406,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/team/wire/bea.md` | 59,959 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,571 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,196 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
-| `docs/agent/team/wire/dana.md` | 296,024 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 297,150 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
 | `docs/agent/team/wire/frank.md` | 932 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
 | `docs/agent/team/wire/jamie.md` | 710 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,768 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |

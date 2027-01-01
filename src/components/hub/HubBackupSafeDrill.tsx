@@ -78,7 +78,7 @@ export function HubBackupSafeDrill({ snapshot }: HubBackupSafeDrillProps) {
   }, []);
 
   const fail = (detail: string) => {
-    if (mountedRef.current) setReceipt({ tone: 'fail', title: 'Backup test failed', detail });
+    if (mountedRef.current) setReceipt({ tone: 'fail', title: 'Backup test failed — pick another file', detail });
   };
 
   const runDrill = async (file: File | undefined) => {

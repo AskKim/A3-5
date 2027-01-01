@@ -40,15 +40,6 @@ export interface GcLegProgressAnimal {
   readonly weightEligible: boolean;
 }
 
-export interface GcLegProgressInput {
-  animals?: readonly Animal[] | null;
-  shows?: readonly ShowEvent[] | null;
-  careLogs?: readonly CareLog[] | null;
-  today?: string | null;
-  year?: number | null;
-  animalsById?: ReadonlyMap<string, Animal> | null;
-}
-
 export interface GcLegProgressSummary {
   readonly totalAnimals: number;
   readonly totalShows: number;

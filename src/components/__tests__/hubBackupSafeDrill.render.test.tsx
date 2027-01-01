@@ -94,9 +94,9 @@ describe('T3-02d Test This Backup Safely drill', () => {
     fireEvent.change(drillInput(), { target: { files: [badFile] } });
 
     await waitFor(() =>
-      expect(screen.getByText('Backup test failed')).toBeTruthy()
+      expect(screen.getByText('Backup test failed — pick another file')).toBeTruthy()
     );
-    const failReceipt = screen.getByText('Backup test failed').closest('[role="alert"]');
+    const failReceipt = screen.getByText('Backup test failed — pick another file').closest('[role="alert"]');
     expect(failReceipt?.textContent).toContain('damaged-backup.json');
     expect(failReceipt?.textContent).toContain('Nothing in your records was changed.');
     expect(idbOpen).not.toHaveBeenCalled();

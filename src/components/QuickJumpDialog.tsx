@@ -19,7 +19,7 @@ import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { rankQuickJumpItems } from '../domain/quickJumpIndex';
 import type { QuickJumpItem } from '../domain/quickJumpIndex';
-import type { QuickJumpDialogProps } from './quickJump/shared';
+import { QUICK_JUMP_TOP_MATCHES, type QuickJumpDialogProps } from './quickJump/shared';
 import { useQuickJumpIndex } from './quickJump/useQuickJumpIndex';
 import { QuickJumpResults } from './quickJump/Results';
 
@@ -27,6 +27,9 @@ export function QuickJumpDialog({
   snapshot,
   activeSpeciesName,
   isRouteEnabled,
+  more: expandedProp,
+  onMore: onExpandedChange,
+  onSelectSettingsSection,
   onClose,
   onSelectRoute,
   onSelectAnimal,
@@ -56,6 +59,12 @@ export function QuickJumpDialog({
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [localExpanded, setLocalExpanded] = useState(false);
+  const expanded = expandedProp ?? localExpanded;
+  const setExpanded = (next: boolean) => {
+    if (onExpandedChange) onExpandedChange(next);
+    else setLocalExpanded(next);
+  };
 
   const { indexed, results } = useQuickJumpIndex(
     snapshot,
@@ -67,9 +76,14 @@ export function QuickJumpDialog({
 
   useEffect(() => {
     setActiveIndex(0);
+    if (onExpandedChange) onExpandedChange(false);
+    else setLocalExpanded(false);
+    // Reset stage when the query changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deferredQuery]);
 
-  const clampedIndex = results.length === 0 ? -1 : Math.min(activeIndex, results.length - 1);
+  const shownResults = expanded ? results : results.slice(0, QUICK_JUMP_TOP_MATCHES);
+  const clampedIndex = shownResults.length === 0 ? -1 : Math.min(activeIndex, shownResults.length - 1);
   const activeOptionId =
     clampedIndex >= 0 ? `${optionPrefix}-${clampedIndex}` : undefined;
   const trimmedQuery = deferredQuery.trim();
@@ -81,6 +95,13 @@ export function QuickJumpDialog({
     const { target } = entry;
     if (target.kind === 'screen') {
       onSelectRoute(target.route);
+    } else if (target.kind === 'settings') {
+      if (onSelectSettingsSection) onSelectSettingsSection(target.sectionId);
+      else {
+        if (window._s) window._s(target.sectionId);
+        else window._q = target.sectionId;
+        onSelectRoute('settings');
+      }
     } else if (target.kind === 'animal') {
       onSelectAnimal(target.animalId, target.species, target.isCrossSpecies);
     } else if (target.kind === 'task') {
@@ -92,16 +113,17 @@ export function QuickJumpDialog({
 
   const handleInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
-      if (results.length === 0) return;
+      if (shownResults.length === 0) return;
       event.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % results.length);
+      setActiveIndex((prev) => (prev + 1) % shownResults.length);
     } else if (event.key === 'ArrowUp') {
-      if (results.length === 0) return;
+      if (shownResults.length === 0) return;
       event.preventDefault();
-      setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
+      setActiveIndex((prev) => (prev - 1 + shownResults.length) % shownResults.length);
     } else if (event.key === 'Enter') {
-      const targetResults =
+      const ranked =
         query === deferredQuery ? results : rankQuickJumpItems(indexed.items, query, 25);
+      const targetResults = expanded ? ranked : ranked.slice(0, QUICK_JUMP_TOP_MATCHES);
       const targetIndex =
         query === deferredQuery ? clampedIndex : targetResults.length > 0 ? 0 : -1;
       if (targetIndex < 0) return;
@@ -207,7 +229,10 @@ export function QuickJumpDialog({
             <div>{`No matches for '${trimmedQuery}'. Try an ear #, name, or screen.`}</div>
           ) : (
             <QuickJumpResults
-              results={results}
+              results={shownResults}
+              totalCount={results.length}
+              expanded={expanded}
+              onExpand={() => setExpanded(true)}
               indexed={indexed}
               clampedIndex={clampedIndex}
               optionPrefix={optionPrefix}

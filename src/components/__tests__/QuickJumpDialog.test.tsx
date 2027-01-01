@@ -294,6 +294,91 @@ describe('QuickJumpDialog', () => {
     expect(screen.queryByText("Judge's Notebook")).toBeNull();
   });
 
+  it('indexes dynamic multi-species terms and gated settings sections', () => {
+    const snapshot = makeSnapshot();
+    snapshot.speciesProfiles = [
+      {
+        ...snapshot.speciesProfiles[0]!,
+        name: 'Goat',
+        birthEventLabel: 'Kidding',
+        offspringLabel: 'Kids',
+        maleLabel: 'Buck',
+        femaleLabel: 'Doe',
+        exampleBreeds: ['Boer'],
+      },
+    ];
+    const onSelectSettingsSection = vi.fn();
+    const onClose = vi.fn();
+    const enabled = new Set(['breeding', 'herd', 'settings']);
+    render(
+      <QuickJumpDialog
+        snapshot={snapshot}
+        activeSpeciesName="Goat"
+        isRouteEnabled={(route) => enabled.has(route)}
+        onClose={onClose}
+        onSelectRoute={vi.fn()}
+        onSelectAnimal={vi.fn()}
+        onSelectTask={vi.fn()}
+        onSelectMemo={vi.fn()}
+        onSelectSettingsSection={onSelectSettingsSection}
+      />
+    );
+
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'Kidding' } });
+    expect(screen.getAllByRole('option')[0]!.textContent).toContain('Breeding Record');
+    fireEvent.change(input, { target: { value: 'Boer' } });
+    expect(screen.getAllByRole('option')[0]!.textContent).toContain('Herd');
+
+    fireEvent.change(input, { target: { value: 'Appearance' } });
+    expect(screen.getAllByRole('option')[0]!.textContent).toContain(
+      'Appearance & Custom Color Studio'
+    );
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onSelectSettingsSection).toHaveBeenCalledWith('appearance');
+    expect(onClose).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    render(
+      <QuickJumpDialog
+        snapshot={snapshot}
+        activeSpeciesName="Goat"
+        isRouteEnabled={(route) => route === 'home'}
+        onClose={vi.fn()}
+        onSelectRoute={vi.fn()}
+        onSelectAnimal={vi.fn()}
+        onSelectTask={vi.fn()}
+        onSelectMemo={vi.fn()}
+      />
+    );
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Calendar Integration' } });
+    expect(screen.queryByText('Calendar Integration & Task Alarms')).toBeNull();
+  });
+
+  it('shows top matches first, then expands to all ranked matches in one step', () => {
+    const enabled = new Set(['settings', 'calendar']);
+    render(
+      <QuickJumpDialog
+        snapshot={makeSnapshot()}
+        activeSpeciesName="Rabbit"
+        isRouteEnabled={(route) => enabled.has(route)}
+        onClose={vi.fn()}
+        onSelectRoute={vi.fn()}
+        onSelectAnimal={vi.fn()}
+        onSelectTask={vi.fn()}
+        onSelectMemo={vi.fn()}
+      />
+    );
+
+    const input = screen.getByRole('combobox');
+    fireEvent.change(input, { target: { value: 'settings' } });
+    expect(screen.getAllByRole('option')).toHaveLength(5);
+    const expand = screen.getByRole('button', { name: /^Show all \d+ matches$/ });
+    fireEvent.click(expand);
+    expect(screen.getAllByRole('option')).toHaveLength(7);
+    expect(screen.queryByRole('button', { name: /^Show all \d+ matches$/ })).toBeNull();
+  });
+
   it('supports ArrowDown / ArrowUp / Enter selection and Escape close', () => {
     const onSelectRoute = vi.fn();
     const onClose = vi.fn();

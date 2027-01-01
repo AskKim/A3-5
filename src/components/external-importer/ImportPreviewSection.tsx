@@ -22,6 +22,7 @@ import {
 import {
   countSpeciesTestingAnimals,
   countSpeciesTestingRecords,
+  formatCountNoun,
   isSameSpecies,
 } from '../../domain/models';
 import type {
@@ -115,6 +116,17 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
         countSpeciesTestingRecords(snapshot, profile.name) > 0
     );
 
+  // "Litters" is rabbit wording. A file with one species takes that species' own birth word
+  // (Kidding, Calving, Lambing); a file with several species, or a species with no profile yet,
+  // says "Births".
+  const previewBirthLabel = (() => {
+    const names = preview?.speciesDetected ?? [];
+    if (names.length !== 1) return 'Births';
+    const profile = snapshot.speciesProfiles.find((entry) => isSameSpecies(entry.name, names[0]));
+    const word = profile?.birthEventLabel?.trim();
+    return word ? `${word}s` : 'Births';
+  })();
+
   // A staged 2B file opens its preview above the fold: bring the summary into view and put focus
   // on it, so the keeper reviews what arrived instead of staying at the top of a 3,800 px page.
   const previewRef = useRef<HTMLDivElement | null>(null);
@@ -142,23 +154,23 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
                 [
                   'Animals & Ancestors',
                   preview.animals.length,
-                  `${preview.parentLinksResolved} parent links${
+                  `${formatCountNoun(preview.parentLinksResolved, 'parent link')}${
                     preview.matchedExistingAnimalsCount > 0
-                      ? ` · ${preview.matchedExistingAnimalsCount} matched existing animal${preview.matchedExistingAnimalsCount === 1 ? '' : 's'}`
+                      ? ` · ${formatCountNoun(preview.matchedExistingAnimalsCount, 'matched existing animal')}`
                       : ''
                   }`,
                 ],
                 [
-                  'Breedings / Litters',
+                  `Breedings / ${previewBirthLabel}`,
                   preview.breedings.length,
-                  `${preview.cages.length} groups/locations`,
+                  formatCountNoun(preview.cages.length, 'group/location'),
                 ],
                 // A spreadsheet's weights arrive on the animals and add no care row, so the big
                 // number counts the weights the preview holds; care rows have their own number.
                 [
                   'Weights and care',
                   preview.animals.filter((animal) => animal.weightGrams > 0).length,
-                  `${preview.careLogs.length} care logs · ${preview.tasks.length} scheduled tasks`,
+                  `${formatCountNoun(preview.careLogs.length, 'care log')} · ${formatCountNoun(preview.tasks.length, 'scheduled task')}`,
                 ],
                 [
                   'Photos matched',
@@ -177,14 +189,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
               >
                 <div className="text-[var(--workspace-muted)]">{label}</div>
                 <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">{value}</div>
-                <div className={CLASSES.b}>
-                  {label === 'Breedings / Litters' ? (
-                    <>
-                      {detail.slice(0, detail.indexOf('/'))}/<wbr />
-                      {detail.slice(detail.indexOf('/') + 1)}
-                    </>
-                  ) : detail}
-                </div>
+                <div className={CLASSES.b}>{detail}</div>
               </div>
             ))}
           </div>

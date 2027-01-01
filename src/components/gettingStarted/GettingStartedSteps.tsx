@@ -16,41 +16,45 @@ import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
 import { WelcomeBackPanel } from '../WelcomeBackPanel';
 import { GettingStartedSampleEstimateForm } from './GettingStartedSampleEstimateForm';
 import { AcceptDefaultButton, FINISH_EMPTY_WORKSPACE_LABEL, FINISH_SAMPLE_HERD_LABEL, KEEP_DEFAULT_LABEL } from '@askkim/pedigree-admin/AcceptDefaultButton';
-import { CLASSES, FIRST_RUN_STORAGE_FULL_SENTENCE, STEP_LABELS, STEP_ONE_EXPLANATION, speciesKey } from './gettingStartedShared';
+import { CLASSES, FIRST_RUN_STORAGE_FULL_SENTENCE, QUICK_START_STEPS, STEP_LABELS, STEP_ONE_EXPLANATION, nextQuickStartStep, quickStartPosition, speciesKey } from './gettingStartedShared';
 import type { GettingStartedModel } from './useGettingStartedScreen';
 type PwaBannerProps = ComponentProps<typeof import('../PwaInstallBanner')['PwaInstallBanner']>;
 export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: ComponentType<PwaBannerProps>) {
   const [mode, , sampleOverBudget, estimatesPending, , sampleAnimals, sampleRecords, selected, snapshot, , , errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack] = m;
-  const isStepOne = step === 1;
+  const isFirstStep = step === QUICK_START_STEPS[0];
+  const isFarmStep = step === 1;
+  const position = quickStartPosition(step);
+  const nextStep = nextQuickStartStep(step);
   const defaultMode: 'sample' | 'empty' = sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
-  const acceptDefaultLabel = isStepOne || step === 2 ? KEEP_DEFAULT_LABEL : defaultMode === 'empty' ? FINISH_EMPTY_WORKSPACE_LABEL : FINISH_SAMPLE_HERD_LABEL;
-  const acceptDefaultDisabled = busy || (step === 3 && (estimatesPending || selected.length === 0));
-  const sampleShortcutOff = step === 3 && mode === 'empty' && defaultMode === 'sample';
-  const stepHeading = step === 2 ? 'Choose your species' : 'Choose how to start';
+  const acceptDefaultLabel = isFarmStep ? (defaultMode === 'empty' ? 'Finish with empty workspace' : 'Finish with sample herd') : 'Keep default';
+  const acceptDefaultDisabled = busy || ((step === 3 || isFarmStep) && (estimatesPending || selected.length === 0));
+  const sampleShortcutOff = mode === 'empty' && defaultMode === 'sample' && (step === 3 || isFarmStep);
+  const stepHeading = isFarmStep ? 'Name your farm' : step === 2 ? 'Choose your species' : 'Choose how to start';
   const iconProps = { className: 'w-4 h-4', 'aria-hidden': true };
   return (
     <section ref={sectionRef} aria-labelledby="page-title" data-g="" className="max-w-3xl mx-auto space-y-5 pb-10 scroll-mt-5" >
       <header className="space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
-          Getting Started · Step {step} of 3
+          Getting Started · Step {position} of 3
         </p>
-        <h1 id="page-title" data-getting-started-heading ref={isStepOne ? headingRef : undefined} tabIndex={isStepOne ? -1 : undefined} className={ isStepOne ? 'font-display text-2xl sm:text-3xl font-semibold' : 'sr-only' } >
+        <h1 id="page-title" data-getting-started-heading ref={isFirstStep ? headingRef : undefined} tabIndex={isFirstStep ? -1 : undefined} className={ isFirstStep ? 'font-display text-2xl sm:text-3xl font-semibold' : 'sr-only' } >
           Welcome to The Free Pedigree Project
         </h1>
-        {isStepOne && (
+        {isFirstStep && (
           <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
             Everything stays on this device. Nothing is uploaded, and no account is needed. Three
             short steps and the app is ready.
           </p>
         )}
         <p className="sr-only" aria-live="polite">
-          {`Step ${step} of 3. ${step - 1} done.`}
+          {`Step ${position} of 3. ${position - 1} done.`}
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <ol aria-label="Steps" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]" >
-            {STEP_LABELS.map((label, index) => {
-const number = (index + 1) as 1 | 2 | 3;
-const state = number === step ? 'current' : number < step ? 'done' : 'todo';
+            {QUICK_START_STEPS.map((entryStep, index) => {
+const label = STEP_LABELS[entryStep - 1];
+const number = index + 1;
+const state = entryStep === step ? 'current' : index < position - 1 ? 'done' : 'todo';
               return (
                 <li key={label} aria-current={state === 'current' ? 'step' : undefined} className={state === 'current' ? 'font-semibold text-[var(--workspace-ink)]' : ''} >
                   {state === 'done' ? <Check className="inline w-3 h-3 mr-1" aria-hidden="true" /> : null}
@@ -62,7 +66,7 @@ const state = number === step ? 'current' : number < step ? 'done' : 'todo';
               );
             })}
           </ol>
-          {isStepOne && !welcomeBackOpen && (
+          {isFirstStep && !welcomeBackOpen && (
             <button ref={welcomeBackTriggerRef} type="button" data-welcome-back-trigger="" aria-controls="welcome-back-panel" onClick={() => setWelcomeBackOpen(true)} className="ml-auto min-h-[44px] inline-flex shrink-0 items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]" >
               Been here before?
             </button>
@@ -81,21 +85,22 @@ const state = number === step ? 'current' : number < step ? 'done' : 'todo';
       ) : (
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-2">
-          {step > 1 ? (
+          {isFirstStep ? (
+            <p className="text-xs text-[var(--workspace-muted)] min-w-0">
+              Choose your species first, then how to start, then name your farm.
+            </p>
+          ) : (
             <h2 ref={headingRef} tabIndex={-1} className="font-display text-lg font-semibold focus:outline-none min-w-0" >
               {stepHeading}
             </h2>
-          ) : (
-            <p className="text-xs text-[var(--workspace-muted)] min-w-0">
-              {STEP_ONE_EXPLANATION}
-            </p>
           )}
           {!sampleShortcutOff && (
             <AcceptDefaultButton label={acceptDefaultLabel} disabled={acceptDefaultDisabled} onAccept={acceptCardDefault} />
           )}
         </div>
-        {isStepOne && (
+        {isFarmStep && (
           <div className="space-y-3">
+            {!isFirstStep && <p className={CLASSES.b}>{STEP_ONE_EXPLANATION}</p>}
             <label htmlFor={nameInputId} className="block text-xs font-semibold">
               Name
             </label>
@@ -147,10 +152,10 @@ const inputId = `getting-started-species-${key.replace(SLUG_NON_ALNUM_PATTERN, '
           </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" onClick={() => { stepBack(); }} disabled={isStepOne || busy} className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40" >
+          <button type="button" onClick={() => { stepBack(); }} disabled={isFirstStep || busy} className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40" >
             <ArrowLeft {...iconProps} /> Back </button>
-          {step < 3 ? (
-            <button type="button" onClick={() => advanceToStep((step + 1) as 1 | 2 | 3)} disabled={step === 2 && selected.length === 0} className={CLASSES.a} >
+          {nextStep ? (
+            <button type="button" onClick={() => advanceToStep(nextStep)} disabled={selected.length === 0} className={CLASSES.a} >
               Continue <ArrowRight {...iconProps} />
             </button>
           ) : (
@@ -180,7 +185,7 @@ type="button" onClick={() => void finishOnboarding(mode)}
             <div role="alert" className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]" >
               {FIRST_RUN_STORAGE_FULL_SENTENCE}
             </div>
-            <button type="button" onClick={onOpenImport} className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95" >
+            <button type="button" onClick={onOpenImport} className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95" >
               Rescue Toolbox
             </button>
           </div>

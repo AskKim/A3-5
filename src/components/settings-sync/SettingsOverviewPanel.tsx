@@ -268,7 +268,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
               </div>
             </div>
           </div>
-          {onOpenImportExportHub && (
+          {isAppRouteEnabled('importExport') && onOpenImportExportHub && (
             <button
               type="button"
               onClick={() => onOpenImportExportHub('backup')}
@@ -300,7 +300,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
           Quick Launchers &amp; System Tools
         </div>
         <div className={`flex ${CLASSES.C}`}>
-          {onOpenImportExportHub && (
+          {isAppRouteEnabled('importExport') && onOpenImportExportHub && (
             <button
               type="button"
               onClick={() => onOpenImportExportHub('all')}
