@@ -7,7 +7,7 @@
  *
  * Lazy Quick-Jump host: subscribes to `quickJumpTrigger`, loads `QuickJumpDialog` through `lazyNamedRoute` inside `RouteErrorBoundary`, and routes the chosen screen, animal or task through the store or `setRoute`.
  */
-import { type ComponentProps, useSyncExternalStore } from 'react';
+import { type ComponentProps, useState, useSyncExternalStore } from 'react';
 import {
   closeQuickJump,
   getQuickJumpOpen,
@@ -37,6 +37,7 @@ interface QuickJumpHostProps {
 
 export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: QuickJumpHostProps) {
   const open = useSyncExternalStore(subscribeQuickJumpOpen, getQuickJumpOpen, getQuickJumpOpen);
+  const [expanded, setExpanded] = useState(false);
   // Subscribe to browser-local sandbox module overrides so the host re-renders on toggle.
   const sandboxOverrides = useSandboxModuleOverrides();
   const onClose = closeQuickJump;
@@ -45,12 +46,14 @@ export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: 
     <RouteErrorBoundary
       routeKey="quick-jump-finder"
       routeLabel="Quick-Jump Finder"
-      onNavigateHome={onClose}
+      onNavigateHome={closeQuickJump}
     >
       <QuickJumpDialog
         snapshot={snapshot}
         activeSpeciesName={activeSpeciesName}
         isRouteEnabled={isAppRouteEnabled}
+        more={expanded}
+        onMore={setExpanded}
         sandboxOverrides={sandboxOverrides}
         onClose={onClose}
         onSelectRoute={(nextRoute) => {
