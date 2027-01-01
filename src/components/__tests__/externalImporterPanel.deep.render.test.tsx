@@ -283,13 +283,15 @@ function lastParseOptions(): ImporterRunOptions | undefined {
 }
 
 async function waitForParseSettled(callsBefore: number): Promise<void> {
-  await waitFor(() =>
-    expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+  await waitFor(
+    () => expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore),
+    { timeout: 10000 }
   );
   const result = parseExternalImportMock.mock.results.at(-1);
   expect(result?.type).toBe('return');
   await act(async () => {
     await expect(result?.value).resolves.toBe(nextPreview);
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
 

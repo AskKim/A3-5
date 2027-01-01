@@ -629,7 +629,7 @@ describe('useHubImportActions backlog arms', () => {
       await result.current.handleDirectorySync();
     });
     expect(params.setSyncFeedback).toHaveBeenCalledWith(
-      expect.stringMatching(/Synced folder "Farm".*2 peer delta file\(s\)/)
+      expect.stringMatching(/Synced folder "Farm".*2 sync files and saved this device's own sync file/)
     );
     expect(params.setSyncError).toHaveBeenLastCalledWith(null);
   });
@@ -996,7 +996,7 @@ describe('hub folder resume arms', () => {
       await result.current.executeResumeDirectorySync(false);
     });
     expect(params.setSyncFeedback).toHaveBeenCalledWith(
-      expect.stringMatching(/Resumed & synced folder "Farm".*2 peer delta file\(s\)/)
+      expect.stringMatching(/Resumed and synced folder "Farm".*2 sync files and saved this device's own sync file/)
     );
     expect(params.setSyncError).toHaveBeenLastCalledWith(null);
     expect(params.setFolderSyncBusy).toHaveBeenLastCalledWith(false);

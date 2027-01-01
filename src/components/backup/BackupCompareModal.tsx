@@ -19,6 +19,7 @@ import {
   type SnapshotAnimalRef,
   type SnapshotDiffSummary,
 } from '../../domain/snapshotCompare';
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 
 interface BackupCompareModalProps {
   title: string;
@@ -34,7 +35,7 @@ function formatEditDate(iso: string | null): string {
   if (!iso) return 'No edit date recorded';
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return iso;
-  return new Date(ms).toLocaleString('en-US');
+  return formatLocalDateTime(new Date(ms));
 }
 
 function AnimalDiffList({
