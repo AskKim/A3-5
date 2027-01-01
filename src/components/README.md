@@ -795,3 +795,44 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `development/useDevelopmentScreenState.ts` | State for the developer console. |
 | `external-importer/ImportMappingColumns.tsx` | Column mapping for external imports. |
 | `keeperHelpDocumentationContent.ts` | Keeper help documentation content. |
+
+## Merged modules
+
+
+| File | Owns |
+| --- | --- |
+| `src/components/DeviceCapabilityCardBody.tsx` | DeviceCapabilityCardBody.tsx |
+| `src/components/SimpleModeCard.tsx` | SimpleModeCard.tsx |
+| `src/components/bench/benchQuickAddModalBottom.tsx` | benchQuickAddModalBottom.tsx |
+| `src/components/bench/benchQuickAddModalTop.tsx` | benchQuickAddModalTop.tsx |
+| `src/components/bench/useBenchQuickAddModalState.ts` | useBenchQuickAddModalState.ts |
+| `src/components/development/RuntimeSyncBrowserMatrixPanel.tsx` | RuntimeSyncBrowserMatrixPanel.tsx |
+| `src/components/development/RuntimeSyncConnectivityPanel.tsx` | RuntimeSyncConnectivityPanel.tsx |
+| `src/components/development/RuntimeSyncHandlesFreezePanel.tsx` | RuntimeSyncHandlesFreezePanel.tsx |
+| `src/components/development/RuntimeSyncOutboxPanel.tsx` | RuntimeSyncOutboxPanel.tsx |
+| `src/components/development/RuntimeSyncPanelHeader.tsx` | RuntimeSyncPanelHeader.tsx |
+| `src/components/development/RuntimeSyncUpdatePolicyPanel.tsx` | RuntimeSyncUpdatePolicyPanel.tsx |
+| `src/components/development/runtimeSyncShared.ts` | runtimeSyncShared.ts |
+| `src/components/external-importer/ImportReviewSectionBody.tsx` | ImportReviewSectionBody.tsx |
+| `src/components/external-importer/importReview/ActiveArchivedSection.tsx` | ActiveArchivedSection.tsx |
+| `src/components/external-importer/importReview/ConflictsSection.tsx` | ConflictsSection.tsx |
+| `src/components/external-importer/importReview/DeferredMediaSection.tsx` | DeferredMediaSection.tsx |
+| `src/components/external-importer/importReview/LikelyMatchesSection.tsx` | LikelyMatchesSection.tsx |
+| `src/components/external-importer/importReview/MatchedExistingNotice.tsx` | MatchedExistingNotice.tsx |
+| `src/components/external-importer/importReview/NewSpeciesSection.tsx` | NewSpeciesSection.tsx |
+| `src/components/external-importer/importReview/ReviewWarningsSection.tsx` | ReviewWarningsSection.tsx |
+| `src/components/external-importer/importReview/StagedPhotosSection.tsx` | StagedPhotosSection.tsx |
+| `src/components/founderAndHeritability/FounderCohortChart.tsx` | FounderCohortChart.tsx |
+| `src/components/founderAndHeritability/FounderPedigreeSection.tsx` | FounderPedigreeSection.tsx |
+| `src/components/herd/HerdCareJournalContent.tsx` | HerdCareJournalContent.tsx |
+| `src/components/herd/HerdOverlaysContent.tsx` | HerdOverlaysContent.tsx |
+| `src/components/herd/herdScreenView/ResumePositionRibbon.tsx` | ResumePositionRibbon.tsx |
+| `src/components/incoming/IncomingFileTriageDialog.tsx` | IncomingFileTriageDialog.tsx |
+| `src/components/incoming/QuickFileConverterPanel.tsx` | QuickFileConverterPanel.tsx |
+| `src/components/settings-sync/CareContactsBlock.tsx` | CareContactsBlock.tsx |
+| `src/components/tasksScreen/taskFormActions.ts` | taskFormActions.ts |
+| `src/components/tasksScreen/taskToggle.ts` | taskToggle.ts |
+| `src/components/tasksScreen/useOverdueTaskActions.ts` | useOverdueTaskActions.ts |
+| `src/components/tasksScreen/useSeasonalChecklist.ts` | useSeasonalChecklist.ts |
+| `src/components/tasksScreen/useTaskListWindow.ts` | useTaskListWindow.ts |
+| `src/components/tasksScreen/useTasksScreenState.ts` | useTasksScreenState.ts |

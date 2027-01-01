@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Photo optimisation notice and progress shown in the import review.
+ * PART 2 — FOR AI / DEVELOPERS: Photo optimisation notice and progress shown in the import review.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

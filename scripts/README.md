@@ -202,3 +202,5 @@ page differs by. It can also run standalone (`tsx scripts/prerender.ts --dist di
    artifact.
 3. If the gate is a durable rule rather than a build check, add or update its row in
    `docs/decisions/decisions.json` as a `gated` decision naming this npm script.
+
+| `npm run verify:notices` | `verify-notices.ts` | Notice check. |

@@ -407,3 +407,12 @@ These are re-exported from the module they came out of, so no call site moved.
 | `showTableCard.ts` | Show table card. |
 | `voiceDictationSupport.ts` | Pure helpers for voice dictation. |
 | `weatherOverlaySeries.ts` | Weather overlay series. |
+
+## Merged modules
+
+
+| File | Owns |
+| --- | --- |
+| `src/domain/localeFormatter.ts` | localeFormatter.ts |
+| `src/domain/models/helpers/sessionPosition.ts` | sessionPosition.ts |
+| `src/domain/taxPrepBundle.ts` | taxPrepBundle.ts |

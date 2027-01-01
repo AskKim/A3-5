@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Device Capability Detection & Memory Handling Banner/Section (`DeviceCapabilityCard`).
+ * PART 2 — FOR AI / DEVELOPERS: Device Capability Detection & Memory Handling Banner/Section (`DeviceCapabilityCard`).
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
