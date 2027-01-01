@@ -1197,18 +1197,19 @@ export default defineConfig(() => {
                 // excluded from the service-worker precache; folding it here adds no chunk and no
                 // precache entry in any build direction. WO-85's zero-import printable Gantt wall
                 // sheet builder and controls ride here too, so they add no chunk, no static edge
-                // and no precache byte either.
+                // and no precache byte either. T3-02d's safe backup drill rides here too: its only
+                // imports (React and the already-loaded worker client) are already in this chunk.
                 name: 'DailyBarnWrapUpSheet',
-                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-feed[\\/]src[\\/](?:FeedRunListSheet|feedShoppingList)\.(?:tsx|ts)$/,
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet|hub[\\/]HubBackupSafeDrill)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-feed[\\/]src[\\/](?:FeedRunListSheet|feedShoppingList)\.(?:tsx|ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
               {
-                // WO-85 printable Gantt wall sheet controls and T3-02d's safe backup drill ride in
-                // the existing excluded lazy chunk for RecurringChoreControls, so they add no chunk,
-                // no precache entry, no static edge and a short preload list.
+                // WO-85 printable Gantt wall sheet controls ride in the existing excluded lazy
+                // chunk for RecurringChoreControls, so they add no chunk, no precache entry and a
+                // short preload list.
                 name: 'Px',
-                test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton|hub[\\/]HubBackupSafeDrill)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
@@ -1333,9 +1334,11 @@ export default defineConfig(() => {
                 // still imports it, so that chunk joins the boot closure and
                 // `verify:hidden-builds` (all-content) fails on a boot chunk nothing allowed. It
                 // rides in `offThreadWorkerClient`, which it already imports for the support
-                // bundle, so the split costs no chunk and boot gains nothing.
+                // bundle, so the split costs no chunk and boot gains nothing. The app-layer
+                // worker-client re-export rides here too, so a lazy drill that imports the port
+                // adds no extra static edge to the shared hidden-stub chunk.
                 name: 'offThreadWorkerClient',
-                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/]diagnostics\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$|[\\/]src[\\/]domain[\\/]customSpeciesFields\.ts$/,
+                test: /[\\/]src[\\/]storage[\\/](offThreadWorkerClient|crashLogger|crashLogStore|backgroundFreezeCoordinator)\.ts$|[\\/]src[\\/]app[\\/]ports[\\/](?:diagnostics|offThreadWorkerClient)\.ts$|[\\/]src[\\/]engine[\\/]primitives[\\/]canvasAreaClamp\.ts$|[\\/]src[\\/]domain[\\/]customSpeciesFields\.ts$/,
                 includeDependenciesRecursively: true,
                 priority: 26,
               },
