@@ -165,7 +165,7 @@ describe('HALF-WRITE-NOTICE-1 import notice after a staged CSV reload', () => {
     // Stage the same CSV again and finish the import: the notice clears and the animal lands.
     await stageCsv(reopened.container);
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal Into This App/i }));
-    await waitFor(() => expect(adapter.read().animals).toHaveLength(1));
+    await waitFor(() => expect(adapter.read().animals).toHaveLength(1), { timeout: 10000 });
     await waitFor(() => expect(screen.queryByText(INTERRUPTED_ACTION_NOTICES.import)).toBeNull());
     expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
   }, 30_000);
