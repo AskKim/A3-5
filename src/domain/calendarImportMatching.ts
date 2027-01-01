@@ -800,6 +800,16 @@ const TASK_ANIMAL_HINT = /^(.+?)\s*[:\-–—]\s*([^:()]+?)\s*(?:\([^)]*\))?\s*$
  * Reads the dated chores out of a calendar. The pairing matcher keeps its own rows; this one only
  * reads titles that are not pairings, so a calendar with both reads into two honest lists.
  */
+/** Drops a trailing `[Rabbit]` or `(Rabbit)` tag that names a known species. */
+function withoutTrailingSpeciesTag(text: string, speciesNames: string[]): string {
+  const trimmed = text.trim();
+  const match = /\s*(?:\[([^\]]{1,40})\]|\(([^)]{1,40})\))\s*$/.exec(trimmed);
+  if (!match) return trimmed;
+  const tag = (match[1] || match[2] || '').trim().toLowerCase();
+  if (!speciesNames.some((name) => name.toLowerCase() === tag)) return trimmed;
+  return trimmed.slice(0, match.index).trim();
+}
+
 export function matchCalendarTaskEvents(params: {
   events: CalendarImportEventInput[];
   speciesProfiles: SpeciesProfile[];
@@ -893,10 +903,20 @@ export function matchCalendarTaskEvents(params: {
           settings.identifierField
         )
       : null;
+    // An exported task comes back as `<saved title> [Rabbit]`, or with the animal appended when the
+    // saved title did not name one. Compare the saved title against both the short chore title and
+    // the full title without the species tag, so a task exported and imported again starts on Skip
+    // instead of being offered as a duplicate.
+    const rowTitleKeys = new Set([
+      normalizeAnimalQueryKey(title),
+      normalizeAnimalQueryKey(withoutTag),
+    ]);
     const existing = existingTasks.find(
       (task) =>
         task.dueDateIso === dayIso &&
-        normalizeAnimalQueryKey(task.title) === normalizeAnimalQueryKey(title) &&
+        rowTitleKeys.has(
+          normalizeAnimalQueryKey(withoutTrailingSpeciesTag(task.title, speciesNames))
+        ) &&
         (!speciesName || task.species === speciesName)
     );
 
