@@ -52,7 +52,6 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. Loads `routeViews/SettingsRouteView` lazily, so the props builder stays out of the boot chunk. |
 | `routes/suggestions.tsx` | The Suggestions Backlog route, reached from Admin. |
 | `DailyBarnWrapUpSheet.tsx` | The calm "Today's Wrap-Up" sheet: what was logged today, what slipped to tomorrow, and one Back Up Now button. Opening it changes nothing. |
-| `FeedRunListSheet.tsx` | A big-print feed-run checklist built from low-stock feed batches and pinned Memo Pad barn supply items. Read it on a phone or print it for the mill. |
 
 ## Shell, onboarding and recovery
 

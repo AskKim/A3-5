@@ -1199,7 +1199,7 @@ export default defineConfig(() => {
                 // sheet builder and controls ride here too, so they add no chunk, no static edge
                 // and no precache byte either.
                 name: 'DailyBarnWrapUpSheet',
-                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-feed[\\/]src[\\/](?:FeedRunListSheet|feedShoppingList)\.(?:tsx|ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },

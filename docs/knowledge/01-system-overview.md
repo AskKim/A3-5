@@ -101,17 +101,17 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1451 TypeScript/TSX/CSS files, 294,386 lines.
-- **Tests:** 1141 test files, 327,665 lines, run by Vitest.
-- **Module split:** 1550 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1437 content-specific modules.
-- **npm scripts:** 113 declared in `package.json`.
+- **Source files:** 1450 TypeScript/TSX/CSS files, 294,323 lines.
+- **Tests:** 1141 test files, 327,864 lines, run by Vitest.
+- **Module split:** 1549 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1436 content-specific modules.
+- **npm scripts:** 114 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 736 | 132,236 |
-| `src/domain/` | 382 | 92,526 |
-| `src/storage/` | 109 | 26,871 |
-| `src/hooks/` | 131 | 23,473 |
+| `src/components/` | 735 | 132,096 |
+| `src/domain/` | 382 | 92,567 |
+| `src/storage/` | 109 | 26,902 |
+| `src/hooks/` | 131 | 23,478 |
 | `src/app/` | 70 | 10,193 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,346 |
@@ -134,14 +134,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.0% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 1.9% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 382 | 24.6% |
+| Domain engines (`src/domain/`) | 382 | 24.7% |
 | App composition (`src/app/`) | 70 | 4.5% |
 | Storage adapters (`src/storage/`) | 109 | 7.0% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 131 | 8.5% |
-| UI screens (`src/components/`) | 736 | 47.5% |
+| UI screens (`src/components/`) | 735 | 47.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1550 | 100% |
+| **Total** | 1549 | 100% |
 
 <!-- /KB:GENERATED:MODULE_SPLIT -->
 

@@ -6,7 +6,10 @@ import {
 } from '../speciesMigration';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 import {
+  makeAllocation,
+  makeCage,
   makeClient,
+  makeFeedBatch,
   makeJournal,
   makeJudgeAssignment,
   makeJudgeClub,
@@ -15,10 +18,12 @@ import {
   makeMileage,
   makeProcessingLog,
   makeReservation,
+  makeShow,
   makeWaitlist,
   makeWool,
   makeYouthBook,
 } from '../../storage/__tests__/support/collectionFixtures';
+import { exportWorkspaceBackupJson, parseWorkspaceBackupJson } from '../syncAndExports';
 
 describe('speciesMigration — family expansion & cross-species migrations', () => {
   it('expands pedigree family upward, downward, and across co-parents within the source species only', () => {
@@ -245,6 +250,115 @@ describe('speciesMigration — family expansion & cross-species migrations', () 
     expect(bulk.snapshot.feedBatches?.[0].species).toBe('Goat');
     expect(bulk.snapshot.feedBatches?.[0]._rev).toBe(2);
     expect(bulk.remainingSourceRecordsCount).toBe(0);
+  });
+
+  it('keeps every unmapped custom field in the bag and Memo and moves hidden-module records intact (IDEA-238)', () => {
+    const rabbitProfile = {
+      ...makeSpeciesProfile('Rabbit'),
+      customFields: [
+        { id: 'cf_horn', label: 'Horn Status', type: 'text' as const },
+        { id: 'cf_fleece', label: 'Fleece Micron', type: 'number' as const },
+        { id: 'cf_legacy', label: 'Legacy Code', type: 'text' as const },
+      ],
+    };
+    const goatProfile = {
+      ...makeSpeciesProfile('Goat'),
+      customFields: [{ id: 'cf_horn', label: 'Horn Status', type: 'text' as const }],
+    };
+    const sourceAnimal = makeAnimal('a1', {
+      species: 'Rabbit',
+      customFields: { cf_horn: 'Polled', cf_fleece: 21.5, cf_legacy: 'OLD-42' },
+      notes: 'Existing memo.',
+    });
+    const snap = makeEmptySnapshot({
+      speciesProfiles: [rabbitProfile, goatProfile],
+      animals: [sourceAnimal],
+      cages: [makeCage('cg1')],
+      shows: [{ ...makeShow('sh1'), enteredAnimalIds: ['a1'] }],
+      feedBatches: [makeFeedBatch('fb1')],
+      feedAllocations: [{ ...makeAllocation('fa1'), feedBatchId: 'fb1' }],
+      ledgerEntries: [makeLedgerEntry('le1')],
+      processingLogs: [makeProcessingLog('pl1')],
+      youthProjectBooks: [makeYouthBook('yp1')],
+      woolHarvests: [makeWool('wh1')],
+      journalEntries: [makeJournal('je1')],
+      judgeClubs: [makeJudgeClub('jc1')],
+      judgeAssignments: [makeJudgeAssignment('ja1')],
+      judgeExpenses: [makeJudgeExpense('jx1')],
+    });
+
+    const result = migrateAnimalsToSpecies(snap, [], 'Goat', {
+      migrateEntireSpecies: true,
+      sourceSpeciesName: 'Rabbit',
+    });
+    const movedAnimal = result.snapshot.animals.find((a) => a.id === 'a1');
+
+    expect(movedAnimal?.species).toBe('Goat');
+    // Every field and value survives the move, mapped or not.
+    expect(movedAnimal?.customFields).toEqual({
+      cf_horn: 'Polled',
+      cf_fleece: 21.5,
+      cf_legacy: 'OLD-42',
+    });
+    // Unmapped values are copied cleanly into the Memo; the mapped field is not duplicated there.
+    expect(movedAnimal?.notes).toContain('Existing memo.');
+    expect(movedAnimal?.notes).toContain('Fleece Micron: 21.5');
+    expect(movedAnimal?.notes).toContain('Legacy Code: OLD-42');
+    expect(movedAnimal?.notes).not.toContain('Horn Status:');
+
+    // Hidden-module records move whole and no row is dropped.
+    expect(result.showsUpdated).toBe(1);
+    expect(result.feedBatchesMigrated).toBe(1);
+    expect(result.feedAllocationsMigrated).toBe(1);
+    expect(result.cagesMigratedOrAdded).toBe(1);
+    const moved = result.snapshot;
+    expect(moved.shows).toHaveLength(snap.shows.length);
+    expect(moved.shows[0].species).toBe('Goat');
+    expect(moved.cages).toHaveLength(snap.cages.length);
+    expect(moved.cages[0].species).toBe('Goat');
+    expect(moved.feedBatches).toHaveLength((snap.feedBatches ?? []).length);
+    expect(moved.feedBatches?.[0].species).toBe('Goat');
+    expect(moved.feedAllocations).toHaveLength((snap.feedAllocations ?? []).length);
+    expect(moved.feedAllocations?.[0].species).toBe('Goat');
+    expect(moved.ledgerEntries?.[0].species).toBe('Goat');
+    expect(moved.processingLogs?.[0].species).toBe('Goat');
+    expect(moved.youthProjectBooks?.[0].species).toBe('Goat');
+    expect(moved.woolHarvests?.[0].species).toBe('Goat');
+    expect(moved.journalEntries?.[0].species).toBe('Goat');
+    expect(moved.judgeClubs?.[0].species).toBe('Goat');
+    expect(moved.judgeAssignments?.[0].species).toBe('Goat');
+    expect(moved.judgeExpenses?.[0].species).toBe('Goat');
+
+    // The JSON backup envelope keeps the custom fields and its summary counts are intact.
+    const backupText = exportWorkspaceBackupJson(moved);
+    const parsedBackup = JSON.parse(backupText) as {
+      workspaceSummary: { counts: Record<string, number> };
+    };
+    expect(parsedBackup.workspaceSummary.counts.animals).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.feedBatches).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.feedAllocations).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.ledgerEntries).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.processingLogs).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.youthProjectBooks).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.woolHarvests).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.journalEntries).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.judgeClubs).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.judgeAssignments).toBe(1);
+    expect(parsedBackup.workspaceSummary.counts.judgeExpenses).toBe(1);
+
+    const restored = parseWorkspaceBackupJson(backupText, moved.settings);
+    expect(restored.speciesProfiles.find((p) => p.name === 'Goat')?.customFields).toEqual(
+      goatProfile.customFields
+    );
+    expect(restored.speciesProfiles.find((p) => p.name === 'Rabbit')?.customFields).toEqual(
+      rabbitProfile.customFields
+    );
+    expect(restored.animals[0].customFields).toEqual({
+      cf_horn: 'Polled',
+      cf_fleece: 21.5,
+      cf_legacy: 'OLD-42',
+    });
+    expect(restored.animals[0].notes).toBe(movedAnimal?.notes);
   });
 
   it('stamps the target species on every linked record a whole-species move touches', () => {

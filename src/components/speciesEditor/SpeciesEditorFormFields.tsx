@@ -13,7 +13,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { Sparkles } from 'lucide-react';
 import {
-  isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesProfile,
   WEIGHT_UNIT_OPTIONS,
@@ -56,7 +55,6 @@ function FieldInput({ id, label, labelClassName = FIELD_LABEL_CLASS, ...input }:
 export function SpeciesEditorFormFields({
   form,
   isEditing,
-  initialProfile,
 }: SpeciesEditorFormFieldsProps) {
   const {
     baseId, creationMode, setCreationMode, resetToCustomBlank, applyPreset,
@@ -144,7 +142,6 @@ export function SpeciesEditorFormFields({
               type="text"
               placeholder="e.g. Horse, Quail, Mini Donkey, Yak, Poultry..."
               value={name}
-              disabled={isEditing && isSameSpecies(initialProfile?.name, 'Rabbit')}
               onChange={(e) => {
                 const nextName = e.target.value;
                 setName(nextName);

@@ -197,7 +197,6 @@ describe('GettingStartedScreen', () => {
       target: { value: 'Copper Creek' },
     });
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
@@ -209,7 +208,7 @@ describe('GettingStartedScreen', () => {
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     expect(
       (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
@@ -372,21 +371,26 @@ describe('GettingStartedScreen', () => {
     await waitFor(() => expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ mode: 'sample' })));
   });
 
-  it('counts every selected species and finishes before the records step offers the sample', async () => {
+  it('shows only Rabbit on Quick Start Step 2 and counts its sample herd', async () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
+    expect(screen.getByText(/1 of 1 selected\. At least one species is required/)).toBeTruthy();
+
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
 
     // The count is built one species per turn of the event loop, so it is not ready on first paint.
     await waitFor(() =>
       expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
     );
-    const description = screen.getByText(/sample animals · .* sample records across 2 species/i);
+    const description = screen.getByText(/sample animals · .* sample records across 1 species/i);
     const animals = Number(description.textContent?.match(/([\d,]+) sample animals/)?.[1].replace(/,/g, ''));
     const records = Number(description.textContent?.match(/([\d,]+) sample records/)?.[1].replace(/,/g, ''));
-    expect(animals).toBeGreaterThan(500);
-    expect(records).toBeGreaterThan(animals);
+    expect(animals).toBeGreaterThan(0);
+    expect(records).toBeGreaterThanOrEqual(animals);
     expect((screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).disabled).toBe(
       false
     );
@@ -512,7 +516,6 @@ describe('GettingStartedScreen', () => {
     const { onComplete } = renderScreen();
     fireEvent.change(screen.getByLabelText(/^Name$/i), { target: { value: 'Copper Creek' } });
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
@@ -522,7 +525,7 @@ describe('GettingStartedScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     expect((screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked).toBe(true);
@@ -533,7 +536,7 @@ describe('GettingStartedScreen', () => {
     await waitFor(() =>
       expect(onComplete).toHaveBeenCalledWith({
         workspaceName: 'My Workspace',
-        speciesNames: ['Rabbit', 'Goat'],
+        speciesNames: ['Rabbit'],
         mode: 'empty',
       })
     );
@@ -544,7 +547,6 @@ describe('GettingStartedScreen', () => {
     fireEvent.change(screen.getByLabelText(/^Name$/i), { target: { value: 'Copper Creek' } });
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Rabbit/i }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
@@ -556,7 +558,7 @@ describe('GettingStartedScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
 
@@ -581,7 +583,6 @@ describe('GettingStartedScreen', () => {
     const { onComplete } = renderScreen();
     fireEvent.change(screen.getByLabelText(/^Name$/i), { target: { value: 'Copper Creek' } });
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     await waitFor(() =>
       expect((screen.getByRole('button', { name: /Finish setup/i }) as HTMLButtonElement).disabled).toBe(false)
@@ -594,7 +595,7 @@ describe('GettingStartedScreen', () => {
     await waitFor(() =>
       expect(onComplete).toHaveBeenCalledWith({
         workspaceName: 'Copper Creek',
-        speciesNames: ['Rabbit', 'Goat'],
+        speciesNames: ['Rabbit'],
         mode: 'empty',
       })
     );
@@ -649,11 +650,10 @@ describe('GettingStartedScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Keep default' }));
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     const checkboxes = screen.getAllByRole('checkbox') as HTMLInputElement[];
-    expect(checkboxes).toHaveLength(profiles.length);
+    expect(checkboxes).toHaveLength(1);
     expect(checkboxes.every((box) => !box.disabled)).toBe(true);
-    const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
-    fireEvent.click(goat);
-    expect(goat.checked).toBe(true);
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     await waitFor(() =>
