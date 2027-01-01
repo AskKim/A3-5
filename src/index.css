@@ -941,6 +941,41 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Breeding calendar month grid: a day cell clamps its chips to two lines and keeps whole
+   words, so the cell stays inside the calendar scroll window at 640 px wide and 200% zoom
+   and never pushes the grid past it. Scoped to the month grid only. */
+.calendar-month-grid .cal-day-cell {
+  max-height: 18rem;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.calendar-month-grid .cal-day-chip {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  word-break: normal;
+  hyphens: none;
+}
+
+.calendar-month-grid .cal-day-more {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+@media (min-width: 24.0625rem) and (max-width: 40rem) and (max-height: 33rem) {
+  .calendar-month-grid .cal-day-chip,
+  .calendar-month-grid .cal-day-more {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+}
+
 /* Reports list rows at high zoom: long words wrap only when they do not fit. */
 .rpt-w {
   overflow-wrap: anywhere;
