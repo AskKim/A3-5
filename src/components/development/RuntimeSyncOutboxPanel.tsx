@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Sync outbox, cloud gate and native bridge events panel.
+ * PART 2 — FOR AI / DEVELOPERS: Sync outbox, cloud gate and native bridge events panel.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

@@ -7,7 +7,7 @@
  * anything: the table is built in memory, shown with a count, and downloaded only when the keeper
  * presses the download button. A wrong file can be dropped with Start over.
  *
- * PART 2 — FOR DEVELOPERS
+ * PART 2 — FOR AI / DEVELOPERS
  * Presentational shell over `convertFilesToHerdCsv`. The panel owns the chosen file, the program
  * choice and the last result; it never reaches storage, the store, or the sync outbox.
  */

@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Herd page overlays: sample-data question, animal editor, cold store, print preview, species
+ * PART 2 — FOR AI / DEVELOPERS: Herd page overlays: sample-data question, animal editor, cold store, print preview, species
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

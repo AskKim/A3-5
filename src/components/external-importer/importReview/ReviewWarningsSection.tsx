@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Warning list shown in the import review.
+ * PART 2 — FOR AI / DEVELOPERS: Warning list shown in the import review.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

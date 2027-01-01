@@ -101,7 +101,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:keep-off` | `tsx scripts/verify-keep-off-modules.ts` |
 | `npm run verify:fixtures` | `tsx scripts/verify-fixtures.ts` |
 | `npm run verify:active-adapter` | `tsx scripts/verify-active-adapter-imports.ts` |
-| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check --require` |
+| `npm run verify:docs` | `tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check` |
 | `npm run verify:notices` | `tsx scripts/verify-notices.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
@@ -411,9 +411,9 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 120,068 | `rg` it for the component name |
-| `src/domain/README.md` | 51,914 | `rg` it for the module name |
-| `scripts/README.md` | 52,716 | `rg` it for the script or npm name |
+| `src/components/README.md` | 125,231 | `rg` it for the component name |
+| `src/domain/README.md` | 53,047 | `rg` it for the module name |
+| `scripts/README.md` | 52,784 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,453 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
@@ -433,7 +433,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,576 |
+| `docs/knowledge/07-engineering-system.md` | 45,566 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,203 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |

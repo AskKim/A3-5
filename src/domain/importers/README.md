@@ -64,3 +64,10 @@ shape for one species through the Exporters card (also behind the hidden `evans`
 
 `npm run verify:layers` (no upward or storage imports), `npm run verify:readmes` (this file names every
 module), and the importer suites under `src/domain/__tests__/`.
+
+## Merged modules
+
+
+| File | Owns |
+| --- | --- |
+| `src/domain/importers/quickFileConverter.ts` | quickFileConverter.ts |

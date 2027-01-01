@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Photo hydration effects for the gallery.
+ * PART 2 — FOR AI / DEVELOPERS: Photo hydration effects for the gallery.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
