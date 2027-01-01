@@ -35,6 +35,7 @@ export function QuickJumpDialog({
   onSelectAnimal,
   onSelectTask,
   onSelectMemo,
+  sandboxOverrides,
 }: QuickJumpDialogProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const platformBridge = usePlatformBridge();
@@ -69,7 +70,8 @@ export function QuickJumpDialog({
     snapshot,
     activeSpeciesName,
     isRouteEnabled,
-    deferredQuery
+    deferredQuery,
+    sandboxOverrides
   );
 
   useEffect(() => {

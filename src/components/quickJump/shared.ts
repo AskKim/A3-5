@@ -104,6 +104,7 @@ export interface QuickJumpDialogProps {
   more?: boolean;
   onMore?: (expanded: boolean) => void;
   onSelectSettingsSection?: (sectionId: QuickJumpSettingsSectionId) => void;
+  sandboxOverrides?: Readonly<Partial<Record<string, string>>>;
   onClose: () => void;
   onSelectRoute: (route: WorkspaceRoute) => void;
   onSelectAnimal: (animalId: string, species: string, isCrossSpecies: boolean) => void;

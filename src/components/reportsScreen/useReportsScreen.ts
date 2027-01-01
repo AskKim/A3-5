@@ -8,6 +8,7 @@
  */
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { useSandboxModuleOverrides } from '../ModuleBadgeInspectorHost';
 import { WorkspaceSnapshot, isAnimalAvailableForBreeding, isSameSpecies, SpeciesProfile } from '../../domain/models';
 import { buildReportCatalogForSpecies } from '@askkim/pedigree-reports/reportCatalog';
 import {
@@ -39,6 +40,8 @@ export function useReportsScreen({
   onOpenHerd,
 }: ReportsScreenProps) {
   const openHerd = onGoToHerd ?? onOpenHerd;
+  // Subscribe to browser-local sandbox module overrides so report visibility re-renders on toggle.
+  const sandboxOverrides = useSandboxModuleOverrides();
   const [selectedSpeciesName, setSelectedSpeciesName] = useState<string>(activeSpeciesName);
   const [selectedReportId, setSelectedReportId] = useState<string>('roster-report');
   const [mobileView, setMobileView] = useState<'catalog' | 'preview'>('catalog');
@@ -128,7 +131,7 @@ export function useReportsScreen({
       // The show columns belong to the `shows` module, so they leave with it.
       showsModuleVisible: isAppRouteEnabled('shows'),
     });
-  }, [snapshot, selectedSpeciesProfile, selectedReportId, audienceFilter, dateFromIso, dateToIso, subjectAnimalId]);
+  }, [snapshot, selectedSpeciesProfile, selectedReportId, audienceFilter, dateFromIso, dateToIso, subjectAnimalId, sandboxOverrides]);
 
   const displayedRows = useMemo(
     () => (activeReport ? filterReportRows(activeReport, deferredTableSearch) : []),
