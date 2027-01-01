@@ -88,6 +88,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
       'storage',
       'memory',
       'photo',
+      'photos',
       'image',
       'size',
       'compress',
@@ -133,6 +134,10 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
       'look',
       'palette',
       'accessibility',
+      // Keeper everyday words: big type, tired eyes, reading comfort.
+      'reading comfort',
+      'big text',
+      'eyes',
     ],
   },
   {
@@ -168,6 +173,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
       'usb',
       'sd',
       'cold store',
+      'save',
       'zip',
       'file',
       'json',
