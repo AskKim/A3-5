@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { stripTrailingSpeciesTag } from '../models/helpers';
 import {
   SEASONAL_TASK_PACKS,
   planSeasonalPackTasks,
@@ -41,6 +42,20 @@ describe('seasonalTaskPacks (WO-31)', () => {
       ],
       'rabbit',
       '2026-12-30'
+    );
+    expect(plan.skippedTitles).toContain('Check waterers and heated bowls');
+    expect(
+      plan.toCreate.some((item) => item.title === 'Check waterers and heated bowls')
+    ).toBe(false);
+  });
+
+  it('sees a saved tagged title as the plain title and does not offer the pack chore again', () => {
+    expect(stripTrailingSpeciesTag('Wean kits: Daisy [Rabbit]')).toBe('Wean kits: Daisy');
+    const plan = planSeasonalPackTasks(
+      'winter-freeze',
+      [{ title: 'Check waterers and heated bowls [Rabbit]', species: 'Rabbit', completed: false }],
+      'Rabbit',
+      '2027-01-01'
     );
     expect(plan.skippedTitles).toContain('Check waterers and heated bowls');
     expect(

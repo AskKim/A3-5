@@ -110,6 +110,14 @@ export function countOpenTasks(tasks: readonly WorkspaceTask[], query: OpenTaskQ
   return selectOpenTasks(tasks, query).length;
 }
 
+/**
+ * Strips one trailing `[Species]` or `(Species)` tag and trims. The calendar export appends the tag
+ * (`Wean kits: Daisy [Rabbit]`), so title comparisons must ignore it when matching saved chores.
+ */
+export function stripTrailingSpeciesTag(value: string): string {
+  return value.replace(/\s*[\[(][^\])]*[\])]\s*$/, '').trim();
+}
+
 /** Keeper-facing refusal when a money field does not hold a plain amount. */
 export const MONEY_INPUT_ERROR = 'Please enter an amount like 15.00.';
 

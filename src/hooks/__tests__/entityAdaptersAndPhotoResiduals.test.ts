@@ -361,8 +361,10 @@ describe('photo mutations', () => {
         deleteAnimalPhoto: vi.fn(async () => undefined),
       },
     });
-    await updateAnimalPhotoCaptionAction(deps, 'p1', 'x');
-    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('update photo caption', err);
+    await expect(updateAnimalPhotoCaptionAction(deps, 'p1', 'x')).rejects.toThrow('readonly');
+    expect(deps.reportPersistenceFailure).toHaveBeenCalledWith('update photo caption', err, {
+      partial: false,
+    });
   });
 
   it('deletes a non-primary photo without promoting anything', async () => {

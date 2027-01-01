@@ -548,7 +548,7 @@ function readSandboxOverridesFromStorage(): Partial<Record<AppModuleId, AppModul
     if (!parsed || typeof parsed !== 'object') return {};
     const next: Partial<Record<AppModuleId, AppModuleStatus>> = {};
     for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
-      if (isValidAppModuleId(key) && (value === 'active' || value === 'hidden')) {
+      if (key !== 'hide-module' && isValidAppModuleId(key) && (value === 'active' || value === 'hidden')) {
         next[key] = value;
       }
     }
@@ -656,6 +656,7 @@ export function setSandboxModuleOverride(
   moduleId: AppModuleId,
   status: AppModuleStatus | null
 ): void {
+  if (moduleId === 'hide-module') return;
   const current = { ...getSandboxModuleOverrides() };
   if (status === null || status === MODULE_STATUS[moduleId]) {
     delete current[moduleId];

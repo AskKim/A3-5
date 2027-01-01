@@ -16,7 +16,6 @@
 import {
   computeRelativeLuminance,
   mixHexColor,
-  pickReadableContrastInk,
   resolveSemanticThemeCssVariables,
   type SemanticCssVariableTokenNames,
 } from '@engine/primitives/themeColor';
@@ -222,13 +221,6 @@ export function mixHex(hexA: string, hexB: string, weight: number): string {
  */
 export function relativeLuminance(hex: string): number {
   return computeRelativeLuminance(hex);
-}
-
-/**
- * Picks warm dark espresso or warm cream text for crisp contrast on any user-chosen button fill.
- */
-function pickContrastInk(bgHex: string): string {
-  return pickReadableContrastInk(bgHex, '#0D2616', '#FFF8F0');
 }
 
 /**

@@ -27,7 +27,6 @@ import { herdListScrollMemory } from '../../hooks/workspaceStore/speciesSelector
 import type { HerdListCardProps } from './herdListCardProps';
 import { renderHerdListCardRowDetails } from './HerdListCardRowDetails';
 
-const SHARED_CLASS_2 = 'text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0';
 const SHARED_CLASS_3 = 'min-w-11 min-h-11 accent-[var(--workspace-sage)]';
 
 export type HerdListCardRowProps = HerdListCardProps & {

@@ -66,6 +66,29 @@ import type { CloudSyncTransport } from './httpHelpers';
 
 const CLOUD_SYNC_CROSS_TAB_LOCK = scopeStorageKey('pedigree_cloud_appfolder_sync_v1');
 
+function fnv1a32(input: string, seed: number): number {
+  let hash = seed >>> 0;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+/**
+ * Chunk file name keyed on the ordered operation ids in the chunk, so a retry of
+ * the same pending chunk writes the same far-side file instead of a second copy.
+ */
+function buildRetryStableChunkFileName(deviceSlug: string, bundle: CloudDeltaChunkBundle): string {
+  const key = bundle.operations.map((op) => op.op_id).join('|');
+  const high = fnv1a32(key, 0x811c9dc5);
+  const low = fnv1a32(key, 0x9e3779b9);
+  const combined = high * 0x10000 + (low & 0xffff);
+  const digits = String(combined % 100000000000000).padStart(14, '0');
+  const idx = String(Math.max(1, bundle.chunkIndex)).padStart(3, '0');
+  return `cp-delta-${deviceSlug}-${digits.slice(0, 8)}T${digits.slice(8)}Z-c${idx}.json`;
+}
+
 interface RunCloudAppFolderSyncParams {
   trigger: 'auto_background' | 'manual';
   deviceId: string;
@@ -380,11 +403,19 @@ export async function runCloudAppFolderSync(
       lastStrategy = chunkPlan.strategy;
 
       for (const item of chunkPlan.chunks) {
-        const uploadedEntry = await transport.uploadJsonFile(
-          item.fileName,
-          JSON.stringify(item.bundle)
+        const chunkFileName = buildRetryStableChunkFileName(
+          safeLocalDeviceSlug || 'device',
+          item.bundle
         );
-        remoteFilesSnapshot = [uploadedEntry, ...remoteFilesSnapshot];
+        const existingChunk = remoteFilesSnapshot.find((f) => f.name === chunkFileName);
+        const uploadedEntry = await transport.uploadJsonFile(
+          chunkFileName,
+          JSON.stringify(item.bundle),
+          existingChunk?.id
+        );
+        remoteFilesSnapshot = existingChunk
+          ? remoteFilesSnapshot.map((f) => (f.name === chunkFileName ? uploadedEntry : f))
+          : [uploadedEntry, ...remoteFilesSnapshot];
         rememberSeenRemoteChunkName(activeProvider, uploadedEntry.name);
         uploadedChunksCount += 1;
         uploadedOpsCount += item.bundle.operations.length;
@@ -608,6 +639,7 @@ export async function consumeCloudOAuthPkceCallback(
   handled: boolean;
   provider?: CloudSyncProvider;
   error?: string;
+  offline?: boolean;
 }> {
   // A result whose state carries another flow's prefix (for example `cpcal_`) belongs to that
   // consumer; ignore it and leave this flow's pending request untouched.
@@ -714,6 +746,15 @@ export async function consumeCloudOAuthPkceCallback(
   }
   if (!code) {
     return { handled: true, provider: parsed.provider, error: 'Sign-in did not return a code. Press Connect to try again.' };
+  }
+  if (!getEffectiveOnlineStatus()) {
+    return {
+      handled: true,
+      provider: parsed.provider,
+      offline: true,
+      error:
+        'Sign-in cannot finish while offline. Turn off Manual Offline Mode and reconnect, then press Connect to try again.',
+    };
   }
 
   try {

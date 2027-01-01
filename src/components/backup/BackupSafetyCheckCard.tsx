@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Plain-English 3-2-1 backup safety check card with real vault check date,
- * honest Downloads reminder, keeper-logged USB/SD copy date, and short Android/computer copy steps.
+ * honest Downloads reminder, keeper-logged off-device copy date, and short iPhone/Android/Windows copy steps.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * WO-30. Never fabricates unverified download or external USB/SD dates.
@@ -128,7 +128,7 @@ export function BackupSafetyCheckCard({
           3-2-1 Backup Safety Check
         </h4>
         <p className="text-sm text-[var(--workspace-muted)]">
-          For peace of mind, keep copies in more than one place: inside this device, as a downloaded file, and on a USB stick, SD card, or second device.
+          3 copies on 2 kinds of storage, 1 off this device: local Backup Copy, download, and USB stick, SD card, or 2nd device.
         </p>
       </div>
 
@@ -182,7 +182,7 @@ export function BackupSafetyCheckCard({
           onClick={() => setGuideOpen((prev) => !prev)}
           className="min-h-11 min-w-11 w-full sm:w-auto px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-between sm:justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
         >
-          <span>How to copy to USB / SD card</span>
+          <span>How to copy a backup off this device</span>
           {guideOpen ? (
             <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
           ) : (
@@ -195,17 +195,15 @@ export function BackupSafetyCheckCard({
             id={guideId}
             className="mt-2.5 list-decimal list-inside space-y-1.5 text-sm text-[var(--workspace-ink)] bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-lg p-3"
           >
-            <li>Download a Backup Copy (.zip) from this screen to your device.</li>
+            <li>Download a Backup Copy (.zip).</li>
             <li>
-              <strong>Android phone:</strong> Open <strong>Files</strong>, find the .zip in{' '}
-              <strong>Downloads</strong>, tap the menu beside it, and choose <strong>Copy to</strong> your SD card or plugged-in USB stick.
+              iPhone/iPad iOS Safari: Save to Files, AirDrop, Email to yourself.
             </li>
             <li>
-              <strong>Computer:</strong> Plug in your USB stick, drag the .zip from{' '}
-              <strong>Downloads</strong> onto the USB drive, then safely eject it before unplugging.
+              Android: Files &gt; Downloads, .zip menu &gt; Copy to SD or USB.
             </li>
             <li>
-              Tap <strong>I copied a backup today</strong> above so you remember when you last made an off-device copy.
+              Windows: drag .zip from Downloads to USB, then eject.
             </li>
           </ol>
         )}

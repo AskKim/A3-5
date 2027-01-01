@@ -24,6 +24,7 @@ import { Edit3, FileText, Printer, Trash2 } from 'lucide-react';
 import type { Animal, CareLog, ShowEvent } from '../../domain/models';
 import { formatReadableDate } from '../../domain/models';
 import { computeAnimalShowSummary, formatLegCount, mergeEnteredAnimalIdsWithResults } from '@askkim/pedigree-shows/showResults';
+import { SHOWS_LIST_COPY } from './speciesShowsListCopy';
 
 /** One plain sentence naming every typed record a show delete would lose, or null when it holds none. */
 function showDeleteLossMessage(show: ShowEvent): string | null {
@@ -79,8 +80,7 @@ export function SpeciesShowsList({
     <>
                 {shows.length === 0 ? (
                   <p className="text-base text-[var(--workspace-muted)]">
-                    No shows scheduled. Click &ldquo;Add Show&rdquo; to track entries, placements,
-                    awards, judge notes, and E-Leg certificates.
+                    {SHOWS_LIST_COPY.emptyState}
                   </p>
                 ) : (
                   <div className="divide-y divide-[var(--workspace-border)]">
@@ -135,20 +135,20 @@ export function SpeciesShowsList({
                               <button
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'entry_form')}
-                                title="Preview, print, or email ARBA Show Entry Form"
+                                title={SHOWS_LIST_COPY.entryFormTitle}
                                 className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                <span>Entry Form</span>
+                                <span>{SHOWS_LIST_COPY.entryFormLabel}</span>
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'remark_cards')}
-                                title="Print 4-up or 1-up Show Remark Cards"
+                                title={SHOWS_LIST_COPY.remarkCardsTitle}
                                 className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                                <span>Remark Cards</span>
+                                <span>{SHOWS_LIST_COPY.remarkCardsLabel}</span>
                               </button>
                               <button
                                 type="button"
@@ -156,7 +156,7 @@ export function SpeciesShowsList({
                                 className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Results</span>
+                                <span>{SHOWS_LIST_COPY.resultsLabel}</span>
                               </button>
                               <button
                                 type="button"
@@ -173,7 +173,7 @@ export function SpeciesShowsList({
                                 className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Remove</span>
+                                <span>{SHOWS_LIST_COPY.removeLabel}</span>
                               </button>
                             </div>
                           </div>
@@ -189,7 +189,7 @@ export function SpeciesShowsList({
 
                           {mergedIds.length === 0 && (
                             <p className="text-base text-[var(--workspace-muted)]">
-                              No animals are entered in this show yet. Press Results to add them.
+                              {SHOWS_LIST_COPY.noAnimalsEntered}
                             </p>
                           )}
 
@@ -215,7 +215,7 @@ export function SpeciesShowsList({
                                       >
                                         {animal
                                           ? `${animal.name}${animal.tattoo ? ` (${animal.tattoo})` : ''}`
-                                          : 'Unknown Animal'}
+                                          : SHOWS_LIST_COPY.unknownAnimal}
                                       </button>
                                       <div className="flex flex-wrap items-center gap-1.5">
                                         {currentLegs !== null && (

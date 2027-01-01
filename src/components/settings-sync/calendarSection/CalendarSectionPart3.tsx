@@ -221,7 +221,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
             const activeSp = speciesProfiles.find(
               (sp) => sp.name.toLowerCase() === activeSpeciesName.toLowerCase()
             );
-            const spLabel = activeSp?.name || activeSpeciesName || 'Rabbit';
+            const spLabel = activeSp?.name || activeSpeciesName || 'Species';
             const samplePrefix = (activeSp?.defaultAnimalPrefix || '').trim() || 'Copper Creek';
             const sampleDam = !calendarSync.includeAnimalName
               ? 'NZR-102'

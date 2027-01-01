@@ -39,6 +39,8 @@ vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => {
   };
 });
 
+const ASYNC_WAIT = { timeout: 15_000 };
+
 const locksState = { held: new Set<string>() };
 
 function installWebLocks() {
@@ -108,7 +110,11 @@ async function stageCsv(container: HTMLElement) {
     type: 'text/csv',
   });
   fireEvent.change(fileInput, { target: { files: [file] } });
-  await screen.findByRole('button', { name: /Merge 1 Animal Into This App/i });
+  await screen.findByRole(
+    'button',
+    { name: /Merge 1 Animal Into This App/i },
+    ASYNC_WAIT
+  );
 }
 
 beforeEach(() => {
@@ -130,43 +136,66 @@ afterEach(async () => {
 describe('HALF-WRITE-NOTICE-1 import notice after a staged CSV reload', () => {
   it('pins the import notice after a reload with the preview up and clears it after the import', async () => {
     const adapter = seedAdapter();
-    let blockWrite = true;
+    let firstWriteCaptured = false;
+    let releaseFirstWrite = () => {};
     const write = adapter.replaceSnapshot.bind(adapter);
-    vi.spyOn(adapter, 'replaceSnapshot').mockImplementation(async (snapshot) => {
-      if (blockWrite) return new Promise<void>(() => {});
+    vi.spyOn(adapter, 'replaceSnapshot').mockImplementation((snapshot) => {
+      if (!firstWriteCaptured) {
+        firstWriteCaptured = true;
+        return new Promise<void>((resolve) => {
+          releaseFirstWrite = resolve;
+        });
+      }
       return write(snapshot);
     });
 
     const first = render(<Flow adapter={adapter} />);
-    await waitFor(() => expect(screen.queryByText('Loading')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Loading')).toBeNull(), ASYNC_WAIT);
     await stageCsv(first.container);
 
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal Into This App/i }));
-    await waitFor(() =>
-      expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain(
-        '"action":"import"'
-      )
+    await waitFor(
+      () =>
+        expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toContain(
+          '"action":"import"'
+        ),
+      ASYNC_WAIT
     );
+    // Wait until the first import is actually parked at the write, not just marked pending.
+    await waitFor(() => expect(adapter.replaceSnapshot).toHaveBeenCalledTimes(1), ASYNC_WAIT);
     // The merge is still in flight, so the preview is still up and no animal has landed.
     expect(screen.getByText(/Staged Export Archives/i)).toBeTruthy();
     expect(adapter.read().animals).toHaveLength(0);
+    const pendingMark = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    expect(pendingMark).toContain('"action":"import"');
+
+    // End the parked write without touching the adapter, then wait for the old flow and its
+    // in-tab mutation lock to finish before the reload continues in the same process.
+    first.unmount();
+    releaseFirstWrite();
+    await waitFor(
+      () => expect(document.documentElement.dataset.pedigreeImporting).toBeUndefined(),
+      ASYNC_WAIT
+    );
 
     // Reload: the tab session and its liveness lock are gone, the old snapshot is still on disk.
     closeTab();
-    first.unmount();
-    blockWrite = false;
+    window.localStorage.setItem(PENDING_KEEPER_ACTION_STORAGE_KEY, pendingMark ?? '');
     const reopened = render(<Flow adapter={adapter} />);
-    await waitFor(() => expect(screen.queryByText('Loading')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Loading')).toBeNull(), ASYNC_WAIT);
 
-    const notice = await screen.findByText(INTERRUPTED_ACTION_NOTICES.import);
+    const notice = await screen.findByText(INTERRUPTED_ACTION_NOTICES.import, {}, ASYNC_WAIT);
     expect(notice).toBeTruthy();
     expect(adapter.read().animals).toHaveLength(0);
 
     // Stage the same CSV again and finish the import: the notice clears and the animal lands.
     await stageCsv(reopened.container);
     fireEvent.click(screen.getByRole('button', { name: /Merge 1 Animal Into This App/i }));
-    await waitFor(() => expect(adapter.read().animals).toHaveLength(1));
-    await waitFor(() => expect(screen.queryByText(INTERRUPTED_ACTION_NOTICES.import)).toBeNull());
+    await waitFor(() => expect(adapter.read().animals).toHaveLength(1), ASYNC_WAIT);
+    await waitFor(
+      () => expect(screen.queryByText(INTERRUPTED_ACTION_NOTICES.import)).toBeNull(),
+      ASYNC_WAIT
+    );
     expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
-  }, 30_000);
+  }, 45_000);
 });

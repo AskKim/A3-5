@@ -30,11 +30,12 @@ export interface AnimalEditorSaveContext {
   customFieldDraft: CustomFieldDraftMap; setCustomFieldDraft: (value: CustomFieldDraftMap) => void;
   setCustomFieldErrors: (value: Record<string, string>) => void; cloneAfterSaveRef: { current: boolean };
   setCloneStatusMessage: (value: string) => void; draftKey: string; birthDateError: string | null; todayIso: string;
+  newAnimalId?: string | undefined;
 }
 
 export function createAnimalEditorSaveHandlers(ctx: AnimalEditorSaveContext) {
   const { props, form, state, rules, customFieldDraft, setCustomFieldDraft, setCustomFieldErrors,
-    cloneAfterSaveRef, setCloneStatusMessage, draftKey, birthDateError, todayIso } = ctx;
+    cloneAfterSaveRef, setCloneStatusMessage, draftKey, birthDateError, todayIso, newAnimalId } = ctx;
   const { initialAnimal, speciesProfile, speciesAnimals, animalShows = [], preferredUnit,
     opfsSupported = false, autoOffloadRetiredToOpfs = false, onSave, onOffloadRetiredAnimal,
     onRememberWeightUnit, onClose } = props;
@@ -107,7 +108,7 @@ export function createAnimalEditorSaveHandlers(ctx: AnimalEditorSaveContext) {
       let savedResult: string | null | void = undefined;
       try {
         savedResult = await onSave({
-          id: initialAnimal?.id, createdAt: initialAnimal?.createdAt,
+          id: initialAnimal?.id ?? newAnimalId, createdAt: initialAnimal?.createdAt,
           _concurrentBase: openedAnimalBaseForSave(),
           _forceConcurrentOverwrite: forceConcurrentOverwrite || undefined,
           tattoo: tattoo.trim(), name: name.trim(), species: speciesProfile.name,

@@ -40,3 +40,4 @@ export function defaultSpeciesNames(profiles: WorkspaceSnapshot['speciesProfiles
   const rabbit = profiles.find((sp) => speciesKey(sp.name) === 'rabbit');
   return [rabbit?.name ?? profiles[0]?.name ?? 'Rabbit'];
 }
+

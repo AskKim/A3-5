@@ -71,7 +71,7 @@ export function AnimalEditorVisibilityToggles({
               className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                 needsAttention
                   ? 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
-                  : {EDITOR_CANVAS_FRAME_CLASS}
+                  : EDITOR_CANVAS_FRAME_CLASS
               }`}
             >
               <input
@@ -182,7 +182,7 @@ export function AnimalEditorShowcasePanel({
                 className={`rounded-xl border p-3.5 space-y-3 text-xs transition-colors ${
                   forSale
                     ? 'bg-[var(--workspace-sage-tint)]/45 border-[var(--workspace-sage)]'
-                    : {EDITOR_CANVAS_FRAME_CLASS}
+                    : EDITOR_CANVAS_FRAME_CLASS
                 }`}
               >
                 <label className={EDITOR_CHECK_ROW_CLASS}>

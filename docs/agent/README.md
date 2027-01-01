@@ -27,6 +27,10 @@ always-loaded file. `state/` pages are rewritten as the work moves.
 
 Only the standing state pages remain, each listed with its reason in [`docs/README.md`](../README.md):
 
+- [`DOCS-ONLY-CI-NARROW-2027-01-01.md`](./state/DOCS-ONLY-CI-NARROW-2027-01-01.md)
+- [`CLOUD-OAUTH-OFFLINE-CALLBACK-2027-01-01.md`](./state/CLOUD-OAUTH-OFFLINE-CALLBACK-2027-01-01.md)
+- [`T1-TRANSFER-SHAPES-WALK-2027-01-01.md`](./state/T1-TRANSFER-SHAPES-WALK-2027-01-01.md)
+- [`PEDIGREE-TASKS-TAG-SYNC-2027-01-01.md`](./state/PEDIGREE-TASKS-TAG-SYNC-2027-01-01.md)
 - [`OWNER-CALLS-2026-12-23.md`](./state/OWNER-CALLS-2026-12-23.md)
 - [`windows-shell-phase2-2026-12-21.md`](./state/windows-shell-phase2-2026-12-21.md)
 - [`SITE_FIELD_GUIDE.md`](./state/SITE_FIELD_GUIDE.md)

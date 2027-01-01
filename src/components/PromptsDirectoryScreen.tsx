@@ -31,6 +31,7 @@ import {
   Search,
 } from 'lucide-react';
 import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
+import { getEffectiveOnlineStatus } from '../app/PlatformBridgeContext';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { foldSearchText } from '../domain/inputSanitization';
 import { formatLocalTime } from '../domain/localeFormatter';
@@ -116,7 +117,7 @@ export function PromptsDirectoryScreen({
       const bundled = buildBundledSnapshot();
 
       try {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        if (!getEffectiveOnlineStatus()) {
           throw new Error('Offline: cannot scan the live prompts folder.');
         }
         const cacheBust = Date.now();

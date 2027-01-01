@@ -254,3 +254,16 @@ export function formatIsoDateForDisplay(
   const instantMs = Date.parse(trimmed);
   return Number.isFinite(instantMs) ? formatLocalDate(new Date(instantMs), undefined, timeZone) : '';
 }
+
+/** Wording shown when a withdrawal has no clear date, so a hold never reads as blank or cleared. */
+export const MISSING_CLEAR_DATE_HOLD = 'Missing clear date — HOLD';
+
+/**
+ * Formats a withdrawal hold label from the medication clear date.
+ * A blank or missing clear date returns "Missing clear date — HOLD".
+ */
+export function formatWithdrawalHoldLabel(clearDateIso?: string | null): string {
+  const trimmed = clearDateIso?.trim();
+  if (!trimmed) return MISSING_CLEAR_DATE_HOLD;
+  return `Hold until ${formatReadableDate(trimmed)}`;
+}

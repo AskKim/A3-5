@@ -56,7 +56,7 @@ const EVENT_SHORT_LABELS: Record<BreedingCalendarEvent['kind'], string> = {
  * kindling keeps `Kindling`, and only a title with none of these falls back to its first word.
  */
 const TASK_SHORT_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/nestbox/i, 'Nestbox'],
+  [/nestbox/i, 'Care'],
   [/pre-k/i, 'Precheck'],
   [/kindl/i, 'Kindling'],
   [/wean/i, 'Wean'],
@@ -124,7 +124,7 @@ export function MonthGrid({
 }: MonthGridProps) {
   const headers = weekdayHeaders();
   return (
-    <div className="min-[40rem]:max-xl:min-w-0 min-w-[760px] max-[24rem]:min-w-[2200px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
+    <div className="calendar-month-grid min-w-[760px] max-[24rem]:min-w-[2200px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
       <div className="grid grid-cols-7 gap-1 sm:gap-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
         {headers.map((d) => (
           <div key={d} className="px-1 py-2 text-center">
@@ -148,7 +148,7 @@ export function MonthGrid({
                   aria-pressed={isSelected}
                   aria-label={monthGridDayLabel(cell)}
                   aria-description={cell.dateIso}
-                  className={`min-h-[96px] min-w-[44px] p-1 sm:p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
+                  className={`cal-day-cell min-h-[96px] min-w-[44px] p-1 sm:p-1.5 text-left flex flex-col justify-between gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
                     isSelected
                       ? 'bg-[var(--workspace-sage-tint)]/75 ring-1 ring-inset ring-[var(--workspace-sage)]'
                       : cell.inCurrentMonth
@@ -200,7 +200,7 @@ export function MonthGrid({
                         <div
                           key={h.id}
                           title={h.name}
-                          className="px-1 py-0.5 rounded text-base font-medium leading-snug break-words bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
+                          className="cal-day-chip px-1 py-0.5 rounded text-base font-medium leading-snug break-words bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
                         >
                           {h.shortLabel}
                         </div>
@@ -210,7 +210,7 @@ export function MonthGrid({
                       <div
                         key={ev.id}
                         title={`${ev.title} — ${ev.subtitle}`}
-                        className={`px-1 py-0.5 rounded border text-base font-medium leading-snug break-words ${getEventToneClasses(
+                        className={`cal-day-chip px-1 py-0.5 rounded border text-base font-medium leading-snug break-words ${getEventToneClasses(
                           ev.tone,
                           ev.completed
                         )}`}
@@ -219,7 +219,7 @@ export function MonthGrid({
                       </div>
                     ))}
                     {cell.events.length > 2 && (
-                      <div className="text-base font-mono text-[var(--workspace-muted)] pl-0.5">
+                      <div className="cal-day-more text-base font-mono text-[var(--workspace-muted)] pl-0.5">
                         +{cell.events.length - 2} more
                       </div>
                     )}

@@ -276,7 +276,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/importers/csvDateWindow.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvPedigreeImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/csvPedigreeRowReader.ts` — `pedigree-domain` — Multi-generation CSV row reader and cell parsers for the universal pedigree importer.
-- `src/domain/importers/csvStarterTemplate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/importers/csvStarterTemplate.ts` — `pedigree-domain` — Starter CSV template generator and starter-header matcher; the unused community starter-pack parser and validation helpers were removed.
 - `src/domain/importers/evans/evansImporter.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/evans/evansPreview.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/importers/evans/evansReader.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -692,6 +692,8 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/webSqliteAdapter/rawBytes.ts` — `pedigree-domain` — Raw SQLite byte export/import and connection reset mixin.
 - `src/storage/webSqliteEntityWrites.ts` — `pedigree-domain` — The abstract base class for the adapter's entity writes: every `save*`/`delete*` method, the shared write helpers and the fallback snapshot mergers (IMP-555).
 - `src/storage/webSqliteEntityWritesBody.ts` — `pedigree-domain` — Entity-write base class methods split from `webSqliteEntityWrites.ts`: shared write helpers, fallback mergers and save/delete methods.
+- `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyBase.ts` — `pedigree-domain` — Shared entity-write helpers, fallback mergers and settings-through-ledger save/delete methods split from `webSqliteEntityWritesBody.ts`.
+- `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyRecords.ts` — `pedigree-domain` — Processing, contact, reservation, wool, mileage, journal and judge entity save/delete methods split from `webSqliteEntityWritesBody.ts`.
 - `src/storage/webSqliteSchema.ts` — `pedigree-domain` — The schema version, the forward-only `ALTER TABLE ... ADD COLUMN` ladder, `applySchemaMigrations`, `readSqliteUserVersion` and the newer-build guard, re-exported through the adapter (IMP-552).
 - `src/storage/webSqliteRuntime.ts` — `pedigree-domain` — The memoized lazy `sql.js` runtime and WASM URL loader the adapter opens on its first storage call (IMP-552).
 - `src/storage/webSqlitePhotoReads.ts` — `pedigree-domain` — The six photo data-URL readers for animal galleries, feed-bag tags and ledger receipts, taking `db` and the fallback snapshot as parameters (IMP-552).
@@ -915,9 +917,35 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/founderAndHeritability/FounderPedigreeSection.tsx` — `pedigree-domain` — Pedigree-mode founder metric strip, scope toggle and ranked ancestor contribution list split from `FounderAndHeritabilityPanel.tsx`.
 - `src/components/development/RuntimeSyncPanels.tsx` — `pedigree-domain` — Runtime & Sync workspace implementation moved from `RuntimeSyncWorkspace.tsx`, which keeps the export path.
 - `src/components/herd/HerdCareJournalContent.tsx` — `pedigree-domain` — Care and show-leg journal implementation moved from `HerdCareJournal.tsx`, which keeps the export path.
+- `src/components/herd/HerdCareJournalForm.tsx` — `pedigree-domain` — Care log entry form and its type-specific fields split from `HerdCareJournalContent.tsx`.
+- `src/components/herd/HerdCareJournalHeader.tsx` — `pedigree-domain` — Care journal heading, action buttons and weight trend split from `HerdCareJournalContent.tsx`.
+- `src/components/herd/HerdCareJournalHistory.tsx` — `pedigree-domain` — Care journal history rows, delete prompt and paging split from `HerdCareJournalContent.tsx`.
+- `src/components/herd/herdCareJournalShared.ts` — `pedigree-domain` — Care journal props type and shared class tokens split from `HerdCareJournalContent.tsx`.
+- `src/components/herd/HerdPrintPreviewOverlay.tsx` — `pedigree-domain` — Print preview overlay markup, document choice and toolbar controls split from `HerdOverlaysContent.tsx`.
+- `src/components/herd/HerdOverlaysTypes.ts` — `pedigree-domain` — Shared herd overlay prop and preview document types split from `HerdOverlaysContent.tsx`.
 - `src/components/keeperHelpDocumentationContent.ts` — `pedigree-domain` — Drafted keeper help topic data split from `keeperHelpDocumentation.ts`: frozen help docs, helper-derived labels and save notices.
 - `src/app/moduleReferenceTableData.ts` — `pedigree-domain` — Raw Admin module reference table and row types split from `moduleReferenceTable.ts`: per-module copy, suite, evidence, hide effect, hide note and checker notes.
+- `src/app/moduleReferenceTableDataFramework.ts` — `pedigree-domain` — Row types and the framework-module rows of `ADMIN_MODULE_REFERENCE_TABLE`, split out of `moduleReferenceTableData.ts`: shell plumbing plus import/export integration rows.
+- `src/app/moduleReferenceTableDataScreens.ts` — `pedigree-domain` — Content screen and workspace rows of `ADMIN_MODULE_REFERENCE_TABLE`, split out of `moduleReferenceTableData.ts`: Dashboard through Printable Binder.
+- `src/app/moduleReferenceTableDataTools.ts` — `pedigree-domain` — Content tool and feature-pack rows of `ADMIN_MODULE_REFERENCE_TABLE`, split out of `moduleReferenceTableData.ts`: QR codes through Vet Visit Packet.
+- `src/storage/pwaUpdateManagerState.ts` — `pedigree-domain` — Update state record, subscriber set, persisted policy, backup-verified gate flag, dismiss/rearm notice and idle guards split from `pwaUpdateManager.ts`.
+- `src/storage/pwaUpdateManagerRemote.ts` — `pedigree-domain` — Uncached manifest polls, upgrade gate reads, deployed build check, worker registration and precache purge, apply reload handshake and status hook split from `pwaUpdateManager.ts`.
 - `src/components/external-importer/ImportMappingColumns.tsx` — `pedigree-domain` — Spreadsheet column-mapping preview, saved recipes and column selects split from `ImportMappingSection.tsx`.
+- `src/components/calendarImport/CalendarImportSectionsBody.tsx` — `pedigree-domain` — Thin entry re-exporting the calendar import dialog render and helpers from `calendarImportBodyHelpers.tsx`, so `CalendarImportSections.tsx` keeps the same export path.
+- `src/components/calendarImport/calendarImportBodyHelpers.tsx` — `pedigree-domain` — Calendar import dialog render (modal shell and chrome, date window, file picker, status and empty states, review list and apply panel), refusal text, empty-file check, animal label helper and no-pairing summary lines moved from `CalendarImportSectionsBody.tsx`.
+- `src/components/breeding/pairingLoggerSectionView.tsx` — `pedigree-domain` — Cage-side pairing logger panel (sire and dam pickers, quick-add, date, status, service fee, notes and auto-scheduled task preview) moved from `PairingLoggerSection.tsx`, which keeps the export path.
 - `src/domain/exporters/registry/builtinExporterBodies.ts` — `pedigree-domain` — Built-in exporter descriptor metadata and payload bodies split from `builtinExporters.ts`: CSV, pedigree, showcase, binder, report, calendar, HerdBoss, transfer, worksheet and Evans XML exporters.
 - `src/components/external-importer/ImportReviewSectionBody.tsx` — `pedigree-domain` — Lifecycle list, custom-species schedule card, conflict resolver, photo optimisation notices and progress bar split from `ImportReviewSection.tsx`.
 - `src/components/speciesHubBlocks/tasksBlockContent.tsx` — `pedigree-domain` — Species hub tasks block task rows, checkoff trays and undo helper split from `tasksBlock.tsx`, which keeps the header, forms, Gantt branch and empty notices.
+- `src/domain/sampleData/buildSampleDataForSpeciesHerd.ts` — `pedigree-domain` — Sample herd profile, seed spec, age ladder, animals, cages and archived ancestors split from `buildSampleDataForSpecies.ts`.
+- `src/domain/sampleData/buildSampleDataForSpeciesRecords.ts` — `pedigree-domain` — Sample herd breedings, tasks, care logs, shows, feed, photo and fleece records split from `buildSampleDataForSpecies.ts`.
+- `src/components/keeperHelpDocumentationContentPart1.ts` — `pedigree-domain` — Keeper help topic bodies for Active, Archived, and Retired; Backups, Restore and Backup Copies; Weights and Weigh-ins; and Breeding and Kindling, split from `keeperHelpDocumentationContent.ts`.
+- `src/components/keeperHelpDocumentationContentPart2.ts` — `pedigree-domain` — Keeper help topic bodies for Litters and Kits; Tasks and the Master Task List; and Care Journal Entries, split from `keeperHelpDocumentationContent.ts`.
+- `src/domain/exporters/registry/builtinExporterBodiesDocuments.ts` — `pedigree-domain` — Spreadsheet, pedigree document, report and calendar exporter bodies split from `builtinExporterBodies.ts`.
+- `src/domain/exporters/registry/builtinExporterBodiesExternalSchemas.ts` — `pedigree-domain` — HerdBoss, animal transfer, registry worksheet and Evans XML exporter bodies split from `builtinExporterBodies.ts`.
+- `src/components/DeviceCapabilityCardCopy.ts` — `pedigree-domain` — Device capability card class tokens, copy, install guidance and helper functions split from `DeviceCapabilityCardBody.tsx`.
+- `src/components/DeviceCapabilityCardTierMatrix.tsx` — `pedigree-domain` — Device types and suggested limits matrix rows split from `DeviceCapabilityCardBody.tsx`.
+- `src/domain/importers/herdBossSecondaryRecordRows.ts` — `pedigree-domain` — HerdBoss care, breeding, weight, treatment, notes/tasks, show and media-manifest row importers split from `herdBossSecondaryAndPhotos.ts`.
+- `src/components/pedigree/PedigreeCanvasCard.tsx` — `pedigree-domain` — Pedigree canvas node card, genotype and flag overlays, branch expander button and canvas props type split from `PedigreeCanvas.tsx`.
+- `src/components/pedigree/PedigreeCanvasView.tsx` — `pedigree-domain` — Pedigree canvas toolbar, legend, zoom and pan viewport, connector paths, generation labels and card layout moved from `PedigreeCanvas.tsx`, which keeps the export path.
+- `src/domain/transferPacketCodec.ts` — `pedigree-domain` — Transfer packet constants, types, byte and photo helpers, ancestor-cycle check and packet validation split from `transferPacket.ts`, which re-exports its public names.

@@ -21,7 +21,7 @@ const assertTarget44 = (el: HTMLElement | null) => {
 describe('Import / Export hub reading size', () => {
   it('sets body and helper sentences at 16 px', () => {
     renderHub({ section: 'all' });
-    const intro = screen.getByText(/Collaborate across multiple devices with zero-cloud sync/);
+    const intro = screen.getByText(/safeguard your records with/);
     expect(intro.className).toContain('text-base');
     const tidyHelp = screen.getByText(/Tidy removes finished chores older than 12 months/);
     expect(tidyHelp.className).toContain('text-base');
