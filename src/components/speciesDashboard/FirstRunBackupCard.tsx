@@ -227,6 +227,10 @@ export function FirstRunBackupCard({
             ))}
           </ol>
           <p className="text-[11px] text-[var(--workspace-muted)]">
+            To check your file, tap Test This Backup Safely in System Backup and pick the file you
+            downloaded. It reads the copy only; your records are not changed.
+          </p>
+          <p className="text-[11px] text-[var(--workspace-muted)]">
             This reminder clears once this browser records a verified backup copy.
           </p>
         </div>

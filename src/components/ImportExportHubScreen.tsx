@@ -576,6 +576,7 @@ export function ImportExportHubScreen({
           onDeleteOpfsVaultBackup,
           onDisconnectBackupSync,
           onDismissPruneWarning,
+          onInspectSqliteRestoreBytes,
           onReauthorizeBackupSync,
           onRestoreOpfsVaultBackup,
           onRestoreRollingBackup,
