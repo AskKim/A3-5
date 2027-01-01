@@ -184,6 +184,7 @@ function branchCandidates(): { paths: string[]; skippedReason?: string } {
     try {
       return git(['merge-base', 'origin/main', 'HEAD']).trim();
     } catch {
+      // Absence is the answer: no merge base means the caller tries the fetch, then prints the skip.
       return null;
     }
   };
@@ -194,10 +195,10 @@ function branchCandidates(): { paths: string[]; skippedReason?: string } {
       // HEAD to deepen the branch tip; one fetch at depth 200 lets the merge-base run.
       const head = git(['rev-parse', 'HEAD']).trim();
       git(['fetch', '--no-tags', '--depth=200', 'origin', '+refs/heads/main:refs/remotes/origin/main', head]);
-      base = mergeBase();
     } catch {
-      base = null;
+      // Best-effort fetch: the caller prints the existing failure message with the commands to run.
     }
+    base = mergeBase();
   }
   if (!base) {
     // No merge base means no comparison is possible; the caller prints the skip, so this is not silent.
