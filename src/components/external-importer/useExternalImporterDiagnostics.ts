@@ -24,7 +24,7 @@ async function downloadStarterCsvTemplateFile(
   snapshot: WorkspaceSnapshot
 ): Promise<string> {
   const targetSpecies =
-    fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
+    fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Species';
   const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
   await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
   return `Downloaded ${template.filename} with all 15 columns and 3 example animals. Your browser saved it in your Downloads folder. ${STARTER_CSV_REAL_ANIMALS_SENTENCE} Fill it out in Excel or Google Sheets, then upload it from this screen.`;
