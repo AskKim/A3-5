@@ -22,8 +22,3 @@
 export function formatTagMatches(value: unknown, canonical: string): boolean {
   return typeof value === 'string' && value.length > 0 && value === canonical;
 }
-
-/** True when `value` matches any of the supplied canonical tags. */
-function matchesAnyFormatTag(value: unknown, canonical: readonly string[]): boolean {
-  return canonical.some((tag) => formatTagMatches(value, tag));
-}

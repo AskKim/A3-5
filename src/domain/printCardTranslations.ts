@@ -339,10 +339,6 @@ export const PRINT_CARD_LABELS: Readonly<Record<PrintCardLanguage, PrintCardLabe
   },
 });
 
-function isPrintCardLanguage(value: string | undefined): value is PrintCardLanguage {
-  return value === 'en' || value === 'es' || value === 'fr' || value === 'de';
-}
-
 /** Returns a complete label set with English filling any missing or blank entry. */
 export function getPrintCardLabels(locale?: string | PrintCardLanguage | null): PrintCardLabels {
   const lang: PrintCardLanguage =
