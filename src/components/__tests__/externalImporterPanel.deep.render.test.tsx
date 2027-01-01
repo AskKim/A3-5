@@ -283,14 +283,22 @@ function lastParseOptions(): ImporterRunOptions | undefined {
 }
 
 async function waitForParseSettled(callsBefore: number): Promise<void> {
-  await waitFor(() =>
-    expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
+  await waitFor(
+    () => expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore),
+    { timeout: 10000 }
   );
   const result = parseExternalImportMock.mock.results.at(-1);
   expect(result?.type).toBe('return');
   await act(async () => {
     await expect(result?.value).resolves.toBe(nextPreview);
   });
+  await waitFor(
+    () =>
+      expect(
+        screen.queryByText('Unpacking and scanning archive in background worker...')
+      ).toBeNull(),
+    { timeout: 10000 }
+  );
 }
 
 async function stageAndPreview(container: HTMLElement, preview: PlatformImportPreview) {

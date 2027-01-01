@@ -27,5 +27,6 @@ export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs()))
       .toString(36)
       .padStart(4, '0');
   }
-  return `${date.getFullYear()}-${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}-${padTwoDigits(date.getHours())}${padTwoDigits(date.getMinutes())}${padTwoDigits(date.getSeconds())}-${suffix}`;
+  // Machine file names use UTC with a Z so they sort and travel the same way on every device.
+  return `${date.getUTCFullYear()}-${padTwoDigits(date.getUTCMonth() + 1)}-${padTwoDigits(date.getUTCDate())}-${padTwoDigits(date.getUTCHours())}${padTwoDigits(date.getUTCMinutes())}${padTwoDigits(date.getUTCSeconds())}Z-${suffix}`;
 }

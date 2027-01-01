@@ -33,6 +33,7 @@ import {
 import { useCallback, useDeferredValue, useId, useMemo, useState } from 'react';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { foldSearchText } from '../domain/inputSanitization';
+import { formatLocalTime } from '../domain/localeFormatter';
 import {
   buildPromptsCatalogManifest,
   isValidPromptsManifest,
@@ -402,7 +403,7 @@ export function PromptsDirectoryScreen({
             <span aria-hidden="true">·</span>
             <span className="font-mono text-[11px]">
               Source: {sourceOrigin === 'live_scan' ? 'Live /prompts/ scan' : 'Bundled snapshot'} ·
-              Checked {new Date(manifest.scannedAtIso).toLocaleTimeString('en-US')}
+              Checked {formatLocalTime(manifest.scannedAtIso)}
             </span>
           </div>
 

@@ -18,6 +18,7 @@ import type { RollingBackupMeta } from '../../app/ports/storageProtection';
 import type { BackupDrillSummary, SnapshotDiffSummary } from '../../domain/snapshotCompare';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 
 export const MUTED = 'text-[var(--workspace-muted)]';
 export const INK = 'text-[var(--workspace-ink)]';
@@ -56,7 +57,7 @@ export const RESTORE_REPLACES_NOTICE =
 export const DELETE_VAULT_ERROR = 'Could not delete this Backup Copy. Try again.';
 
 export function restoreBackupButtonName(kindLabel: string, timestampIso: string, byteSize: number): string {
-  return `Restore ${kindLabel} from ${new Date(timestampIso).toLocaleString('en-US')}, ${formatByteSizePure(byteSize)}`;
+  return `Restore ${kindLabel} from ${formatLocalDateTime(timestampIso)}, ${formatByteSizePure(byteSize)}`;
 }
 
 export type OpenedBackup = VaultBackupMetadata & { inspection: PreRestoreArchiveInspection };
