@@ -296,7 +296,17 @@ export interface CareContact {
   notes?: string;
 }
 
-export interface WorkspaceSettings {
+/** Optional vet, emergency and barn sitter details on the workspace settings. */
+export interface CareContactsSettings {
+  /** Optional vet details. Kept only when the keeper fills them in. */
+  vetContact?: CareContact;
+  /** Optional emergency contact, separate from the owner details above. */
+  emergencyContact?: CareContact;
+  /** Optional barn sitter details for the care sheet. */
+  backupSitterContact?: CareContact;
+}
+
+export interface WorkspaceSettings extends CareContactsSettings {
   id: string;
   workspaceName: string;
   breederName: string;
@@ -332,12 +342,6 @@ export interface WorkspaceSettings {
   breederZip?: string;
   breederCountry?: string;
   breederWebsite?: string;
-  /** Optional vet details. Kept only when the keeper fills them in. */
-  vetContact?: CareContact;
-  /** Optional emergency contact, separate from the owner details above. */
-  emergencyContact?: CareContact;
-  /** Optional barn sitter details for the care sheet. */
-  backupSitterContact?: CareContact;
   showcaseTagline?: string;
   calendarSync?: CalendarSyncSettings;
   /** Species codes, identifier field and pair order used by the calendar importer. */
