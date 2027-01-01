@@ -114,7 +114,7 @@ export function useSyncCloudActions(
     }, BACKGROUND_CLOUD_SYNC_DELAY_MS);
   }, [executeCloudAppFolderSync]);
   // Retrigger the background scheduler when effective connectivity returns: the browser online
-  // event or Manual Offline Mode turning off. The existing offline check gates it, so a save made
+  // event or Pause App Updates turning off. The existing offline check gates it, so a save made
   // while offline or manual-offline waits until the device is actually online.
   const { isEffectivelyOnline } = useConnectivityStatus();
   const wasEffectivelyOnlineRef = useRef(isEffectivelyOnline);

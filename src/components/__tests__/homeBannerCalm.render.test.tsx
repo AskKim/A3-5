@@ -165,7 +165,7 @@ describe('HOME-BANNER-CALM-1 home notices', () => {
     expect(within(notices).getByLabelText('Device Capability & Memory Profile')).toBeTruthy();
     expect(within(notices).queryByRole('status', { name: 'Backup reminder' })).toBeNull();
     expect(within(notices).queryByRole('status', { name: 'Pause App Updates' })).toBeNull();
-    expect(notices.textContent ?? '').not.toMatch(/Updates paused|Manual Offline Mode/);
+    expect(notices.textContent ?? '').not.toMatch(/Updates paused|Offline held/);
     const toggle = within(notices).getByRole('button', { name: '2 more notices' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 

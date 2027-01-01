@@ -186,7 +186,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
       )}
     </div>
 
-    {/* OPFS Retired Animals Auto-Offload */}
+    {/* Device Storage: Retired Animals Auto-Offload */}
     <div className={`pt-2 ${CLASSES.f} text-xs`}>
       <label className="flex items-start gap-2.5 cursor-pointer min-h-[44px]">
         <input
@@ -200,8 +200,8 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             Auto-offload Sold &amp; Deceased animals in this browser
           </span>
           <span className="text-xs text-[var(--workspace-muted)] block mt-0.5">
-            Moves their photos and care logs out of your active herd. They stay in this browser
-            until you delete them, so this does not free site storage.
+            Moves their photos and care logs out of your active herd. They stay in Device Storage
+            until you delete them, so this does not free space.
           </span>
         </span>
       </label>

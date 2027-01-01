@@ -1033,7 +1033,7 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
   });
 });
 
-describe('Manual Offline Mode navigation (OFFLINE-NET-1)', () => {
+describe('Pause App Updates navigation (OFFLINE-NET-1)', () => {
   function tellWorker(worker: WorkerBoot, on: boolean): void {
     worker.listenerFor('message')({ data: { type: 'OFFLINE', on } } as unknown as Event);
   }
@@ -1114,7 +1114,7 @@ describe('Manual Offline Mode navigation (OFFLINE-NET-1)', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('does not fetch the OCR engine while Manual Offline Mode is on', async () => {
+  it('does not fetch the OCR engine while Pause App Updates is on', async () => {
     const { match } = stubCaches({ match: async () => undefined });
     const fetchMock = vi.fn(async () => new Response('fresh engine', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
@@ -1372,11 +1372,11 @@ describe('worker lifecycle messages', () => {
   });
 });
 
-describe('batch 3: Manual Offline leaks and portal detection (7-1/7-3)', () => {
+describe('batch 3: Pause App Updates leaks and portal detection (7-1/7-3)', () => {
   const offline = (worker: WorkerBoot) =>
     worker.listenerFor('message')({ data: { type: 'OFFLINE', on: true } } as unknown as Event);
 
-  it('diagnostics/on-demand cache misses refuse the network while Manual Offline is on', async () => {
+  it('diagnostics/on-demand cache misses refuse the network while Pause App Updates is on', async () => {
     stubCaches({ match: async () => undefined });
     const fetchMock = vi.fn(async () => new Response('chunk'));
     vi.stubGlobal('fetch', fetchMock);
@@ -1400,7 +1400,7 @@ describe('batch 3: Manual Offline leaks and portal detection (7-1/7-3)', () => {
     expect(put).not.toHaveBeenCalled();
   });
 
-  it('build.json and FRESH_PRECACHE do not reach the network while Manual Offline is on', async () => {
+  it('build.json and FRESH_PRECACHE do not reach the network while Pause App Updates is on', async () => {
     stubCaches({});
     const fetchMock = vi.fn(async () => new Response('{}'));
     vi.stubGlobal('fetch', fetchMock);

@@ -202,7 +202,7 @@ describe('feed tag capture before compression', () => {
     expect(result.optimizedImage).toEqual(OPTIMIZED);
   });
 
-  it('does not reach for the scan engine while Manual Offline Mode is on', async () => {
+  it('does not reach for the scan engine while Pause App Updates is on', async () => {
     resetConnectivityStateForTests();
     setManualOfflineMode(true);
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });

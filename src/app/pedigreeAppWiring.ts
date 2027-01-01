@@ -149,7 +149,7 @@ export interface GoogleCalendarClientHooks {
   onServerDateHeader?: (dateHeader: string | null | undefined) => void;
   /** App wiring supplies the Android wrapper's custom-scheme redirect URI when hosted natively. */
   resolveOAuthRedirectUri?: (webRedirectUri: string) => string;
-  /** App wiring supplies the existing Manual Offline Mode switch; absent means online. */
+  /** App wiring supplies the existing Pause App Updates switch; absent means online. */
   isOnline?: () => boolean;
 }
 
@@ -215,7 +215,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
     onRefreshPrecache: async () => {
       await refreshPrecacheThroughServiceWorker();
     },
-    // OFFLINE-NET-2: Manual Offline Mode holds the route-open `/build.json` check.
+    // OFFLINE-NET-2: Pause App Updates holds the route-open `/build.json` check.
     isOnline: getEffectiveOnlineStatus,
   });
 

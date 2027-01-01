@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: With Manual Offline Mode on, the app tells the offline helper (the service
+ * PART 1 — FOR HUMANS: With Pause App Updates on, the app tells the offline helper (the service
  * worker) about the switch when the page starts and when the keeper flips it, so the worker can
  * serve the saved page without asking the server.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -33,7 +33,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('Manual Offline Mode tells the service worker (OFFLINE-NET-1)', () => {
+describe('Pause App Updates tells the service worker (OFFLINE-NET-1)', () => {
   it('posts the switch state to the worker when the keeper flips it', async () => {
     const postMessage = vi.fn();
     stubController(postMessage);

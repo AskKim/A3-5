@@ -190,7 +190,7 @@ function panelProps(port: HealthReferenceVetDocsPort) {
   return {
     speciesName,
     isOnline: true,
-    offlineLinkMessage: 'Turn off Manual Offline Mode to open links.',
+    offlineLinkMessage: 'Turn off Pause App Updates to open links.',
     vetDocs: port,
     openExternalUrl: vi.fn(() => true),
     downloadPdf: vi.fn(async () => undefined),

@@ -70,6 +70,11 @@ export function HerdTidyWizardModal({
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [relinkChoices, setRelinkChoices] = useState<Record<string, string>>({});
   const isMountedRef = useRef(true);
+  const isSubmitting = savingId !== null;
+  const requestClose = () => {
+    if (isSubmitting) return;
+    onClose();
+  };
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -107,18 +112,23 @@ export function HerdTidyWizardModal({
   const safeGroupIndex =
     activeGroups.length === 0 ? 0 : Math.min(groupIndex, activeGroups.length - 1);
   const currentGroup = activeGroups[safeGroupIndex] ?? null;
+  const totalGroupCount = rawGroups.length;
+  const currentGroupNumber = currentGroup
+    ? rawGroups.findIndex((group) => group.code === currentGroup.code) + 1
+    : 0;
 
   useEffect(() => {
     closeBtnRef.current?.focus();
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        if (isSubmitting) return;
         onClose();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [isSubmitting, onClose]);
 
   const findLiveAnimal = (animalId: string | undefined): Animal | undefined => {
     if (!animalId) return undefined;
@@ -134,7 +144,7 @@ export function HerdTidyWizardModal({
   };
 
   const handleSaveStep = async (step: DataHealthFixStep) => {
-    if (!step.animalId || !onSaveAnimalDraft) return;
+    if (!step.animalId || !onSaveAnimalDraft || isSubmitting) return;
     const rawValue = draftValues[step.id] ?? step.currentValue ?? '';
     const check = validateQuickFixInput(step.inputKind, rawValue);
     if (!check.ok) {
@@ -229,7 +239,7 @@ export function HerdTidyWizardModal({
     field: 'sireId' | 'damId',
     nextParentId: string
   ) => {
-    if (!step.animalId || !onSaveAnimalDraft) return;
+    if (!step.animalId || !onSaveAnimalDraft || isSubmitting) return;
     const liveAnimal = findLiveAnimal(step.animalId);
     if (!liveAnimal || liveAnimal.archived || liveAnimal.deletedAtIso) {
       setResolvedIds((prev) => new Set(prev).add(step.id));
@@ -307,6 +317,7 @@ export function HerdTidyWizardModal({
   };
 
   const handleSkip = (step: DataHealthFixStep) => {
+    if (isSubmitting) return;
     setSkippedIds((prev) => new Set(prev).add(step.id));
     setStatusMessage(`Skipped ${step.animalName || 'item'} for now.`);
   };
@@ -324,7 +335,7 @@ export function HerdTidyWizardModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50"
       role="presentation"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) requestClose();
       }}
     >
       <div
@@ -344,16 +355,17 @@ export function HerdTidyWizardModal({
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               {currentGroup
-                ? `Step ${safeGroupIndex + 1} of ${activeGroups.length} · ${totalRemaining} quick item${totalRemaining === 1 ? '' : 's'} left`
+                ? `Step ${currentGroupNumber} of ${totalGroupCount} · ${totalRemaining} quick item${totalRemaining === 1 ? '' : 's'} left${skippedIds.size > 0 ? ` · ${skippedIds.size} skipped` : ''}`
                 : 'All clear! Your herd records look tidy.'}
             </p>
           </div>
           <button
             ref={closeBtnRef}
             type="button"
-            onClick={onClose}
+            onClick={requestClose}
+            disabled={isSubmitting}
             aria-label="Close Tidy Herd wizard"
-            className="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] shrink-0"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -440,7 +452,7 @@ export function HerdTidyWizardModal({
                                     return next;
                                   });
                                 }}
-                                className="w-full min-h-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono"
+                                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono"
                               />
                             )}
                             {step.inputKind === 'text' && (
@@ -458,7 +470,7 @@ export function HerdTidyWizardModal({
                                     return next;
                                   });
                                 }}
-                                className="w-full min-h-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm"
+                                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm"
                               />
                             )}
                             {step.inputKind === 'select-sex' && (
@@ -474,7 +486,7 @@ export function HerdTidyWizardModal({
                                     return next;
                                   });
                                 }}
-                                className="w-full min-h-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm"
+                                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm"
                               >
                                 {sexOptions.map((opt) => (
                                   <option key={opt.value} value={opt.value}>
@@ -486,9 +498,9 @@ export function HerdTidyWizardModal({
                           </div>
                           <button
                             type="button"
-                            disabled={isBusy}
+                            disabled={isSubmitting}
                             onClick={() => void handleSaveStep(step)}
-                            className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold disabled:opacity-50"
+                            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold disabled:opacity-50"
                           >
                             {isBusy ? 'Saving…' : 'Save'}
                           </button>
@@ -532,7 +544,7 @@ export function HerdTidyWizardModal({
                                           return next;
                                         });
                                       }}
-                                      className="w-full min-h-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm"
+                                      className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm"
                                     >
                                       <option value="">Choose a replacement {roleLabel.toLowerCase()}…</option>
                                       {speciesCandidateParents.map((cand) => (
@@ -546,19 +558,19 @@ export function HerdTidyWizardModal({
                                   <div className="flex flex-wrap items-center gap-2">
                                     <button
                                       type="button"
-                                      disabled={isBusy || !selectedParentId}
+                                      disabled={isSubmitting || !selectedParentId}
                                       onClick={() =>
                                         void handleParentLinkRepair(step, field, selectedParentId)
                                       }
-                                      className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
+                                      className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-50"
                                     >
                                       Relink
                                     </button>
                                     <button
                                       type="button"
-                                      disabled={isBusy}
+                                      disabled={isSubmitting}
                                       onClick={() => void handleParentLinkRepair(step, field, '')}
-                                      className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
+                                      className="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                                     >
                                       Clear {roleLabel.toLowerCase()} link
                                     </button>
@@ -585,19 +597,21 @@ export function HerdTidyWizardModal({
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
+                          disabled={isSubmitting}
                           onClick={() => handleSkip(step)}
-                          className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
+                          className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium disabled:opacity-50"
                         >
-                          Skip for now
+                          Skip this item
                         </button>
                         {step.animalId && onOpenAnimal && (
                           <button
                             type="button"
+                            disabled={isSubmitting}
                             onClick={() => {
-                              onClose();
+                              requestClose();
                               onOpenAnimal(step.animalId as string);
                             }}
-                            className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+                            className="min-h-[44px] min-w-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
                           >
                             <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                             <span>Open full profile</span>
@@ -612,10 +626,11 @@ export function HerdTidyWizardModal({
               {hiddenCount > 0 && (
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={() =>
                     setExpandedGroups((prev) => ({ ...prev, [currentGroup.code]: true }))
                   }
-                  className="min-h-11 min-w-11 w-full px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold"
+                  className="min-h-[44px] min-w-[44px] w-full px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold"
                 >
                   Show more ({hiddenCount} more)
                 </button>
@@ -630,18 +645,18 @@ export function HerdTidyWizardModal({
               <>
                 <button
                   type="button"
-                  disabled={safeGroupIndex === 0}
+                  disabled={isSubmitting || safeGroupIndex === 0}
                   onClick={() => setGroupIndex((i) => Math.max(0, i - 1))}
-                  className="min-h-11 min-w-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-4 h-4" aria-hidden="true" />
                   <span>Back</span>
                 </button>
                 <button
                   type="button"
-                  disabled={safeGroupIndex >= activeGroups.length - 1}
+                  disabled={isSubmitting || safeGroupIndex >= activeGroups.length - 1}
                   onClick={() => setGroupIndex((i) => Math.min(activeGroups.length - 1, i + 1))}
-                  className="min-h-11 min-w-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                  className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold inline-flex items-center gap-1 disabled:opacity-40"
                 >
                   <span>Next group</span>
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
@@ -651,10 +666,11 @@ export function HerdTidyWizardModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
-            className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold"
+            onClick={requestClose}
+            disabled={isSubmitting}
+            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold disabled:opacity-50"
           >
-            Close
+            {isSubmitting ? 'Saving…' : currentGroup ? 'Close wizard' : 'Done'}
           </button>
         </div>
       </div>

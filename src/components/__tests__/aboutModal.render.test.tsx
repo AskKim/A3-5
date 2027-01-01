@@ -232,7 +232,7 @@ describe('AboutModal', () => {
     expect(openWindow).not.toHaveBeenCalled();
   });
 
-  it('opens the releases link while Manual Offline Mode is on and the browser is online', () => {
+  it('opens the releases link while Pause App Updates is on and the browser is online', () => {
     setManualOfflineMode(true);
     const openExternalUrl = vi
       .spyOn(getDefaultPedigreeBridge(), 'openExternalUrl')
@@ -259,7 +259,7 @@ describe('AboutModal', () => {
       expect(openExternalUrl).not.toHaveBeenCalled();
       expect(openWindow).not.toHaveBeenCalled();
       expect(screen.getByRole('alert').textContent).toBe(
-        'Turn off Manual Offline Mode to open links.'
+        'Turn off Pause App Updates to open links.'
       );
     } finally {
       Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });

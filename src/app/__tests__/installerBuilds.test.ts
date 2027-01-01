@@ -353,7 +353,7 @@ describe('fetchInstallerBuilds', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it('reports offline without calling fetch while Manual Offline Mode is on (NETWORK-GAIN-LOSS-1-T)', async () => {
+  it('reports offline without calling fetch while Pause App Updates is on (NETWORK-GAIN-LOSS-1-T)', async () => {
     setManualOfflineMode(true);
     try {
       const fetchImpl = vi.fn(async () => jsonResponse({}));
