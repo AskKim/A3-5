@@ -72,8 +72,8 @@ export function DiagnosticsStorageCard(props: DiagnosticsStorageCardProps) {
                       'number' &&
                       resolvedStorageStatus.nativeContainerInfo.webViewMajorVersion < 109)) && (
                     <div className="font-sans text-[11px] text-[var(--workspace-terracotta)] font-medium">
-                      WebView &lt;109 detected: OPFS is unavailable in this WebView; using
-                      IndexedDB/SQLite fallback safely.
+                      Older WebView detected: Device Storage is limited here; using safe basic
+                      storage.
                     </div>
                   )}
                   {typeof resolvedStorageStatus.nativeContainerInfo.vaultSnapshotCount ===
@@ -136,7 +136,7 @@ export function DiagnosticsStorageCard(props: DiagnosticsStorageCardProps) {
           role="status"
           className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
         >
-          <strong>Emergency Session Trace Active ({emergencyTraceCount}):</strong> Primary browser storage
+          <strong>Emergency Session Trace Active ({emergencyTraceCount}):</strong> Device Storage
           could not accept one or more crash entries, so compact traces were preserved in{' '}
           <span className="font-mono">sessionStorage</span> and merged into the log viewer below.
         </div>

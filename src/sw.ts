@@ -220,7 +220,7 @@ self.addEventListener('fetch', (event) => {
     url.origin === self.location.origin &&
     /\/build\.json$/.test(url.pathname)
   ) {
-    // Manual Offline Mode means no network at all, update checks included (Helium 7-1).
+    // Pause App Updates means no network at all, update checks included (Helium 7-1).
     fetchEvent.respondWith(
       (async () =>
         (await isManualOffline())
@@ -246,7 +246,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 // OFFLINE-SW-PRECACHE-1: the manifest is listed here but installed from the listener below, which
-// reads Manual Offline Mode first. An ungated precacheAndRoute would fetch every new-build file in
+// reads Pause App Updates first. An ungated precacheAndRoute would fetch every new-build file in
 // the background while the switch is on.
 const precacheController = new PrecacheController();
 precacheController.addToCacheList(self.__WB_MANIFEST);
@@ -303,7 +303,7 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
 }
 
 /**
- * Manual Offline Mode (OFFLINE-NET-1). A worker cannot read the page's `localStorage`, so the page
+ * Pause App Updates (OFFLINE-NET-1). A worker cannot read the page's `localStorage`, so the page
  * posts `{ type: 'OFFLINE', on }` at boot and on every toggle. The flag stays in memory and
  * is mirrored in its own small cache so a restarted worker still knows the switch; the cache name
  * is outside the workbox/precache purge pattern.
@@ -376,7 +376,7 @@ self.addEventListener('install', (event) => {
     (async () => {
       if (await isManualOffline()) {
         await cacheOfflineHelperMarker();
-        throw new Error('Manual Offline Mode: precache install deferred');
+        throw new Error('Pause App Updates: precache install deferred');
       }
       await clearOfflineHelperDownloaded();
       // Workbox calls waitUntil on the event it receives; this event is already held by the outer
@@ -431,7 +431,7 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     const offline = await isManualOffline();
     const useCache = offline || !freshReload;
     let cached = useCache ? await caches.match(shell, { ignoreSearch: true }) : undefined;
-    // IMP-618: ask the origin FIRST, and keep the precache for a dead network. While Manual Offline
+    // IMP-618: ask the origin FIRST, and keep the precache for a dead network. While Pause App
     // Mode is on the origin is not asked at all: the cached shell answers the navigation.
     if (!offline) {
       try {
@@ -495,7 +495,7 @@ function cacheFirst(cacheName: string): RouteHandlerCallback {
       cached = undefined;
     }
     if (cached) return cached;
-    // Manual Offline Mode holds the fetch for the OCR engine: a cache miss must not reach
+    // Pause App Updates holds the fetch for the OCR engine: a cache miss must not reach
     // the network, so a scan started offline stops instead of downloading the engine.
     if (await isManualOffline()) {
       return new Response('', { status: 503, statusText: 'Service Unavailable' });

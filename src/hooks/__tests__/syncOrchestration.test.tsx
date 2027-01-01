@@ -555,7 +555,7 @@ describe('cloud app-folder sync', () => {
     );
   });
 
-  it('retriggers the background scheduler when Manual Offline Mode is turned off after an offline save', async () => {
+  it('retriggers the background scheduler when Pause App Updates is turned off after an offline save', async () => {
     vi.useFakeTimers();
     setManualOfflineMode(true);
     cloud.state.mockReturnValue(

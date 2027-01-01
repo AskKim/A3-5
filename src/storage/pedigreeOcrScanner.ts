@@ -353,7 +353,7 @@ async function scanRasterBlobForPedigree(params: {
       confidence = 86;
       engine = 'native-text-detector';
     } else if (!getEffectiveOnlineStatus()) {
-      // Manual Offline Mode: native detector already had its chance; do not reach for
+      // Pause App Updates: native detector already had its chance; do not reach for
       // the (possibly uncached) tesseract assets.
       if (nativeRes.rawText.trim()) {
         rawText = nativeRes.rawText;

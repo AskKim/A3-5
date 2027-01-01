@@ -173,7 +173,7 @@ describe('clock skew', () => {
   });
 });
 
-describe('manual offline mode and connectivity snapshot', () => {
+describe('Pause App Updates and connectivity snapshot', () => {
   it('starts online and reports why', () => {
     const snap = getConnectivitySnapshot();
     expect(snap.isEffectivelyOnline).toBe(true);
@@ -187,7 +187,7 @@ describe('manual offline mode and connectivity snapshot', () => {
     expect(snap.manualOffline).toBe(true);
     expect(snap.isEffectivelyOnline).toBe(false);
     expect(snap.reason).toBe('manual_offline');
-    expect(snap.probeDetail).toContain('Manual App Offline Mode');
+    expect(snap.probeDetail).toContain('Pause App Updates');
     expect(window.localStorage.getItem('pedigree_manual_offline_v1')).toBe('true');
 
     setManualOfflineMode(false);
@@ -205,7 +205,7 @@ describe('manual offline mode and connectivity snapshot', () => {
 
   it('NETWORK-GAIN-LOSS-1: clears the active manual-offline notice when the switch turns off without a probe', () => {
     setManualOfflineMode(true);
-    expect(getConnectivitySnapshot().probeDetail).toContain('Manual App Offline Mode active');
+    expect(getConnectivitySnapshot().probeDetail).toContain('Pause App Updates is on');
     setManualOfflineMode(false);
     expect(getConnectivitySnapshot().probeDetail).toBe('');
     expect(getConnectivitySnapshot().probeStatus).toBe('idle');
@@ -232,7 +232,7 @@ describe('probeNetworkConnectivity', () => {
     json: async () => body,
   });
 
-  it('skips the probe entirely in manual offline mode', async () => {
+  it('skips the probe entirely in Pause App Updates', async () => {
     setManualOfflineMode(true);
     const fetchImpl = vi.fn();
     const snap = await probeNetworkConnectivity({ fetchImpl: fetchImpl as unknown as typeof fetch });

@@ -81,7 +81,7 @@ export async function clearDeploymentWorkerAndCaches(
   if (scope && typeof caches !== 'undefined') {
     try {
       for (const name of await caches.keys()) {
-        // Keeper state, not build output: the Manual Offline flag and unimported shared
+        // Keeper state, not build output: the Pause App Updates flag and unimported shared
         // files survive every purge except a factory wipe (Helium 7-2).
         if (
           preserveKeeperCaches &&
