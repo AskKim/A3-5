@@ -20,7 +20,7 @@ import { PrintPreviewModal } from './PrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
 import { ReportsDirectory } from './reportsScreen/ReportsDirectory';
 import { buildLossTrendSummary } from '../domain/lossTrendSummary';
-import { buildBarnSitterSheetHtml, buildFullBinderPack } from '../domain/models';
+import { buildBarnSitterSheetHtml, buildCareSheetContacts, buildFullBinderPack } from '../domain/models';
 import { buildBlankIntakeSheetHtml } from '../domain/blankIntakeSheet';
 import { isSameSpecies } from '../domain/models/helpers/displayText';
 import { ReportsPreview } from './reportsScreen/ReportsPreview';
@@ -117,14 +117,9 @@ export function ReportsScreen(props: ReportsScreenProps) {
                   animalPhotos: props.snapshot.animalPhotos,
                   speciesName,
                   workspaceName: props.snapshot.settings.workspaceName,
-                  emergencyContacts: [
-                    {
-                      name: props.snapshot.settings.breederName,
-                      phone: props.snapshot.settings.breederPhone,
-                      email: props.snapshot.settings.breederEmail,
-                      address: props.snapshot.settings.breederAddress,
-                    },
-                  ],
+                  // Shared optional contacts (T4-00). When none are saved the sheet prints blank
+                  // write-in lines; the owner's own details are never used as an emergency contact.
+                  emergencyContacts: buildCareSheetContacts(props.snapshot.settings),
                 });
                 state.setPrintPreview({
                   title: doc.title,
