@@ -9,35 +9,16 @@
  * and `requestQuickJumpOpen`.
  */
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import {
-  ArrowDownUp,
-  BookOpen,
-  Calendar,
-  CalendarCheck,
-  Dna,
-  DollarSign,
-  FileBarChart2,
-  GitFork,
-  Home,
-  ListChecks,
-  ListFilter,
-  Menu,
-  Package,
-  RotateCcw,
-  Scale,
-  Search,
-  Settings,
-  SlidersHorizontal,
-  Sparkles,
-  StickyNote,
-  TrendingUp,
-  Trophy,
-  Users,
-  X,
-  type LucideIcon,
-} from 'lucide-react';
+import { Menu, RotateCcw, Search, SlidersHorizontal, X, type LucideIcon } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { resolveActiveNavRoute } from '../app/activeNavParent';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
+import {
+  isNavDestinationEnabled,
+  listNavDestinations,
+  resolveActiveNavRoute,
+  type NavDestination,
+} from '../app/activeNavParent';
+import { NAV_ICONS } from './navCatalogIcons';
 import { requestQuickJumpOpen } from '@utils/quickJumpTrigger';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import {
@@ -47,7 +28,6 @@ import {
   saveMobileNavSlots,
   swapMobileNavSlot,
 } from '../domain/mobileNavPrefs';
-import { ROUTES } from './routes';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
 
 interface MobileNavEntry {
@@ -56,27 +36,7 @@ interface MobileNavEntry {
   Icon: LucideIcon;
 }
 
-const MOBILE_NAV_CATALOG: readonly MobileNavEntry[] = [
-  { id: ROUTES.home, label: 'All Species', Icon: Home },
-  { id: ROUTES.dashboard, label: 'Dashboard', Icon: CalendarCheck },
-  { id: ROUTES.herd, label: 'Herd', Icon: ListFilter },
-  { id: ROUTES.breeding, label: 'Breeding', Icon: Sparkles },
-  { id: ROUTES.pedigree, label: 'Pedigree', Icon: GitFork },
-  { id: ROUTES.reports, label: 'Reports', Icon: FileBarChart2 },
-  { id: ROUTES.tasks, label: 'Tasks', Icon: ListChecks },
-  { id: ROUTES.calendar, label: 'Calendar', Icon: Calendar },
-  { id: ROUTES.shows, label: 'Shows', Icon: Trophy },
-  { id: ROUTES.growth, label: 'Growth', Icon: TrendingUp },
-  { id: ROUTES.bench, label: 'Bench', Icon: Scale },
-  { id: ROUTES.memo, label: 'Memo', Icon: StickyNote },
-  { id: ROUTES.genetics, label: 'Genetics', Icon: Dna },
-  { id: ROUTES.feed, label: 'Feed', Icon: Package },
-  { id: ROUTES.economics, label: 'Economics', Icon: DollarSign },
-  { id: ROUTES.crm, label: 'CRM', Icon: Users },
-  { id: ROUTES.journal, label: 'Journal', Icon: BookOpen },
-  { id: ROUTES.importExport, label: 'Import', Icon: ArrowDownUp },
-  { id: ROUTES.settings, label: 'Settings', Icon: Settings },
-];
+const MOBILE_NAV_DESTINATIONS: readonly NavDestination[] = listNavDestinations('mobile');
 
 export function MobileBottomNavEnhanced({
   route,
@@ -86,6 +46,8 @@ export function MobileBottomNavEnhanced({
   onNavigate: (route: WorkspaceRoute) => void;
 }) {
   const activeRoute = resolveActiveNavRoute(route);
+  // Subscribe to browser-local sandbox module overrides so nav entries re-render on toggle.
+  const sandboxOverrides = useSandboxModuleOverrides();
   const sheetId = useId();
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [savedSlots, setSavedSlots] = useState<string[] | null>(() => loadMobileNavSlots());
@@ -109,8 +71,15 @@ export function MobileBottomNavEnhanced({
   }, [route]);
 
   const enabledEntries = useMemo(
-    () => MOBILE_NAV_CATALOG.filter((entry) => isAppRouteEnabled(entry.id)),
-    []
+    () =>
+      MOBILE_NAV_DESTINATIONS.filter((entry) =>
+        isNavDestinationEnabled(entry, isAppRouteEnabled)
+      ).map((entry) => ({
+        id: entry.id as WorkspaceRoute,
+        label: entry.label,
+        Icon: NAV_ICONS[entry.icon],
+      })),
+    [sandboxOverrides]
   );
   const entryById = useMemo(
     () => new Map<WorkspaceRoute, MobileNavEntry>(enabledEntries.map((entry) => [entry.id, entry])),

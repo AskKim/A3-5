@@ -72,23 +72,23 @@ interface Door {
  * a row for a route that no longer exists is also a failure.
  */
 const ROUTE_DOORS: Readonly<Record<string, Door>> = {
-  home: { control: 'All Species nav item', file: 'src/components/PrimaryNav.tsx', needle: 'ROUTES.home' },
+  home: { control: 'All Species nav item', file: 'src/app/activeNavParent.ts', needle: "id: 'home'" },
   dashboard: {
     control: 'Dashboard nav item',
-    file: 'src/components/PrimaryNav.tsx',
-    needle: 'ROUTES.dashboard',
+    file: 'src/app/activeNavParent.ts',
+    needle: "id: 'dashboard'",
   },
   // Rendered check below: `ROUTES.herd` stays in the item list even if the Herd link is hidden.
   herd: { control: 'Herd nav item', file: 'src/components/PrimaryNav.tsx' },
   breeding: {
     control: 'Breeding nav item',
-    file: 'src/components/PrimaryNav.tsx',
-    needle: 'ROUTES.breeding',
+    file: 'src/app/activeNavParent.ts',
+    needle: "id: 'breeding'",
   },
   pedigree: {
     control: 'Pedigree nav item',
-    file: 'src/components/PrimaryNav.tsx',
-    needle: 'ROUTES.pedigree',
+    file: 'src/app/activeNavParent.ts',
+    needle: "id: 'pedigree'",
   },
   settings: { control: 'Settings button in the header', file: 'src/App.tsx', needle: 'ROUTES.settings' },
   // Rendered check below: `onOpenBench` survives in the props even if the Bench button is gone.

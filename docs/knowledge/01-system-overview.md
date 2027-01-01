@@ -101,18 +101,18 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1438 TypeScript/TSX/CSS files, 293,131 lines.
-- **Tests:** 1134 test files, 327,636 lines, run by Vitest.
-- **Module split:** 1537 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1424 content-specific modules.
+- **Source files:** 1439 TypeScript/TSX/CSS files, 293,458 lines.
+- **Tests:** 1135 test files, 327,791 lines, run by Vitest.
+- **Module split:** 1538 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1425 content-specific modules.
 - **npm scripts:** 112 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 725 | 131,333 |
+| `src/components/` | 726 | 131,348 |
 | `src/domain/` | 380 | 92,363 |
 | `src/storage/` | 109 | 26,853 |
 | `src/hooks/` | 131 | 23,444 |
-| `src/app/` | 70 | 10,051 |
+| `src/app/` | 70 | 10,363 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,346 |
 | `src/App.tsx/` | 1 | 1,660 |
@@ -139,9 +139,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 109 | 7.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 131 | 8.5% |
-| UI screens (`src/components/`) | 725 | 47.2% |
+| UI screens (`src/components/`) | 726 | 47.2% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1537 | 100% |
+| **Total** | 1538 | 100% |
 
 <!-- /KB:GENERATED:MODULE_SPLIT -->
 

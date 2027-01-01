@@ -70,8 +70,20 @@ describe('nav bars — one track per rendered button', () => {
       within(phone)
         .getAllByRole('button')
         .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
-    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']);
-    expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
+    ).toEqual([
+      'All Species',
+      'Dashboard',
+      'Herd',
+      'Breeding Record',
+      'Pedigree',
+      'Tasks',
+      'Bench',
+      'Memo Pad',
+      'Import',
+      'Settings',
+    ]);
+    // Growth is hidden (HIDE-GROWTH-1), so its mobile button leaves with the module.
+    expect(within(phone).queryByRole('button', { name: 'Growth' })).toBeNull();
   });
 
   it('keeps Settings pressable in the 1024 header with the Manual Offline pill showing (C21 follow-up)', () => {
@@ -208,7 +220,7 @@ describe('nav bars — the active parent', () => {
     const phone = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
     const breedingButton = within(phone)
       .getAllByRole('button')
-      .find((button) => button.textContent === 'Breeding');
+      .find((button) => button.textContent === 'Breeding Record');
     expect(breedingButton?.getAttribute('aria-current')).toBe('page');
   });
 
