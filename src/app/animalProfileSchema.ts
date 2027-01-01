@@ -101,7 +101,7 @@ const OPTIONAL_ANIMAL_PROFILE_FIELDS = [
 
 export function normalizeAnimalProfileRecord(
   input: Partial<Animal>,
-  fallbackSpecies = 'Rabbit'
+  fallbackSpecies = ''
 ): Animal {
   const now = nowIsoUtc();
   const species = (input.species || '').trim() || fallbackSpecies;
@@ -155,13 +155,13 @@ export function normalizeAnimalProfileRecord(
 
 export function validateAnimalProfile(
   input: Partial<Animal>,
-  fallbackSpecies = 'Rabbit'
+  fallbackSpecies = ''
 ): { ok: boolean; errors: string[]; record: Animal } {
   const record = normalizeAnimalProfileRecord(input, fallbackSpecies);
   const errors: string[] = [];
 
   if (!record.name && !record.tattoo) {
-    errors.push('Animal profile requires at least a name or tattoo/ear ID.');
+    errors.push('Animal profile requires at least a name or ID/tag/tattoo.');
   }
   if (!record.species) {
     errors.push('Animal profile requires a species.');
@@ -185,7 +185,7 @@ export function serializeAnimalProfiles(profiles: Animal[]): string {
     format: 'pedigree-animal-profiles',
     schemaVersion: ANIMAL_PROFILE_SCHEMA_VERSION,
     exportedAtIso: nowIsoUtc(),
-    profiles: profiles.map((p) => normalizeAnimalProfileRecord(p, p.species || 'Rabbit')),
+    profiles: profiles.map((p) => normalizeAnimalProfileRecord(p, p.species || '')),
   };
   return JSON.stringify(envelope);
 }
