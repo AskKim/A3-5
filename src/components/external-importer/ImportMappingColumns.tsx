@@ -84,7 +84,11 @@ export function ImportMappingColumns(props: ImportMappingColumnsProps) {
               0
             );
             const unmappedCols = preview.csvTables.reduce(
-              (sum, t) => sum + t.columns.filter((c) => !c.assignedField && !c.rebuiltByApp).length,
+              (sum, t) =>
+                sum +
+                t.columns.filter(
+                  (c) => !c.assignedField && !c.rebuiltByApp && !c.customFieldId
+                ).length,
               0
             );
             const dataCols = totalCols - rebuiltCols;
@@ -93,7 +97,9 @@ export function ImportMappingColumns(props: ImportMappingColumnsProps) {
               new Set(
                 preview.csvTables.flatMap((t) =>
                   t.columns
-                    .filter((c) => !c.assignedField && !c.rebuiltByApp)
+                    .filter(
+                      (c) => !c.assignedField && !c.rebuiltByApp && !c.customFieldId
+                    )
                     .map((c) => c.header)
                 )
               )
@@ -448,17 +454,19 @@ export function ImportMappingColumns(props: ImportMappingColumnsProps) {
                       (c) => c.rebuiltByApp && !c.assignedField
                     ).length;
                     const tableUnmapped = table.columns.filter(
-                      (c) => !c.assignedField && !c.rebuiltByApp
+                      (c) => !c.assignedField && !c.rebuiltByApp && !c.customFieldId
                     ).length;
-                    const tableMapped = table.columns.filter((c) => c.assignedField).length;
+                    const tableMapped = table.columns.filter(
+                      (c) => c.assignedField || c.customFieldId
+                    ).length;
                     const tableMappedSummary = [
                       `${tableMapped} mapped`,
                       ...(tableRebuilt > 0 ? [`${tableRebuilt} rebuilt by the app`] : []),
                       ...(tableUnmapped > 0 ? [`${tableUnmapped} not imported`] : []),
                     ].join(', ');
                     const sortedCols = [...table.columns].sort((a, b) => {
-                      const aUnmapped = a.assignedField || a.rebuiltByApp ? 1 : 0;
-                      const bUnmapped = b.assignedField || b.rebuiltByApp ? 1 : 0;
+                      const aUnmapped = a.assignedField || a.rebuiltByApp || a.customFieldId ? 1 : 0;
+                      const bUnmapped = b.assignedField || b.rebuiltByApp || b.customFieldId ? 1 : 0;
                       return aUnmapped - bUnmapped;
                     });
                     return (
@@ -480,10 +488,12 @@ export function ImportMappingColumns(props: ImportMappingColumnsProps) {
                         <div className="max-h-72 overflow-y-auto divide-y divide-[var(--workspace-border)] scrollbar-themed">
                           {sortedCols.map((col, colIdx) => {
                             const selectId = `${baseId}-colmap-${table.entryPath}-${colIdx}`;
-                            const isMapped = Boolean(col.assignedField);
+                            const isCustom = Boolean(col.customFieldId);
+                            const isMapped = Boolean(col.assignedField || col.customFieldId);
                             const isRebuilt = Boolean(col.rebuiltByApp && !isMapped);
-                            const columnLabel =
-                              (col.assignedField && fieldLabels.get(col.assignedField)) || col.header;
+                            const columnLabel = isCustom
+                              ? `Custom field: ${col.customFieldId}`
+                              : (col.assignedField && fieldLabels.get(col.assignedField)) || col.header;
                             return (
                               <div
                                 key={`${table.entryPath}::${col.header}`}
@@ -511,9 +521,11 @@ export function ImportMappingColumns(props: ImportMappingColumnsProps) {
                                       }`}
                                     >
                                       {isMapped
-                                        ? col.isUserOverride
-                                          ? 'Set by you'
-                                          : 'Matched for you'
+                                        ? isCustom
+                                          ? 'Kept as custom field'
+                                          : col.isUserOverride
+                                            ? 'Set by you'
+                                            : 'Matched for you'
                                         : isRebuilt
                                           ? 'Rebuilt by the app'
                                           : 'Not mapped yet'}
@@ -529,6 +541,10 @@ export function ImportMappingColumns(props: ImportMappingColumnsProps) {
                                 {isRebuilt ? (
                                   <p className={`sm:w-60 ${CLASSES.b}`}>
                                     {col.rebuiltByApp}
+                                  </p>
+                                ) : isCustom ? (
+                                  <p className={`sm:w-60 ${CLASSES.b}`}>
+                                    Saved on this animal as its custom field.
                                   </p>
                                 ) : (
                                   <select

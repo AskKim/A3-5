@@ -33,6 +33,7 @@ import {
 } from './shared';
 import { pedigreeImportEntityId } from './types';
 import type { ParsedCellMeta } from './types';
+import { sanitizeAnimalCustomFields, type AnimalCustomFieldsMap } from '../../customSpeciesFields';
 import { detectSpeciesFromText, findLikelyNameMatch } from './textParsing';
 
     interface PendingCsvParentRow {
@@ -195,6 +196,8 @@ export function createPedigreeImportState(
         confirmedCarrierOf?: string[];
         suspectedCarrierOf?: string[];
         clearedCarrierOf?: ClearedCarrierRecord[];
+        /** Raw `custom:<id>` cells from the roster, typed against the species definitions below. */
+        customFields?: AnimalCustomFieldsMap;
       },
       seedHint: string,
       defaultBreed = '',
@@ -202,6 +205,10 @@ export function createPedigreeImportState(
       countDuplicateRows = false
     ): Animal => {
       const spLower = species.trim().toLowerCase();
+      const speciesProfile = workingSpeciesProfiles.find((p) => isSameSpecies(p.name, species));
+      const incomingCustomFields = meta.customFields
+        ? sanitizeAnimalCustomFields(speciesProfile?.customFields, meta.customFields)
+        : undefined;
       let collisionTagKey = '';
       const lookupCandidates = [meta.tattoo, meta.registrationNumber, meta.name]
         .map((t) => (t || '').trim().toLowerCase())
@@ -334,6 +341,13 @@ export function createPedigreeImportState(
             if (!existing.clearedCarrierOf?.length && meta.clearedCarrierOf?.length) {
               existing.clearedCarrierOf = meta.clearedCarrierOf;
             }
+            if (incomingCustomFields) {
+              const merged = { ...(existing.customFields || {}) };
+              for (const [id, value] of Object.entries(incomingCustomFields)) {
+                if (merged[id] === undefined || merged[id] === '') merged[id] = value;
+              }
+              existing.customFields = merged;
+            }
             if (existing.sex === 'Unknown' && meta.sex !== 'Unknown') existing.sex = meta.sex;
             if (meta.updatedAt && (!existing.updatedAt || meta.updatedAt > existing.updatedAt)) {
               existing.updatedAt = meta.updatedAt;
@@ -438,6 +452,7 @@ export function createPedigreeImportState(
         ...(meta.confirmedCarrierOf?.length ? { confirmedCarrierOf: meta.confirmedCarrierOf } : {}),
         ...(meta.suspectedCarrierOf?.length ? { suspectedCarrierOf: meta.suspectedCarrierOf } : {}),
         ...(meta.clearedCarrierOf?.length ? { clearedCarrierOf: meta.clearedCarrierOf } : {}),
+        ...(incomingCustomFields ? { customFields: incomingCustomFields } : {}),
         ...(meta.importShowName ? { importShowName: meta.importShowName } : {}),
         ...(meta.importShowAward ? { importShowAward: meta.importShowAward } : {}),
         sireId: '',
