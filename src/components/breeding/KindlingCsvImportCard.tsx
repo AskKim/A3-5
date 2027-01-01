@@ -162,6 +162,7 @@ export function KindlingCsvImportCard({
       }, { createPlaceholderParents: true });
       setPendingPlan(plan);
     } catch (err) {
+      // The reason is not lost: failKindlingImport shows it in the card's visible error state.
       failKindlingImport(err);
     } finally {
       setCreatingPlaceholders(false);

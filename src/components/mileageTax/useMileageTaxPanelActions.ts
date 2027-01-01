@@ -151,6 +151,7 @@ export function useMileageTaxPanelActions(
     try {
       await downloadTextFile(`${slug}-mileage-tax-${yr}.csv`, csv, 'text/csv;charset=utf-8');
     } catch {
+      // The reason is not lost: the download failure is shown in the panel's visible export error.
       setExportError(
         'The mileage CSV could not be saved. Check the download settings in your browser, then try again.'
       );
