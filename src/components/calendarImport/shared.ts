@@ -53,7 +53,7 @@ export interface CalendarImportTaskApplyRow {
 }
 
 export const ICS_READ_TIMEOUT_MS = 30_000;
-export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
+export { MAX_ICS_FILE_BYTES } from '../../domain/inputSanitization';
 export const MAX_ICS_LINES = 10_000;
 export const MAX_ICS_EVENTS = 1_000;
 
