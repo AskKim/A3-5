@@ -48,6 +48,27 @@ export function DashboardLayoutPresetsBar({
     setStatusMessage('Showing all enabled dashboard blocks.');
   };
 
+  // Deduplicate presets that resolve to the same caption so no two buttons are
+  // indistinguishable (e.g. "Tasks + Breedings" appearing twice). Prefer the
+  // active preset when it would otherwise be dropped as a duplicate.
+  const captionsSeen = new Set<string>();
+  const visiblePresets = DASHBOARD_PRESETS.filter((preset) => {
+    const caption = formatDashboardPresetCaption(preset.id, enabledBlockIds);
+    if (captionsSeen.has(caption)) return false;
+    captionsSeen.add(caption);
+    return true;
+  });
+  if (activePreset !== 'custom' && !visiblePresets.some((p) => p.id === activePreset)) {
+    const activePresetDef = DASHBOARD_PRESETS.find((p) => p.id === activePreset);
+    if (activePresetDef) {
+      const activeCaption = formatDashboardPresetCaption(activePresetDef.id, enabledBlockIds);
+      const idx = visiblePresets.findIndex(
+        (p) => formatDashboardPresetCaption(p.id, enabledBlockIds) === activeCaption
+      );
+      if (idx !== -1) visiblePresets[idx] = activePresetDef;
+    }
+  }
+
   return (
     <div className="space-y-1.5">
       <div className="flex flex-wrap items-center gap-2">
@@ -56,7 +77,7 @@ export function DashboardLayoutPresetsBar({
           aria-label="Dashboard layout presets"
           className="flex flex-wrap items-center gap-2"
         >
-          {DASHBOARD_PRESETS.map((preset) => {
+          {visiblePresets.map((preset) => {
             const isActive = activePreset === preset.id;
             const caption = formatDashboardPresetCaption(preset.id, enabledBlockIds);
             return (

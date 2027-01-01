@@ -21,6 +21,7 @@ import {
   nextTidyTaskDraftIfMissing,
   planWorkspaceTidy,
 } from '../../domain/workspaceTidy';
+import { formatReadableDate } from '../../domain/models';
 
 const TIDY_NOT_CONNECTED_MESSAGE = 'Tidy is not connected to the task list.';
 
@@ -35,18 +36,6 @@ interface TidyPanelProps {
       ) => Promise<boolean> | void)
     | undefined;
   onUpdateSettings?: ((patch: Partial<WorkspaceSettings>) => Promise<boolean> | void) | undefined;
-}
-
-function formatDay(iso: string): string {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!match) return iso;
-  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
 }
 
 export function TidyPanel({
@@ -106,7 +95,7 @@ export function TidyPanel({
           ? 'Cleanup ran and found nothing to remove.'
           : `Removed ${plan.removedCount} old finished ${plan.removedCount === 1 ? 'chore' : 'chores'}.`;
       const reminderLine = scheduledDue
-        ? ` ${TIDY_TASK_TITLE} is in Tasks, due ${formatDay(scheduledDue)}.`
+        ? ` ${TIDY_TASK_TITLE} is in Tasks, due ${formatReadableDate(scheduledDue)}.`
         : ` ${TIDY_TASK_TITLE} is already in Tasks.`;
       setFeedback(`${removedLine}${reminderLine}`);
       setConfirmOpen(false);
@@ -165,7 +154,7 @@ export function TidyPanel({
             >
               {plan.removedTasks.map((task) => (
                 <li key={task.id}>
-                  {task.title} — {formatDay(task.dueDateIso || (task.updatedAt || '').slice(0, 10))}
+                  {task.title} — {formatReadableDate(task.dueDateIso || (task.updatedAt || '').slice(0, 10))}
                 </li>
               ))}
             </ul>

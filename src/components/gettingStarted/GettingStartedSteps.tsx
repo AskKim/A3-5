@@ -181,7 +181,7 @@ type="button" onClick={() => void finishOnboarding(mode)}
               {FIRST_RUN_STORAGE_FULL_SENTENCE}
             </div>
             <button type="button" onClick={onOpenImport} className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95" >
-              Open Recovery &amp; Backups
+              Rescue Toolbox
             </button>
           </div>
         )}

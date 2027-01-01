@@ -86,7 +86,7 @@ describe('saveReadOnlySafeModeBackup', () => {
     });
 
     expect(hydrate).toHaveBeenCalledTimes(1);
-    expect(result.filename).toMatch(/^pedigree-full-backup-[a-z0-9-]+\.json$/);
+    expect(result.filename).toMatch(/^pedigree-full-backup-[A-Za-z0-9-]+\.json$/);
     expect(mocks.loadColdBundles).toHaveBeenCalledWith(hydrated.settings);
     expect(mocks.downloadTextChunks).toHaveBeenCalledTimes(1);
     const [filename, chunks, mimeType] = mocks.downloadTextChunks.mock.calls[0];

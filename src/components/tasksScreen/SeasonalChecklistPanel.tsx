@@ -27,6 +27,8 @@ interface SeasonalChecklistPanelProps {
   seasonalMessage: string;
 }
 
+const INK_LABEL_CLASS = 'text-xs font-semibold text-[var(--workspace-ink)]';
+
 export function SeasonalChecklistPanel({
   seasonalMenuOpen,
   visibleSeasonalPacks,
@@ -46,7 +48,7 @@ export function SeasonalChecklistPanel({
     <>
     {seasonalMenuOpen && (
       <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 space-y-2.5">
-        <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+        <div className={INK_LABEL_CLASS}>
           Choose a seasonal barn checklist to preview
         </div>
         <div className="flex flex-wrap gap-2">
@@ -81,7 +83,7 @@ export function SeasonalChecklistPanel({
             className="rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-canvas)] p-3 space-y-2"
           >
             <div>
-              <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+              <div className={INK_LABEL_CLASS}>
                 {selectedSeasonalPack.label}
               </div>
               <p className="text-[11px] text-[var(--workspace-muted)]">

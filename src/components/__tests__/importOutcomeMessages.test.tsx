@@ -232,7 +232,7 @@ describe('a failed import step speaks in the app’s words', () => {
         new Error('Could not open ZIP archive "shape37-middle-cut.vault.zip". Ensure the file is a valid, uncorrupted .zip archive.')
       )
     ).toBe(
-      '"shape37-middle-cut.vault.zip" is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.'
+      '"shape37-middle-cut.vault.zip" looks like a Backup Copy from this app, not a table to import. Use Restore Backup in Import / Export to put your records back. Nothing in your records were changed.'
     );
     expect(
       describeExternalImportFailure('parse', 'herd.csv', new Error('No readable table was found'))

@@ -11,7 +11,7 @@
 
 import type React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MileageTaxPanel } from '../MileageTaxPanel';
 import type { WorkspaceSnapshot, MileageLog, ShowEvent } from '../../domain/models';
 import type { ClientContact } from '../../domain/models/clientRecords';
@@ -147,8 +147,16 @@ function defaultLogs(): MileageLog[] {
   ];
 }
 
+// Pin the calendar date the panel defaults its tax year and new-trip date to, so the suite does not
+// depend on the real clock or on the year it runs. Only `Date` is faked: timers stay real.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-06-15T12:00:00.000Z'));
+});
+
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   downloadTextFileMock.mockClear();
 });

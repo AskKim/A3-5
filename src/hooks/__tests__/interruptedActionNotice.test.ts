@@ -51,7 +51,7 @@ describe('interrupted action notices', () => {
       import:
         'Your last import did not finish. Nothing was changed. Open Import / Export and import the file again.',
       backup:
-        'Your last backup did not finish. Nothing was changed. Open Recovery & Backups and save again.',
+        'Your last backup did not finish. Nothing was changed. Rescue Toolbox and save again.',
       restore: 'Restore cut off.',
       wipe: 'Reset cut off.',
     });

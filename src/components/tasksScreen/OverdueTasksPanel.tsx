@@ -29,6 +29,10 @@ interface OverdueTasksPanelProps {
   clearOverdueMessage: string;
 }
 
+const CANCEL_BUTTON_CLASS = 'min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold';
+const INK_LABEL_CLASS = 'text-xs font-semibold text-[var(--workspace-ink)]';
+const ROW_CLASS = 'flex flex-wrap gap-2';
+
 export function OverdueTasksPanel({
   snoozableOverdueTasks,
   tomorrowIso,
@@ -70,10 +74,10 @@ export function OverdueTasksPanel({
         aria-label="Confirm push overdue tasks to tomorrow"
         className="rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-canvas)] p-3 space-y-2"
       >
-        <p className="text-xs font-semibold text-[var(--workspace-ink)]">
+        <p className={INK_LABEL_CLASS}>
           {`Move ${snoozableOverdueTasks.length} overdue tasks to ${tomorrowReadable}?`}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className={ROW_CLASS}>
           <button
             type="button"
             onClick={() => void pushAllOverdueToTomorrow()}
@@ -89,7 +93,7 @@ export function OverdueTasksPanel({
               returnFocusToPushTriggerRef.current = true;
               setPushOverdueConfirmOpen(false);
             }}
-            className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+            className={CANCEL_BUTTON_CLASS}
           >
             Cancel
           </button>
@@ -113,7 +117,7 @@ export function OverdueTasksPanel({
         aria-label="Confirm clear outdated and overdue tasks"
         className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 space-y-2"
       >
-        <p role="alert" className="text-xs font-semibold text-[var(--workspace-ink)]">
+        <p role="alert" className={INK_LABEL_CLASS}>
           {`Clear ${outdatedTasks.length} overdue (outdated) ${outdatedTasks.length === 1 ? 'task' : 'tasks'}? ${outdatedTasks.length === 1 ? 'It' : 'They'} will be deleted.`}
         </p>
         <ul aria-label="Overdue tasks to clear" className="list-disc pl-5 text-[11px] text-[var(--workspace-ink)] space-y-0.5">
@@ -127,7 +131,7 @@ export function OverdueTasksPanel({
           Only open tasks due before today are deleted. Completed tasks, tasks due today or later,
           tasks with no due date, and animals are not touched.
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className={ROW_CLASS}>
           <button
             type="button"
             onClick={() => void clearOverdueTasks()}
@@ -141,7 +145,7 @@ export function OverdueTasksPanel({
           <button
             type="button"
             onClick={() => setClearOverdueConfirmOpen(false)}
-            className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold"
+            className={CANCEL_BUTTON_CLASS}
           >
             Cancel
           </button>

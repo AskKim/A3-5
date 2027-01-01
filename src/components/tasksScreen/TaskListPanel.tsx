@@ -51,6 +51,8 @@ interface TaskListPanelProps {
   deleteTriggerRefs: RefObject<Map<string, HTMLButtonElement>>;
 }
 
+const MUTED_CHIP_CLASS = 'max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]';
+
 export function TaskListPanel({
   taskListRef,
   visible,
@@ -196,7 +198,7 @@ export function TaskListPanel({
                   </button>
                 ) : (
                   task.linkedAnimalName && (
-                    <span className="max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]">
+                    <span className={MUTED_CHIP_CLASS}>
                       {task.linkedAnimalName}
                     </span>
                   )
@@ -209,7 +211,7 @@ export function TaskListPanel({
                 {linkedBreedingLabel && (
                   <span
                     aria-label={`Linked breeding ${linkedBreedingLabel}`}
-                    className="max-w-full break-words px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
+                    className={MUTED_CHIP_CLASS}
                   >
                     {linkedBreedingLabel}
                   </span>
