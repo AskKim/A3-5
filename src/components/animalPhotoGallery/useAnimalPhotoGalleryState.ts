@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: State for the animal photo gallery.
+ * PART 2 — FOR AI / DEVELOPERS: State for the animal photo gallery.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */

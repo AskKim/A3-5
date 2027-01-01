@@ -1,3 +1,7 @@
+/**
+ * PART 1 — FOR HUMANS: Voice dictation hook.
+ * PART 2 — FOR AI / DEVELOPERS: Voice dictation hook.
+ */
 import { useRef, useState } from 'react';
 import {
   isSpeechRecognitionSupported,

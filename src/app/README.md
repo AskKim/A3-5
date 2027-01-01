@@ -110,3 +110,9 @@ npm run verify:extraction   # proves this layer is not needed by the extractable
 npm run verify:readmes      # this README names every module in this folder
 npm test -- src/app         # wiring and port contract tests
 ```
+
+## Additional modules
+
+| File | Owns |
+| --- | --- |
+| `moduleReferenceTableData.ts` | Data backing the module reference table. |
