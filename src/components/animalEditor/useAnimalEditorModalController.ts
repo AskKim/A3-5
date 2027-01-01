@@ -21,7 +21,7 @@ import { animalEditorDraftKey, clearFormDraft, readFormDraft, writeFormDraft } f
 import { findSimilarExistingAnimals } from '../../domain/duplicateAnimalHint';
 import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 import { createAnimalEditorSaveHandlers } from './animalEditorSaveHandlers';
-import type { WeightUnit } from '../../domain/models';
+import { generateUuid, type WeightUnit } from '../../domain/models';
 import type { AnimalEditorModalProps } from './shared';
 
 export function useAnimalEditorModalController(props: AnimalEditorModalProps) {
@@ -35,6 +35,10 @@ export function useAnimalEditorModalController(props: AnimalEditorModalProps) {
     onClose,
   } = props;
   const todayIso = useTodayDateIso();
+  // A new animal gets its id once, before the first save. A retry after a partly saved record
+  // then names the row that already landed, so the save updates it instead of adding a second.
+  const [newAnimalId] = useState(() => generateUuid());
+  const selfAnimalId = initialAnimal?.id ?? newAnimalId;
   const lastTodayRef = useRef(todayIso);
   useEffect(() => {
     const previousToday = lastTodayRef.current;
@@ -95,6 +99,7 @@ export function useAnimalEditorModalController(props: AnimalEditorModalProps) {
 
   const rules = useAnimalEditorRules({
     a: form, b: initialAnimal, c: speciesProfile, d: speciesAnimals, e: speciesCages, f: isEditing,
+    g: selfAnimalId,
   });
   const { u: allSameSpeciesTattooPeers } = rules;
 
@@ -105,7 +110,7 @@ export function useAnimalEditorModalController(props: AnimalEditorModalProps) {
     const matches = findSimilarExistingAnimals(
       { name: deferredName, tattoo: deferredTattoo, species: speciesProfile.name },
       speciesAnimals,
-      { sampleManagedIds }
+      { sampleManagedIds, excludeId: selfAnimalId }
     );
     if (allSameSpeciesTattooPeers.length === 0) return matches;
     const shownTattooPeerIds = new Set(allSameSpeciesTattooPeers.map((p) => p.id));
@@ -113,8 +118,8 @@ export function useAnimalEditorModalController(props: AnimalEditorModalProps) {
       (s) => !(s.reason === 'exact_tattoo' && shownTattooPeerIds.has(s.animal.id))
     );
   }, [
-    initialAnimal, deferredName, deferredTattoo, speciesProfile.name, speciesAnimals,
-    sampleManagedIds, allSameSpeciesTattooPeers,
+    initialAnimal,     deferredName, deferredTattoo, speciesProfile.name, speciesAnimals,
+    sampleManagedIds, allSameSpeciesTattooPeers, selfAnimalId,
   ]);
 
   // Typed birth-date parts that are partial or impossible must be named, never saved as unset.
@@ -196,6 +201,7 @@ export function useAnimalEditorModalController(props: AnimalEditorModalProps) {
     createAnimalEditorSaveHandlers({
       props, form, state, rules, customFieldDraft, setCustomFieldDraft, setCustomFieldErrors,
       cloneAfterSaveRef, setCloneStatusMessage, draftKey, birthDateError, todayIso,
+      newAnimalId: selfAnimalId,
     });
   const handleSaveAndClone = () => {
     if (isEditing || submitLock.isSubmitting) return;
