@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1569
+- **Total Non-Test Source Modules:** 1570
 - **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1456 (92.8%)
+- **Content-Specific Modules:** 1457 (92.8%)
   - Domain Engines (`src/domain/`): 386
   - App Composition & Configs (`src/app/`): 73
   - Storage Adapters & Workers (`src/storage/`): 113
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 744
+  - UI Screens & Modals (`src/components/`): 745
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1456)
+## 2. Content-Specific Modules (1457)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (386)
 
@@ -900,7 +900,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (744)
+### Content-Specific UI Screens & Modals (`src/components/`) (745)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1267,6 +1267,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/hub/hubBackupJsonActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubBackupMessages.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubBackupPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/hub/HubBackupSafeDrill.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/HubCalendarImportSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/hub/hubDirectorySyncTypes.ts` | Content-specific React screen, panel, or modal component. |
