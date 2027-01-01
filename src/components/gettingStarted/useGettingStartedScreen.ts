@@ -16,7 +16,7 @@ import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/mode
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { usePlatformBridge } from '../../app/PlatformBridgeContext';
 import { shouldShowInstallReminder, usePWAInstall } from '../../app/ports/storageProtection';
-import { type GettingStartedChoice, type SampleEstimate, defaultSpeciesNames, speciesKey } from './gettingStartedShared';
+import { QUICK_START_STEPS, type GettingStartedChoice, type SampleEstimate, defaultSpeciesNames, quickStartPosition, speciesKey } from './gettingStartedShared';
 export function useGettingStartedScreen({
   snapshot, errorMessage, deviceCapability, onComplete, onOpenImport, onApplyLowMemorySettings, onOpenSettings,
 }: {
@@ -30,7 +30,7 @@ export function useGettingStartedScreen({
 }) {
   // Restore half-finished onboarding after a refresh.
 const [restoredDraft] = useState(() => readFormDraft<{ step: 1 | 2 | 3; workspaceName: string; selected: string[]; mode: 'sample' | 'empty' | 'import' }>( 'getting-started' ) );
-const [step, setStep] = useState<1 | 2 | 3>(restoredDraft?.step ?? 1);
+const [step, setStep] = useState<1 | 2 | 3>(restoredDraft?.step ?? 2);
 const [storageFullRefusal, setStorageFullRefusal] = useState(false);
 const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
 const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -84,8 +84,8 @@ const bundle = buildSampleDataForSpecies(name);
                   bundle.breedings.length +
                   bundle.tasks.length +
                   bundle.careLogs.length +
-                  bundle.shows.length +
-                  bundle.woolHarvests.length +
+                  (isAppRouteEnabled('shows') ? bundle.shows.length : 0) +
+                  (isAppRouteEnabled('wool') ? bundle.woolHarvests.length : 0) +
                   (isAppRouteEnabled('feed')
                     ? bundle.feedBatches.length + bundle.feedAllocations.length
                     : 0),
@@ -157,10 +157,10 @@ const { canPromptInstall, isInstalled, isIos, promptInstall } = usePWAInstall();
 const showSetupInstallOffer = shouldShowInstallReminder( isNativeBridge, isInstalled, canPromptInstall, isIos );
 const setupHistoryInitializedRef = useRef(false);
 const pendingHistoryBackRef = useRef(false);
-  // Focus without moving the page, then scroll the new step to its top under the sticky header; step 1 stays put.
+  // Focus without moving the page, then scroll the new step to its top under the sticky header; the first step stays put.
   useEffect(() => {
-    // Step 1 is already at the top, so focusing it would only draw its outline.
-    if (step === 1) return;
+    // The first step is already at the top, so focusing it would only draw its outline.
+    if (step === 2) return;
     headingRef.current?.focus({ preventScroll: true });
     sectionRef.current?.scrollIntoView({ block: 'start' });
   }, [step]);
@@ -175,7 +175,7 @@ const pendingHistoryBackRef = useRef(false);
 const defaultMode: 'sample' | 'empty' = sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
   // SHAPE7-ACCEPT-DEFAULT-1: after choosing Add your first animal, the sample shortcut is inert.
   useEffect(() => {
-    if (step === 1 && !workspaceName && mode === 'sample') {
+    if (step === 2 && !workspaceName && mode === 'sample') {
       clearFormDraft('getting-started');
       return;
     }
@@ -197,14 +197,14 @@ const defaultMode: 'sample' | 'empty' = sampleOverBudget || sampleUnmeasurable ?
       }
     }, [isNativeBridge]
   );
-  // Restored drafts get one history entry per step above 1 so Back stays in the wizard.
+  // Restored drafts get history entries for the steps already passed so Back stays in the wizard.
   useEffect(() => {
     if (setupHistoryInitializedRef.current) return;
     setupHistoryInitializedRef.current = true;
     if (isNativeBridge || typeof window === 'undefined') return;
 const currentState = window.history.state && typeof window.history.state === 'object' ? (window.history.state as Record<string, unknown>) : {};
 const recordedStep = currentState.pedigreeSetupStep;
-    if (step > 1 && recordedStep === step) return;
+    if (recordedStep === step) return;
     if ('pedigreeSetupStep' in currentState) {
 const nextState = { ...currentState };
       delete nextState.pedigreeSetupStep;
@@ -214,15 +214,17 @@ const nextState = { ...currentState };
         // Ignore history restriction.
       }
     }
-    for (let next = 2; next <= step; next += 1) {
-      pushSetupHistoryEntry(next as 1 | 2 | 3);
+    const position = quickStartPosition(step);
+    if (position <= 1) return;
+    for (const entryStep of QUICK_START_STEPS.slice(0, position)) {
+      pushSetupHistoryEntry(entryStep);
     }
   }, [isNativeBridge, pushSetupHistoryEntry, step]);
-const advanceToStep = (targetStep: 1 | 2 | 3) => { if (targetStep <= step) return; setStep(targetStep); pushSetupHistoryEntry(targetStep); };
+const advanceToStep = (targetStep: 1 | 2 | 3) => { if (quickStartPosition(targetStep) <= quickStartPosition(step)) return; setStep(targetStep); pushSetupHistoryEntry(targetStep); };
   const stepBack = useCallback((): boolean => {
     if (busy) return true;
-    if (step <= 1) return false;
-    const previousStep = (step - 1) as 1 | 2 | 3;
+    const previousStep = QUICK_START_STEPS[quickStartPosition(step) - 2] ?? null;
+    if (previousStep === null) return false;
     if (!isNativeBridge && typeof window !== 'undefined') {
       const state = window.history.state as { pedigreeSetupStep?: unknown } | null;
       if (state && state.pedigreeSetupStep === step) {
@@ -242,34 +244,37 @@ const advanceToStep = (targetStep: 1 | 2 | 3) => { if (targetStep <= step) retur
   }, [busy, isNativeBridge, step]);
   useEffect(() => {
     if (isNativeBridge || typeof window === 'undefined') return;
-const onSetupPopState = (event: PopStateEvent) => { if (pendingHistoryBackRef.current) { pendingHistoryBackRef.current = false; return; } const state = event.state as { pedigreeSetupStep?: unknown } | null; const nextStep = state?.pedigreeSetupStep; if (nextStep === 2 || nextStep === 3) { setStep(nextStep); return; } setStep((current) => (current === 1 ? current : 1)); };
+const onSetupPopState = (event: PopStateEvent) => { if (pendingHistoryBackRef.current) { pendingHistoryBackRef.current = false; return; } const state = event.state as { pedigreeSetupStep?: unknown } | null; const nextStep = state?.pedigreeSetupStep; if (nextStep === 1 || nextStep === 2 || nextStep === 3) { setStep(nextStep); return; } setStep((current) => (current === 2 ? current : 2)); };
     window.addEventListener('popstate', onSetupPopState);
     return () => window.removeEventListener('popstate', onSetupPopState);
   }, [isNativeBridge]);
   useEffect(() => {
-    if (step <= 1) return;
+    if (step === 2) return;
     return activeBridge.registerBackHandler(() => stepBack(), 20);
   }, [activeBridge, step, stepBack]);
-const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import') => { if (busy) return; setBusy(true); setStorageFullRefusal(false); try { const outcome = await onComplete({ workspaceName: workspaceName.trim() || DEFAULT_WORKSPACE_NAME, speciesNames: selected, mode: chosenMode, }); if (outcome === 'storage-full') { setStorageFullRefusal(true); return; } if (outcome === 'failed') return; clearFormDraft('getting-started'); if (chosenMode === 'import') onOpenImport(); } finally { setBusy(false); } };
+const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import', nameOverride?: string) => { if (busy) return; setBusy(true); setStorageFullRefusal(false); try { const outcome = await onComplete({ workspaceName: nameOverride !== undefined ? (nameOverride.trim() || DEFAULT_WORKSPACE_NAME) : (workspaceName.trim() || DEFAULT_WORKSPACE_NAME), speciesNames: selected, mode: chosenMode, }); if (outcome === 'storage-full') { setStorageFullRefusal(true); return; } if (outcome === 'failed') return; clearFormDraft('getting-started'); if (chosenMode === 'import') onOpenImport(); } finally { setBusy(false); } };
   const acceptCardDefault = () => {
     if (busy) return;
-    if (step === 1) {
-      // Accept the default name and move on.
-      setWorkspaceName('');
-      advanceToStep(2);
-      return;
-    }
     if (step === 2) {
-      // Accept the default species and move on.
+      // Accept the default species and move on to start mode.
       setSelected(defaultSpeciesNames(profiles));
       advanceToStep(3);
       return;
     }
+    if (step === 3) {
+      if (estimatesPending || selected.length === 0) return;
+      if (mode === 'empty' && defaultMode === 'sample') return;
+      // Accept the default start mode and move on to the farm name.
+      setMode(defaultMode);
+      advanceToStep(1);
+      return;
+    }
     if (estimatesPending || selected.length === 0) return;
     if (mode === 'empty' && defaultMode === 'sample') return;
-    // Accept the default start mode and finish.
+    // Accept the default start mode and the default farm name, then finish.
+    setWorkspaceName('');
     setMode(defaultMode);
-    void finishOnboarding(defaultMode);
+    void finishOnboarding(defaultMode, '');
   };
 const focusSaveFailureBanner = () => { const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]'); if (!banner) return; banner.scrollIntoView?.({ block: 'center' }); banner.focus(); };
 const closeWelcomeBack = () => setWelcomeBackOpen(false);

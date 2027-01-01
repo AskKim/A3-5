@@ -16,11 +16,7 @@ import {
   FIRST_RUN_BACKUP_STORAGE_KEY,
   FirstRunBackupCard,
 } from '../FirstRunBackupCard';
-import {
-  filterActiveSampleTourSteps,
-  SAMPLE_TOUR_STORAGE_KEY,
-  SampleHerdTourCard,
-} from '../SampleHerdTourCard';
+import { SAMPLE_TOUR_STORAGE_KEY, SampleHerdTourCard } from '../SampleHerdTourCard';
 
 function makeAnimal(overrides: Partial<Animal> & { id: string; name: string }): Animal {
   return {
@@ -67,11 +63,38 @@ describe('WO-14 SampleHerdTourCard & WO-19 FirstRunBackupCard', () => {
   });
 
   it('filters out hidden module routes in the sample tour', () => {
-    const filtered = filterActiveSampleTourSteps((route) => route !== 'bench');
-    expect(filtered.some((s) => s.route === 'bench')).toBe(false);
-    expect(filtered.some((s) => s.route === 'herd')).toBe(true);
-    expect(filtered.some((s) => s.route === 'breeding')).toBe(true);
-    expect(filtered[filtered.length - 1].id).toBe('ready');
+    render(
+      <SampleHerdTourCard
+        isSampleMode={true}
+        onNavigate={vi.fn()}
+        isRouteEnabled={(route) => route !== 'bench'}
+      />
+    );
+    expect(screen.getByText('Meet your sample animals')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText('Check a breeding pair')).toBeTruthy();
+  });
+
+  it('keeps the mobile close button in the same non-wrapping row and labels the optional Step 4 Home tour', () => {
+    render(
+      <SampleHerdTourCard
+        isSampleMode={true}
+        onNavigate={vi.fn()}
+        isRouteEnabled={() => true}
+      />
+    );
+    const label = screen.getByText('Step 4 · Optional Home tour');
+    const headerRow = label.closest('div')?.parentElement as HTMLElement;
+    const dismiss = screen.getByRole('button', { name: 'Dismiss quick tour' });
+    expect(headerRow.className).not.toContain('flex-wrap');
+    expect(dismiss.parentElement).toBe(headerRow);
+    expect(dismiss.className).toContain('shrink-0');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByText(/remove the sample herd in Settings\./)).toBeTruthy();
+    expect(screen.queryByText(/Getting Started/)).toBeNull();
   });
 
   it('persists dismissal across sample herd reload and hides when sample mode ends', () => {
