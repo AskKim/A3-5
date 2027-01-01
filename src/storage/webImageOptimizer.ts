@@ -58,12 +58,6 @@ import {
   probeWebpEncodeSupport,
 } from './deviceCapabilityDetector';
 import { stripImageMetadataBytes } from './imageMetadataStrip';
-import {
-  clearPausedBackgroundJob,
-  isDocumentHidden,
-  registerFreezeLifecycleListener,
-  registerPausedBackgroundJob,
-} from './backgroundFreezeCoordinator';
 
 export { releaseCanvas } from '@utils/canvasUtils';
 
@@ -802,45 +796,22 @@ export interface PhotoUploadPipelineResult {
  * The photo queue stops between photos while the app is hidden, and carries on with the rest of
  * the batch on return, so a long batch never keeps the canvas busy in the background.
  */
-const PHOTO_QUEUE_PAUSED_TASK_ID = 'photo_shrinking';
-const PHOTO_QUEUE_PAUSED_LABEL = 'Shrinking photos';
-
-let photoQueueReleaseWaiters: Array<() => void> = [];
-let photoQueueFreezeUnregister: (() => void) | null = null;
-
-function ensurePhotoQueueFreezeListener(): void {
-  if (photoQueueFreezeUnregister) return;
-  photoQueueFreezeUnregister = registerFreezeLifecycleListener({
-    id: 'photo-queue-freeze-pause',
-    onVisible: () => {
-      const waiters = photoQueueReleaseWaiters;
-      photoQueueReleaseWaiters = [];
-      for (const release of waiters) release();
-    },
-  });
+function appIsHidden(): boolean {
+  return typeof document !== 'undefined' && document.visibilityState === 'hidden';
 }
 
 /** Waits while the app is hidden, so the batch resumes photo by photo on return. */
 async function awaitPhotoQueueForeground(): Promise<void> {
-  if (!isDocumentHidden()) return;
-  ensurePhotoQueueFreezeListener();
-  registerPausedBackgroundJob({
-    taskId: PHOTO_QUEUE_PAUSED_TASK_ID,
-    label: PHOTO_QUEUE_PAUSED_LABEL,
-    pausedAtMs: Date.now(),
-    severity: 'minor',
-    severityReason: 'The app went to the background, so the photo queue stopped between photos.',
-  });
-  await new Promise<void>((resolve) => photoQueueReleaseWaiters.push(resolve));
-  clearPausedBackgroundJob(PHOTO_QUEUE_PAUSED_TASK_ID);
-}
-
-/** Forgets the queue listener and any waiting batch. Test use only. */
-export function resetPhotoQueueFreezeForTests(): void {
-  photoQueueFreezeUnregister?.();
-  photoQueueFreezeUnregister = null;
-  photoQueueReleaseWaiters = [];
-  clearPausedBackgroundJob(PHOTO_QUEUE_PAUSED_TASK_ID);
+  while (appIsHidden()) {
+    await new Promise<void>((resolve) => {
+      const onVisibilityChange = () => {
+        if (appIsHidden()) return;
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        resolve();
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    });
+  }
 }
 
 /** WO-76 shared optimiser step: raster check and compression over already-validated files. */
