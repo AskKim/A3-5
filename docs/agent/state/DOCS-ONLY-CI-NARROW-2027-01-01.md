@@ -16,8 +16,12 @@ and `Build & Size Checks`.
 This page proposes a narrower rule: count only real Markdown files under `docs/` and the four exact
 rule files `.github/copilot-instructions.md`, `.windsurfrules`, `.clinerules`, and `.roorules`. The
 two heavy jobs still skip for that narrower docs-only diff. A new small job, `Docs & Secret Checks`,
-runs the docs, knowledge-base, agent-config, and secret checks instead. Kim must approve the rule
-and the new job before anyone edits `.github/workflows/ci.yml`.
+runs the docs, live-docs, knowledge-base, agent-config, and secret checks instead. Kim must approve
+the rule and the new job before anyone edits `.github/workflows/ci.yml`. The job exists only in this
+proposal, not in CI today.
+
+`verify:live-docs` is a local-only check today: it is not in `.github/workflows/ci.yml` or
+`scripts/gates.json`. That is why five unlisted pages sat on main until a manual sweep found them.
 
 ### The literal path globs
 
@@ -71,20 +75,25 @@ When the diff is docs-only under that rule:
 
 ```bash
 npm run verify:docs
+npm run verify:live-docs
 npm run verify:knowledge-base
 npm run verify:agent-config
 npm run verify:secret-scan
 ```
 
-`verify:docs` covers the repo map, licence terms, rule duplication, and the agent-rules check. The
-job does not install Chromium, build the app, run the unit suite, or run size checks.
+`verify:docs` covers the repo map, licence terms, rule duplication, and the agent-rules check.
+`verify:live-docs` checks that every page under `docs/` is named on `docs/agent/LIVE_DOCS.txt`. Adding
+this check makes the new job a few seconds longer. The new job exists only in this proposal and does
+not run in CI today. The job does not install Chromium, build the app, run the unit suite, or run size
+checks.
 
 ### CI minutes cost
 
 - **Keep the shortcut as is:** 0 extra minutes; docs-only pushes finish in about 2–7 minutes versus
   8–16 minutes for full runs, and the skipped checks stay uncovered.
 - **Narrow it as proposed:** about 1–3 extra runner minutes per docs-only push for `npm ci` plus the
-  four commands above; full runs stay 8–16 minutes and docs-only runs stay far below full runs.
+  five commands above (adding `verify:live-docs` adds only a few seconds); full runs stay 8–16 minutes
+  and docs-only runs stay far below full runs.
 - **Remove it:** every docs-only push runs the full `verify` and `build-size` jobs, about 8–16
   minutes each and about 6–10 extra minutes per docs-only push versus today.
 
@@ -100,7 +109,7 @@ diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
  #   so a red gate can never skip a size check (see the comment on `build-size`). A docs-only diff
 -#   skips both heavy jobs at job level, so their check names still report as `skipped`.
 +#   skips both heavy jobs at job level, so their check names still report as `skipped`; it runs the
-+#   small `docs-checks` job instead for docs, knowledge-base, agent-config and secret checks.
++#   small `docs-checks` job instead for docs, live-docs, knowledge-base, agent-config and secret checks.
  
  name: CI
  
@@ -117,12 +126,12 @@ diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
                };
                process.exit(files.length > 0 && files.every(isDocsPath) ? 0 : 1);
              '; then
-@@ -379,6 +379,37 @@
+@@ -379,6 +379,38 @@
            NODE_ENV: production
          run: npm run verify:bundle-budget
  
-+  # Docs-only diffs skip the two heavy jobs, so this small job still checks the docs, knowledge
-+  # base, generated agent rules and secret scan before a docs-only change can pass.
++  # Docs-only diffs skip the two heavy jobs, so this small job still checks the docs, live docs,
++  # knowledge base, generated agent rules and secret scan before a docs-only change can pass.
 +  docs-checks:
 +    name: Docs & Secret Checks
 +    needs: changes
@@ -145,9 +154,10 @@ diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
 +      - name: Install dependencies
 +        run: npm ci
 +
-+      - name: Verify docs, knowledge base, agent config and secrets
++      - name: Verify docs, live docs, knowledge base, agent config and secrets
 +        run: |
 +          npm run verify:docs
++          npm run verify:live-docs
 +          npm run verify:knowledge-base
 +          npm run verify:agent-config
 +          npm run verify:secret-scan
