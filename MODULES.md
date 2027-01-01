@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1542
+- **Total Non-Test Source Modules:** 1544
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1429 (92.7%)
-  - Domain Engines (`src/domain/`): 380
+- **Content-Specific Modules:** 1431 (92.7%)
+  - Domain Engines (`src/domain/`): 382
   - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 109
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1429)
+## 2. Content-Specific Modules (1431)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (380)
+### Domain Engines & Compatibility Facades (`src/domain/`) (382)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -466,6 +466,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData/buildFullPredefinedSampleSnapshot.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData/buildSampleDataForSpecies.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/buildSampleDataForSpeciesHerd.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/sampleData/buildSampleDataForSpeciesRecords.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData/filterSampleBundleForReload.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData/sampleAncestors.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/sampleData/samplePhoto.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
