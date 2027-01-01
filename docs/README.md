@@ -291,6 +291,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/speciesDashboard/README.md`](../src/components/speciesDashboard/README.md) — the split species dashboard parts: state hooks, handlers, empty state and hub view.
 - [`../src/components/speciesEditor/README.md`](../src/components/speciesEditor/README.md) — the species editor modal split parts.
 - [`../src/components/animalEditor/README.md`](../src/components/animalEditor/README.md) — the animal editor modal split parts.
+- [`../src/components/backup/README.md`](../src/components/backup/README.md) — the backup preview and 3-2-1 safety check split parts.
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.
