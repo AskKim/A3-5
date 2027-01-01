@@ -399,9 +399,12 @@ function stageZipPhotos(
   let left = 0;
   for (const image of remaining) {
     const base = image.baseName.replace(/\.[^.]+$/, '');
-    // A tag can carry a hyphen (`AB4-01`) and a file can separate it with one (`T12-side`), so
-    // try the whole name first, then each token split on underscores, spaces and hyphens.
-    const candidates = [base, ...base.split(/[_\s-]+/)];
+    // A tag can carry a hyphen (`C-9`, `AB4-01`) and a file can separate it with one (`T12-side`),
+    // so try the whole name, the underscore/space tokens (keeping a hyphenated tag whole), then
+    // each token split on underscores, spaces and hyphens.
+    const candidates = Array.from(
+      new Set([base, ...base.split(/[_\s]+/), ...base.split(/[_\s-]+/)])
+    );
     const owner = candidates
       .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
       .find((animal) => animal);
