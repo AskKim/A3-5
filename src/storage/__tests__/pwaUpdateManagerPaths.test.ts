@@ -714,7 +714,7 @@ describe('policy storage failure and reload fallbacks', () => {
     setManualOfflineMode(true);
     const offline = await applyPwaUpdateNow();
     expect(offline).toBe(false);
-    expect(getPwaUpdateState().applyError).toBe('Go online, then try again.');
+    expect(getPwaUpdateState().applyError).toBe('Turn off Manual Offline Mode, then try again.');
   });
 
   it('refuses an automatic apply while a dialog is open', async () => {

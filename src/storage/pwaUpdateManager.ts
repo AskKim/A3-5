@@ -72,6 +72,13 @@ const UPDATE_CHECK_TIMEOUT_MS = 8_000;
 const DEPLOYED_BUILD_CHECK_INTERVAL_MS = 15_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
+const APPLY_UPDATE_MANUAL_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode, then try again.';
+
+function applyOfflineMessage(): string {
+  return getConnectivitySnapshot().manualOffline
+    ? APPLY_UPDATE_MANUAL_OFFLINE_MESSAGE
+    : APPLY_UPDATE_OFFLINE_MESSAGE;
+}
 
 interface PwaUpdateState {
   updateAvailable: boolean;
@@ -944,6 +951,9 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
   };
 
   try {
+    if (!getEffectiveOnlineStatus()) {
+      return stop({ applyError: applyOfflineMessage() });
+    }
     const fetchImpl = options?.fetchImpl;
     const preflightDecision = getEffectiveOnlineStatus() || fetchImpl
       ? await fetchUpgradeGateDecision({ fetchImpl })
@@ -978,7 +988,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
         return stop();
       }
       if (!getEffectiveOnlineStatus()) {
-        return stop({ applyError: APPLY_UPDATE_OFFLINE_MESSAGE });
+        return stop({ applyError: applyOfflineMessage() });
       }
       if (timedOut) return false;
       clearApplyTimeout();
