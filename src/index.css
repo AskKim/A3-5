@@ -1278,6 +1278,28 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Breeding calendar at the 200% zoom geometry (640x512 CSS): keep the seven-column month grid
+   at its 760 px floor so day cells stay wide enough for whole words, then clamp each holiday
+   and event chip to three lines with an ellipsis instead of letting a cell grow past the dialog
+   scroll window. The full label stays in the chip title and the selected-day detail panel. */
+@media (min-width: 24.01rem) and (max-width: 40rem) and (max-height: 33rem) {
+  .cal-grid {
+    min-width: 760px;
+  }
+
+  .cal-chip {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: normal;
+    word-break: normal;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
 /* Home hub species name keeps its 18 px heading size: the high-zoom button rule must not shrink it. */
 .hs-name {
   font-size: 18px;
