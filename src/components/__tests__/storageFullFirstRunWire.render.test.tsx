@@ -152,22 +152,22 @@ afterEach(() => {
 });
 
 describe('STORAGE-FULL-OUTCOME-WIRE-1', () => {
-  it('shows the storage-full alert through the real App wire and its own button opens the Recovery & Backups hub', async () => {
+  it('shows the storage-full alert through the real App wire and its own button opens the Rescue Toolbox hub', async () => {
     mocks.setRoute.mockImplementation((route: string) => {
       mocks.route = route;
     });
     render(<App />);
 
     fireEvent.click(await screen.findByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     await waitFor(() => expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull());
     fireEvent.click(screen.getByRole('radio', { name: /Add your first animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Finish setup$/ }));
 
     const sentence = await screen.findByText(
       'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.'
     );
-    expect(screen.getByRole('heading', { name: 'Choose how to start' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Name your farm' })).toBeTruthy();
     expect(mocks.reportPersistenceFailure).toHaveBeenCalledWith(
       'finish workspace setup',
       expect.any(DOMException)
@@ -183,6 +183,6 @@ describe('STORAGE-FULL-OUTCOME-WIRE-1', () => {
 
     expect(mocks.setRoute).toHaveBeenCalledWith('importExport');
     await waitFor(() => expect(screen.getByTestId('route-stub').textContent).toBe('Import/Export'));
-    expect(screen.queryByRole('heading', { name: 'Choose how to start' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Name your farm' })).toBeNull();
   });
 });

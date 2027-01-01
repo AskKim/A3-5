@@ -41,6 +41,8 @@ import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SimpleModeCard } from './SimpleModeCard';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
+import { evaluateSetupState } from '../domain/onboarding';
+import { SampleHerdTourCard } from './speciesDashboard/SampleHerdTourCard';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
@@ -378,6 +380,9 @@ export function HomeSpeciesScreen({
   homeNotices.sort((a, b) => a.priority - b.priority);
   const primaryNotice = homeNotices[0];
   const extraNotices = homeNotices.slice(1);
+  const homeTourState = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
+  const homeTourSpeciesName = homeTourState.sampleSpeciesNames[0] ?? snapshot.speciesProfiles[0]?.name ?? '';
+  const showHomeTour = homeTourState.sampleRecordCount > 0 && Boolean(homeTourSpeciesName);
 
   return (
     <div className="flex flex-col gap-4">
@@ -433,6 +438,13 @@ export function HomeSpeciesScreen({
           </div>
         )}
       </section>
+
+      {showHomeTour && (
+        <SampleHerdTourCard
+          isSampleMode
+          onNavigate={(route) => onOpenSpecies(homeTourSpeciesName, route)}
+        />
+      )}
 
       {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}
       {snapshot.speciesProfiles.length > 0 && (
