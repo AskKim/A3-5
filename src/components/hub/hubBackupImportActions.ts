@@ -9,6 +9,7 @@ import type { FormEvent } from 'react';
 import type { ImportSummaryLine } from '../../domain/importedAnimalCompleteness';
 import type { RestoreDraft, useHubBackupActionsParams } from './hubBackupActionTypes';
 import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/models/helpers';
+import { encodeUtf8 } from '../../utils/utf8Codec';
 import {
   tryExtractEncryptedEnvelopeFromZip,
   tryParseEncryptedEnvelopeJson,
@@ -205,7 +206,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
           promptRestorePassphrase(file, 'json', mode, encryptedEnvelope);
           return;
         }
-        await inspectPendingRestore(new TextEncoder().encode(text), safeName, mode, { jsonText: text });
+        await inspectPendingRestore(encodeUtf8(text), safeName, mode, { jsonText: text });
       } else {
         const buf = await readBlobAsArrayBuffer(file);
         const rawBytes = new Uint8Array(buf);
@@ -240,7 +241,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
           : null;
       const plainBytes =
         plainText !== null
-          ? new TextEncoder().encode(plainText)
+          ? encodeUtf8(plainText)
           : await decryptBytesWithPassphrase(prompt.envelope, prompt.passphrase);
       const { inspection } = await inspectBackupArchiveOffThread(
         plainBytes,
