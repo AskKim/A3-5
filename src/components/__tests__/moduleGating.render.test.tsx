@@ -343,6 +343,18 @@ describe('module gating in the shell', () => {
     }
   });
 
+  it('hides Developer in the hamburger menu while the development module is hidden', async () => {
+    HIDDEN_MODULES.add('development');
+    try {
+      render(<App />);
+      fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Menu' }));
+      expect(await screen.findByRole('menuitem', { name: /Settings/ })).toBeTruthy();
+      expect(screen.queryByRole('menuitem', { name: /Developer/ })).toBeNull();
+    } finally {
+      HIDDEN_MODULES.delete('development');
+    }
+  });
+
   it('keeps Settings, Search sketch and Admin in the hamburger menu at 390 x 844 and 1280 x 800 when admin is active', async () => {
     FORCED_ENABLED.add('admin');
     try {

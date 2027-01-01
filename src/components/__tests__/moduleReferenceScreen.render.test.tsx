@@ -23,6 +23,7 @@ import { MODULE_TALKS_TO } from '../../app/moduleCrosstalk';
 import {
   clearSandboxModuleOverrides,
   resetSandboxModuleOverridesCache,
+  SANDBOX_MODULE_OVERRIDES_STORAGE_KEY,
   setSandboxModuleOverride,
 } from '../../app/moduleHiderIds';
 
@@ -210,6 +211,34 @@ describe('ModuleReferenceScreen', () => {
     expect(within(rowFor(contentTable, 'memo')).getByText('Hidden')).toBeTruthy();
     const summary = screen.getByText(/framework ·/i);
     expect(summary.textContent).toContain(`${baseHidden + 1} hidden`);
+  });
+
+  it('ignores a sandbox override on the not-hideable hide-module row', () => {
+    setSandboxModuleOverride('hide-module', 'hidden');
+    renderReference();
+
+    const notHideableTable = screen.getByRole('table', {
+      name: /Not hideable: modules whose switch changes nothing/i,
+    });
+    const row = within(rowFor(notHideableTable, 'hide-module'));
+    expect(row.getByText('Active')).toBeTruthy();
+    expect(row.queryByText('Hidden')).toBeNull();
+  });
+
+  it('ignores a stored sandbox override on the not-hideable hide-module row', () => {
+    window.localStorage.setItem(
+      SANDBOX_MODULE_OVERRIDES_STORAGE_KEY,
+      JSON.stringify({ 'hide-module': 'hidden' })
+    );
+    resetSandboxModuleOverridesCache();
+    renderReference();
+
+    const notHideableTable = screen.getByRole('table', {
+      name: /Not hideable: modules whose switch changes nothing/i,
+    });
+    const row = within(rowFor(notHideableTable, 'hide-module'));
+    expect(row.getByText('Active')).toBeTruthy();
+    expect(row.queryByText('Hidden')).toBeNull();
   });
 
   it('maps every registered module and only registered neighbours', () => {
