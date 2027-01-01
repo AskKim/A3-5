@@ -80,12 +80,16 @@ describe('module badge inspector keeps app imports behind its host wrapper', () 
       'src/components/CalendarIntegrationModals.tsx',
       'src/components/EngineExtractionSection.tsx',
       'src/components/HealthReferencePanel.tsx',
+      'src/components/MobileBottomNavEnhanced.tsx',
       'src/components/ModuleMaintenanceSection.tsx',
       'src/components/ModuleOwned.tsx',
+      'src/components/PrimaryNavEnhanced.tsx',
       'src/components/PrintPreviewModal.tsx',
+      'src/components/QuickJumpHost.tsx',
       'src/components/UnifiedBackupVaultPanel.tsx',
       'src/components/calendarImport/CalendarImportSections.tsx',
       'src/components/pedigreeOcr/PedigreeOcrScannerPanelPart1.tsx',
+      'src/components/reportsScreen/useReportsScreen.ts',
       'src/components/routes/index.tsx',
     ].map((file) => path.normalize(file));
     expect(
