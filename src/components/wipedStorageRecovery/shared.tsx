@@ -42,7 +42,7 @@ export const CN1 = 'text-[var(--workspace-on-sage)]';
 export const CN2 = 'bg-[var(--workspace-surface)]';
 export const CN3 = 'bg-[var(--workspace-canvas)]';
 export const CN4 = 'disabled:opacity-50';
-export const CN5 = 'items-center';
+export const CN5 = 'justify-center';
 export const CN6 = 'font-semibold';
 export const CN7 = 'items-center';
 
@@ -58,7 +58,6 @@ export const REFUSED = 'Nothing was changed. Try it again, or pick another backu
 /** An older backup picked on this screen, held until the keeper presses the restore button. */
 export type PendingUpload =
   | { kind: 'json'; fileName: string; jsonText: string; warning: string }
-  | { kind: 'zip'; fileName: string; bytes: Uint8Array; warning: string }
   | { kind: 'zip'; fileName: string; bytes: Uint8Array; warning: string };
 
 /**
@@ -101,6 +100,6 @@ export interface WipedStorageRecoveryModalProps {
   onImportSqlite: (bytes: Uint8Array) => Promise<void>;
   /** Explicit reset that reloads the sample herds. */
   onReloadSampleData: () => Promise<void>;
-  /** Explicit reset that starts over with no records at all. */
+  /** Explicit reset that starts clean with no records at all. */
   onStartOverEmpty: () => Promise<void>;
 }
