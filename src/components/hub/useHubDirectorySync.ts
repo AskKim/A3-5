@@ -99,7 +99,10 @@ export function useHubDirectorySync({
       const resumed = await resumePersistedDirectorySyncIfGranted({
         deviceId: ctx.deviceId,
         localOperations: ctx.syncOperations,
-        masterBackupJson: exportWorkspaceBackupJson(exportSnapshot),
+        masterBackupJson: exportWorkspaceBackupJson(
+          exportSnapshot,
+          ctx.activeDeviceTier === 1 ? { photosOmitted: true } : undefined
+        ),
         passphrase: activePass,
       });
       if (!resumed.resumed) {
@@ -199,7 +202,10 @@ export function useHubDirectorySync({
         const res = await syncWithPickedDirectory({
           deviceId,
           localOperations: syncOperations,
-          masterBackupJson: exportWorkspaceBackupJson(exportSnapshot),
+          masterBackupJson: exportWorkspaceBackupJson(
+            exportSnapshot,
+            activeDeviceTier === 1 ? { photosOmitted: true } : undefined
+          ),
           passphrase: encryptOutgoingSync ? syncPassphrase : undefined,
         });
         if (res.incomingOps.length > 0) {

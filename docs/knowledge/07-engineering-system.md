@@ -397,8 +397,8 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 135,639 | grep the file path you care about |
-| `MODULES.md` | 185,117 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 136,236 | grep the file path you care about |
+| `MODULES.md` | 185,362 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,281 | `npm run owner:queue` |
