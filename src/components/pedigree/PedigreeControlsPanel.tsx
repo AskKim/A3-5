@@ -501,6 +501,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5 max-w-full">
+                {isAppRouteEnabled('herd') && (
                 <button
                   type="button"
                   onClick={() => onOpenAnimalInHerd(subject.id)}
@@ -508,6 +509,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 >
                   Open Profile in Herd
                 </button>
+                )}
                 {subjectConflict?.hasActiveConflict && onIgnoreConflicts && (
                   <button
                     type="button"
@@ -599,6 +601,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 </div>
               </div>
             </div>
+            {isAppRouteEnabled('herd') && (
             <button
               type="button"
               onClick={() => onOpenAnimalInHerd(subject.id)}
@@ -606,6 +609,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
             >
               Edit Subject Fields
             </button>
+            )}
           </div>
         )}
 
