@@ -177,6 +177,7 @@ export function HubBackupSafeDrill({ snapshot, onInspectSqliteRestoreBytes }: Hu
       }
       fail(`"${safeName}" is not a backup file from this app: it holds ${head.length > 0 ? sniffNonBackupKind(head) : 'no data'}. Pick a .JSON, .ZIP or .SQLITE backup. Nothing in your records was changed.`);
     } catch (err) {
+      // The keeper sees the refusal in the drill receipt; no error is swallowed silently.
       if (!mountedRef.current) return;
       fail(describeUnreadableBackup(safeName, jsonText, err));
     } finally {
