@@ -33,7 +33,8 @@ export function useQuickJumpIndex(
   snapshot: WorkspaceSnapshot,
   activeSpeciesName: string,
   isRouteEnabled: (route: string) => boolean,
-  deferredQuery: string
+  deferredQuery: string,
+  sandboxOverrides?: Readonly<Partial<Record<string, string>>>
 ) {
   const indexed = useMemo(() => {
     const items: QuickJumpItem[] = [];
@@ -236,7 +237,7 @@ export function useQuickJumpIndex(
     }
 
     return { items, byId };
-  }, [snapshot, activeSpeciesName, isRouteEnabled]);
+  }, [snapshot, activeSpeciesName, isRouteEnabled, sandboxOverrides]);
 
   const results = useMemo(
     () => rankQuickJumpItems(indexed.items, deferredQuery, 25),
