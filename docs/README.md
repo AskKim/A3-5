@@ -300,6 +300,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/speciesEditor/README.md`](../src/components/speciesEditor/README.md) — the species editor modal split parts.
 - [`../src/components/animalEditor/README.md`](../src/components/animalEditor/README.md) — the animal editor modal split parts.
 - [`../src/components/backup/README.md`](../src/components/backup/README.md) — the backup preview and 3-2-1 safety check split parts.
+- [`../src/components/calendarImport/README.md`](../src/components/calendarImport/README.md) — the calendar import review dialog split parts.
 - [`../src/components/hub/README.md`](../src/components/hub/README.md) — the Import / Export Hub section, card and action units, their data owner and their module flag.
 - [`../src/components/external-importer/README.md`](../src/components/external-importer/README.md) — the external platform importer parts: staging, mapping, preview, review and commit sections, their data owner and their module flags.
 - [`../src/components/bench/README.md`](../src/components/bench/README.md) — the Bench screen, entry card, table mode and Quick Add parts, their data owner and their module flags.
