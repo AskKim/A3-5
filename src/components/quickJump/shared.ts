@@ -58,6 +58,7 @@ export interface QuickJumpDialogProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   isRouteEnabled: (route: string) => boolean;
+  sandboxOverrides?: Readonly<Partial<Record<string, string>>>;
   onClose: () => void;
   onSelectRoute: (route: WorkspaceRoute) => void;
   onSelectAnimal: (animalId: string, species: string, isCrossSpecies: boolean) => void;
