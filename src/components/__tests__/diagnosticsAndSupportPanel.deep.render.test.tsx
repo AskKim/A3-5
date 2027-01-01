@@ -680,7 +680,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     const txtAnswer = deferred<undefined>();
     mocks.downloadTextFile.mockReturnValueOnce(txtAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Self-Check Report \(\.TXT\)/i }));
     await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
     expect(mocks.downloadTextFile.mock.results[0]?.value).toBe(txtAnswer.promise);
     const [txtName, txtContent, txtMime] = mocks.downloadTextFile.mock.calls[0];
@@ -691,11 +691,11 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       txtAnswer.resolve(undefined);
       await txtAnswer.promise;
     });
-    expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.txt/i);
+    expect(screen.getByRole('status').textContent).toMatch(/Saved .*\.txt/i);
 
     const jsonAnswer = deferred<undefined>();
     mocks.downloadTextFile.mockReturnValueOnce(jsonAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.JSON\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Self-Check Report \(\.JSON\)/i }));
     await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(2));
     expect(mocks.downloadTextFile.mock.results[1]?.value).toBe(jsonAnswer.promise);
     const [jsonName, jsonContent, jsonMime] = mocks.downloadTextFile.mock.calls[1];
@@ -718,24 +718,24 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     expect(box.required).toBe(false);
     fireEvent.change(box, { target: { value: action } });
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Self-Check Report \(\.TXT\)/i }));
     await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
     const [, txtContent] = mocks.downloadTextFile.mock.calls[0];
     expect(txtContent).toContain('What you were doing:');
     expect(txtContent).toContain(action);
-    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.txt/i));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Saved .*\.txt/i));
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.JSON\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Self-Check Report \(\.JSON\)/i }));
     await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(2));
     const [, jsonContent] = mocks.downloadTextFile.mock.calls[1];
     expect(JSON.parse(jsonContent)).toMatchObject({ whatYouWereDoing: action });
-    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.json/i));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Saved .*\.json/i));
 
     const dataBox = screen.getByLabelText(
       /Include a copy of my herd records and settings/i
     );
     fireEvent.click(dataBox);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
     await waitFor(() =>
       expect(mocks.buildBundle).toHaveBeenCalledWith(
         expect.objectContaining({ includeData: true, keeperAction: action })
@@ -744,7 +744,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
 
     fireEvent.click(dataBox);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \(\.ZIP\)/i }));
     await waitFor(() =>
       expect(mocks.buildBundle).toHaveBeenCalledWith(
         expect.objectContaining({ includeData: false, keeperAction: action })
@@ -760,13 +760,13 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     ) as HTMLInputElement;
     expect(dataBox.checked).toBe(false);
     expect(screen.queryByLabelText(/Include photos/i)).toBeNull();
-    expect(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Bug Report \+ Data/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /Save Troubleshooting Pack \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Share Troubleshooting Pack \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Troubleshooting Pack \+ Data/i })).toBeNull();
 
     const binaryAnswer = deferred<undefined>();
     mocks.downloadBinaryFile.mockReturnValueOnce(binaryAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \(\.ZIP\)/i }));
 
     await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
     expect(mocks.buildBundle).toHaveBeenCalledWith(
@@ -780,21 +780,6 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     expect(screen.getByRole('status').textContent).not.toMatch(/animals/i);
   });
 
-  it('rejects an invalid recipient before building a bundle', async () => {
-    renderPanel();
-
-    fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
-      target: { value: 'not-an-email' },
-    });
-    expect(screen.getByRole('alert').textContent).toMatch(/email/i);
-
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
-
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/email/i));
-    expect(mocks.buildBundle).not.toHaveBeenCalled();
-    expect(mocks.downloadBinaryFile).not.toHaveBeenCalled();
-  });
-
   it('hydrates the export snapshot and downloads a bundle with workspace data and photos after the keeper ticks both boxes', async () => {
     const { onHydrateSnapshotForExport, snapshot } = renderPanel();
 
@@ -802,12 +787,9 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
     fireEvent.click(screen.getByLabelText(/Include photos/i));
-    fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
-      target: { value: 'support@example.com' },
-    });
     const binaryAnswer = deferred<undefined>();
     mocks.downloadBinaryFile.mockReturnValueOnce(binaryAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
 
     await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
     expect(mocks.downloadBinaryFile.mock.results[0]?.value).toBe(binaryAnswer.promise);
@@ -824,15 +806,13 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       binaryAnswer.resolve(undefined);
       await binaryAnswer.promise;
     });
-    expect(screen.getByRole('status').textContent).toMatch(/Downloaded .* 4 animals/i);
-    expect(
-      screen.getByRole('link', { name: /Open Email Draft \(support@example\.com\)/i })
-    ).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/Saved .* 4 animals/i);
+    expect(screen.queryByRole('link')).toBeNull();
 
     fireEvent.click(
       screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
-    expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Share Troubleshooting Pack \(\.ZIP\)/i })).toBeTruthy();
     expect(screen.queryByLabelText(/Include photos/i)).toBeNull();
   });
 
@@ -840,12 +820,9 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     mocks.state.shareMode = 'shared';
     renderPanel();
 
-    fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
-      target: { value: 'support@example.com' },
-    });
     const sharedAnswer = deferred<typeof mocks.state.shareMode>();
     mocks.shareBinaryFileOrDownload.mockReturnValueOnce(sharedAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Share Troubleshooting Pack \(\.ZIP\)/i }));
 
     await waitFor(() => expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledTimes(1));
     expect(mocks.shareBinaryFileOrDownload.mock.results[0]?.value).toBe(sharedAnswer.promise);
@@ -862,7 +839,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     mocks.state.shareMode = 'cancelled';
     const cancelledAnswer = deferred<typeof mocks.state.shareMode>();
     mocks.shareBinaryFileOrDownload.mockReturnValueOnce(cancelledAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Share Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
 
     await waitFor(() => expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledTimes(2));
     expect(mocks.shareBinaryFileOrDownload.mock.results[1]?.value).toBe(cancelledAnswer.promise);
@@ -880,7 +857,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       screen.getByLabelText(/Include a copy of my herd records and settings/i)
     );
     fireEvent.click(screen.getByLabelText(/Include photos/i));
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
     await waitFor(() => expect(screen.getByText(/Memory Caution for Older or Lower-Memory Device/i)).toBeTruthy());
     expect(mocks.buildBundle).not.toHaveBeenCalled();
 
@@ -889,7 +866,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       (screen.getByLabelText(/Include photos/i) as HTMLInputElement).checked
     ).toBe(false);
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
     await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalled());
     expect(mocks.buildBundle).toHaveBeenCalledWith(
       expect.objectContaining({ includeData: true, includePhotos: false })
@@ -906,7 +883,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     fireEvent.click(screen.getByLabelText(/Include photos/i));
     const firstQuota = deferred<DiagnosticQuotaPreflightResult>();
     mocks.verifyQuota.mockReturnValueOnce(firstQuota.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
     await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
     expect(mocks.verifyQuota.mock.results[0]?.value).toBe(firstQuota.promise);
     await act(async () => {
@@ -921,7 +898,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     const secondQuota = deferred<DiagnosticQuotaPreflightResult>();
     mocks.verifyQuota.mockReturnValueOnce(secondQuota.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
     await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(2));
     expect(mocks.verifyQuota.mock.results[1]?.value).toBe(secondQuota.promise);
     await act(async () => {
@@ -936,7 +913,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     const thirdQuota = deferred<DiagnosticQuotaPreflightResult>();
     mocks.verifyQuota.mockReturnValueOnce(thirdQuota.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \+ Data \(\.ZIP\)/i }));
     await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(3));
     expect(mocks.verifyQuota.mock.results[2]?.value).toBe(thirdQuota.promise);
     await act(async () => {
@@ -970,7 +947,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     const blockedQuota = deferred<DiagnosticQuotaPreflightResult>();
     mocks.verifyQuota.mockReturnValueOnce(blockedQuota.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \(\.ZIP\)/i }));
     await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
     expect(mocks.verifyQuota.mock.results[0]?.value).toBe(blockedQuota.promise);
     await act(async () => {
@@ -983,7 +960,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     mocks.state.quota = 'ok';
     mocks.state.bundleError = new Error('Browser storage quota exceeded while zipping');
     const failingBundleCalls = mocks.buildBundle.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \(\.ZIP\)/i }));
     // The bundle port rejecting is the signal; both status sentences are read after it.
     await waitFor(() =>
       expect(mocks.buildBundle.mock.calls.length).toBe(failingBundleCalls + 1)
@@ -993,11 +970,11 @@ describe('DiagnosticsAndSupportPanel exports', () => {
         () => undefined
       );
     });
-    expect(screen.getByRole('status').textContent).toMatch(/Uncheck photos or use lightweight/i);
+    expect(screen.getByRole('status').textContent).toMatch(/Untick photos or use the smaller self-check report/i);
 
     mocks.state.bundleError = new Error('Worker unavailable');
     const workerFailureCalls = mocks.buildBundle.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Troubleshooting Pack \(\.ZIP\)/i }));
     await waitFor(() =>
       expect(mocks.buildBundle.mock.calls.length).toBe(workerFailureCalls + 1)
     );
@@ -1008,7 +985,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     });
     expect(screen.getByRole('status').textContent).toContain('Worker unavailable');
     expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringMatching(/Failed to create bug report/i) })
+      expect.objectContaining({ message: expect.stringMatching(/Failed to create the troubleshooting pack/i) })
     );
   });
 
@@ -1017,40 +994,40 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     const txtAnswer = deferred<undefined>();
     mocks.downloadTextFile.mockReturnValueOnce(txtAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Self-Check Report \(\.TXT\)/i }));
     await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
     expect(mocks.downloadTextFile.mock.results[0]?.value).toBe(txtAnswer.promise);
     await act(async () => {
       txtAnswer.resolve(undefined);
       await txtAnswer.promise;
     });
-    expect(screen.getByRole('button', { name: /Copy Text Report/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Copy Self-Check Report/i })).toBeTruthy();
 
     const copyAnswer = deferred<typeof mocks.state.copyMode>();
     mocks.copyTextWithFallback.mockReturnValueOnce(copyAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Copy Text Report/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Copy Self-Check Report/i }));
     await waitFor(() => expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(1));
     expect(mocks.copyTextWithFallback.mock.results[0]?.value).toBe(copyAnswer.promise);
     await act(async () => {
       copyAnswer.resolve('clipboard');
       await copyAnswer.promise;
     });
-    expect(screen.getByRole('button', { name: /Copied Report/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Copied Self-Check Report/i })).toBeTruthy();
     expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(1);
 
     mocks.state.copyMode = 'unsupported';
     const unsupportedAnswer = deferred<typeof mocks.state.copyMode>();
     mocks.copyTextWithFallback.mockReturnValueOnce(unsupportedAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Copied Report/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Copied Self-Check Report/i }));
     await waitFor(() => expect(mocks.copyTextWithFallback).toHaveBeenCalledTimes(2));
     expect(mocks.copyTextWithFallback.mock.results[1]?.value).toBe(unsupportedAnswer.promise);
     await act(async () => {
       unsupportedAnswer.resolve('unsupported');
       await unsupportedAnswer.promise;
     });
-    expect(screen.getByLabelText(/Selectable Support Text Report/i)).toBeTruthy();
+    expect(screen.getByLabelText(/Selectable Self-Check Report/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Hide box/i }));
-    expect(screen.queryByLabelText(/Selectable Support Text Report/i)).toBeNull();
+    expect(screen.queryByLabelText(/Selectable Self-Check Report/i)).toBeNull();
   });
 });
 

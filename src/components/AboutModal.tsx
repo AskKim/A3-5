@@ -227,7 +227,7 @@ export function AboutModal({
                   <Terminal className={SHARED_CLASS_4} aria-hidden="true" />
                   <div className="min-w-0">
                     <div className={SHARED_CLASS_8}>Development</div>
-                    <div className={SHARED_CLASS_9}>Error logs and repair tools for a helper</div>
+                    <div className={SHARED_CLASS_9}>Self-check reports and repair tools</div>
                   </div>
                 </div>
                 <span className={SHARED_CLASS_5}>&rarr;</span>

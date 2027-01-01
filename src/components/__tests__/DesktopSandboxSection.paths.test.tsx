@@ -114,7 +114,7 @@ describe('DesktopSandboxSection remaining paths', () => {
     render(<DesktopSandboxSection />);
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'Could not load sandboxes.'
+      'Could not load record folders.'
     );
   });
 
@@ -153,10 +153,10 @@ describe('DesktopSandboxSection remaining paths', () => {
     client.getState.mockResolvedValueOnce({ ...baseState, sandboxes: [] });
     await clientReturning(client);
     render(<DesktopSandboxSection />);
-    await screen.findByText('No desktop sandboxes yet. Create one below to start.');
+    await screen.findByText('No separate record folders yet. Create one below to start.');
     expect(screen.getByText(/Installed/).textContent).toContain('Admin Test (isolated)');
 
-    const input = screen.getByLabelText('New sandbox name') as HTMLInputElement;
+    const input = screen.getByLabelText('New record folder name') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'a'.repeat(59) } });
     expect(screen.getByText(/1 character left/)).toBeTruthy();
     fireEvent.change(input, { target: { value: 'a'.repeat(60) } });
@@ -169,15 +169,15 @@ describe('DesktopSandboxSection remaining paths', () => {
     render(<DesktopSandboxSection />);
     await screen.findByText(/Default/);
 
-    fireEvent.change(screen.getByLabelText('New sandbox name'), { target: { value: '  Herd  ' } });
+    fireEvent.change(screen.getByLabelText('New record folder name'), { target: { value: '  Herd  ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     await waitFor(() => expect(client.create).toHaveBeenCalledWith('Herd', false));
-    expect(await screen.findByText(/Sandbox created\./)).toBeTruthy();
+    expect(await screen.findByText(/Record folder created\./)).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText('New sandbox name'), { target: { value: 'Second' } });
+    fireEvent.change(screen.getByLabelText('New record folder name'), { target: { value: 'Second' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create & Switch' }));
     await waitFor(() => expect(client.create).toHaveBeenCalledWith('Second', true));
-    expect(await screen.findByText(/Switching to new sandbox/)).toBeTruthy();
+    expect(await screen.findByText(/Switching to new record folder/)).toBeTruthy();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Switch' })[1]!);
     await waitFor(() => expect(client.switchTo).toHaveBeenCalledWith('kim'));
@@ -191,7 +191,7 @@ describe('DesktopSandboxSection remaining paths', () => {
     fireEvent.change(renameInput, { target: { value: 'Kim 2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(client.rename).toHaveBeenCalledWith('kim', 'Kim 2'));
-    expect(await screen.findByText(/Sandbox renamed\./)).toBeTruthy();
+    expect(await screen.findByText(/Record folder renamed\./)).toBeTruthy();
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Rename' })[0]!);
     fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[0]!);
@@ -205,10 +205,10 @@ describe('DesktopSandboxSection remaining paths', () => {
     render(<DesktopSandboxSection />);
     await screen.findByText(/Default/);
 
-    fireEvent.change(screen.getByLabelText('New sandbox name'), { target: { value: 'Bad' } });
+    fireEvent.change(screen.getByLabelText('New record folder name'), { target: { value: 'Bad' } });
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
-    expect(await screen.findByText('Sandbox action failed.')).toBeTruthy();
-    expect((screen.getByLabelText('New sandbox name') as HTMLInputElement).value).toBe('Bad');
+    expect(await screen.findByText('Record folder action failed.')).toBeTruthy();
+    expect((screen.getByLabelText('New record folder name') as HTMLInputElement).value).toBe('Bad');
 
     client.create.mockRejectedValueOnce('disk full');
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
@@ -238,7 +238,7 @@ describe('DesktopSandboxSection remaining paths', () => {
     fireEvent.click(screen.getByRole('button', { name: /Delete permanently/ }));
     expect(await screen.findByText('locked')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Ask which sandbox/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ask which record folder/ }));
     await waitFor(() => expect(client.setAskOnLaunch).toHaveBeenCalledWith(true));
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Daily backup/ }));
@@ -279,7 +279,7 @@ describe('DesktopSandboxSection remaining paths', () => {
     render(<DesktopSandboxSection />);
     await screen.findByText(/Default/);
 
-    fireEvent.change(screen.getByLabelText('New sandbox name'), { target: { value: 'Slow' } });
+    fireEvent.change(screen.getByLabelText('New record folder name'), { target: { value: 'Slow' } });
     const create = screen.getByRole('button', { name: 'Create' }) as HTMLButtonElement;
     fireEvent.click(create);
     expect(create.disabled).toBe(true);
@@ -287,9 +287,9 @@ describe('DesktopSandboxSection remaining paths', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Rename' })[0]!);
     expect(client.create).toHaveBeenCalledTimes(1);
     release?.();
-    await screen.findByText(/Sandbox created\./);
+    await screen.findByText(/Record folder created\./);
     expect(create.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('New sandbox name'), { target: { value: 'Again' } });
+    fireEvent.change(screen.getByLabelText('New record folder name'), { target: { value: 'Again' } });
     expect(create.disabled).toBe(false);
   });
 });

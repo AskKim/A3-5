@@ -64,7 +64,7 @@ export function useDiagnosticsLogTransfer(
         'text/plain'
       );
       onLogsDownloaded();
-      setFeedback(`Downloaded ${filename} (${list.length} log entries and app details).`);
+      setFeedback(`Saved ${filename} (${list.length} log entries and app details).`);
     });
   };
 
@@ -79,7 +79,7 @@ export function useDiagnosticsLogTransfer(
         'application/json'
       );
       onLogsDownloaded();
-      setFeedback(`Downloaded ${filename} (${list.length} log entries and app details).`);
+      setFeedback(`Saved ${filename} (${list.length} log entries and app details).`);
     });
   };
 
@@ -108,11 +108,11 @@ export function useDiagnosticsLogTransfer(
     } else {
       setManualCopyBox({
         target: 'support',
-        label: 'Selectable Support Text Report',
+        label: 'Selectable Self-Check Report',
         text: report,
       });
       setFeedback(
-        'Clipboard access is blocked here — copy from the text box below or use Download Error Logs (.TXT).'
+        'Clipboard access is blocked here — copy from the text box below or use Save Self-Check Report (.TXT).'
       );
     }
   };

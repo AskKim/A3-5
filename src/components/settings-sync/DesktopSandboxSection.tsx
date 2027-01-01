@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Lets Windows desktop users create, switch, rename, back up, or delete
- * named record sandboxes right from Settings, and choose whether to pick on launch.
+ * separate record folders right from Settings, and choose whether to pick on launch.
  * PART 2 — FOR AI / DEVELOPERS: Renders only inside the Tauri desktop shell (`isDesktopTauriShell()`).
  */
 
@@ -25,6 +25,10 @@ function fieldLengthHint(value: string, max: number): string {
     : `${remaining.toLocaleString('en-US')} character${remaining === 1 ? '' : 's'} left (${maxLabel} max).`;
 }
 
+const LABEL_CLASS = 'flex items-center gap-2 min-h-[44px] text-xs text-[var(--workspace-ink)] cursor-pointer';
+const FIELD_CLASS = 'min-h-[44px] px-2.5 py-2 rounded-xl border text-xs';
+const BUTTON_CLASS = 'min-h-[44px] px-3 py-2 rounded-xl text-xs';
+
 export function DesktopSandboxSection() {
   const [client] = useState(() => createDesktopSandboxClient());
   const [state, setState] = useState<DesktopSandboxState | null>(null);
@@ -43,7 +47,7 @@ export function DesktopSandboxSection() {
       .then((res) => {
         if (!active) return;
         if (res.ok) setState(res);
-        else setNotice({ text: res.error ?? 'Could not load sandboxes.', isError: true });
+        else setNotice({ text: res.error ?? 'Could not load record folders.', isError: true });
       })
       .catch((err: unknown) => {
         if (!active) return;
@@ -61,7 +65,7 @@ export function DesktopSandboxSection() {
 
   const applyResponse = (res: DesktopSandboxState, okMessage?: string) => {
     if (!res.ok) {
-      setNotice({ text: res.error ?? 'Sandbox action failed.', isError: true });
+      setNotice({ text: res.error ?? 'Record folder action failed.', isError: true });
       return;
     }
     setState(res);
@@ -74,7 +78,7 @@ export function DesktopSandboxSection() {
     try {
       await action();
     } catch (err: unknown) {
-      // Surfaced in the sandbox notice banner for the user.
+      // Surfaced in the record folder notice banner for the user.
       showError(err);
     } finally {
       setBusy(false);
@@ -87,12 +91,12 @@ export function DesktopSandboxSection() {
     await runBusy(async () => {
       const res = await client.create(trimmed, switchTo);
       if (res.ok) setNewName('');
-      applyResponse(res, switchTo ? 'Switching to new sandbox…' : 'Sandbox created.');
+      applyResponse(res, switchTo ? 'Switching to new record folder…' : 'Record folder created.');
     });
   };
 
   const handleSwitch = (id: string) =>
-    runBusy(async () => applyResponse(await client.switchTo(id), 'Switching sandbox…'));
+    runBusy(async () => applyResponse(await client.switchTo(id), 'Switching record folder…'));
 
   const handleRenameSubmit = async (id: string) => {
     const trimmed = editingName.trim();
@@ -103,7 +107,7 @@ export function DesktopSandboxSection() {
         setEditingId(null);
         setEditingName('');
       }
-      applyResponse(res, 'Sandbox renamed.');
+      applyResponse(res, 'Record folder renamed.');
     });
   };
 
@@ -112,7 +116,7 @@ export function DesktopSandboxSection() {
       const res = await client.backup(id);
       if (res.status === 'saved') {
         setNotice({
-          text: 'Backup saved. You can now delete the sandbox if you are ready.',
+          text: 'Backup saved. You can now delete this record folder if you are ready.',
           isError: false,
         });
       } else if (res.status === 'failed') {
@@ -125,7 +129,7 @@ export function DesktopSandboxSection() {
     await runBusy(async () => {
       const res = await client.remove(pendingDelete.id);
       setPendingDelete(null);
-      applyResponse(res, 'Sandbox deleted.');
+      applyResponse(res, 'Record folder deleted.');
     });
   };
 
@@ -159,10 +163,10 @@ export function DesktopSandboxSection() {
     <div className={`pt-4 border-t ${CLASSES.S} text-xs`}>
       <div className={`flex flex-wrap ${CLASSES.m} gap-2`}>
         <h3 className={`text-xs ${CLASSES.l} flex ${CLASSES.v}`}>
-          <span>Desktop Sandboxes</span>
+          <span>Separate Record Folders</span>
         </h3>
         {state && (
-          <span className={CLASSES.b}>
+          <span className="text-xs text-[var(--workspace-muted)]">
             {state.isPortable ? 'Portable (beside exe)' : 'Installed'}
             {state.isAdminTest ? ' · Admin Test (isolated)' : ''}
           </span>
@@ -170,15 +174,15 @@ export function DesktopSandboxSection() {
       </div>
 
       {state && (
-        <p className={`${CLASSES.b} break-all`}>
-          Records folder: <code className="font-mono">{state.recordsFolderLabel}</code>
+        <p className="text-xs text-[var(--workspace-muted)] break-all">
+          Record folder: <code className="font-mono">{state.recordsFolderLabel}</code>
         </p>
       )}
 
       {notice && (
         <div
           role="alert"
-          className={`p-2.5 rounded-xl border text-[11px] ${
+          className={`p-2.5 rounded-xl border text-xs ${
             notice.isError
               ? 'bg-red-50 border-red-200 text-red-800 dark:bg-red-950/40 dark:border-red-900 dark:text-red-200'
               : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-ink)]'
@@ -191,23 +195,22 @@ export function DesktopSandboxSection() {
       {pendingDelete && (
         <div
           role="alertdialog"
-          aria-label={`Warning: confirm delete ${pendingDelete.name}`}
+          aria-label={`Warning: confirm delete record folder ${pendingDelete.name}`}
           className="p-3 rounded-xl border border-red-300 bg-red-50 dark:bg-red-950/40 dark:border-red-900 space-y-2"
         >
           <div className={`flex ${CLASSES.v} font-semibold text-red-800 dark:text-red-200`}>
             <Trash2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Warning: delete sandbox &ldquo;{pendingDelete.name}&rdquo;?</span>
+            <span>Warning: delete record folder &ldquo;{pendingDelete.name}&rdquo;?</span>
           </div>
-          <p className="text-[11px] text-red-700 dark:text-red-300">
-            This permanently deletes its local folder ({pendingDelete.id}). Back up first if you
-            want to keep a copy.
+          <p className="text-xs text-red-700 dark:text-red-300">
+            This permanently deletes its record folder. Back up first if you want to keep a copy.
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleBackup(pendingDelete.id)}
-              className={`min-h-[34px] px-3 py-1 rounded-xl border ${CLASSES.k} font-semibold text-[11px]`}
+              className={`${BUTTON_CLASS} border ${CLASSES.k} font-semibold`}
             >
               Back up first (.zip)
             </button>
@@ -216,7 +219,7 @@ export function DesktopSandboxSection() {
               disabled={busy}
               onClick={() => void handleConfirmDelete()}
               title="Warning"
-              className="min-h-[34px] px-3 py-1 rounded-xl bg-red-700 text-white font-semibold text-[11px]"
+              className={`${BUTTON_CLASS} bg-red-700 text-white font-semibold`}
             >
               Delete permanently
             </button>
@@ -224,7 +227,7 @@ export function DesktopSandboxSection() {
               type="button"
               disabled={busy}
               onClick={() => setPendingDelete(null)}
-              className={`min-h-[34px] px-3 py-1 rounded-xl border ${CLASSES.k} text-[11px]`}
+              className={`${BUTTON_CLASS} border ${CLASSES.k}`}
             >
               Cancel
             </button>
@@ -234,8 +237,8 @@ export function DesktopSandboxSection() {
 
       <div className="space-y-2">
         {state && sandboxes.length === 0 && (
-          <p className={CLASSES.b}>
-            No desktop sandboxes yet. Create one below to start.
+          <p className="text-xs text-[var(--workspace-muted)]">
+            No separate record folders yet. Create one below to start.
           </p>
         )}
         {sandboxes.map((entry) => {
@@ -260,9 +263,9 @@ export function DesktopSandboxSection() {
                         onChange={(e) => setEditingName(e.target.value)}
                         maxLength={60}
                         aria-label={`Rename ${entry.name}`}
-                        className={`w-full px-2 py-1 rounded-lg border ${CLASSES.k} text-xs`}
+                        className={`w-full ${FIELD_CLASS} ${CLASSES.k}`}
                       />
-                      <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                      <p className="text-xs text-[var(--workspace-muted)] tabular-nums">
                         {fieldLengthHint(editingName, 60)}
                       </p>
                     </div>
@@ -270,14 +273,14 @@ export function DesktopSandboxSection() {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleRenameSubmit(entry.id)}
-                      className="px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-white font-semibold text-[11px]"
+                      className={`${BUTTON_CLASS} bg-[var(--workspace-sage)] text-white font-semibold`}
                     >
                       Save
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className={`px-2 py-1 rounded-lg border ${CLASSES.o}`}
+                      className={`${BUTTON_CLASS} border border-[var(--workspace-border)]`}
                     >
                       Cancel
                     </button>
@@ -285,10 +288,10 @@ export function DesktopSandboxSection() {
                 ) : (
                   <>
                     <div className={CLASSES.c}>
-                      {entry.name} {isActive && <span className="text-[10px]">(Active)</span>}
+                      {entry.name} {isActive && <span className="text-xs">(Active)</span>}
                     </div>
-                    <div className="text-[10px] text-[var(--workspace-muted)]">
-                      Folder: {entry.id}
+                    <div className="text-xs text-[var(--workspace-muted)]">
+                      Record folder: {entry.id}
                     </div>
                   </>
                 )}
@@ -300,7 +303,7 @@ export function DesktopSandboxSection() {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleSwitch(entry.id)}
-                      className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-white font-semibold text-[11px]"
+                      className={`${BUTTON_CLASS} bg-[var(--workspace-sage)] text-white font-semibold`}
                     >
                       Switch
                     </button>
@@ -312,7 +315,7 @@ export function DesktopSandboxSection() {
                       setEditingId(entry.id);
                       setEditingName(entry.name);
                     }}
-                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border ${CLASSES.o}`}
+                    className={`${BUTTON_CLASS} border border-[var(--workspace-border)]`}
                   >
                     Rename
                   </button>
@@ -321,11 +324,11 @@ export function DesktopSandboxSection() {
                     disabled={busy || sandboxes.length <= 1 || isActive}
                     title={`Warning: ${
                       isActive
-                        ? 'Switch to another sandbox first before deleting the active sandbox'
-                        : 'Delete sandbox'
+                        ? 'Switch to another record folder first before deleting the active record folder'
+                        : 'Delete record folder'
                     }`}
                     onClick={() => setPendingDelete(entry)}
-                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border border-red-200 text-red-700 dark:text-red-300 text-[11px] ${CLASSES.g} gap-1 disabled:opacity-40`}
+                    className={`${BUTTON_CLASS} border border-red-200 text-red-700 dark:text-red-300 ${CLASSES.g} gap-1 disabled:opacity-40`}
                   >
                     <Trash2 className="w-3 h-3" aria-hidden="true" />
                     <span>Delete</span>
@@ -343,12 +346,12 @@ export function DesktopSandboxSection() {
             type="text"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="New sandbox name (e.g. Kim)"
+            placeholder="New record folder name (e.g. Kim)"
             maxLength={60}
-            aria-label="New sandbox name"
-            className={`w-full px-2.5 ${CLASSES.G} ${CLASSES.k} text-xs`}
+            aria-label="New record folder name"
+            className={`w-full ${FIELD_CLASS} ${CLASSES.k}`}
           />
-          <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+          <p className="text-xs text-[var(--workspace-muted)] tabular-nums">
             {fieldLengthHint(newName, 60)}
           </p>
         </div>
@@ -356,7 +359,7 @@ export function DesktopSandboxSection() {
           type="button"
           disabled={busy || !newName.trim()}
           onClick={() => void handleCreate(false)}
-          className={`min-h-[34px] px-3 py-1 rounded-xl ${CLASSES.a} font-semibold text-[11px] ${CLASSES.g} gap-1 disabled:opacity-50`}
+          className={`${BUTTON_CLASS} ${CLASSES.a} font-semibold ${CLASSES.g} gap-1 disabled:opacity-50`}
         >
           <Plus className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Create</span>
@@ -365,23 +368,23 @@ export function DesktopSandboxSection() {
           type="button"
           disabled={busy || !newName.trim()}
           onClick={() => void handleCreate(true)}
-          className="min-h-[34px] px-3 py-1 rounded-xl bg-[var(--workspace-sage)] text-white font-semibold text-[11px] disabled:opacity-50"
+          className={`${BUTTON_CLASS} bg-[var(--workspace-sage)] text-white font-semibold disabled:opacity-50`}
         >
           Create &amp; Switch
         </button>
       </div>
 
-      <label className={CLASSES.A}>
+      <label className={LABEL_CLASS}>
         <input
           type="checkbox"
           checked={Boolean(state?.askOnLaunch)}
           disabled={busy || !state}
           onChange={(e) => void handleToggleAskOnLaunch(e.target.checked)}
         />
-        <span>Ask which sandbox to open on launch</span>
+        <span>Ask which record folder to open on launch</span>
       </label>
 
-      <label className={CLASSES.A}>
+      <label className={LABEL_CLASS}>
         <input
           type="checkbox"
           checked={Boolean(state?.startMinimized)}
@@ -391,7 +394,7 @@ export function DesktopSandboxSection() {
         <span>Start minimized</span>
       </label>
 
-      <label className={CLASSES.A}>
+      <label className={LABEL_CLASS}>
         <input
           type="checkbox"
           checked={Boolean(state?.backupOnExit)}
@@ -401,7 +404,7 @@ export function DesktopSandboxSection() {
         <span>Back up on exit</span>
       </label>
 
-      <label className={CLASSES.A}>
+      <label className={LABEL_CLASS}>
         <input
           type="checkbox"
           checked={state?.backupSchedule === 'daily'}
@@ -418,7 +421,7 @@ export function DesktopSandboxSection() {
             type="button"
             disabled={busy || !state}
             onClick={() => void handleOpenFolder(kind)}
-            className="min-h-[34px] px-2 py-1 rounded-lg border text-[11px] disabled:opacity-50"
+            className={`${BUTTON_CLASS} border disabled:opacity-50`}
           >
             Open {kind === 'backups' ? 'Backups' : 'Logs'} Folder
           </button>

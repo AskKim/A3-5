@@ -89,7 +89,8 @@ describe('the storage warning banner', () => {
     act(() => reportStorageWarning('follower', STORAGE_WARNING_TEXT.follower));
 
     const status = screen.getByRole('status');
-    expect(status.textContent).toContain('Another tab is saving');
+    expect(status.textContent).toBe(STORAGE_WARNING_TEXT.follower);
+    expect(status.textContent).not.toContain('Close the other tab');
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

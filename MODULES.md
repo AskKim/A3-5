@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1570
+- **Total Non-Test Source Modules:** 1573
 - **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1457 (92.8%)
+- **Content-Specific Modules:** 1460 (92.8%)
   - Domain Engines (`src/domain/`): 386
-  - App Composition & Configs (`src/app/`): 73
-  - Storage Adapters & Workers (`src/storage/`): 113
+  - App Composition & Configs (`src/app/`): 74
+  - Storage Adapters & Workers (`src/storage/`): 114
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 745
+  - UI Screens & Modals (`src/components/`): 746
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1457)
+## 2. Content-Specific Modules (1460)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (386)
 
@@ -559,7 +559,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing/speciesProfiles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (73)
+### Application Composition & Configs (`src/app/`, `@app/*`) (74)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -618,6 +618,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/pedigreeOcrScanner.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/photoHydration.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/pwaUpdateManager.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/ports/readAloud.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/reminders.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/rescueBundle.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/storageProbes.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -637,7 +638,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/vetDocsReminderShell.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (113)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (114)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -703,6 +704,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/pwaUpdateManager.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/pwaUpdateManagerRemote.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/pwaUpdateManagerState.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/readAloud.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/reminderScheduler.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sampleSeedSnapshot.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteIdbPersistence.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
@@ -900,7 +902,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (745)
+### Content-Specific UI Screens & Modals (`src/components/`) (746)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1406,6 +1408,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/quickJump/useQuickJumpIndex.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/QuickJumpHost.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/ReadAloudControl.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReadOnlySafeModeBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/RecordField.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ReportsScreen.tsx` | Content-specific React screen, panel, or modal component. |

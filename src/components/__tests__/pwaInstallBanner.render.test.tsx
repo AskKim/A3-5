@@ -104,12 +104,14 @@ describe('PwaInstallBanner — one line on a phone', () => {
     );
     const compact = container.querySelector('.sm\\:hidden') as HTMLElement;
     const wide = container.querySelector('.hidden.sm\\:flex') as HTMLElement;
-    const share = screen.getByText('Share → Add to Home Screen');
+    const share = within(compact).getByRole('button', { name: 'Share → Add to Home Screen' });
     expect(share.getAttribute('title')).toBe(IPHONE_LINE);
     expect(compact.textContent).toContain('Share → Add to Home Screen');
     expect(wide.textContent).toContain(IPHONE_LINE);
     // No install button exists on iOS, where the browser offers no prompt.
     expect(screen.queryByRole('button', { name: /install app/i })).toBeNull();
+    fireEvent.click(share);
+    expect(screen.getByRole('status').textContent).toContain(IPHONE_LINE);
     expectNoBannedWording(container);
   });
 
