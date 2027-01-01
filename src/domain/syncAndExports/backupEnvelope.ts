@@ -369,5 +369,9 @@ export function* generateWorkspaceBackupJsonChunks(
       buffer = '';
     }
   }
-  if (buffer) yield buffer;
+
+  buffer += '}';
+  if (buffer.length > 0) {
+    yield buffer;
+  }
 }
