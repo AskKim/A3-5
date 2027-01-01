@@ -1870,9 +1870,8 @@ describe('peer delta imports and folder sync', () => {
 
     await flushUi(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
     const status = await flushUi(() => screen.getByRole('status'));
-    expect(status.textContent).toMatch(/Synced folder "Family Share": read 2 peer delta file\(s\)/);
-    expect(status.textContent).toMatch(/wrote delta_restore-test-device\.json/);
-    expect(status.textContent).toMatch(/1 encrypted peer delta\(s\) skipped/);
+    expect(status.textContent).toMatch(/Synced folder "Family Share": read 2 sync files and saved this device's own sync file/);
+    expect(status.textContent).toMatch(/1 password-locked sync file from other devices was skipped/);
   });
 
   it('reports a background pause as a clean pause that will resume', async () => {

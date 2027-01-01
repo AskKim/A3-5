@@ -113,6 +113,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/exporters/registry/catalog.ts` — `pedigree-domain` — Exporter catalog, plugin descriptors, and run helpers (`buildExporterCatalog`, `EXTERNAL_EXPORTERS`, `getExternalExporterById`, etc.).
 - `src/domain/importers/importerTypes.ts` — `pedigree-domain` — Binds `GenericPlatformImporter` to Pedigree import previews.
 - `src/domain/importers/pdfScanExtractor.ts` — `pedigree-domain` — Delegates PDF extraction to `@engine/primitives/pdfDocumentExtractor`.
+- `src/domain/importers/quickFileConverter.ts` — `pedigree-domain` — Converts an outside file to a herd table in memory without saving.
 - `src/domain/importers/registry.ts` — `pedigree-domain` — Delegates importer registry mechanics to `@engine/primitives/genericRegistries`.
 - `src/domain/inputSanitization.ts` — `pedigree-domain` — Re-exports pure primitives from `@engine/primitives/sanitization` plus domain record sanitizers.
 - `src/domain/p2pSyncProtocol.ts` — `pedigree-domain` — Delegates P2P wire/signal codecs to `@engine/primitives/genericSync`.
@@ -325,6 +326,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/models/helpers/formDrafts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/sampleData.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/schemaAndSnapshots.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/models/helpers/sessionPosition.ts` — `pedigree-domain` — Remembers the last screen, animal and scroll for a day.
 - `src/domain/models/helpers/smallHelpers.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/species.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/speciesRecordCounts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.

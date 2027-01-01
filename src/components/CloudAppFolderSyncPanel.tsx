@@ -107,7 +107,7 @@ export function CloudAppFolderSyncPanel({
     setLocalFeedback(null);
     const trimmed = tokenInput.trim();
     if (trimmed.length < 12) {
-      setLocalError('Paste a valid OAuth Bearer access token (held strictly in memory).');
+      setLocalError('Paste the access token from your provider. It is kept in memory only.');
       return;
     }
     const ok = onConnectToken(settings.provider, trimmed);
@@ -133,7 +133,7 @@ export function CloudAppFolderSyncPanel({
       await onStartPkce(settings.provider, pkceClientId);
     } catch (err) {
       // Surfaced to user via setLocalError.
-      setLocalError(err instanceof Error ? err.message : 'Could not launch OAuth PKCE redirect.');
+      setLocalError(err instanceof Error ? err.message : 'Could not start the sign-in step.');
     } finally {
       setPkceBusy(false);
     }
@@ -145,11 +145,7 @@ export function CloudAppFolderSyncPanel({
     const res = await onSyncNow();
     if (res.ok) {
       setLocalFeedback(
-        `Synced ${res.uploadedOpsCount} delta op(s) across ${res.uploadedChunksCount} ${
-          res.chunkStrategy === 'tight_storage_incremental'
-            ? 'tight-storage incremental '
-            : ''
-        }chunk(s) and pulled ${res.pulledOpsCount} remote op(s).`
+        `Sent ${res.uploadedOpsCount} ${res.uploadedOpsCount === 1 ? 'change' : 'changes'} in ${res.uploadedChunksCount} ${res.uploadedChunksCount === 1 ? 'batch' : 'batches'} and brought back ${res.pulledOpsCount} from the cloud folder.`
       );
     } else if (res.circuitBreakerTripped) {
       setLocalError(
@@ -183,7 +179,7 @@ export function CloudAppFolderSyncPanel({
             <h3 className="text-sm sm:text-base font-semibold text-[var(--workspace-ink)]">
               Optional Cloud App-Folder Sync (Google Drive AppFolder / OneDrive AppRoot)
             </h3>
-            <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
+            <span className="text-xs font-mono text-[var(--workspace-muted)]">
               {settings.enabled ? 'Opted In' : 'Off (Zero Cloud)'}
             </span>
           </div>
@@ -196,7 +192,7 @@ export function CloudAppFolderSyncPanel({
 
         <label
           htmlFor={`${baseId}-cloud-enabled`}
-          className="inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold cursor-pointer shrink-0"
         >
           <input
             id={`${baseId}-cloud-enabled`}
@@ -222,14 +218,13 @@ export function CloudAppFolderSyncPanel({
             />
             <div className="space-y-1 min-w-0 flex-1">
               <div className="font-semibold text-[var(--workspace-ink)]">
-                Cloud Quota Circuit Breaker Tripped (HTTP {circuitBreaker.statusCode ?? '403/507'}) —
-                Automated Cloud Sync Paused
+                The cloud folder stopped taking files. Automatic sync is paused.
               </div>
-              <p className="text-[11px] text-[var(--workspace-ink)]/90 leading-relaxed">
+              <p className="text-xs text-[var(--workspace-ink)]/90 leading-relaxed">
                 {circuitBreaker.reason ||
-                  'Cloud app folder storage or rate quota was exceeded. Automated background cloud syncs are paused so local IndexedDB saves remain instant and untouched.'}
+                  'The cloud folder is full or the provider asked us to slow down. Automatic sync is paused, and saving on this device still works as normal.'}
               </p>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-[var(--workspace-muted)]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-[var(--workspace-muted)]">
                 <span>
                   Provider:{' '}
                   {circuitBreaker.provider
@@ -247,21 +242,21 @@ export function CloudAppFolderSyncPanel({
               type="button"
               disabled={cloudSyncBusy || !connectivity.isEffectivelyOnline || !hasToken}
               onClick={() => void handleResetAndRetry()}
-              className="min-h-[40px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-55"
+              className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-55"
             >
               {cloudSyncBusy ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
               ) : (
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               )}
-              <span>Reset Circuit Breaker &amp; Retry Sync</span>
+<span>Try the sync again</span>
             </button>
 
             {onDismissWarning && !circuitBreaker.warningDismissedAtIso && (
               <button
                 type="button"
                 onClick={onDismissWarning}
-                className="min-h-[40px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium"
+                className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium"
               >
                 Dismiss Global Banner (Keep Paused)
               </button>
@@ -312,11 +307,11 @@ export function CloudAppFolderSyncPanel({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[var(--workspace-ink)]">{desc.label}</span>
-                    <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
+                    <span className="text-xs font-mono text-[var(--workspace-muted)]">
                       {connected ? 'Token Active' : desc.folderName}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[var(--workspace-muted)] leading-snug">
+                  <p className="text-xs text-[var(--workspace-muted)] leading-snug">
                     {desc.shortNote}
                   </p>
                 </button>
@@ -339,15 +334,15 @@ export function CloudAppFolderSyncPanel({
                     : `${providerInfo.label} Not Connected`}
                 </span>
               </div>
-              <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
+              <span className="text-xs font-mono text-[var(--workspace-muted)]">
                 Scope: {providerInfo.scope}
               </span>
             </div>
 
             {hasToken ? (
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] text-[var(--workspace-muted)]">
-                  Token stays in JS memory only; cleared on tab close or 401 expiry.
+                <span className="text-xs text-[var(--workspace-muted)]">
+                  The token is kept in memory only. It is cleared when the tab closes or it expires.
                 </span>
                 <button
                   type="button"
@@ -355,7 +350,7 @@ export function CloudAppFolderSyncPanel({
                     onDisconnect(settings.provider);
                     setLocalFeedback(null);
                   }}
-                  className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold"
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
                 >
                   Clear Memory Token
                 </button>
@@ -379,14 +374,14 @@ export function CloudAppFolderSyncPanel({
                         onChange={(e) => setTokenInput(e.target.value)}
                         autoComplete="off"
                         placeholder={`Paste ${providerInfo.label} OAuth token (not saved)`}
-                        className="w-full min-h-[40px] pl-8 pr-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
+                        className="w-full min-h-[44px] pl-8 pr-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowTokenInput((v) => !v)}
                       aria-label={showTokenInput ? 'Hide token' : 'Show token'}
-                      className="min-h-[40px] min-w-[40px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] inline-flex items-center justify-center shrink-0"
+                      className="min-h-[44px] min-w-[40px] rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] inline-flex items-center justify-center shrink-0"
                     >
                       {showTokenInput ? (
                         <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -398,7 +393,7 @@ export function CloudAppFolderSyncPanel({
                       type="submit"
                       disabled={blockedConnectKey === connectKey}
                       aria-busy={blockedConnectKey === connectKey}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
+                      className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold whitespace-nowrap shrink-0 disabled:opacity-60"
                     >
                       Connect Token
                     </button>
@@ -410,11 +405,11 @@ export function CloudAppFolderSyncPanel({
                     <button
                       type="button"
                       onClick={() => setShowPkceForm((v) => !v)}
-                      className="text-[11px] font-medium text-[var(--workspace-sage)] underline"
+                      className="text-xs font-medium text-[var(--workspace-sage)] underline"
                     >
                       {showPkceForm
-                        ? 'Hide PKCE Client ID Login'
-                        : 'Or sign in directly using your own OAuth2 Client ID (PKCE)'}
+                        ? 'Hide the client ID sign-in'
+                        : 'Or sign in with your own client ID'}
                     </button>
 
                     {showPkceForm && (
@@ -425,14 +420,14 @@ export function CloudAppFolderSyncPanel({
                           onChange={(e) => setPkceClientId(e.target.value)}
                           placeholder={`Your ${providerInfo.label} OAuth2 Client ID`}
                           aria-label="OAuth2 Client ID"
-                          className="flex-1 min-w-[200px] min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
+                          className="flex-1 min-w-[200px] min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                         />
                         <button
                           type="submit"
                           disabled={pkceBusy}
-                          className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-60"
+                          className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-60"
                         >
-                          Authorize via PKCE
+                          Sign in
                         </button>
                       </form>
                     )}
@@ -455,7 +450,7 @@ export function CloudAppFolderSyncPanel({
                 <span className="font-semibold text-[var(--workspace-ink)] block">
                   Background Auto-Sync
                 </span>
-                <span className="text-[11px] text-[var(--workspace-muted)] block mt-0.5">
+                <span className="text-xs text-[var(--workspace-muted)] block mt-0.5">
                   Push unuploaded deltas after local commits succeed.
                 </span>
               </span>
@@ -481,10 +476,10 @@ export function CloudAppFolderSyncPanel({
                 <option value={85}>85% storage used</option>
                 <option value={90}>90% storage used</option>
               </select>
-              <p className="text-[10px] text-[var(--workspace-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 {isTightMode
-                  ? `Tight mode active (${TIGHT_STORAGE_DELTA_CHUNK_MAX_OPS} ops / 48 KiB chunks)`
-                  : `Normal mode (${NORMAL_DELTA_CHUNK_MAX_OPS} ops / 256 KiB chunks)`}
+                  ? `Sending in small batches (${TIGHT_STORAGE_DELTA_CHUNK_MAX_OPS} changes at a time) to save space on this phone.`
+                  : `Sending in normal batches (${NORMAL_DELTA_CHUNK_MAX_OPS} changes at a time).`}
               </p>
             </div>
 
@@ -509,7 +504,7 @@ export function CloudAppFolderSyncPanel({
                 <option value={5}>Keep newest 5 Backup Copies</option>
                 <option value={10}>Keep newest 10 Backup Copies</option>
               </select>
-              <p className="text-[10px] text-[var(--workspace-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 Older rolling cloud backups are pruned automatically.
               </p>
             </div>
@@ -517,7 +512,7 @@ export function CloudAppFolderSyncPanel({
 
           {/* Sync Trigger & Telemetry Summary */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <div className="text-[11px] font-mono text-[var(--workspace-muted)] space-y-0.5">
+            <div className="text-xs font-mono text-[var(--workspace-muted)] space-y-0.5">
               <div>
                 {status.lastSuccessfulSyncAtIso
                   ? `Last synced: ${status.lastSuccessfulSyncAtIso} · ${status.lastUploadedOpsCount} up / ${status.lastPulledOpsCount} down (${status.lastChunkStrategy === 'tight_storage_incremental' ? 'tight incremental' : 'normal'} chunks)`
