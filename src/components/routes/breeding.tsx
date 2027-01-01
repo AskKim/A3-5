@@ -10,6 +10,7 @@
 
 import type { ComponentProps } from 'react';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { RouteRenderContext, RouteView } from './types';
 
 const BreedingScreen = lazyNamedRoute<
@@ -27,7 +28,7 @@ export const breedingRoute = {
       onUpdateOutcome={(existing, patch) => store.updateBreedingOutcome(existing, patch)}
       onSaveImportedBreedings={(records) => store.saveImportedBreedings(records)}
       onOpenRecoveryBackups={openHubDoor ? () => openHubDoor('backup') : undefined}
-      onGoToHerd={() => navigate('herd')}
+      onGoToHerd={isAppRouteEnabled('herd') ? () => navigate('herd') : undefined}
       onRecalculatePostBirthTasks={(breedingId) =>
         store.recalculateBreedingPostBirthTasks(breedingId)
       }

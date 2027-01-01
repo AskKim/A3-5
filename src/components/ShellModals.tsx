@@ -315,7 +315,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
       )}
 
       {/* Select Livestock Species Before Entering Herd from Home */}
-      {showHerdSpeciesPicker && !gettingStartedOpen && (
+      {isAppRouteEnabled('herd') && showHerdSpeciesPicker && !gettingStartedOpen && (
         <div
           ref={herdPickerModalRef}
           tabIndex={-1}
