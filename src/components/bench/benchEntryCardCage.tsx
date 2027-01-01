@@ -61,7 +61,7 @@ export function renderBenchEntryCardCage(ctx: BenchEntryCardContext) {
                   type="text"
                   value={targetCageLocation}
                   onChange={(e) => setTargetCageLocation(e.target.value)}
-                  placeholder="Enter cage/pen label or leave blank to unassign"
+                  placeholder="Cage/pen label (blank unassigns)"
                   className={CLASSES.f}
                 />
               ) : (

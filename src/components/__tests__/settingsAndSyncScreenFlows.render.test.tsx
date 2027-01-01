@@ -590,10 +590,15 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
       onOpenAbout,
     });
 
+    expect(screen.queryByRole('button', { name: 'Developer' })).toBeNull();
+    expect(document.body.textContent).not.toMatch(/For someone helping you/i);
+    expect(screen.getByRole('button', { name: 'Rescue Toolbox' }).getAttribute('title')).toBe(
+      'Open Rescue Toolbox'
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Import/Export' }));
     fireEvent.click(screen.getByRole('button', { name: 'Health Library' }));
     fireEvent.click(screen.getByRole('button', { name: 'Help Guides' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Developer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rescue Toolbox' }));
     fireEvent.click(screen.getByRole('button', { name: 'Admin' }));
     fireEvent.click(screen.getByRole('button', { name: 'About' }));
 
@@ -613,12 +618,12 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     expect(onOpenHelpDocs).not.toHaveBeenCalled();
   });
 
-  it('hides the Developer launcher when development is hidden', () => {
+  it('hides the Rescue Toolbox launcher when development is hidden', () => {
     setSandboxModuleOverride('development', 'hidden');
     const onOpenDevelopment = vi.fn();
     renderScreen({ onOpenDevelopment });
 
-    expect(screen.queryByRole('button', { name: 'Developer' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rescue Toolbox' })).toBeNull();
     expect(onOpenDevelopment).not.toHaveBeenCalled();
   });
 

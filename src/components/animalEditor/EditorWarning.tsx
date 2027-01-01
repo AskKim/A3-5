@@ -66,8 +66,8 @@ export function EditorWarning({
             onClick={action.onClick}
             className={
               action.primary
-                ? 'min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55'
-                : `min-h-[36px] ${SECONDARY_BUTTON_REST}`
+                ? 'min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55'
+                : `min-h-[44px] ${SECONDARY_BUTTON_REST}`
             }
           >
             {action.label}

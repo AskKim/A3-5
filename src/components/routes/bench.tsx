@@ -14,11 +14,11 @@ import type { RouteRenderContext, RouteView } from './types';
 
 const BenchScreen = lazyNamedRoute<
   ComponentProps<typeof import('../BenchScreen')['BenchScreen']>
->(() => import('../BenchScreen'), 'BenchScreen', 'Bench');
+>(() => import('../BenchScreen'), 'BenchScreen', 'Clipboard');
 
 export const benchRoute = {
   id: 'bench',
-  label: 'Bench',
+  label: 'Clipboard',
   render: ({ store, snapshot, activeSpeciesData, navigate }: RouteRenderContext) => (
     <BenchScreen
       activeData={activeSpeciesData}

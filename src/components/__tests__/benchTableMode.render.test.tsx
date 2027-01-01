@@ -83,10 +83,10 @@ afterEach(() => {
 describe('BenchScreen WO-82 Table Mode', () => {
   it('switches to Table Mode, advances with Enter, saves 3 weights and preserves drafts on switch', async () => {
     const { onCommitEntry } = renderBench();
-    const toggle = screen.getByRole('group', { name: 'Bench view' });
+    const toggle = screen.getByRole('group', { name: 'Clipboard view' });
     fireEvent.click(within(toggle).getByRole('button', { name: 'Table' }));
 
-    const table = await screen.findByRole('region', { name: 'Bench batch weight table' });
+    const table = await screen.findByRole('region', { name: 'Clipboard batch weight table' });
     expect(within(table).getByText('Batch Weight Table')).toBeTruthy();
 
     const w1 = within(table).getByLabelText('New weight for Maple') as HTMLInputElement;
@@ -115,10 +115,10 @@ describe('BenchScreen WO-82 Table Mode', () => {
     fireEvent.change(within(table).getByLabelText('New weight for Maple'), {
       target: { value: '2.2' },
     });
-    fireEvent.click(within(screen.getByRole('group', { name: 'Bench view' })).getByRole('button', { name: 'Cards' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Clipboard view' })).getByRole('button', { name: 'Cards' }));
     expect(screen.getByRole('region', { name: 'Entry for Maple' })).toBeTruthy();
-    fireEvent.click(within(screen.getByRole('group', { name: 'Bench view' })).getByRole('button', { name: 'Table' }));
-    const tableAgain = await screen.findByRole('region', { name: 'Bench batch weight table' });
+    fireEvent.click(within(screen.getByRole('group', { name: 'Clipboard view' })).getByRole('button', { name: 'Table' }));
+    const tableAgain = await screen.findByRole('region', { name: 'Clipboard batch weight table' });
     expect(
       (within(tableAgain).getByLabelText('New weight for Maple') as HTMLInputElement).value
     ).toBe('2.2');
@@ -126,8 +126,8 @@ describe('BenchScreen WO-82 Table Mode', () => {
 
   it('flags an invalid weight inline with aria-invalid and disables a blank-only save', async () => {
     renderBench();
-    fireEvent.click(within(screen.getByRole('group', { name: 'Bench view' })).getByRole('button', { name: 'Table' }));
-    const table = await screen.findByRole('region', { name: 'Bench batch weight table' });
+    fireEvent.click(within(screen.getByRole('group', { name: 'Clipboard view' })).getByRole('button', { name: 'Table' }));
+    const table = await screen.findByRole('region', { name: 'Clipboard batch weight table' });
 
     const saveBlank = within(table).getByRole('button', { name: 'Save 0 Weights' }) as HTMLButtonElement;
     expect(saveBlank.disabled).toBe(true);
