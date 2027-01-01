@@ -55,7 +55,7 @@ larger than every source file in the project:
 | `src/components/README.md` | 125,231 | `rg` it for the component name |
 | `src/domain/README.md` | 53,047 | `rg` it for the module name |
 | `scripts/README.md` | 52,784 | `rg` it for the script or npm name |
-| `scripts/SCRIPT_GATE_MAP.md` | 37,530 | `rg` it for the gate name |
+| `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
