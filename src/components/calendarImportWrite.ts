@@ -114,9 +114,6 @@ export function buildCalendarImportTaskWriter(
 /**
  * Builds the writer, or `undefined` when either store door is absent — the review then stays
  * read-only rather than offering a button that cannot write.
-/**
- * Builds the writer, or `undefined` when either store door is absent — the review then stays
- * read-only rather than offering a button that cannot write.
  */
 export function buildCalendarImportBreedingWriter(
   ports: CalendarImportWritePorts

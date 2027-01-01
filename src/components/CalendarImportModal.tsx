@@ -289,7 +289,6 @@ export function CalendarImportModal({
   }, [rows]);
   const outdatedTasks = useMemo(() => selectOutdatedTasks(tasks, today), [tasks, today]);
 
-
   // The dated chores the pairing matcher leaves alone, read from the same entries and the same date
   // window. They are candidates only: the review decides, and nothing here is written.
   const taskRows = useMemo(

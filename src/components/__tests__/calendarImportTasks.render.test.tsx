@@ -61,7 +61,7 @@ const MIXED_ICS = [
   'DTSTART:not-a-date',
   'END:VEVENT',
   'END:VCALENDAR',
-].join('\\r\\n');
+].join('\r\n');
 
 const savedWeanTask: WorkspaceTask = {
   id: 'saved-wean',
