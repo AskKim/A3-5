@@ -58,7 +58,7 @@ const {
       <summary className={DETAILS_SUMMARY_CLASS}>
         {isAppRouteEnabled('pedigree-cards')
           ? 'More details (optional) — owner, cost, sale and removal from breeding'
-          : 'More details (optional) — owner, cost and sale'}
+          : 'More details (optional)'}
       </summary>
       <div className={DETAILS_BODY_CLASS}>
 <AnimalEditorOwnershipFields
