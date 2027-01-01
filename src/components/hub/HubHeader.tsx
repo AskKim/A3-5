@@ -130,7 +130,8 @@ export function HubHeader({
         Import/<wbr />Export
       </h1>
       <p className={`text-base sm:text-base ${CLASSES.N}`}>
-        Collaborate across multiple devices with zero-cloud sync, safeguard your records with
+        {hubSections.some((s) => s.id === 'sync') && 'Collaborate across multiple devices with zero-cloud sync, '}
+        safeguard your records with
         redundant system backups, restore or import pedigree files, and export open formats.
       </p>
     </div>
