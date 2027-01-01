@@ -162,6 +162,15 @@ describe('findCoveringTask', () => {
     expect(findCoveringTask(implied, [sameTitle])?.id).toBe('t-existing');
   });
 
+  it('covers a chore whose saved title carries a trailing species tag (re-imported export)', () => {
+    const tagged = chore({
+      linkedAnimalId: '',
+      linkedAnimalName: '',
+      title: 'Wean kits: Daisy (× Copper Creek Buck) [Rabbit]',
+    });
+    expect(findCoveringTask(implied, [tagged])?.id).toBe('t-existing');
+  });
+
   it('covers nothing when the day or the animal differs', () => {
     expect(findCoveringTask(implied, [chore({ dueDateIso: '2027-06-01' })])).toBeNull();
     expect(

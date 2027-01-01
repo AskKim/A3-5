@@ -8,7 +8,7 @@
  * `origin/main` proof, quarantined/lost branch never green).
  */
 
-import { spawnSync } from 'node:child_process';
+import { git, registerFixture } from './mergeTrainFixtures';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
@@ -117,14 +117,6 @@ function getFixtureTemplates(): FixtureTemplates {
   return fixtureTemplates;
 }
 
-function git(cwd: string, args: string[]): string {
-  const res = spawnSync('git', args, { cwd, encoding: 'utf8' });
-  if (res.status !== 0) {
-    throw new Error(`git ${args.join(' ')} in ${cwd} failed: ${res.stderr || res.stdout}`);
-  }
-  return (res.stdout ?? '').trim();
-}
-
 function writeFile(root: string, rel: string, content: string): void {
   const full = join(root, rel);
   mkdirSync(dirname(full), { recursive: true });
@@ -155,10 +147,18 @@ function setupBareFixture(): RepoFixture {
     writeFileSync(configPath, readFileSync(configPath, 'utf8').split(templates.bare).join(bare), 'utf8');
   }
   symlinkSync(join(ROOT, 'node_modules'), join(train, 'node_modules'), 'dir');
+  registerFixture(dev, bare);
+  registerFixture(train, bare);
 
   return { bare, train, dev, statuses: [] };
 }
 
+// The fixture git helpers live in ./mergeTrainFixtures.ts. They resolve simple reads, commits,
+// checkouts, pushes, ls-remote and show against the fixture repos' own files instead of spawning
+// one or more git child processes, and fall back to real git for anything unusual. The registration
+// calls in setupBareFixture link each copied clone to its bare origin for the direct push path,
+// while the fixture templates still seed and clone with real git, so their objects stay valid
+// for every later real-git fetch, merge and push in the train.
 describe('merge-train FIFO queue drainer', () => {
   it('drains two non-conflicting queue-* branches in FIFO order onto main', async () => {
     const fx = setupBareFixture();
