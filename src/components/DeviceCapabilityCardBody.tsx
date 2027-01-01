@@ -5,129 +5,20 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * Device Capability Detection & Memory Handling Banner/Section (`DeviceCapabilityCard`).
- * Placement: Tier 1 is locked visible on Home and Settings; Tier 2 is closable on Home and
- * persistent in Settings; Tiers 3–5 are closable in both and reopenable from Settings.
  */
 
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Cpu,
-  Globe,
-  Monitor,
-  ShieldAlert,
-  SlidersHorizontal,
-  Smartphone,
-  Tablet,
-  X,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Cpu, Globe, Monitor, ShieldAlert, SlidersHorizontal, Smartphone, Tablet, X } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
-import {
-  buildBrowserRuntimeReport,
-  buildLowMemorySettingsPatch,
-  DEVICE_CAPABILITY_TIER_LIST,
-  evaluateWorkloadForTier,
-  getTierStoragePolicy,
-} from '../domain/deviceCapability';
+import { DEVICE_CAPABILITY_TIER_LIST, buildBrowserRuntimeReport, buildLowMemorySettingsPatch, evaluateWorkloadForTier, getTierStoragePolicy } from '../domain/deviceCapability';
 import { WorkspaceSettings } from '../domain/models';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { describeDatabaseLaneForDevice } from '../app/ports/databaseLane';
 
+import { C, PHOTO_OFF_DEVICE_SENTENCE, PHOTO_MEASURED_LADDER_NOTE, installStepsFor, nextActionsFor, storageNoteFor } from './DeviceCapabilityCardCopy';
+import { DeviceCapabilityCardTierMatrix } from './DeviceCapabilityCardTierMatrix';
+
 const SHARED_CLASS_1 = 'min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap';
 const SHARED_CLASS_2 = 'min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap';
-const SHARED_CLASS_3 = 'text-[10px] text-[var(--workspace-muted)] leading-snug';
-const SHARED_CLASS_4 = 'text-[10px] font-mono text-[var(--workspace-muted)] leading-snug';
-const SHARED_CLASS_5 = 'font-semibold text-[var(--workspace-ink)]';
-const SHARED_CLASS_6 = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]';
-const SHARED_CLASS_7 = 'p-3 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2 text-[11px]';
-const SHARED_CLASS_8 = 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]';
-const SHARED_CLASS_9 = 'p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1';
-const SHARED_CLASS_10 = 'bg-[var(--workspace-surface)] border-[var(--workspace-sage)] ring-1 ring-[var(--workspace-sage)]';
-const SHARED_CLASS_11 = 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)] text-[var(--workspace-ink)]';
-const SHARED_CLASS_12 = 'text-[var(--workspace-muted)] leading-snug';
-const SHARED_CLASS_13 = 'text-[11px] font-semibold text-[var(--workspace-ink)]';
-const SHARED_CLASS_14 = 'text-[var(--workspace-ink)]';
-const SHARED_CLASS_15 = 'bg-[var(--workspace-surface)]/75 border-[var(--workspace-border)]';
-const SHARED_CLASS_16 = 'text-[11px] text-[var(--workspace-muted)] leading-relaxed';
-const SHARED_CLASS_17 = 'flex flex-wrap items-center justify-between gap-2 pt-0.5';
-const SHARED_CLASS_18 = 'space-y-0.5 text-[var(--workspace-muted)] leading-snug';
-const SHARED_CLASS_19 = 'flex flex-wrap items-center justify-between gap-2';
-const SHARED_CLASS_20 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
-const SHARED_CLASS_21 = 'py-1 pr-2 text-[var(--workspace-muted)]';
-const SHARED_CLASS_22 = 'flex flex-wrap items-center gap-2';
-const SHARED_TEXT_1 = 'Close device capability notice';
-const PHOTO_OFF_DEVICE_SENTENCE =
-  'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
-const PHOTO_MEASURED_LADDER_NOTE =
-  'Record limits come from a measured ladder; see the table below.';
-
-interface InstallCardAction {
-  label: string;
-  detail: string;
-}
-
-interface InstallCardCopy {
-  steps?: string[];
-  nextActions?: InstallCardAction[];
-  storageNote?: string;
-}
-
-// Kim's settled candidate (c) copy lives in the app layer so the engine profile stays
-// content-agnostic (no domain words such as the herd).
-const INSTALL_CARD_COPY: Record<string, InstallCardCopy> = {
-  'safari-ios': {
-    steps: [
-      'Open the app in Safari.',
-      'Tap Share, then Add to Home Screen.',
-      'Open it from the Home Screen icon. It works offline and helps Safari keep your herd.',
-    ],
-    nextActions: [
-      {
-        label: 'Keep a .ZIP or .JSON backup',
-        detail: 'Safari can still clear its storage. An exported backup is the copy you control.',
-      },
-    ],
-    storageNote:
-      "The installed app has its own storage and is exempt from Safari's 7-day tab cleanup. Safari still applies its storage rules and can clear it; an export is the only copy you control.",
-  },
-  'chrome-android': {
-    steps: [
-      'Open the app in Chrome.',
-      'Tap Install app, or open the menu and choose Add to Home screen → Install.',
-      'Open it from the Home screen or app drawer. It works offline and helps Chrome keep your herd.',
-    ],
-    nextActions: [
-      {
-        label: 'Keep a .ZIP or .JSON backup',
-        detail: 'Chrome can still clear its storage. An exported backup is the copy you control.',
-      },
-    ],
-    storageNote:
-      'An installed Web App (WebAPK) is far less likely to lose its storage to cleanup, but not impossible. The browser still applies its storage rules; an export is the only copy you control.',
-  },
-};
-
-const DESKTOP_INSTALL_STEP =
-  'Installing helps this browser keep your herd when it cleans up storage. It is not a backup — export one to keep a copy outside the browser.';
-
-function installStepsFor(surfaceId: string, fallback: string[]): string[] {
-  if (surfaceId === 'chrome-desktop') return [...fallback, DESKTOP_INSTALL_STEP];
-  return INSTALL_CARD_COPY[surfaceId]?.steps ?? fallback;
-}
-
-function nextActionsFor(surfaceId: string, fallback: InstallCardAction[]): InstallCardAction[] {
-  const settled = INSTALL_CARD_COPY[surfaceId]?.nextActions;
-  if (!settled) return fallback;
-  return fallback[0]?.label === 'Already installed' ? [fallback[0], ...settled] : settled;
-}
-
-function storageNoteFor(surfaceId: string, fallback: string): string {
-  return INSTALL_CARD_COPY[surfaceId]?.storageNote ?? fallback;
-}
 
 interface DeviceCapabilityCardProps {
   location: 'home' | 'settings';
@@ -184,9 +75,9 @@ export function DeviceCapabilityCard({
         className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <Cpu className={SHARED_CLASS_20} aria-hidden="true" />
+          <Cpu className={C.c20} aria-hidden="true" />
           <div className="min-w-0">
-            <span className={SHARED_CLASS_5}>
+            <span className={C.c5}>
               Device Capability: {definition.shortLabel}
             </span>{' '}
             <span className="text-[var(--workspace-muted)] hidden sm:inline">
@@ -302,7 +193,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={controller.dismissOnHome}
-              aria-label={SHARED_TEXT_1}
+              aria-label={C.t1}
               className="dc-close min-h-[44px] min-w-[44px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -322,7 +213,7 @@ export function DeviceCapabilityCard({
         <div className="flex items-start gap-2.5 min-w-0">
           <StatusIcon className={`w-5 h-5 mt-0.5 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="space-y-1 min-w-0">
-            <div className={SHARED_CLASS_22}>
+            <div className={C.c22}>
               {isOnboardingActive && location === 'home' && (
                 <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
                   Device Setup Check
@@ -348,7 +239,7 @@ export function DeviceCapabilityCard({
             <button
               type="button"
               onClick={location === 'home' ? controller.dismissOnHome : controller.dismissInSettings}
-              aria-label={SHARED_TEXT_1}
+              aria-label={C.t1}
               title={
                 location === 'home'
                   ? 'Close notice on Home (reopen anytime in Settings)'
@@ -382,34 +273,34 @@ export function DeviceCapabilityCard({
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <div className={SHARED_CLASS_9}>
-          <div className={SHARED_CLASS_13}>
+        <div className={C.c9}>
+          <div className={C.c13}>
             Room for records and backups
           </div>
-          <p className={SHARED_CLASS_16}>
+          <p className={C.c16}>
             {definition.workloadProfile}
           </p>
           {!definition.workloadProfile.includes('Measured limits:') && (
-            <p className={SHARED_CLASS_3}>
+            <p className={C.c3}>
               {PHOTO_MEASURED_LADDER_NOTE}
             </p>
           )}
-          <p className={SHARED_CLASS_3}>
+          <p className={C.c3}>
             {`Backups kept for you: ${tierPolicy.monthlyCap} monthly copies, ${tierPolicy.manualCap} copies you save yourself and ${tierPolicy.rollingIdbCap} recent automatic ${tierPolicy.rollingIdbCap === 1 ? 'copy' : 'copies'} in this browser${tierPolicy.dehydrateMirrorPhotos ? ' (photos kept small)' : ''}.`}
           </p>
         </div>
 
-        <div className={SHARED_CLASS_9}>
+        <div className={C.c9}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-[11px]">
-            <span className={SHARED_CLASS_5}>Your Current Local Workspace</span>
+            <span className={C.c5}>Your Current Local Workspace</span>
             <span className="font-mono tabular-nums text-[var(--workspace-muted)]">
               {`${workload.totalRecords.toLocaleString('en-US')} saved records${workload.maxRecommendedRecords ? ` · limit about ${workload.maxRecommendedRecords.toLocaleString('en-US')} records` : ' · no set record limit'}`}
             </span>
           </div>
-          <p className={SHARED_CLASS_16}>
+          <p className={C.c16}>
             {workload.guidance || definition.browserReality}
           </p>
-          <p className={SHARED_CLASS_3}>
+          <p className={C.c3}>
             A record is one saved entry: an animal, a photo, a breeding, a cage, a task, a care note or a show.
           </p>
           {/* The measured facts the plain summary above leaves out, kept in one line for whoever
@@ -420,9 +311,9 @@ export function DeviceCapabilityCard({
         </div>
       </div>
 
-      <div className={SHARED_CLASS_7}>
-        <div className={SHARED_CLASS_5}>Measured ladder</div>
-        <p className={SHARED_CLASS_3}>
+      <div className={C.c7}>
+        <div className={C.c5}>Measured ladder</div>
+        <p className={C.c3}>
           The numbers stay blank until one photo-heavy workspace is run on the oldest device and
           more animals are added until the app cracks.
         </p>
@@ -442,8 +333,8 @@ export function DeviceCapabilityCard({
                   <th scope="row" className="py-1 pr-2 font-medium text-[var(--workspace-ink)]">
                     {item.shortLabel}
                   </th>
-                  <td className={SHARED_CLASS_21}>—</td>
-                  <td className={SHARED_CLASS_21}>—</td>
+                  <td className={C.c21}>—</td>
+                  <td className={C.c21}>—</td>
                   <td className="py-1 text-[var(--workspace-muted)]">Not measured</td>
                 </tr>
               ))}
@@ -452,18 +343,18 @@ export function DeviceCapabilityCard({
         </div>
       </div>
 
-      <div className={SHARED_CLASS_7}>
-        <div className={SHARED_CLASS_19}>
+      <div className={C.c7}>
+        <div className={C.c19}>
           <div className="flex items-center gap-1.5 min-w-0 font-semibold text-[var(--workspace-ink)]">
-            <Globe className={SHARED_CLASS_20} aria-hidden="true" />
+            <Globe className={C.c20} aria-hidden="true" />
             <span className="truncate">Browser: {browserReport.identity.signalSummary}</span>
           </div>
           <span
             className={`font-mono text-[10px] px-1.5 py-0.5 rounded border whitespace-nowrap ${
               browserReport.status === 'ready'
-                ? SHARED_CLASS_11
+                ? C.c11
                 : browserReport.status === 'workable'
-                  ? SHARED_CLASS_8
+                  ? C.c8
                   : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-danger)] text-[var(--workspace-ink)]'
             }`}
           >
@@ -474,7 +365,7 @@ export function DeviceCapabilityCard({
         <p className="text-[var(--workspace-muted)] leading-relaxed">{browserReport.headline}</p>
 
         {browserReport.limitsNow.length > 0 && (
-          <ul className={SHARED_CLASS_18}>
+          <ul className={C.c18}>
             {browserReport.limitsNow.map((limit) => (
               <li key={limit}>· {limit}</li>
             ))}
@@ -483,7 +374,7 @@ export function DeviceCapabilityCard({
 
         {browserReport.install && installSteps && (
           <div className="space-y-1 pt-0.5">
-            <div className={SHARED_CLASS_5}>
+            <div className={C.c5}>
               How to install here — {browserReport.install.title}
             </div>
             <ol className="list-decimal list-inside space-y-0.5 text-[var(--workspace-muted)] leading-snug">
@@ -496,11 +387,11 @@ export function DeviceCapabilityCard({
 
         {installActions.length > 0 && (
           <div className="space-y-0.5">
-            <div className={SHARED_CLASS_5}>How to proceed</div>
-            <ul className={SHARED_CLASS_18}>
+            <div className={C.c5}>How to proceed</div>
+            <ul className={C.c18}>
               {installActions.map((action) => (
                 <li key={action.label}>
-                  <strong className={SHARED_CLASS_14}>{action.label}:</strong>{' '}
+                  <strong className={C.c14}>{action.label}:</strong>{' '}
                   {action.detail}
                 </li>
               ))}
@@ -509,16 +400,16 @@ export function DeviceCapabilityCard({
         )}
 
         {browserReport.platformNote && (
-          <p className={SHARED_CLASS_4}>
+          <p className={C.c4}>
             {browserReport.platformNote}
           </p>
         )}
 
-        <div className={SHARED_CLASS_17}>
+        <div className={C.c17}>
           {browserReport.recommendedSurface ? (
             <span className="text-[11px] text-[var(--workspace-muted)] leading-snug">
               Better option here:{' '}
-              <strong className={SHARED_CLASS_14}>
+              <strong className={C.c14}>
                 {browserReport.recommendedSurface.label}
               </strong>
               {browserReport.recommendationNote ? ` — ${browserReport.recommendationNote}` : ''}
@@ -549,7 +440,7 @@ export function DeviceCapabilityCard({
 
         {showBrowserMatrix && (
           <div id={browserMatrixId} className="pt-1.5 border-t border-[var(--workspace-border)] space-y-2">
-            <div className={SHARED_CLASS_13}>
+            <div className={C.c13}>
               How this app runs in each browser on {browserReport.identity.platformLabel}
             </div>
             {browserReport.alternatives.map((option) => {
@@ -559,8 +450,8 @@ export function DeviceCapabilityCard({
                   key={option.id}
                   className={`p-2.5 rounded-xl border text-[11px] space-y-1 ${
                     isCurrent
-                      ? SHARED_CLASS_10
-                      : SHARED_CLASS_15
+                      ? C.c10
+                      : C.c15
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
@@ -569,16 +460,16 @@ export function DeviceCapabilityCard({
                     </span>
                     <div className="ml-auto flex shrink-0 items-center gap-1.5">
                       {isCurrent && (
-                        <span className={SHARED_CLASS_6}>
+                        <span className={C.c6}>
                           This Browser
                         </span>
                       )}
                       <span
                         className={`font-mono text-[10px] px-1.5 py-0.5 rounded border ${
                           option.support === 'best' || option.support === 'good'
-                            ? SHARED_CLASS_11
+                            ? C.c11
                             : option.support === 'limited'
-                              ? SHARED_CLASS_8
+                              ? C.c8
                               : 'bg-[var(--workspace-surface)] border-[var(--workspace-danger)] text-[var(--workspace-ink)]'
                         }`}
                       >
@@ -586,14 +477,14 @@ export function DeviceCapabilityCard({
                       </span>
                     </div>
                   </div>
-                  <p className={SHARED_CLASS_12}>{option.runsAppAs}</p>
-                  <p className={SHARED_CLASS_4}>
+                  <p className={C.c12}>{option.runsAppAs}</p>
+                  <p className={C.c4}>
                     Install: {option.installTitle}
                   </p>
-                  <p className={SHARED_CLASS_4}>
+                  <p className={C.c4}>
                     Storage: {option.storageDurability}
                   </p>
-                  <p className={SHARED_CLASS_3}>
+                  <p className={C.c3}>
                     {storageNoteFor(option.id, option.storageNote)}
                   </p>
                 </div>
@@ -620,7 +511,7 @@ export function DeviceCapabilityCard({
             )}
           </div>
           {browserCompatibility.outdatedReasons.length > 0 && (
-            <p className={SHARED_CLASS_12}>
+            <p className={C.c12}>
               {browserCompatibility.outdatedReasons.join(' · ')}. Heavy .ZIP exports show a memory
               caution prompt and recommend Timestamped Backup (.JSON) if they fail.
             </p>
@@ -629,7 +520,7 @@ export function DeviceCapabilityCard({
             <ul className="space-y-1 pt-0.5 text-[var(--workspace-muted)]">
               {browserCompatibility.unavailableFeatures.slice(0, 5).map((feat) => (
                 <li key={feat.key} className="leading-snug">
-                  <strong className={SHARED_CLASS_14}>{feat.label}:</strong> {feat.reason}{' '}
+                  <strong className={C.c14}>{feat.label}:</strong> {feat.reason}{' '}
                   <span>{feat.fallback}</span>
                 </li>
               ))}
@@ -638,8 +529,8 @@ export function DeviceCapabilityCard({
         </div>
       )}
 
-      <div className={SHARED_CLASS_17}>
-        <div className={SHARED_CLASS_22}>
+      <div className={C.c17}>
+        <div className={C.c22}>
           {assessment.shouldApplyLowMemoryHandling && lowMemPatch && onApplyLowMemorySettings && (
             <button
               type="button"
@@ -698,58 +589,11 @@ export function DeviceCapabilityCard({
       </div>
 
       {showTierMatrix && (
-        <div id={tierMatrixId} className="pt-2 border-t border-[var(--workspace-border)] space-y-2">
-          <div className={SHARED_CLASS_13}>
-            Device types and suggested limits
-          </div>
-          <div className="grid grid-cols-1 gap-2">
-            {DEVICE_CAPABILITY_TIER_LIST.map((item) => {
-              const isCurrent = item.tier === tier;
-              return (
-                <div
-                  key={item.tier}
-                  className={`p-2.5 rounded-xl border text-[11px] space-y-1 ${
-                    isCurrent
-                      ? SHARED_CLASS_10
-                      : SHARED_CLASS_15
-                  }`}
-                >
-                  <div className={SHARED_CLASS_19}>
-                    <span className={SHARED_CLASS_5}>
-                      {item.shortLabel}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {isCurrent && (
-                        <span className={SHARED_CLASS_6}>
-                          {boundaryTier ? 'Best guess' : 'This Device'}
-                        </span>
-                      )}
-                      <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
-                        {item.maxRecommendedRecords
-                          ? `Up to about ${item.maxRecommendedRecords.toLocaleString('en-US')} records`
-                          : 'No set record limit'}
-                      </span>
-                    </div>
-                  </div>
-                  <p className={SHARED_CLASS_12}>
-                    <strong className={SHARED_CLASS_14}>Memory and devices:</strong>{' '}
-                    {item.targetHardware}
-                  </p>
-                  <p className={SHARED_CLASS_12}>
-                    <strong className={SHARED_CLASS_14}>What fits:</strong>{' '}
-                    {item.workloadProfile}
-                  </p>
-                  <p className={SHARED_CLASS_4}>
-                    {(() => {
-                      const p = getTierStoragePolicy(item.tier);
-                      return `Backups kept: ${p.monthlyCap} monthly copies · ${p.manualCap} copies you save yourself · ${p.rollingIdbCap} recent automatic ${p.rollingIdbCap === 1 ? 'copy' : 'copies'} in this browser${p.dehydrateMirrorPhotos ? ' · photos kept small' : ''}`;
-                    })()}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        <DeviceCapabilityCardTierMatrix
+          tier={tier}
+          boundaryTier={boundaryTier}
+          tierMatrixId={tierMatrixId}
+        />
       )}
       </div>
       )}

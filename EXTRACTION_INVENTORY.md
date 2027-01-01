@@ -936,3 +936,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/keeperHelpDocumentationContentPart2.ts` — `pedigree-domain` — Keeper help topic bodies for Litters and Kits; Tasks and the Master Task List; and Care Journal Entries, split from `keeperHelpDocumentationContent.ts`.
 - `src/domain/exporters/registry/builtinExporterBodiesDocuments.ts` — `pedigree-domain` — Spreadsheet, pedigree document, report and calendar exporter bodies split from `builtinExporterBodies.ts`.
 - `src/domain/exporters/registry/builtinExporterBodiesExternalSchemas.ts` — `pedigree-domain` — HerdBoss, animal transfer, registry worksheet and Evans XML exporter bodies split from `builtinExporterBodies.ts`.
+- `src/components/DeviceCapabilityCardCopy.ts` — `pedigree-domain` — Device capability card class tokens, copy, install guidance and helper functions split from `DeviceCapabilityCardBody.tsx`.
+- `src/components/DeviceCapabilityCardTierMatrix.tsx` — `pedigree-domain` — Device types and suggested limits matrix rows split from `DeviceCapabilityCardBody.tsx`.
