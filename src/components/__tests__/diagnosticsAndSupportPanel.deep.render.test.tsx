@@ -1137,7 +1137,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     mocks.state.quota = 'ok';
     fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
     expect(screen.getByRole('alert').textContent).toMatch(/Backup Copy/i);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/ }));
     expect(screen.queryByRole('alert')).toBeNull();
 
     const compactAnswer = deferred<Awaited<ReturnType<typeof onPruneFullResPhotoPayloads>>>();
@@ -1156,6 +1156,71 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       await Promise.resolve();
     });
     expect(screen.getByRole('status').textContent).toMatch(/Compacted 1 full-res/i);
+  });
+
+  it('previews full-res compaction with MB estimates, guards quota, and blocks Escape or cancel during a write', async () => {
+    const onAnalyzePhotoFootprint = vi.fn(async () =>
+      footprint({
+        totalStoredBytes: 3 * 1024 * 1024,
+        totalThumbnailBytes: 1024 * 1024,
+        estimatedReclaimableFullResBytes: 2 * 1024 * 1024,
+      })
+    );
+    const onPruneFullResPhotoPayloads = vi.fn(async () => ({
+      prunedCount: 1,
+      reclaimedBytes: 2 * 1024 * 1024,
+    }));
+    renderPanel({ onAnalyzePhotoFootprint, onPruneFullResPhotoPayloads });
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
+    await waitFor(() => expect(screen.getByText(/Scanned 3 photo/)).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    const preview = screen.getByRole('alert');
+    expect(preview.textContent).toMatch(/from 3\.00 MB before to 1\.00 MB after/i);
+    expect(preview.textContent).toMatch(/Backup Copy is saved first/i);
+    expect(preview.textContent).toMatch(/undo/i);
+    expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
+    expect(mocks.verifyQuota).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/ }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
+
+    mocks.state.quota = 'blocked';
+    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(/Not enough storage/i)
+    );
+    expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeTruthy();
+
+    mocks.state.quota = 'ok';
+    const compactAnswer = deferred<Awaited<ReturnType<typeof onPruneFullResPhotoPayloads>>>();
+    onPruneFullResPhotoPayloads.mockReturnValueOnce(compactAnswer.promise);
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
+    await waitFor(() => expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1));
+    const cancelBtn = screen.getByRole('button', { name: /Cancel/ }) as HTMLButtonElement;
+    const confirmBtn = screen.getByRole('button', {
+      name: /Confirm Compact to Thumbnails/i,
+    }) as HTMLButtonElement;
+    expect(cancelBtn.disabled).toBe(true);
+    expect(confirmBtn.disabled).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(cancelBtn);
+    fireEvent.click(document.body);
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/Not enough storage/i);
+    await act(async () => {
+      compactAnswer.resolve({ prunedCount: 1, reclaimedBytes: 2 * 1024 * 1024 });
+      await compactAnswer.promise;
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(/Backup Copy was saved first/i)
+    );
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1);
   });
 
   it('reports the health scan, repairs and locates conflicts', async () => {

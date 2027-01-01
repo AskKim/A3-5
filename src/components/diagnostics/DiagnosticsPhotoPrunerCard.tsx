@@ -30,6 +30,7 @@ const MUTED = 'text-[var(--workspace-muted)]';
 const MONO = 'font-mono font-semibold text-[var(--workspace-ink)] mt-0.5';
 const INK_MED = 'font-medium text-[var(--workspace-ink)]';
 const ROW = 'flex flex-wrap items-center gap-2';
+const formatMb = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 
 type DiagnosticsPhotoPrunerCardProps = Pick<
   DiagnosticsBindings,
@@ -66,6 +67,10 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
     setPhotoMaintenanceFeedback,
     snapshot,
   } = props;
+  const isBusy = busyAction || actionLock.isSubmitting;
+  const afterCompactionBytes = photoFootprint
+    ? Math.max(0, photoFootprint.totalStoredBytes - photoFootprint.estimatedReclaimableFullResBytes)
+    : 0;
 
   return (
     <>
@@ -79,14 +84,13 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                 <span>Photo Storage &amp; Orphan Attachment Pruner</span>
               </div>
               <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Audits per-species photo byte usage, cleans orphan images left by deleted animals,
-                re-compresses oversized photos under your active preset, or compacts full-res
-                copies down to crisp thumbnails.
+                Checks photo space by species, removes orphan images, re-optimizes oversized
+                photos, or compacts full-res copies to thumbnails. A Backup Copy is saved first.
               </p>
             </div>
             <button
               type="button"
-              disabled={busyAction}
+              disabled={isBusy}
               onClick={() =>
                 void actionLock.runLocked(async () => {
                   setPhotoMaintenanceFeedback(null);
@@ -100,7 +104,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   }
                 })
               }
-              className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-55"
+              className="min-h-[44px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-55"
             >
               <ImageIcon className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
               <span>Analyze Photo Storage</span>
@@ -169,7 +173,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                 {onPruneOrphanPhotos && (
                   <button
                     type="button"
-                    disabled={busyAction || photoFootprint.orphanPhotoIds.length === 0}
+                    disabled={isBusy || photoFootprint.orphanPhotoIds.length === 0}
                     onClick={() =>
                       void actionLock.runLocked(async () => {
                         const res = await onPruneOrphanPhotos();
@@ -183,7 +187,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                         );
                       })
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                     Remove Orphan Photos ({photoFootprint.orphanPhotoIds.length})
@@ -193,7 +197,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                 {onReoptimizeOversizedPhotos && (
                   <button
                     type="button"
-                    disabled={busyAction || photoFootprint.oversizedPhotoIds.length === 0}
+                    disabled={isBusy || photoFootprint.oversizedPhotoIds.length === 0}
                     onClick={() =>
                       void actionLock.runLocked(async () => {
                         const preflight = await verifyStorageQuotaForDiagnosticAction({
@@ -219,7 +223,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                         );
                       })
                     }
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                     Re-Optimize Oversized ({photoFootprint.oversizedPhotoIds.length})
@@ -229,12 +233,12 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                 {onPruneFullResPhotoPayloads && !confirmPruneFullRes && (
                   <button
                     type="button"
-                    disabled={busyAction || photoFootprint.fullResPrunableIds.length === 0}
+                    disabled={isBusy || photoFootprint.fullResPrunableIds.length === 0}
                     onClick={() => setConfirmPruneFullRes(true)}
-                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                    className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
                   >
-                    Compact Full-Res to Thumbnails ({photoFootprint.fullResPrunableIds.length} · ~
-                    {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)})
+                    Preview: Compact Full-Res to Thumbnails ({photoFootprint.fullResPrunableIds.length}
+                    · ~{formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)})
                   </button>
                 )}
               </div>
@@ -245,39 +249,53 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   className="p-3 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-[11px]"
                 >
                   <p className={INK_MED}>
-                    A Backup Copy will be saved automatically first. Full-resolution image
-                    payloads will be replaced with their crisp thumbnails while keeping every animal
-                    photo entry and caption intact (~
-                    {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)}{' '}
-                    reclaimable).
+                    Preview: photo space goes from {formatMb(photoFootprint.totalStoredBytes)} before
+                    to {formatMb(afterCompactionBytes)} after (about{' '}
+                    {formatMb(photoFootprint.estimatedReclaimableFullResBytes)} freed). Full-resolution
+                    copies are replaced by thumbnails; photo entries and captions stay. Storage is
+                    checked and a Backup Copy is saved first. Restore that Backup Copy from Import /
+                    Export to undo.
                   </p>
                   <div className={ROW}>
                     <button
                       type="button"
-                      disabled={busyAction}
+                      disabled={isBusy}
                       onClick={() =>
                         void actionLock.runLocked(async () => {
+                          const preflight = await verifyStorageQuotaForDiagnosticAction({
+                            operation: 'photo_reoptimize',
+                            operationLabel: 'Full-Res Photo Compaction',
+                            estimatedRequiredBytes: Math.min(
+                              photoFootprint.estimatedReclaimableFullResBytes,
+                              5 * 1024 * 1024
+                            ),
+                          });
+                          if (!preflight.allowed) {
+                            setPhotoMaintenanceFeedback(`${preflight.headline} — ${preflight.detail}`);
+                            return;
+                          }
                           const res = await onPruneFullResPhotoPayloads();
                           setConfirmPruneFullRes(false);
                           const refreshed = await onAnalyzePhotoFootprint();
                           if (refreshed) setPhotoFootprint(refreshed);
                           setPhotoMaintenanceFeedback(
                             res.prunedCount > 0
-                              ? `Compacted ${res.prunedCount} full-res photo(s) to thumbnails, reclaiming ${formatByteSizePure(res.reclaimedBytes)}.`
-                              : 'No full-resolution photo payloads needed compacting.'
+                              ? `Compacted ${res.prunedCount} full-res photo(s) to thumbnails, reclaiming ${formatByteSizePure(res.reclaimedBytes)}. A Backup Copy was saved first; restore it in Import / Export to undo.`
+                              : 'No full-resolution photo payloads needed compacting. No photos were changed.'
                           );
                         })
                       }
-                      className="min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white font-semibold disabled:opacity-60"
+                      className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white font-semibold disabled:opacity-60"
                     >
                       Confirm Compact to Thumbnails
                     </button>
                     <button
                       type="button"
+                      disabled={isBusy}
                       onClick={() => setConfirmPruneFullRes(false)}
-                      className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)]"
+                      className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] disabled:opacity-50"
                     >
-                      Cancel
+                      Cancel — keep my photos
                     </button>
                   </div>
                 </div>
