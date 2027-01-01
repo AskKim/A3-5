@@ -108,21 +108,21 @@ const state = number === step ? 'current' : number < step ? 'done' : 'todo';
         {step === 2 && (
           <div className="space-y-3">
             <p className="text-xs text-[var(--workspace-muted)]">
-              Pick every species you keep. Only the species you choose stay in this app, and
-              each row shows the sample herd you can load next.
+              Rabbit only.
             </p>
             <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] overflow-hidden">
-              {profiles.map((profile) => {
+              {snapshot.speciesProfiles.map((profile) => {
 const key = speciesKey(profile.name);
-const checked = selected.some((name) => speciesKey(name) === key);
+const selectable = key === 'rabbit';
+const checked = selectable && selected.some((name) => speciesKey(name) === key);
 const estimate = estimates?.[key];
 const inputId = `getting-started-species-${key.replace(SLUG_NON_ALNUM_PATTERN, '-')}`;
                 return (
                   <li key={profile.id}>
-                    <label htmlFor={inputId} className="flex items-start gap-3 px-3 py-3 min-h-[44px] cursor-pointer hover:bg-[var(--workspace-subtle)]" >
-                      <input id={inputId} type="checkbox" checked={checked} onChange={() => toggleSpecies(profile.name)} className="mt-0.5 h-4 w-4" />
+                    <label htmlFor={inputId} className={`flex items-start gap-3 px-3 py-3 min-h-[44px] ${selectable ? 'cursor-pointer hover:bg-[var(--workspace-subtle)]' : 'opacity-60'}`} >
+                      <input id={inputId} type="checkbox" checked={checked} disabled={!selectable} onChange={() => toggleSpecies(profile.name)} className="mt-0.5 h-4 w-4" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold">{profile.name}</span>
+                        <span className="block text-sm font-semibold">{profile.name}{!selectable ? <span className="block text-[11px] text-[var(--workspace-muted)]">Coming soon</span> : null}</span>
                         <span className="block text-[11px] text-[var(--workspace-muted)]">
                           {estimate
                             ? estimate.records > 0
