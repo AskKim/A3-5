@@ -1135,14 +1135,14 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     expect(onReoptimizeOversizedPhotos).not.toHaveBeenCalled();
 
     mocks.state.quota = 'ok';
-    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
     expect(screen.getByRole('alert').textContent).toMatch(/Backup Copy/i);
     fireEvent.click(screen.getByRole('button', { name: /Cancel/ }));
     expect(screen.queryByRole('alert')).toBeNull();
 
     const compactAnswer = deferred<Awaited<ReturnType<typeof onPruneFullResPhotoPayloads>>>();
     onPruneFullResPhotoPayloads.mockReturnValueOnce(compactAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
     await waitFor(() => expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1));
     expect(onPruneFullResPhotoPayloads.mock.results[0]?.value).toBe(compactAnswer.promise);
@@ -1174,10 +1174,10 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
     await waitFor(() => expect(screen.getByText(/Scanned 3 photo/)).toBeTruthy());
 
-    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
     const preview = screen.getByRole('alert');
-    expect(preview.textContent).toMatch(/from 3\.00 MB before to 1\.00 MB after/i);
-    expect(preview.textContent).toMatch(/Backup Copy is saved first/i);
+    expect(preview.textContent).toMatch(/3\.00 MB before, 1\.00 MB after/i);
+    expect(preview.textContent).toMatch(/Storage check and Backup Copy run first/i);
     expect(preview.textContent).toMatch(/undo/i);
     expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
     expect(mocks.verifyQuota).not.toHaveBeenCalled();
@@ -1187,7 +1187,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
 
     mocks.state.quota = 'blocked';
-    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
     await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
     await waitFor(() =>
@@ -1217,7 +1217,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       await compactAnswer.promise;
     });
     await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toMatch(/Backup Copy was saved first/i)
+      expect(screen.getByRole('status').textContent).toMatch(/Backup Copy saved first/i)
     );
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1);

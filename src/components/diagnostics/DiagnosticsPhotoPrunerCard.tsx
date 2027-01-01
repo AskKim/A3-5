@@ -84,8 +84,8 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                 <span>Photo Storage &amp; Orphan Attachment Pruner</span>
               </div>
               <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                Checks photo space by species, removes orphan images, re-optimizes oversized
-                photos, or compacts full-res copies to thumbnails. A Backup Copy is saved first.
+                Checks photo space, removes stray images, re-optimizes oversized photos, or
+                compacts full-res copies to thumbnails. Backup Copy first.
               </p>
             </div>
             <button
@@ -237,8 +237,8 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                     onClick={() => setConfirmPruneFullRes(true)}
                     className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
                   >
-                    Preview: Compact Full-Res to Thumbnails ({photoFootprint.fullResPrunableIds.length}
-                    · ~{formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)})
+                    Preview Full-Res Compaction ({photoFootprint.fullResPrunableIds.length} · ~
+                    {formatByteSizePure(photoFootprint.estimatedReclaimableFullResBytes)})
                   </button>
                 )}
               </div>
@@ -249,12 +249,11 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                   className="p-3 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-[11px]"
                 >
                   <p className={INK_MED}>
-                    Preview: photo space goes from {formatMb(photoFootprint.totalStoredBytes)} before
-                    to {formatMb(afterCompactionBytes)} after (about{' '}
-                    {formatMb(photoFootprint.estimatedReclaimableFullResBytes)} freed). Full-resolution
-                    copies are replaced by thumbnails; photo entries and captions stay. Storage is
-                    checked and a Backup Copy is saved first. Restore that Backup Copy from Import /
-                    Export to undo.
+                    Preview: {formatMb(photoFootprint.totalStoredBytes)} before,{' '}
+                    {formatMb(afterCompactionBytes)} after (frees{' '}
+                    {formatMb(photoFootprint.estimatedReclaimableFullResBytes)}). Full-res copies become
+                    thumbnails; captions stay. Storage check and Backup Copy run first; restore from
+                    Import / Export to undo.
                   </p>
                   <div className={ROW}>
                     <button
@@ -280,8 +279,8 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
                           if (refreshed) setPhotoFootprint(refreshed);
                           setPhotoMaintenanceFeedback(
                             res.prunedCount > 0
-                              ? `Compacted ${res.prunedCount} full-res photo(s) to thumbnails, reclaiming ${formatByteSizePure(res.reclaimedBytes)}. A Backup Copy was saved first; restore it in Import / Export to undo.`
-                              : 'No full-resolution photo payloads needed compacting. No photos were changed.'
+                              ? `Compacted ${res.prunedCount} full-res photo(s) to thumbnails, reclaiming ${formatByteSizePure(res.reclaimedBytes)}. Backup Copy saved first; restore from Import / Export to undo.`
+                              : 'No full-resolution payloads needed compacting; nothing changed.'
                           );
                         })
                       }
