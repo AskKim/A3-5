@@ -20,10 +20,6 @@ import { useSettingsSyncFormState } from './useSettingsSyncFormState';
 import { useSettingsCalendarIntegration } from './useSettingsCalendarIntegration';
 import { buildSettingsSaveFeedback } from './useSettingsSaveFeedback';
 import { buildSettingsAppearanceBindings } from './useSettingsAppearanceBindings';
-import {
-  consumePendingSettingsSection,
-  subscribeSettingsSection,
-} from '@utils/quickJumpTrigger';
 
 export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   const {
@@ -128,10 +124,17 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   );
 
   useEffect(() => {
-    const openSection = (sectionId: string) => jumpToSection(sectionId as SettingsSectionId);
-    const pending = consumePendingSettingsSection();
-    if (pending) openSection(pending);
-    return subscribeSettingsSection(openSection);
+    if (typeof window === 'undefined') return;
+    const state = window as unknown as { __pedigreeSettingsSection?: string };
+    const openPending = () => {
+      const sectionId = state.__pedigreeSettingsSection;
+      if (!sectionId) return;
+      state.__pedigreeSettingsSection = undefined;
+      jumpToSection(sectionId as SettingsSectionId);
+    };
+    openPending();
+    window.addEventListener('pedigree:settings-section', openPending);
+    return () => window.removeEventListener('pedigree:settings-section', openPending);
   }, [jumpToSection]);
 
   const [

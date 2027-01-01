@@ -11,7 +11,6 @@ import { type ComponentProps, useEffect, useState, useSyncExternalStore } from '
 import {
   closeQuickJump,
   getQuickJumpOpen,
-  requestSettingsSection,
   subscribeQuickJumpOpen,
 } from '@utils/quickJumpTrigger';
 import { lazyNamedRoute } from '@utils/lazyRoute';
@@ -56,7 +55,11 @@ export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: 
         expanded={expanded}
         onExpandedChange={setExpanded}
         onSelectSettingsSection={(sectionId) => {
-          requestSettingsSection(sectionId);
+          if (typeof window !== 'undefined') {
+            (window as unknown as { __pedigreeSettingsSection?: string }).__pedigreeSettingsSection =
+              sectionId;
+            window.dispatchEvent(new Event('pedigree:settings-section'));
+          }
           setRoute(ROUTES.settings);
         }}
         onClose={onClose}

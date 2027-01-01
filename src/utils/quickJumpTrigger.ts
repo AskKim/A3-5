@@ -12,28 +12,8 @@
 
 let open = false;
 let disabled = false;
-let pendingSettingsSection: string | null = null;
 const listeners = new Set<() => void>();
-const sectionListeners = new Set<(sectionId: string) => void>();
 const emit = () => listeners.forEach((listener) => listener());
-
-export function requestSettingsSection(sectionId: string): void {
-  pendingSettingsSection = sectionId;
-  sectionListeners.forEach((listener) => listener(sectionId));
-}
-
-export function subscribeSettingsSection(listener: (sectionId: string) => void): () => void {
-  sectionListeners.add(listener);
-  return () => {
-    sectionListeners.delete(listener);
-  };
-}
-
-export function consumePendingSettingsSection(): string | null {
-  const section = pendingSettingsSection;
-  pendingSettingsSection = null;
-  return section;
-}
 
 export function subscribeQuickJumpOpen(listener: () => void): () => void {
   listeners.add(listener);
