@@ -27,8 +27,8 @@ export function useDevelopmentScreenState(props: DevelopmentScreenProps) {
   const connectivity = useConnectivityStatus();
   const pwaUpdate = usePwaUpdateStatus();
 
-  const [activeTab, setActiveTab] = useState<DeveloperConsoleTabId>('storage');
-  const [lastSingleTab, setLastSingleTab] = useState<Exclude<DeveloperConsoleTabId, 'all'>>('storage');
+  const [activeTab, setActiveTab] = useState<DeveloperConsoleTabId>('runtime');
+  const [lastSingleTab, setLastSingleTab] = useState<Exclude<DeveloperConsoleTabId, 'all'>>('runtime');
   const [subunitOpen, setSubunitOpen] = useState<Record<DeveloperConsoleSubunitId, boolean>>(() => createDefaultSubunitOpenMap(false));
 
   const toggleSubunit = useCallback((id: DeveloperConsoleSubunitId) => {

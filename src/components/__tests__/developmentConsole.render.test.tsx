@@ -19,11 +19,23 @@ import {
 } from '../../storage/deviceCapabilityDetector';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { DevelopmentScreen } from '../DevelopmentScreen';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.restoreAllMocks();
 });
+
+function enableAdmin() {
+  setSandboxModuleOverride('admin', 'active');
+  resetSandboxModuleOverridesCache();
+}
 
 function makeDeviceCapability(): DeviceCapabilityController {
   const assessment = detectCurrentDeviceCapability();
@@ -94,53 +106,93 @@ function renderConsole(overrides: Partial<React.ComponentProps<typeof Developmen
   return { ...utils, snapshot, onPurgeOpfsTmp };
 }
 
-describe('DevelopmentScreen', () => {
-  it('opens on the storage workspace with host telemetry and the tier reference', () => {
+describe('Rescue Toolbox', () => {
+  it('opens on the app-loading task with host telemetry and the tier reference', () => {
     renderConsole();
 
-    expect(screen.getByRole('heading', { name: 'Development' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Rescue Toolbox' })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 2, name: /Host Telemetry Summary/i })).toBeTruthy();
     expect(screen.getAllByText(/Device Tier & Memory Hierarchy Guidelines/i).length).toBeGreaterThan(
       0
     );
     expect(
-      screen.getByRole('tab', { name: /Storage & OPFS/i }).getAttribute('aria-selected')
+      screen.getByRole('tab', { name: /App won't load \/ looks old/i }).getAttribute('aria-selected')
     ).toBe('true');
   });
 
-  it('switches between the runtime, logs and maintenance workspaces', () => {
+  it('offers the four keeper tasks as one-press 44px tabs in plain words', () => {
     renderConsole();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Runtime & Sync/i }));
-    expect(screen.getByRole('tabpanel', { name: /Runtime & Sync/i })).toBeTruthy();
+    const tasks = [
+      [/App won't load \/ looks old/i, 'App won\'t load / looks old'],
+      [/Storage is full/i, 'Storage is full'],
+      [/Check or save a backup/i, 'Check or save a backup'],
+      [/Start over/i, 'Start over'],
+    ] as const;
+    expect(screen.getAllByRole('tab')).toHaveLength(tasks.length);
+    for (const [pattern, label] of tasks) {
+      const tab = screen.getByRole('tab', { name: pattern });
+      expect(tab.textContent).toContain(label);
+      expect(tab.className).toContain('min-h-[44px]');
+      fireEvent.click(tab);
+      expect(screen.getByRole('tabpanel', { name: pattern })).toBeTruthy();
+    }
+  });
 
-    fireEvent.click(screen.getByRole('tab', { name: /Logs & Support/i }));
-    expect(screen.getByRole('tabpanel', { name: /Logs & Support/i })).toBeTruthy();
+  it('switches between the storage, backup and start-over tasks', () => {
+    renderConsole();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Maintenance & Resets/i }));
-    expect(screen.getByRole('tabpanel', { name: /Maintenance & Resets/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /Storage is full/i }));
+    expect(screen.getByRole('tabpanel', { name: /Storage is full/i })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Check or save a backup/i }));
+    expect(screen.getByRole('tabpanel', { name: /Check or save a backup/i })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Start over/i }));
+    expect(screen.getByRole('tabpanel', { name: /Start over/i })).toBeTruthy();
+  });
+
+  it('keeps testing and developer labs behind the admin route gate', () => {
+    renderConsole();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Check or save a backup/i }));
+    expect(screen.queryByRole('heading', { name: 'Manual Diagnostic Event' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Testing Fixture Generator' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /Start over/i }));
+    expect(screen.queryByRole('button', { name: /Safeguarded Cache, Sync & Data Reset Controls/i })).toBeNull();
+    expect(screen.queryByText('Extensible External Schema Registry')).toBeNull();
+    cleanup();
+
+    enableAdmin();
+    renderConsole();
+    fireEvent.click(screen.getByRole('tab', { name: /Check or save a backup/i }));
+    expect(screen.getByRole('heading', { name: 'Manual Diagnostic Event' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Testing Fixture Generator' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /Start over/i }));
+    expect(screen.getByRole('button', { name: /Safeguarded Cache, Sync & Data Reset Controls/i })).toBeTruthy();
+    expect(screen.getByText('Extensible External Schema Registry')).toBeTruthy();
   });
 
   it('ties the open panel to its tab, and marks only that tab selected', () => {
     renderConsole();
 
-    const storageTab = screen.getByRole('tab', { name: /Storage & OPFS/i });
-    expect(storageTab.id).toBeTruthy();
-    expect(storageTab.getAttribute('aria-selected')).toBe('true');
-    const storagePanel = screen.getByRole('tabpanel', { name: /Storage & OPFS/i });
-    expect(storagePanel.getAttribute('aria-labelledby')).toBe(storageTab.id);
+    const runtimeTab = screen.getByRole('tab', { name: /App won't load \/ looks old/i });
+    expect(runtimeTab.id).toBeTruthy();
+    expect(runtimeTab.getAttribute('aria-selected')).toBe('true');
+    const runtimePanel = screen.getByRole('tabpanel', { name: /App won't load \/ looks old/i });
+    expect(runtimePanel.getAttribute('aria-labelledby')).toBe(runtimeTab.id);
 
     // One panel at a time: the other tabs are unselected and their panels are not mounted.
-    for (const name of [/Runtime & Sync/i, /Logs & Support/i, /Maintenance & Resets/i]) {
+    for (const name of [/Storage is full/i, /Check or save a backup/i, /Start over/i]) {
       expect(screen.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('false');
     }
 
-    fireEvent.click(screen.getByRole('tab', { name: /Runtime & Sync/i }));
-    const runtimeTab = screen.getByRole('tab', { name: /Runtime & Sync/i });
-    expect(runtimeTab.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: /Storage is full/i }));
+    const storageTab = screen.getByRole('tab', { name: /Storage is full/i });
+    expect(storageTab.getAttribute('aria-selected')).toBe('true');
     expect(
-      screen.getByRole('tabpanel', { name: /Runtime & Sync/i }).getAttribute('aria-labelledby')
-    ).toBe(runtimeTab.id);
+      screen.getByRole('tabpanel', { name: /Storage is full/i }).getAttribute('aria-labelledby')
+    ).toBe(storageTab.id);
   });
 
   it('opens every panel at once and collapses back to a single workspace', () => {
@@ -154,15 +206,16 @@ describe('DevelopmentScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Collapse All Sections/i }));
     expect(openAll.getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('tab', { name: /Storage & OPFS/i }).getAttribute('aria-selected')).toBe(
-      'true'
-    );
+    expect(
+      screen.getByRole('tab', { name: /App won't load \/ looks old/i }).getAttribute('aria-selected')
+    ).toBe('true');
   });
 
   it('keeps destructive resets locked until armed and the exact phrase is typed', async () => {
+    enableAdmin();
     const { onPurgeOpfsTmp } = renderConsole();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Maintenance & Resets/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Start over/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /Safeguarded Cache, Sync & Data Reset Controls/i })
     );
