@@ -12,13 +12,13 @@ import { Baby, CalendarDays, ChevronDown, ChevronUp, Download } from 'lucide-rea
 import React, { useMemo } from 'react';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { buildMultiSpeciesAgenda } from '@askkim/pedigree-calendar/calendarExport';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import { formatReadableDate, type WorkspaceSnapshot } from '../../domain/models';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
 import { AGENDA_SAGE, AGENDA_SURFACE, ICON_MUTED, ICON_SAGE, ROW_GAP } from './homeClasses';
 
 const AGENDA_EXPORT_BUTTON_CLASS =
-  'min-h-[32px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
+  'min-h-[44px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap';
 
 type HomeWeekAheadAgendaProps = readonly [
   snapshot: WorkspaceSnapshot,
@@ -169,7 +169,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                     type="button"
                     onClick={() => setAgendaHorizonDays(7)}
                     aria-pressed={agendaHorizonDays === 7}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
+                    className={`min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
                       agendaHorizonDays === 7
                         ? AGENDA_SAGE
                         : AGENDA_SURFACE
@@ -181,7 +181,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                     type="button"
                     onClick={() => setAgendaHorizonDays(14)}
                     aria-pressed={agendaHorizonDays === 14}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
+                    className={`min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
                       agendaHorizonDays === 14
                         ? AGENDA_SAGE
                         : AGENDA_SURFACE
@@ -193,7 +193,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                     type="button"
                     onClick={() => setAgendaHorizonDays(31)}
                     aria-pressed={agendaHorizonDays === 31}
-                    className={`min-h-[30px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
+                    className={`min-h-[44px] px-2.5 py-1 rounded-lg text-[11px] font-medium border ${
                       agendaHorizonDays === 31
                         ? AGENDA_SAGE
                         : AGENDA_SURFACE
@@ -208,7 +208,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                     aria-label="Filter agenda by added species"
                     value={agendaSpeciesFilter}
                     onChange={(e) => setAgendaSpeciesFilter(e.target.value)}
-                    className="min-h-[30px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                    className="min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
                   >
                     <option value="">All Added Species ({snapshot.speciesProfiles.length})</option>
                     {snapshot.speciesProfiles.map((sp) => (
@@ -264,7 +264,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                                     : 'text-[var(--workspace-ink)]'
                               }`}
                             >
-                              {item.dueDateIso}
+                              {formatReadableDate(item.dueDateIso)}
                               {item.isOverdue
                                 ? ' (Overdue)'
                                 : item.isDueToday
@@ -288,7 +288,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                                 : 'tasks'
                           )
                         }
-                        className="self-start sm:self-center min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
+                        className="self-start sm:self-center min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
                       >
                         Open {item.species}
                       </button>
