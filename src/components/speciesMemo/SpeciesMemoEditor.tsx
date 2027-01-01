@@ -269,7 +269,7 @@ export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
             onBlur={() => void flushSaveNow(true)}
             rows={14}
             maxLength={MAX_SPECIES_MEMO_CHARS}
-            placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
+            placeholder={`Write ${isAllSpecies ? 'all-species notes' : `${speciesProfile.name.toLowerCase()} notes`}...\n\nTips:\n## Heading\n**Bold** or *italic*\n- Bullet\n- [ ] Checklist\nEmoji: keyboard or bar above.`}
             className={`w-full min-h-[320px] p-3.5 rounded-xl ${CLASSES.c} ${CLASSES.a} focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y`}
           />
           <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
@@ -277,7 +277,7 @@ export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
           </p>
           {draft.length === 0 && (
             <p className={CLASSES.k}>
-              Nothing written in {targetName} Memo Pad yet. Start typing to add an entry.
+              Nothing written in {targetName} Memo Pad yet.
             </p>
           )}
         </div>
@@ -286,8 +286,7 @@ export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
       )}
       <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)] font-mono tabular-nums">
         <span>
-          {draft.length.toLocaleString('en-US')} / {MAX_SPECIES_MEMO_CHARS.toLocaleString('en-US')} chars · Plain
-          text only (scripts disabled)
+          {draft.length.toLocaleString('en-US')} / {MAX_SPECIES_MEMO_CHARS.toLocaleString('en-US')} chars · Plain text only (no scripts)
         </span>
         <span>
           {persistedUpdatedAt
