@@ -3,14 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Lists retired herds that were packed into archive files, so you can see what was set aside and restore one if you need it.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Cold store Management Dialog (`ColdStoreModal`).
- *
- * Lists compressed `.cold.zip` bundles stored in OPFS `/cold` for retired,
- * sold, or deceased livestock. Supports searching, species filtering, 1-click full
- * restore (with original status or back to Active), `.ZIP` download, permanent
- * deletion, and toggling `autoOffloadRetiredToOpfs`.
+ * PART 2 — FOR AI / DEVELOPERS: Lists archived `.cold.zip` herds in OPFS `/cold`, with search, species filter, restore, download, delete, tag and auto-offload controls.
  */
 
 import {
@@ -26,9 +19,7 @@ import {
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { ColdStoreIndexEntry, UnpackedColdStoreBundle } from '../domain/backupVaultMerge';
 import {
-  MAX_COLD_STORE_PEEK_ROWS,
   MAX_COLD_STORE_TAG_LENGTH,
-  filterColdStorePreviewAnimals,
   loadColdStoreTags,
   saveColdStoreTag,
 } from '../domain/coldStorePeek';
@@ -37,6 +28,7 @@ import { formatLocalDate, formatLocalDateTime } from '../domain/localeFormatter'
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { foldSearchText } from '../domain/inputSanitization';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
+import { ColdStorePeekDialog } from './ColdStorePeekDialog';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { DialogScrollBody, DialogShell } from './DialogShell';
 
@@ -177,16 +169,6 @@ export function ColdStoreModal({
     }
   };
 
-  const filteredPeekAnimals = useMemo(
-    () =>
-      filterColdStorePreviewAnimals(
-        peekBundle?.animals ?? [],
-        peekQuery,
-        MAX_COLD_STORE_PEEK_ROWS
-      ),
-    [peekBundle, peekQuery]
-  );
-
   const availableSpecies = useMemo(() => {
     const set = new Set<string>();
     for (const entry of coldBundles) {
@@ -297,8 +279,8 @@ export function ColdStoreModal({
             </h2>
             <p className="text-base text-[var(--workspace-muted)]">
               Offloaded animals are kept in this browser, not in your active herd. Their photos
-              and care logs stay with them. Press Restore to Active to bring one back. Clearing
-              this browser's site data removes them.
+              and care logs stay with them. Press Restore to Active to bring one back. Take a backup
+              before you delete anything. Clearing this browser's site data also removes them.
             </p>
           </div>
           <button
@@ -430,7 +412,7 @@ export function ColdStoreModal({
                           Offloaded {formatLocalDateTime(bundle.createdAtIso)} ·{' '}
                           {bundle.photoCount} photo{bundle.photoCount === 1 ? '' : 's'} ·{' '}
                           {bundle.careLogCount} care log{bundle.careLogCount === 1 ? '' : 's'} ·{' '}
-                          {formatByteSizePure(bundle.byteSize)}
+                          Saved file size: {formatByteSizePure(bundle.byteSize)}
                           {stubCount > 0 ? ` · ${stubCount} linked pedigree record${stubCount === 1 ? '' : 's'}` : ''}
                         </div>
                         {isEditingTag && (
@@ -457,12 +439,12 @@ export function ColdStoreModal({
                                 }
                               }}
                               placeholder="e.g. 2025 Foundation Line"
-                              className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm w-full sm:w-64"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm w-full sm:w-64"
                             />
                             <button
                               type="button"
                               onClick={() => handleSaveTag(bundle.coldKey)}
-                              className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
                             >
                               Save tag
                             </button>
@@ -472,7 +454,7 @@ export function ColdStoreModal({
                                 setEditingTagKey(null);
                                 setTagDraft('');
                               }}
-                              className="min-h-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
                             >
                               Cancel
                             </button>
@@ -483,7 +465,7 @@ export function ColdStoreModal({
                       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                         {isConfirmDelete ? (
                           <ConfirmDeletePrompt
-                            message={`Delete the offloaded animals from ${formatLocalDate(bundle.createdAtIso)}? Their ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with them. This cannot be undone.`}
+                            message={`Take a backup before you delete. Delete the offloaded animals from ${formatLocalDate(bundle.createdAtIso)}? Their ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with them. This cannot be undone.`}
                             busy={isBusy}
                             onConfirm={() => {
                               void handleDelete(bundle.coldKey);
@@ -521,7 +503,7 @@ export function ColdStoreModal({
                                 }}
                                 onClick={() => void handleOpenPeek(bundle.coldKey)}
                                 aria-label={`Peek inside ${bundle.fileName}`}
-                                className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
+                                className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
                               >
                                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Peek</span>
@@ -534,7 +516,7 @@ export function ColdStoreModal({
                                 setTagDraft(savedTag);
                               }}
                               aria-label={savedTag ? `Edit tag for ${bundle.fileName}` : `Add tag for ${bundle.fileName}`}
-                              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
+                              className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
                             >
                               <Tag className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{savedTag ? 'Edit tag' : 'Tag'}</span>
@@ -543,7 +525,7 @@ export function ColdStoreModal({
                               type="button"
                               disabled={isBusy}
                               aria-busy={isBusy}
-                              onClick={() => void runArchiveAction(bundle.coldKey, onDownloadArchive, 'Could not download the archived herd. Try again.')}
+                              onClick={() => void runArchiveAction(bundle.coldKey, onDownloadArchive, 'Could not download this saved file. If one large backup does not download on an iPhone or iPad Home Screen app, you can download the parts separately as .json, .csv and .zip from Import / Export.')}
                               aria-label={`Download ${bundle.fileName}`}
                               className="min-h-[44px] min-w-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
                             >
@@ -617,112 +599,18 @@ export function ColdStoreModal({
       </p>
     )}
     {peekKey && (
-      <DialogShell
+      <ColdStorePeekDialog
         dialogRef={peekDialogRef}
-        ariaLabelledBy={`${baseId}-peek-title`}
-        onBackdropDismiss={closePeek}
-        className="fixed inset-0 kb-overlay z-(--z-modal) bg-black/65 backdrop-blur-xs flex items-center justify-center"
-      >
-        <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-2xl kb-sheet-90vh flex flex-col overflow-hidden focus:outline-none">
-          <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--workspace-border)]">
-            <div className="space-y-0.5 min-w-0">
-              <h3
-                id={`${baseId}-peek-title`}
-                className="font-display text-lg font-semibold flex items-center gap-2"
-              >
-                <Eye className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                <span>Peek inside archived herd (read-only)</span>
-              </h3>
-              {peekBundleEntry && (
-                <p className="text-sm text-[var(--workspace-muted)] break-words">
-                  {peekBundleEntry.fileName}
-                  {tags[peekBundleEntry.coldKey] ? ` · ${tags[peekBundleEntry.coldKey]}` : ''}
-                </p>
-              )}
-              {peekBundle?.refusedPhotos && peekBundle.refusedPhotos.length > 0 && (
-                <p className="text-xs text-[var(--workspace-muted)]">
-                  Note: {peekBundle.refusedPhotos.length} photo file
-                  {peekBundle.refusedPhotos.length === 1 ? '' : 's'} could not be read as an image.
-                </p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={closePeek}
-              aria-label="Close archive peek dialog"
-              className="min-h-11 min-w-11 rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <DialogScrollBody className="p-5" contentClassName="space-y-3">
-            {peekLoading ? (
-              <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-muted)]">
-                Reading offloaded archive...
-              </p>
-            ) : peekError ? (
-              <div
-                role="alert"
-                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-sm text-[var(--workspace-ink)]"
-              >
-                {peekError}
-              </div>
-            ) : (
-              <>
-                <div>
-                  <label htmlFor={`${baseId}-peek-search`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                    Filter animals in this archive
-                  </label>
-                  <input
-                    id={`${baseId}-peek-search`}
-                    type="search"
-                    value={peekQuery}
-                    onChange={(e) => setPeekQuery(e.target.value)}
-                    placeholder="Search name, ID, species, breed, or variety..."
-                    className="w-full min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
-                  />
-                </div>
-                {filteredPeekAnimals.items.length === 0 ? (
-                  <p className="text-sm text-[var(--workspace-muted)]">
-                    No animals in this archive match your search.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-hidden">
-                    {filteredPeekAnimals.items.map((animal) => (
-                      <div key={animal.id} className="p-3 text-sm space-y-0.5">
-                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <strong className="font-semibold text-[var(--workspace-ink)] break-words">
-                            {animal.name || 'Unnamed'}
-                          </strong>
-                          <span className="font-mono text-[var(--workspace-muted)]">
-                            {animal.tattoo || 'No ID'}
-                          </span>
-                        </div>
-                        <div className="text-xs text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          <span>{animal.species || 'Unknown species'}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{animal.sex || 'Unknown sex'}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>DOB: {animal.birthDateIso || 'Unknown'}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{animal.status || 'Unknown status'}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {filteredPeekAnimals.hiddenCount > 0 && (
-                  <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)] font-medium">
-                    + {filteredPeekAnimals.hiddenCount} more matching animal
-                    {filteredPeekAnimals.hiddenCount === 1 ? '' : 's'}
-                  </p>
-                )}
-              </>
-            )}
-          </DialogScrollBody>
-        </div>
-      </DialogShell>
+        baseId={baseId}
+        entry={peekBundleEntry}
+        tag={peekBundleEntry ? tags[peekBundleEntry.coldKey] ?? '' : ''}
+        loading={peekLoading}
+        error={peekError}
+        bundle={peekBundle}
+        query={peekQuery}
+        onQueryChange={setPeekQuery}
+        onClose={closePeek}
+      />
     )}
     </>
   );
