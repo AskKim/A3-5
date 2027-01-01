@@ -95,7 +95,7 @@ export function LogsSupportWorkspace(props: LogsSupportWorkspaceProps) {
             </div>
 
             <div className="lg:col-span-4 space-y-5">
-              {/* Boot and crash log — kept beside Self-Check Reports, where a keeper looks for it. */}
+              {/* Boot and crash log — kept beside Logs & Support, where a keeper looks for it. */}
               <BootLogPanel />
 
               {/* Validated Manual Diagnostic Event Trigger */}

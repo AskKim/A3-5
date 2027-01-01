@@ -332,7 +332,7 @@ export const DEVELOPER_CONSOLE_TABS: readonly DeveloperConsoleTabDefinition[] = 
   },
   {
     id: 'logs',
-    label: 'Self-Check Reports',
+    label: 'Logs & Support',
     shortDescription: 'Crash logs, bug report files and the boot log',
   },
   {

@@ -114,8 +114,8 @@ describe('DevelopmentScreen', () => {
     fireEvent.click(screen.getByRole('tab', { name: /Runtime & Sync/i }));
     expect(screen.getByRole('tabpanel', { name: /Runtime & Sync/i })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Self-Check Reports/i }));
-    expect(screen.getByRole('tabpanel', { name: /Self-Check Reports/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: /Logs & Support/i }));
+    expect(screen.getByRole('tabpanel', { name: /Logs & Support/i })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('tab', { name: /Maintenance & Resets/i }));
     expect(screen.getByRole('tabpanel', { name: /Maintenance & Resets/i })).toBeTruthy();
@@ -131,7 +131,7 @@ describe('DevelopmentScreen', () => {
     expect(storagePanel.getAttribute('aria-labelledby')).toBe(storageTab.id);
 
     // One panel at a time: the other tabs are unselected and their panels are not mounted.
-    for (const name of [/Runtime & Sync/i, /Self-Check Reports/i, /Maintenance & Resets/i]) {
+    for (const name of [/Runtime & Sync/i, /Logs & Support/i, /Maintenance & Resets/i]) {
       expect(screen.getByRole('tab', { name }).getAttribute('aria-selected')).toBe('false');
     }
 

@@ -356,7 +356,7 @@ describe('the developer console panels', () => {
     expect(screen.getAllByRole('tab')).toHaveLength(4);
     for (const [label, aria] of [
       [/Runtime & Sync/i, 'Runtime & Sync'],
-      [/Self-Check Reports/i, 'Self-Check Reports'],
+      [/Logs & Support/i, 'Logs & Support'],
       [/Maintenance & Resets/i, 'Maintenance & Resets'],
       [/Storage & OPFS/i, 'Storage & OPFS'],
     ] as [RegExp, string][]) {
@@ -400,7 +400,7 @@ describe('the developer console panels', () => {
   it('validates the manual diagnostic trigger in the logs workspace', async () => {
     renderConsole();
     openEverything();
-    tab(/Self-Check Reports/i);
+    tab(/Logs & Support/i);
     const form = document.querySelector('form')!;
     fireEvent.submit(form);
     expect(portState.logDiagnosticEvent).not.toHaveBeenCalled();

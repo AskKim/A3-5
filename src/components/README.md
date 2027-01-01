@@ -443,7 +443,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `development/useDevelopmentScreenHandlers.ts` | The Developer screen's action handlers: storage quota probe, OPFS export canary, orphan temporary-file sweep, vault sync flush, idle worker stop, update policy choice, test diagnostic event, pre-reset backup download, and the guarded purge, clear, wipe and factory-restore actions. |
 | `development/RescueBundlePanel.tsx` | The one-tap Rescue Bundle controls on the Developer page and the quiet link in Backup Copies: one read-only button gathers the diagnostics, error logs, database image, JSON mirror, rolling safety copies and storage lane summary into one zip. |
 | `development/RescueBundlePanelPluginProps.ts` | Standalone prop contract for the `rescue-bundle` plugin package: the inputs the Rescue Bundle card and backup link take from the app, with only types crossing the boundary. |
-| `BootLogPanel.tsx` | The "Boot and crash log" card beside Self-Check Reports: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
+| `BootLogPanel.tsx` | The "Boot and crash log" card beside Logs & Support: the last twenty openings and every boot notice in full, newest first, with one button that copies the whole record as plain text. |
 | `DiagnosticsAndSupportPanel.tsx` | Crash and memory collection into one support file; the composition shell over the nine `diagnostics/` cards and the group guards. |
 | `diagnostics/useDiagnosticsBindings.ts` | Every hook, handler, probe, lock and reset-phrase gate behind the diagnostics panel, returning one typed binding bag. |
 | `diagnostics/diagnosticsTypes.ts` | The diagnostics props interface and the live-log filter union. |
@@ -620,7 +620,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/calendarSection/CalendarSectionPart3.tsx` | The incoming calendar import card: file or Google Calendar review, species fallback and task export entries. |
 | `settings-sync/calendarSection/CalendarSectionPart4.tsx` | The automatic task dispatch, alarm lead times, Quiet Hours and morning digest controls. |
 | `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
-| `settings-sync/DesktopSandboxSection.tsx` | Settings subunit (Tauri desktop shell only): create, switch, rename, back up and delete separate record folders and toggle ask-on-launch. |
+| `settings-sync/DesktopSandboxSection.tsx` | Settings subunit (Tauri desktop shell only): create, switch, rename, back up and delete named record sandboxes and toggle ask-on-launch. |
 | `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
 | `settings-sync/SettingsSectionFrame.tsx` | Shared collapsible Settings section frame: heading, summary badge, note and open state. |
 | `settings-sync/settingsClasses.ts` | The shared Tailwind class strings used across the Settings screen files. |
