@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1566
+- **Total Non-Test Source Modules:** 1567
 - **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1453 (92.8%)
-  - Domain Engines (`src/domain/`): 385
+- **Content-Specific Modules:** 1454 (92.8%)
+  - Domain Engines (`src/domain/`): 386
   - App Composition & Configs (`src/app/`): 73
   - Storage Adapters & Workers (`src/storage/`): 113
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1453)
+## 2. Content-Specific Modules (1454)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (385)
+### Domain Engines & Compatibility Facades (`src/domain/`) (386)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -538,6 +538,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/themePaletteGoogle.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalettePrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/transferPacket.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/transferPacketCodec.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/treatmentPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/varietyIdentifier.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

@@ -946,3 +946,4 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/importers/herdBossSecondaryRecordRows.ts` — `pedigree-domain` — HerdBoss care, breeding, weight, treatment, notes/tasks, show and media-manifest row importers split from `herdBossSecondaryAndPhotos.ts`.
 - `src/components/pedigree/PedigreeCanvasCard.tsx` — `pedigree-domain` — Pedigree canvas node card, genotype and flag overlays, branch expander button and canvas props type split from `PedigreeCanvas.tsx`.
 - `src/components/pedigree/PedigreeCanvasView.tsx` — `pedigree-domain` — Pedigree canvas toolbar, legend, zoom and pan viewport, connector paths, generation labels and card layout moved from `PedigreeCanvas.tsx`, which keeps the export path.
+- `src/domain/transferPacketCodec.ts` — `pedigree-domain` — Transfer packet constants, types, byte and photo helpers, ancestor-cycle check and packet validation split from `transferPacket.ts`, which re-exports its public names.

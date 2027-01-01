@@ -1234,7 +1234,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'sc',
-                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket)\.ts|hidden-screen:ownershipLine)$/,
+                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket|transferPacketCodec)\.ts|hidden-screen:ownershipLine)$/,
                 includeDependenciesRecursively: false,
                 priority: 43,
               },
