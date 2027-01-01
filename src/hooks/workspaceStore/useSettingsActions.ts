@@ -24,6 +24,8 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
+import { mergeRecurringChoreDaysMaps } from '../../domain/recurringChoreBackup';
+import { readRecurringChoreDaysMap } from '../../domain/recurringChore';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation, storageNotReadyError } from './slicePorts';
@@ -61,9 +63,22 @@ export async function updateSettingsInternalAction(
   try {
     const ts = getAdjustedNowIsoUtc();
     const rev = deps.nextEntityRev(currentSnapshot.settings.id, currentSnapshot.settings._rev);
+    // The repeat rule for a chore lives in a device-local map, so fold the device's rules into the
+    // saved settings on every settings write. A patch that names the field wins, so a restore is
+    // never overwritten by the device it lands on.
+    const recurringChoreDays =
+      patch.recurringChoreDays !== undefined
+        ? patch.recurringChoreDays
+        : mergeRecurringChoreDaysMaps(
+            currentSnapshot.settings.recurringChoreDays,
+            readRecurringChoreDaysMap()
+          );
     const updated: WorkspaceSettings = {
       ...currentSnapshot.settings,
       ...patch,
+      ...(patch.recurringChoreDays !== undefined || Object.keys(recurringChoreDays).length > 0
+        ? { recurringChoreDays }
+        : {}),
       _rev: rev,
       updatedAt: ts,
     };
