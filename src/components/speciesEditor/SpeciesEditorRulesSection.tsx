@@ -45,6 +45,8 @@ import type { SpeciesEditorFormState } from './useSpeciesEditorForm';
  * said twice. A name that already starts with "Remove" therefore keeps its own capitals and is not
  * prefixed again.
  */
+const MAX_CUSTOM_MILESTONES = 15;
+
 function milestoneRemoveLabel(label: string): string {
   const trimmed = label.trim();
   if (trimmed === '') return 'Remove';
@@ -75,7 +77,7 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
   const [rulePriority, setRulePriority] = useState<TaskPriority>('High');
   const handleAddMilestone = () => {
     if (!ruleLabel.trim()) return;
-    if (milestones.length >= 15) return;
+    if (milestones.length >= MAX_CUSTOM_MILESTONES) return;
     setMilestones((prev) => [
       ...prev,
       {
@@ -227,12 +229,18 @@ export function SpeciesEditorRulesSection({ form }: SpeciesEditorRulesSectionPro
               <button
                 type="button"
                 onClick={handleAddMilestone}
-                className={`min-h-[40px] px-3 py-1.5 rounded-lg border ${BORDER_CLASS} text-xs font-medium ${HOVER_SUBTLE_CLASS} inline-flex items-center gap-1.5`}
+                disabled={milestones.length >= MAX_CUSTOM_MILESTONES}
+                className={`min-h-[40px] px-3 py-1.5 rounded-lg border ${BORDER_CLASS} text-xs font-medium ${HOVER_SUBTLE_CLASS} disabled:opacity-60 inline-flex items-center gap-1.5`}
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Custom Date Rule
               </button>
             </div>
+            {milestones.length >= MAX_CUSTOM_MILESTONES && (
+              <p role="status" className={`${MUTED_XS_CLASS} pt-1`}>
+                Milestone limit reached ({MAX_CUSTOM_MILESTONES}). Remove one to add another.
+              </p>
+            )}
           </div>
 
           <div className={`${DIVIDER_SECTION_CLASS}`}>

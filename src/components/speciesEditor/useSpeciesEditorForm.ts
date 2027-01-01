@@ -42,6 +42,10 @@ import {
 } from '../../domain/customSpeciesFields';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 
+const BLANK_GESTATION_DAYS = 114;
+const BLANK_WEAN_DAYS = 56;
+const BLANK_REBREED_DAYS = 45;
+
 const DEFAULT_CUSTOM_MILESTONES: SpeciesMilestoneTemplate[] = [
   {
     label: 'Confirm Pregnancy / Fertility Check',
@@ -54,7 +58,7 @@ const DEFAULT_CUSTOM_MILESTONES: SpeciesMilestoneTemplate[] = [
     label: 'Prepare Birthing Pen / Nest Area',
     relativeTo: 'BEFORE_BIRTH',
     daysOffset: 5,
-    category: 'Nestbox',
+    category: 'Care',
     priority: 'High',
   },
   {
@@ -101,13 +105,13 @@ export function useSpeciesEditorForm({
     initialProfile?.preferredUnit || ''
   );
   const [gestationDays, setGestationDays] = useState(
-    String(initialProfile?.gestationDays ?? 114)
+    String(initialProfile?.gestationDays ?? BLANK_GESTATION_DAYS)
   );
   const [weanDays, setWeanDays] = useState(
-    String(initialProfile?.weanDaysAfterBirth ?? 56)
+    String(initialProfile?.weanDaysAfterBirth ?? BLANK_WEAN_DAYS)
   );
   const [rebreedDays, setRebreedDays] = useState(
-    String(initialProfile?.rebreedDaysAfterBirth ?? 45)
+    String(initialProfile?.rebreedDaysAfterBirth ?? BLANK_REBREED_DAYS)
   );
   const [maturityDays, setMaturityDays] = useState(
     initialProfile?.maturityDays && initialProfile.maturityDays > 0
@@ -281,9 +285,9 @@ export function useSpeciesEditorForm({
     setName('');
     setDefaultAnimalPrefix('');
     setPreferredUnit('');
-    setGestationDays('114');
-    setWeanDays('56');
-    setRebreedDays('45');
+    setGestationDays(String(BLANK_GESTATION_DAYS));
+    setWeanDays(String(BLANK_WEAN_DAYS));
+    setRebreedDays(String(BLANK_REBREED_DAYS));
     setMaturityDays('');
     setBirthEventLabel('Birth');
     setMaleLabel('Sire');
@@ -504,9 +508,9 @@ export function useSpeciesEditorForm({
         preferredUnit: preferredUnit || undefined,
         memoText: initialProfile?.memoText ?? '',
         memoUpdatedAt: initialProfile?.memoUpdatedAt ?? '',
-        gestationDays: Math.max(1, Number(gestationDays) || 31),
-        rebreedDaysAfterBirth: Math.max(0, Number(rebreedDays) || 28),
-        weanDaysAfterBirth: Math.max(1, Number(weanDays) || 42),
+        gestationDays: Math.max(1, Number(gestationDays) || BLANK_GESTATION_DAYS),
+        rebreedDaysAfterBirth: Math.max(0, Number(rebreedDays) || BLANK_REBREED_DAYS),
+        weanDaysAfterBirth: Math.max(1, Number(weanDays) || BLANK_WEAN_DAYS),
         maturityDays:
           Number(maturityDays) > 0 ? Math.max(1, Math.round(Number(maturityDays))) : undefined,
         juniorAgeMonths:
