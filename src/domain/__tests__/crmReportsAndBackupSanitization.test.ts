@@ -9,6 +9,11 @@ import {
 import { generateSpeciesReport } from '../reportGenerators';
 import { makeAnimal, makeSettings, makeSpeciesProfile } from './testFixtures';
 
+vi.mock('../models/helpers/dates', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../models/helpers/dates')>();
+  return { ...actual, todayDateIso: () => '2026-11-01' };
+});
+
 const TS = '2026-11-01T12:00:00.000Z';
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 

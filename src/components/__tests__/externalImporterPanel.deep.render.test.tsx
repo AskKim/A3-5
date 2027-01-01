@@ -575,7 +575,7 @@ describe('ExternalImporterPanel species and template controls', () => {
       })
     );
 
-    const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    const region = await screen.findByRole('region', { name: 'Spreadsheet Column Mapping' });
     expect(within(region).getByLabelText('Ear ID / Tattoo / Tag')).toBeTruthy();
     expect(within(region).getByLabelText('Birth Date')).toBeTruthy();
     expect(within(region).getByLabelText('Grand Champion No.')).toBeTruthy();
@@ -647,7 +647,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
     const { container } = renderPanel();
     await stageAndPreview(container, csvPreview());
 
-    const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    const region = await screen.findByRole('region', { name: 'Spreadsheet Column Mapping' });
     expect(
       within(region).getByText(/We matched 1 of 2 columns — map the remaining 1/i)
     ).toBeTruthy();
@@ -718,7 +718,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       })
     );
 
-    const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    const region = await screen.findByRole('region', { name: 'Spreadsheet Column Mapping' });
     expect(
       within(region).getByText(/All 2 columns are accounted for: 1 mapped, 1 rebuilt by the app\./i)
     ).toBeTruthy();
@@ -762,7 +762,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       })
     );
 
-    const region = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    const region = await screen.findByRole('region', { name: 'Spreadsheet Column Mapping' });
     expect(
       within(region).getByText(/All 48 columns are accounted for: 44 mapped, 4 rebuilt by the app\./i)
     ).toBeTruthy();
@@ -1355,7 +1355,7 @@ describe('ExternalImporterPanel review draft and leave guard', () => {
     const first = renderPanel();
     await stageAndPreview(first.container, reviewPreview());
 
-    const mapping = screen.getByRole('region', { name: 'Spreadsheet Column Mapping' });
+    const mapping = await screen.findByRole('region', { name: 'Spreadsheet Column Mapping' });
     const beforeMap = parseExternalImportMock.mock.calls.length;
     fireEvent.change(within(mapping).getByLabelText('Ear Tag'), {
       target: { value: 'tattoo' },
