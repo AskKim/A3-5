@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: Update recovery must only touch this deployment, must not lose the
- * Manual Offline switch or shared files, and must never reload over an open edit.
+ * Pause App Updates switch or shared files, and must never reload over an open edit.
  * PART 2 — FOR AI / DEVELOPERS: Red-first batch 6 (Helium 7-2, 7-4..7-10).
  */
 import fs from 'node:fs';

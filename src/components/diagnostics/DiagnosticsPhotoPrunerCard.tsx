@@ -4,7 +4,7 @@
  */
 
 /**
- * PART 1 — FOR HUMANS: Photo storage footprint and orphan-attachment pruner.
+ * PART 1 — FOR HUMANS: Photo space footprint and orphan-attachment pruner.
  * PART 2 — FOR AI / DEVELOPERS: `DiagnosticsPhotoPrunerCard` moved verbatim out of `DiagnosticsAndSupportPanel`; it takes
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
@@ -69,14 +69,14 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
 
   return (
     <>
-          {/* Photo Storage & Orphan Attachment Pruner (IMP-023) */}
+          {/* Photo Space & Orphan Attachment Pruner (IMP-023) */}
           {onAnalyzePhotoFootprint && (
         <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="text-xs font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
                 <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                <span>Photo Storage &amp; Orphan Attachment Pruner</span>
+                <span>Photo Space &amp; Orphan Attachment Pruner</span>
               </div>
               <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                 Audits per-species photo byte usage, cleans orphan images left by deleted animals,
@@ -103,7 +103,7 @@ export function DiagnosticsPhotoPrunerCard(props: DiagnosticsPhotoPrunerCardProp
               className="min-h-[36px] max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 disabled:opacity-55"
             >
               <ImageIcon className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Analyze Photo Storage</span>
+              <span>Analyze Photo Space</span>
             </button>
           </div>
 

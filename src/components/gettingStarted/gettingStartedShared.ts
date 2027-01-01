@@ -27,6 +27,15 @@ export interface SampleEstimate {
   records: number;
 }
 export const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
+/** Calm quick start order as step numbers: Species, then Start mode, then Farm name. Labels come from `STEP_LABELS`, and the tour is optional Step 4 on Home. */
+export const QUICK_START_STEPS = [2, 3, 1] as const;
+export type QuickStartStep = (typeof QUICK_START_STEPS)[number];
+export function quickStartPosition(step: QuickStartStep): number {
+  return QUICK_START_STEPS.indexOf(step) + 1;
+}
+export function nextQuickStartStep(step: QuickStartStep): QuickStartStep | null {
+  return QUICK_START_STEPS[quickStartPosition(step)] ?? null;
+}
 /** Sentence under the step 1 heading: asks for the farm name and says where it appears. */
 export const STEP_ONE_EXPLANATION =
   'Name your farm so it appears on the All Species Home screen and printed pedigrees, and you can change it any time in Settings.';

@@ -31,7 +31,7 @@ export const ConnectivityClockPanel = ({ baseId, connectivity, subunitOpen, togg
                 status: (
       <>
         {connectivity.manualOffline
-          ? 'Manual Offline'
+          ? 'Pause App Updates'
           : connectivity.isEffectivelyOnline
           ? 'Online'
           : 'Offline'}{' '}
@@ -43,8 +43,8 @@ export const ConnectivityClockPanel = ({ baseId, connectivity, subunitOpen, togg
     ),
                 description: (
       <>
-        Force manual offline mode, test live server reachability, and inspect server{' '}
-        <span className="font-mono">Date</span> header skew adjustments for CRDT/outbox ordering.
+        Pause App Updates, test live server reachability, and inspect server{' '}
+        <span className="font-mono">Date</span> header skew adjustments for sync ordering.
       </>
     ),
                 icons: (
@@ -69,7 +69,7 @@ export const ConnectivityClockPanel = ({ baseId, connectivity, subunitOpen, togg
                   <span className={RUNTIME_CLS.t}>
                     Status:{' '}
                     {connectivity.manualOffline
-                      ? 'Manual App Offline Mode'
+                      ? 'Pause App Updates'
                       : connectivity.isEffectivelyOnline
                       ? 'Online & Reachable'
                       : connectivity.reason === 'captive_or_unreachable'
@@ -88,8 +88,8 @@ export const ConnectivityClockPanel = ({ baseId, connectivity, subunitOpen, togg
                   <p className={RUNTIME_CLS.p}>
                     {connectivity.manualOffline &&
                     (connectivity.probeDetail === 'Skipped probe.' ||
-                      connectivity.probeDetail === 'Manual App Offline Mode active.')
-                      ? 'Offline mode is on, so the app holds the network. Turn it off to check the connection.'
+                      connectivity.probeDetail === 'Pause App Updates is on.')
+                      ? 'Pause App Updates is on, so the app holds the network. Turn it off to check.'
                       : connectivity.probeDetail}
                   </p>
                 )}
@@ -107,8 +107,8 @@ export const ConnectivityClockPanel = ({ baseId, connectivity, subunitOpen, togg
                   }`}
                 >
                   {connectivity.manualOffline
-                    ? 'Disable Manual Offline Mode'
-                    : 'Enable Manual Offline Mode'}
+                    ? 'Turn Updates Back On'
+                    : 'Pause App Updates'}
                 </button>
 
                 <button
@@ -125,11 +125,11 @@ export const ConnectivityClockPanel = ({ baseId, connectivity, subunitOpen, togg
 
               <div
                 role="note"
-                aria-label="What Manual Offline Mode does not hold back"
+                aria-label="What Pause App Updates does not hold back"
                 className={`p-3 ${CLASSES.i} border-[var(--workspace-border)] space-y-1.5 ${CLASSES.A}`}
               >
                 <p className="text-[var(--workspace-ink)]">
-                  Manual Offline Mode holds the app's own checks. These can still use the
+                  Pause App Updates holds the app's own checks. These can still use the
                   network while it is on:
                 </p>
                 <ul className="list-disc pl-5 space-y-1">

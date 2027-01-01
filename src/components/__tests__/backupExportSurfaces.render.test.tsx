@@ -698,7 +698,7 @@ describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
     const onScanDatabaseHealth = vi.fn(async () => analyzeWorkspaceDataHealth(snapshot));
     renderDiagnostics({ snapshot, onScanDatabaseHealth });
 
-    fireEvent.click(screen.getByRole('button', { name: /Scan Herd & DB Health/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Check Herd Health/i }));
 
     await waitFor(() => expect(onScanDatabaseHealth).toHaveBeenCalledTimes(1));
     await waitFor(() =>
@@ -709,7 +709,7 @@ describe('DiagnosticsAndSupportPanel export & repair entry points', () => {
   it('keeps the destructive repair action out of reach when nothing is auto-repairable', async () => {
     renderDiagnostics();
 
-    fireEvent.click(screen.getByRole('button', { name: /Scan Herd & DB Health/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Check Herd Health/i }));
 
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: /Auto-Repair/i })).toBeNull()

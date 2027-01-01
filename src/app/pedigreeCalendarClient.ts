@@ -61,7 +61,7 @@ export const GOOGLE_SIGN_IN_BLOCKED =
   'This browser blocks sign-in memory. Allow site storage or download .ICS.';
 
 /** Plain keeper sentence used by the read paths and the sign-in callback while offline. */
-export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
+export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Pause App Updates to sync Calendar.';
 
 const GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY = 'app.calendarPkcePending.v1';
 const GOOGLE_CALENDAR_CONSENTED_SS_KEY = 'app.calendarConsented.v1';

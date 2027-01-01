@@ -46,7 +46,7 @@ export const AUTO_APPLY_RETRY_MS = 250;
 export interface PwaUpdateState {
   updateAvailable: boolean;
   offlineReady: boolean;
-  /** Browser downloaded a newer helper while Manual Offline Mode held the app's own checks. */
+  /** Browser downloaded a newer helper while Pause App Updates held the app's own checks. */
   offlineHelperDownloaded: boolean;
   applying: boolean;
   applyError: string | null;

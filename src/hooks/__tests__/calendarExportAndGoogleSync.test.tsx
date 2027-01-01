@@ -228,7 +228,7 @@ describe('Calendar export delivery modes', () => {
     expect(pending?.filenameHint).toBe('Barn Chores');
   });
 
-  it('downloads an .ics with the keeper sentence when Manual Offline Mode blocks a Google sync', async () => {
+  it('downloads an .ics with the keeper sentence when Pause App Updates blocks a Google sync', async () => {
     files.download.mockResolvedValue(undefined);
     setManualOfflineMode(true);
     const view = await bootStore({ deliveryMode: 'google_calendar' });
@@ -245,7 +245,7 @@ describe('Calendar export delivery modes', () => {
     expect(view.result.current.pendingCalendarSync).toBeNull();
     expect(files.download).toHaveBeenCalledTimes(1);
     expect(view.result.current.statusMessage).toBe(
-      'Turn off Manual Offline Mode to sync Calendar. Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
+      'Turn off Pause App Updates to sync Calendar. Downloaded 2 calendar events (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.'
     );
   });
 

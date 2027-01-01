@@ -91,7 +91,7 @@ interface ChunkReloadOptions {
    */
   onRefreshPrecache?: () => void | Promise<unknown>;
   /**
-   * Host connectivity check for the stale-shell fetch (Manual Offline Mode, OFFLINE-NET-2).
+   * Host connectivity check for the stale-shell fetch (Pause App Updates, OFFLINE-NET-2).
    * Defaults to true, so a host with no check keeps the same `/build.json` probe as before.
    */
   isOnline?: () => boolean;
@@ -352,7 +352,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
 
   // The stale-shell question is asked as the route opens, before the chunk can fail — not on boot,
   // which has no screen to be stale on and would make every launch wait on `/build.json`. The answer
-  // is memoised for the life of the page, so a route opened later costs nothing. Manual Offline Mode
+  // is memoised for the life of the page, so a route opened later costs nothing. Pause App Updates
   // holds the check through the host's existing connectivity check (OFFLINE-NET-2).
   const online = !activeChunkReloadDefaults.isOnline || activeChunkReloadDefaults.isOnline();
   const shellDetection = online

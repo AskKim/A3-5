@@ -74,8 +74,8 @@ describe('nav bars — one track per rendered button', () => {
     expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
   });
 
-  it('keeps Settings pressable in the 1024 header with the Manual Offline pill showing (C21 follow-up)', () => {
-    // Measured at 1024 x 768 with Manual Offline on: header content 976 px (24 px side padding),
+  it('keeps Settings pressable in the 1024 header with the Pause App Updates pill showing (C21 follow-up)', () => {
+    // Measured at 1024 x 768 with Pause App Updates on: header content 976 px (24 px side padding),
     // brand 163 px, right zone 391 px (232 px pill + help + Settings) and two 24 px gaps leave
     // 374 px for the nav. The five original links total 302 px text + four 10 px gaps = 342 px,
     // so Settings ends at 1000 px and stays fully visible. The three C21 links start at xl (1280).

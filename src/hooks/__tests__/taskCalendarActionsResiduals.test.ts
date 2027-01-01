@@ -238,10 +238,10 @@ describe('exportTasksToCalendar — delivery routing', () => {
     expect(await result.current.exportTasksToCalendar([makeTask()], 'nestbox')).toBe(7);
     expect(harness.setPendingCalendarSync).not.toHaveBeenCalled();
     expect(downloadOfflineIcsForTasksAction.mock.calls[0][3]).toMatchObject({
-      fallbackPrefix: 'Turn off Manual Offline Mode to sync Calendar.',
+      fallbackPrefix: 'Turn off Pause App Updates to sync Calendar.',
     });
     expect(harness.setErrorMessage).toHaveBeenCalledWith(
-      'Turn off Manual Offline Mode to sync Calendar.'
+      'Turn off Pause App Updates to sync Calendar.'
     );
   });
 
@@ -462,7 +462,7 @@ describe('disconnect and refresh', () => {
     expect(listWritableGoogleCalendars).not.toHaveBeenCalled();
     expect(harness.setGoogleSyncBusy).not.toHaveBeenCalled();
     expect(harness.setErrorMessage).toHaveBeenCalledWith(
-      'Turn off Manual Offline Mode to sync Calendar.'
+      'Turn off Pause App Updates to sync Calendar.'
     );
   });
 
@@ -567,10 +567,10 @@ describe('confirmGoogleCalendarSync — queued events', () => {
 
     expect(pushTasksToGoogleCalendar).not.toHaveBeenCalled();
     expect(blocked.setErrorMessage).toHaveBeenCalledWith(
-      'Turn off Manual Offline Mode to sync Calendar.'
+      'Turn off Pause App Updates to sync Calendar.'
     );
     expect(downloadOfflineIcsForTasksAction.mock.calls[1][3]).toMatchObject({
-      fallbackPrefix: 'Turn off Manual Offline Mode to sync Calendar.',
+      fallbackPrefix: 'Turn off Pause App Updates to sync Calendar.',
     });
   });
 

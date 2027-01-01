@@ -137,7 +137,7 @@ describe('searchWeatherLocations', () => {
     setManualOfflineMode(true);
     const result = await searchWeatherLocations('Willow');
     expect(result.offline).toBe(true);
-    expect(result.error).toMatch(/Manual App Offline Mode/);
+    expect(result.error).toMatch(/Pause App Updates/);
   });
 
   it('normalises the geocoding payload and drops unusable rows', async () => {
@@ -308,7 +308,7 @@ describe('fetchWeeklyWeatherForecast', () => {
     expect(result.message).toMatch(/Offline — showing last cached forecast/);
   });
 
-  it('reports manual offline mode when there is no cache', async () => {
+  it('reports Pause App Updates when there is no cache', async () => {
     setManualOfflineMode(true);
     const result = await fetchWeeklyWeatherForecast({
       latitude: 44.5,
@@ -317,7 +317,7 @@ describe('fetchWeeklyWeatherForecast', () => {
     });
     expect(result.source).toBe('offline');
     expect(result.bundle).toBeNull();
-    expect(result.message).toMatch(/Manual App Offline Mode active/);
+    expect(result.message).toMatch(/Pause App Updates is on/);
   });
 
   it('parses a live payload, clamps precipitation and caches the result', async () => {

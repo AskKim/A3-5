@@ -32,7 +32,7 @@ import {
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
 import { getSafeSessionStorage } from '../app/ports/storageProbes';
-import { todayDateIso } from '../domain/models';
+import { countSpeciesTestingRecords, todayDateIso } from '../domain/models';
 import { HomeWeekAheadAgenda } from './home/HomeWeekAheadAgenda';
 import { HomeSummaryStrip } from './home/HomeSummaryStrip';
 import { HomeSpeciesCard } from './home/HomeSpeciesCard';
@@ -41,6 +41,7 @@ import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SimpleModeCard } from './SimpleModeCard';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
+import { SampleHerdTourCard } from './speciesDashboard/SampleHerdTourCard';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
@@ -378,6 +379,10 @@ export function HomeSpeciesScreen({
   homeNotices.sort((a, b) => a.priority - b.priority);
   const primaryNotice = homeNotices[0];
   const extraNotices = homeNotices.slice(1);
+  const homeTourSpeciesName = snapshot.speciesProfiles[0]?.name ?? '';
+  const showHomeTour =
+    Boolean(homeTourSpeciesName) &&
+    snapshot.speciesProfiles.some((profile) => countSpeciesTestingRecords(snapshot, profile.name) > 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -433,6 +438,14 @@ export function HomeSpeciesScreen({
           </div>
         )}
       </section>
+
+      {showHomeTour && (
+        <SampleHerdTourCard
+          isSampleMode
+          isRouteEnabled={isAppRouteEnabled}
+          onNavigate={(route) => onOpenSpecies(homeTourSpeciesName, route)}
+        />
+      )}
 
       {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}
       {snapshot.speciesProfiles.length > 0 && (

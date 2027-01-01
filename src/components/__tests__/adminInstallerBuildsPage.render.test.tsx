@@ -315,7 +315,7 @@ describe('AdminInstallerBuildsPage', () => {
     expect(within(alert).getByRole('button', { name: 'Check again' })).toBeTruthy();
   });
 
-  it('honors Manual Offline Mode without calling GitHub and shows the offline message (NETWORK-GAIN-LOSS-1-T)', async () => {
+  it('honors Pause App Updates without calling GitHub and shows the offline message (NETWORK-GAIN-LOSS-1-T)', async () => {
     setManualOfflineMode(true);
     const fetchMock = vi.fn(async () => jsonResponse({}));
     vi.stubGlobal('fetch', fetchMock);

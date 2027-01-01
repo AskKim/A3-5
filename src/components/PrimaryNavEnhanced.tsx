@@ -138,7 +138,7 @@ export function PrimaryNavEnhanced({
         const id = ROUTES[entry.id as WorkspaceRoute];
         const { label, shortcut } = entry;
         const active = activeRoute === id;
-        // Bench, Growth and Memo only fit from xl (1280 px). At 1024 the Manual Offline pill grows
+        // Bench, Growth and Memo only fit from xl (1280 px). At 1024 the Pause App Updates pill grows
         // the right zone to 391 px, so the five original links stay alone with the 10 px gap.
         const responsiveClass = entry.tabletMore ? 'hidden xl:inline-flex' : 'inline-flex';
         return (

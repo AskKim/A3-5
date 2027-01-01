@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: With Manual Offline Mode on, opening a screen must not fetch `/build.json`.
+ * PART 1 — FOR HUMANS: With Pause App Updates on, opening a screen must not fetch `/build.json`.
  * This suite proves the route-open stale-shell check makes no request while the switch is on, and
  * still checks as before when the switch is off.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -58,7 +58,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('stale-shell check under Manual Offline Mode (OFFLINE-NET-2)', () => {
+describe('stale-shell check under Pause App Updates (OFFLINE-NET-2)', () => {
   it('makes no /build.json fetch on route open while the switch is on', async () => {
     const fetchImpl = buildFetch();
     vi.stubGlobal('fetch', fetchImpl);
