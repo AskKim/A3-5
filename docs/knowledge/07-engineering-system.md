@@ -245,7 +245,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/care-log` | `0.1.0-alpha.8` | 5 | Extracted Care Log plugin package (Care Log entry/view logic, Withdrawal Hold Poster, and Veterinary Visit Packet), pinned exact on npm. |
 | `@askkim/health-reference` | `0.1.0-alpha.5` | 7 | Extracted route-less `healthReference` plugin package (vet PDF folder pointer, health wikis, backup reminder), pinned exact on npm. |
 | `@askkim/offline-pwa-engine` | `0.1.0-alpha.5` | 3 | Standalone React-free offline PWA engine (`@engine/*`, `@features/*`, and optional `./react/*` hooks) published on npm. |
-| `@askkim/pedigree-admin` | `0.1.0-alpha.4` | 7 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
+| `@askkim/pedigree-admin` | `^0.1.0-alpha.5` | 8 | Extracted `admin` cluster plugin package (`AdminScreen`, Prompts, Suggestions, Hide Module Helper, Workflows, Storage Stress), pinned exact on npm. |
 | `@askkim/pedigree-bench` | `0.1.0-alpha.3` | 3 | Extracted `bench` plugin package (working bench route, queue cards, quick-add modal, treatment preset chips, session helpers), pinned exact on npm. |
 | `@askkim/pedigree-cage-cards` | `0.1.0-alpha.4` | 5 | Extracted `cage-cards` plugin package (4x2 thermal cage/hutch/pen cards, label presets, 8-up batch print sheets), pinned exact on npm. |
 | `@askkim/pedigree-calendar` | `0.1.0-alpha.5` | 22 | Extracted `calendar` plugin package (calendar month grid, day panel, multi-species agenda, calendar export builders), pinned exact on npm. |
@@ -409,7 +409,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 119,980 | `rg` it for the component name |
+| `src/components/README.md` | 120,068 | `rg` it for the component name |
 | `src/domain/README.md` | 51,914 | `rg` it for the module name |
 | `scripts/README.md` | 52,051 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 36,963 | `rg` it for the gate name |
@@ -431,7 +431,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,459 |
+| `docs/knowledge/07-engineering-system.md` | 45,460 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,111 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
