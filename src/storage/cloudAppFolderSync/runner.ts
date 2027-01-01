@@ -608,6 +608,7 @@ export async function consumeCloudOAuthPkceCallback(
   handled: boolean;
   provider?: CloudSyncProvider;
   error?: string;
+  offline?: boolean;
 }> {
   // A result whose state carries another flow's prefix (for example `cpcal_`) belongs to that
   // consumer; ignore it and leave this flow's pending request untouched.
@@ -714,6 +715,15 @@ export async function consumeCloudOAuthPkceCallback(
   }
   if (!code) {
     return { handled: true, provider: parsed.provider, error: 'Sign-in did not return a code. Press Connect to try again.' };
+  }
+  if (!getEffectiveOnlineStatus()) {
+    return {
+      handled: true,
+      provider: parsed.provider,
+      offline: true,
+      error:
+        'Sign-in cannot finish while offline. Turn off Manual Offline Mode and reconnect, then press Connect to try again.',
+    };
   }
 
   try {

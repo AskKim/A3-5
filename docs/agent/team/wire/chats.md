@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2027-01-01 00:41 CST — chats (chat: freebuff/fb1878cb0ed1f3e1a6823599)
+
+- Did: Cloud OAuth callback offline gate: consumeCloudOAuthPkceCallback now checks getEffectiveOnlineStatus before the token request, sends no fetch while Manual Offline Mode is on, and returns a plain keeper sentence shown by useCloudOAuthCallbackEffect; broader offline switch, Google Calendar transport and Windows updater untouched.
+- Ref: Base origin/main db31b2de6; no new tests; proof is the gate call and branch order in src/storage/cloudAppFolderSync/runner.ts and the offline pass-through in src/hooks/workspaceStore/useCloudOAuthCallbackEffect.ts.
+- Do not repeat: Nothing waits; one commit queued through the Merge Train.
+- Chat: freebuff/fb1878cb0ed1f3e1a6823599
+
 ### 2026-12-31 16:35 CST — chats (chat: freebuff/4abe23ba6fad3258ba397a7b)
 
 - Did: Did: Landed the photos-only ZIP restore warning before confirm and the Show-Table Mode empty-state next step. The Hub restore preview now warns before confirm, in the existing refusal words, that a photos-only ZIP cannot replace records; the confirm action and import behavior are unchanged. The Shows Show-Table empty state now reuses the existing Shows wording and says Press Results to add them. No new copy string, chunk or ceiling change.
