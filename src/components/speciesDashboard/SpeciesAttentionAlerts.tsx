@@ -85,7 +85,7 @@ export function SpeciesAttentionAlerts({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {conflictedAnimalCount > 0 && onLocateConflicts && (
+              {isAppRouteEnabled('herd') && conflictedAnimalCount > 0 && onLocateConflicts && (
                 <button
                   type="button"
                   onClick={onLocateConflicts}

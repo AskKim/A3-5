@@ -10,6 +10,7 @@
 
 import type { ComponentProps } from 'react';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { RouteRenderContext, RouteView } from './types';
 
 const ReportsScreen = lazyNamedRoute<
@@ -29,7 +30,7 @@ export const reportsRoute = {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
       }}
-      onGoToHerd={() => navigate('herd')}
+      onGoToHerd={isAppRouteEnabled('herd') ? () => navigate('herd') : undefined}
     />
   ),
 } as const satisfies RouteView;
