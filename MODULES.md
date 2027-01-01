@@ -7,14 +7,14 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1551
+- **Total Non-Test Source Modules:** 1554
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1438 (92.7%)
+- **Content-Specific Modules:** 1441 (92.7%)
   - Domain Engines (`src/domain/`): 384
-  - App Composition & Configs (`src/app/`): 70
+  - App Composition & Configs (`src/app/`): 73
   - Storage Adapters & Workers (`src/storage/`): 109
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1438)
+## 2. Content-Specific Modules (1441)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (384)
 
@@ -557,7 +557,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing/speciesProfiles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (70)
+### Application Composition & Configs (`src/app/`, `@app/*`) (73)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -585,6 +585,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/moduleHiderIds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleReferenceTable.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleReferenceTableData.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleReferenceTableDataFramework.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleReferenceTableDataScreens.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleReferenceTableDataTools.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleSharedCode.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pdfPrintWarningStore.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |
