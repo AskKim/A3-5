@@ -183,7 +183,7 @@ describe('developmentGuardrails — quota preflight, strict sanitization & destr
     expect(DEVELOPER_CONSOLE_TABS).toHaveLength(4);
     expect(normalizeDeveloperConsoleTab('runtime')).toBe('runtime');
     expect(normalizeDeveloperConsoleTab('all')).toBe('all');
-    expect(normalizeDeveloperConsoleTab('invalid-tab')).toBe('storage');
+    expect(normalizeDeveloperConsoleTab('invalid-tab')).toBe('runtime');
 
     const collapsedMap = createDefaultSubunitOpenMap(false);
     const expandedMap = createDefaultSubunitOpenMap(true);

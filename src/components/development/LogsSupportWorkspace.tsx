@@ -31,6 +31,7 @@ function fieldLengthHint(value: string, max: number): string {
 
 interface LogsSupportWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'deviceCapability' | 'onRefreshStorageStatus' | 'onAnalyzePhotoFootprint' | 'onPruneOrphanPhotos' | 'onReoptimizeOversizedPhotos' | 'onPruneFullResPhotoPayloads' | 'onScanDatabaseHealth' | 'onRepairDatabaseHealth' | 'onResetDatabaseConnection' | 'onPurgeCorruptedCaches' | 'onLocateConflicts' | 'onHydrateSnapshotForExport' | 'onSeedAllSpecies'> {
   baseId: string;
+  adminOn: boolean;
   subunitOpen: Record<DeveloperConsoleSubunitId, boolean>;
   toggleSubunit: (id: DeveloperConsoleSubunitId) => void;
   destructiveLabLock: ReturnType<typeof useAsyncSubmitLock>;
@@ -48,7 +49,7 @@ interface LogsSupportWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapsh
 
 export function LogsSupportWorkspace(props: LogsSupportWorkspaceProps) {
   const sharedDiagnosticsProps = buildDiagnosticsPanelSharedProps(props);
-  const { onSeedAllSpecies, baseId, subunitOpen, toggleSubunit, destructiveLabLock, onInjectDiagnosticTrigger, triggerCategory, setTriggerCategory, triggerError, triggerFeedback, setTriggerFeedback } = props;
+  const { onSeedAllSpecies, baseId, adminOn, subunitOpen, toggleSubunit, destructiveLabLock, onInjectDiagnosticTrigger, triggerCategory, setTriggerCategory, triggerError, triggerFeedback, setTriggerFeedback } = props;
   const [triggerLevel, setTriggerLevel] = useState<DiagnosticEventLevelOverride>('info');
   const [triggerMessage, setTriggerMessage] = useState('');
   const [triggerNote, setTriggerNote] = useState('');
@@ -99,6 +100,7 @@ export function LogsSupportWorkspace(props: LogsSupportWorkspaceProps) {
               <BootLogPanel />
 
               {/* Validated Manual Diagnostic Event Trigger */}
+              {adminOn && (
               <section
                 aria-labelledby={`${baseId}-diag-trigger-heading`}
                 className={`${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-4`}
@@ -237,8 +239,10 @@ export function LogsSupportWorkspace(props: LogsSupportWorkspaceProps) {
                   </div>
                 )}
               </section>
+              )}
 
               {/* Sample Data Seeding Tool */}
+              {adminOn && (
               <section
                 aria-labelledby={`${baseId}-testing-fixtures-heading`}
                 className={`${CLASSES.n} ${CLASSES.v} p-4 sm:p-5 space-y-3`}
@@ -316,6 +320,7 @@ export function LogsSupportWorkspace(props: LogsSupportWorkspaceProps) {
                   </div>
                 )}
               </section>
+              )}
             </div>
           </div>
         </div>
