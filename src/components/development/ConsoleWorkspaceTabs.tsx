@@ -36,12 +36,12 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
   };
   return (
       <nav
-        aria-label="Developer tool sections"
+        aria-label="Rescue tasks"
         className={`${CLASSES.n} ${CLASSES.v} p-2`}
       >
         <div
           role="tablist"
-          aria-label="Developer tool sections"
+          aria-label="Rescue tasks"
           className="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
         >
           {DEVELOPER_CONSOLE_TABS.map((tab, index) => {

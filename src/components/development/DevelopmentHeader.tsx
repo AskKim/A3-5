@@ -15,17 +15,17 @@ import type { DevelopmentScreenProps, LiveResourceSnapshot } from './development
 import { useConnectivityStatus } from '../../app/ports/storageProtection';
 import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/backupVault';
 import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
-import { ArrowLeftRight, BookOpen, ChevronDown, ChevronUp, Lightbulb, Terminal } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Lightbulb, Terminal } from 'lucide-react';
 import { BackControl } from '../BackControl';
 
-interface DevelopmentHeaderProps extends Pick<DevelopmentScreenProps, 'engineName' | 'onBackToSettings' | 'onOpenImportExportHub' | 'onOpenPromptsDirectory' | 'onOpenSuggestionsBacklog'> {
+interface DevelopmentHeaderProps extends Pick<DevelopmentScreenProps, 'engineName' | 'onBackToSettings' | 'onOpenPromptsDirectory' | 'onOpenSuggestionsBacklog'> {
   connectivity: ReturnType<typeof useConnectivityStatus>;
   isEverythingOpen: boolean;
   handleToggleAllPanels: () => void;
   liveResourceSnapshot: LiveResourceSnapshot;
 }
 
-export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportExportHub, onOpenPromptsDirectory, onOpenSuggestionsBacklog, connectivity, isEverythingOpen, handleToggleAllPanels, liveResourceSnapshot }: DevelopmentHeaderProps) {
+export function DevelopmentHeader({ engineName, onBackToSettings, onOpenPromptsDirectory, onOpenSuggestionsBacklog, connectivity, isEverythingOpen, handleToggleAllPanels, liveResourceSnapshot }: DevelopmentHeaderProps) {
   return (
       <header className={`${CLASSES.n} ${CLASSES.v} p-5 space-y-4`}>
         <BackControl place="Settings" onBack={onBackToSettings} />
@@ -33,7 +33,7 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
         <div className="space-y-1 min-w-0 flex-1 basis-full lg:basis-72">
           <div className={`flex ${CLASSES.E} text-[11px] font-mono text-[var(--workspace-muted)]`}>
             <Terminal className={`${CLASSES.B} shrink-0`} aria-hidden="true" />
-            <span>Developer &amp; Troubleshooting Console</span>
+            <span>Rescue Toolbox</span>
             <span aria-hidden="true">·</span>
             <span className="tabular-nums">
               v{CURRENT_APP_VERSION} · Schema v{CURRENT_BACKUP_SCHEMA_VERSION} ·{' '}
@@ -42,7 +42,7 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
           </div>
           <div className={`${CLASSES.k} gap-2.5`}>
             <h1 id="page-title" className={`font-display text-2xl ${CLASSES.z}`}>
-              Development
+              Rescue Toolbox
             </h1>
             <button
               type="button"
@@ -68,8 +68,7 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
             </button>
           </div>
           <p className={`${CLASSES.A} leading-relaxed max-w-3xl`}>
-            Diagnostics, OPFS quota telemetry, connectivity/clock governors, browser capability,
-            sync outbox and phrase-gated resets.
+            Fix an app that won&apos;t load or looks old, free up storage, save a backup, or start over.
           </p>
         </div>
 
@@ -96,16 +95,6 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
             </button>
           )}
 
-          {onOpenImportExportHub && (
-            <button
-              type="button"
-              onClick={() => onOpenImportExportHub('backup')}
-              className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl ${CLASSES.L} whitespace-nowrap`}
-            >
-              <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Import/Export</span>
-            </button>
-          )}
         </div>
         </div>
       </header>

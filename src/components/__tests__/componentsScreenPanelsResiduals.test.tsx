@@ -914,6 +914,8 @@ describe('PairingComparisonMatrix backlog arms', () => {
 
 describe('DevelopmentScreen backlog', () => {
   beforeEach(() => {
+    setSandboxModuleOverride('admin', 'active');
+    resetSandboxModuleOverridesCache();
     devPortState.verifyQuota.mockReset();
     devPortState.verifyQuota.mockResolvedValue(quotaProbeResult());
     devPortState.runCanary.mockReset();
@@ -1009,7 +1011,7 @@ describe('DevelopmentScreen backlog', () => {
 
   it('takes the shell sync counters and renders the runtime tab', async () => {
     renderConsole({ syncOperations: [], syncConflicts: [] });
-    const runtime = screen.getByRole('tab', { name: /Runtime/i });
+    const runtime = screen.getByRole('tab', { name: /App won't load/i });
     fireEvent.click(runtime);
     await waitFor(() => expect(runtime.getAttribute('aria-selected')).toBe('true'));
     expect(document.body.textContent).toMatch(/Runtime|background|sync/i);
@@ -1021,7 +1023,7 @@ describe('DevelopmentScreen backlog', () => {
     const onPurgeOpfsTmp = vi.fn(() => purgeAnswer.promise);
     const onClearAllRecords = vi.fn(() => wipeAnswer.promise);
     renderConsole({ onPurgeOpfsTmp, onClearAllRecords });
-    fireEvent.click(screen.getByRole('tab', { name: /Maintenance/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Start over/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /DESTRUCTIVE DEVELOPER & RESET LAB/i })
     );
@@ -1064,7 +1066,7 @@ describe('DevelopmentScreen backlog', () => {
     devPortState.verifyQuota.mockReturnValueOnce(quotaAnswer.promise);
     devPortState.runCanary.mockReturnValueOnce(canaryAnswer.promise);
     renderConsole();
-    fireEvent.click(screen.getByRole('tab', { name: /Storage/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Storage is full/i }));
 
     fireEvent.click(
       screen.getByRole('button', { name: /Storage Protection & Quota Pre-Flight/i })
@@ -1094,7 +1096,7 @@ describe('DevelopmentScreen backlog', () => {
   it('terminates the idle archive worker from the runtime tab', async () => {
     devPortState.terminateWorker.mockReturnValue(true);
     renderConsole();
-    fireEvent.click(screen.getByRole('tab', { name: /Runtime/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /App won't load/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /Browser Capability Matrix & Worker Pool Control/i })
     );
@@ -1111,7 +1113,7 @@ describe('DevelopmentScreen backlog', () => {
     const onClearLocalSyncAndReminderState = vi.fn(() => syncAnswer.promise);
     const onRestoreFactoryDefaults = vi.fn(() => factoryAnswer.promise);
     renderConsole({ onClearLocalSyncAndReminderState, onRestoreFactoryDefaults });
-    fireEvent.click(screen.getByRole('tab', { name: /Maintenance/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Start over/i }));
     fireEvent.click(
       screen.getByRole('button', { name: /DESTRUCTIVE DEVELOPER & RESET LAB/i })
     );

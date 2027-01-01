@@ -23,11 +23,13 @@ import type { DevelopmentScreenProps } from './development/developmentTypes';
 import { useDevelopmentScreenState } from './development/useDevelopmentScreenState';
 import { useDevelopmentScreenHandlers } from './development/useDevelopmentScreenHandlers';
 import { isModulePanelOn } from '../app/moduleHiderIds';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { staticFileHrefFor } from '@domain/routePaths';
 
 export function DevelopmentScreen(props: DevelopmentScreenProps) {
   const {snapshot, engineName, storageStatus, opfsSupported, opfsVaultBackups, deviceCapability, deviceId, rollingBackups = [], syncOperations: syncOperationsProp, syncConflicts: syncConflictsProp, backupSyncStatus, cloudSyncState, onSyncVaultToSyncFolderNow, onBackToSettings, onOpenImportExportHub, onOpenPromptsDirectory, onOpenSuggestionsBacklog, onRefreshStorageStatus, onRequestPersistentStorage, onPurgeOpfsTmp, onClearLocalSyncAndReminderState, recordBackupExport, onAnalyzePhotoFootprint, onPruneOrphanPhotos, onReoptimizeOversizedPhotos, onPruneFullResPhotoPayloads, onScanDatabaseHealth, onRepairDatabaseHealth, onResetDatabaseConnection, onPurgeCorruptedCaches, onLocateConflicts, onHydrateSnapshotForExport, onSaveManualOpfsVaultBackup, onCreateVerifiedPreUpgradeBackup, onSeedAllSpecies, onClearAllRecords,} = props;
 
+  const adminOn = isAppRouteEnabled('admin');
   const s = useDevelopmentScreenState(props);
   const h = useDevelopmentScreenHandlers(s, props);
 
@@ -49,9 +51,8 @@ export function DevelopmentScreen(props: DevelopmentScreenProps) {
       <DevelopmentHeader
         engineName={engineName}
         onBackToSettings={onBackToSettings}
-        onOpenImportExportHub={onOpenImportExportHub}
-        onOpenPromptsDirectory={onOpenPromptsDirectory}
-        onOpenSuggestionsBacklog={onOpenSuggestionsBacklog}
+        onOpenPromptsDirectory={adminOn ? onOpenPromptsDirectory : undefined}
+        onOpenSuggestionsBacklog={adminOn ? onOpenSuggestionsBacklog : undefined}
         connectivity={s.connectivity}
         isEverythingOpen={s.isEverythingOpen}
         handleToggleAllPanels={s.handleToggleAllPanels}
@@ -168,6 +169,7 @@ export function DevelopmentScreen(props: DevelopmentScreenProps) {
           {...swp}
           onSeedAllSpecies={onSeedAllSpecies}
           baseId={s.baseId}
+          adminOn={adminOn}
           subunitOpen={s.subunitOpen}
           toggleSubunit={s.toggleSubunit}
           destructiveLabLock={s.destructiveLabLock}
@@ -183,6 +185,7 @@ export function DevelopmentScreen(props: DevelopmentScreenProps) {
         <MaintenanceWorkspace
           {...swp}
           baseId={s.baseId}
+          adminOn={adminOn}
           subunitOpen={s.subunitOpen}
           toggleSubunit={s.toggleSubunit}
           archiveExportLock={s.archiveExportLock}
@@ -207,23 +210,23 @@ export function DevelopmentScreen(props: DevelopmentScreenProps) {
           handleFactoryRestoreAction={h.handleFactoryRestoreAction}
         />
       )}
-      <div className={`${CLASSES.p} pt-4 space-y-3`}>
-        <div className={`flex flex-wrap ${CLASSES.r} gap-2`}>
-          <div>
-            <h3 className={`text-xs ${CLASSES.e}`}>
-              Extensible External Schema Registry
-            </h3>
-            <p className={CLASSES.c}>
-              Pure TypeScript descriptors in{' '}
-              <code className="font-mono">src/domain/exporters/registry.ts</code> allow future
-              external platform templates to drop in with zero UI rewrites.
-            </p>
+      {adminOn && (
+        <div className={`${CLASSES.p} pt-4 space-y-3`}>
+          <div className={`flex flex-wrap ${CLASSES.r} gap-2`}>
+            <div>
+              <h3 className={`text-xs ${CLASSES.e}`}>
+                Extensible External Schema Registry
+              </h3>
+              <p className={CLASSES.c}>
+                Future external platform templates can drop in without UI rewrites.
+              </p>
+            </div>
+            <span className={`font-mono ${CLASSES.c}`}>
+              All built-in schemas ready
+            </span>
           </div>
-          <span className={`font-mono ${CLASSES.c}`}>
-            All built-in schemas ready
-          </span>
         </div>
-      </div>
+      )}
       <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4">
         <h3 className="text-sm font-bold text-[var(--workspace-ink)]">Privacy Policy</h3>
         <p className="mt-1 text-xs text-[var(--workspace-muted)]">

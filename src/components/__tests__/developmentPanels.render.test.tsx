@@ -21,6 +21,11 @@ import {
 } from '../../storage/deviceCapabilityDetector';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { DevelopmentScreen } from '../DevelopmentScreen';
+import {
+  clearSandboxModuleOverrides,
+  resetSandboxModuleOverridesCache,
+  setSandboxModuleOverride,
+} from '../../app/moduleHiderIds';
 
 const portState = vi.hoisted(() => ({
   logDiagnosticEvent: vi.fn(),
@@ -291,6 +296,8 @@ function renderConsole(overrides: Partial<React.ComponentProps<typeof Developmen
 }
 
 beforeEach(() => {
+  setSandboxModuleOverride('admin', 'active');
+  resetSandboxModuleOverridesCache();
   portState.inspectOpfs.mockResolvedValue(opfsReport());
   portState.verifyQuota.mockReset();
   portState.verifyQuota.mockResolvedValue(quotaHeadroomReport());
@@ -298,6 +305,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  clearSandboxModuleOverrides();
+  resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
 });
 
@@ -325,7 +334,7 @@ function panelFor(name: RegExp): HTMLElement | null {
 describe('the developer console panels', () => {
   it('renders the header with the engine badge, the hub links and the collapse toggle', () => {
     renderConsole();
-    expect(screen.getByText(/Developer & Troubleshooting Console/i)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Rescue Toolbox' })).toBeTruthy();
     expect(screen.getByText(/SQLite WASM \+ IndexedDB/)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Open All Sections/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Back to Settings/i })).toBeTruthy();
@@ -355,10 +364,10 @@ describe('the developer console panels', () => {
     expect(screen.getByRole('tablist')).toBeTruthy();
     expect(screen.getAllByRole('tab')).toHaveLength(4);
     for (const [label, aria] of [
-      [/Runtime & Sync/i, 'Runtime & Sync'],
-      [/Logs & Support/i, 'Logs & Support'],
-      [/Maintenance & Resets/i, 'Maintenance & Resets'],
-      [/Storage & OPFS/i, 'Storage & OPFS'],
+      [/App won't load \/ looks old/i, 'App won\'t load / looks old'],
+      [/Storage is full/i, 'Storage is full'],
+      [/Check or save a backup/i, 'Check or save a backup'],
+      [/Start over/i, 'Start over'],
     ] as [RegExp, string][]) {
       tab(label);
       const panel = panelFor(label);
@@ -387,8 +396,8 @@ describe('the developer console panels', () => {
   it('renders the runtime workspace with its governor, update policy and handle counters', () => {
     renderConsole();
     openEverything();
-    tab(/Runtime & Sync/i);
-    const panel = panelFor(/Runtime & Sync/i)!;
+    tab(/App won't load \/ looks old/i);
+    const panel = panelFor(/App won't load \/ looks old/i)!;
     expect(panel).toBeTruthy();
     expect(panel.textContent).toMatch(/Connectivity Governor/i);
     expect(panel.textContent).toMatch(/Clock Skew|clock skew/i);
@@ -400,7 +409,7 @@ describe('the developer console panels', () => {
   it('validates the manual diagnostic trigger in the logs workspace', async () => {
     renderConsole();
     openEverything();
-    tab(/Logs & Support/i);
+    tab(/Check or save a backup/i);
     const form = document.querySelector('form')!;
     fireEvent.submit(form);
     expect(portState.logDiagnosticEvent).not.toHaveBeenCalled();
@@ -410,7 +419,7 @@ describe('the developer console panels', () => {
   it('keeps the destructive reset lab gated behind the armed toggle', () => {
     const { onClearAllRecords } = renderConsole();
     openEverything();
-    tab(/Maintenance & Resets/i);
+    tab(/Start over/i);
     const buttons = Array.from(document.querySelectorAll('button'));
     const wipe = buttons.find((b) => /Wipe/i.test(b.textContent || ''));
     if (wipe) fireEvent.click(wipe);
