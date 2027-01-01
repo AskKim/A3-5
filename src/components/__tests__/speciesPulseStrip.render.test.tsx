@@ -488,3 +488,28 @@ describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
     expect(screen.queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
   });
 });
+
+describe('SpeciesPulseStrip mobile labels and targets', () => {
+  it('uses clear Bench wording, one bold Memo Pad title, 44px controls, and a grouped shortcut grid', () => {
+    ENABLED_ROUTES.add('bench');
+    ENABLED_ROUTES.add('memo');
+    const { container } = renderStrip(vi.fn(), {
+      onOpenHealthReference: vi.fn(),
+      openBinder: vi.fn(),
+    });
+
+    const bench = screen.getByRole('button', { name: /Bench Mode/ });
+    expect(bench.textContent).toContain('body condition scores');
+    expect(bench.textContent).not.toMatch(/\bBCS\b/);
+
+    const memo = screen.getByRole('button', { name: /Memo Pad/ });
+    expect(memo.querySelectorAll('.font-bold').length).toBe(1);
+    expect(memo.textContent).toContain('Open the permanent Memo Pad');
+
+    for (const button of container.querySelectorAll('button')) {
+      expect(button.className).toContain('min-h-[44px]');
+    }
+    const shortcut = screen.getByRole('button', { name: /Printable Binder/ });
+    expect(shortcut.parentElement?.className).toMatch(/\bgrid\b/);
+  });
+});

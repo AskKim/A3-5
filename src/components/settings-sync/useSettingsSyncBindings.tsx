@@ -177,6 +177,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     saveAutoOffloadRetiredToOpfs,
     saveEnableJudgeNotebook,
     handleSavePreferences,
+    saveCareContacts,
   ] = saveFeedback;
   const { safeSettingsLogoDataUrl, ...appearanceRest } = appearance;
 
@@ -239,8 +240,14 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
     cloudFoldersEnabled,
     peerSyncModuleEnabled,
     settings,
+    careContacts: {
+      vetContact: settings.vetContact,
+      emergencyContact: settings.emergencyContact,
+      backupSitterContact: settings.backupSitterContact,
+    },
     speciesProfiles,
     saveIdentityPreferences,
+    saveCareContacts,
     setPreferredUnit: savePreferredUnit,
     setCurrencyCode: saveCurrencyCode,
     setDefaultSpecies: saveDefaultSpecies,
