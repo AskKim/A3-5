@@ -14,6 +14,7 @@
  */
 
 import { randomHexToken } from '@engine/primitives/randomToken';
+import { encodeUtf8 } from '../utils/utf8Codec';
 import { PedigreeBridge } from './pedigreeBridge/bridge';
 import { pedigreeBridge } from './pedigreeBridge/factory';
 
@@ -137,8 +138,8 @@ export function createPedigreeBridgePlatformAdapter(
         const bytes =
           rawData instanceof Uint8Array
             ? rawData
-            : typeof rawData === 'string' && typeof TextEncoder !== 'undefined'
-              ? new TextEncoder().encode(rawData)
+            : typeof rawData === 'string'
+              ? encodeUtf8(rawData)
               : new Uint8Array(0);
         const formatCandidate = opts.format;
         const format: 'json' | 'sqlite' | 'zip' =
