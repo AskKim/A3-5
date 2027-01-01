@@ -187,11 +187,11 @@ className="min-h-11 max-w-full px-3.5 py-2 rounded-xl border border-[var(--works
 <button
 type="button"
 onClick={onOpenBench}
-title="Open fast sequential Bench entry mode (Shortcut: K)"
+title="Open fast sequential Clipboard entry mode (Shortcut: K)"
 className="min-h-11 max-w-full px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] hover:brightness-105 text-xs font-semibold inline-flex items-center justify-center gap-1.5"
     >
 <ClipboardCheck className={SHARED_CLASS_5} aria-hidden="true" />
-<span>Bench</span>
+<span>Clipboard</span>
 </button>
 )}
 

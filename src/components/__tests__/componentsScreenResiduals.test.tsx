@@ -401,7 +401,7 @@ describe('BenchScreen residuals', () => {
       const button = screen.queryByRole('button', { name });
       if (button) fireEvent.click(button);
     }
-    expect(document.body.textContent).toMatch(/Bench · Rabbit/);
+    expect(document.body.textContent).toMatch(/Clipboard · Rabbit/);
   });
 
   it('guards skip and previous on a single-animal queue', () => {
@@ -430,7 +430,7 @@ describe('BenchScreen residuals', () => {
     renderBench();
     const form = document.querySelector('form') as HTMLFormElement;
     fireEvent.submit(form);
-    expect(screen.getByText(/Bench ·/)).toBeTruthy();
+    expect(screen.getByText(/Clipboard ·/)).toBeTruthy();
   });
 
   it('filters to the unassigned animals and refocuses the weight field after a commit', async () => {

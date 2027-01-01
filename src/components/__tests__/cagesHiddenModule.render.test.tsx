@@ -394,7 +394,7 @@ describe('HIDE-CAGES-1: Bench non-cage lane while cages are hidden', () => {
     const before = JSON.stringify(snapshot);
     const { onCommitEntry } = renderBench();
 
-    expect(screen.getByText('Bench · Rabbit')).toBeTruthy();
+    expect(screen.getByText('Clipboard · Rabbit')).toBeTruthy();
     expect(screen.getByText(/Animal Walkthrough Queue/i)).toBeTruthy();
     expect(screen.queryByText(/Cage Walkthrough Queue/i)).toBeNull();
     expect(screen.queryByLabelText('Row / Section')).toBeNull();

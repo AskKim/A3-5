@@ -115,7 +115,7 @@ describe('BenchQuickAddModal', () => {
     fireEvent.change(screen.getByLabelText('Cage / Pen (optional)'), {
       target: { value: 'R-2' },
     });
-    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -140,7 +140,7 @@ describe('BenchQuickAddModal', () => {
     const { onSaveAnimal, onCreated } = renderModal();
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Double tap kit' } });
-    const form = screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!;
+    const form = screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!;
     fireEvent.submit(form);
     fireEvent.submit(form);
 
@@ -151,7 +151,7 @@ describe('BenchQuickAddModal', () => {
   it('falls back to the tattoo when the name is blank', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
     fireEvent.change(screen.getByLabelText('Ear Number'), { target: { value: 'NZR-301' } });
-    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
     expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ name: 'NZR-301', tattoo: 'NZR-301' });
@@ -159,7 +159,7 @@ describe('BenchQuickAddModal', () => {
 
   it('refuses a blank name and tattoo', async () => {
     const { onSaveAnimal } = renderModal();
-    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
@@ -178,7 +178,7 @@ describe('BenchQuickAddModal', () => {
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Early Kit' } });
     fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-05-01' } });
     fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
-    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
@@ -194,7 +194,7 @@ describe('BenchQuickAddModal', () => {
     const onSaveAnimal = vi.fn(async (): Promise<string | null> => null);
     const { onClose } = renderModal({ onSaveAnimal, onCreated: vi.fn() });
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Maple' } });
-    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
 
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
@@ -246,7 +246,7 @@ describe('BenchQuickAddModal', () => {
 
     fireEvent.click(screen.getByRole('option', { name: 'Holland Lop' }));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Maple' } });
-    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
     expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ breed: 'Holland Lop' });
@@ -308,7 +308,7 @@ describe('BenchQuickAddModal weight unit', () => {
     fireEvent.change(unit, { target: { value: 'grams' } });
 
     expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('2040');
-    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
     expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ weightGrams: 2040 });
   });
@@ -366,7 +366,7 @@ describe('BenchQuickAddModal keyboard access', () => {
     fireEvent.click(opener);
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText('Name')));
     expect(opener.hasAttribute('inert')).toBe(true);
-    const submit = screen.getByRole('button', { name: /Add & Open in Bench/ });
+    const submit = screen.getByRole('button', { name: /Add & Open in Clipboard/ });
     submit.focus();
     fireEvent.keyDown(document, { key: 'Tab' });
     expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);

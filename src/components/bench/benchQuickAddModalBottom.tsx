@@ -171,7 +171,7 @@ export function renderBenchQuickAddModalBottom(s: ReturnType<typeof useBenchQuic
               className="min-h-11 px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold inline-flex items-center gap-1.5 disabled:opacity-45"
             >
               <Check className="w-4 h-4" aria-hidden="true" />
-              <span>{submitLock.isSubmitting ? 'Adding...' : 'Add & Open in Bench'}</span>
+              <span>{submitLock.isSubmitting ? 'Adding...' : 'Add & Open in Clipboard'}</span>
             </button>
           </div>
     </>

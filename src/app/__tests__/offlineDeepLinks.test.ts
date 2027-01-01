@@ -89,7 +89,7 @@ describe('offline deep links: the verdict', () => {
     ).toEqual([]);
     expect(
       rowProblems(
-        row({ title: 'Bench Mode', heading: 'Bench · Rabbit', documentTitle: 'Bench Mode — The Free Pedigree Project' })
+        row({ title: 'Clipboard', heading: 'Clipboard · Rabbit', documentTitle: 'Clipboard — The Free Pedigree Project' })
       )
     ).toEqual([]);
   });

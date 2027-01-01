@@ -98,7 +98,7 @@ export async function revertBenchEntryAction(
       await deps.reloadFromAdapter();
       return { ok: true };
     } catch (err) {
-      deps.reportPersistenceFailure(`undo Bench entry for ${token.animalName}`, err);
+      deps.reportPersistenceFailure(`undo Clipboard entry for ${token.animalName}`, err);
       return {
         ok: false,
         reason: `Could not undo the entry for ${token.animalName}. Please check the current record.`,

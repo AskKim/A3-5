@@ -147,7 +147,7 @@ describe('BenchScreen queue and filters', () => {
   // Bench weight hints stay slash-free and use 10#5 examples.
   it('starts on the first animal and opens its profile', () => {
     const { onOpenAnimal } = renderBench();
-    expect(screen.getByText('Bench · Rabbit')).toBeTruthy();
+    expect(screen.getByText('Clipboard · Rabbit')).toBeTruthy();
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
     expect(screen.getAllByText('R-1').length).toBeGreaterThan(0);
     expect(document.body.textContent).toMatch(/0 \/ 3 logged this session \(0%\)/);
@@ -184,13 +184,13 @@ describe('BenchScreen queue and filters', () => {
     fireEvent.change(screen.getByLabelText('Quick Jump / Filter'), {
       target: { value: 'nobody-matches' },
     });
-    expect(screen.getByText(/No Rabbit Animals Match This Bench Filter/)).toBeTruthy();
+    expect(screen.getByText(/No Rabbit Animals Match This Clipboard Filter/)).toBeTruthy();
     expect(
       screen.getByText(
         'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
       )
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Reset Bench Filters' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Clipboard Filters' }));
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
   });
 
@@ -201,7 +201,7 @@ describe('BenchScreen queue and filters', () => {
       breedAnimals
     );
 
-    const bar = screen.getByRole('group', { name: 'Bench breed filter' });
+    const bar = screen.getByRole('group', { name: 'Clipboard breed filter' });
     expect(within(bar).getByRole('button', { name: 'All breeds (3)' })).toBeTruthy();
     expect(within(bar).getByRole('button', { name: 'Holland Lop (2)' })).toBeTruthy();
     expect(within(bar).getByRole('button', { name: 'New Zealand (1)' })).toBeTruthy();
@@ -225,7 +225,7 @@ describe('BenchScreen queue and filters', () => {
 
     // The herd group keeps one animal of each breed, so the counts must follow it.
     fireEvent.change(screen.getByLabelText('Herd Group'), { target: { value: 'active_only' } });
-    const bar = screen.getByRole('group', { name: 'Bench breed filter' });
+    const bar = screen.getByRole('group', { name: 'Clipboard breed filter' });
     expect(within(bar).getByRole('button', { name: 'All breeds (2)' })).toBeTruthy();
     expect(within(bar).getByRole('button', { name: 'Holland Lop (1)' })).toBeTruthy();
     expect(within(bar).getByRole('button', { name: 'New Zealand (1)' })).toBeTruthy();
@@ -239,10 +239,10 @@ describe('BenchScreen queue and filters', () => {
     fireEvent.change(screen.getByLabelText('Quick Jump / Filter'), {
       target: { value: 'nobody-matches' },
     });
-    expect(screen.getByText(/No Rabbit Animals Match This Bench Filter/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Reset Bench Filters' }));
+    expect(screen.getByText(/No Rabbit Animals Match This Clipboard Filter/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Clipboard Filters' }));
 
-    const resetBar = screen.getByRole('group', { name: 'Bench breed filter' });
+    const resetBar = screen.getByRole('group', { name: 'Clipboard breed filter' });
     expect(
       within(resetBar).getByRole('button', { name: 'All breeds (3)' }).getAttribute('aria-pressed')
     ).toBe('true');
@@ -252,13 +252,13 @@ describe('BenchScreen queue and filters', () => {
 
   it('shows no breed bar when the species keeps its breeds together', () => {
     renderBench();
-    expect(screen.queryByRole('group', { name: 'Bench breed filter' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Clipboard breed filter' })).toBeNull();
   });
 
   it('explains an empty herd and returns to the hub', () => {
     const { onBackToHub } = renderBench({ onQuickAddAnimal: vi.fn() }, []);
-    expect(screen.getByText('No rabbit records are ready for Bench yet')).toBeTruthy();
-    expect(screen.queryByText(/No Rabbit Animals Match This Bench Filter/)).toBeNull();
+    expect(screen.getByText('No rabbit records are ready for Clipboard yet')).toBeTruthy();
+    expect(screen.queryByText(/No Rabbit Animals Match This Clipboard Filter/)).toBeNull();
     expect(screen.getByText('Use Add Rabbit to add your first rabbit.')).toBeTruthy();
     // One clear action in the empty card, and no second copy in the header.
     expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
@@ -297,7 +297,7 @@ describe('BenchScreen entry drafts', () => {
     const { onCommitEntry } = renderBench();
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     expect(screen.getByText(/Will save:/)).toBeTruthy();
-    fireEvent.change(screen.getByLabelText(/Quick Bench Note/), {
+    fireEvent.change(screen.getByLabelText(/Quick Clipboard Note/), {
       target: { value: 'Bright eyes' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
@@ -627,7 +627,7 @@ describe('BenchScreen navigation and failures', () => {
     const back = screen.getByRole('button', { name: 'Back to Rabbit Hub' });
     expect(back.getAttribute('data-back-control')).toBe('');
     expect(back.className).toContain('min-h-[44px]');
-    const heading = screen.getByRole('heading', { name: /Bench · Rabbit/ });
+    const heading = screen.getByRole('heading', { name: /Clipboard · Rabbit/ });
     expect(back.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(back);
     expect(onBackToHub).toHaveBeenCalledTimes(1);
@@ -679,7 +679,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     const onCommitEntry = vi.fn(async () => ({ ok: false, animalId: 'a1', summary: [] }));
     renderBench({ onCommitEntry });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
-    fireEvent.change(screen.getByLabelText(/Quick Bench Note/), {
+    fireEvent.change(screen.getByLabelText(/Quick Clipboard Note/), {
       target: { value: 'Bright eyes' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
@@ -696,7 +696,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     expect(alert.parentElement).toBe(saveButton.parentElement);
     expect(screen.getByRole('region', { name: 'Entry for Maple' })).toBeTruthy();
     expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('2.2');
-    expect((screen.getByLabelText(/Quick Bench Note/) as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText(/Quick Clipboard Note/) as HTMLInputElement).value).toBe(
       'Bright eyes'
     );
   });

@@ -431,7 +431,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | File | Bytes |
 | --- | --- |
 | `docs/knowledge/01-system-overview.md` | 10,892 |
-| `docs/knowledge/02-frontend.md` | 18,057 |
+| `docs/knowledge/02-frontend.md` | 18,061 |
 | `docs/knowledge/03-data-and-storage.md` | 11,277 |
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |

@@ -78,7 +78,7 @@ export function BenchViewModeToggle({
   onChange: (mode: BenchViewMode) => void;
 }) {
   return (
-    <div className="flex items-center gap-2" role="group" aria-label="Bench view">
+    <div className="flex items-center gap-2" role="group" aria-label="Clipboard view">
       <button
         type="button"
         aria-pressed={viewMode === 'cards'}
@@ -143,7 +143,7 @@ export function BenchTableMode({
 
   return (
     <section
-      aria-label="Bench batch weight table"
+      aria-label="Clipboard batch weight table"
       className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)]/70 rounded-2xl p-3 sm:p-5 space-y-3 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
