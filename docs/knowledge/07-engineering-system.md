@@ -401,7 +401,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,281 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,098,798 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
+| `docs/agent/team/wire/chats.md` | 1,099,553 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
 | `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
@@ -456,7 +456,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,099 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,068 |
 | `docs/agent/rules/MEASURING.md` | 24,176 |
-| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 10,767 |
+| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 13,897 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
 | `docs/agent/rules/NIGHTLY_UPKEEP.md` | 2,423 |
 | `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,717 |
