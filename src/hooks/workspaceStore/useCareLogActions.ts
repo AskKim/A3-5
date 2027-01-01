@@ -111,9 +111,58 @@ function outboxMeta(deps: CareLogActionDeps, timestamp: string) {
   };
 }
 
+async function commitCareLogRows(
+  deps: CareLogActionDeps,
+  ts: string,
+  snapshot: WorkspaceSnapshot,
+  adapter: CareLogAdapterPort,
+  previousLog: CareLog | undefined,
+  log: CareLog,
+  animal: Animal | undefined,
+  nextAnimal: Animal | undefined,
+  onCareLogWritten?: () => void
+): Promise<SnapshotWritePatch> {
+  const patch: SnapshotWritePatch = nextAnimal
+    ? { careLogs: [log], animals: [nextAnimal] }
+    : { careLogs: [log] };
+  if (nextAnimal && adapter.saveCareLogWithAnimal) {
+    await adapter.saveCareLogWithAnimal(
+      log,
+      nextAnimal,
+      applySnapshotWritePatch(snapshot, patch)
+    );
+    onCareLogWritten?.();
+  } else {
+    await adapter.saveCareLog(log);
+    onCareLogWritten?.();
+    if (nextAnimal) await adapter.saveAnimal(nextAnimal);
+  }
+  const ops: SyncOperation[] = diffEntityFieldsToOperations({
+    entityType: 'careLog',
+    previous: previousLog,
+    next: log,
+    ...outboxMeta(deps, ts),
+    recordRev: log._rev ?? 1,
+  });
+  if (nextAnimal) {
+    ops.push(
+      ...diffEntityFieldsToOperations({
+        entityType: 'animal',
+        previous: animal,
+        next: nextAnimal,
+        ...outboxMeta(deps, ts),
+        recordRev: nextAnimal._rev ?? 1,
+      })
+    );
+  }
+  await deps.recordOutboxOps(ops);
+  await deps.reloadFromAdapter(patch);
+  return patch;
+}
+
 export async function addCareLogAction(
   deps: CareLogActionDeps,
-  draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>
+  draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
 ): Promise<boolean> {
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
@@ -124,15 +173,20 @@ export async function addCareLogAction(
     if (recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
       return false;
     }
+    // A caller may reserve one id for a new log so a retry after a partly saved attempt names
+    // the log that already landed and updates it instead of adding a second one.
+    const logId = draft.id || generateUuid();
+    const existing = currentSnapshot.careLogs.find((l) => l.id === logId);
     const ts = getAdjustedNowIsoUtc();
     const log: CareLog = {
       ...draft,
-      id: generateUuid(),
-      _rev: 1,
-      createdAt: ts,
+      id: logId,
+      _rev: existing ? deps.nextEntityRev(logId, existing._rev) : 1,
+      createdAt: existing ? existing.createdAt : ts,
       updatedAt: ts,
     };
     const pending = await loadPendingKeeperAction();
+    let careLogWritten = false;
     try {
       await pending.b('save', currentSnapshot);
       let nextAnimal: Animal | undefined;
@@ -152,46 +206,28 @@ export async function addCareLogAction(
         };
       }
 
-      const patch: SnapshotWritePatch = nextAnimal
-        ? { careLogs: [log], animals: [nextAnimal] }
-        : { careLogs: [log] };
-      if (nextAnimal && adapter.saveCareLogWithAnimal) {
-        await adapter.saveCareLogWithAnimal(
-          log,
-          nextAnimal,
-          applySnapshotWritePatch(currentSnapshot, patch)
-        );
-      } else {
-        await adapter.saveCareLog(log);
-        if (nextAnimal) await adapter.saveAnimal(nextAnimal);
-      }
-
-      const ops: SyncOperation[] = diffEntityFieldsToOperations({
-        entityType: 'careLog',
-        previous: undefined,
-        next: log,
-        ...outboxMeta(deps, ts),
-        recordRev: 1,
-      });
-
-      if (nextAnimal) {
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'animal',
-            previous: animal,
-            next: nextAnimal,
-            ...outboxMeta(deps, ts),
-            recordRev: nextAnimal._rev ?? 1,
-          })
-        );
-      }
-
-      await deps.recordOutboxOps(ops);
-      await deps.reloadFromAdapter(patch);
+      await commitCareLogRows(
+        deps,
+        ts,
+        currentSnapshot,
+        adapter,
+        existing,
+        log,
+        animal,
+        nextAnimal,
+        () => {
+          careLogWritten = true;
+        }
+      );
       deps.notify(localSaveNotice(`${draft.type} logged.`));
       return true;
     } catch (err) {
-      deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
+      if (careLogWritten) {
+        await deps.reloadFromAdapter().catch(() => undefined);
+        deps.reportPersistenceFailure(`save ${draft.type} entry`, err, { partial: true });
+      } else {
+        deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
+      }
       return false;
     } finally {
       await pending.c();
@@ -242,39 +278,16 @@ export async function updateCareLogAction(
           };
         }
       }
-      const patch: SnapshotWritePatch = nextAnimal
-        ? { careLogs: [log], animals: [nextAnimal] }
-        : { careLogs: [log] };
-      if (nextAnimal && adapter.saveCareLogWithAnimal) {
-        await adapter.saveCareLogWithAnimal(
-          log,
-          nextAnimal,
-          applySnapshotWritePatch(currentSnapshot, patch)
-        );
-      } else {
-        await adapter.saveCareLog(log);
-        if (nextAnimal) await adapter.saveAnimal(nextAnimal);
-      }
-      const ops: SyncOperation[] = diffEntityFieldsToOperations({
-        entityType: 'careLog',
-        previous: prev,
-        next: log,
-        ...outboxMeta(deps, ts),
-        recordRev: log._rev ?? 1,
-      });
-      if (animal && nextAnimal) {
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'animal',
-            previous: animal,
-            next: nextAnimal,
-            ...outboxMeta(deps, ts),
-            recordRev: nextAnimal._rev ?? 1,
-          })
-        );
-      }
-      await deps.recordOutboxOps(ops);
-      await deps.reloadFromAdapter(patch);
+      await commitCareLogRows(
+        deps,
+        ts,
+        currentSnapshot,
+        adapter,
+        prev,
+        log,
+        animal,
+        nextAnimal
+      );
       return true;
     } catch (err) {
       deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
@@ -469,7 +482,9 @@ export async function revertBenchEntryAction(
 }
 
 interface CareLogActions {
-  addCareLog: (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => Promise<boolean>;
+  addCareLog: (
+    draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }
+  ) => Promise<boolean>;
   updateCareLog: (
     draft: Omit<CareLog, 'createdAt' | 'updatedAt'>,
     baseRev?: number
@@ -519,7 +534,8 @@ export function useCareLogActions(deps: CareLogActionDeps): CareLogActions {
   );
 
   const addCareLog = useCallback(
-    (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>) => addCareLogAction(ports, draft),
+    (draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'> & { id?: string }) =>
+      addCareLogAction(ports, draft),
     [ports]
   );
 
