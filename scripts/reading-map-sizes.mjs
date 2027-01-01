@@ -1,4 +1,8 @@
 #!/usr/bin/env node
+/**
+ * PART 1 — FOR HUMANS: Measures every row in AGENT_READING_MAP.md that names a file with a byte size and reports mismatches.
+ * PART 2 — FOR AI / DEVELOPERS: Measures every row in AGENT_READING_MAP.md that names a file with a byte size and reports mismatches.
+ */
 // Reads docs/agent/rules/AGENT_READING_MAP.md, measures every row that names a file
 // with a byte size, and reports rows where the typed size differs from the real one.
 // Usage: node scripts/reading-map-sizes.mjs [--check]

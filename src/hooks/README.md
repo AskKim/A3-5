@@ -42,3 +42,9 @@ npm run verify:contract           # key count + snapshot hash match the contract
 npm run verify:layers             # import direction
 npm run verify:readmes            # this README names every module in this folder
 ```
+
+## Additional modules
+
+| File | Owns |
+| --- | --- |
+| `useVoiceDictation.ts` | Voice dictation hook. |

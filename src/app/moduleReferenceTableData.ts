@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Data backing the module reference table.
+ * PART 2 — FOR AI / DEVELOPERS: Data backing the module reference table.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */

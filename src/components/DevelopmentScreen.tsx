@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Developer console screen composition.
+ * PART 2 — FOR AI / DEVELOPERS: Developer console screen composition.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */

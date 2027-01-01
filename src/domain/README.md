@@ -246,7 +246,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `shareTargetIntake.ts` | What a share-target POST keeps, why the rest was refused, and the one sentence the worker logs and the page records. |
 | `breederShowcase.ts` | A stand-alone breeder/for-sale page with no server. |
 | `saleSheetExport.ts` | Builds one stand-alone "Available Animals" page for 2 to 8 ticked animals, offline and with no scripts, sharing the herd's COI and pedigree helpers with `breederShowcase.ts`. |
-| `showDocuments.ts` | Show entry forms and remark cards. |
+| `@askkim/pedigree-shows/showDocuments` | Show entry forms and remark cards. |
 | `showsTransfer.ts` | Show JSON export/import file: kind, version, dated filename, and an import plan reporting rows read and rows added through the shared backup show parser. |
 | `syncAndExports/thermalLabelPresetTypes.ts` | The names of the ready-made thermal cage card presets, shared so the card builder and the preset list do not import each other. |
 | `syncAndExports/thermalLabelPresets.ts` | Ready-made layout presets for thermal cage cards — big print for quick barn reads, QR barn cards and show carrier tags. |
@@ -387,3 +387,23 @@ These are re-exported from the module they came out of, so no call site moved.
 | `syncAndExports/thermalCageCard.ts` | The thermal cage card and PDF-ready snapshot builders. |
 | `syncOutbox/diffing.ts` | Turning two workspace snapshots into field-level sync operations. |
 | `syncOutbox/merge.ts` | Replaying a peer delta field by field and recording same-field collisions. |
+
+## Additional modules
+
+| File | Owns |
+| --- | --- |
+| `breederShowcaseContent.ts` | HTML builders for the breeder showcase. |
+| `downsizePreview.ts` | Read-only downsize preview. |
+| `favoriteTrips.ts` | Saved favorite trips. |
+| `founderDiversityLabel.ts` | Founder diversity label helper. |
+| `gcApplicationPacket.ts` | Grand champion application packet. |
+| `gcLegProgress.ts` | Grand champion leg progress. |
+| `litterGrowthRace.ts` | Litter growth race helper. |
+| `ocrDraftSwap.ts` | OCR draft swap helper. |
+| `penMoveActions.ts` | Pen move actions. |
+| `projectReadiness.ts` | Project readiness helper. |
+| `showClassTransitions.ts` | Show class transitions. |
+| `showHoldStatus.ts` | Show hold status. |
+| `showTableCard.ts` | Show table card. |
+| `voiceDictationSupport.ts` | Pure helpers for voice dictation. |
+| `weatherOverlaySeries.ts` | Weather overlay series. |
