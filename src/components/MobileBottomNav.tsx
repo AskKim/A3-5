@@ -33,11 +33,11 @@ const MOBILE_NAV_DESTINATIONS = listNavDestinations('mobile').filter(
 );
 const FALLBACK_ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
   home: Home,
-  calendarCheck: CalendarCheck,
-  listFilter: ListFilter,
+  calCheck: CalendarCheck,
+  filter: ListFilter,
   sparkles: Sparkles,
-  gitFork: GitFork,
-  fileBarChart: FileBarChart2,
+  fork: GitFork,
+  chart: FileBarChart2,
 };
 
 export function MobileBottomNav(props: { route: WorkspaceRoute; onNavigate: (route: WorkspaceRoute) => void }) {

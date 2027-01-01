@@ -18,23 +18,23 @@ export type NavSurface = 'primary' | 'mobile';
 
 export type NavIconKey =
   | 'home'
-  | 'calendarCheck'
-  | 'listFilter'
+  | 'calCheck'
+  | 'filter'
   | 'sparkles'
-  | 'gitFork'
-  | 'fileBarChart'
-  | 'listChecks'
+  | 'fork'
+  | 'chart'
+  | 'checks'
   | 'calendar'
   | 'trophy'
-  | 'trendingUp'
+  | 'trend'
   | 'scale'
-  | 'stickyNote'
+  | 'note'
   | 'dna'
   | 'package'
-  | 'dollarSign'
+  | 'money'
   | 'users'
-  | 'bookOpen'
-  | 'arrowDownUp'
+  | 'book'
+  | 'arrows'
   | 'settings';
 
 export interface NavDestination {
@@ -60,265 +60,78 @@ export interface NavDestination {
   readonly mobileFallback: boolean;
 }
 
-function navDestination(entry: NavDestination): NavDestination {
-  return Object.freeze({
-    ...entry,
-    surfaces: Object.freeze([...entry.surfaces]),
-  });
+const BOTH_SURFACES: readonly NavSurface[] = ['primary', 'mobile'];
+const MOBILE_ONLY: readonly NavSurface[] = ['mobile'];
+
+/** Short keys keep the catalog literal compact; each fills one `NavDestination` field. */
+interface NavOptions {
+  /** Label when it is not the id with its first letter capitalized. */
+  l?: string;
+  p?: string;
+  m?: string | null;
+  k?: string | null;
+  t?: boolean;
+  f?: boolean;
+  s?: readonly NavSurface[];
+}
+
+/** Builds one complete catalog entry; order is its 1-based position in the catalog. */
+function navDestination(
+  id: string,
+  icon: NavIconKey,
+  { l = id[0].toUpperCase() + id.slice(1), p = id, m = id, k = null, t = false, f = false, s = MOBILE_ONLY }: NavOptions = {}
+): Omit<NavDestination, 'order'> {
+  return {
+    id,
+    label: l,
+    parent: p,
+    hiddenModuleId: m,
+    icon,
+    shortcut: k,
+    tabletMore: t,
+    mobileFallback: f,
+    surfaces: s,
+  };
 }
 
 /**
  * The one nav catalog. Labels are the existing keeper-facing wording; where the desktop bar and
- * phone bar differed on an older label, the desktop wording is kept here.
+ * phone bar differed on an older label, the desktop wording is kept here. Register anchors read
+ * this roster: All Species, Herd, Pedigree, Dashboard, Bench, Import, Memo Pad, Breeding Record, Tasks.
  */
-export const NAV_CATALOG: readonly NavDestination[] = Object.freeze([
-  navDestination({
-    id: 'home',
-    label: 'All Species',
-    parent: 'home',
-    order: 1,
-    hiddenModuleId: null,
-    icon: 'home',
-    shortcut: 'h',
-    tabletMore: false,
-    mobileFallback: true,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'dashboard',
-    label: 'Dashboard',
-    parent: 'dashboard',
-    order: 2,
-    hiddenModuleId: 'dashboard',
-    icon: 'calendarCheck',
-    shortcut: 'd',
-    tabletMore: false,
-    mobileFallback: true,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'herd',
-    label: 'Herd',
-    parent: 'herd',
-    order: 3,
-    hiddenModuleId: 'herd',
-    icon: 'listFilter',
-    shortcut: 'r',
-    tabletMore: false,
-    mobileFallback: true,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'breeding',
-    label: 'Breeding Record',
-    parent: 'breeding',
-    order: 4,
-    hiddenModuleId: 'breeding',
-    icon: 'sparkles',
-    shortcut: 'b',
-    tabletMore: false,
-    mobileFallback: true,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'pedigree',
-    label: 'Pedigree',
-    parent: 'pedigree',
-    order: 5,
-    hiddenModuleId: 'pedigree',
-    icon: 'gitFork',
-    shortcut: 'p',
-    tabletMore: false,
-    mobileFallback: true,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'reports',
-    label: 'Reports',
-    parent: 'reports',
-    order: 6,
-    hiddenModuleId: 'reports',
-    icon: 'fileBarChart',
-    shortcut: 'o',
-    tabletMore: false,
-    mobileFallback: true,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'tasks',
-    label: 'Tasks',
-    parent: 'tasks',
-    order: 7,
-    hiddenModuleId: 'tasks',
-    icon: 'listChecks',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'calendar',
-    label: 'Calendar',
-    parent: 'calendar',
-    order: 8,
-    hiddenModuleId: 'calendar',
-    icon: 'calendar',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'shows',
-    label: 'Shows',
-    parent: 'shows',
-    order: 9,
-    hiddenModuleId: 'shows',
-    icon: 'trophy',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'growth',
-    label: 'Growth',
-    parent: 'breeding',
-    order: 10,
-    hiddenModuleId: 'growth',
-    icon: 'trendingUp',
-    shortcut: null,
-    tabletMore: true,
-    mobileFallback: false,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'bench',
-    label: 'Bench',
-    parent: 'bench',
-    order: 11,
-    hiddenModuleId: 'bench',
-    icon: 'scale',
-    shortcut: 'k',
-    tabletMore: true,
-    mobileFallback: false,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'memo',
-    label: 'Memo Pad',
-    parent: 'memo',
-    order: 12,
-    hiddenModuleId: 'memo',
-    icon: 'stickyNote',
-    shortcut: null,
-    tabletMore: true,
-    mobileFallback: false,
-    surfaces: ['primary', 'mobile'],
-  }),
-  navDestination({
-    id: 'genetics',
-    label: 'Genetics',
-    parent: 'genetics',
-    order: 13,
-    hiddenModuleId: 'genetics',
-    icon: 'dna',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'feed',
-    label: 'Feed',
-    parent: 'feed',
-    order: 14,
-    hiddenModuleId: 'feed',
-    icon: 'package',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'economics',
-    label: 'Economics',
-    parent: 'economics',
-    order: 15,
-    hiddenModuleId: 'economics',
-    icon: 'dollarSign',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'crm',
-    label: 'CRM',
-    parent: 'crm',
-    order: 16,
-    hiddenModuleId: 'crm',
-    icon: 'users',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'journal',
-    label: 'Journal',
-    parent: 'journal',
-    order: 17,
-    hiddenModuleId: 'journal',
-    icon: 'bookOpen',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'importExport',
-    label: 'Import',
-    parent: 'importExport',
-    order: 18,
-    hiddenModuleId: 'importExport',
-    icon: 'arrowDownUp',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-  navDestination({
-    id: 'settings',
-    label: 'Settings',
-    parent: 'settings',
-    order: 19,
-    hiddenModuleId: null,
-    icon: 'settings',
-    shortcut: null,
-    tabletMore: false,
-    mobileFallback: false,
-    surfaces: ['mobile'],
-  }),
-]);
-
-const NAV_DESTINATIONS_BY_ID: ReadonlyMap<string, NavDestination> = new Map(
-  NAV_CATALOG.map((entry) => [entry.id, entry])
+export const NAV_CATALOG: readonly NavDestination[] = (
+  ([
+    navDestination('home', 'home', { l: 'All Species', k: 'h', m: null, f: true, s: BOTH_SURFACES }),
+    navDestination('dashboard', 'calCheck', { k: 'd', f: true, s: BOTH_SURFACES }),
+    navDestination('herd', 'filter', { k: 'r', f: true, s: BOTH_SURFACES }),
+    navDestination('breeding', 'sparkles', { l: 'Breeding Record', k: 'b', f: true, s: BOTH_SURFACES }),
+    navDestination('pedigree', 'fork', { k: 'p', f: true, s: BOTH_SURFACES }),
+    navDestination('reports', 'chart', { k: 'o', f: true, s: BOTH_SURFACES }),
+    navDestination('tasks', 'checks'),
+    navDestination('calendar', 'calendar'),
+    navDestination('shows', 'trophy'),
+    navDestination('growth', 'trend', { p: 'breeding', t: true, s: BOTH_SURFACES }),
+    navDestination('bench', 'scale', { k: 'k', t: true, s: BOTH_SURFACES }),
+    navDestination('memo', 'note', { l: 'Memo Pad', t: true, s: BOTH_SURFACES }),
+    navDestination('genetics', 'dna'),
+    navDestination('feed', 'package'),
+    navDestination('economics', 'money'),
+    navDestination('crm', 'users', { l: 'CRM' }),
+    navDestination('journal', 'book'),
+    navDestination('importExport', 'arrows', { l: 'Import' }),
+    navDestination('settings', 'settings', { m: null }),
+  ] as const).map((entry, index) => ({ ...entry, order: index + 1 }))
 );
 
-function destinationsFor(surface: NavSurface): readonly NavDestination[] {
-  return Object.freeze(
-    NAV_CATALOG.filter((entry) => entry.surfaces.includes(surface)).sort(
-      (left, right) => left.order - right.order
-    )
-  );
-}
-
 /** Desktop top-nav destinations in catalog order. */
-export const PRIMARY_NAV_DESTINATIONS: readonly NavDestination[] = destinationsFor('primary');
+export const PRIMARY_NAV_DESTINATIONS: readonly NavDestination[] = NAV_CATALOG.filter((entry) =>
+  entry.surfaces.includes('primary')
+);
 
 /** Phone bottom-bar destinations in catalog order. */
-export const MOBILE_NAV_DESTINATIONS: readonly NavDestination[] = destinationsFor('mobile');
+export const MOBILE_NAV_DESTINATIONS: readonly NavDestination[] = NAV_CATALOG.filter((entry) =>
+  entry.surfaces.includes('mobile')
+);
 
 /** All catalog destinations shown on one nav surface, in catalog order. */
 export function listNavDestinations(surface: NavSurface): readonly NavDestination[] {
@@ -327,7 +140,7 @@ export function listNavDestinations(surface: NavSurface): readonly NavDestinatio
 
 /** Looks up a destination by route id. */
 export function getNavDestination(routeId: string): NavDestination | undefined {
-  return NAV_DESTINATIONS_BY_ID.get(routeId);
+  return NAV_CATALOG.find((entry) => entry.id === routeId);
 }
 
 /** Whether a destination's hidden module is open; shell destinations with no module id stay open. */
@@ -338,20 +151,7 @@ export function isNavDestinationEnabled(
   return destination.hiddenModuleId === null || isRouteEnabled(destination.hiddenModuleId);
 }
 
-/**
- * Nested route → nav-button map derived from the catalog. Kept for callers that read the old map;
- * top-level destinations are absent because they are their own nav button.
- */
-export const ACTIVE_NAV_PARENT: Readonly<Record<string, string>> = Object.freeze(
-  Object.fromEntries(
-    NAV_CATALOG.filter((entry) => entry.parent !== entry.id).map((entry) => [
-      entry.id,
-      entry.parent,
-    ])
-  )
-);
-
 /** The nav button that represents `route`: the route itself, or the parent it is reached from. */
 export function resolveActiveNavRoute<T extends string>(route: T): T {
-  return (NAV_DESTINATIONS_BY_ID.get(route)?.parent as T | undefined) ?? route;
+  return ((NAV_CATALOG.find((entry) => entry.id === route)?.parent as T | undefined) ?? route);
 }

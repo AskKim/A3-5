@@ -30,24 +30,24 @@ import {
 } from 'lucide-react';
 import type { NavIconKey } from '../app/activeNavParent';
 
-export const NAV_ICONS: Readonly<Record<NavIconKey, LucideIcon>> = Object.freeze({
+export const NAV_ICONS: Readonly<Record<NavIconKey, LucideIcon>> = {
   home: Home,
-  calendarCheck: CalendarCheck,
-  listFilter: ListFilter,
+  calCheck: CalendarCheck,
+  filter: ListFilter,
   sparkles: Sparkles,
-  gitFork: GitFork,
-  fileBarChart: FileBarChart2,
-  listChecks: ListChecks,
+  fork: GitFork,
+  chart: FileBarChart2,
+  checks: ListChecks,
   calendar: Calendar,
   trophy: Trophy,
-  trendingUp: TrendingUp,
+  trend: TrendingUp,
   scale: Scale,
-  stickyNote: StickyNote,
+  note: StickyNote,
   dna: Dna,
   package: Package,
-  dollarSign: DollarSign,
+  money: DollarSign,
   users: Users,
-  bookOpen: BookOpen,
-  arrowDownUp: ArrowDownUp,
+  book: BookOpen,
+  arrows: ArrowDownUp,
   settings: Settings,
-});
+};
