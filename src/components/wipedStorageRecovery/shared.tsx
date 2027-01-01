@@ -16,14 +16,23 @@ import type { ColdStoreIndexEntry } from '../../domain/backupVault';
 import type { WipedStorageRecoveryContext } from '../../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../../app/ports/storageProtection';
 
-export const readRecoveryKeeperAction = () =>
-  (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
+export const readRecoveryKeeperAction = () => {
+  const field = document.getElementById('keeper-action');
+  return field instanceof HTMLTextAreaElement ? field.value : '';
+};
 export function RecoveryKeeperActionField() {
   return (
-    <label>
-      What were you doing?
-      <textarea id="keeper-action" />
-      Optional. Type what you did. It goes in the report.
+    <label className="block space-y-1 text-xs text-[var(--workspace-ink)]">
+      <span className="font-semibold">What were you doing?</span>
+      <textarea
+        id="keeper-action"
+        maxLength={500}
+        aria-describedby="keeper-action-help"
+        className="w-full min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+      />
+      <span id="keeper-action-help" className="block text-[var(--workspace-muted)]">
+        Optional. Type what you did. It goes in the report.
+      </span>
     </label>
   );
 }
@@ -33,7 +42,7 @@ export const CN1 = 'text-[var(--workspace-on-sage)]';
 export const CN2 = 'bg-[var(--workspace-surface)]';
 export const CN3 = 'bg-[var(--workspace-canvas)]';
 export const CN4 = 'disabled:opacity-50';
-export const CN5 = 'justify-center';
+export const CN5 = 'items-center';
 export const CN6 = 'font-semibold';
 export const CN7 = 'items-center';
 
@@ -49,6 +58,7 @@ export const REFUSED = 'Nothing was changed. Try it again, or pick another backu
 /** An older backup picked on this screen, held until the keeper presses the restore button. */
 export type PendingUpload =
   | { kind: 'json'; fileName: string; jsonText: string; warning: string }
+  | { kind: 'zip'; fileName: string; bytes: Uint8Array; warning: string }
   | { kind: 'zip'; fileName: string; bytes: Uint8Array; warning: string };
 
 /**
@@ -91,6 +101,6 @@ export interface WipedStorageRecoveryModalProps {
   onImportSqlite: (bytes: Uint8Array) => Promise<void>;
   /** Explicit reset that reloads the sample herds. */
   onReloadSampleData: () => Promise<void>;
-  /** Explicit reset that starts clean with no records at all. */
+  /** Explicit reset that starts over with no records at all. */
   onStartOverEmpty: () => Promise<void>;
 }
