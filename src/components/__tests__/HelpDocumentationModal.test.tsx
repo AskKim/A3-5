@@ -120,7 +120,7 @@ describe('HelpDocumentationModal', () => {
     );
     expect(doc.markdown).toContain('Deleting a weigh-in sets the newest weight or clears it.');
     expect(doc.markdown).toContain('The chart uses journal entries only.');
-    expect(doc.markdown).toContain('`Bench Weight Check`');
+    expect(doc.markdown).toContain('`Clipboard Weight Check`');
   });
 
   it('keeps the breeding and kindling doc in the module data with all its sections', () => {

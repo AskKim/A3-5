@@ -185,7 +185,7 @@ export function SpeciesPulseStrip({
                 </span>
                 <span className="min-w-0">
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
-                    Bench Mode
+                    Clipboard
                   </span>
                   <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Fast row weights, body condition scores &amp; trims

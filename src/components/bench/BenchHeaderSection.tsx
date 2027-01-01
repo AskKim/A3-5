@@ -161,12 +161,12 @@ export function renderBenchHeaderSection([
             className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2"
           >
             <ClipboardCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" {...ICON_PROPS} />
-            <span>Bench · {speciesProfile.name}</span>
+            <span>Clipboard · {speciesProfile.name}</span>
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
             {cagesEnabled
-              ? 'Walk down each cage row and log weights, body condition scores, nail trims, or cage moves with auto-advance.'
-              : 'Log weights, body condition scores, and nail trims for each animal with auto-advance.'}
+              ? 'Log weights, BCS, trims or cage moves per row.'
+              : 'Log weights, BCS and trims per animal.'}
           </p>
         </div>
 
@@ -215,7 +215,7 @@ export function renderBenchHeaderSection([
                 undoToast.dismiss();
                 clearBenchSessionFn(speciesProfile.name);
               }}
-              title="Clear green session checkmarks (saved records remain untouched)"
+              title="Clear checkmarks (saved records stay)"
               className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" {...ICON_PROPS} />
@@ -232,7 +232,7 @@ export function renderBenchHeaderSection([
           className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
         >
           <span>
-            Resume yesterday&apos;s checks ({pendingPriorDaySession.dateKey},{' '}
+            Resume checks ({pendingPriorDaySession.dateKey},{' '}
             {Object.keys(pendingPriorDaySession.loggedMap).length} logged) or Start fresh?
           </span>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -285,7 +285,7 @@ export function renderBenchHeaderSection([
           aria-live="polite"
           className="p-3 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
         >
-          <span>Clear session checkmarks for {speciesProfile.name}? Saved records stay untouched.</span>
+          <span>Clear checkmarks for {speciesProfile.name}? Saved records stay.</span>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               ref={cancelClearSessionRef}
@@ -386,8 +386,8 @@ export function renderBenchHeaderSection([
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={
                 hasCagesInUse
-                  ? `Filter by cage, name, or ${idLabels.shortLabel.toLowerCase()}...`
-                  : `Filter by name or ${idLabels.shortLabel.toLowerCase()}...`
+                  ? `Search cage, name or ${idLabels.shortLabel.toLowerCase()}...`
+                  : `Search name or ${idLabels.shortLabel.toLowerCase()}...`
               }
               className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
             />
@@ -403,7 +403,7 @@ export function renderBenchHeaderSection([
               Not a herd boundary: every animal stays in this {speciesProfile.name} herd.
             </span>
           </div>
-          <div role="group" aria-label="Bench breed filter" className={CLASSES.u}>
+          <div role="group" aria-label="Clipboard breed filter" className={CLASSES.u}>
             <button
               {...BUTTON_PROPS}
               aria-pressed={breedFilter === ''}
@@ -487,11 +487,7 @@ export function renderBenchHeaderSection([
             onChange={(e) => setAutoAdvance(e.target.checked)}
             className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
           />
-          <span>
-            {hasCagesInUse
-              ? 'Auto-advance to next unlogged cage'
-              : 'Auto-advance to next unlogged animal'}
-          </span>
+          <span>Auto-advance to next unlogged</span>
         </label>
       </div>
 
@@ -499,11 +495,11 @@ export function renderBenchHeaderSection([
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px] text-[var(--workspace-muted)]">
           <span>
-            Bench Queue: <strong className="text-[var(--workspace-ink)] tabular-nums">{queue.length}</strong>{' '}
+            Clipboard Queue: <strong className="text-[var(--workspace-ink)] tabular-nums">{queue.length}</strong>{' '}
             animal{queue.length === 1 ? '' : 's'}
           </span>
           <span className="tabular-nums font-medium">
-            <strong className="text-[var(--workspace-sage)]">{loggedInQueueCount}</strong> / {queue.length} logged this session ({progressPercent}%)
+            <strong className="text-[var(--workspace-sage)]">{loggedInQueueCount}</strong> / {queue.length} logged ({progressPercent}%)
           </span>
         </div>
         <div
@@ -511,7 +507,7 @@ export function renderBenchHeaderSection([
           aria-valuenow={progressPercent}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Bench session completion"
+          aria-label="Clipboard session completion"
           className="h-2 w-full rounded-full bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden"
         >
           <div

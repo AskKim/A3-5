@@ -77,7 +77,7 @@ describe('QuickActionThumbBar', () => {
     expect(nav.className).toContain('grid-cols-2');
     expect(nav.className).toContain('sm:grid-cols-4');
 
-    const benchBtn = screen.getByRole('button', { name: 'Bench' });
+    const benchBtn = screen.getByRole('button', { name: 'Clipboard' });
     expect(benchBtn.className).toContain('min-h-12');
     fireEvent.click(benchBtn);
     expect(onNavigate).toHaveBeenCalledWith('bench');

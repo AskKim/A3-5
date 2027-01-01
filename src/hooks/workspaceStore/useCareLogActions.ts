@@ -399,7 +399,7 @@ export async function commitBenchEntryAction(
       };
       return { ok: true, animalId: animal.id, summary: plan.summaryParts, undoToken };
     } catch (err) {
-      deps.reportPersistenceFailure(`save Bench entry for ${animal.name}`, err);
+      deps.reportPersistenceFailure(`save Clipboard entry for ${animal.name}`, err);
       return { ok: false, animalId: animal.id, summary: [] };
     } finally {
       await pending.c();

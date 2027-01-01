@@ -265,7 +265,7 @@ describe('route doors', () => {
         herdRoute.render(context)
       )
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Bench' }, { timeout: 10_000 }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Clipboard' }, { timeout: 10_000 }));
     expect(navigate).toHaveBeenCalledWith('bench');
   });
 

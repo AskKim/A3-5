@@ -74,7 +74,7 @@ export function useBenchScreenHandlers(s: BenchScreenState, props: BenchScreenPr
     if (!result.ok) {
       s.actionNotice.showError(
         result.reason ||
-          `Could not save ${currentAnimalName}; your entries are still here, so check your device storage and try again.`
+          `Could not save ${currentAnimalName}; entries are still here. Check device storage and retry.`
       );
       return;
     }
@@ -125,7 +125,7 @@ export function useBenchScreenHandlers(s: BenchScreenState, props: BenchScreenPr
         if (!revert.ok) {
           const message =
             revert.reason ||
-            `Could not undo the entry for ${currentAnimalName}. Please check the current record.`;
+            `Could not undo the entry for ${currentAnimalName}. Check the current record.`;
           s.actionNotice.showError(message);
           throw new Error(message);
         }
@@ -165,7 +165,7 @@ export function useBenchScreenHandlers(s: BenchScreenState, props: BenchScreenPr
             });
           }
         }
-        s.actionNotice.showSuccess(`Undid Bench save for ${currentAnimalName}.`);
+        s.actionNotice.showSuccess(`Undid save for ${currentAnimalName}.`);
       });
     }
     const savedNotice = localSaveNotice(`Saved ${currentAnimalName}.`);

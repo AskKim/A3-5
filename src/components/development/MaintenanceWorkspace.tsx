@@ -16,7 +16,7 @@ import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { buildDiagnosticsPanelSharedProps, DiagnosticsAndSupportPanel } from '../DiagnosticsAndSupportPanel';
 import { DestructiveResetLab } from './DestructiveResetLab';
 
-interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'deviceCapability' | 'onRefreshStorageStatus' | 'onAnalyzePhotoFootprint' | 'onPruneOrphanPhotos' | 'onReoptimizeOversizedPhotos' | 'onPruneFullResPhotoPayloads' | 'onScanDatabaseHealth' | 'onRepairDatabaseHealth' | 'onResetDatabaseConnection' | 'onPurgeCorruptedCaches' | 'onLocateConflicts' | 'onHydrateSnapshotForExport'> {
+interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapshot' | 'storageStatus' | 'deviceCapability' | 'onRefreshStorageStatus' | 'onAnalyzePhotoFootprint' | 'onPruneOrphanPhotos' | 'onReoptimizeOversizedPhotos' | 'onPruneFullResPhotoPayloads' | 'onScanDatabaseHealth' | 'onRepairDatabaseHealth' | 'onResetDatabaseConnection' | 'onPurgeCorruptedCaches' | 'onLocateConflicts' | 'onHydrateSnapshotForExport' | 'onCreateVerifiedPreUpgradeBackup'> {
   baseId: string;
   adminOn: boolean;
   subunitOpen: Record<DeveloperConsoleSubunitId, boolean>;
@@ -45,7 +45,7 @@ interface MaintenanceWorkspaceProps extends Pick<DevelopmentScreenProps, 'snapsh
 
 export function MaintenanceWorkspace(props: MaintenanceWorkspaceProps) {
   const sharedDiagnosticsProps = buildDiagnosticsPanelSharedProps(props);
-  const { baseId, adminOn, subunitOpen, toggleSubunit, archiveExportLock, destructiveLabLock, destructiveArmed, setDestructiveArmed, tmpPurgePhrase, setTmpPurgePhrase, syncResetPhrase, setSyncResetPhrase, wipePhrase, setWipePhrase, factoryResetPhrase, setFactoryResetPhrase, labError, setLabError, labFeedback, handleDownloadPreResetJson, handlePurgeTmpAction, handleClearSyncOutboxAction, handleWipeAllRecordsAction, handleFactoryRestoreAction } = props;
+  const { baseId, adminOn, subunitOpen, toggleSubunit, onCreateVerifiedPreUpgradeBackup, archiveExportLock, destructiveLabLock, destructiveArmed, setDestructiveArmed, tmpPurgePhrase, setTmpPurgePhrase, syncResetPhrase, setSyncResetPhrase, wipePhrase, setWipePhrase, factoryResetPhrase, setFactoryResetPhrase, labError, setLabError, labFeedback, handleDownloadPreResetJson, handlePurgeTmpAction, handleClearSyncOutboxAction, handleWipeAllRecordsAction, handleFactoryRestoreAction } = props;
   return (
         <div
           role="tabpanel"
@@ -55,10 +55,8 @@ export function MaintenanceWorkspace(props: MaintenanceWorkspaceProps) {
         >
           <DiagnosticsAndSupportPanel
             {...sharedDiagnosticsProps}
+            onCreateVerifiedPreUpgradeBackup={onCreateVerifiedPreUpgradeBackup}
             visibleSections="maintenance"
-            collapsible
-            expanded={subunitOpen.diagnostics_maintenance}
-            onToggleExpanded={() => toggleSubunit('diagnostics_maintenance')}
           />
 
           {/* Safeguarded Multi-Step Destructive Reset Lab */}

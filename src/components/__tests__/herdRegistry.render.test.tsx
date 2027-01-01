@@ -792,7 +792,7 @@ describe('HerdScreen registry list', () => {
   it('hides the Bench entry, growth compare and animal growth chart when their modules are hidden', () => {
     HIDDEN_MODULES.add('bench');
     renderHerd();
-    expect(screen.queryByRole('button', { name: /^Bench$/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Clipboard$/ })).toBeNull();
     cleanup();
 
     HIDDEN_MODULES.delete('bench');
