@@ -300,6 +300,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleData/buildFullPredefinedSampleSnapshot.ts` | Builds the starting workspace snapshot filled with example data for every predefined species. |
 | `sampleData/buildSampleDataForSpecies.ts` | Builds the example herd for one species: animals, cages, breedings, chores, logs and a show. |
+| `sampleData/buildSampleDataForSpeciesHerd.ts` | Builds the sample herd records for one species. |
+| `sampleData/buildSampleDataForSpeciesRecords.ts` | Builds the sample record rows for one species. |
 | `sampleData/filterSampleBundleForReload.ts` | Makes an example herd safe to load again: drops seeded rows already in the workspace and keeps the keeper's own species memo. |
 | `sampleData/sampleAncestors.ts` | Holds the shapes for sample herd data and builds the earlier ancestors in an example animal's family tree. |
 | `sampleData/samplePhoto.ts` | Holds the small placeholder photo that every example animal uses, as inline PNG data with its size. |

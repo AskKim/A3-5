@@ -1,5 +1,11 @@
 # T1 transfer shapes — fresh two-device walk, 2027-01-01
 
+### PART 1 — FOR HUMANS
+
+Plain-English summary of the two-device transfer walk results.
+
+### PART 2 — FOR AI / DEVELOPERS
+
 **Base:** `AskKim/A3-5` `origin/main` `1038eabbd` on branch `freebuff/ab991817028cca532c08320a`.
 **Row:** `AskKim/staging` `plans/workorder-mvp-transfer-importers-and-photos.yaml` row T1 (transfer shapes).
 **Scope:** manual walk only. No app code, test, gate, budget, dependency, workflow, deploy or `AskKim/Pedigree` file changed.

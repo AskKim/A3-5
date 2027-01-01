@@ -292,6 +292,10 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/app/README.md`](../src/app/README.md) — composition root and wiring.
 - [`../src/app/ports/README.md`](../src/app/ports/README.md) — the capability ports screens are allowed to use.
 - [`../src/components/README.md`](../src/components/README.md) — screens and shared UI pieces.
+- [`../src/components/breeding/README.md`](../src/components/breeding/README.md) — the breeding module: screens, pairings and calendar parts.
+- [`../src/components/development/README.md`](../src/components/development/README.md) — the developer console parts.
+- [`../src/components/herd/README.md`](../src/components/herd/README.md) — the herd screen and animal profile parts.
+- [`../src/components/speciesHubBlocks/README.md`](../src/components/speciesHubBlocks/README.md) — the species hub blocks.
 - [`../src/components/speciesDashboard/README.md`](../src/components/speciesDashboard/README.md) — the split species dashboard parts: state hooks, handlers, empty state and hub view.
 - [`../src/components/speciesEditor/README.md`](../src/components/speciesEditor/README.md) — the species editor modal split parts.
 - [`../src/components/animalEditor/README.md`](../src/components/animalEditor/README.md) — the animal editor modal split parts.

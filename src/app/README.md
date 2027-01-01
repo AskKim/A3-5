@@ -116,3 +116,6 @@ npm test -- src/app         # wiring and port contract tests
 | File | Owns |
 | --- | --- |
 | `moduleReferenceTableData.ts` | Data backing the module reference table. |
+| `moduleReferenceTableDataFramework.ts` | Framework-level module reference data backing the Admin module chart. |
+| `moduleReferenceTableDataScreens.ts` | Screen-level module reference data backing the Admin module chart. |
+| `moduleReferenceTableDataTools.ts` | Tool-level module reference data backing the Admin module chart. |

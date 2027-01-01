@@ -794,6 +794,11 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `development/useDevelopmentScreenState.ts` | State for the developer console. |
 | `external-importer/ImportMappingColumns.tsx` | Column mapping for external imports. |
 | `keeperHelpDocumentationContent.ts` | Keeper help documentation content. |
+| `keeperHelpDocumentationContentPart1.ts` | Keeper help documentation content, part 1. |
+| `keeperHelpDocumentationContentPart2.ts` | Keeper help documentation content, part 2. |
+| `DeviceCapabilityCardCopy.ts` | Copy strings for the device capability card. |
+| `DeviceCapabilityCardTierMatrix.tsx` | Tier matrix for the device capability card. |
+| `navCatalogIcons.ts` | Icon keys for the navigation catalog. |
 
 ## Merged modules
 
