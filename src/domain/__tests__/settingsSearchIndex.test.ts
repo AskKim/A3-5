@@ -70,6 +70,14 @@ describe('matchSettingsSections', () => {
     expect(matchSettingsSections('calendar', withoutCalendar)).toEqual([]);
   });
 
+  it('finds sections from keeper everyday words', () => {
+    expect(matchSettingsSections('big text')).toEqual(['appearance']);
+    expect(matchSettingsSections('eyes')).toEqual(['appearance']);
+    expect(matchSettingsSections('reading comfort')).toEqual(['appearance']);
+    expect(matchSettingsSections('save')).toEqual(['backup']);
+    
+  });
+
   it('handles hyphenated, underscored, and slash-delimited queries seamlessly', () => {
     expect(matchSettingsSections('error-log')).toEqual(['storage']);
     expect(matchesSettingsTroubleshootingTools('error-log')).toBe(true);

@@ -150,6 +150,9 @@ export function useStorePersistence(
       setErrorMessage(STORAGE_FULL_BANNER_MESSAGE);
     } else if (memoryHit) {
       setErrorMessage(`Low memory while trying to ${actionLabel}. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.`);
+    } else if (err instanceof Error && err.name === 'DatabaseSaveError' && err.message) {
+      // The database store's refusal already says whether the records landed and what to do next.
+      setErrorMessage(err.message);
     } else {
       setErrorMessage(`Could not ${actionLabel}. Nothing was saved; try again.`);
     }

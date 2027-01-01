@@ -49,6 +49,8 @@ interface AnimalEditorRulesOptions {
   d: Animal[];
   e: CageLocation[];
   f: boolean;
+  /** Self identity: the edited animal's id, or the id reserved for a new animal before its first save. */
+  g?: string | undefined;
 }
 
 export function useAnimalEditorRules({
@@ -58,6 +60,7 @@ export function useAnimalEditorRules({
   d: speciesAnimals,
   e: speciesCages,
   f: isEditing,
+  g: selfId,
 }: AnimalEditorRulesOptions) {
   const {
     cageLocation, status, archived, name, includeArchivedParents, sireId, damId, sex, tattoo,
@@ -106,7 +109,7 @@ export function useAnimalEditorRules({
             cages: speciesCages,
             animals: speciesAnimals,
             speciesName: speciesProfile.name,
-            animalId: initialAnimal?.id,
+            animalId: selfId,
             animalName: name,
             wasAlreadyOccupyingTargetCage,
             willOccupyAfterSave,
@@ -118,7 +121,7 @@ export function useAnimalEditorRules({
       speciesCages,
       speciesAnimals,
       speciesProfile.name,
-      initialAnimal?.id,
+      selfId,
       name,
       wasAlreadyOccupyingTargetCage,
       willOccupyAfterSave,
@@ -130,10 +133,10 @@ export function useAnimalEditorRules({
       speciesAnimals.filter(
         (c) =>
           isSameSpecies(c.species, speciesProfile.name) &&
-          c.id !== initialAnimal?.id &&
+          c.id !== selfId &&
           isAnimalArchived(c)
       ).length,
-    [speciesAnimals, speciesProfile.name, initialAnimal?.id]
+    [speciesAnimals, speciesProfile.name, selfId]
   );
 
   // Strictly species-isolated, sex-appropriate, cycle-safe parent options (Male only for Sire, Female only for Dam)
@@ -143,11 +146,11 @@ export function useAnimalEditorRules({
         (c) =>
           isSameSpecies(c.species, speciesProfile.name) &&
           c.sex === 'Male' &&
-          c.id !== initialAnimal?.id &&
+          c.id !== selfId &&
           (!isAnimalArchived(c) || includeArchivedParents || c.id === sireId) &&
-          (!initialAnimal?.id || !wouldCreateCycle(initialAnimal.id, c.id, herdById))
+          (!selfId || !wouldCreateCycle(selfId, c.id, herdById))
       ),
-    [speciesAnimals, speciesProfile.name, initialAnimal?.id, includeArchivedParents, sireId, herdById]
+    [speciesAnimals, speciesProfile.name, selfId, includeArchivedParents, sireId, herdById]
   );
 
   const damCandidates = useMemo(
@@ -156,11 +159,11 @@ export function useAnimalEditorRules({
         (c) =>
           isSameSpecies(c.species, speciesProfile.name) &&
           c.sex === 'Female' &&
-          c.id !== initialAnimal?.id &&
+          c.id !== selfId &&
           (!isAnimalArchived(c) || includeArchivedParents || c.id === damId) &&
-          (!initialAnimal?.id || !wouldCreateCycle(initialAnimal.id, c.id, herdById))
+          (!selfId || !wouldCreateCycle(selfId, c.id, herdById))
       ),
-    [speciesAnimals, speciesProfile.name, initialAnimal?.id, includeArchivedParents, damId, herdById]
+    [speciesAnimals, speciesProfile.name, selfId, includeArchivedParents, damId, herdById]
   );
 
   const currentSireObj = useMemo(
@@ -212,8 +215,8 @@ export function useAnimalEditorRules({
   }, [offspringParentConstraints, sex, speciesProfile]);
 
   const excludeSelfIds = useMemo(
-    () => (initialAnimal?.id ? [initialAnimal.id] : []),
-    [initialAnimal?.id]
+    () => (selfId ? [selfId] : []),
+    [selfId]
   );
 
   const earNumberLevel = useMemo(

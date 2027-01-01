@@ -190,6 +190,17 @@ export function importCsvPedigreeEntryPass1(
 
     const pickField = (row: Record<string, string>, field: CsvTargetFieldKey): string =>
       pickCsvRowField(resolution.headersByField, row, field);
+    const customFieldColumns = resolution.columns.filter((column) => column.customFieldId);
+    const readCustomFields = (row: Record<string, string>): Record<string, string> | undefined => {
+      let values: Record<string, string> | undefined;
+      for (const column of customFieldColumns) {
+        const raw = (row[column.header] || '').trim();
+        if (!raw || !column.customFieldId) continue;
+        values = values || {};
+        values[column.customFieldId] = raw;
+      }
+      return values;
+    };
 
     // A birth date the reader cannot take as written used to land as no date with nothing said, and
     // a cut one used to be completed into the first of the month. Both are counted here, and the two
@@ -311,6 +322,7 @@ export function importCsvPedigreeEntryPass1(
       const confirmedCarrierOf = splitCarrierTraitList(pickField(row, 'confirmedCarrierOf'));
       const suspectedCarrierOf = splitCarrierTraitList(pickField(row, 'suspectedCarrierOf'));
       const clearedCarrierOf = parseClearedCarrierCell(pickField(row, 'clearedCarrierOf'));
+      const customFields = readCustomFields(row);
 
       const subject = resolveOrInsertAnimal(
         sp.name,
@@ -353,6 +365,7 @@ export function importCsvPedigreeEntryPass1(
           ...(confirmedCarrierOf.length ? { confirmedCarrierOf } : {}),
           ...(suspectedCarrierOf.length ? { suspectedCarrierOf } : {}),
           ...(clearedCarrierOf.length ? { clearedCarrierOf } : {}),
+          ...(customFields ? { customFields } : {}),
           isUnknown: false,
         },
         `${entry.entryPath}-r${rIdx}`,

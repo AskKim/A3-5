@@ -1199,7 +1199,7 @@ export default defineConfig(() => {
                 // sheet builder and controls ride here too, so they add no chunk, no static edge
                 // and no precache byte either.
                 name: 'DailyBarnWrapUpSheet',
-                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-feed[\\/]src[\\/](?:FeedRunListSheet|feedShoppingList)\.(?:tsx|ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
@@ -1234,7 +1234,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'sc',
-                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket)\.ts|hidden-screen:ownershipLine)$/,
+                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket|transferPacketCodec)\.ts|hidden-screen:ownershipLine)$/,
                 includeDependenciesRecursively: false,
                 priority: 43,
               },
@@ -1303,7 +1303,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'pedigreeAppWiring',
-                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActionsConfig\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
+                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActionsConfig\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager(?:State|Remote)?\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 18,
               },

@@ -212,6 +212,18 @@ describe('ModuleReferenceScreen', () => {
     expect(summary.textContent).toContain(`${baseHidden + 1} hidden`);
   });
 
+  it('ignores a sandbox override on the not-hideable hide-module row', () => {
+    setSandboxModuleOverride('hide-module', 'hidden');
+    renderReference();
+
+    const notHideableTable = screen.getByRole('table', {
+      name: /Not hideable: modules whose switch changes nothing/i,
+    });
+    const row = within(rowFor(notHideableTable, 'hide-module'));
+    expect(row.getByText('Active')).toBeTruthy();
+    expect(row.queryByText('Hidden')).toBeNull();
+  });
+
   it('maps every registered module and only registered neighbours', () => {
     const registered = new Set<string>(APP_MODULES.map((module) => module.id));
 

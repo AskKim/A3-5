@@ -15,7 +15,11 @@ import { buildDiffEnvelope, createOutboxOperation, diffEntityFieldsToOperations,
 import { runMutation, loadCalendarExport, loadPedigreeCalendarClient } from './slicePorts';
 import { deleteEntityRecord } from './entityCrudController';
 import type { TaskCalendarActionsDeps } from './taskCalendarActionDeps';
-import { getBrowserOnlineStatus, GOOGLE_CALENDAR_OFFLINE_MESSAGE } from '../../storage/storageProtection';
+import {
+  getBrowserOnlineStatus,
+  getEffectiveOnlineStatus,
+  GOOGLE_CALENDAR_OFFLINE_MESSAGE,
+} from '../../storage/storageProtection';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { downloadOfflineIcsForTasksAction } from './useBreedingAndTasks';
 
@@ -214,14 +218,19 @@ export async function exportTasksToCalendarAction(
   }
 
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
-  const isOnline = getBrowserOnlineStatus();
+  const browserOnline = getBrowserOnlineStatus();
+  const isOnline = getEffectiveOnlineStatus();
 
   // A hidden calendar module has no modal to open, so a Google-mode export falls through to the
   // `.ICS` download instead of leaving a queued prompt nothing can show.
   if (calConfig.deliveryMode === 'google_calendar' && isAppRouteEnabled('ics-calendar')) {
     if (!isOnline) {
+      const blockedBySwitch = browserOnline;
+      if (blockedBySwitch) {
+        deps.setErrorMessage(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
+      }
       return downloadOfflineIcsForTasksAction(deps, dated, filenameHint, {
-        fallbackPrefix: 'Device is offline —',
+        fallbackPrefix: blockedBySwitch ? GOOGLE_CALENDAR_OFFLINE_MESSAGE : 'Device is offline —',
       });
     }
     setPendingCalendarSync({ tasks: dated, filenameHint });
@@ -269,8 +278,9 @@ export async function connectGoogleCalendarAction(
     } = await loadPedigreeCalendarClient();
 
     const accessToken = getGoogleCalendarAccessToken();
-    if (!getBrowserOnlineStatus()) {
-      setErrorMessage(GOOGLE_OFFLINE_MESSAGE);
+    const browserOnline = getBrowserOnlineStatus();
+    if (!getEffectiveOnlineStatus()) {
+      setErrorMessage(browserOnline ? GOOGLE_CALENDAR_OFFLINE_MESSAGE : GOOGLE_OFFLINE_MESSAGE);
       return false;
     }
     if (!accessToken) {
@@ -327,7 +337,7 @@ export async function refreshGoogleCalendarsAction(
 ): Promise<void> {
   const { setGoogleAuthConnected, setGoogleSyncBusy } = deps;
   const { getGoogleCalendarAccessToken, listWritableGoogleCalendars } = await loadPedigreeCalendarClient();
-  if (!getBrowserOnlineStatus()) {
+  if (!getEffectiveOnlineStatus()) {
     deps.setErrorMessage(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
     return;
   }
@@ -357,12 +367,21 @@ export async function confirmGoogleCalendarSyncAction(
   const calConfig = normalizeCalendarSyncSettings(snapshot.settings.calendarSync);
   const { getGoogleCalendarAccessToken, pushTasksToGoogleCalendar } = await loadPedigreeCalendarClient();
   const token = getGoogleCalendarAccessToken();
-  const isOnline = getBrowserOnlineStatus();
+  const browserOnline = getBrowserOnlineStatus();
+  const isOnline = getEffectiveOnlineStatus();
 
   if (!isOnline || !token) {
     setPendingCalendarSync(null);
+    const blockedBySwitch = !isOnline && browserOnline;
+    if (blockedBySwitch) {
+      deps.setErrorMessage(GOOGLE_CALENDAR_OFFLINE_MESSAGE);
+    }
     await downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
-      fallbackPrefix: !isOnline ? 'Device is offline —' : 'Google session unavailable —',
+      fallbackPrefix: !isOnline
+        ? blockedBySwitch
+          ? GOOGLE_CALENDAR_OFFLINE_MESSAGE
+          : 'Device is offline —'
+        : 'Google session unavailable —',
     });
     return;
   }

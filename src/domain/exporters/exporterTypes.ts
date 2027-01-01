@@ -17,7 +17,6 @@ import type { WorkspaceSnapshot, PedigreeGenerationDepth } from '../models';
 import type {
   GenericExportedArtifact,
   GenericExporterDescriptor,
-  GenericExporterReadinessStatus,
 } from '@engine/primitives/genericRegistries';
 
 export type ExporterCategory =
@@ -32,8 +31,6 @@ type ExporterScopeMode =
   | 'species_required'
   | 'single_animal'
   | 'open_tasks';
-
-type ExporterReadinessStatus = GenericExporterReadinessStatus;
 
 export interface ExporterExecutionContext {
   snapshot: WorkspaceSnapshot;

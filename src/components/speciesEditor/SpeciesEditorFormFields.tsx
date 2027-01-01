@@ -13,7 +13,6 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { Sparkles } from 'lucide-react';
 import {
-  isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
   SpeciesProfile,
   WEIGHT_UNIT_OPTIONS,
@@ -56,7 +55,6 @@ function FieldInput({ id, label, labelClassName = FIELD_LABEL_CLASS, ...input }:
 export function SpeciesEditorFormFields({
   form,
   isEditing,
-  initialProfile,
 }: SpeciesEditorFormFieldsProps) {
   const {
     baseId, creationMode, setCreationMode, resetToCustomBlank, applyPreset,
@@ -144,7 +142,6 @@ export function SpeciesEditorFormFields({
               type="text"
               placeholder="e.g. Horse, Quail, Mini Donkey, Yak, Poultry..."
               value={name}
-              disabled={isEditing && isSameSpecies(initialProfile?.name, 'Rabbit')}
               onChange={(e) => {
                 const nextName = e.target.value;
                 setName(nextName);
@@ -174,7 +171,7 @@ export function SpeciesEditorFormFields({
                 maxLength={3}
                 value={calendarCode}
                 onChange={(e) => setCalendarCode(e.target.value.toUpperCase())}
-                placeholder="RAB"
+                placeholder="ABC"
                 className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono uppercase"
               />
               <p className={`text-[11px] ${MUTED_TEXT_CLASS} leading-relaxed`}>
@@ -240,7 +237,7 @@ export function SpeciesEditorFormFields({
               type="number"
               min={1}
               max={24}
-              placeholder="Auto (rabbit 6, cavy 4)"
+              placeholder="Auto (species default)"
               value={juniorAgeMonths}
               onChange={(e) => setJuniorAgeMonths(e.target.value)}
               className={INPUT_CODE_CLASS}

@@ -75,23 +75,23 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             <HardDrive className="w-4 h-4 text-[var(--workspace-slate)]" aria-hidden="true" />
             <span>Space this site uses in this browser</span>
             {storageStatus.persisted ? (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
+              <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
                 Protected
               </span>
             ) : (
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] ${CLASSES.a}`}>
+              <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] ${CLASSES.a}`}>
                 Standard
               </span>
             )}
           </span>
-          <span className={`font-mono tabular-nums ${CLASSES.b}`}>
+          <span className="font-mono tabular-nums text-xs text-[var(--workspace-muted)]">
             {storageStatus.quotaBytes > 0
               ? `${formatByteSizePure(storageStatus.usageBytes)} of ${formatByteSizePure(storageStatus.quotaBytes)} the browser allows (${storageStatus.percentUsed}%)`
               : `${formatByteSizePure(storageStatus.usageBytes)} used`}
           </span>
         </div>
 
-        <p className={CLASSES.b}>
+        <p className="text-xs text-[var(--workspace-muted)]">
           This is the browser&apos;s estimate for this whole site; it includes your herd data, the app&apos;s files, caches and local Backup Copies, and the browser can move it on its own. A restore first saves a local Backup Copy of the herd and leaves it in this browser, so this figure can rise after a restore even when no records are lost.
         </p>
 
@@ -118,7 +118,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
         )}
 
         {storageStatus.percentUsed >= 75 && (
-          <p className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
+          <p className="text-xs text-[var(--workspace-terracotta)] font-medium">
             Storage is above {Math.round(storageStatus.percentUsed)}% of quota. Export a Complete .ZIP backup or choose a smaller photo preset.
           </p>
         )}
@@ -145,7 +145,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
         >
           Image Optimization Profile
         </label>
-        <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+        <span className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
           {allPhotos.length} photo{allPhotos.length === 1 ? '' : 's'} ·{' '}
           {formatByteSizePure(totalStoredPhotoBytes)}
           {totalPhotoSavingsPct > 0 ? ` (-${totalPhotoSavingsPct}% saved)` : ''}
@@ -177,7 +177,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
             ))}
           </select>
 
-          <p className={CLASSES.b}>
+          <p className="text-xs text-[var(--workspace-muted)]">
             {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].description}
           </p>
 
@@ -188,7 +188,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
 
     {/* OPFS Retired Animals Auto-Offload */}
     <div className={`pt-2 ${CLASSES.f} text-xs`}>
-      <label className="flex items-start gap-2.5 cursor-pointer">
+      <label className="flex items-start gap-2.5 cursor-pointer min-h-[44px]">
         <input
           type="checkbox"
           checked={autoOffloadRetiredToOpfs}
@@ -199,8 +199,9 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
           <span className="font-medium text-[var(--workspace-ink)] block">
             Auto-offload Sold &amp; Deceased animals in this browser
           </span>
-          <span className={`${CLASSES.b} block mt-0.5`}>
-            Moves their photos and care logs out of this browser to save memory.
+          <span className="text-xs text-[var(--workspace-muted)] block mt-0.5">
+            Moves their photos and care logs out of your active herd. They stay in this browser
+            until you delete them, so this does not free site storage.
           </span>
         </span>
       </label>

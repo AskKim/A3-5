@@ -102,6 +102,8 @@ evictable IndexedDB.
 | `storageProbes.ts` | Restricted-browser probes and the lifecycle resource registry (engine-delegated). |
 | `storageNamespace.ts` | BASE_URL storage key and OPFS namespace wrapper over `@engine/storage/storageNamespace` (keeps `/` and `/Pedigree/` unprefixed). |
 | `pwaUpdateManager.ts` | Manual service-worker update governor (`auto` / `notify` / `pinned`), uncached upgrade gate, single-reload handshake. |
+| `pwaUpdateManagerRemote.ts` | Remote update checks for the PWA update manager. |
+| `pwaUpdateManagerState.ts` | State helpers for the PWA update manager. |
 | `themeColorSync.ts` | Pins the `theme-color` meta to the app’s own light/dark choice by collapsing the pre-script `prefers-color-scheme` copies into one. |
 | `displayPrefsStorage.ts` | Saves and applies text-size and Barn Sunlight high-contrast choices on this device and keeps other open tabs in step; storage keys are scoped for factory wipe and all access is guarded. |
 | `deviceCapabilityDetector.ts` | Hardware/feature signal collection and per-device dismissal state. |
@@ -170,4 +172,6 @@ destructive-restore behavior; a change to the SQLite split should add or update 
 
 | File | Owns |
 | --- | --- |
-| `src/storage/webSqliteEntityWritesBody.ts` | webSqliteEntityWritesBody.ts |
+| `src/storage/webSqliteEntityWritesBody.ts` | Entity-write entry module; re-exports `WebSqliteEntityWritesBody` from the records sibling. |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyBase.ts` | Shared entity-write helpers and the first half of the save/delete methods for the web SQLite adapter, split from `webSqliteEntityWritesBody.ts`. |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyRecords.ts` | The remaining save/delete entity methods (processing, contact, reservation, wool, mileage, journal and judge records), split from `webSqliteEntityWritesBody.ts`; inherits the shared helpers from the base sibling. |

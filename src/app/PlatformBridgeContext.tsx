@@ -17,6 +17,12 @@ import {
   getDefaultPedigreeBridge,
   initializePedigreeRuntimeDefaults,
 } from './pedigreeAppWiring';
+import { getEffectiveOnlineStatus as readEffectiveOnlineStatus } from './ports/storageProtection';
+
+/** The app's effective online gate behind the host bridge, already in the shared app chunk. */
+export function getEffectiveOnlineStatus(): boolean {
+  return readEffectiveOnlineStatus();
+}
 
 const PlatformBridgeContext = createContext<IPlatformBridge | null>(null);
 

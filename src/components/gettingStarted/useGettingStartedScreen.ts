@@ -36,10 +36,15 @@ const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
 const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
 const welcomeBackWasOpenRef = useRef(false);
 const [workspaceName, setWorkspaceName] = useState(restoredDraft?.workspaceName ?? '');
-const [selected, setSelected] = useState<string[]>(() => restoredDraft?.selected?.filter(Boolean).length ? restoredDraft.selected.filter(Boolean) : defaultSpeciesNames(snapshot.speciesProfiles) );
+// T3-07d (Kim, 2027-01-01): at first run only Rabbit can be selected; every other preset is
+// shown on step 2 with a Coming soon tag and is added later from Settings.
+const profiles = snapshot.speciesProfiles.filter((sp) => speciesKey(sp.name) === 'rabbit');
+const [selected, setSelected] = useState<string[]>(() => {
+const restored = restoredDraft?.selected?.filter((name) => speciesKey(name) === 'rabbit');
+  return restored?.length ? restored : defaultSpeciesNames(profiles);
+});
   // Default to the sample card per Kim's 2026-12-14 ruling; only an over-budget device falls back to empty.
 const [mode, setMode] = useState<'sample' | 'empty' | 'import'>(restoredDraft?.mode ?? 'sample');
-const profiles = snapshot.speciesProfiles;
 const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
 const [estimatesComplete, setEstimatesComplete] = useState(false);
 const selectedRef = useRef(selected);
@@ -115,6 +120,7 @@ const sampleUnmeasurable = estimatesComplete && selected.some((name) => !estimat
     if (sampleUnmeasurable) setMode((prev) => (prev === 'sample' ? 'empty' : prev));
   }, [sampleUnmeasurable]);
   const toggleSpecies = (name: string) => {
+    if (speciesKey(name) !== 'rabbit') return;
     setSelected((prev) => {
       const key = speciesKey(name);
       if (prev.some((entry) => speciesKey(entry) === key)) {

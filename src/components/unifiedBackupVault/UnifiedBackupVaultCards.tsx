@@ -34,6 +34,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
     latestVaultVerifiedIso, openBackupFileRef, tierPolicy, , totalEntries, handleSaveSnapshot,
     handleOpenBackupCopyFile, , , , , , handleTestLatestBackup
   ] = m;
+  const downloadedLastIso = currentSnapshot?.settings?.lastBackupMeta?.exportedAtIso ?? null;
   const runSync = async (fn: () => Promise<unknown>) => {
     setSyncBusy(true);
     try { await fn(); } finally { setSyncBusy(false); }
@@ -48,9 +49,9 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
           </h3>
           <p className={`${TB} ${MUTED} mt-0.5`}>
             {opfsSupported
-              ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
-              : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept. Download a full backup export to keep a copy off this device.`}{' '}
-            Backup Copies are real backups. Keep a full backup export too.
+              ? `Saved inside this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
+              : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept.`}{' '}
+Clearing browser data can remove them. Keep a file off-device.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -191,14 +192,16 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
             e.target.value = '';
             void handleOpenBackupCopyFile(file);
           }} />
-        <button type="button" disabled={!opfsSupported || openingBackupFile}
+        <button type="button" disabled={openingBackupFile}
           aria-describedby="open-backup-copy-hint" onClick={() => openBackupFileRef.current?.click()}
           className={`${MH} max-w-full px-4 py-2 ${RXL} border ${B} ${S} ${TB} ${FS} ${H} ${D} ${IFI} justify-center gap-1.5 ${NW} sm:shrink-0`}>
           <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>{openingBackupFile ? 'Checking Backup Copy...' : 'Open Backup Copy from Device'}</span>
         </button>
         <p id="open-backup-copy-hint" className={SHARED_CLASS_11}>
-          Opens a downloaded Backup Copy (.zip) from this device. It checks the whole file before anything is saved.
+          {opfsSupported
+            ? 'Checks a downloaded Backup Copy (.zip) before saving.'
+            : 'Read-only preview of a downloaded Backup Copy (.zip). Nothing saved.'}
         </p>
       </div>
 
@@ -215,7 +218,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
         </div>
       )}
 
-      <BackupSafetyCheckCard vaultLastIso={latestVaultVerifiedIso} />
+      <BackupSafetyCheckCard vaultLastIso={latestVaultVerifiedIso} downloadedLastIso={downloadedLastIso} />
 
       {drillStatusNotice && (
         <div role="status" aria-live="polite" className={`p-3 ${RXL} bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm text-[var(--workspace-ink)]`}>

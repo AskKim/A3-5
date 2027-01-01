@@ -39,6 +39,10 @@ type EvansCellMeta = ParsedCellMeta & {
   cageLocation?: string;
   breederName?: string;
   soldDateIso?: string;
+  deceasedDateIso?: string;
+  salePriceCents?: number;
+  askingPriceCents?: number;
+  buyerName?: string;
 };
 
 function decodeXmlBytes(bytes: Uint8Array): string {
@@ -70,6 +74,10 @@ function toCellMeta(animal: EvansAnimal): EvansCellMeta {
   if (animal.cageLocation !== undefined) meta.cageLocation = animal.cageLocation;
   if (animal.breederName !== undefined) meta.breederName = animal.breederName;
   if (animal.soldDateIso !== undefined) meta.soldDateIso = animal.soldDateIso;
+  if (animal.deceasedDateIso !== undefined) meta.deceasedDateIso = animal.deceasedDateIso;
+  if (animal.salePriceCents !== undefined) meta.salePriceCents = animal.salePriceCents;
+  if (animal.askingPriceCents !== undefined) meta.askingPriceCents = animal.askingPriceCents;
+  if (animal.buyerName !== undefined) meta.buyerName = animal.buyerName;
   return meta;
 }
 
@@ -88,7 +96,7 @@ export function buildEvansImportPreview(
   for (const input of inputs) {
     const result = parseEvansXml(decodeXmlBytes(input.bytes));
     for (const problem of result.problems) {
-      state.warnings.push(`In "${input.fileName}": ${problem.message}`);
+      state.warnings.push(`In \"${input.fileName}\": ${problem.message}`);
     }
     const identityMissing = new Set(
       result.problems

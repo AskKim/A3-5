@@ -92,6 +92,7 @@ vi.mock('../../storage/storageProtection', async (importOriginal) => {
   return {
     ...actual,
     getBrowserOnlineStatus: () => state.online,
+    getEffectiveOnlineStatus: () => state.online,
   };
 });
 

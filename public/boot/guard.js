@@ -241,9 +241,20 @@
 
   var searchStr = window.location && window.location.search ? String(window.location.search) : '';
   var isEmergencyReset = /(?:^|[?&])emergency_reset=true(?:&|$)/i.test(searchStr);
+  function isManualOfflineStored() {
+    try {
+      return Boolean(
+        window.localStorage &&
+          window.localStorage.getItem(KEY_PREFIX + 'pedigree_manual_offline_v1') === 'true'
+      );
+    } catch (e) {
+      return false;
+    }
+  }
 
   if (isEmergencyReset) {
-    var isEmergencyOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    var isEmergencyOffline =
+      (typeof navigator !== 'undefined' && navigator.onLine === false) || isManualOfflineStored();
     if (isEmergencyOffline) {
       renderNoticeCard({
         badge: 'Emergency Cache Reset',
@@ -304,7 +315,7 @@
           btn.previousSibling.textContent =
             'The app needs the network to reopen. The records on this device are safe. Reconnect and press the button again.';
         };
-        if (!navigator.onLine) {
+        if (!navigator.onLine || isManualOfflineStored()) {
           offline();
           return;
         }

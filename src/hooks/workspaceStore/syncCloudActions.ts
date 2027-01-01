@@ -10,6 +10,7 @@
  * connectivity retrigger keep their exact effect order and cleanup.
  */
 import { useCallback, useEffect, useRef } from 'react';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   acknowledgeCloudCircuitBreakerWarning,
   getCloudSyncClientState,
@@ -89,6 +90,9 @@ export function useSyncCloudActions(
     [deviceId, loadSyncOperationsFromIdbAndIndex, importDeltaOperations, notify]
   );
   const scheduleBackgroundCloudSync = useCallback(() => {
+    // Cloud app-folder sync is a hidden module in keeper builds: do not schedule its
+    // background work when the route is disabled, matching the import/export hub.
+    if (!isAppRouteEnabled('cloud-sync')) return;
     const latest = getCloudSyncClientState();
     if (
       !latest.settings.enabled ||

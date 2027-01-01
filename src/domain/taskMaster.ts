@@ -28,6 +28,7 @@ import {
   nowIsoUtc,
   SpeciesMilestoneTemplate,
   SpeciesProfile,
+  stripTrailingSpeciesTag,
   YMD_DATE,
 } from './models';
 
@@ -260,13 +261,14 @@ export function findCoveringTask(
   const date = implied.dueDateIso;
   if (!date) return null;
   const animalName = (implied.linkedAnimalName || '').trim().toLowerCase();
-  const impliedTitle = (implied.title || '').trim().toLowerCase();
+  const impliedTitle = stripTrailingSpeciesTag(implied.title || '').toLowerCase();
   for (const task of existing) {
     if (task.dueDateIso !== date) continue;
     const sameAnimal =
       Boolean(implied.linkedAnimalId) && task.linkedAnimalId === implied.linkedAnimalId;
     const nameInTitle = animalName.length > 0 && (task.title || '').toLowerCase().includes(animalName);
-    const sameTitle = impliedTitle.length > 0 && (task.title || '').trim().toLowerCase() === impliedTitle;
+    const existingTitle = stripTrailingSpeciesTag(task.title || '').toLowerCase();
+    const sameTitle = impliedTitle.length > 0 && existingTitle === impliedTitle;
     if (sameAnimal || nameInTitle || sameTitle) return task;
   }
   return null;

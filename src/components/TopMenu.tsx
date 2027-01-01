@@ -71,6 +71,7 @@ export function TopMenu({
     action();
   };
   const adminEnabled = isAppRouteEnabled('admin');
+  const developmentEnabled = isAppRouteEnabled('development');
   const items: Array<{
     label: string;
     icon: typeof Settings;
@@ -79,7 +80,7 @@ export function TopMenu({
     dashed?: boolean;
   }> = [
     { label: 'Settings', icon: Settings, action: onSettings },
-    { label: 'Developer', icon: ShieldAlert, action: onDeveloper },
+    ...(developmentEnabled ? [{ label: 'Developer', icon: ShieldAlert, action: onDeveloper }] : []),
     { label: 'Import / Export', icon: ArrowLeftRight, action: onImportExport },
     ...(adminEnabled ? [{ label: 'Admin', icon: ShieldCheck, action: onAdmin }] : []),
     ...(memoEnabled ? [{ label: 'Memo Pad', icon: StickyNote, action: onMemoPad }] : []),

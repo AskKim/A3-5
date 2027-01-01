@@ -81,7 +81,7 @@ describe('normalizeAnimalProfileRecord', () => {
       legsCount: Number.NaN,
     });
 
-    expect(record.species).toBe('Rabbit');
+    expect(record.species).toBe('');
     expect(record.weightGrams).toBe(0);
     expect(record.legsCount).toBe(0);
     expect(record.createdAt).not.toBe('');
@@ -115,7 +115,7 @@ describe('validateAnimalProfile', () => {
 
     expect(result.ok).toBe(false);
     expect(result.errors).toEqual([
-      'Animal profile requires at least a name or tattoo/ear ID.',
+      'Animal profile requires at least a name or ID/tag/tattoo.',
       'Animal profile requires a species.',
       'Birth date must use YYYY-MM-DD format.',
     ]);

@@ -74,7 +74,10 @@ suite('built service worker (dist/sw.js)', () => {
 
   it('leaves the shell index.html without a service-worker registration script', () => {
     const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
-    expect(html).not.toMatch(/serviceWorker|registerSW|register-sw|sw\.js|virtual:pwa/i);
+    expect(html).not.toMatch(/serviceWorker|registerSW|register-sw|virtual:pwa/i);
+    // Match the worker file itself, not any chunk whose hash ends in `Sw`: a bare /sw\.js/i
+    // matched `assets/pedigreeAppWiring-<hash>Sw.js` in the shell's modulepreload list.
+    expect(html).not.toMatch(/(?:^|[/"'=])sw\.js\b/i);
   });
 
   it('precaches only files this build emitted, and names the built entry', () => {

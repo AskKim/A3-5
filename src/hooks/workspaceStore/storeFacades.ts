@@ -324,26 +324,3 @@ export type WorkspaceStoreDataFacade = Pick<
   | 'purgeOpfsTempWorkspace'
 >;
 
-/** Every key any facade claims. */
-type WorkspaceStoreFacadeKeys =
-  | keyof WorkspaceStoreShellFacade
-  | keyof WorkspaceStoreShellOverlayFacade
-  | keyof WorkspaceStoreAnimalFacade
-  | keyof WorkspaceStorePhotoFacade
-  | keyof WorkspaceStoreBackupFacade
-  | keyof WorkspaceStoreSyncFacade
-  | keyof WorkspaceStoreSpeciesFacade
-  | keyof WorkspaceStoreCalendarFacade
-  | keyof WorkspaceStoreHusbandryFacade
-  | keyof WorkspaceStoreDataFacade;
-
-/**
- * Compile-time proof that the facades cover the whole surface. If the store gains a key and no
- * facade claims it, this resolves to that key instead of `never` and the build fails here.
- */
-type WorkspaceStoreUnfacetedKeys = Exclude<
-  keyof WorkspaceStore,
-  WorkspaceStoreFacadeKeys
->;
-type AssertNever<T extends never> = T;
-

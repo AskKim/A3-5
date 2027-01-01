@@ -171,7 +171,9 @@ export function parseBackupArchiveInput(
   }
 
   // Locate main backup JSON inside ZIP
-  let mainBackupBytes = findEntryCaseInsensitive(unzipped, 'pedigree-backup.json');
+  let mainBackupBytes =
+    findEntryCaseInsensitive(unzipped, 'pedigree-backup.json') ||
+    findEntryCaseInsensitive(unzipped, 'rescue/workspace-mirror.json');
   if (!mainBackupBytes) {
     for (const [entryKey, entryVal] of Object.entries(unzipped)) {
       const normalized = entryKey.replace(/\\/g, '/').toLowerCase();
@@ -179,6 +181,8 @@ export function parseBackupArchiveInput(
         normalized.endsWith('.json') &&
         !normalized.endsWith('photos/manifest.json') &&
         !normalized.startsWith('binder/') &&
+        !normalized.startsWith('diagnostics/') &&
+        !normalized.startsWith('rescue/rolling-copies/') &&
         !normalized.includes('__macosx') &&
         entryVal.byteLength <= MAX_JSON_BACKUP_BYTES
       ) {

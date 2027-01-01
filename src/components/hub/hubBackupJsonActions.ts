@@ -65,10 +65,12 @@ export function createHubBackupJsonActions(params: useHubBackupActionsParams) {
     kind: 'full-backup' | 'records-only'
   ) => {
     const baseFilename = `pedigree-${kind}-${stampSlug}.json`;
+    // A records-only file carries no photo image data, so the file says so on its own header.
+    const exportMeta = kind === 'records-only' ? { photosOmitted: true } : undefined;
     if (encryptBackupExport) {
       const filename = `pedigree-${kind}-${stampSlug}-encrypted.json`;
       const outputJson = JSON.stringify(
-        await encryptTextWithPassphrase(exportWorkspaceBackupJson(exportSnapshot), backupExportPassphrase, {
+        await encryptTextWithPassphrase(exportWorkspaceBackupJson(exportSnapshot, exportMeta), backupExportPassphrase, {
           payloadKind: 'json_backup',
           originalFileName: baseFilename,
         }),
@@ -82,7 +84,7 @@ export function createHubBackupJsonActions(params: useHubBackupActionsParams) {
     }
     await downloadTextChunks(
       baseFilename,
-      generateWorkspaceBackupJsonChunks(exportSnapshot),
+      generateWorkspaceBackupJsonChunks(exportSnapshot, exportMeta),
       'application/json'
     );
     void recordBackupExport('json', baseFilename);
