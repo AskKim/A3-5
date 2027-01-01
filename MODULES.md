@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1551
+- **Total Non-Test Source Modules:** 1557
 - **Reusable Framework (non-content-specific):** 113 (7.3%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1438 (92.7%)
+- **Content-Specific Modules:** 1444 (92.7%)
   - Domain Engines (`src/domain/`): 384
-  - App Composition & Configs (`src/app/`): 70
+  - App Composition & Configs (`src/app/`): 73
   - Storage Adapters & Workers (`src/storage/`): 109
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 735
+  - UI Screens & Modals (`src/components/`): 738
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1438)
+## 2. Content-Specific Modules (1444)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (384)
 
@@ -557,7 +557,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing/speciesProfiles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (70)
+### Application Composition & Configs (`src/app/`, `@app/*`) (73)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -585,6 +585,9 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/moduleHiderIds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleReferenceTable.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleReferenceTableData.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleReferenceTableDataFramework.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleReferenceTableDataScreens.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/moduleReferenceTableDataTools.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleSharedCode.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pdfPrintWarningStore.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeAppWiring.ts` | Sole composition root wiring content-agnostic `@engine/*` + `@features/*` to The Free Pedigree Project domain modules. |
@@ -891,7 +894,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (735)
+### Content-Specific UI Screens & Modals (`src/components/`) (738)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1078,6 +1081,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/developmentScreenStoreProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/DeviceCapabilityCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/DeviceCapabilityCardBody.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/DeviceCapabilityCardCopy.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/DeviceCapabilityCardTierMatrix.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/DiagnosticsCacheRecoveryCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/DiagnosticsDatabaseHealthCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/diagnostics/DiagnosticsLogViewer.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1526,6 +1531,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesShowsHeader.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesShowsList.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/speciesDashboard/speciesShowsListCopy.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesShowWithdrawalWarning.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/SpeciesTaskListPrintButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/TaskCheckoffTray.tsx` | Content-specific React screen, panel, or modal component. |

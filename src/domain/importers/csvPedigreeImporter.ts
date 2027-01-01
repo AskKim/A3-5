@@ -185,7 +185,7 @@ function importJsonPedigreeEntry(
       }
       if (stringParents > 0) {
         warnings.push(
-          `${stringParents} parent link(s) in "${entry.baseName}" named a sire/dam as plain text, which this reader cannot link; those parents were not imported. Use nested sire/dam objects or a CSV with Sire/Dam columns.`
+          `${stringParents} parent link(s) in "${entry.baseName}" named a sire or dam as plain text, which this reader cannot link; those parents were not imported. Use a CSV with Sire and Dam columns, or a JSON file with a sire object and a dam object for each parent.`
         );
       }
       if (truncatedDepth > 0) {
@@ -398,8 +398,14 @@ function stageZipPhotos(
 
   let left = 0;
   for (const image of remaining) {
-    const parts = image.baseName.replace(/\.[^.]+$/, '').split(/[_\s]+/);
-    const owner = parts
+    const base = image.baseName.replace(/\.[^.]+$/, '');
+    // A tag can carry a hyphen (`C-9`, `AB4-01`) and a file can separate it with one (`T12-side`),
+    // so try the whole name, the underscore/space tokens (keeping a hyphenated tag whole), then
+    // each token split on underscores, spaces and hyphens.
+    const candidates = Array.from(
+      new Set([base, ...base.split(/[_\s]+/), ...base.split(/[_\s-]+/)])
+    );
+    const owner = candidates
       .map((part) => byTag.get(part.replace(/[^a-z0-9]/gi, '').toLowerCase()))
       .find((animal) => animal);
     if (!owner || !image.imageBytes) {

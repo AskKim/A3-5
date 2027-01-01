@@ -133,6 +133,10 @@ vi.mock('../../storage/storageProtection', async (importOriginal) => {
   };
 });
 
+vi.mock('../../app/ModuleHider', () => ({
+  isAppRouteEnabled: () => true,
+}));
+
 const { useSyncActions } = await import('../workspaceStore/useSyncActions');
 const { useSyncOutbox } = await import('../workspaceStore/useSyncOutbox');
 const {
