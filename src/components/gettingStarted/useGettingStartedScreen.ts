@@ -16,7 +16,7 @@ import { clearFormDraft, readFormDraft, writeFormDraft } from '../../domain/mode
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { usePlatformBridge } from '../../app/PlatformBridgeContext';
 import { shouldShowInstallReminder, usePWAInstall } from '../../app/ports/storageProtection';
-import { type GettingStartedChoice, type SampleEstimate, defaultSpeciesNames, speciesKey } from './gettingStartedShared';
+import { type GettingStartedChoice, type SampleEstimate, defaultSpeciesNames, quickStartProfiles, speciesKey } from './gettingStartedShared';
 export function useGettingStartedScreen({
   snapshot, errorMessage, deviceCapability, onComplete, onOpenImport, onApplyLowMemorySettings, onOpenSettings,
 }: {
@@ -36,10 +36,15 @@ const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
 const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
 const welcomeBackWasOpenRef = useRef(false);
 const [workspaceName, setWorkspaceName] = useState(restoredDraft?.workspaceName ?? '');
-const [selected, setSelected] = useState<string[]>(() => restoredDraft?.selected?.filter(Boolean).length ? restoredDraft.selected.filter(Boolean) : defaultSpeciesNames(snapshot.speciesProfiles) );
+const profiles = quickStartProfiles(snapshot.speciesProfiles);
+const [selected, setSelected] = useState<string[]>(() => {
+const restoredSelected = restoredDraft?.selected?.filter(Boolean) ?? [];
+const allowedKeys = new Set(profiles.map((sp) => speciesKey(sp.name)));
+const allowedSelected = restoredSelected.filter((name) => allowedKeys.has(speciesKey(name)));
+  return allowedSelected.length ? allowedSelected : defaultSpeciesNames(profiles);
+});
   // Default to the sample card per Kim's 2026-12-14 ruling; only an over-budget device falls back to empty.
 const [mode, setMode] = useState<'sample' | 'empty' | 'import'>(restoredDraft?.mode ?? 'sample');
-const profiles = snapshot.speciesProfiles;
 const [estimates, setEstimates] = useState<Record<string, SampleEstimate> | null>(null);
 const [estimatesComplete, setEstimatesComplete] = useState(false);
 const selectedRef = useRef(selected);

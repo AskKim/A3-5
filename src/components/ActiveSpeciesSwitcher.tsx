@@ -91,7 +91,7 @@ export function ActiveSpeciesSwitcher({
     getSpeciesDueCounts
   );
 
-  if (!showsSpeciesSwitcher(route)) return null;
+  if (!showsSpeciesSwitcher(route) || speciesProfiles.length <= 1) return null;
 
   const resolvedDueCounts = dueCountsBySpecies ?? liveDueCounts;
   const otherSpeciesNote = formatOtherSpeciesAttentionNote(

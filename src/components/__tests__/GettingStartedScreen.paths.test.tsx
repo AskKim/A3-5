@@ -133,19 +133,15 @@ describe('GettingStartedScreen paths', () => {
     );
   });
 
-  it('drops one of several species, keeps the last one, and switches the radio to sample', async () => {
+  it('offers only Rabbit on Quick Start Step 2, keeps it selected, and switches the radio to sample', async () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     const rabbit = screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement;
-    const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
+    expect(rabbit.checked).toBe(true);
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
 
-    fireEvent.click(goat);
-    expect(goat.checked).toBe(true);
     fireEvent.click(rabbit);
-    expect(rabbit.checked).toBe(false);
-    expect(goat.checked).toBe(true);
-    fireEvent.click(goat);
-    expect(goat.checked).toBe(true);
+    expect(rabbit.checked).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     await waitFor(() =>
@@ -161,34 +157,30 @@ describe('GettingStartedScreen paths', () => {
     ).toBe(true);
   });
 
-  it('keeps only the smallest sample herd when the full sample is over budget', async () => {
-    renderScreen({ deviceCapability: capabilityWithBudget(100) });
+  it('warns when the Rabbit sample is over budget and keeps Rabbit only', async () => {
+    renderScreen({ deviceCapability: capabilityWithBudget(1) });
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
 
     await waitFor(
       () => expect(screen.getByRole('button', { name: 'Keep only the smallest sample herd' })).toBeTruthy(),
       { timeout: 10000 }
     );
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Keep only the smallest sample herd' }));
-
-    await waitFor(
-      () =>
-        expect(
-          (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).checked
-        ).toBe(true),
-      { timeout: 10000 }
-    );
-    expect(screen.queryByRole('button', { name: 'Keep only the smallest sample herd' })).toBeNull();
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     await waitFor(
       () => expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy(),
       { timeout: 10000 }
     );
-    expect(screen.getByText(/1 of \d+ selected\. At least one species is required/)).toBeTruthy();
+    expect(screen.getByText(/1 of 1 selected\. At least one species is required/)).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
   });
 
   it('returns early from history setup when the restored step already matches history', () => {
