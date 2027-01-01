@@ -34,6 +34,7 @@ const QrCardScannerModal = lazyNamedRoute<
 function BenchTableWeightInput({
   row,
   draft,
+  unit,
   weightError,
   placeholder,
   className,
@@ -45,7 +46,7 @@ function BenchTableWeightInput({
     <input
       ref={inputRef}
       type="text"
-      inputMode="text"
+      inputMode={unit === 'lbs_oz_hash' ? 'text' : 'decimal'}
       value={draft.weightInput}
       aria-label={`New weight for ${row.name}`}
       aria-invalid={weightError ? true : undefined}
