@@ -11,6 +11,7 @@
  */
 import { Check, Eye, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
   DASHBOARD_PRESETS,
   formatDashboardPresetCaption,
@@ -36,7 +37,13 @@ export function DashboardLayoutPresetsBar({
 }: DashboardLayoutPresetsBarProps) {
   const [statusMessage, setStatusMessage] = useState('');
 
-  if (enabledBlockIds.length === 0) return null;
+  // The `tasks` block belongs to the `tasks` module: when that module is hidden its caption must
+  // not leak into the preset strip, matching the gate the rest of the dashboard uses.
+  const visibleEnabledBlockIds = enabledBlockIds.filter(
+    (blockId) => blockId !== 'tasks' || isAppRouteEnabled('tasks')
+  );
+
+  if (visibleEnabledBlockIds.length === 0) return null;
 
   const handleSelectPreset = (presetId: SelectableDashboardPresetId, label: string) => {
     onApplyPreset(presetId);
@@ -53,7 +60,7 @@ export function DashboardLayoutPresetsBar({
   // active preset when it would otherwise be dropped as a duplicate.
   const captionsSeen = new Set<string>();
   const visiblePresets = DASHBOARD_PRESETS.filter((preset) => {
-    const caption = formatDashboardPresetCaption(preset.id, enabledBlockIds);
+    const caption = formatDashboardPresetCaption(preset.id, visibleEnabledBlockIds);
     if (captionsSeen.has(caption)) return false;
     captionsSeen.add(caption);
     return true;
@@ -61,9 +68,9 @@ export function DashboardLayoutPresetsBar({
   if (activePreset !== 'custom' && !visiblePresets.some((p) => p.id === activePreset)) {
     const activePresetDef = DASHBOARD_PRESETS.find((p) => p.id === activePreset);
     if (activePresetDef) {
-      const activeCaption = formatDashboardPresetCaption(activePresetDef.id, enabledBlockIds);
+      const activeCaption = formatDashboardPresetCaption(activePresetDef.id, visibleEnabledBlockIds);
       const idx = visiblePresets.findIndex(
-        (p) => formatDashboardPresetCaption(p.id, enabledBlockIds) === activeCaption
+        (p) => formatDashboardPresetCaption(p.id, visibleEnabledBlockIds) === activeCaption
       );
       if (idx !== -1) visiblePresets[idx] = activePresetDef;
     }
@@ -79,7 +86,7 @@ export function DashboardLayoutPresetsBar({
         >
           {visiblePresets.map((preset) => {
             const isActive = activePreset === preset.id;
-            const caption = formatDashboardPresetCaption(preset.id, enabledBlockIds);
+            const caption = formatDashboardPresetCaption(preset.id, visibleEnabledBlockIds);
             return (
               <button
                 key={preset.id}

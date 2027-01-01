@@ -38,6 +38,7 @@ import { useTodayDateIso } from '../../hooks/useTodayDateIso';
 
 /** Reorderable hub blocks that belong to a module; `tasks` stays a core shell block. */
 const HUB_BLOCK_MODULE_IDS: Partial<Record<SpeciesHubBlockId, string>> = {
+  tasks: 'tasks',
   breedings: 'breeding',
   cages: 'cages',
   feed: 'feed',
