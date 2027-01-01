@@ -226,13 +226,13 @@ export function AnimalEditorSaveFeedback({
                 {sge}
               </div>
               {oorb &&
-                sge.includes('Open Recovery & Backups') && (
+                sge.includes('Rescue Toolbox') && (
                   <button
                     type="button"
                     onClick={oorb}
                     className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
                   >
-                    Open Recovery &amp; Backups
+                    Rescue Toolbox
                   </button>
                 )}
             </div>

@@ -79,7 +79,7 @@ describe('the storage warning banner', () => {
     render(<StorageWarningBanner onOpenRecoveryBackups={onOpenRecoveryBackups} />);
     act(() => reportStorageWarning('write-refused', STORAGE_WARNING_TEXT['write-refused']));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rescue Toolbox' }));
     expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('alert')).toBeTruthy();
   });
