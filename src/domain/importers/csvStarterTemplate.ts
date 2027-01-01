@@ -191,12 +191,6 @@ export type CommunityStarterPackValidation =
   | { readonly ok: true; readonly pack: CommunityStarterPack }
   | { readonly ok: false; readonly issues: readonly CommunityStarterPackIssue[] };
 
-export interface CommunityStarterPackPlan {
-  readonly additions: readonly CommunityStarterPackSpecies[];
-  readonly alreadyPresent: readonly string[];
-  readonly previewLines: readonly string[];
-}
-
 const COMMUNITY_PACK_TOP_KEYS: ReadonlySet<string> = new Set([
   'format',
   'version',
@@ -447,32 +441,4 @@ export function validateCommunityStarterPackText(text: string): CommunityStarter
       species,
     },
   };
-}
-
-/**
- * Builds the preview and the import plan for an accepted pack. A species the workspace already has
- * is listed as present and never added, so an import cannot overwrite the keeper's own profile.
- */
-export function planCommunityStarterPackImport(
-  existingSpeciesNames: readonly string[],
-  pack: CommunityStarterPack
-): CommunityStarterPackPlan {
-  const existing = new Set(existingSpeciesNames.map((entry) => entry.trim().toLowerCase()));
-  const additions: CommunityStarterPackSpecies[] = [];
-  const alreadyPresent: string[] = [];
-  for (const entry of pack.species) {
-    if (existing.has(entry.name.toLowerCase())) alreadyPresent.push(entry.name);
-    else additions.push(entry);
-  }
-  const previewLines: string[] = [
-    `${pack.name}: ${pack.species.length} species.`,
-    additions.length > 0
-      ? `This would add ${additions.map((entry) => entry.name).join(', ')}.`
-      : 'This would add no species.',
-    alreadyPresent.length > 0
-      ? `These are already in your workspace and would stay as they are: ${alreadyPresent.join(', ')}.`
-      : 'Every species in this pack is new to your workspace.',
-    'Nothing is saved until you choose to add it.',
-  ];
-  return { additions, alreadyPresent, previewLines };
 }
