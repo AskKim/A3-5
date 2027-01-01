@@ -1387,7 +1387,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     fireEvent.click(rebuildButton);
     expect(onPurgeCorruptedCaches).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: /Create & verify backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Verify backup/i }));
     await waitFor(() => expect(onCreateVerifiedPreUpgradeBackup).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toMatch(
@@ -1410,7 +1410,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     expect(screen.queryByRole('alert')).toBeNull();
 
     onCreateVerifiedPreUpgradeBackup.mockResolvedValueOnce(null);
-    fireEvent.click(screen.getByRole('button', { name: /Create & verify backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Verify backup/i }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Backup not verified/i));
     fireEvent.change(phraseInput, {
       target: { value: DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db },
@@ -1477,7 +1477,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       backupFilename: null,
     }));
     renderPanel({ onPurgeCorruptedCaches });
-    fireEvent.click(screen.getByRole('button', { name: /Create & verify backup/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Verify backup/i }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toMatch(/No verified backup check/i)
     );

@@ -75,7 +75,7 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
     : 'Device Storage, Photo Space & Cache Recovery';
   const subtitle = showLogsSections
     ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
-    : 'Check photo space, scan records or clear old caches.';
+    : 'Photos, records and cache checks.';
 
   return (
     <section
@@ -97,7 +97,7 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
               <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                 {showLogsSections
                   ? `${entries.length} log${entries.length === 1 ? '' : 's'} · ${errorEntriesCountForHeader} error${errorEntriesCountForHeader === 1 ? '' : 's'}`
-                  : `${(snapshot.animalPhotos ?? []).length} photo${(snapshot.animalPhotos ?? []).length === 1 ? '' : 's'} · health · cache`}
+                  : `${(snapshot.animalPhotos ?? []).length} photo${(snapshot.animalPhotos ?? []).length === 1 ? '' : 's'} `}
               </span>
             </div>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">{subtitle}</p>

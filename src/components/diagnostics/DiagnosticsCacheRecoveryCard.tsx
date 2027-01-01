@@ -99,7 +99,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
   const clearOldFiles = () =>
     run(1, async () => {
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        say(1, false, 'You are offline. Nothing was cleared.');
+        say(1, false, 'Offline. Nothing was cleared.');
         return;
       }
       const res = await purge(false);
@@ -134,7 +134,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
 
   const verifyBackup = () => {
     if (!onCreateVerifiedPreUpgradeBackup) {
-      say(3, false, 'No verified backup check here. Tick override to rebuild without one.');
+      say(3, false, 'No verified backup check here. Tick override to rebuild.');
       return;
     }
     setBackupBusy(true);
@@ -170,7 +170,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
         say(
           3,
           false,
-          'Low space. Nothing rebuilt. Tick override and "Proceed without a backup copy" to continue.'
+          'Low space. Nothing rebuilt. Tick override and "Proceed without a backup copy".'
         );
         return;
       }
@@ -247,7 +247,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
             onClick={verifyBackup}
             className={BTN}
           >
-            Create &amp; verify backup
+            Verify backup
           </button>
           <label className={CHECK}>
             <input
@@ -298,7 +298,6 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
 
         <li className={RUNG}>
           <div className={TITLE}>Rung 4 — Start over (factory reset)</div>
-          <p className={MUTED}>Erases everything in this browser.</p>
           <Suspense fallback={null}>
             <FactoryResetPanel snapshot={snapshot} testId="maintenance-factory-reset" />
           </Suspense>
