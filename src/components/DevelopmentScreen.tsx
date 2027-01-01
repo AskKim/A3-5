@@ -184,6 +184,7 @@ export function DevelopmentScreen(props: DevelopmentScreenProps) {
       {sMt && (
         <MaintenanceWorkspace
           {...swp}
+          onCreateVerifiedPreUpgradeBackup={onCreateVerifiedPreUpgradeBackup}
           baseId={s.baseId}
           adminOn={adminOn}
           subunitOpen={s.subunitOpen}

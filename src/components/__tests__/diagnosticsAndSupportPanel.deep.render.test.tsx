@@ -1272,120 +1272,234 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     expect(screen.getByText(/Relinked two orphaned parents/i)).toBeTruthy();
   });
 
-  it('resets the database connection and purges caches with and without a retained backup', async () => {
-    const onResetDatabaseConnection = vi.fn(async () => undefined);
-    const onPurgeCorruptedCaches = vi.fn(
-      async (_options: { downloadBackupFirst: boolean; rebuildLocalDb: boolean }) => ({
-        cachesCleared: 2,
-        serviceWorkersUnregistered: 1,
-        backupFilename: 'pedigree-backup-2026.zip',
-      })
-    );
-    renderPanel({ onResetDatabaseConnection, onPurgeCorruptedCaches });
+  it('runs rung 1 and rung 2 safe actions and reports failures without a success line', async () => {
+    const onPurgeCorruptedCaches = vi.fn<
+      (options: { downloadBackupFirst: boolean; rebuildLocalDb: boolean }) => Promise<{
+        cachesCleared: number;
+        serviceWorkersUnregistered: number;
+        backupFilename: string | null;
+        backupFailed?: boolean;
+      }>
+    >(async () => ({
+      cachesCleared: 2,
+      serviceWorkersUnregistered: 1,
+      backupFilename: 'pedigree-backup-2026.zip',
+      backupFailed: false,
+    }));
+    renderPanel({ onPurgeCorruptedCaches });
 
-    const resetAnswer = deferred<undefined>();
-    onResetDatabaseConnection.mockReturnValueOnce(resetAnswer.promise);
-    const listCallsBeforeReset = mocks.listDiagnosticLogs.mock.calls.length;
-    const summaryCallsBeforeReset = mocks.getDiagnosticSummary.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Reconnect Device Storage \(Keep Data\)/i }));
-    await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(1));
-    expect(onResetDatabaseConnection.mock.results[0]?.value).toBe(resetAnswer.promise);
-    await act(async () => {
-      resetAnswer.resolve(undefined);
-      await resetAnswer.promise;
-    });
-    await settleRefresh(listCallsBeforeReset, summaryCallsBeforeReset);
-    expect(screen.getByRole('status').textContent).toMatch(/closed and re-opened/i);
+    const rungTitles = screen.getAllByText(/^Rung [1-4] —/).map((el) => el.textContent?.slice(0, 6));
+    expect(rungTitles).toEqual(['Rung 1', 'Rung 2', 'Rung 3', 'Rung 4']);
+    expect(screen.getByRole('button', { name: /Clear old app files/i }).className).toContain(
+      'min-h-[44px]'
+    );
+    expect(screen.getByRole('button', { name: /Clear caches/i }).className).toContain(
+      'min-h-[44px]'
+    );
 
     const purgeAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
     onPurgeCorruptedCaches.mockReturnValueOnce(purgeAnswer.promise);
-    const listCallsBeforePurge = mocks.listDiagnosticLogs.mock.calls.length;
-    const summaryCallsBeforePurge = mocks.getDiagnosticSummary.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Purge Stale Caches \+ Retain Backup/i }));
-    expect(onPurgeCorruptedCaches).not.toHaveBeenCalled();
-    const purgeConfirm = screen.getByRole('button', { name: /Confirm Purge Caches/i });
-    expect(purgeConfirm.parentElement?.parentElement?.textContent).toMatch(
-      /clears stale app caches and unregisters service workers/i
+    fireEvent.click(screen.getByRole('button', { name: /Clear caches/i }));
+    await waitFor(() =>
+      expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
+        downloadBackupFirst: true,
+        rebuildLocalDb: false,
+      })
     );
-    expect(purgeConfirm.parentElement?.parentElement?.textContent).toMatch(
-      /keeps all herd records and photos.*retains a timestamped backup file/i
-    );
-    fireEvent.click(purgeConfirm);
-    await waitFor(() => expect(onPurgeCorruptedCaches).toHaveBeenCalledTimes(1));
-    expect(onPurgeCorruptedCaches.mock.results[0]?.value).toBe(purgeAnswer.promise);
-    expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
-      downloadBackupFirst: true,
-      rebuildLocalDb: false,
-    });
     await act(async () => {
       purgeAnswer.resolve({
         cachesCleared: 2,
         serviceWorkersUnregistered: 1,
         backupFilename: 'pedigree-backup-2026.zip',
+        backupFailed: false,
       });
       await purgeAnswer.promise;
     });
-    await settleRefresh(listCallsBeforePurge, summaryCallsBeforePurge);
-    expect(screen.getByRole('status').textContent).toMatch(
-      /retained backup pedigree-backup-2026\.zip/i
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(
+        /Cleared 2 cache\(s\).*Backup: pedigree-backup-2026\.zip/i
+      )
     );
 
-    onResetDatabaseConnection.mockRejectedValueOnce(new Error('Handle is wedged'));
-    fireEvent.click(screen.getByRole('button', { name: /Reconnect Device Storage \(Keep Data\)/i }));
-    await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(2));
-    await act(async () => {
-      await Promise.resolve(onResetDatabaseConnection.mock.results[1]?.value).catch(
-        () => undefined
-      );
+    mocks.state.quota = 'blocked';
+    fireEvent.click(screen.getByRole('button', { name: /Clear caches/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Low space|Free space is too low/i));
+    expect(onPurgeCorruptedCaches).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    mocks.state.quota = 'ok';
+    onPurgeCorruptedCaches.mockResolvedValueOnce({
+      cachesCleared: 1,
+      serviceWorkersUnregistered: 0,
+      backupFilename: null,
+      backupFailed: true,
     });
-    expect(screen.getByRole('status').textContent).toContain('Handle is wedged');
+    fireEvent.click(screen.getByRole('button', { name: /Clear caches/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/safety copy failed/i));
+    expect(screen.queryByRole('status')).toBeNull();
+
+    onPurgeCorruptedCaches.mockRejectedValueOnce(new Error('Cache purge failed.'));
+    fireEvent.click(screen.getByRole('button', { name: /Clear caches/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Cache purge failed.'));
   });
 
-  it('arms the local rebuild only with the exact phrase', async () => {
+  it('never shows a rung 1 success banner when old app files clear without a safety copy', async () => {
+    const onPurgeCorruptedCaches = vi.fn(async () => ({
+      cachesCleared: 2,
+      serviceWorkersUnregistered: 1,
+      backupFilename: null,
+      backupFailed: true,
+    }));
+    renderPanel({ onPurgeCorruptedCaches });
+    fireEvent.click(screen.getByRole('button', { name: /Clear old app files/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/safety copy failed/i));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/Old app files cleared\./i)).toBeNull();
+  });
+
+  it('blocks Rung 3 without a verified backup, and never shows success when the backup step fails', async () => {
+    const onPurgeCorruptedCaches = vi.fn(async () => ({
+      cachesCleared: 3,
+      serviceWorkersUnregistered: 1,
+      backupFilename: null,
+      backupFailed: false,
+    }));
+    const onCreateVerifiedPreUpgradeBackup = vi.fn<
+      () => Promise<{ verified: boolean; checksumSha256: string; fileName: string } | null>
+    >(async () => ({
+      verified: true,
+      checksumSha256: 'a'.repeat(64),
+      fileName: 'pedigree-pre-upgrade-backup-test.json',
+    }));
+    renderPanel({ onPurgeCorruptedCaches, onCreateVerifiedPreUpgradeBackup });
+
+    const phraseInput = screen.getByLabelText(/Type REBUILD DB to confirm/i);
+    expect(phraseInput.getAttribute('autoCorrect')).toBe('off');
+    expect(phraseInput.getAttribute('autoCapitalize')).toBe('none');
+    expect(phraseInput.getAttribute('spellCheck')).toBe('false');
+    expect(phraseInput.className).toContain('min-h-[44px]');
+
+    const rebuildButton = screen.getByRole('button', { name: /Rebuild local database/i });
+    fireEvent.change(phraseInput, {
+      target: { value: DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db },
+    });
+    expect(rebuildButton.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(rebuildButton);
+    expect(onPurgeCorruptedCaches).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Verify backup/i }));
+    await waitFor(() => expect(onCreateVerifiedPreUpgradeBackup).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(
+        /Verified backup: pedigree-pre-upgrade-backup-test\.json/i
+      )
+    );
+    expect(rebuildButton.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(rebuildButton);
+    await waitFor(() =>
+      expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
+        downloadBackupFirst: false,
+        rebuildLocalDb: true,
+      })
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(
+        /Local database rebuilt\. Verified backup: pedigree-pre-upgrade-backup-test\.json/i
+      )
+    );
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    onCreateVerifiedPreUpgradeBackup.mockResolvedValueOnce(null);
+    fireEvent.click(screen.getByRole('button', { name: /Verify backup/i }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Backup not verified/i));
+    fireEvent.change(phraseInput, {
+      target: { value: DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db },
+    });
+    expect(rebuildButton.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /I have no verified backup/i }));
+    expect(rebuildButton.hasAttribute('disabled')).toBe(false);
+    onPurgeCorruptedCaches.mockResolvedValueOnce({
+      cachesCleared: 3,
+      serviceWorkersUnregistered: 1,
+      backupFilename: null,
+      backupFailed: true,
+    });
+    fireEvent.click(rebuildButton);
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toMatch(/safety backup failed/i)
+    );
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText(/Retained /)).toBeNull();
+  });
+
+  it('stops a Rung 3 rebuild when space is short unless the keeper also chooses no backup copy', async () => {
+    const onPurgeCorruptedCaches = vi.fn(async () => ({
+      cachesCleared: 2,
+      serviceWorkersUnregistered: 1,
+      backupFilename: null,
+      backupFailed: false,
+    }));
+    renderPanel({
+      onPurgeCorruptedCaches,
+      onCreateVerifiedPreUpgradeBackup: vi.fn<
+        () => Promise<{ verified: boolean; checksumSha256: string; fileName: string } | null>
+      >(async () => null),
+    });
+    mocks.state.quota = 'blocked';
+    fireEvent.change(screen.getByLabelText(/Type REBUILD DB to confirm/i), {
+      target: { value: DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db },
+    });
+    fireEvent.click(screen.getByRole('checkbox', { name: /I have no verified backup/i }));
+    const rebuildButton = screen.getByRole('button', { name: /Rebuild local database/i });
+    expect(rebuildButton.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(rebuildButton);
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Low space|Free space is too low/i));
+    expect(onPurgeCorruptedCaches).not.toHaveBeenCalled();
+    expect(screen.queryByRole('status')).toBeNull();
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Proceed without a backup copy/i }));
+    fireEvent.click(rebuildButton);
+    await waitFor(() =>
+      expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
+        downloadBackupFirst: false,
+        rebuildLocalDb: true,
+      })
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(/rebuilt without a backup copy/i)
+    );
+  });
+
+  it('keeps Rung 3 blocked when a verified backup check is not available', async () => {
     const onPurgeCorruptedCaches = vi.fn(async () => ({
       cachesCleared: 3,
       serviceWorkersUnregistered: 1,
       backupFilename: null,
     }));
     renderPanel({ onPurgeCorruptedCaches });
-
-    fireEvent.click(screen.getByRole('button', { name: /Rebuild Device Storage \(Backup First\)/i }));
-    const phraseInput = screen.getByLabelText(/Type confirmation phrase to rebuild Device Storage/i);
-
-    fireEvent.change(phraseInput, { target: { value: 'wrong phrase' } });
-    expect(
-      screen.getByRole('button', { name: /Download Backup & Rebuild Storage/i }).hasAttribute('disabled')
-    ).toBe(true);
-
-    fireEvent.change(phraseInput, {
+    fireEvent.click(screen.getByRole('button', { name: /Verify backup/i }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toMatch(/No verified backup check/i)
+    );
+    fireEvent.change(screen.getByLabelText(/Type REBUILD DB to confirm/i), {
       target: { value: DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db },
     });
-    const confirm = screen.getByRole('button', { name: /Download Backup & Rebuild Storage/i });
-    await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false));
+    expect(
+      screen.getByRole('button', { name: /Rebuild local database/i }).hasAttribute('disabled')
+    ).toBe(true);
+    expect(onPurgeCorruptedCaches).not.toHaveBeenCalled();
+  });
 
-    const rebuildAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
-    onPurgeCorruptedCaches.mockReturnValueOnce(rebuildAnswer.promise);
-    const listCallsBeforeRebuild = mocks.listDiagnosticLogs.mock.calls.length;
-    const summaryCallsBeforeRebuild = mocks.getDiagnosticSummary.mock.calls.length;
-    fireEvent.click(confirm);
-    await waitFor(() =>
-      expect(onPurgeCorruptedCaches).toHaveBeenCalledWith({
-        downloadBackupFirst: true,
-        rebuildLocalDb: true,
-      })
-    );
-    expect(onPurgeCorruptedCaches.mock.results[0]?.value).toBe(rebuildAnswer.promise);
-    await act(async () => {
-      rebuildAnswer.resolve({
-        cachesCleared: 3,
-        serviceWorkersUnregistered: 1,
-        backupFilename: null,
-      });
-      await rebuildAnswer.promise;
-    });
-    await settleRefresh(listCallsBeforeRebuild, summaryCallsBeforeRebuild);
-    expect(screen.getByRole('status').textContent).toMatch(/rebuilt Device Storage cleanly/i);
-    expect(screen.queryByLabelText(/Type confirmation phrase/i)).toBeNull();
+  it('places Rung 4 start-over with a plain typed confirmation', async () => {
+    renderPanel();
+    expect(screen.getByText('Rung 4 — Start over (factory reset)')).toBeTruthy();
+    await screen.findByTestId('maintenance-factory-reset');
+    fireEvent.click(screen.getByRole('button', { name: /Erase everything in this browser/i }));
+    const input = screen.getByPlaceholderText(DESTRUCTIVE_CONFIRM_PHRASES.erase_everything);
+    expect(input.getAttribute('autoCorrect')).toBe('off');
+    expect(input.getAttribute('autoCapitalize')).toBe('none');
+    expect(input.getAttribute('spellCheck')).toBe('false');
+    expect(input.className).toContain('min-h-[44px]');
   });
 
   it('honours the visibleSections and collapsible props', () => {

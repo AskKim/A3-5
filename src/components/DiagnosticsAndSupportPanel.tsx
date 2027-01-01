@@ -23,7 +23,6 @@ import { DiagnosticsStorageCard } from './diagnostics/DiagnosticsStorageCard';
 import { DiagnosticsRetentionCard } from './diagnostics/DiagnosticsRetentionCard';
 import { DiagnosticsSupportExportCard } from './diagnostics/DiagnosticsSupportExportCard';
 import { DiagnosticsLogViewer } from './diagnostics/DiagnosticsLogViewer';
-import { DiagnosticsPhotoPrunerCard } from './diagnostics/DiagnosticsPhotoPrunerCard';
 import { DiagnosticsDatabaseHealthCard } from './diagnostics/DiagnosticsDatabaseHealthCard';
 import { DiagnosticsCacheRecoveryCard } from './diagnostics/DiagnosticsCacheRecoveryCard';
 import { SaveFailureNotice } from './SaveFailureNotice';
@@ -70,6 +69,13 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
     showLogsSections,
     snapshot,
   } = bindings;
+  const { onCreateVerifiedPreUpgradeBackup } = props;
+  const heading = showLogsSections
+    ? 'Crash Logs and Bug Reports'
+    : 'Device Storage, Photo Space & Cache Recovery';
+  const subtitle = showLogsSections
+    ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
+    : 'Photos, records and cache checks.';
 
   return (
     <section
@@ -86,21 +92,15 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
-                {showLogsSections
-                  ? 'Crash Logs and Bug Reports'
-                  : 'Device Storage, Photo Space & Cache Recovery'}
+                {heading}
               </h2>
               <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                 {showLogsSections
                   ? `${entries.length} log${entries.length === 1 ? '' : 's'} · ${errorEntriesCountForHeader} error${errorEntriesCountForHeader === 1 ? '' : 's'}`
-                  : `${(snapshot.animalPhotos ?? []).length} photo${(snapshot.animalPhotos ?? []).length === 1 ? '' : 's'} · Herd health · Cache recovery`}
+                  : `${(snapshot.animalPhotos ?? []).length} photo${(snapshot.animalPhotos ?? []).length === 1 ? '' : 's'} `}
               </span>
             </div>
-            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-              {showLogsSections
-                ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
-                : 'Check photo space, scan records, reset connections, or clear old app caches safely.'}
-            </p>
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">{subtitle}</p>
           </div>
           <span className="inline-flex items-center gap-1.5 shrink-0 text-xs font-semibold text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
             <Bug className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -115,15 +115,9 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
-              {showLogsSections
-                ? 'Crash Logs and Bug Reports'
-                : 'Database Health, Photo Pruner & Cache Recovery'}
+              {heading}
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-              {showLogsSections
-                ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
-                : 'Check photo space, scan records, reset connections, or clear old app caches safely.'}
-            </p>
+            <p className="text-xs text-[var(--workspace-muted)] mt-0.5">{subtitle}</p>
           </div>
           <Bug className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
         </div>
@@ -143,10 +137,12 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
 
           {showMaintenanceSections && (
             <>
-              <DiagnosticsPhotoPrunerCard {...bindings} />
+              <DiagnosticsCacheRecoveryCard
+                {...bindings}
+                onCreateVerifiedPreUpgradeBackup={onCreateVerifiedPreUpgradeBackup}
+              />
               <DiagnosticsDatabaseHealthCard {...bindings} />
               <SaveFailureNotice scope="diagnostics" />
-              <DiagnosticsCacheRecoveryCard {...bindings} />
             </>
           )}
         </>

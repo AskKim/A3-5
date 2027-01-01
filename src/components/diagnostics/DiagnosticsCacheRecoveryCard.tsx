@@ -4,17 +4,16 @@
  */
 
 /**
- * PART 1 — FOR HUMANS: Device Storage connection reset and stuck-cache recovery.
- * PART 2 — FOR AI / DEVELOPERS: `DiagnosticsCacheRecoveryCard` moved verbatim out of `DiagnosticsAndSupportPanel`; it takes
- * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
+ * PART 1 — FOR HUMANS: The reset ladder for the Rescue Toolbox. Four rungs, safest to most drastic.
+ * PART 2 — FOR AI / DEVELOPERS: `DiagnosticsCacheRecoveryCard` renders the four-rung reset ladder
+ * (clear old app files and refresh, compact photos and clear caches, rebuild the local database
+ * behind a verified-backup gate, and the shared start-over panel). It takes the diagnostics
+ * bindings and renders only.
  */
-import { useState } from 'react';
-import {
-  RefreshCw,
-  RotateCcw,
-} from 'lucide-react';
+import { lazy, Suspense, useState } from 'react';
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 import { ScopedCacheResetPanel } from './ScopedCacheResetPanel';
+import { DiagnosticsPhotoPrunerCard } from './DiagnosticsPhotoPrunerCard';
 
 import {
   DESTRUCTIVE_CONFIRM_PHRASES,
@@ -27,270 +26,285 @@ import {
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
 
-const RECOVERY_ACTION =
-  'min-h-[40px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5 disabled:opacity-50';
-const CONFIRM_BOX =
-  'p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs';
-const CONFIRM_PRIMARY =
-  'min-h-[34px] px-3 py-1 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-[11px] font-semibold disabled:opacity-45';
-const CONFIRM_CANCEL =
-  'min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]';
+const FactoryResetPanel = lazy(() =>
+  import('../FactoryResetPanel').then((module) => ({ default: module.FactoryResetPanel }))
+);
 
-type DiagnosticsCacheRecoveryCardProps = Pick<
-  DiagnosticsBindings,
-  | 'actionLock'
-  | 'busyAction'
-  | 'confirmRebuildDb'
-  | 'onPurgeCorruptedCaches'
-  | 'onRefreshStorageStatus'
-  | 'onResetDatabaseConnection'
-  | 'rebuildConfirmPhrase'
-  | 'recoveryFeedback'
-  | 'refreshDiagnostics'
-  | 'setConfirmRebuildDb'
-  | 'setRebuildConfirmPhrase'
-  | 'setRecoveryFeedback'
-  | 'snapshot'
-  | 'totalPhotoBytes'
->;
+const BTN =
+  'min-h-[44px] px-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold disabled:opacity-50';
+const RUNG =
+  'p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3';
+const TITLE = 'text-xs font-semibold text-[var(--workspace-ink)]';
+const MUTED = 'text-xs text-[var(--workspace-muted)]';
+const CHECK = 'flex items-center gap-2 min-h-[44px] text-xs text-[var(--workspace-ink)]';
+const INPUT =
+  'w-full min-h-[44px] px-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs';
+const OKBOX =
+  'p-2.5 rounded-lg border text-xs bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]';
+const BADBOX =
+  'p-2.5 rounded-lg border text-xs bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]';
+
+type Rung = 1 | 2 | 3;
+type Feedback = { rung: Rung; ok: boolean; text: string };
+type DiagnosticsCacheRecoveryCardProps = DiagnosticsBindings & {
+  onCreateVerifiedPreUpgradeBackup?: () => Promise<{
+    verified: boolean;
+    checksumSha256: string;
+    fileName: string;
+  } | null>;
+};
 
 export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCardProps) {
   const {
     actionLock,
+    basePanelId,
     busyAction,
-    confirmRebuildDb,
+    onCreateVerifiedPreUpgradeBackup,
     onPurgeCorruptedCaches,
     onRefreshStorageStatus,
-    onResetDatabaseConnection,
-    rebuildConfirmPhrase,
-    recoveryFeedback,
     refreshDiagnostics,
-    setConfirmRebuildDb,
-    setRebuildConfirmPhrase,
-    setRecoveryFeedback,
     snapshot,
     totalPhotoBytes,
   } = props;
 
-  const [confirmPurgeCaches, setConfirmPurgeCaches] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [verified, setVerified] = useState<string | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [override, setOverride] = useState(false);
+  const [noBackupOk, setNoBackupOk] = useState(false);
+  const [phrase, setPhrase] = useState('');
+
+  const phraseOk = isDestructiveActionConfirmationValid('rebuild_local_db', phrase);
+  const canRebuild = phraseOk && (verified !== null || override) && !busyAction && !backupBusy;
+  const say = (rung: Rung, ok: boolean, text: string) => setFeedback({ rung, ok, text });
+  const run = (rung: Rung, fn: () => Promise<void>) =>
+    void actionLock.runLocked(async () => {
+      setFeedback(null);
+      try {
+        await fn();
+      } catch (err) {
+        // The ladder reports this failure in its own alert line.
+        say(rung, false, err instanceof Error ? err.message : 'Action failed.');
+      }
+    });
+  const purge = (rebuildLocalDb: boolean) =>
+    onPurgeCorruptedCaches({ downloadBackupFirst: true, rebuildLocalDb });
+  const quotaCheck = () =>
+    verifyStorageQuotaForDiagnosticAction({
+      operation: 'cache_purge_rebuild',
+      operationLabel: 'Reset ladder',
+      estimatedRequiredBytes: totalPhotoBytes + snapshot.animals.length * 1024 + 256 * 1024,
+      requiresOpfsPreferred: true,
+    });
+
+  const clearOldFiles = () =>
+    run(1, async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        say(1, false, 'Offline. Nothing was cleared.');
+        return;
+      }
+      const res = await purge(false);
+      if (res.backupFailed) {
+        say(1, false, 'Old app files cleared; safety copy failed. Reload.');
+        return;
+      }
+      say(1, true, 'Old app files cleared. Refreshing…');
+      window.location.reload();
+    });
+
+  const clearCaches = () =>
+    run(2, async () => {
+      const quota = await quotaCheck();
+      if (!quota.allowed) {
+        say(2, false, 'Low space. Nothing was cleared.');
+        return;
+      }
+      const res = await purge(false);
+      if (res.backupFailed) {
+        say(2, false, `Cleared ${res.cachesCleared} cache(s), but the safety copy failed.`);
+        return;
+      }
+      say(
+        2,
+        true,
+        `Cleared ${res.cachesCleared} cache(s) and ${res.serviceWorkersUnregistered} worker(s).${
+          res.backupFilename ? ` Backup: ${res.backupFilename}.` : ''
+        }`
+      );
+    });
+
+  const verifyBackup = () => {
+    if (!onCreateVerifiedPreUpgradeBackup) {
+      say(3, false, 'No verified backup check here. Tick override to rebuild.');
+      return;
+    }
+    setBackupBusy(true);
+    setFeedback(null);
+    void (async () => {
+      try {
+        const res = await onCreateVerifiedPreUpgradeBackup();
+        if (res && res.verified) {
+          setVerified(res.fileName);
+          setOverride(false);
+          say(3, true, `Verified backup: ${res.fileName}.`);
+        } else {
+          setVerified(null);
+          say(3, false, 'Backup not verified. Nothing rebuilt.');
+        }
+      } catch {
+        // The ladder reports this failure in its own alert line.
+        setVerified(null);
+        say(3, false, 'Backup check failed. Nothing rebuilt.');
+      } finally {
+        setBackupBusy(false);
+      }
+    })();
+  };
+
+  const rebuild = () =>
+    run(3, async () => {
+      if (!phraseOk || (!verified && !override)) {
+        say(3, false, 'Phrase or backup missing.');
+        return;
+      }
+      const quota = await quotaCheck();
+      if (!quota.allowed && !verified && !(override && noBackupOk)) {
+        say(
+          3,
+          false,
+          'Low space. Nothing rebuilt. Tick override and "Proceed without a backup copy".'
+        );
+        return;
+      }
+      const downloadBackupFirst = quota.allowed && !verified;
+      const res = await onPurgeCorruptedCaches({ downloadBackupFirst, rebuildLocalDb: true });
+      const hadVerified = verified;
+      setPhrase('');
+      setOverride(false);
+      setNoBackupOk(false);
+      setVerified(null);
+      if (res.backupFailed) {
+        say(3, false, 'Local database rebuilt, but the safety backup failed.');
+        return;
+      }
+      say(
+        3,
+        true,
+        hadVerified
+          ? `Local database rebuilt. Verified backup: ${hadVerified}.`
+          : res.backupFilename
+            ? `Local database rebuilt. Backup: ${res.backupFilename}.`
+            : downloadBackupFirst
+              ? 'Local database rebuilt. No backup saved.'
+              : 'Local database rebuilt without a backup copy.'
+      );
+    });
+
+  const note = (rung: Rung) =>
+    feedback?.rung === rung ? (
+      <div
+        role={feedback.ok ? 'status' : 'alert'}
+        className={feedback.ok ? OKBOX : BADBOX}
+      >
+        {feedback.text}
+      </div>
+    ) : null;
 
   return (
     <>
-      {/* Device Storage Connection & Stuck Cache Recovery (Backup-First) */}
-      <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
-        <div>
-          <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-            Device Storage Connection &amp; Stuck Cache Recovery
-          </div>
-          <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-            Fixes stuck Device Storage links or old app caches while keeping your saved records
-            safe and saving a dated backup on this device.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button
-            type="button"
-            disabled={busyAction}
-            onClick={() =>
-              void actionLock.runLocked(async () => {
-                setRecoveryFeedback(null);
-                try {
-                  await onResetDatabaseConnection();
-                  setRecoveryFeedback(
-                    'Device Storage connection closed and re-opened with all animals and photos intact.'
-                  );
-                  await refreshDiagnostics();
-                } catch (err) {
-                  // The card's feedback line reports this failure, so nothing else is recorded.
-                  setRecoveryFeedback(
-                    err instanceof Error ? err.message : 'Device Storage connection reset failed.'
-                  );
-                }
-              })
-            }
-            className={RECOVERY_ACTION}
-          >
-            <RefreshCw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            Reconnect Device Storage (Keep Data)
+      <h3 className="font-display text-base font-semibold text-[var(--workspace-ink)] mb-3">Reset ladder</h3>
+      <ol className="space-y-3">
+        <li className={RUNG}>
+          <div className={TITLE}>Rung 1 — Clear old app files and refresh the shell</div>
+          <p className={MUTED}>Keeps every record.</p>
+          <button type="button" disabled={busyAction} onClick={clearOldFiles} className={BTN}>
+            Clear old app files &amp; refresh shell
           </button>
+          {note(1)}
+        </li>
 
-          <button
-            type="button"
-            disabled={busyAction}
-            onClick={() => setConfirmPurgeCaches(true)}
-            className={RECOVERY_ACTION}
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            Purge Stale Caches + Retain Backup
+        <li className={RUNG}>
+          <div className={TITLE}>Rung 2 — Compact photos and clear caches</div>
+          <p className={MUTED}>Keeps all text and animals.</p>
+          <DiagnosticsPhotoPrunerCard {...props} />
+          <button type="button" disabled={busyAction} onClick={clearCaches} className={BTN}>
+            Clear caches
           </button>
-        </div>
-
-        {confirmPurgeCaches && (
-          <div className={CONFIRM_BOX}>
-            <p className="text-[11px] font-medium text-[var(--workspace-ink)]">
-              This clears stale app caches and unregisters service workers. It keeps all herd
-              records and photos and retains a timestamped backup file when quota allows.
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={busyAction}
-                onClick={() =>
-                  void actionLock.runLocked(async () => {
-                    setRecoveryFeedback(null);
-                    try {
-                      const quotaCheck = await verifyStorageQuotaForDiagnosticAction({
-                        operation: 'cache_purge_rebuild',
-                        operationLabel: 'Purge Stale Caches + Retain Backup',
-                        estimatedRequiredBytes:
-                          totalPhotoBytes + snapshot.animals.length * 1024 + 256 * 1024,
-                        requiresOpfsPreferred: true,
-                      });
-                      const shouldDownloadFirst = quotaCheck.allowed;
-                      const res = await onPurgeCorruptedCaches({
-                        downloadBackupFirst: shouldDownloadFirst,
-                        rebuildLocalDb: false,
-                      });
-                      setConfirmPurgeCaches(false);
-                      if (onRefreshStorageStatus) void onRefreshStorageStatus();
-                      setRecoveryFeedback(
-                        `Cleared ${res.cachesCleared} app cache(s) & ${res.serviceWorkersUnregistered} service worker(s), kept all herd records${
-                          res.backupFailed
-                            ? ', pre-purge backup failed.'
-                            : res.backupFilename
-                              ? `, and retained backup ${res.backupFilename}.`
-                              : shouldDownloadFirst
-                                ? '.'
-                                : ' (skipped pre-purge ZIP staging due to tight browser quota).'
-                        }`
-                      );
-                      await refreshDiagnostics();
-                    } catch (err) {
-                      // The card's feedback line reports this failure, so nothing else is recorded.
-                      setRecoveryFeedback(
-                        err instanceof Error ? err.message : 'Cache purge failed.'
-                      );
-                    }
-                  })
-                }
-                className={CONFIRM_PRIMARY}
-              >
-                Confirm Purge Caches
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmPurgeCaches(false)}
-                className={CONFIRM_CANCEL}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Scoped cache reset, owned by the hidden-by-default `scoped-cache-reset` module. */}
-        {isModulePanelOn('scoped-cache-reset') && (
-          <ScopedCacheResetPanel
-            onRefreshStorageStatus={onRefreshStorageStatus}
-            refreshDiagnostics={refreshDiagnostics}
-          />
-        )}
-
-        <div className="pt-2 border-t border-[var(--workspace-border)]/70">
-          {!confirmRebuildDb ? (
-            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span className="text-[var(--workspace-muted)]">
-                Only if Device Storage is damaged:
-              </span>
-              <button
-                type="button"
-                disabled={busyAction}
-                onClick={() => {
-                  setRebuildConfirmPhrase('');
-                  setConfirmRebuildDb(true);
-                }}
-                className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
-              >
-                Rebuild Device Storage (Backup First)
-              </button>
-            </div>
-          ) : (
-            <div className={CONFIRM_BOX}>
-              <p className="text-[11px] font-medium text-[var(--workspace-ink)]">
-                This checks free Device Storage space, downloads a complete dated `.ZIP` backup to
-                this device first, then clears and rebuilds Device Storage cleanly. Type{' '}
-                <span className="font-mono font-bold">{DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}</span>{' '}
-                below to arm this action:
-              </p>
-              <input
-                type="text"
-                aria-label="Type confirmation phrase to rebuild Device Storage"
-                value={rebuildConfirmPhrase}
-                onChange={(e) => setRebuildConfirmPhrase(e.target.value)}
-                placeholder={DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}
-                className="w-full sm:w-56 min-h-[36px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs"
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={
-                    busyAction ||
-                    !isDestructiveActionConfirmationValid('rebuild_local_db', rebuildConfirmPhrase)
-                  }
-                  onClick={() =>
-                    void actionLock.runLocked(async () => {
-                      setRecoveryFeedback(null);
-                      const quotaCheck = await verifyStorageQuotaForDiagnosticAction({
-                        operation: 'cache_purge_rebuild',
-                        operationLabel: 'Rebuild Device Storage',
-                        estimatedRequiredBytes: totalPhotoBytes + snapshot.animals.length * 1024 + 256 * 1024,
-                        requiresOpfsPreferred: true,
-                      });
-                      const res = await onPurgeCorruptedCaches({
-                        downloadBackupFirst: quotaCheck.allowed,
-                        rebuildLocalDb: true,
-                      });
-                      setConfirmRebuildDb(false);
-                      setRebuildConfirmPhrase('');
-                      if (onRefreshStorageStatus) void onRefreshStorageStatus();
-                      setRecoveryFeedback(
-                        `Retained ${
-                          res.backupFilename || 'timestamped backup'
-                        }, cleared ${res.cachesCleared} cache(s), and rebuilt Device Storage cleanly. Use "Restore (.JSON / .ZIP)" in Import/Export whenever ready.`
-                      );
-                      await refreshDiagnostics();
-                    })
-                  }
-                  className={CONFIRM_PRIMARY}
-                >
-                  Download Backup &amp; Rebuild Storage
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmRebuildDb(false);
-                    setRebuildConfirmPhrase('');
-                  }}
-                  className={CONFIRM_CANCEL}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
+          {note(2)}
+          {/* Scoped cache reset, owned by the hidden-by-default `scoped-cache-reset` module. */}
+          {isModulePanelOn('scoped-cache-reset') && (
+            <ScopedCacheResetPanel
+              onRefreshStorageStatus={onRefreshStorageStatus}
+              refreshDiagnostics={refreshDiagnostics}
+            />
           )}
-        </div>
+        </li>
 
-        {recoveryFeedback && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs"
+        <li className={RUNG}>
+          <div className={TITLE}>Rung 3 — Rebuild local database</div>
+          <p className={MUTED}>Needs a verified backup or override.</p>
+          <button
+            type="button"
+            disabled={busyAction || backupBusy}
+            onClick={verifyBackup}
+            className={BTN}
           >
-            {recoveryFeedback}
-          </div>
-        )}
-      </div>
+            Verify backup
+          </button>
+          <label className={CHECK}>
+            <input
+              type="checkbox"
+              checked={override}
+              disabled={busyAction || verified !== null}
+              onChange={(event) => setOverride(event.target.checked)}
+            />
+            I have no verified backup. Rebuild anyway.
+          </label>
+          <label className={CHECK}>
+            <input
+              type="checkbox"
+              checked={noBackupOk}
+              disabled={busyAction}
+              onChange={(event) => setNoBackupOk(event.target.checked)}
+            />
+            Proceed without a backup copy.
+          </label>
+          <label
+            htmlFor={`${basePanelId}-rebuild-phrase`}
+            className="block text-xs text-[var(--workspace-ink)]"
+          >
+            Type{' '}
+            <span className="font-mono font-bold">
+              {DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}
+            </span>{' '}
+            to confirm:
+          </label>
+          <input
+            id={`${basePanelId}-rebuild-phrase`}
+            type="text"
+            value={phrase}
+            onChange={(event) => setPhrase(event.target.value)}
+            placeholder={DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            disabled={busyAction}
+            className={INPUT}
+          />
+          <button type="button" disabled={!canRebuild} onClick={rebuild} className={BTN}>
+            Rebuild local database
+          </button>
+          {note(3)}
+        </li>
+
+        <li className={RUNG}>
+          <div className={TITLE}>Rung 4 — Start over (factory reset)</div>
+          <Suspense fallback={null}>
+            <FactoryResetPanel snapshot={snapshot} testId="maintenance-factory-reset" />
+          </Suspense>
+        </li>
+      </ol>
     </>
   );
 }
