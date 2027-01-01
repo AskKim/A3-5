@@ -240,6 +240,45 @@ describe('barnSitterSheet rows', () => {
     expect(empty.html).toContain('The Free Pedigree Project');
   });
 
+  it('prints only the care notes inside the window and leaves blank sitter lines when asked', () => {
+    const animal = makeAnimal('a', { name: 'Amber' });
+    const base = {
+      species: 'Rabbit',
+      animalId: 'a',
+      type: 'Journal Note' as const,
+      title: 'Feeding',
+      weightGrams: 0,
+      showLegEarned: false,
+      createdAt: '',
+      updatedAt: '',
+    };
+    const careLogs = [
+      { ...base, id: 'in', dateIso: '2027-01-01', notes: 'Ate well' },
+      { ...base, id: 'edge', dateIso: '2026-12-30', notes: 'Water changed' },
+      { ...base, id: 'just-out', dateIso: '2026-12-29', notes: 'Too old for three days' },
+      { ...base, id: 'out', dateIso: '2026-12-01', notes: 'Old note' },
+    ] as any;
+
+    const doc = buildBarnSitterSheetHtml({
+      animals: [animal],
+      careLogs,
+      printedOnIso: '2027-01-01',
+      careWindowDays: 3,
+      sitterNoteLines: 4,
+    });
+
+    expect(doc.rows[0].recentCare.map((n) => n.notes)).toEqual(['Ate well', 'Water changed']);
+    expect(doc.html).toContain('Recent care');
+    expect(doc.html).not.toContain('Old note');
+    expect(doc.html).not.toContain('Too old for three days');
+    expect(doc.html).toContain('What happened while you were gone');
+    expect(doc.html.match(/<div class="care-note-line"><\/div>/g) ?? []).toHaveLength(4);
+
+    const plain = buildBarnSitterSheetHtml({ animals: [animal], careLogs, printedOnIso: '2027-01-01' });
+    expect(plain.rows[0].recentCare).toEqual([]);
+    expect(plain.html).not.toContain('What happened while you were gone');
+  });
+
   it('accepts positional arrays and takes contacts from the optional Settings contacts', () => {
     const animal = makeAnimal('a', { name: 'Amber', cageLocation: 'R-1' });
     const cage = { id: 'c1', species: 'Rabbit', label: 'R-1', section: 'Barn', capacity: 1, notes: '', createdAt: '', updatedAt: '' };
