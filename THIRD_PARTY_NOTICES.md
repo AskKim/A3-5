@@ -6,7 +6,7 @@ AGPL requires that its complete corresponding source be offered to every user of
 service: <https://github.com/AskKim/Pedigree>.
 
 This file lists the packages in the production dependency tree resolved from `package-lock.json`
-(62 packages on 2026-12-31) and the runtime assets distributed outside npm. Each component remains
+(62 packages on 2027-01-01) and the runtime assets distributed outside npm. Each component remains
 under its own licence; nothing here relicenses it.
 
 ## Third-Party Components
@@ -15,10 +15,10 @@ under its own licence; nothing here relicenses it.
 | --- | --- | --- |
 | @askkim/binder | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/cages | 0.1.0-alpha.7 | AGPL-3.0-or-later |
-| @askkim/care-log | 0.1.0-alpha.8 | AGPL-3.0-or-later |
+| @askkim/care-log | 0.1.0-alpha.9 | AGPL-3.0-or-later |
 | @askkim/health-reference | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/offline-pwa-engine | 0.1.0-alpha.5 | AGPL-3.0-or-later |
-| @askkim/pedigree-admin | 0.1.0-alpha.4 | AGPL-3.0-or-later |
+| @askkim/pedigree-admin | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/pedigree-bench | 0.1.0-alpha.3 | AGPL-3.0-or-later |
 | @askkim/pedigree-cage-cards | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/pedigree-calendar | 0.1.0-alpha.5 | AGPL-3.0-or-later |
@@ -38,7 +38,7 @@ under its own licence; nothing here relicenses it.
 | @askkim/pedigree-judge | 0.1.0-alpha.5 | AGPL-3.0-or-later |
 | @askkim/pedigree-memo | 0.1.0-alpha.6 | AGPL-3.0-or-later |
 | @askkim/pedigree-ownership | 0.1.0-alpha.3 | AGPL-3.0-or-later |
-| @askkim/pedigree-reports | 0.1.0-alpha.3 | AGPL-3.0-or-later |
+| @askkim/pedigree-reports | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/pedigree-sample-data | 0.1.0-alpha.3 | AGPL-3.0-or-later |
 | @askkim/pedigree-shows | 0.1.0-alpha.4 | AGPL-3.0-or-later |
 | @askkim/pedigree-tasks | 0.1.0-alpha.4 | AGPL-3.0-or-later |
@@ -126,5 +126,5 @@ None.
 
 Regenerate the component table from `package-lock.json` after any dependency change, using the
 production dependency tree reachable from the root. A new package must appear here in the same commit
-that adds it; a removed package must disappear. `public/THIRD_PARTY_NOTICES.txt` is the plain-text
-copy of this file (same wording without Markdown markup) and ships in the app.
+that adds it; a removed package must disappear. The plain-text copy of this file ships in the app on
+the privacy page (`public/privacy.html`).

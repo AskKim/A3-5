@@ -20,11 +20,13 @@ import {
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
+import { CareContactsBlock } from './CareContactsBlock';
 
 export type IdentitySectionProps = Pick<
   SettingsSyncBindings,
   | 'baseId'
   | 'breederAddress'
+  | 'careContacts'
   | 'breederCountry'
   | 'breederEmail'
   | 'breederLocation'
@@ -39,6 +41,7 @@ export type IdentitySectionProps = Pick<
   | 'logoInputRef'
   | 'logoUploading'
   | 'safeBreederLogoDataUrl'
+  | 'saveCareContacts'
   | 'saveIdentityPreferences'
   | 'setBreederAddress'
   | 'setBreederCountry'
@@ -112,7 +115,7 @@ function IdentityField({
 }
 
 export function IdentitySection(props: IdentitySectionProps) {
-  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, safeBreederLogoDataUrl, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
+  const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, careContacts, safeBreederLogoDataUrl, saveCareContacts, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
   const identitySummary = `${workspaceName || 'e.g. Willow Creek Rabbitry'}${breederName ? ` · ${breederName}` : ''}${breederLogoDataUrl ? ' · Logo set' : ''}`;
 
   return (
@@ -361,6 +364,21 @@ export function IdentitySection(props: IdentitySectionProps) {
                         />
                       )}
                     </div>
+                  </div>
+
+                  {/* Optional vet, emergency and barn sitter contacts */}
+                  <div className={`p-4 ${CLASSES.j} ${CLASSES.a} space-y-3.5`}>
+                    <div>
+                      <div className={`text-xs ${CLASSES.c}`}>Care Contacts (Optional)</div>
+                      <p className={`${CLASSES.b} mt-0.5 leading-relaxed`}>
+                        These print on the barn sitter care sheet. They stay on this device.
+                      </p>
+                    </div>
+                    <CareContactsBlock
+                      baseId={`${baseId}-care-contacts`}
+                      contacts={careContacts}
+                      onSave={saveCareContacts}
+                    />
                   </div>
                 </div>
               )}

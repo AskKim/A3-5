@@ -9,7 +9,8 @@
  * deletes are covered by `judgeNotebook.render.test.tsx` and are not repeated here.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JudgeNotebookScreen } from '../JudgeNotebookScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -34,6 +35,11 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@utils/webFileActions', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@utils/webFileActions')>();
   // The print preview wires the file bridge from this module, so only the download is replaced.
+  return { ...actual, downloadTextFile: mocks.download };
+});
+
+vi.mock('@askkim/pedigree-host/utils/webFileActions.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@askkim/pedigree-host/utils/webFileActions.ts')>();
   return { ...actual, downloadTextFile: mocks.download };
 });
 

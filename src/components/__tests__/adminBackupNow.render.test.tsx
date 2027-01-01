@@ -112,7 +112,7 @@ describe('Back Up Now on the Admin rescue screen', () => {
       Iterable<string>,
       string,
     ];
-    expect(filename).toMatch(/^pedigree-full-backup-\d{4}-\d{2}-\d{2}-\d{6}-[0-9a-z]{4}\.json$/);
+    expect(filename).toMatch(/^pedigree-full-backup-\d{4}-\d{2}-\d{2}-\d{6}Z-[0-9a-z]{4}\.json$/);
     expect(mimeType).toBe('application/json');
     expect(chunks).toBeTruthy();
     expect(savedText.length).toBeGreaterThan(0);

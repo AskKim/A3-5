@@ -8,7 +8,8 @@
  * the modal's bridge/download adapters.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type {
@@ -313,7 +314,11 @@ describe('HealthReferencePanel paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     await screen.findByTitle('PDF preview: download.pdf');
     fireEvent.click(screen.getByRole('button', { name: 'Save / Share Copy' }));
-    expect(await screen.findByText('Could not save PDF copy.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Could not save PDF copy.'
+      )
+    ).toBeTruthy();
   });
 
   it('switches previews, revoking the first object URL, and opens the file picker', async () => {

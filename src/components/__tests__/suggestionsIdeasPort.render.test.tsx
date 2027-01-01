@@ -187,7 +187,7 @@ describe('captured ideas port', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain("This app's storage in this browser is full.");
-    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rescue Toolbox' }));
     expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
   });
 });

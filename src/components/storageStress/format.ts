@@ -33,6 +33,9 @@ export function formatStressBytes(bytes: number | null): string {
   return formatStorageStressBytes(bytes);
 }
 
+/** Counts with the page's one en-US grouping. */
+export const formatCount = (count: number): string => count.toLocaleString('en-US');
+
 /**
  * The browser's whole-site storage estimate change across a Clear, in words. Signed on purpose: the
  * figure is `usageAfter - usageBefore`, so a rise is not hidden as zero, and it is never called
@@ -84,10 +87,10 @@ export function presetPhotoTextBytes(presetId: StorageStressPresetId): number | 
 
 /** What one button writes, as the button prints it. */
 export function describeCounts(counts: StorageStressCounts): string {
-  const animals = counts.animals.toLocaleString('en-US');
-  const breedings = counts.breedings.toLocaleString('en-US');
-  const weighIns = counts.weighIns.toLocaleString('en-US');
-  const photos = counts.photos.toLocaleString('en-US');
+  const animals = formatCount(counts.animals);
+  const breedings = formatCount(counts.breedings);
+  const weighIns = formatCount(counts.weighIns);
+  const photos = formatCount(counts.photos);
   return `${animals} animal${counts.animals === 1 ? '' : 's'} · ${breedings} litter${
     counts.breedings === 1 ? '' : 's'
   } · ${weighIns} weigh-in${counts.weighIns === 1 ? '' : 's'} · ${photos} photo${

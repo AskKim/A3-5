@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: STORAGE-FULL-OUTCOME-WIRE-1. Under a full quota, `Finish setup` on Getting
- * Started step 3 shows the storage-full alert with its own `Open Recovery & Backups` button, and
+ * Started step 3 shows the storage-full alert with its own `Rescue Toolbox` button, and
  * that button opens the Import / Export hub (Recovery & Backups).
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -177,7 +177,7 @@ describe('STORAGE-FULL-OUTCOME-WIRE-1', () => {
     const alertBox = sentence.closest('[role="alert"]') as HTMLElement;
     fireEvent.click(
       within(alertBox.parentElement as HTMLElement).getByRole('button', {
-        name: 'Open Recovery & Backups',
+        name: 'Rescue Toolbox',
       })
     );
 

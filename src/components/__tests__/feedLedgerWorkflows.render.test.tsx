@@ -9,7 +9,8 @@
  * and species filters, and the editor's bag maths.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FeedLedgerScreen } from '../FeedLedgerScreen';
 import {

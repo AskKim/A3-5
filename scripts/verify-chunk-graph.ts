@@ -174,6 +174,10 @@ console.log(
 );
 
 if (process.argv.includes('--write-allowlist')) {
+  if (process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[verify:chunks] FAIL — baseline was not rewritten: --write-allowlist requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   fs.writeFileSync(ALLOWLIST, `${JSON.stringify([...found.keys()].sort(), null, 2)}\n`);
   console.log(`[verify:chunks] Wrote ${found.size} baseline cycle(s) to scripts/chunk-cycle-allowlist.json`);
   process.exit(0);
@@ -432,6 +436,10 @@ if (process.argv.includes('--write-budget') && devPreviewBuild) {
 }
 
 if (process.argv.includes('--write-budget')) {
+  if (process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[verify:chunks] FAIL — baseline was not rewritten: --write-budget requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   // The keeper direction records the keeper numbers and never touches the `devPreview` block: that
   // block belongs to the preview's own measurement, and this build cannot see it.
   const current = existingBudget();
@@ -465,6 +473,10 @@ function sitemapUrlCount(): number {
 }
 
 if (process.argv.includes('--write-dev-preview-budget')) {
+  if (process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[verify:chunks] FAIL — baseline was not rewritten: --write-dev-preview-budget requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   try {
     const next = recordDevPreviewBudget(
       existingBudget(),

@@ -44,7 +44,8 @@ export type ExternalImportFailureStage = 'stage' | 'parse' | 'template' | 'commi
 export function describeExternalImportFailure(
   stage: ExternalImportFailureStage,
   fileName: string,
-  err: unknown
+  err: unknown,
+  zipMagic?: boolean
 ): string {
   const raw = err instanceof Error ? err.message : '';
   if (stage === 'parse' && READER_OWNED_REFUSALS.some((pattern) => pattern.test(raw))) {
@@ -76,14 +77,21 @@ export function describeExternalImportFailure(
     case 'stage':
       return `Could not read ${named} from this device. Pick the file again, or copy it to this device first.`;
     case 'parse':
+      // A name that reads like a backup copy points at the right door instead of claiming the
+      // file is damaged, because a whole backup cannot be read as a table of records.
       if (BACKUP_COPY_NAME.test(fileName)) {
-        return `${named} is a damaged Backup Copy from this app: it cannot be read. Nothing in your records were changed. If you have another Backup Copy, pick that one.`;
+        return `${named} looks like a Backup Copy from this app, not a table to import. Use Restore Backup in Import / Export to put your records back. Nothing in your records were changed.`;
       }
-      if (/\.zip$/i.test(fileName) && /^Could not open ZIP archive/i.test(raw)) {
-        if (raw.endsWith('!')) {
+      if (/\.zip$/i.test(fileName)) {
+        const zipDamaged =
+          /truncat|damaged|cut short|end-of-central-directory|central directory|unexpected end/i.test(raw) ||
+          (zipMagic === true && /^Could not open ZIP archive/i.test(raw));
+        if (zipDamaged) {
           return `${named} is damaged or cut short.${RENAMED_TAIL}`;
         }
-        return `${named} is not a ZIP file: it does not open as ZIP.${RENAMED_TAIL}`;
+        if (/^Could not open ZIP archive/i.test(raw)) {
+          return `${named} is not a ZIP file: it does not open as ZIP.${RENAMED_TAIL}`;
+        }
       }
       return `Could not read ${named} as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.`;
     case 'template':

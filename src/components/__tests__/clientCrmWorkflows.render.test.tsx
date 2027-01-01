@@ -10,8 +10,9 @@
  * active-withdrawal disclosure.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClientCrmScreen } from '../ClientCrmScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSnapshot } from '../../domain/models';
@@ -32,10 +33,14 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
 // Pin the calendar date the screen defaults to. The suite compares persisted dates against TODAY, so a
 // run that crosses midnight between the module load and a render would otherwise compare two days.
 // Only `Date` is faked: timers stay real, so the dialog waits and `findBy` queries behave as usual.
-vi.useFakeTimers({ toFake: ['Date'] });
-vi.setSystemTime(new Date('2026-12-10T12:00:00.000Z'));
+// Faked per test and restored after each one, so the suite never leaks fake timers into later files.
+let TODAY = '';
 
-const TODAY = todayDateIso();
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-10T12:00:00.000Z'));
+  TODAY = todayDateIso();
+});
 
 function crmSnapshot(): WorkspaceSnapshot {
   const raw = {
@@ -261,6 +266,7 @@ const waitlistArticle = (rank: string) =>
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
   mocks.downloadTextFile.mockReset().mockResolvedValue(undefined);
 });

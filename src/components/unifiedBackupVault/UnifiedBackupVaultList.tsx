@@ -13,6 +13,7 @@
 import { ArrowLeftRight, Download, RotateCcw, Trash2 } from 'lucide-react';
 import { VAULT_KIND_LABELS } from '../../domain/backupVault';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 import { removeBackupDrillStamp } from '../../domain/backupDrillStamps';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
@@ -56,7 +57,7 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
     <div className={SHARED_CLASS_7}>
       <span>{label}</span>
       <span className={`${MUTED}`}>·</span>
-      <span className={SHARED_CLASS_8}>{new Date(iso).toLocaleString('en-US')}</span>
+      <span className={SHARED_CLASS_8}>{formatLocalDateTime(iso)}</span>
     </div>
   );
   const deletePrompt = (isBusy: boolean, message: string, onConfirm: () => void) => (
@@ -140,7 +141,7 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
                     )
                   ) : rowActions(
                     isBusy, comparingKey !== null, `opfs:${item.key}`,
-                    `Compare ${VAULT_KIND_LABELS[item.kind]} from ${new Date(item.createdAtIso).toLocaleString('en-US')} with current herd`,
+                    `Compare ${VAULT_KIND_LABELS[item.kind]} from ${formatLocalDateTime(item.createdAtIso)} with current herd`,
                     (triggerEl) => void inspectBackupReadOnly({ source: 'opfs', item }, { triggerEl }),
                     restoreBackupButtonName(VAULT_KIND_LABELS[item.kind], item.createdAtIso, item.byteSize), undefined,
                     () => {
@@ -180,7 +181,7 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
                 </div>
                 <div className={SHARED_CLASS_9}>
                   {isConfirmRestore ? confirmRestoreRow(isBusy, () => void restoreVaultRolling(rb.key)) : isConfirmDelete ? (
-                    deletePrompt(isBusy, `Delete the Backup Copy from ${new Date(rb.savedAtIso).toLocaleString('en-US')}? Your live workspace stays. This cannot be undone.`, () =>
+                    deletePrompt(isBusy, `Delete the Backup Copy from ${formatLocalDateTime(rb.savedAtIso)}? Your live workspace stays. This cannot be undone.`, () =>
                       void runVaultAction(rb.key, onDeleteRollingBackup, DELETE_VAULT_ERROR, () => {
                         setConfirmDeleteKey(null);
                         forgetStamp(`idb:${rb.key}`);
@@ -188,7 +189,7 @@ export function UnifiedBackupVaultList(m: UnifiedBackupVaultModel) {
                     )
                   ) : rowActions(
                     isBusy, isBusy || comparingKey !== null, `idb:${rb.key}`,
-                    `Compare ${ROLLING_BACKUP_KIND_LABEL} from ${new Date(rb.savedAtIso).toLocaleString('en-US')} with current herd`,
+                    `Compare ${ROLLING_BACKUP_KIND_LABEL} from ${formatLocalDateTime(rb.savedAtIso)} with current herd`,
                     (triggerEl) => void inspectBackupReadOnly({ source: 'idb', item: rb }, { triggerEl }),
                     restoreBackupButtonName(ROLLING_BACKUP_KIND_LABEL, rb.savedAtIso, rb.byteSize), isBusy,
                     () => {

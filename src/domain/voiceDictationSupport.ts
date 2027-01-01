@@ -1,3 +1,7 @@
+/**
+ * PART 1 — FOR HUMANS: Pure helpers for voice dictation.
+ * PART 2 — FOR AI / DEVELOPERS: Pure helpers for voice dictation.
+ */
 // Pure helpers for voice dictation of barn notes. No DOM or React imports.
 
 export function isSpeechRecognitionSupported(win: unknown): boolean {

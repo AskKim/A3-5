@@ -238,7 +238,7 @@ export function KindlingCsvImportCard({
               onClick={onOpenRecoveryBackups}
               className="min-h-11 sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
             >
-              Open Recovery &amp; Backups
+              Rescue Toolbox
             </button>
           )}
           {!result.error && result.skipped.length > 0 && (

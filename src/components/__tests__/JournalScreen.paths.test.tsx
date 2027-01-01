@@ -9,7 +9,8 @@
  * All Categories reset, and refused quick updates.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { JournalScreen, type JournalScreenProps } from '../JournalScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';

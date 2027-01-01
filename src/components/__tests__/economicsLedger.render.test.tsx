@@ -8,7 +8,8 @@
  * project book with its inline feed log. Handlers are spied; no modal child is opened.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';

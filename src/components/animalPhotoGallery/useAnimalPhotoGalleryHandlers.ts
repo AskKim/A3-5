@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Handlers for the animal photo gallery.
+ * PART 2 — FOR AI / DEVELOPERS: Handlers for the animal photo gallery.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
@@ -140,7 +144,7 @@ export function useAnimalPhotoGalleryHandlers(s: S, props: AnimalPhotoGalleryPro
   const openCompare = () => {
     void import('../PhotoCompareDialog').then(
       (module) => s.setCompareDialog(() => module.default),
-      () => s.setUploadError('Photo Compare needs internet.')
+      () => s.setUploadError('Photo Compare needs internet. Go online, then try again.')
     );
   };
 

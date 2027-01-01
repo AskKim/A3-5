@@ -13,7 +13,8 @@
  * PDF list with its preview/download errors.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   PreferredWikiSource,
@@ -364,11 +365,21 @@ describe('HealthReferencePanel — folder actions and path note', () => {
 
     port.reauthorizeVetDocsFolder.mockRejectedValueOnce(new Error('Permission request denied'));
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
-    expect(await screen.findByText('Permission request denied')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Permission request denied'
+      )
+    ).toBeTruthy();
 
     port.reauthorizeVetDocsFolder.mockRejectedValueOnce(Object.assign(new Error('cancel'), { name: 'AbortError' }));
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
-    await waitFor(() => expect(screen.queryByText('Permission request denied')).toBeNull());
+    await waitFor(() =>
+      expect(
+        screen.queryByText(
+          'Permission request denied'
+        )
+      ).toBeNull()
+    );
   });
 
   it('refreshes the list, reports a refresh failure, disconnects and revokes a preview', async () => {
@@ -382,7 +393,11 @@ describe('HealthReferencePanel — folder actions and path note', () => {
 
     port.refreshVetDocsFolderScan.mockRejectedValueOnce(new Error('Could not read folder'));
     fireEvent.click(screen.getByRole('button', { name: 'Refresh List' }));
-    expect(await screen.findByText('Could not read folder')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Could not read folder'
+      )
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
     await waitFor(() =>
@@ -493,7 +508,11 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
 
     port.readVetPdfFromHandle.mockRejectedValueOnce(new Error('File read failed'));
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
-    expect(await screen.findByText('File read failed')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'File read failed'
+      )
+    ).toBeTruthy();
 
     port.readVetPdfFromHandle.mockResolvedValueOnce({
       blob: new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
@@ -503,6 +522,10 @@ describe('HealthReferencePanel — picked PDFs and preview', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open PDF' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Save / Share Copy' })).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Save / Share Copy' }));
-    expect(await screen.findByText('Disk is full')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Disk is full'
+      )
+    ).toBeTruthy();
   });
 });

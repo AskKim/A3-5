@@ -15,6 +15,7 @@ import { DEFAULT_WORKSPACE_NAME } from '../../domain/onboarding';
 import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
 import { WelcomeBackPanel } from '../WelcomeBackPanel';
 import { GettingStartedSampleEstimateForm } from './GettingStartedSampleEstimateForm';
+import { AcceptDefaultButton, FINISH_EMPTY_WORKSPACE_LABEL, FINISH_SAMPLE_HERD_LABEL, KEEP_DEFAULT_LABEL } from '@askkim/pedigree-admin/AcceptDefaultButton';
 import { CLASSES, FIRST_RUN_STORAGE_FULL_SENTENCE, STEP_LABELS, STEP_ONE_EXPLANATION, speciesKey } from './gettingStartedShared';
 import type { GettingStartedModel } from './useGettingStartedScreen';
 type PwaBannerProps = ComponentProps<typeof import('../PwaInstallBanner')['PwaInstallBanner']>;
@@ -22,7 +23,7 @@ export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: Co
   const [mode, , sampleOverBudget, estimatesPending, , sampleAnimals, sampleRecords, selected, snapshot, , , errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack] = m;
   const isStepOne = step === 1;
   const defaultMode: 'sample' | 'empty' = sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
-  const acceptDefaultLabel = isStepOne || step === 2 ? 'Keep default' : defaultMode === 'empty' ? 'Finish with empty workspace' : 'Finish with sample herd';
+  const acceptDefaultLabel = isStepOne || step === 2 ? KEEP_DEFAULT_LABEL : defaultMode === 'empty' ? FINISH_EMPTY_WORKSPACE_LABEL : FINISH_SAMPLE_HERD_LABEL;
   const acceptDefaultDisabled = busy || (step === 3 && (estimatesPending || selected.length === 0));
   const sampleShortcutOff = step === 3 && mode === 'empty' && defaultMode === 'sample';
   const stepHeading = step === 2 ? 'Choose your species' : 'Choose how to start';
@@ -90,9 +91,7 @@ const state = number === step ? 'current' : number < step ? 'done' : 'todo';
             </p>
           )}
           {!sampleShortcutOff && (
-            <button type="button" data-accept-default="" onClick={acceptCardDefault} disabled={acceptDefaultDisabled} className="shrink-0 max-w-[55%] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] px-2.5 py-1.5 text-[11px] font-semibold leading-tight text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50" >
-              {acceptDefaultLabel}
-            </button>
+            <AcceptDefaultButton label={acceptDefaultLabel} disabled={acceptDefaultDisabled} onAccept={acceptCardDefault} />
           )}
         </div>
         {isStepOne && (
@@ -182,7 +181,7 @@ type="button" onClick={() => void finishOnboarding(mode)}
               {FIRST_RUN_STORAGE_FULL_SENTENCE}
             </div>
             <button type="button" onClick={onOpenImport} className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95" >
-              Open Recovery &amp; Backups
+              Rescue Toolbox
             </button>
           </div>
         )}

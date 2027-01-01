@@ -10,7 +10,8 @@
  * port so the storage singleton and the user's real folder never run.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformShellType } from '@engine/bridge/index';
 import type {
@@ -632,7 +633,11 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     mocks.connect.mockRejectedValueOnce(new Error('Picker could not open'));
     fireEvent.click(screen.getByRole('button', { name: 'Connect Vet PDF Folder' }));
     await waitForPortSettled(mocks.connect, 0, 'rejected');
-    expect(await screen.findByText('Picker could not open')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Picker could not open'
+      )
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss error' }));
     const abort = Object.assign(new Error('cancelled'), { name: 'AbortError' });
@@ -669,7 +674,11 @@ describe('HealthReferencePanel veterinary PDF folder', () => {
     await screen.findByText(/Needs re-authorization/);
     fireEvent.click(screen.getByRole('button', { name: 'Re-authorize Read Access' }));
     await waitForPortSettled(mocks.reauthorize, 1, 'rejected');
-    expect(await screen.findByText('Permission prompt was dismissed.')).toBeTruthy();
+    expect(
+      await screen.findByText(
+        'Permission prompt was dismissed.'
+      )
+    ).toBeTruthy();
   });
 
   it('refreshes the scan with the truncation cap, filters PDFs and disconnects', async () => {

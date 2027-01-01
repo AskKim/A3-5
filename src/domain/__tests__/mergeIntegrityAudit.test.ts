@@ -16,8 +16,8 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { analyzeMergeIntegrity } from '../../../scripts/lib/merge-integrity';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
+import { analyzeMergeIntegrity as auditMergeIntegrity } from '../../../scripts/lib/merge-integrity';
 
 const repos: string[] = [];
 const snapshotDirs: string[] = [];
@@ -27,30 +27,26 @@ let templateRoot: string | null = null;
 let templateRepo: string | null = null;
 
 // Every fixture repo sets its own user.name/user.email and commit.gpgsign, so the host's system
-// and global git config are never needed. Skipping them keeps the fixtures hermetic and stops each
-// git child process from reading the host config on every start.
-const GIT_HERMETIC_ENV: Record<string, string> = {
+// and global git config are never needed. Pass the hermetic environment to each git child instead
+// of changing process.env: shared workers run other files in the same process and must not observe
+// a temporary environment from this suite.
+const GIT_ENV: NodeJS.ProcessEnv = {
+  ...process.env,
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_CONFIG_GLOBAL: process.platform === 'win32' ? 'NUL' : '/dev/null',
 };
-const savedGitEnv: Record<string, string | undefined> = {};
-beforeAll(() => {
-  for (const [key, value] of Object.entries(GIT_HERMETIC_ENV)) {
-    savedGitEnv[key] = process.env[key];
-    process.env[key] = value;
-  }
-});
+
+function analyzeMergeIntegrity(options: Parameters<typeof auditMergeIntegrity>[0]) {
+  return auditMergeIntegrity({ ...options, env: GIT_ENV });
+}
+
 afterAll(() => {
-  for (const [key, value] of Object.entries(savedGitEnv)) {
-    if (value === undefined) delete process.env[key];
-    else process.env[key] = value;
-  }
   if (templateRoot) fs.rmSync(templateRoot, { recursive: true, force: true });
   for (const dir of snapshotDirs.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
 
 function git(dir: string, args: string[]): string {
-  const run = spawnSync('git', args, { cwd: dir, encoding: 'utf8' });
+  const run = spawnSync('git', args, { cwd: dir, env: GIT_ENV, encoding: 'utf8' });
   if ((run.status ?? 1) !== 0) {
     throw new Error(`git ${args.join(' ')} failed: ${(run.stderr ?? '').trim()}`);
   }
@@ -72,6 +68,11 @@ function getTemplateRepo(): string {
   git(dir, ['config', 'user.email', 'probe@example.com']);
   git(dir, ['config', 'user.name', 'Probe']);
   git(dir, ['config', 'commit.gpgsign', 'false']);
+  // Fixture commits are throwaway data: do not fsync them or wake background maintenance, which
+  // would make a loaded CI runner pay disk latency for a repository deleted seconds later.
+  git(dir, ['config', 'core.fsync', 'none']);
+  git(dir, ['config', 'gc.auto', '0']);
+  git(dir, ['config', 'maintenance.auto', 'false']);
   templateRepo = dir;
   return templateRepo;
 }
