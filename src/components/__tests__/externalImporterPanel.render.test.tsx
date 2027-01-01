@@ -117,6 +117,17 @@ async function waitForParseSettled(
   });
 }
 
+// The preview review sections load in their own chunk, so their text appears one tick after the
+// parse settles. Wait for the sentence instead of reading the body once and hoping the chunk landed.
+async function waitForReviewText(expected: string): Promise<string> {
+  let text = '';
+  await waitFor(() => {
+    text = document.body.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain(expected);
+  });
+  return text;
+}
+
 async function waitForParseFailed(callsBefore: number): Promise<void> {
   await waitFor(() =>
     expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
@@ -397,8 +408,7 @@ describe('ExternalImporterPanel', () => {
       target: { files: [new File(['B478'], 'herd.csv', { type: 'text/csv' })] },
     });
     await waitForParseSettled(callsBefore, preview);
-    const text = document.body.textContent?.replace(/\s+/g, ' ') ?? '';
-    expect(text).toContain('Likely matches already in your herd (1 row)');
+    const text = await waitForReviewText('Likely matches already in your herd (1 row)');
     expect(text).toContain('Same name · 2 share this name');
     expect(screen.getByRole('button', { name: /Merge 0 Animals/i }).hasAttribute('disabled')).toBe(true);
 
@@ -439,9 +449,9 @@ describe('ExternalImporterPanel', () => {
     });
 
     await waitForParseSettled(callsBefore, preview);
-    const text = document.body.textContent ?? '';
+    const text = await waitForReviewText('Skipped "pedigree-backup.sqlite": it is an app .SQLITE backup');
     expect(text).toContain(
-      'Skipped "pedigree-backup.sqlite": it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.'
+      'it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.'
     );
     expect(text).not.toContain('Save Excel sheets as CSV');
   });
@@ -476,8 +486,7 @@ describe('ExternalImporterPanel', () => {
     });
 
     await waitForParseSettled(callsBefore, preview);
-    const text = document.body.textContent ?? '';
-    expect(text).toContain(
+    const text = await waitForReviewText(
       'Skipped "pedigree.pdf": PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.'
     );
     expect(text).toContain(
@@ -507,11 +516,7 @@ describe('ExternalImporterPanel', () => {
     await waitFor(() =>
       expect(parseExternalImportMock.mock.calls.length).toBeGreaterThan(callsBefore)
     );
-    await waitFor(() =>
-      expect((document.body.textContent ?? '').length).toBeGreaterThan(0)
-    );
-    const text = document.body.textContent ?? '';
-    expect(text).toContain(
+    await waitForReviewText(
       'Skipped "doc.pdf": PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.'
     );
   });
