@@ -37,6 +37,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
 import { resolveActiveNavRoute } from '../app/activeNavParent';
 import { requestQuickJumpOpen } from '@utils/quickJumpTrigger';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -86,6 +87,8 @@ export function MobileBottomNavEnhanced({
   onNavigate: (route: WorkspaceRoute) => void;
 }) {
   const activeRoute = resolveActiveNavRoute(route);
+  // Subscribe to browser-local sandbox module overrides so nav entries re-render on toggle.
+  const sandboxOverrides = useSandboxModuleOverrides();
   const sheetId = useId();
   const moreTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [savedSlots, setSavedSlots] = useState<string[] | null>(() => loadMobileNavSlots());
@@ -110,7 +113,7 @@ export function MobileBottomNavEnhanced({
 
   const enabledEntries = useMemo(
     () => MOBILE_NAV_CATALOG.filter((entry) => isAppRouteEnabled(entry.id)),
-    []
+    [sandboxOverrides]
   );
   const entryById = useMemo(
     () => new Map<WorkspaceRoute, MobileNavEntry>(enabledEntries.map((entry) => [entry.id, entry])),
