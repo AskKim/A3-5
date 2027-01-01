@@ -104,6 +104,7 @@ export function normalizeAnimalProfileRecord(
     createdAt: (input.createdAt || '').trim() || now,
     updatedAt: (input.updatedAt || '').trim() || now,
     ...(input.archived !== undefined ? { archived: Boolean(input.archived) } : {}),
+    ...(input.rufusLevel ? { rufusLevel: input.rufusLevel } : {}),
     ...(input.ownershipType ? { ownershipType: input.ownershipType } : {}),
     ...(input._rev !== undefined ? { _rev: input._rev } : {}),
   };
