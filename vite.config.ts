@@ -843,11 +843,14 @@ export default defineConfig(() => {
             'assets/HerdTidyWizardModal-*.js',
             'assets/QrCardScannerModal-*.js',
             'assets/QuickJumpDialog-*.js',
-            // The cloud folder sync code (`cloudAppFolderSync-*.js`) and the breeding save
-            // (`logBreedingActionLazy-*.js`) stay IN the precache so a cold start does not fetch
-            // app code and `Log Rabbit Breeding` saves offline; they remain lazy-loaded. Other
+            // The breeding save (`logBreedingActionLazy-*.js`) stays IN the precache so a cold
+            // start does not fetch app code and `Log Rabbit Breeding` saves offline; it remains
+            // lazy-loaded. Cloud folder sync needs the network while it runs, so
+            // `cloudAppFolderSync-*.js` stays out of the precache and is fetched on first use; this
+            // frees the room the incoming-file panels need without moving any ceiling. Other
             // on-demand lazy-only helpers/tools never needed for an offline boot stay out:
             // fetched when used.
+            'assets/cloudAppFolderSync-*.js',
             'assets/WipedStorageRecoveryModal-*.js',
             'assets/ShortcutsHelpDialog-*.js',
             'assets/CalendarIntegrationModals-*.js',

@@ -365,9 +365,8 @@ describe('EconomicsModals remaining interaction paths', () => {
       target: { value: 'FFA' },
     });
     const currentYear = String(new Date().getFullYear());
-    fireEvent.change(within(project).getByDisplayValue(currentYear), {
-      target: { value: String(Number(currentYear) + 1) },
-    });
+    const nextYear = String(new Date().getFullYear() + 1);
+    fireEvent.change(within(project).getByDisplayValue(currentYear), { target: { value: nextYear } });
     fireEvent.change(within(project).getByDisplayValue('Active'), {
       target: { value: 'Completed' },
     });
