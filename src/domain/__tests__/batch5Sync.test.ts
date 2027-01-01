@@ -10,9 +10,11 @@ import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from 
 import { diffSnapshotsToSyncOperations } from '../syncOutbox';
 import { mergeDeltaOperations } from '../syncOutbox/merge';
 import type { SyncOperation } from '../inputSanitization';
-import { mergeWorkspaceSnapshots } from '../syncAndExports';
+import { exportWorkspaceBackupJson, mergeWorkspaceSnapshots, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
 import { planSyncOperationRetention } from '../syncRetention';
 import { extractSdpDtlsFingerprint } from '../p2pSyncProtocol';
+import { PHOTOS_OMITTED_WARNING } from '../syncAndExports/parseBackup';
+import { stripPhotoDataUrlsFromSnapshot } from '../../storage/photoHydration';
 
 const op = (over: Partial<SyncOperation>): SyncOperation => ({
   op_id: `op-${over.op_id ?? '1'}`,
@@ -236,5 +238,50 @@ describe('snapshot merge convergence', () => {
     const b = snap([makeAnimal('a3'), makeAnimal('a1')]);
     expect(mergeWorkspaceSnapshots(a, b).snapshot.animals.map((x) => x.id)).toEqual(['a1', 'a2', 'a3']);
     expect(mergeWorkspaceSnapshots(b, a).snapshot.animals.map((x) => x.id)).toEqual(['a1', 'a2', 'a3']);
+  });
+});
+
+describe('T2-10a records-only file says it holds no photos', () => {
+  const makePhoto = (id: string) => ({
+    id,
+    species: 'Rabbit',
+    animalId: 'a1',
+    isPrimary: id === 'p1',
+    sortOrder: 0,
+    caption: '',
+    originalFileName: `${id}.jpg`,
+    mimeType: 'image/jpeg',
+    width: 100,
+    height: 100,
+    originalBytes: 10,
+    storedBytes: 10,
+    createdAt: '2026-01-15T12:00:00.000Z',
+    updatedAt: '2026-01-15T12:00:00.000Z',
+    thumbnailDataUrl: 'data:image/jpeg;base64,QUJD',
+    dataUrl: 'data:image/jpeg;base64,REVG',
+  });
+
+  it('marks the file, warns on the way in, and keeps both local photos through a merge', () => {
+    const local = makeEmptySnapshot({
+      animals: [makeAnimal('a1', { name: 'Clover' })],
+      animalPhotos: [makePhoto('p1'), makePhoto('p2')],
+    });
+    const file = exportWorkspaceBackupJson(stripPhotoDataUrlsFromSnapshot(local), {
+      photosOmitted: true,
+    });
+    expect(JSON.parse(file).photosOmitted).toBe(true);
+
+    const arrived = parseWorkspaceBackupJsonWithStamp(file, makeSettings());
+    expect(arrived.readWarnings).toContain(PHOTOS_OMITTED_WARNING);
+    expect(arrived.snapshot.animalPhotos.every((p) => !p.dataUrl)).toBe(true);
+
+    const editedElsewhere = {
+      ...arrived.snapshot,
+      animals: [makeAnimal('a1', { name: 'Clover Two', updatedAt: '2026-02-01T00:00:00.000Z' })],
+    };
+    const merged = mergeWorkspaceSnapshots(local, editedElsewhere).snapshot;
+    expect(merged.animals[0].name).toBe('Clover Two');
+    expect(merged.animalPhotos.map((p) => p.id).sort()).toEqual(['p1', 'p2']);
+    expect(merged.animalPhotos.every((p) => p.dataUrl.startsWith('data:image/jpeg'))).toBe(true);
   });
 });

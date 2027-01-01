@@ -33,6 +33,8 @@ function buildWorkspaceBackupEnvelopeContext(
     backupScope?: 'workspace' | 'species';
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
+    /** True when this file was written without photo image data. */
+    photosOmitted?: boolean;
   }
 ) {
   const sortedAnimals = [...snapshot.animals].sort((a, b) => {
@@ -217,6 +219,11 @@ export function exportWorkspaceBackupJson(
     transferShape?: 'single-animal';
     /** False leaves sample animals (and any animal with a sample parent) out of the backup. */
     includeSampleData?: boolean;
+    /**
+     * True when the caller already removed photo image data from the snapshot, so the file says
+     * plainly that it carries no photos and nobody reads an empty gallery as data loss.
+     */
+    photosOmitted?: boolean;
   }
 ): string {
   const source = extraMeta?.includeSampleData === false ? stripSampleDataFromSnapshot(snapshot) : snapshot;
@@ -262,6 +269,8 @@ export function* generateWorkspaceBackupJsonChunks(
     backupReason?: SpeciesBackupReason;
     targetSpecies?: string;
     includeSampleData?: boolean;
+    /** True when this file was written without photo image data. */
+    photosOmitted?: boolean;
   },
   chunkTargetChars: number = JSON_STREAM_CHUNK_TARGET_CHARS
 ): Generator<string, void, unknown> {

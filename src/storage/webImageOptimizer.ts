@@ -792,6 +792,28 @@ export interface PhotoUploadPipelineResult {
   error: string | null;
 }
 
+/**
+ * The photo queue stops between photos while the app is hidden, and carries on with the rest of
+ * the batch on return, so a long batch never keeps the canvas busy in the background.
+ */
+function appIsHidden(): boolean {
+  return typeof document !== 'undefined' && document.visibilityState === 'hidden';
+}
+
+/** Waits while the app is hidden, so the batch resumes photo by photo on return. */
+async function awaitPhotoQueueForeground(): Promise<void> {
+  while (appIsHidden()) {
+    await new Promise<void>((resolve) => {
+      const onVisibilityChange = () => {
+        if (appIsHidden()) return;
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        resolve();
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    });
+  }
+}
+
 /** WO-76 shared optimiser step: raster check and compression over already-validated files. */
 export async function optimizePhotoFilesWith(
   files: File[],
@@ -803,6 +825,7 @@ export async function optimizePhotoFilesWith(
   const failedNames: string[] = [];
   const failedReasons: string[] = [];
   for (let i = 0; i < files.length; i++) {
+    await awaitPhotoQueueForeground();
     onStatus?.(`Optimizing ${i + 1} of ${files.length} (${preset.maxDimension}px)...`);
     const head = new Uint8Array(await files[i].slice(0, 16).arrayBuffer());
     if (!rasterMimeTypeFromBytes(head)) {
