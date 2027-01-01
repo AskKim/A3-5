@@ -940,3 +940,4 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/exporters/registry/builtinExporterBodiesExternalSchemas.ts` — `pedigree-domain` — HerdBoss, animal transfer, registry worksheet and Evans XML exporter bodies split from `builtinExporterBodies.ts`.
 - `src/components/DeviceCapabilityCardCopy.ts` — `pedigree-domain` — Device capability card class tokens, copy, install guidance and helper functions split from `DeviceCapabilityCardBody.tsx`.
 - `src/components/DeviceCapabilityCardTierMatrix.tsx` — `pedigree-domain` — Device types and suggested limits matrix rows split from `DeviceCapabilityCardBody.tsx`.
+- `src/domain/importers/herdBossSecondaryRecordRows.ts` — `pedigree-domain` — HerdBoss care, breeding, weight, treatment, notes/tasks, show and media-manifest row importers split from `herdBossSecondaryAndPhotos.ts`.
