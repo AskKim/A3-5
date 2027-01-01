@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1523
+- **Total Non-Test Source Modules:** 1529
 - **Reusable Framework (non-content-specific):** 113 (7.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1410 (92.6%)
+- **Content-Specific Modules:** 1416 (92.6%)
   - Domain Engines (`src/domain/`): 380
   - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 109
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 711
+  - UI Screens & Modals (`src/components/`): 717
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1410)
+## 2. Content-Specific Modules (1416)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (380)
 
@@ -887,7 +887,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (711)
+### Content-Specific UI Screens & Modals (`src/components/`) (717)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1575,12 +1575,18 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/tasksScreen/RecurringChoreControls.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/SeasonalChecklistPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/shared.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/taskFormActions.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TaskFormSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TaskListPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TasksHeaderSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TasksToolbar.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/taskToggle.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/tasksScreen/TaskZoneFilter.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/useOverdueTaskActions.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/useSeasonalChecklist.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/useTaskListWindow.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasksScreen/useTasksScreenState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/TeamworkViewerPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TopMenu.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
