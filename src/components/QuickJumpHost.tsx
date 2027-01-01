@@ -7,7 +7,7 @@
  *
  * Lazy Quick-Jump host: subscribes to `quickJumpTrigger`, loads `QuickJumpDialog` through `lazyNamedRoute` inside `RouteErrorBoundary`, and routes the chosen screen, animal or task through the store or `setRoute`.
  */
-import { type ComponentProps, useEffect, useState, useSyncExternalStore } from 'react';
+import { type ComponentProps, useState, useSyncExternalStore } from 'react';
 import {
   closeQuickJump,
   getQuickJumpOpen,
@@ -37,10 +37,10 @@ interface QuickJumpHostProps {
 export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: QuickJumpHostProps) {
   const open = useSyncExternalStore(subscribeQuickJumpOpen, getQuickJumpOpen, getQuickJumpOpen);
   const [expanded, setExpanded] = useState(false);
-  useEffect(() => {
-    if (!open) setExpanded(false);
-  }, [open]);
-  const onClose = closeQuickJump;
+  const onClose = () => {
+    setExpanded(false);
+    closeQuickJump();
+  };
   if (!open) return null;
   return (
     <RouteErrorBoundary
@@ -54,14 +54,6 @@ export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: 
         isRouteEnabled={isAppRouteEnabled}
         expanded={expanded}
         onExpandedChange={setExpanded}
-        onSelectSettingsSection={(sectionId) => {
-          if (typeof window !== 'undefined') {
-            (window as unknown as { __pedigreeSettingsSection?: string }).__pedigreeSettingsSection =
-              sectionId;
-            window.dispatchEvent(new Event('pedigree:settings-section'));
-          }
-          setRoute(ROUTES.settings);
-        }}
         onClose={onClose}
         onSelectRoute={(nextRoute) => {
           setRoute(nextRoute);

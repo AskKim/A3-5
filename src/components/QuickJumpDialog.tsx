@@ -95,7 +95,11 @@ export function QuickJumpDialog({
       onSelectRoute(target.route);
     } else if (target.kind === 'settings') {
       if (onSelectSettingsSection) onSelectSettingsSection(target.sectionId);
-      else onSelectRoute('settings');
+      else {
+        if (window.__openSection) window.__openSection(target.sectionId);
+        else window.__qjs = target.sectionId;
+        onSelectRoute('settings');
+      }
     } else if (target.kind === 'animal') {
       onSelectAnimal(target.animalId, target.species, target.isCrossSpecies);
     } else if (target.kind === 'task') {

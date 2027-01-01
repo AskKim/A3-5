@@ -66,6 +66,13 @@ export const SETTINGS_SECTION_ENTRIES: readonly {
 
 export const QUICK_JUMP_TOP_MATCHES = 5;
 
+declare global {
+  interface Window {
+    __qjs?: string;
+    __openSection?: (sectionId: string) => void;
+  }
+}
+
 export const ALL_ROUTE_IDS = Object.keys(ROUTE_TITLES) as WorkspaceRoute[];
 
 export const GROUP_LABELS: Readonly<Record<QuickJumpGroup, string>> = Object.freeze({

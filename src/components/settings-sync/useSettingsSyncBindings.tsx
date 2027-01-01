@@ -124,17 +124,13 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   );
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const state = window as unknown as { __pedigreeSettingsSection?: string };
-    const openPending = () => {
-      const sectionId = state.__pedigreeSettingsSection;
-      if (!sectionId) return;
-      state.__pedigreeSettingsSection = undefined;
-      jumpToSection(sectionId as SettingsSectionId);
+    const open = (id: string) => jumpToSection(id as SettingsSectionId);
+    window.__openSection = open;
+    if (window.__qjs) open(window.__qjs);
+    window.__qjs = undefined;
+    return () => {
+      window.__openSection = undefined;
     };
-    openPending();
-    window.addEventListener('pedigree:settings-section', openPending);
-    return () => window.removeEventListener('pedigree:settings-section', openPending);
   }, [jumpToSection]);
 
   const [

@@ -67,7 +67,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
   const visibleShortcutEntries = shortcutEntries.filter(
     (entry) => entry.route === undefined || isAppRouteEnabled(entry.route)
   );
-  const hasBackupHub = isAppRouteEnabled('importExport') && Boolean(onOpenImportExportHub);
+  const hasBackupHub = Boolean(onOpenImportExportHub);
   const hasSync = peerSyncModuleEnabled || cloudFoldersEnabled;
   const hasInstall = smartInstallEnv.kind !== 'hidden' && !desktopTauriShell;
   const hasShortcuts = visibleShortcutEntries.length > 0;
