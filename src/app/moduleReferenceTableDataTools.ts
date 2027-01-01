@@ -146,6 +146,17 @@ export const ADMIN_MODULE_REFERENCE_TOOLS_ROWS = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `ownership` ACTIVE in src/app/moduleHiderIds.ts. While hidden the animal editor omits the Co-Ownership / Lease (optional) fold; the Owner field, the More details (optional) folds and the rest of the editor stay. The keeper build stubs out the fold, its save helper and the Shareable Pedigree Card attribution line.',
   },
+  'barn-sitter': {
+    id: 'barn-sitter',
+    title: 'Barn-Sitter Sheet',
+    summary:
+      'A care sheet for a helper or family member: animal photo and name, cage row, feed scoop amount, water and diet notes, active medications, and the Vet / Emergency / Barn sitter contacts saved in Settings. Blank write-in lines print when no contact is saved.',
+    suite: 'src/domain/__tests__/barnSitterSheet.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route; registered with defaultStatus hidden (T4-01). While hidden the Reports screen keeps its Print Care Sheet button and nothing else changes yet: the docked options panel, the offline .html companion and the housing chips arrive in later slices behind the same id. The owner\u2019s own breeder name, phone and email are never printed as an emergency contact; only the optional Settings contacts are, or blank write-in lines.',
+  },
   'vet-visit-packet': {
     id: 'vet-visit-packet',
     title: 'Vet Visit Packet',
