@@ -8,6 +8,10 @@ import type { SyncActionsDeps } from '../workspaceStore/syncActionTypes';
 import { useSyncCloudActions } from '../workspaceStore/syncCloudActions';
 import { BACKGROUND_CLOUD_SYNC_DELAY_MS } from '@utils/timingConstants';
 
+vi.mock('../../app/ModuleHider', () => ({
+  isAppRouteEnabled: () => true,
+}));
+
 const mocks = vi.hoisted(() => ({
   runSync: vi.fn(),
   getClientState: vi.fn(),
