@@ -7,7 +7,7 @@
  */
 
 import type { AnimalWithdrawalEvaluation } from '../../domain/alerts';
-import { SHOW_SANCTIONS, formatReadableDate } from '../../domain/models';
+import { SHOW_SANCTIONS, formatWithdrawalHoldLabel } from '../../domain/models';
 import type { Animal, SpeciesProfile } from '../../domain/models';
 
 interface SpeciesShowFieldsGridProps {
@@ -162,7 +162,7 @@ export function SpeciesShowFieldsGrid({
                     <p
                       id={`${baseId}-modal-show-date-error`}
                       role="alert"
-                      className="mt-1 text-base font-medium text-[var(--workspace-danger)]"
+                      className="mt-1 text-xs font-medium text-[var(--workspace-danger)]"
                     >
                       {showDateError}
                     </p>
@@ -193,7 +193,7 @@ export function SpeciesShowFieldsGrid({
                   <input
                     id={`${baseId}-modal-show-notes`}
                     type="text"
-                    placeholder="Coop numbers, travel logistics, or secretary contacts"
+                    placeholder="Cage or pen numbers, travel logistics, or secretary contacts"
                     value={showNotes}
                     onChange={(e) => setShowNotes(e.target.value)}
                     className="w-full min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
@@ -250,8 +250,8 @@ export function SpeciesShowFieldsGrid({
                             <span className="font-medium">{a.name}</span>
                             {a.tattoo ? ` (${a.tattoo})` : ''}
                             {wEval?.isActive && (
-                              <span className="text-base font-medium text-[var(--workspace-terracotta)] ml-1 font-mono">
-                                · Hold {formatReadableDate(wEval.clearDateIso)}
+                              <span className="text-sm font-medium text-[var(--workspace-terracotta)] ml-1 font-mono">
+                                · {formatWithdrawalHoldLabel(wEval.clearDateIso)}
                               </span>
                             )}
                           </span>

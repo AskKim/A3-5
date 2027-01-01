@@ -10,7 +10,7 @@
 
 import { ShieldAlert } from 'lucide-react';
 import type { ShowWithdrawalConflictEvaluation } from '../../domain/alerts';
-import { formatReadableDate } from '../../domain/models';
+import { formatReadableDate, formatWithdrawalHoldLabel } from '../../domain/models';
 
 interface SpeciesShowWithdrawalWarningProps {
   warning: ShowWithdrawalConflictEvaluation | null;
@@ -45,7 +45,7 @@ export function SpeciesShowWithdrawalWarning({
                         {warning.conflicts
                           .map(
                             (c) =>
-                              `${c.animal.name} (${c.evaluation.medicationSummary}, clears ${formatReadableDate(
+                              `${c.animal.name} (${c.evaluation.medicationSummary}, ${formatWithdrawalHoldLabel(
                                 c.evaluation.clearDateIso
                               )})`
                           )
