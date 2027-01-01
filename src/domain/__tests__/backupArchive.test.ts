@@ -439,6 +439,48 @@ describe('backupArchive — restore parsing', () => {
     expect(parsed.snapshot.animals.map((animal) => animal.id)).toEqual(['ani-1', 'ani-2']);
   });
 
+  it('restores the rescue workspace mirror instead of a rolling copy and ignores diagnostics entries', () => {
+    const currentSnapshot = makeEmptySnapshot({
+      animals: [makeAnimal('ani-current-1'), makeAnimal('ani-current-2')],
+    });
+    const olderSnapshot = makeEmptySnapshot({
+      animals: [makeAnimal('ani-older')],
+    });
+    const diagnosticsBackup = strToU8(
+      JSON.stringify({ animals: [{ id: 'ani-from-diagnostics' }], speciesProfiles: [] })
+    );
+    const zipBytes = zipSync({
+      'rescue/database-image.sqlite': strToU8('sqlite image placeholder'),
+      'diagnostics/support-report.txt': strToU8('support report'),
+      'diagnostics/error-logs.json': diagnosticsBackup,
+      'rescue/rolling-copies/older-rolling-copy.json': strToU8(
+        exportWorkspaceBackupJson(olderSnapshot)
+      ),
+      'diagnostics/storage-lane-summary.json': diagnosticsBackup,
+      'rescue/workspace-mirror.json': strToU8(exportWorkspaceBackupJson(currentSnapshot)),
+    });
+
+    const parsed = parseBackupArchiveInput(zipBytes, 'rescue-bundle.zip', currentSnapshot.settings);
+    expect(parsed.kind).toBe('full_snapshot');
+    if (parsed.kind !== 'full_snapshot') return;
+    expect(parsed.sourceFormat).toBe('zip');
+    expect(parsed.snapshot.animals.map((animal) => animal.id)).toEqual([
+      'ani-current-1',
+      'ani-current-2',
+    ]);
+
+    // Without the mirror, a rolling copy or diagnostics JSON must not be taken as the main backup.
+    const withoutMirror = zipSync({
+      'diagnostics/error-logs.json': diagnosticsBackup,
+      'rescue/rolling-copies/older-rolling-copy.json': strToU8(
+        exportWorkspaceBackupJson(olderSnapshot)
+      ),
+    });
+    expect(() =>
+      parseBackupArchiveInput(withoutMirror, 'rescue-bundle.zip', currentSnapshot.settings)
+    ).toThrow(/does not contain a backup from The Free Pedigree Project/);
+  });
+
   it('rejects a ZIP that carries neither a backup JSON nor a photo manifest', () => {
     const zipBytes = zipSync({
       'readme.txt': strToU8('some other archive'),
