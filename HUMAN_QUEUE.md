@@ -183,6 +183,18 @@ Choices about build behavior, the space a new feature may take, and which browse
   - `scripts/chunk-budget.json` :: "precacheKiB": 4726
   - `docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md` :: Kim ruled on 2026-12-17
 
+### Approve the cloud sync precache trade for the T2-05/06/10 landing
+
+- **id:** `decision-cloud-sync-precache-budget`
+- **tier:** `hard`
+- **summary:** The T2-05/06/10 patch landed on 2027-01-01 with an edit outside the patch: `vite.config.ts` now excludes `assets/cloudAppFolderSync-*.js` from the Workbox precache. That fits the dev preview budget (5022 KiB against the 5022 KiB ceiling) but reverses Kim's 2026-12-29 fix (`2c99d35c6`) that kept the chunk precached: `src/hooks/workspaceStore/useCloudOAuthCallbackEffect.ts` still imports the chunk on every mount, so a cold reload asks the network for it again. Measured on `origin/main` `76b6fbb7f`: dev preview is 5022 KiB with the exclusion and 5039 KiB with the chunk restored (17 KiB over the 5022 KiB ceiling); the chunk is 17,454 B; keeper with the chunk restored is 4722 KiB (under its 4726 KiB ceiling). The landing also updated 5 existing test assertion files to the patch's new words and count, and added 2 extraction-inventory rows for the new modules; no gate or assertion was weakened.
+- **action:** Answer with one word: `Raise` restores `cloudAppFolderSync` to the precache and raises the dev preview precache ceiling from 5022 to 5039 KiB (+17 KiB). `Gate` keeps the exclusion and gates the boot OAuth callback import so the cloud chunk loads only when a sign-in callback is present, so a cold reload stops fetching it without a ceiling change. Both accept the test and inventory edits.
+- **done when:** You have answered `Raise` or `Gate`, and the matching code and budget change is landed.
+- **evidence:**
+  - `vite.config.ts` :: 'assets/cloudAppFolderSync-*.js'
+  - `scripts/chunk-budget.json` :: "precacheKiB": 5022
+  - `src/hooks/workspaceStore/useCloudOAuthCallbackEffect.ts` :: import('../../storage/cloudAppFolderSync')
+
 ## First-run and phone wording
 
 <!-- human-queue-section: first-run-phone -->

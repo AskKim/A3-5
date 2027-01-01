@@ -400,7 +400,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `MODULES.md` | 181,469 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 125,305 | `npm run owner:queue` |
+| `HUMAN_QUEUE.md` | 127,105 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,098,798 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
