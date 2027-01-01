@@ -30,10 +30,12 @@ vi.mock('@utils/webFileActions', async (importOriginal) => ({
 }));
 
 const TS = '2026-01-15T12:00:00.000Z';
+const CURRENT_YEAR = new Date().getFullYear();
+const PRIOR_YEAR = CURRENT_YEAR - 1;
 
 const mileageLog = (overrides: Partial<MileageLog> & Pick<MileageLog, 'id'>): MileageLog => ({
   species: 'Rabbit',
-  dateIso: '2026-03-14',
+  dateIso: `${CURRENT_YEAR}-03-14`,
   purpose: 'Show Travel',
   origin: 'Home Facility',
   destination: 'County Fairgrounds',
@@ -128,7 +130,7 @@ function defaultLogs(): MileageLog[] {
     }),
     mileageLog({
       id: 'log-b',
-      dateIso: '2026-05-02',
+      dateIso: `${CURRENT_YEAR}-05-02`,
       purpose: 'Veterinary',
       origin: '',
       destination: 'Dr. Kim Clinic',
@@ -138,7 +140,7 @@ function defaultLogs(): MileageLog[] {
     }),
     mileageLog({
       id: 'log-c',
-      dateIso: '2025-11-20',
+      dateIso: `${PRIOR_YEAR}-11-20`,
       purpose: 'Feed & Supply Run',
       destination: 'Feed Mill',
       miles: 20,
@@ -222,7 +224,7 @@ describe('MileageTaxPanel annual figures', () => {
   it('scopes the totals to another tax year and back to all years', () => {
     renderPanel({ mileageLogs: defaultLogs() });
 
-    fireEvent.change(screen.getByLabelText('Tax Year:'), { target: { value: '2025' } });
+    fireEvent.change(screen.getByLabelText('Tax Year:'), { target: { value: String(PRIOR_YEAR) } });
     expect(screen.getByText('1 / 1')).toBeTruthy();
     expect(screen.getAllByText('20.0 mi').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('100% IRS logged')).toBeTruthy();
@@ -265,7 +267,7 @@ describe('MileageTaxPanel filters', () => {
     fireEvent.change(search, { target: { value: 'trailer load' } });
     expect(screen.getByText('Contemporaneous Trip Ledger (1)')).toBeTruthy();
 
-    fireEvent.change(search, { target: { value: '2026-05-02' } });
+    fireEvent.change(search, { target: { value: `${CURRENT_YEAR}-05-02` } });
     expect(screen.getByText('Contemporaneous Trip Ledger (1)')).toBeTruthy();
     expect(screen.getByText('Dr. Kim Clinic')).toBeTruthy();
 
@@ -324,7 +326,7 @@ describe('MileageTaxPanel trip editor', () => {
     const harness = renderPanel();
     fireEvent.click(screen.getByRole('button', { name: /^Log Business Trip$/ }));
 
-    fireEvent.change(screen.getByLabelText('Trip Date *'), { target: { value: '2026-02-10' } });
+    fireEvent.change(screen.getByLabelText('Trip Date *'), { target: { value: `${CURRENT_YEAR}-02-10` } });
     fireEvent.change(screen.getByLabelText('Business Purpose'), { target: { value: 'Veterinary' } });
     fireEvent.change(screen.getByLabelText('Vehicle (Optional)'), { target: { value: ' Truck ' } });
     fireEvent.change(screen.getByLabelText('Origin'), { target: { value: ' Home ' } });
@@ -350,7 +352,7 @@ describe('MileageTaxPanel trip editor', () => {
     await waitFor(() => expect(harness.onSaveMileageLog).toHaveBeenCalledTimes(1));
     expect(harness.onSaveMileageLog).toHaveBeenCalledWith({
       species: 'Rabbit',
-      dateIso: '2026-02-10',
+      dateIso: `${CURRENT_YEAR}-02-10`,
       purpose: 'Veterinary',
       origin: 'Home',
       destination: 'Equine Vet',
@@ -426,7 +428,7 @@ describe('MileageTaxPanel delete and exports', () => {
     fireEvent.click(screen.getByRole('button', { name: /Export Tax CSV/ }));
     await waitFor(() => expect(downloadTextFileMock).toHaveBeenCalledTimes(1));
     const [filename, csv, mime] = downloadTextFileMock.mock.calls[0];
-    expect(filename).toBe('rabbit-mileage-tax-2026.csv');
+    expect(filename).toBe(`rabbit-mileage-tax-${CURRENT_YEAR}.csv`);
     expect(mime).toBe('text/csv;charset=utf-8');
     expect(csv).toContain('County Fairgrounds');
     expect(csv).toContain('$82.50');
@@ -446,7 +448,7 @@ describe('MileageTaxPanel delete and exports', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Annual Tax Report/ }));
     const dialog = screen.getByRole('dialog', {
-      name: 'Rabbit Annual Mileage & Tax Report (2026)',
+      name: `Rabbit Annual Mileage & Tax Report (${CURRENT_YEAR})`,
     });
     const frame = dialog.querySelector('iframe');
     const html = frame?.getAttribute('srcdoc') ?? frame?.getAttribute('src') ?? '';

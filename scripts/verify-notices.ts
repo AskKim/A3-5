@@ -270,20 +270,16 @@ export function checkNotices(root: string = process.cwd()): CheckResult {
   const expected = new Map(expectedResult.packages.map((entry) => [entry.name, entry]));
 
   const mdRead = readText(root, MD_PATH);
-  const txtRead = readText(root, TXT_PATH);
   if (mdRead.text === null) problems.push(mdRead.problem ?? `${MD_PATH} is missing`);
-  if (txtRead.text === null) problems.push(txtRead.problem ?? `${TXT_PATH} is missing`);
-  if (mdRead.text === null || txtRead.text === null) {
+  if (mdRead.text === null) {
     return { problems, count: expectedResult.packages.length };
   }
 
   const md = parseMarkdown(mdRead.text);
-  const txt = parsePlain(txtRead.text);
-  problems.push(...md.problems, ...txt.problems);
+  problems.push(...md.problems);
 
   for (const [rel, table] of [
     [MD_PATH, md],
-    [TXT_PATH, txt],
   ] as const) {
     const expectedNames = new Set(expected.keys());
     for (const entry of expectedResult.packages) {
@@ -321,28 +317,6 @@ export function checkNotices(root: string = process.cwd()): CheckResult {
       if (!isRealDate(table.stamp.date)) {
         problems.push(`${rel}: stamp date "${table.stamp.date}" is not a real calendar date`);
       }
-    }
-  }
-
-  if (md.parsed && txt.parsed) {
-    const names = new Set([...md.rows.keys(), ...txt.rows.keys()]);
-    for (const name of [...names].sort()) {
-      const inMd = md.rows.get(name);
-      const inTxt = txt.rows.get(name);
-      if (inMd && !inTxt) {
-        problems.push(`${MD_PATH} and ${TXT_PATH} disagree: "${name}" is missing from ${TXT_PATH}`);
-      } else if (!inMd && inTxt) {
-        problems.push(`${MD_PATH} and ${TXT_PATH} disagree: "${name}" is missing from ${MD_PATH}`);
-      } else if (inMd && inTxt && (inMd.version !== inTxt.version || inMd.license !== inTxt.license)) {
-        problems.push(
-          `${MD_PATH} and ${TXT_PATH} disagree on "${name}": the Markdown table has ${inMd.version}, ${inMd.license}; the plain-text table has ${inTxt.version}, ${inTxt.license}`
-        );
-      }
-    }
-    if (md.stamp && txt.stamp && (md.stamp.count !== txt.stamp.count || md.stamp.date !== txt.stamp.date)) {
-      problems.push(
-        `${MD_PATH} and ${TXT_PATH} disagree on the stamp: Markdown has "(${md.stamp.count} packages on ${md.stamp.date})", plain text has "(${txt.stamp.count} packages on ${txt.stamp.date})"`
-      );
     }
   }
 
@@ -427,20 +401,16 @@ export function writeNotices(root: string = process.cwd(), date: string = todayD
   }
 
   const mdRead = readText(root, MD_PATH);
-  const txtRead = readText(root, TXT_PATH);
-  if (mdRead.text === null || txtRead.text === null) {
-    const problems = [mdRead.problem, txtRead.problem].filter((problem): problem is string => problem !== null);
-    return { problems, count: expectedResult.packages.length, date };
+  if (mdRead.text === null) {
+    return { problems: [mdRead.problem ?? `${MD_PATH} is missing`], count: expectedResult.packages.length, date };
   }
 
   const nextMd = replaceMarkdownTable(mdRead.text, expectedResult.packages, date);
-  const nextTxt = replacePlainTable(txtRead.text, expectedResult.packages, date);
-  const problems = [...nextMd.problems, ...nextTxt.problems];
-  if (problems.length > 0 || nextMd.text === null || nextTxt.text === null) {
+  const problems = [...nextMd.problems];
+  if (problems.length > 0 || nextMd.text === null) {
     return { problems, count: expectedResult.packages.length, date };
   }
   fs.writeFileSync(path.join(root, ...MD_PATH.split('/')), nextMd.text, 'utf8');
-  fs.writeFileSync(path.join(root, ...TXT_PATH.split('/')), nextTxt.text, 'utf8');
   return { problems: [], count: expectedResult.packages.length, date };
 }
 
@@ -453,7 +423,7 @@ export function run(root: string = process.cwd(), args: readonly string[] = proc
       return 1;
     }
     console.log(
-      `[verify:notices] WROTE — ${result.count} production package(s) written to ${MD_PATH} and ${TXT_PATH}, stamp "(${result.count} packages on ${result.date})".`
+      `[verify:notices] WROTE — ${result.count} production package(s) written to ${MD_PATH}, stamp "(${result.count} packages on ${result.date})".`
     );
     return 0;
   }
@@ -465,7 +435,7 @@ export function run(root: string = process.cwd(), args: readonly string[] = proc
     return 1;
   }
   console.log(
-    `[verify:notices] PASS — ${result.count} production package(s) match package-lock.json in ${MD_PATH} and ${TXT_PATH}, and the count and date stamp match the rows.`
+    `[verify:notices] PASS — ${result.count} production package(s) match package-lock.json in ${MD_PATH}, and the count and date stamp match the rows.`
   );
   return 0;
 }

@@ -255,7 +255,7 @@ describe('parseWorkspaceBackupJson sanitization', () => {
 
 describe('CRM reports over normalized client data', () => {
   const snapshot = parsedMessySnapshot();
-  const range = { referenceDateIso: '2026-06-01', dateFromIso: '2026-01-01', dateToIso: '2026-12-31' };
+  const range = { referenceDateIso: '2026-06-01', dateFromIso: '2026-01-01', dateToIso: '2099-12-31' };
   const metric = (report: ReturnType<typeof generateSpeciesReport>, label: string) =>
     report.summaryMetrics.find((m) => m.label === label)?.value;
 

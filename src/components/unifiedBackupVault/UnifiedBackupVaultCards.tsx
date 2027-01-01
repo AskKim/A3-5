@@ -14,6 +14,7 @@ import {
   AlertTriangle, Archive, FolderSync, HardDrive, Plus, RefreshCw, ShieldCheck, Upload, X,
 } from 'lucide-react';
 import { RescueBundleLink } from '../development/RescueBundlePanel';
+import { formatLocalDate } from '../../domain/localeFormatter';
 import { BackupSafetyCheckCard } from '../backup/BackupSafetyCheckCard';
 import {
   B, C, D, FS, H, IFI, INK, MUTED, NW, RLG, RXL, S, SHARED_CLASS_9, SHARED_CLASS_11, SHARED_CLASS_12,
@@ -119,7 +120,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
                       : backupSyncStatus.permissionState}
                 </span>
                 {backupSyncStatus.lastPushFileName && backupSyncStatus.lastPushAtIso
-                  ? ` · Last synced ${backupSyncStatus.lastPushFileName} (${new Date(backupSyncStatus.lastPushAtIso).toLocaleDateString('en-US')})`
+                  ? ` · Last synced ${backupSyncStatus.lastPushFileName} (${formatLocalDate(backupSyncStatus.lastPushAtIso)})`
                   : ''}
                 {backupSyncStatus.lastPushError ? ` · ${backupSyncStatus.lastPushError}` : ''}
               </div>

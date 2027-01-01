@@ -113,6 +113,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/exporters/registry/catalog.ts` — `pedigree-domain` — Exporter catalog, plugin descriptors, and run helpers (`buildExporterCatalog`, `EXTERNAL_EXPORTERS`, `getExternalExporterById`, etc.).
 - `src/domain/importers/importerTypes.ts` — `pedigree-domain` — Binds `GenericPlatformImporter` to Pedigree import previews.
 - `src/domain/importers/pdfScanExtractor.ts` — `pedigree-domain` — Delegates PDF extraction to `@engine/primitives/pdfDocumentExtractor`.
+- `src/domain/importers/quickFileConverter.ts` — `pedigree-domain` — Converts an outside file to a herd table in memory without saving.
 - `src/domain/importers/registry.ts` — `pedigree-domain` — Delegates importer registry mechanics to `@engine/primitives/genericRegistries`.
 - `src/domain/inputSanitization.ts` — `pedigree-domain` — Re-exports pure primitives from `@engine/primitives/sanitization` plus domain record sanitizers.
 - `src/domain/p2pSyncProtocol.ts` — `pedigree-domain` — Delegates P2P wire/signal codecs to `@engine/primitives/genericSync`.
@@ -325,6 +326,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/models/helpers/formDrafts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/sampleData.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/schemaAndSnapshots.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/models/helpers/sessionPosition.ts` — `pedigree-domain` — Remembers the last screen, animal and scroll for a day.
 - `src/domain/models/helpers/smallHelpers.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/species.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/helpers/speciesRecordCounts.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -689,6 +691,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/storage/webSqliteAdapter/snapshotReplacement.ts` — `pedigree-domain` — Snapshot replacement and newer-database write guard mixin.
 - `src/storage/webSqliteAdapter/rawBytes.ts` — `pedigree-domain` — Raw SQLite byte export/import and connection reset mixin.
 - `src/storage/webSqliteEntityWrites.ts` — `pedigree-domain` — The abstract base class for the adapter's entity writes: every `save*`/`delete*` method, the shared write helpers and the fallback snapshot mergers (IMP-555).
+- `src/storage/webSqliteEntityWritesBody.ts` — `pedigree-domain` — Entity-write base class methods split from `webSqliteEntityWrites.ts`: shared write helpers, fallback mergers and save/delete methods.
 - `src/storage/webSqliteSchema.ts` — `pedigree-domain` — The schema version, the forward-only `ALTER TABLE ... ADD COLUMN` ladder, `applySchemaMigrations`, `readSqliteUserVersion` and the newer-build guard, re-exported through the adapter (IMP-552).
 - `src/storage/webSqliteRuntime.ts` — `pedigree-domain` — The memoized lazy `sql.js` runtime and WASM URL loader the adapter opens on its first storage call (IMP-552).
 - `src/storage/webSqlitePhotoReads.ts` — `pedigree-domain` — The six photo data-URL readers for animal galleries, feed-bag tags and ledger receipts, taking `db` and the fallback snapshot as parameters (IMP-552).
@@ -893,6 +896,7 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/speciesDueCounts.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/coldStorePeek.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/snapshotCompare.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/localeFormatter.ts` — `pedigree-domain` — Shared device-locale date, time, weekday and month formatter (one place for keeper-visible dates).
 - `src/domain/settingsSearchIndex.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/importers/csvMappingRecipes.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/importers/importBatchHistory.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
@@ -915,6 +919,3 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/external-importer/ImportMappingColumns.tsx` — `pedigree-domain` — Spreadsheet column-mapping preview, saved recipes and column selects split from `ImportMappingSection.tsx`.
 - `src/domain/exporters/registry/builtinExporterBodies.ts` — `pedigree-domain` — Built-in exporter descriptor metadata and payload bodies split from `builtinExporters.ts`: CSV, pedigree, showcase, binder, report, calendar, HerdBoss, transfer, worksheet and Evans XML exporters.
 - `src/components/external-importer/ImportReviewSectionBody.tsx` — `pedigree-domain` — Lifecycle list, custom-species schedule card, conflict resolver, photo optimisation notices and progress bar split from `ImportReviewSection.tsx`.
-- `src/components/herd/HerdOverlaysContent.tsx` — `pedigree-domain` — Herd page overlay markup split from `HerdOverlays.tsx`: sample-data question, lazy dialogs, print preview documents, batch print preview and E-Leg lightbox.
-- `src/storage/webSqliteEntityWritesBody.ts` — `pedigree-domain` — Entity-write base class methods split from `webSqliteEntityWrites.ts`: shared write helpers, fallback mergers and save/delete methods.
-- `src/components/DeviceCapabilityCardBody.tsx` — `pedigree-domain` — Device capability card markup and install copy split from `DeviceCapabilityCard.tsx`: status header, capacity cards, tier and browser matrices, fallback notes and low-memory controls.

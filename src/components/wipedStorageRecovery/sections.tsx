@@ -11,6 +11,7 @@
 import { AlertTriangle, HardDrive, RotateCcw, Upload } from 'lucide-react';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { VAULT_KIND_LABELS } from '../../domain/vaultKindLabels';
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 import { DeveloperRescueLink } from '../DeveloperRescueLink';
 import { CN0, CN1, CN2, CN3, CN4, CN5, CN6, CN7, CL0, CL1, CL2, readRecoveryKeeperAction, RecoveryKeeperActionField } from './shared';
 import type { View } from './useWipedStorageRecovery';
@@ -62,7 +63,7 @@ export function WarningSection({ context, latest, rolling, corrupt, wsName, mark
                 <span>Latest Local Backup Available</span>
               </div>
               <div className={`text-[11px] font-mono tabular-nums ${CL1}`}>
-                {VAULT_KIND_LABELS[latest.kind]} · {new Date(latest.createdAtIso).toLocaleString('en-US')} ·{' '}
+                {VAULT_KIND_LABELS[latest.kind]} · {formatLocalDateTime(latest.createdAtIso)} ·{' '}
                 {latest.animalCount} animals · {latest.photoCount} photos ·{' '}
                 {formatByteSizePure(latest.byteSize)}
               </div>
@@ -77,7 +78,7 @@ export function WarningSection({ context, latest, rolling, corrupt, wsName, mark
                 </span>
               </div>
               <div className={`text-[11px] font-mono tabular-nums ${CL1}`}>
-                Latest: {new Date(rolling[0].savedAtIso).toLocaleString('en-US')} ·{' '}
+                Latest: {formatLocalDateTime(rolling[0].savedAtIso)} ·{' '}
                 {rolling[0].animalCount} animals ·{' '}
                 {rolling[0].photoCount} photos
               </div>
@@ -180,7 +181,7 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 {busy === 'rolling'
                   ? 'Restoring Backup Copy...'
-                  : `Restore Backup Copy (${new Date(rb.savedAtIso).toLocaleString('en-US')} · ${rb.animalCount} animals)`}
+                  : `Restore Backup Copy (${formatLocalDateTime(rb.savedAtIso)} · ${rb.animalCount} animals)`}
               </button>
             ))}
 
