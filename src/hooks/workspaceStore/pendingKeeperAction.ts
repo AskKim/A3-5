@@ -308,14 +308,13 @@ export async function readInterruptedActionNotice(
       rawKey = ownKey;
     } else {
       raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
-      if (raw && !isOwnOrStaleMark(parseMark(raw))) {
-        const mark = parseMark(raw);
-        if (mark?.tabId) {
-          const alive = await writerTabIsAlive(mark.tabId);
-          if (alive !== false) return null;
-        } else {
-          return null;
-        }
+      const mark = parseMark(raw ?? '');
+      if (mark?.tabId) {
+        const alive = await writerTabIsAlive(mark.tabId);
+        // A mark whose writer tab is still alive is an in-flight save, not an interrupted one:
+        // nothing needs saving yet, so keep the notice hidden.
+        if (alive === true) return null;
+        if (!isOwnOrStaleMark(mark) && alive !== false) return null;
       }
     }
   } catch {
