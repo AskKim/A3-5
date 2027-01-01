@@ -172,4 +172,6 @@ destructive-restore behavior; a change to the SQLite split should add or update 
 
 | File | Owns |
 | --- | --- |
-| `src/storage/webSqliteEntityWritesBody.ts` | webSqliteEntityWritesBody.ts |
+| `src/storage/webSqliteEntityWritesBody.ts` | Entity-write entry module; re-exports `WebSqliteEntityWritesBody` from the records sibling. |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyBase.ts` | Shared entity-write helpers and the first half of the save/delete methods for the web SQLite adapter, split from `webSqliteEntityWritesBody.ts`. |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyRecords.ts` | The remaining save/delete entity methods (processing, contact, reservation, wool, mileage, journal and judge records), split from `webSqliteEntityWritesBody.ts`; inherits the shared helpers from the base sibling. |
