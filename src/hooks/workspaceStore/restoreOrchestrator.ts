@@ -25,6 +25,7 @@ import {
 import { appPerfTimings } from '@utils/perfTiming';
 import { clearStorageFullKnown } from '../../storage/storageProtection';
 import type { WorkspaceSnapshot } from '../../domain/models';
+import { beginDatabaseWrite } from '../../storage/databaseChange';
 import { nextPaint } from './paintBeforeWrite';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import type { ReloadSelections } from './snapshotReloadDeps';
@@ -101,9 +102,17 @@ export async function runDestructiveRestore<P extends RestorePayload>(
   plan: DestructiveRestorePlan<P>,
   load: () => Promise<P | null>
 ): Promise<P | null> {
-  // Restores are the operation most likely to get slow as the stored dataset grows; time it so the
-  // diagnostics screen can show a real number instead of "it feels slow".
-  return appPerfTimings.time('restore:destructive', () => runDestructiveRestoreInner(deps, plan, load));
+  // Hold the whole restore as one pending database write so the automatic update waits between steps.
+  const finishWrite = beginDatabaseWrite();
+  try {
+    // Restores are the operation most likely to get slow as the stored dataset grows; time it so the
+    // diagnostics screen can show a real number instead of "it feels slow".
+    return await appPerfTimings.time('restore:destructive', () =>
+      runDestructiveRestoreInner(deps, plan, load)
+    );
+  } finally {
+    finishWrite();
+  }
 }
 
 async function runDestructiveRestoreInner<P extends RestorePayload>(
