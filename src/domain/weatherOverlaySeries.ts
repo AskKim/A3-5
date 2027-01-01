@@ -86,10 +86,6 @@ const YMD_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DEFAULT_HEAT_THRESHOLD = 30;
 const DEFAULT_COLD_THRESHOLD = 0;
 
-function cleanText(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
 /** Reads a real `YYYY-MM-DD` UTC calendar day, or null. Uses pure Date.UTC, never toISOString. */
 export function parseWeatherDate(value: unknown): string | null {
   if (typeof value !== 'string') return null;
