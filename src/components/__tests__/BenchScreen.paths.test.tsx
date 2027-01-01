@@ -106,7 +106,7 @@ describe('BenchScreen additional paths', () => {
     fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Clipboard/ }).closest('form')!);
     await waitFor(() => expect(onQuickAddAnimal).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(screen.getByText('No rabbit records are ready yet')).toBeTruthy();
+    expect(screen.getByText('No rabbit records yet')).toBeTruthy();
   });
 
   it('archives the active animal and advances to the next queued row', async () => {

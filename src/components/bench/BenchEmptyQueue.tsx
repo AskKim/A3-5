@@ -49,15 +49,15 @@ export function renderBenchEmptyQueue([
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
       <h2 className="font-display text-lg font-semibold">
         {benchFiltersActive
-          ? `No ${speciesProfile.name} Animals Match This Filter`
-          : `No ${speciesProfile.name.toLowerCase()} records are ready yet`}
+          ? `No matching ${speciesProfile.name}`
+          : `No ${speciesProfile.name.toLowerCase()} records yet`}
       </h2>
       <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
         {benchFiltersActive
           ? cagesEnabled
-            ? 'Try All Rows & Cages, clearing search or picking All breeds.'
-            : 'Try All animals, clearing search or picking All breeds.'
-          : `Use Add ${speciesProfile.name} to add your first one.`}
+            ? 'Try All Rows & Cages or clear search.'
+            : 'Try All animals or clear search.'
+          : `Use Add ${speciesProfile.name} to start.`}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
         {!benchFiltersActive && onQuickAddAnimal && (

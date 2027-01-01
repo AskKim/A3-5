@@ -184,12 +184,8 @@ describe('BenchScreen queue and filters', () => {
     fireEvent.change(screen.getByLabelText('Quick Jump / Filter'), {
       target: { value: 'nobody-matches' },
     });
-    expect(screen.getByText(/No Rabbit Animals Match This Filter/)).toBeTruthy();
-    expect(
-      screen.getByText(
-        'Try All Rows & Cages, clearing search or picking All breeds.'
-      )
-    ).toBeTruthy();
+    expect(screen.getByText('No matching Rabbit')).toBeTruthy();
+    expect(screen.getByText('Try All Rows & Cages or clear search.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Filters' }));
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
   });
@@ -239,7 +235,7 @@ describe('BenchScreen queue and filters', () => {
     fireEvent.change(screen.getByLabelText('Quick Jump / Filter'), {
       target: { value: 'nobody-matches' },
     });
-    expect(screen.getByText(/No Rabbit Animals Match This Filter/)).toBeTruthy();
+    expect(screen.getByText('No matching Rabbit')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Filters' }));
 
     const resetBar = screen.getByRole('group', { name: 'Clipboard breed filter' });
@@ -257,9 +253,9 @@ describe('BenchScreen queue and filters', () => {
 
   it('explains an empty herd and returns to the hub', () => {
     const { onBackToHub } = renderBench({ onQuickAddAnimal: vi.fn() }, []);
-    expect(screen.getByText('No rabbit records are ready yet')).toBeTruthy();
-    expect(screen.queryByText(/No Rabbit Animals Match This Filter/)).toBeNull();
-    expect(screen.getByText('Use Add Rabbit to add your first one.')).toBeTruthy();
+    expect(screen.getByText('No rabbit records yet')).toBeTruthy();
+    expect(screen.queryByText('No matching Rabbit')).toBeNull();
+    expect(screen.getByText('Use Add Rabbit to start.')).toBeTruthy();
     // One clear action in the empty card, and no second copy in the header.
     expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
     // One shared back control on the screen: no second back button in the empty card.

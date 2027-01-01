@@ -150,7 +150,7 @@ export function BenchTableMode({
         <div>
           <h2 className="font-display text-base font-semibold">Batch Weight Table</h2>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            Type New Wt and press Enter to move to the next animal. Blank New Wt rows are skipped.
+            Type New Wt, press Enter for next animal. Blank rows skip.
           </p>
         </div>
         <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
@@ -161,7 +161,7 @@ export function BenchTableMode({
       <div className="overflow-x-auto max-w-full">
         <table className="w-full min-w-[620px] border-collapse text-left text-xs">
           <caption className="sr-only">
-            One editable row per animal: cage, name, last weight, new weight, BCS and notes
+            One row per animal: cage, name, weights, BCS and notes
           </caption>
           <thead>
             <tr className="border-b border-[var(--workspace-border)]">

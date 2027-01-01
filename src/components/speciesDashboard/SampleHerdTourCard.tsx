@@ -39,13 +39,13 @@ interface SampleTourStep {
 const ALL_SAMPLE_TOUR_STEPS: readonly SampleTourStep[] = [
   {
     title: 'Meet your sample animals',
-    body: "Tap Herd to open an animal's card, photo, and pedigree.",
+    body: "Tap Herd for an animal's card, photo and pedigree.",
     actionLabel: 'Open Herd',
     route: 'herd',
   },
   {
     title: 'Walk the barn with Clipboard',
-    body: 'Clipboard logs weights, nail trims & quick notes down a row.',
+    body: 'Clipboard logs weights, trims & notes down a row.',
     actionLabel: 'Try Clipboard',
     route: 'bench',
   },

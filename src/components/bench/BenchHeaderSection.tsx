@@ -215,7 +215,7 @@ export function renderBenchHeaderSection([
                 undoToast.dismiss();
                 clearBenchSessionFn(speciesProfile.name);
               }}
-              title="Clear session checkmarks (saved records stay)"
+              title="Clear checkmarks (saved records stay)"
               className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
             >
               <RotateCcw className="w-3.5 h-3.5" {...ICON_PROPS} />
@@ -232,7 +232,7 @@ export function renderBenchHeaderSection([
           className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
         >
           <span>
-            Resume yesterday&apos;s checks ({pendingPriorDaySession.dateKey},{' '}
+            Resume checks ({pendingPriorDaySession.dateKey},{' '}
             {Object.keys(pendingPriorDaySession.loggedMap).length} logged) or Start fresh?
           </span>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -285,7 +285,7 @@ export function renderBenchHeaderSection([
           aria-live="polite"
           className="p-3 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
         >
-          <span>Clear session checkmarks for {speciesProfile.name}? Saved records stay untouched.</span>
+          <span>Clear checkmarks for {speciesProfile.name}? Saved records stay.</span>
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               ref={cancelClearSessionRef}
@@ -487,11 +487,7 @@ export function renderBenchHeaderSection([
             onChange={(e) => setAutoAdvance(e.target.checked)}
             className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
           />
-          <span>
-            {hasCagesInUse
-              ? 'Auto-advance to next unlogged'
-              : 'Auto-advance to next unlogged'}
-          </span>
+          <span>Auto-advance to next unlogged</span>
         </label>
       </div>
 
