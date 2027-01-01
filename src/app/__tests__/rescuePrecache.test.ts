@@ -54,13 +54,26 @@ describe('ADMIN-DEV-BULLETPROOF-1 rescue precache list', () => {
     for (const kept of [
       'screenshots/**',
       'social-card.png',
-      'privacy.html',
-      'desktop-print.html',
-      'desktop-print.js',
+      'desktop-sandbox-chooser.html',
+      'desktop-sandbox-chooser.js',
+      'robots.txt',
+      'llms.txt',
       'splash/**',
       'ocr/**',
     ]) {
       expect(ignores).toContain(kept);
+    }
+  });
+
+  it('precaches the offline-readable static pages (OFFLINE-STATIC-PAGES-2026-12-26)', () => {
+    const ignores = configList(config, 'globIgnores');
+    for (const cached of [
+      'privacy.html',
+      'THIRD_PARTY_NOTICES.txt',
+      'desktop-print.html',
+      'desktop-print.js',
+    ]) {
+      expect(ignores).not.toContain(cached);
     }
   });
 
@@ -73,7 +86,7 @@ describe('ADMIN-DEV-BULLETPROOF-1 rescue precache list', () => {
   });
 
   it('still matches every .js chunk for precaching, so the rescue chunks are included', () => {
-    expect(configList(config, 'globPatterns')).toContain('**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}');
+    expect(configList(config, 'globPatterns')).toContain('**/*.{js,css,html,txt,ico,png,svg,wasm,woff,woff2}');
   });
 
   it('records Kim’s ruling in both precache ceiling reasons', () => {
