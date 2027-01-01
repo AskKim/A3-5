@@ -303,6 +303,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/hub/README.md`](../src/components/hub/README.md) — the Import / Export Hub section, card and action units, their data owner and their module flag.
 - [`../src/components/external-importer/README.md`](../src/components/external-importer/README.md) — the external platform importer parts: staging, mapping, preview, review and commit sections, their data owner and their module flags.
 - [`../src/components/bench/README.md`](../src/components/bench/README.md) — the Bench screen, entry card, table mode and Quick Add parts, their data owner and their module flags.
+- [`../src/components/pedigree/README.md`](../src/components/pedigree/README.md) — the Pedigree Explorer controls, canvas, dialogs and state hooks, their data owner, their module flags and their import rules.
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.
