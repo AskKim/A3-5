@@ -117,3 +117,21 @@ Later rulings also hid `wool` (WOOL-HIDE-1), `growth` (HIDE-GROWTH-1) and `cages
 Active: dashboard, herd, bench, breeding, pedigree, memo, tasks, import and export, pedigree print, backup vault, the CSV paths, the ICS calendar, the development console and `hide-module` (permanent active infrastructure, not hideable). `prompts`, `suggestions`, `hider-helper` and `workflows` have active status words, but `MODULE_OWNERS` ties them to `admin`, so they leave the keeper build with it.
 
 Every module in the chart carries a suite, so "tested" is no evidence of finished: the calendar, the shows and the CRM are tested, and still parked.
+
+## What a backup does not carry: the device-only sidecars
+
+T3-03a, read on `4f615b9`. A backup is a snapshot of the SQLite tables plus the JSON envelope. It carries no `localStorage` key at all, and the cloud app folder sync carries the database file, not these keys. So every sidecar below lives on one device only and is lost when that device is replaced or its browser storage is cleared. The list is every key the app reads or writes today, classified by what a person loses.
+
+**Device state, no loss that matters.** `pedigree.bootLog.v1`, `pedigree_crash_ring_v1`, `pedigree_session_heartbeat_v1`, `pedigree_clock_skew_ms_v1`, `pedigree_device_id_v1`, `pedigree_logical_counter_v1`, `pedigree.opfsCanaryLastRunMs.v1`, `pedigree.opfsCanaryLastFailMs.v1`, `pedigree.priorUseSentinel.v1`, `pedigree_manual_offline_v1`, `pedigree.readOnlySafeMode.reason.v1`, `pedigree.storageStress.lastRun.v1`, `pedigree.previewHiddenPanels.v1`, `pedigree.heavyPanels.v1`, `pedigree.moduleBadges.v1`, `pedigree.adminLostAndFound.seen.v1`, `pedigree.installOffer.dismissed.v1`. Each one describes this device or this boot. Nothing here should ever travel in a backup.
+
+**Device taste, cheap to set again.** `pedigree.displayPrefs.v1`, `pedigree.print.ink.v1`, `pedigree.benchViewMode.v1`, `pedigree.sessionPosition`, `pedigree.benchSession.v1.*`. A new device opens on the defaults, and that is the right answer for a person who may be opening it on a different screen.
+
+**Chosen by the person, and lost on a new device.** These hold a decision the app cannot rebuild:
+- `pedigree.herd.savedViews.v1` — the saved herd views, `src/domain/savedViews.ts`.
+- `pedigree.reminders.v1` — the reminder schedule with its dates, `src/storage/reminderScheduler.ts`.
+- `pedigree.formDraft.*` — the unfinished form drafts.
+- `pedigree.vetDocsMeta.v1`, `pedigree.preferredWikiSources.v1`, `pedigree.restrictedWikiSources.v1`, `pedigree.allowedWikiLanguages.v1` — the vet docs folder metadata and the wiki source choices, `src/storage/vetDocsFolder.ts`.
+
+Reminders and saved views are the two worth a decision, because a person who restores onto a new phone expects their reminders to come with their herd. The vet docs metadata already has its own open item in `HUMAN_QUEUE.md` (`hq-k-vetdocsmeta-backup-scope`), and this page does not decide it. Nothing in the code was changed for this page: the classification is the finding, and whether any sidecar joins the backup envelope is Kim's call.
+
+**The diagnostics ledger stays a runtime cache, on purpose.** `improvement-registry-*.js` and `rationales-*.js` are deliberately out of the precache, as `vite.config.ts` decides and `src/sw.ts` documents above the `diagnostics-chunks` route: the first online open stores them, every later open is served from the cache, and a profile that never opened the developer panel cannot open it for the first time offline. The accepted cost is written in that comment with the browser date that measured it. Offline they are not bundled; they are cached from an earlier open. A restore does not change that either way, since neither file depends on the database.
