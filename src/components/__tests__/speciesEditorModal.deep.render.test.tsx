@@ -124,9 +124,9 @@ describe('SpeciesEditorModal creation', () => {
     expect(saved.id).toBe('species-mini-donkey');
     expect(saved.name).toBe('Mini Donkey');
     expect(saved.birthEventLabel).toBe('Foaling');
-    expect(saved.gestationDays).toBe(31);
-    expect(saved.weanDaysAfterBirth).toBe(42);
-    expect(saved.rebreedDaysAfterBirth).toBe(28);
+    expect(saved.gestationDays).toBe(114);
+    expect(saved.weanDaysAfterBirth).toBe(56);
+    expect(saved.rebreedDaysAfterBirth).toBe(45);
     expect(saved.maturityDays).toBeUndefined();
     expect(saved.maleLabel).toBe('Male');
     expect(saved.femaleLabel).toBe('Female');
@@ -219,6 +219,19 @@ describe('SpeciesEditorModal creation', () => {
     fireEvent.click(screen.getByRole('button', { name: /Add Custom Date Rule/ }));
     expect(screen.getByText(/Custom Master Task List Milestone Dates \(3\)/)).toBeTruthy();
   });
+
+  it('shows a message and disables adding when the 15-milestone cap is reached', () => {
+    renderModal();
+    const label = screen.getByLabelText('New milestone label');
+    const add = screen.getByRole('button', { name: /Add Custom Date Rule/ }) as HTMLButtonElement;
+    for (let i = 0; i < 12; i += 1) {
+      fireEvent.change(label, { target: { value: `Extra rule ${i + 1}` } });
+      fireEvent.click(add);
+    }
+    expect(screen.getByText(/Custom Master Task List Milestone Dates \(15\)/)).toBeTruthy();
+    expect(add.disabled).toBe(true);
+    expect(screen.getByText(/Milestone limit reached \(15\)/)).toBeTruthy();
+  });
 });
 
 describe('SpeciesEditorModal editing', () => {
@@ -249,12 +262,12 @@ describe('SpeciesEditorModal editing', () => {
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it('locks the species name while editing the built-in Rabbit schedule', () => {
+  it('allows renaming the built-in Rabbit schedule like any other species', () => {
     renderModal({
       initialProfile: makeSpeciesProfile('Rabbit'),
       existingNames: ['Rabbit', 'Sheep'],
     });
-    expect(field(/Livestock \/ Species Name/).disabled).toBe(true);
+    expect(field(/Livestock \/ Species Name/).disabled).toBe(false);
   });
 
   it('keeps stillborn records off by default for Rabbit and saves the species opt-in', async () => {
