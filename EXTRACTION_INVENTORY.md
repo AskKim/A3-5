@@ -944,3 +944,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/DeviceCapabilityCardCopy.ts` — `pedigree-domain` — Device capability card class tokens, copy, install guidance and helper functions split from `DeviceCapabilityCardBody.tsx`.
 - `src/components/DeviceCapabilityCardTierMatrix.tsx` — `pedigree-domain` — Device types and suggested limits matrix rows split from `DeviceCapabilityCardBody.tsx`.
 - `src/domain/importers/herdBossSecondaryRecordRows.ts` — `pedigree-domain` — HerdBoss care, breeding, weight, treatment, notes/tasks, show and media-manifest row importers split from `herdBossSecondaryAndPhotos.ts`.
+- `src/components/pedigree/PedigreeCanvasCard.tsx` — `pedigree-domain` — Pedigree canvas node card, genotype and flag overlays, branch expander button and canvas props type split from `PedigreeCanvas.tsx`.
+- `src/components/pedigree/PedigreeCanvasView.tsx` — `pedigree-domain` — Pedigree canvas toolbar, legend, zoom and pan viewport, connector paths, generation labels and card layout moved from `PedigreeCanvas.tsx`, which keeps the export path.
