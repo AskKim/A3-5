@@ -115,9 +115,7 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
-              {showLogsSections
-                ? 'Crash Logs and Bug Reports'
-                : 'Database Health, Photo Pruner & Cache Recovery'}
+              {heading}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">{subtitle}</p>
           </div>

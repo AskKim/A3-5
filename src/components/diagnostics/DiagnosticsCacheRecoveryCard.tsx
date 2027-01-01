@@ -36,7 +36,7 @@ const RUNG =
   'p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3';
 const TITLE = 'text-xs font-semibold text-[var(--workspace-ink)]';
 const MUTED = 'text-xs text-[var(--workspace-muted)]';
-const CHECK = 'flex gap-2 min-h-[44px] text-xs text-[var(--workspace-ink)]';
+const CHECK = 'flex items-center gap-2 min-h-[44px] text-xs text-[var(--workspace-ink)]';
 const INPUT =
   'w-full min-h-[44px] px-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs';
 const OKBOX =
@@ -83,6 +83,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
       try {
         await fn();
       } catch (err) {
+        // The ladder reports this failure in its own alert line.
         say(rung, false, err instanceof Error ? err.message : 'Action failed.');
       }
     });
@@ -151,6 +152,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
           say(3, false, 'Backup not verified. Nothing rebuilt.');
         }
       } catch {
+        // The ladder reports this failure in its own alert line.
         setVerified(null);
         say(3, false, 'Backup check failed. Nothing rebuilt.');
       } finally {

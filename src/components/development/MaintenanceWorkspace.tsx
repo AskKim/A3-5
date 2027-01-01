@@ -56,9 +56,6 @@ export function MaintenanceWorkspace(props: MaintenanceWorkspaceProps) {
             {...sharedDiagnosticsProps}
             onCreateVerifiedPreUpgradeBackup={onCreateVerifiedPreUpgradeBackup}
             visibleSections="maintenance"
-            collapsible
-            expanded={subunitOpen.diagnostics_maintenance}
-            onToggleExpanded={() => toggleSubunit('diagnostics_maintenance')}
           />
 
           {/* Safeguarded Multi-Step Destructive Reset Lab */}
