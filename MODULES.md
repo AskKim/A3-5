@@ -7,15 +7,15 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1558
-- **Reusable Framework (non-content-specific):** 113 (7.3%)
+- **Total Non-Test Source Modules:** 1560
+- **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1445 (92.7%)
+- **Content-Specific Modules:** 1447 (92.8%)
   - Domain Engines (`src/domain/`): 384
   - App Composition & Configs (`src/app/`): 73
-  - Storage Adapters & Workers (`src/storage/`): 109
+  - Storage Adapters & Workers (`src/storage/`): 111
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
   - UI Screens & Modals (`src/components/`): 739
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1445)
+## 2. Content-Specific Modules (1447)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (384)
 
@@ -635,7 +635,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/vetDocsReminderShell.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
-### Content-Bound Storage Adapters & Workers (`src/storage/`) (109)
+### Content-Bound Storage Adapters & Workers (`src/storage/`) (111)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -699,6 +699,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/storage/pedigreeOcrScanner.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/photoHydration.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/pwaUpdateManager.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/pwaUpdateManagerRemote.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
+| `src/storage/pwaUpdateManagerState.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/reminderScheduler.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sampleSeedSnapshot.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
 | `src/storage/sqliteIdbPersistence.ts` | Legacy Pedigree-bound browser storage, sync, OCR, or worker adapter (Phase 3 target). |
