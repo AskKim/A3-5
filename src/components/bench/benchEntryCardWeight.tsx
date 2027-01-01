@@ -37,7 +37,7 @@ export function renderBenchEntryCardWeight(ctx: BenchEntryCardContext) {
   return (
     <>
           {showWeightBlock && (
-            <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-1 sm:p-4 space-y-2.5">
+            <div className={CLASSES.d}>
               <div className={CLASSES.o}>
                 <label
                   htmlFor={`${baseId}-weight`}
