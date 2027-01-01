@@ -311,6 +311,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/reportsScreen/README.md`](../src/components/reportsScreen/README.md) — the Reports screen directory, preview pane, results table, empty states and state hook, their data owner, their module flag and their import rules.
 - [`../src/components/speciesMemo/README.md`](../src/components/speciesMemo/README.md) — the Species Memo editor, list, inline tokens and state hook, their data owner, their module flag and their import rules.
 - [`../src/components/eLegs/README.md`](../src/components/eLegs/README.md) — the E-Legs ledger, leg row, row builder and state hook, their data owner, their module flag and their import rules.
+- [`../src/components/judge/README.md`](../src/components/judge/README.md) — the Judge Notebook assignment modal, shows tab, notes field and shared types, their data owner, their module flag and their import rules.
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.
