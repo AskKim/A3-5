@@ -32,8 +32,18 @@ export function MigrationPreview({
     isBulkAll,
   } = form;
 
+  const showsVisible = isAppRouteEnabled('shows');
+  const feedVisible = isAppRouteEnabled('feed');
+  const cagesVisible = isAppRouteEnabled('cages');
+
   if (step === 'configure') {
     if (!previewResult) return null;
+    const hiddenModuleRecordCount =
+      (showsVisible ? 0 : previewResult.showsUpdated) +
+      (feedVisible
+        ? 0
+        : previewResult.feedBatchesMigrated + previewResult.feedAllocationsMigrated) +
+      (cagesVisible ? 0 : previewResult.cagesMigratedOrAdded);
     return (
       <div className="p-3.5 rounded-xl bg-[var(--workspace-sage-tint)]/45 border border-[var(--workspace-sage)]/40 flex items-start gap-2.5 text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5" aria-hidden="true" />
@@ -55,20 +65,26 @@ export function MigrationPreview({
             {previewResult.breedingsMigrated > 0
               ? `, ${formatCountNoun(previewResult.breedingsMigrated, 'breeding')}`
               : ''}
-            {isAppRouteEnabled('cages') && previewResult.cagesMigratedOrAdded > 0
+            {cagesVisible && previewResult.cagesMigratedOrAdded > 0
               ? `, ${formatCountNoun(previewResult.cagesMigratedOrAdded, 'cage')}`
               : ''}
-            {previewResult.showsUpdated > 0
+            {showsVisible && previewResult.showsUpdated > 0
               ? `, ${formatCountNoun(previewResult.showsUpdated, 'show')}`
               : ''}
-            {previewResult.feedBatchesMigrated > 0
+            {feedVisible && previewResult.feedBatchesMigrated > 0
               ? `, ${formatCountNoun(previewResult.feedBatchesMigrated, 'feed batch').replace('feed batchs', 'feed batches')}`
               : ''}
-            {previewResult.feedAllocationsMigrated > 0
+            {feedVisible && previewResult.feedAllocationsMigrated > 0
               ? `, ${formatCountNoun(previewResult.feedAllocationsMigrated, 'feed log')}`
               : ''}
             .
           </p>
+          {hiddenModuleRecordCount > 0 && (
+            <p className="text-xs text-[var(--workspace-muted)]">
+              {formatCountNoun(hiddenModuleRecordCount, 'record')} from hidden modules will also
+              move — nothing is lost.
+            </p>
+          )}
           <p className="text-[11px]">
             Click <strong>Review &amp; Confirm</strong> next to verify everything that will
             happen before any data changes.
@@ -80,6 +96,36 @@ export function MigrationPreview({
 
   // confirm step
   if (!previewResult) return null;
+  const hiddenModuleRecordCount =
+    (showsVisible ? 0 : previewResult.showsUpdated) +
+    (feedVisible
+      ? 0
+      : previewResult.feedBatchesMigrated + previewResult.feedAllocationsMigrated) +
+    (cagesVisible ? 0 : previewResult.cagesMigratedOrAdded);
+  const movingRecordParts = [
+    formatCountNoun(previewResult.photosMigrated, 'photo'),
+    formatCountNoun(previewResult.careLogsMigrated, 'care/weight log'),
+    formatCountNoun(previewResult.tasksMigrated, 'task'),
+    formatCountNoun(previewResult.breedingsMigrated, 'breeding record'),
+  ];
+  if (cagesVisible && previewResult.cagesMigratedOrAdded > 0) {
+    movingRecordParts.push(formatCountNoun(previewResult.cagesMigratedOrAdded, 'cage/pen location'));
+  }
+  if (showsVisible && previewResult.showsUpdated > 0) {
+    movingRecordParts.push(
+      formatCountNoun(previewResult.showsUpdated, 'show entry').replace('show entrys', 'show entries')
+    );
+  }
+  if (feedVisible) {
+    if (previewResult.feedBatchesMigrated > 0) {
+      movingRecordParts.push(
+        formatCountNoun(previewResult.feedBatchesMigrated, 'feed batch').replace('feed batchs', 'feed batches')
+      );
+    }
+    if (previewResult.feedAllocationsMigrated > 0) {
+      movingRecordParts.push(formatCountNoun(previewResult.feedAllocationsMigrated, 'feed allocation'));
+    }
+  }
   return (
     <>
       <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] space-y-2.5">
@@ -109,20 +155,15 @@ export function MigrationPreview({
 
           <li>
             <strong className={CLASSES.SHARED_CLASS_3}>Linked records moving:</strong>{' '}
-            {formatCountNoun(previewResult.photosMigrated, 'photo')},{' '}
-            {formatCountNoun(previewResult.careLogsMigrated, 'care/weight log')},{' '}
-            {formatCountNoun(previewResult.tasksMigrated, 'task')},{' '}
-            {formatCountNoun(previewResult.breedingsMigrated, 'breeding record')},{' '}
-            {isAppRouteEnabled('cages')
-              ? `${formatCountNoun(previewResult.cagesMigratedOrAdded, 'cage/pen location')}, `
-              : ''}
-            {formatCountNoun(previewResult.showsUpdated, 'show entry').replace('show entrys', 'show entries')}
-            {previewResult.feedBatchesMigrated > 0 ||
-            previewResult.feedAllocationsMigrated > 0
-              ? `, ${formatCountNoun(previewResult.feedBatchesMigrated, 'feed batch').replace('feed batchs', 'feed batches')}, and ${formatCountNoun(previewResult.feedAllocationsMigrated, 'feed allocation')}`
-              : ''}
-            .
+            {movingRecordParts.join(', ')}.
           </li>
+
+          {hiddenModuleRecordCount > 0 && (
+            <li className="text-xs text-[var(--workspace-muted)]">
+              {formatCountNoun(hiddenModuleRecordCount, 'record')} from hidden modules will also
+              move — nothing is lost.
+            </li>
+          )}
 
           {previewResult.createdTargetProfile ? (
             <li>

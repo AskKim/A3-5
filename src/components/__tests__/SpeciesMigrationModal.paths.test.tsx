@@ -211,6 +211,33 @@ describe('SpeciesMigrationModal paths', () => {
     expect(screen.getByRole('button', { name: /Review & Confirm Migration/ })).toBeTruthy();
   });
 
+  it('groups hidden-module counts quietly and never names hidden features in the preview (IDEA-233)', async () => {
+    render(
+      <SpeciesMigrationModal
+        snapshot={makeSnapshot()}
+        sourceSpecies="Rabbit"
+        directAnimalIds={['a1']}
+        mode="single"
+        onConfirmMigrate={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+
+    // Configure preview: the hidden shows record is counted as one grouped record, and no show UI is named.
+    expect(document.body.textContent).toContain(
+      '1 record from hidden modules will also move — nothing is lost.'
+    );
+    expect(document.body.textContent).not.toContain('show entry');
+
+    fireEvent.click(screen.getByRole('button', { name: /Review & Confirm Migration/ }));
+    expect(document.body.textContent).toContain('Linked records moving:');
+    expect(document.body.textContent).toContain(
+      '1 record from hidden modules will also move — nothing is lost.'
+    );
+    expect(document.body.textContent).not.toContain('show entry');
+    expect(document.body.textContent).not.toContain('show entries');
+  });
+
   it('expands a multi-select pedigree family with relatives and shows split warnings', () => {
     const sire = makeAnimal('sire', { name: 'Sire', sex: 'Male', species: 'Rabbit', tattoo: '' });
     const dam = makeAnimal('dam', { name: 'Dam', sex: 'Female', species: 'Rabbit' });
