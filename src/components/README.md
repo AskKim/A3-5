@@ -261,7 +261,9 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `breedingCalendar/useBreedingCalendarPanel.ts` | The breeding calendar state hook: month, selected day, moon phases, holidays, weather cache and events. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
 | `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
-| `calendarImport/CalendarImportSections.tsx` | The calendar import dialog render — modal shell and chrome, date window, file picker, status and empty states, review list and apply panel; moved out of `CalendarImportModal`. |
+| `calendarImport/CalendarImportSections.tsx` | Thin entry for the calendar import dialog: re-exports the dialog body and its helpers from `CalendarImportSectionsBody.tsx`. |
+| `calendarImport/CalendarImportSectionsBody.tsx` | Thin entry for the calendar import dialog body: re-exports `icsRefusal`, `icsTextCapRefusal`, `emptyCalendarKindFor` and the default dialog from `calendarImportBodyHelpers.tsx`. |
+| `calendarImport/calendarImportBodyHelpers.tsx` | The calendar import dialog render — modal shell and chrome, date window, file picker, status and empty states, review list and apply panel — plus the `.ics` line and event-cap refusal helpers; moved out of `CalendarImportModal`. |
 | `calendarImportWrite.ts` | The one writer behind both calendar-review doors: saves the animal a title names (name and species from the row), then writes the breeding through the store's cascade so it reaches the Breeding page's month grid. |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colors. |
 | `ColoredGenotypeDisplay.tsx` | Color-coded genotype rendering with its legend. |
@@ -660,6 +662,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/PedigreeEmptyState.tsx` | The pedigree empty state before a subject exists, plus the blank-template print entry. |
 | `breeding/growthChartHits.ts` | Chart hit-target helpers that spread overlapping 44 px point buttons and resolve a pointer tap to the nearest point, shared by the growth and survival charts. |
 | `breeding/PairingLoggerSection.tsx` | The cage-side pairing logger: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. |
+| `breeding/pairingLoggerSectionView.tsx` | The pairing logger panel itself, taking a `Pick<BreedingBindings, …>` slice; it owns no state, and every hook, handler, lock and gate stays in the screen's bindings hook. |
 | `breeding/GeneticsBreakdownSection.tsx` | The live Wright COI and coat-color Punnett column for the selected pair. |
 | `breeding/BreedingLabsPanels.tsx` | The genetics-owned coat explorer, comparison matrix and heritability trends wrappers beneath the logger. |
 | `breeding/BreedingCalendarModal.tsx` | Accessible dialog wrapper around `BreedingCalendarPanel` opened from the Breeding screen. |

@@ -23,7 +23,8 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `LitterOutcomeModal.tsx` | The litter outcome modal. |
 | `LitterOutcomeOffspringPanel.tsx` | Litter outcome offspring panel. |
 | `NestboxPlannerStrip.tsx` | The nestbox planner strip. |
-| `PairingLoggerSection.tsx` | The pairing logger section. |
+| `PairingLoggerSection.tsx` | The pairing logger section thin entry; re-exports the panel from `pairingLoggerSectionView.tsx`. |
+| `pairingLoggerSectionView.tsx` | The cage-side pairing logger panel: sire and dam pickers, quick-add, date, status, service fee, notes and the auto-scheduled task preview. It owns no state and takes a `Pick<BreedingBindings, …>` slice. |
 | `growthChartHits.ts` | Growth chart hit helpers. |
 | `shared.ts` | Shared breeding types and helpers. |
 | `useBreedingBindings.tsx` | Breeding store bindings. |
