@@ -13,7 +13,7 @@ import { requireAdapter } from '../../domain/models/helpers';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { buildRestoreMeta, countOrphanAnimalPhotos, describeOrphanPhotoNote, hasWorkspaceDataToProtect, stripRestoredBackupBookkeeping } from '../../domain/backupStatus';
 import { SQLITE_BACKUP_UNSEALED_WARNING, checkSqliteBackupSeal } from '../../domain/backupIntegrity';
-import { clearStorageFullKnown, getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { clearStorageFullKnown, getAdjustedNowIsoUtc, getEffectiveOnlineStatus } from '../../storage/storageProtection';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
 import { runMutation, loadSampleData, loadSyncAndExports } from './slicePorts';
@@ -256,6 +256,7 @@ async function completePlatformImportPlan(input: {
     sampleChoiceNote,
     keepSampleAnimalIds,
   } = plan;
+  const newSpeciesProfiles = preview.newSpeciesProfiles;
   const {
     mergeWorkspaceSnapshots,
     countPlatformImportGained,
@@ -374,8 +375,8 @@ async function completePlatformImportPlan(input: {
   let activeSpeciesName: string | undefined;
   if (preview.speciesDetected.length === 1) {
     activeSpeciesName = preview.speciesDetected[0];
-  } else if (preview.newSpeciesProfiles.length > 0) {
-    activeSpeciesName = preview.newSpeciesProfiles[0].name;
+  } else if (newSpeciesProfiles.length > 0) {
+    activeSpeciesName = newSpeciesProfiles[0].name;
   }
   const origPhotoBytes = adjustedPhotos.reduce((acc, p) => acc + p.originalBytes, 0);
   const storedPhotoBytes = adjustedPhotos.reduce((acc, p) => acc + p.storedBytes, 0);
@@ -386,8 +387,8 @@ async function completePlatformImportPlan(input: {
         )} → ${formatByteSizePure(storedPhotoBytes)})`
       : '';
   const newSpSummary =
-    preview.newSpeciesProfiles.length > 0
-      ? `, +${preview.newSpeciesProfiles.length} custom species (${preview.newSpeciesProfiles
+    newSpeciesProfiles.length > 0
+      ? `, +${newSpeciesProfiles.length} custom species (${newSpeciesProfiles
           .map((s) => s.name)
           .join(', ')})`
       : '';
@@ -402,6 +403,7 @@ async function completePlatformImportPlan(input: {
   // and says so, and the weights a spreadsheet stores on the animals get their own number.
   const gained = countPlatformImportGained(currentSnapshot, finalSnapshot);
   const orphanPhotoNote = describeOrphanPhotoNote(countOrphanAnimalPhotos(finalSnapshot));
+  const notSentNote = getEffectiveOnlineStatus() ? '' : ' Saved on this device only. Not sent.';
   const toastMessage = `${describePlatformImportComplete(
     preview.platformName,
     gained,
@@ -410,7 +412,7 @@ async function completePlatformImportPlan(input: {
     warningNote && ` ${warningNote}`
   }${flagRes.alertMessage ? ` ${flagRes.alertMessage}` : ''}${
     orphanPhotoNote ? ` ${orphanPhotoNote}` : ''
-  }`;
+  }${notSentNote}`;
   return {
     finalSnapshot,
     conflictCard,
@@ -420,7 +422,7 @@ async function completePlatformImportPlan(input: {
       animalCount: gained.animals,
       weightCount: gained.weights,
       recordCount: countPlatformImportAddedRecords(currentSnapshot, finalSnapshot),
-      sampleRemovedNote: `${removedSampleNote}${sampleChoiceNote}`,
+      sampleRemovedNote: `${removedSampleNote}${sampleChoiceNote}${notSentNote}`,
       ...(primaryBatchId && addedAnimalIds.length > 0
         ? { batchId: primaryBatchId, addedAnimalIds }
         : {}),

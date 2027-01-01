@@ -67,7 +67,7 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
     writeFormDraft('getting-started', {
       step: 3,
       workspaceName: 'Copper Creek',
-      selected: ['Goat'],
+      selected: ['Rabbit'],
       mode: 'empty',
     });
     render(
@@ -86,8 +86,8 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect(screen.getByRole('heading', { name: 'Choose your species' })).toBeTruthy();
-    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /^Back$/i }));
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('Copper Creek');
@@ -99,7 +99,7 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
       JSON.stringify({
         v: 1,
         at: 1,
-        data: { step: 3, workspaceName: 'Old Farm', selected: ['Goat'], mode: 'empty' },
+        data: { step: 3, workspaceName: 'Old Farm', selected: ['Rabbit'], mode: 'empty' },
       })
     );
     render(
@@ -114,37 +114,36 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
     expect((screen.getByLabelText(/^Name$/i) as HTMLInputElement).value).toBe('');
   });
 
-  it('keeps only the smallest sample herd when the device cannot hold the chosen species', async () => {
+  it('warns and starts empty when the device cannot hold the Rabbit sample', async () => {
     const onComplete = vi.fn(async () => 'saved' as const);
     render(
       <GettingStartedScreen
         snapshot={buildEmptyShellSnapshot()}
-        deviceCapability={capabilityWithBudget(400)}
+        deviceCapability={capabilityWithBudget(100)}
         onComplete={onComplete}
         onOpenImport={vi.fn()}
       />
     );
 
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
 
     const trim = await screen.findByRole('button', { name: 'Keep only the smallest sample herd' });
     expect(screen.getByText(/sample herd is about/i)).toBeTruthy();
-    expect(
-      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
-    ).toBe(true);
-
-    fireEvent.click(trim);
-
     await waitFor(() =>
       expect(
-        (screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement)
-          .checked
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
       ).toBe(true)
     );
-    expect(screen.getByRole('button', { name: 'Finish with sample herd' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Finish with empty workspace' })).toBeNull();
+
+    fireEvent.click(trim);
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
+    expect(screen.queryByRole('button', { name: 'Finish with sample herd' })).toBeNull();
 
     await waitFor(() =>
       expect(
@@ -155,8 +154,8 @@ describe('GettingStartedScreen restored drafts and budgets', () => {
     await waitFor(() =>
       expect(onComplete).toHaveBeenCalledWith({
         workspaceName: 'My Workspace',
-        speciesNames: ['Goat'],
-        mode: 'sample',
+        speciesNames: ['Rabbit'],
+        mode: 'empty',
       })
     );
   });

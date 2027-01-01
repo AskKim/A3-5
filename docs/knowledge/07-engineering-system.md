@@ -85,11 +85,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 <!-- KB:GENERATED:SCRIPTS -->
 
-113 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+114 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (57)**
+**Verification gates (58)**
 
 | Script | Command |
 | --- | --- |
@@ -107,6 +107,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:team-copy-drift` | `tsx scripts/verify-team-copy-drift.ts` |
 | `npm run audit:docs` | `tsx scripts/audit-docs.ts` |
+| `npm run audit:rabbit-isms` | `tsx scripts/check-rabbit-isms.ts` |
 | `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
@@ -415,7 +416,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 125,053 | `rg` it for the component name |
 | `src/domain/README.md` | 53,047 | `rg` it for the module name |
-| `scripts/README.md` | 53,000 | `rg` it for the script or npm name |
+| `scripts/README.md` | 53,229 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
@@ -435,7 +436,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,660 |
+| `docs/knowledge/07-engineering-system.md` | 45,729 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,203 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
