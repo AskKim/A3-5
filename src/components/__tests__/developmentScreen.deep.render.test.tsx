@@ -546,7 +546,7 @@ describe('DevelopmentScreen runtime workspaces', () => {
     const { deviceCapability } = renderConsole();
     openWorkspace(/Runtime & Sync/);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Enable Manual Offline Mode' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause App Updates' }));
     expect(portState.setManualOffline).toHaveBeenCalledWith(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Test Live Reachability & Time' }));
@@ -561,16 +561,16 @@ describe('DevelopmentScreen runtime workspaces', () => {
     expect(deviceCapability.refreshDetection).toHaveBeenCalledTimes(2);
   });
 
-  it('says at the switch what can still use the network under Manual Offline Mode', () => {
+  it('says at the switch what can still use the network under Pause App Updates', () => {
     renderConsole();
     openWorkspace(/Runtime & Sync/);
 
     const notice = within(
-      screen.getByRole('note', { name: 'What Manual Offline Mode does not hold back' })
+      screen.getByRole('note', { name: 'What Pause App Updates does not hold back' })
     );
     expect(
       notice.getByText(
-        /Manual Offline Mode holds the app's own checks\. These can still use the network while it is on:/
+        /Pause App Updates holds the app's own checks\. These can still use the network while it is on:/
       )
     ).toBeTruthy();
     expect(notice.getAllByRole('listitem').map((item) => item.textContent)).toEqual([

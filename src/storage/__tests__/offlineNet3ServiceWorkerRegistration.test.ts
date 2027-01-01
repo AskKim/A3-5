@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: With Manual Offline Mode on, opening the app must not register the service
+ * PART 1 — FOR HUMANS: With Pause App Updates on, opening the app must not register the service
  * worker, so the browser does not check for a new `/sw.js`. With the switch off, it registers as
  * before.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -34,7 +34,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('service worker registration under Manual Offline Mode (OFFLINE-NET-3)', () => {
+describe('service worker registration under Pause App Updates (OFFLINE-NET-3)', () => {
 
   it('registers and asks the worker to update when the switch turns off in the same session', async () => {
     vi.stubGlobal(

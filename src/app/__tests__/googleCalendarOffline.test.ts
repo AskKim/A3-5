@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * MANUAL-OFFLINE-CLICKS-1: the Google Calendar client is held only when the browser is offline
- * (`navigatorOnline` false), never by Manual Offline Mode alone. With the switch on and the
+ * (`navigatorOnline` false), never by Pause App Updates alone. With the switch on and the
  * browser online, the four read paths and the pending sign-in token exchange still make their one
  * fetch call. With the browser offline they make no fetch call and report the old sentence.
- * With Manual Offline Mode off and the browser online, they still work.
+ * With Pause App Updates off and the browser online, they still work.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { jsonResponse } from '../../utils/__tests__/jsonResponse';
@@ -29,7 +29,7 @@ import {
 const PENDING_KEY = 'app.calendarPkcePending.v1';
 const ORIGIN = 'https://app.example.test';
 const PATH = '/pedigree/';
-const OFFLINE_SENTENCE = 'Turn off Manual Offline Mode to sync Calendar.';
+const OFFLINE_SENTENCE = 'Turn off Pause App Updates to sync Calendar.';
 const width = (window as unknown as { innerWidth?: number }).innerWidth;
 const height = (window as unknown as { innerHeight?: number }).innerHeight;
 const realLocation = window.location;
@@ -98,8 +98,8 @@ afterEach(() => {
   });
 });
 
-describe('Google Calendar reads while Manual Offline Mode is on and the browser is online', () => {
-  it('still calls fetch for all four read paths while Manual Offline Mode is on', async () => {
+describe('Google Calendar reads while Pause App Updates is on and the browser is online', () => {
+  it('still calls fetch for all four read paths while Pause App Updates is on', async () => {
     setManualOfflineMode(true);
     setBrowserOnline(true);
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ items: [] })));
@@ -117,7 +117,7 @@ describe('Google Calendar reads while Manual Offline Mode is on and the browser 
     expect(fetch).toHaveBeenCalledTimes(4);
   });
 
-  it('still exchanges the pending sign-in code for a token while Manual Offline Mode is on', async () => {
+  it('still exchanges the pending sign-in code for a token while Pause App Updates is on', async () => {
     setManualOfflineMode(true);
     setBrowserOnline(true);
     queuePendingSignIn();
@@ -205,8 +205,8 @@ describe('Google Calendar while the browser is offline', () => {
   });
 });
 
-describe('Google Calendar reads and token exchange while Manual Offline Mode is off', () => {
-  it('still calls fetch for all four read paths while Manual Offline Mode is off', async () => {
+describe('Google Calendar reads and token exchange while Pause App Updates is off', () => {
+  it('still calls fetch for all four read paths while Pause App Updates is off', async () => {
     setBrowserOnline(true);
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ items: [] })));
 
@@ -223,7 +223,7 @@ describe('Google Calendar reads and token exchange while Manual Offline Mode is 
     expect(fetch).toHaveBeenCalledTimes(4);
   });
 
-  it('still exchanges the pending sign-in code for a token while Manual Offline Mode is off', async () => {
+  it('still exchanges the pending sign-in code for a token while Pause App Updates is off', async () => {
     queuePendingSignIn();
     const fetchMock = vi.fn(async (..._args: unknown[]) =>
       jsonResponse({ access_token: 'tok-online', id_token: 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1MSJ9.' })

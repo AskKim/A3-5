@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: With Manual Offline Mode on, the browser still checks the offline helper
+ * PART 1 — FOR HUMANS: With Pause App Updates on, the browser still checks the offline helper
  * once. When that download happens, the app records it and tells the keeper a newer offline helper
  * was downloaded.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -70,7 +70,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('browser-owned offline helper download under Manual Offline Mode (OFFLINE-SW-BROWSER-UPDATE-1)', () => {
+describe('browser-owned offline helper download under Pause App Updates (OFFLINE-SW-BROWSER-UPDATE-1)', () => {
   it('notes a newer offline helper downloaded while the switch is on and does not register a worker', async () => {
     setManualOfflineMode(true);
     const { registration, fireUpdateFound, hasUpdateFoundListener } = createRegistration();

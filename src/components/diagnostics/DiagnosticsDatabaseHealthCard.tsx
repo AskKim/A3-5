@@ -80,12 +80,12 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
 
   return (
     <>
-      {/* Self-Service Database Health Check & Non-Destructive Auto-Repair */}
+      {/* Self-Service Herd Health Check & Safe Repair */}
       <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-              Self-Service Database Health Check &amp; Auto-Repair
+              Self-Service Herd Health Check &amp; Safe Repair
             </div>
             <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
               Scans for hidden species records, broken/circular parent links, or missing cover
@@ -114,7 +114,7 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
               className="min-h-11 min-w-11 max-w-full px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
             >
               <Wrench className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Scan Herd &amp; DB Health</span>
+              <span>Check Herd Health</span>
             </button>
           </div>
         </div>

@@ -666,7 +666,7 @@ describe('DiagnosticsAndSupportPanel log tools', () => {
     renderPanel({ storageStatus: nativeStatus });
 
     expect(screen.getByText(/navigator.storage.persisted\(\) = false/i)).toBeTruthy();
-    expect(screen.getByText(/WebView &lt;109 detected|WebView <109 detected/i)).toBeTruthy();
+    expect(screen.getByText(/Older WebView detected.*Device Storage is limited/i)).toBeTruthy();
     expect(screen.getByText(/Native Backup Vault: 3 snapshot\(s\)/i)).toBeTruthy();
     expect(screen.getByText(/last 2026-11-28T22:00:00.000Z/i)).toBeTruthy();
   });
@@ -1061,7 +1061,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
 
     const analyzeAnswer = deferred<Awaited<ReturnType<typeof onAnalyzePhotoFootprint>>>();
     onAnalyzePhotoFootprint.mockReturnValueOnce(analyzeAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Space/i }));
 
     await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(1));
     expect(onAnalyzePhotoFootprint.mock.results[0]?.value).toBe(analyzeAnswer.promise);
@@ -1112,7 +1112,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
 
     const analyzeAnswer = deferred<Awaited<ReturnType<typeof onAnalyzePhotoFootprint>>>();
     onAnalyzePhotoFootprint.mockReturnValueOnce(analyzeAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Space/i }));
     await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(1));
     expect(onAnalyzePhotoFootprint.mock.results[0]?.value).toBe(analyzeAnswer.promise);
     await act(async () => {
@@ -1175,7 +1175,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
 
     const scanAnswer = deferred<HealthReport>();
     onScanDatabaseHealth.mockReturnValueOnce(scanAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Scan Herd & DB Health/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Check Herd Health/i }));
     await waitFor(() => expect(onScanDatabaseHealth).toHaveBeenCalledTimes(1));
     expect(onScanDatabaseHealth.mock.results[0]?.value).toBe(scanAnswer.promise);
     await act(async () => {
@@ -1222,7 +1222,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     onResetDatabaseConnection.mockReturnValueOnce(resetAnswer.promise);
     const listCallsBeforeReset = mocks.listDiagnosticLogs.mock.calls.length;
     const summaryCallsBeforeReset = mocks.getDiagnosticSummary.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Reset DB Connection \(Keep Data\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Reconnect Device Storage \(Keep Data\)/i }));
     await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(1));
     expect(onResetDatabaseConnection.mock.results[0]?.value).toBe(resetAnswer.promise);
     await act(async () => {
@@ -1230,7 +1230,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       await resetAnswer.promise;
     });
     await settleRefresh(listCallsBeforeReset, summaryCallsBeforeReset);
-    expect(screen.getByRole('status').textContent).toMatch(/cleanly closed & re-opened/i);
+    expect(screen.getByRole('status').textContent).toMatch(/closed and re-opened/i);
 
     const purgeAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
     onPurgeCorruptedCaches.mockReturnValueOnce(purgeAnswer.promise);
@@ -1266,7 +1266,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     );
 
     onResetDatabaseConnection.mockRejectedValueOnce(new Error('Handle is wedged'));
-    fireEvent.click(screen.getByRole('button', { name: /Reset DB Connection \(Keep Data\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Reconnect Device Storage \(Keep Data\)/i }));
     await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(2));
     await act(async () => {
       await Promise.resolve(onResetDatabaseConnection.mock.results[1]?.value).catch(
@@ -1284,18 +1284,18 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     }));
     renderPanel({ onPurgeCorruptedCaches });
 
-    fireEvent.click(screen.getByRole('button', { name: /Purge & Rebuild Local DB/i }));
-    const phraseInput = screen.getByLabelText(/Type confirmation phrase to rebuild local database/i);
+    fireEvent.click(screen.getByRole('button', { name: /Rebuild Device Storage \(Backup First\)/i }));
+    const phraseInput = screen.getByLabelText(/Type confirmation phrase to rebuild Device Storage/i);
 
     fireEvent.change(phraseInput, { target: { value: 'wrong phrase' } });
     expect(
-      screen.getByRole('button', { name: /Download Backup & Rebuild DB/i }).hasAttribute('disabled')
+      screen.getByRole('button', { name: /Download Backup & Rebuild Storage/i }).hasAttribute('disabled')
     ).toBe(true);
 
     fireEvent.change(phraseInput, {
       target: { value: DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db },
     });
-    const confirm = screen.getByRole('button', { name: /Download Backup & Rebuild DB/i });
+    const confirm = screen.getByRole('button', { name: /Download Backup & Rebuild Storage/i });
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false));
 
     const rebuildAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
@@ -1319,7 +1319,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       await rebuildAnswer.promise;
     });
     await settleRefresh(listCallsBeforeRebuild, summaryCallsBeforeRebuild);
-    expect(screen.getByRole('status').textContent).toMatch(/rebuilt local IndexedDB cleanly/i);
+    expect(screen.getByRole('status').textContent).toMatch(/rebuilt Device Storage cleanly/i);
     expect(screen.queryByLabelText(/Type confirmation phrase/i)).toBeNull();
   });
 
@@ -1333,7 +1333,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     });
 
     expect(screen.queryByRole('button', { name: /Inspect Captured Logs/i })).toBeNull();
-    expect(screen.getByText(/Database Health, Photo Pruner & Cache Recovery/i)).toBeTruthy();
+    expect(screen.getByText(/Device Storage, Photo Space & Cache Recovery/i)).toBeTruthy();
 
     const toggle = screen.getByRole('button', { expanded: false });
     fireEvent.click(toggle);
@@ -1356,6 +1356,6 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     );
 
     expect(screen.getByRole('button', { name: /Inspect Captured Logs/i })).toBeTruthy();
-    expect(screen.queryByText(/Photo Storage & Orphan Attachment Pruner/i)).toBeNull();
+    expect(screen.queryByText(/Photo Space & Orphan Attachment Pruner/i)).toBeNull();
   });
 });

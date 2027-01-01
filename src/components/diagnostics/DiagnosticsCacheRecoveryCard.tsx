@@ -4,7 +4,7 @@
  */
 
 /**
- * PART 1 — FOR HUMANS: Database connection reset and corrupted-cache recovery.
+ * PART 1 — FOR HUMANS: Device Storage connection reset and stuck-cache recovery.
  * PART 2 — FOR AI / DEVELOPERS: `DiagnosticsCacheRecoveryCard` moved verbatim out of `DiagnosticsAndSupportPanel`; it takes
  * a `Pick<DiagnosticsBindings, …>` slice of the panel's bindings and renders only.
  */
@@ -76,15 +76,15 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
 
   return (
     <>
-      {/* Database Connection & Corrupted Cache Recovery (Backup-First) */}
+      {/* Device Storage Connection & Stuck Cache Recovery (Backup-First) */}
       <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div>
           <div className="text-xs font-semibold text-[var(--workspace-ink)]">
-            Database Connection &amp; Corrupted Cache Recovery
+            Device Storage Connection &amp; Stuck Cache Recovery
           </div>
           <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-            Fixes wedged SQLite/IndexedDB handles or stale PWA caches while keeping your saved
-            records safe and retaining a timestamped backup file on your device.
+            Fixes stuck Device Storage links or old app caches while keeping your saved records
+            safe and saving a dated backup on this device.
           </p>
         </div>
 
@@ -98,13 +98,13 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
                 try {
                   await onResetDatabaseConnection();
                   setRecoveryFeedback(
-                    'Database connection cleanly closed & re-opened with all animals and photos intact.'
+                    'Device Storage connection closed and re-opened with all animals and photos intact.'
                   );
                   await refreshDiagnostics();
                 } catch (err) {
                   // The card's feedback line reports this failure, so nothing else is recorded.
                   setRecoveryFeedback(
-                    err instanceof Error ? err.message : 'Database connection reset failed.'
+                    err instanceof Error ? err.message : 'Device Storage connection reset failed.'
                   );
                 }
               })
@@ -112,7 +112,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
             className={RECOVERY_ACTION}
           >
             <RefreshCw className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            Reset DB Connection (Keep Data)
+            Reconnect Device Storage (Keep Data)
           </button>
 
           <button
@@ -201,7 +201,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
           {!confirmRebuildDb ? (
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
               <span className="text-[var(--workspace-muted)]">
-                Only if IndexedDB itself is corrupted:
+                Only if Device Storage is damaged:
               </span>
               <button
                 type="button"
@@ -212,20 +212,20 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
                 }}
                 className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)]"
               >
-                Purge &amp; Rebuild Local DB (Auto-Backup First)
+                Rebuild Device Storage (Backup First)
               </button>
             </div>
           ) : (
             <div className={CONFIRM_BOX}>
               <p className="text-[11px] font-medium text-[var(--workspace-ink)]">
-                This will check OPFS/IDB quota, export &amp; download a complete timestamped `.ZIP`
-                backup file to your device first, then purge &amp; rebuild local IndexedDB cleanly.
-                Type <span className="font-mono font-bold">{DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}</span>{' '}
+                This checks free Device Storage space, downloads a complete dated `.ZIP` backup to
+                this device first, then clears and rebuilds Device Storage cleanly. Type{' '}
+                <span className="font-mono font-bold">{DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}</span>{' '}
                 below to arm this action:
               </p>
               <input
                 type="text"
-                aria-label="Type confirmation phrase to rebuild local database"
+                aria-label="Type confirmation phrase to rebuild Device Storage"
                 value={rebuildConfirmPhrase}
                 onChange={(e) => setRebuildConfirmPhrase(e.target.value)}
                 placeholder={DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db}
@@ -243,7 +243,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
                       setRecoveryFeedback(null);
                       const quotaCheck = await verifyStorageQuotaForDiagnosticAction({
                         operation: 'cache_purge_rebuild',
-                        operationLabel: 'Purge & Rebuild Local DB',
+                        operationLabel: 'Rebuild Device Storage',
                         estimatedRequiredBytes: totalPhotoBytes + snapshot.animals.length * 1024 + 256 * 1024,
                         requiresOpfsPreferred: true,
                       });
@@ -257,14 +257,14 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
                       setRecoveryFeedback(
                         `Retained ${
                           res.backupFilename || 'timestamped backup'
-                        }, purged ${res.cachesCleared} cache(s), and rebuilt local IndexedDB cleanly. Use "Restore (.JSON / .ZIP)" in Import/Export whenever ready.`
+                        }, cleared ${res.cachesCleared} cache(s), and rebuilt Device Storage cleanly. Use "Restore (.JSON / .ZIP)" in Import/Export whenever ready.`
                       );
                       await refreshDiagnostics();
                     })
                   }
                   className={CONFIRM_PRIMARY}
                 >
-                  Download Backup &amp; Rebuild DB
+                  Download Backup &amp; Rebuild Storage
                 </button>
                 <button
                   type="button"

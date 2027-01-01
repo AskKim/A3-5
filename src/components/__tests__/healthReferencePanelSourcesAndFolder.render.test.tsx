@@ -197,7 +197,7 @@ function renderPanel(
       speciesName={speciesName}
       onStatusNotice={onStatusNotice}
       isOnline={overrides.isOnline ?? true}
-      offlineLinkMessage="Turn off Manual Offline Mode to open links."
+      offlineLinkMessage="Turn off Pause App Updates to open links."
       vetDocs={port}
       openExternalUrl={openExternalUrl}
       downloadPdf={downloadPdf}
@@ -228,7 +228,7 @@ describe('HealthReferencePanel — link guards', () => {
   it('explains an offline tap instead of opening a wiki', () => {
     const { openExternalUrl } = renderPanel({ isOnline: false });
     fireEvent.click(screen.getAllByRole('button', { name: /Open Guide/ })[0]);
-    expect(screen.getByText('Turn off Manual Offline Mode to open links.')).toBeTruthy();
+    expect(screen.getByText('Turn off Pause App Updates to open links.')).toBeTruthy();
     expect(openExternalUrl).not.toHaveBeenCalled();
   });
 

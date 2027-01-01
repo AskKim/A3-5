@@ -571,7 +571,7 @@ describe('Google Calendar connect and refresh', () => {
     const offline = createDeps(makeEmptySnapshot());
     state.online = false;
     await refreshGoogleCalendarsAction(offline.deps);
-    expect(offline.errors[0]).toContain('Manual Offline');
+    expect(offline.errors[0]).toContain('Pause App Updates');
 
     state.online = true;
     google.token.mockReturnValue(null);

@@ -753,7 +753,7 @@ export async function consumeCloudOAuthPkceCallback(
       provider: parsed.provider,
       offline: true,
       error:
-        'Sign-in cannot finish while offline. Turn off Manual Offline Mode and reconnect, then press Connect to try again.',
+        'Sign-in cannot finish while offline. Turn off Pause App Updates and reconnect, then press Connect to try again.',
     };
   }
 
