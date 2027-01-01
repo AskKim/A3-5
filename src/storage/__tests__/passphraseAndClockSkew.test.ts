@@ -102,19 +102,18 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
         expect(getCoreClockSkewMs()).toBe(90 * 60_000);
 
         const slug = formatTimestampedBackupSlug();
-        const expectedHour = String(new Date(Date.parse('2026-06-01T13:30:00.000Z')).getHours()).padStart(2, '0');
-        expect(slug).toContain(`-${expectedHour}30`);
+        expect(slug).toMatch(/^2026-06-01-133000Z-[0-9a-z]{4}$/);
       } finally {
         vi.useRealTimers();
       }
     });
 
     it('gives two backups in the same second different readable names', () => {
-      const date = new Date('2026-12-26T14:30:12');
+      const date = new Date('2026-12-26T14:30:12.000Z');
       const first = formatTimestampedBackupSlug(date);
       const second = formatTimestampedBackupSlug(date);
-      expect(first).toMatch(/^2026-12-26-143012-[0-9a-z]{4}$/);
-      expect(second).toMatch(/^2026-12-26-143012-[0-9a-z]{4}$/);
+      expect(first).toMatch(/^2026-12-26-143012Z-[0-9a-z]{4}$/);
+      expect(second).toMatch(/^2026-12-26-143012Z-[0-9a-z]{4}$/);
       expect(first).not.toBe(second);
     });
 

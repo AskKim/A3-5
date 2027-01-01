@@ -395,7 +395,7 @@ describe('JudgeNotebookScreen quick contract and fee actions', () => {
 });
 
 describe('JudgeNotebookScreen year scope, report and exports', () => {
-  it('scopes the notebook to a chosen year and names it on the annual report', () => {
+  it('scopes the notebook to a chosen year and names it on the annual report', async () => {
     renderJudge();
 
     const year = screen.getByLabelText('Filter by year') as HTMLSelectElement;
@@ -405,7 +405,7 @@ describe('JudgeNotebookScreen year scope, report and exports', () => {
     expect(screen.getByText('Tri-County Spring')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Annual Report' }));
-    expect(screen.getByText("Judge's Notebook Summary (2026)")).toBeTruthy();
+    expect(await screen.findByText("Judge's Notebook Summary (2026)")).toBeTruthy();
     fireEvent.click(screen.getAllByLabelText('Close preview')[0]);
     expect(screen.queryByText("Judge's Notebook Summary (2026)")).toBeNull();
   });

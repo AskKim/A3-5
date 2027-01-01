@@ -18,6 +18,7 @@ import {
 } from '../../domain/models';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import type { SettingsAndSyncScreenProps } from './settingsSyncTypes';
+import type { CareContactsPatch } from './CareContactsBlock';
 
 type SettingsSaveFeedbackInput = [
   workspaceName: string,
@@ -130,6 +131,11 @@ export function buildSettingsSaveFeedback([
     savePreferencePatch(identityPreferencePatch());
   };
 
+  /** Saves the three optional care contacts as one patch; an empty contact arrives as undefined. */
+  const saveCareContacts = (patch: CareContactsPatch) => {
+    savePreferencePatch(patch);
+  };
+
   const makeSaver =
     <T,>(
       key: keyof WorkspaceSettings,
@@ -210,5 +216,6 @@ export function buildSettingsSaveFeedback([
     saveAutoOffloadRetiredToOpfs,
     saveEnableJudgeNotebook,
     handleSavePreferences,
+    saveCareContacts,
   ] as const;
 }

@@ -472,7 +472,7 @@ describe('AnimalEditorModal refusals', () => {
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect((await screen.findByRole('alert')).textContent).toContain(
-      'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
+      'Could not save this record. Your typed entries are still here. Rescue Toolbox to export a backup or free space, then try again.'
     );
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow II');
     expect(onClose).not.toHaveBeenCalled();

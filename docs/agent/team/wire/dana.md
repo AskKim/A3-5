@@ -47,6 +47,35 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Merged dana fifth orders work to A3-5 main; merge commit ae7402a35.
 - Ref: dana-fifth-orders; merge ae7402a35.
 - Do not repeat: Nothing.
+### 2026-12-31 21:47 CST — dana
+
+- Did: T2-07a landed on A3-5 main. Branch commit d7f61dc51 changed src/components/HomeSpeciesScreen.tsx: the stacked Home notices became one calm slot that shows the highest-priority notice plus an expandable count (N more notices / Show fewer notices), and a manual-offline notice reads Pause App Updates with a Turn Updates Back On button. SpeciesPulseStrip.tsx: Bench Mode subtitle now reads Fast row weights, body condition scores & trims; Memo Pad subtitle uses the muted label style; shortcut controls get 44px minimum height and sit in a 1-column / 2-column grid. Tests added/updated: homeBannerCalm.render.test.tsx (+42), speciesPulseStrip.render.test.tsx (+25), homeSpeciesScreenFlows.render.test.tsx (12 lines changed). Named merge/registry commit f284fe132 itself only changed docs/knowledge/01-system-overview.md (3 lines), no app code; the real change is d7f61dc51 under merge 580737462.
+- Ref: T2-07a; branch commit d7f61dc51, merge 580737462, registry/rebuild commit f284fe132; src/components/HomeSpeciesScreen.tsx, src/components/speciesDashboard/SpeciesPulseStrip.tsx and their tests.
+- Do not repeat: Do not bring back stacked Home notices; keep the calm slot with expandable count, the Pause App Updates wording, the 44px shortcut height and the 1/2-column shortcut grid.
+
+### 2026-12-31 20:57 CST — dana
+
+- Did: T2-07d landed on A3-5 main. Branch commit 867d47144 (11 files, +414/-25) added keeper-side Simple 3-Screen Mode: new src/components/SimpleModeCard.tsx (103 lines), src/app/moduleHiderIds.ts (+92), src/app/ModuleHider.ts (+10), with the card on HomeSpeciesScreen.tsx and SettingsAndSyncScreen.tsx. The preset is browser-local key pedigree.simpleMode.v1, keeps Home, Herd and Settings plus backup/restore, hides other content modules through getEffectiveModuleStatus without deleting records, and gives a one-tap Switch to Full Mode on Home and a toggle on Settings. FirstRunBackupCard.tsx (+35 lines) became a two-step save-and-check first-backup habit with FIRST_RUN_BACKUP_HABIT_STEPS. Tests: new simpleMode.render.test.tsx (157 lines), dashboardGuidanceCards.test.tsx (+4); MODULES.md and knowledge docs updated. Named merge d0241f72a carries branch commit 867d47144 plus generated docs.
+- Ref: T2-07d; branch commit 867d47144, merge d0241f72a; src/components/SimpleModeCard.tsx, src/app/moduleHiderIds.ts, src/components/speciesDashboard/FirstRunBackupCard.tsx.
+- Do not repeat: Do not make Simple 3-Screen Mode delete or change workspace records; keep the preset on pedigree.simpleMode.v1, keep the one-tap Switch to Full Mode, and keep the two save-and-check backup steps.
+
+### 2026-12-31 19:52 CST — dana
+
+- Did: T2-07b landed on A3-5 main. Branch commit f4538cd96 (27 files, +65/-37) changed src/domain/mobileNavPrefs.ts: DEFAULT_MOBILE_PINNED_SLOTS starts with home and resolveMobileNavLayout always pins home in slot 1; MobileBottomNavEnhanced.tsx disables the slot-1 select and switches active nav colors to sage tint. DashboardLayoutPresetsBar.tsx (23 lines) hides preset captions that resolve to the same label and keeps the active preset visible. Recovery labels across AsyncErrorToastHost, StorageWarningBanner, AnimalEditorSaveFeedback, HubImportsHeader, crashLogger, EmptyWorkspaceNotice and tests now read Rescue Toolbox instead of Open Recovery & Backups. Named merge/registry commit 5bc5e9eea itself is an auto-claim/rebuild commit and only changed docs/knowledge/01-system-overview.md (3 lines), no app code; the real change is f4538cd96 under merge 43d63ce71.
+- Ref: T2-07b; branch commit f4538cd96, merge 43d63ce71, registry/rebuild commit 5bc5e9eea; src/domain/mobileNavPrefs.ts, src/components/speciesDashboard/DashboardLayoutPresetsBar.tsx, src/components/MobileBottomNavEnhanced.tsx and recovery-label call sites.
+- Do not repeat: Do not let Home be moved out of slot 1 or reorder it; keep preset dedupe with the active preset visible; use Rescue Toolbox for the recovery entry label instead of Open Recovery & Backups.
+
+### 2026-12-31 19:37 CST — dana
+
+- Did: T3-06b landed on A3-5 main. Branch commit 404f4f0dc rewrote 12 module summaries in src/app/moduleReferenceTableData.ts in plain English, removing developer jargon (runtime filter, payload pruner, stubber, delta chunks, backing image, path-scoped) without changing quoted UI strings, suites or hide notes. Commit 8a1d4cda0 added src/app/__tests__/moduleRegistrySymmetry.test.ts (48 lines) keeping the five module registries on one id set. Named merge ae7402a35 itself is a registry auto-claim/rebuild commit and only changed docs/knowledge/01-system-overview.md (1 line), no app code; the real changes are 404f4f0dc and 8a1d4cda0 under merge 5518f1d1b.
+- Ref: T3-06b; commits 404f4f0dc and 8a1d4cda0, merge 5518f1d1b, registry/rebuild commit ae7402a35; src/app/moduleReferenceTableData.ts, src/app/__tests__/moduleRegistrySymmetry.test.ts.
+- Do not repeat: Do not re-add developer jargon to the module summaries or change the quoted UI strings, suites and hide notes; keep the five module registries on one id set.
+
+### 2026-12-31 19:22 CST — dana
+
+- Did: Pending save mark for a litter outcome landed on A3-5 main. Branch commit 7a3882741 changed src/hooks/workspaceStore/useBreeding.ts (+6 lines): updateBreedingOutcomeAction now begins the pending keeper mark before writing the breeding record and kit rows and clears it in the finally block, reusing the existing pending keeper action helper, so a tab close or reload mid-save gives the half-write notice. src/hooks/__tests__/breeding.test.ts gained a 31-line test. Named merge b2dd6170c0 also carried docs/knowledge/01-system-overview.md regeneration.
+- Ref: Pending save mark; branch commit 7a3882741, merge b2dd6170c0; src/hooks/workspaceStore/useBreeding.ts, src/hooks/__tests__/breeding.test.ts.
+- Do not repeat: Do not remove the pending save mark from updateBreedingOutcomeAction or bypass the existing pending keeper action helper; keep the clear in the finally block.
 
 ### 2026-12-30 09:12 CST — dana
 

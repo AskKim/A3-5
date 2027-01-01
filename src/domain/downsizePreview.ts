@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Read-only downsize preview.
+ * PART 2 — FOR AI / DEVELOPERS: Read-only downsize preview.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

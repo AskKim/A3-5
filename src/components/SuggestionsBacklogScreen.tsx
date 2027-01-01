@@ -10,6 +10,7 @@
 import { ArrowLeft, Copy, Download, Lightbulb, Plus, Search, Trash2 } from 'lucide-react';
 import type { AdminSuggestionsServices } from '../domain/adminPluginTypes';
 import { formatSanitizedIdeaForDisplay, getBacklogSectionSeverityDescription, MAX_CAPTURED_IDEAS_COUNT, SUGGESTIONS_BACKLOG_PATH } from '../domain/suggestionsBacklog';
+import { formatLocalDateTime } from '../domain/localeFormatter';
 import { BacklogSectionsView } from './suggestions/BacklogSectionsView';
 import { IdeaCaptureComposer } from './suggestions/IdeaCaptureComposer';
 import { CLASSES } from './suggestions/shared';
@@ -226,7 +227,7 @@ export function SuggestionsBacklogScreen(props: SuggestionsBacklogScreenProps) {
               <li key={idea.id} className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
-                    Captured {new Date(idea.createdAtIso).toLocaleString('en-US')}
+                    Captured {formatLocalDateTime(idea.createdAtIso)}
                   </div>
                   <p className="text-xs sm:text-sm text-[var(--workspace-ink)] leading-relaxed break-words">
                     {formatSanitizedIdeaForDisplay(idea.text)}

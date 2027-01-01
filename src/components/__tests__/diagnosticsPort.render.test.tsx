@@ -114,7 +114,7 @@ describe('diagnostics port', () => {
       />
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /open recovery & backups/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /rescue toolbox/i }));
     expect(port.dismissAsyncErrorToast).toHaveBeenCalledWith('toast-2');
     expect(onOpenBackups).toHaveBeenCalledTimes(1);
   });

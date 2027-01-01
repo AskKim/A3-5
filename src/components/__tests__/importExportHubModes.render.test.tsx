@@ -1124,6 +1124,8 @@ describe('files handed over by the shell', () => {
     );
     renderHub({ initialSection: 'imports' });
 
+    // A handed-over file asks first; preview is the choice that reads it and writes nothing.
+    fireEvent.click(await screen.findByRole('button', { name: /Inspect \/ Preview Only/i }));
     expect(
       await screen.findByRole('region', { name: /Backup check/i })
     ).toBeTruthy();
@@ -1139,6 +1141,7 @@ describe('files handed over by the shell', () => {
     );
     renderHub({ initialSection: 'imports', onImportSqliteBytes });
 
+    fireEvent.click(await screen.findByRole('button', { name: /Restore or Import/i }));
     await waitFor(() => expect(onImportSqliteBytes).toHaveBeenCalledWith(expect.any(Uint8Array)));
   });
 });

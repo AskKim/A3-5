@@ -319,3 +319,5 @@ The layer and folder READMEs describe the code inside them:
 - [`../desktop-wrapper/README.md`](../desktop-wrapper/README.md) — the Windows/macOS/Linux desktop blueprint.
 
 
+
+- [`agent/findings/DATA-DICTIONARY-SETTINGS-2026-12-31.md`](./agent/findings/DATA-DICTIONARY-SETTINGS-2026-12-31.md) — Data dictionary for Settings and identity.

@@ -1891,6 +1891,16 @@
       "level": "soft",
       "status": "active",
       "where": "docs/THREAT_MODEL.md"
+    },
+    {
+      "id": "2026-12-31-single-locale-formatter-gate",
+      "decidedOn": "2026-12-31",
+      "decision": "Keeper-visible dates, times, weekdays and month names go through src/domain/localeFormatter.ts; verify:locale-formatter fails direct Intl.DateTimeFormat, toLocaleDateString, toLocaleTimeString, and Date/date-option toLocaleString calls in src/, except an exact-path allowlist entry with a reason.",
+      "why": "The locale sweep fixed the sites once, but nothing stopped the next file from calling a date formatter directly with a hard-coded locale, which is how the drift happened; the gate makes the one-formatter rule enforced rather than a convention.",
+      "level": "gated",
+      "status": "active",
+      "where": "scripts/verify-locale-formatter.ts",
+      "gate": "verify:locale-formatter"
     }
   ]
 }

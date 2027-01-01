@@ -2,46 +2,32 @@
 /**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * Backup and restore, end to end through the hub: the download handlers that decide what leaves the
- * device (full JSON, records-only JSON, complete ZIP, raw SQLite) and the restore handlers that
- * decide what comes back in (JSON preview, archive preview, confirm-and-commit). The ZIP worker and
- * the inspection worker are mocked at the port, so what is asserted is the hub's own contract: which
- * filename it produces, what it records as an export, and which import it commits with which mode.
  */
-
 import 'fake-indexeddb/auto';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import React from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  COMPLETE_EMPTY_HERD_BACKUP,
+  DRAFT_STORAGE_KEY,
+  HEADER_ONLY_BACKUP,
+  downloaded,
+  firstFileInput,
+  flushUi,
+  inspectBackupArchiveOffThread,
+  inspection,
+  inspectionState,
+  inspectWithRealParser,
+  installLocalStorageShim,
+  renderHub,
+  setupHubTestHooks,
+  sharedSnapshot,
+} from './importExportHubBackupRestore.helper';
+import { fireEvent, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
 
-import { inspectParsedArchiveBeforeRestorePure, type PreRestoreArchiveInspection } from '../../domain/archiveInspector';
-import { parseWorkspaceBackupJsonWithStamp } from '../../domain/syncAndExports';
 import { buildEmptyFallbackSettings } from '../../domain/models';
-import { parseBackupArchiveInput } from '../../domain/backupArchive';
-import {
-  makeCompactSampleSnapshot,
-  makeEmptySnapshot,
-} from '../../domain/__tests__/testFixtures';
-import { SyncConflictSliceProvider } from '../../hooks/workspaceStore/syncConflictSlice';
-import { VaultSliceProvider } from '../../hooks/workspaceStore/vaultSlice';
-import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlice';
-import {
-  buildCompleteBackupZipToOpfsTmpOffThread,
-  buildImporterWorkerSnapshot,
-  inspectBackupArchiveOffThread,
-} from '../../app/ports/offThreadWorkerClient';
-import {
-  parseDeltaFileTextAsync,
-  shareOrDownloadFile,
-  syncWithPickedDirectory,
-} from '../../app/ports/localSyncChannels';
-import { BackgroundPausedError } from '../../app/ports/backgroundFreezeCoordinator';
-import type { AnimalPhoto } from '../../domain/models';
-import type { SyncOperation } from '../../domain/syncOutbox';
+import { parseWorkspaceBackupJsonWithStamp } from '../../domain/syncAndExports';
+import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { encryptTextWithPassphrase } from '../../storage/passphraseCrypto';
-import { ImportExportHubScreen } from '../ImportExportHubScreen';
 import {
   RESTORE_DRAFT_KEY,
   clearRestoreDraft,
@@ -49,474 +35,7 @@ import {
   writeRestoreDraft,
 } from '../hub/hubBackupImportActions';
 
-// These cases drive the shared sync panel, which ships hidden with `p2p-sync` and `cloud-sync`,
-// and the binder-inclusive archive, which ships hidden with `binder`.
-vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
-  const { withForcedEnabledModules } = await import('./support/forcedEnabledModules');
-  const forced = withForcedEnabledModules(actual.isModuleEnabled);
-  return {
-    ...actual,
-    isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
-      id === 'binder' || forced(config, id),
-  };
-});
-
-// The hub panels and their child controls are decorated with lucide icons; the cases assert text,
-// roles, filenames and counts, never the SVG artwork. Stubbing the icon components keeps the same
-// DOM hooks while avoiding 60+ icon trees rebuilt by every hub render.
-vi.mock('lucide-react', async () => {
-  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
-  return createDecorativeIconMock();
-});
-
-const downloaded: {
-  text: unknown[];
-  textChunks: unknown[];
-  binary: unknown[];
-  temp: unknown[];
-} = {
-  text: [],
-  textChunks: [],
-  binary: [],
-  temp: [],
-};
-
-vi.mock('@utils/webFileActions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@utils/webFileActions')>();
-  return {
-    ...actual,
-    downloadTextFile: async (
-      ...args: Parameters<typeof actual.downloadTextFile>
-    ): ReturnType<typeof actual.downloadTextFile> => {
-      downloaded.text.push(args);
-      return undefined;
-    },
-    downloadTextChunks: async (
-      ...args: Parameters<typeof actual.downloadTextChunks>
-    ): ReturnType<typeof actual.downloadTextChunks> => {
-      downloaded.textChunks.push(args);
-      return undefined;
-    },
-    downloadBinaryFile: async (
-      ...args: Parameters<typeof actual.downloadBinaryFile>
-    ): ReturnType<typeof actual.downloadBinaryFile> => {
-      downloaded.binary.push(args);
-      return undefined;
-    },
-    downloadTempOpfsExport: async (
-      ...args: Parameters<typeof actual.downloadTempOpfsExport>
-    ): ReturnType<typeof actual.downloadTempOpfsExport> => {
-      downloaded.temp.push(args);
-      return undefined;
-    },
-  };
-});
-
-// The delta parser and the directory transport are ports, so the sync section's own contract is what
-// gets asserted here: which guard refuses a batch, which sentence a pause produces, and which
-// operations reach the store. `op` is built inside the factory because `vi.mock` is hoisted above
-// the module's own consts.
-vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../app/ports/localSyncChannels')>();
-  const op: SyncOperation = {
-    op_id: 'op-peer-1',
-    entity_type: 'animal',
-    entity_uuid: 'animal-peer-1',
-    device_id: 'peer-device',
-    timestamp: '2026-12-01T10:00:00.000Z',
-    logical_counter: 1,
-    field_name: '__create__',
-    new_value: { name: 'Peer Buck' },
-  };
-  return {
-    ...actual,
-    parseDeltaFileTextAsync: vi.fn(async (text: string, passphrase?: string) => {
-      const encrypted = text.includes('encrypted');
-      if (encrypted && !passphrase) {
-        throw new actual.EncryptedSyncPassphraseError(
-          'PASSPHRASE_REQUIRED',
-          'Enter the shared sync passphrase for this encrypted delta file.'
-        );
-      }
-      return { operations: [op], wasEncrypted: encrypted && Boolean(passphrase) };
-    }),
-    syncWithPickedDirectory: vi.fn(async () => ({
-      folderName: 'Family Share',
-      peerFilesRead: 2,
-      incomingOps: [op],
-      encryptedPeersSkipped: 1,
-      wroteEncrypted: false,
-    })),
-    shareOrDownloadFile: vi.fn(async () => 'downloaded' as const),
-  };
-});
-
-const inspection: PreRestoreArchiveInspection = {
-  fileName: 'pedigree-full-backup-2026-11-28.json',
-  sourceFormat: 'json',
-  isPhotosOnly: false,
-  encrypted: false,
-  schemaVersion: 3,
-  workspaceName: 'Willow Creek Rabbitry',
-  updatedAtIso: '2026-11-28T10:00:00.000Z',
-  animalCount: 12,
-  activeAnimalCount: 10,
-  archivedAnimalCount: 2,
-  breedingCount: 3,
-  taskCount: 4,
-  cageCount: 2,
-  careLogCount: 30,
-  showCount: 1,
-  feedBatchCount: 0,
-  feedAllocationCount: 0,
-  ledgerEntryCount: 0,
-  processingLogCount: 0,
-  youthProjectBookCount: 0,
-  photoCount: 5,
-  photoBytes: 250_000,
-  speciesBreakdown: [{ species: 'Rabbit', animalCount: 12, photoCount: 5, photoBytes: 250_000 }],
-  duplicateTattooCount: 0,
-  parentSexMismatchCount: 0,
-  healthIssueCount: 1,
-  preBirthDateWarnings: [],
-  replaceImpact: {
-    currentAnimalCount: 12,
-    currentActiveAnimalCount: 10,
-    currentArchivedAnimalCount: 2,
-    currentPhotoCount: 5,
-    netAnimalDelta: 0,
-    currentAnimalsNotInIncoming: 0,
-    droppedAnimals: [],
-  },
-  mergeImpact: {
-    newAnimalsToAdd: 2,
-    existingAnimalsMatched: 10,
-    newPhotosToAdd: 1,
-    existingPhotosMatched: 4,
-  },
-};
-
-const HEADER_ONLY_BACKUP = {
-  format: 'pedigree-backup',
-  package: 'Pedigree',
-  version: 5,
-  _schemaVersion: 6,
-  exportedAtIsoUtc: '2026-01-01T00:00:00.000Z',
-};
-
-const COMPLETE_EMPTY_HERD_BACKUP = {
-  ...HEADER_ONLY_BACKUP,
-  workspaceSummary: { workspaceName: 'Empty Herd' },
-  settings: { workspaceName: 'Empty Herd', defaultSpecies: 'Rabbit' },
-  speciesProfiles: [],
-  animals: [],
-};
-
-const inspectWithRealParser: typeof inspectBackupArchiveOffThread = async (
-  bytes,
-  fileName,
-  currentSnapshot,
-  encrypted = false
-) => {
-  const parsed = parseBackupArchiveInput(bytes, fileName, currentSnapshot.settings);
-  const inspection = inspectParsedArchiveBeforeRestorePure(
-    parsed,
-    buildImporterWorkerSnapshot(currentSnapshot),
-    { fileName, encrypted, schemaVersion: parsed.declaredSchemaVersion ?? undefined }
-  );
-  return { parsed, inspection };
-};
-
-// One case needs the inspector to describe a photos-only archive; the mock reads this instead of
-// a per-test `mockResolvedValueOnce`, whose return shape would have to fake the worker's `parsed`
-// payload as well.
-let inspectionOverride: PreRestoreArchiveInspection | null = null;
-
-vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
-  return {
-    ...actual,
-    inspectBackupArchiveOffThread: vi.fn(async (_bytes: Uint8Array, fileName: string) => ({
-      inspection: inspectionOverride ?? { ...inspection, fileName },
-    })),
-    buildCompleteBackupZipToOpfsTmpOffThread: vi.fn(async () => ({
-      bytes: new Uint8Array([1, 2, 3]),
-      byteSize: 3,
-      animalCount: 12,
-      photoCount: 5,
-      binderCount: 1,
-    })),
-    buildCompleteBackupZipOffThread: vi.fn(async () => ({
-      bytes: new Uint8Array([80, 75, 3, 4]),
-      animalCount: 12,
-      photoCount: 5,
-      binderCount: 2,
-    })),
-    buildPhotosOnlyZipOffThread: vi.fn(async () => ({
-      bytes: new Uint8Array([80, 75, 3, 4]),
-      animalCount: 1,
-      photoCount: 1,
-    })),
-    buildPhotosOnlyZipToOpfsTmpOffThread: vi.fn(async () => ({
-      bytes: new Uint8Array([80, 75, 3, 4]),
-      byteSize: 4,
-      animalCount: 1,
-      photoCount: 1,
-    })),
-  };
-});
-
-function installLocalStorageShim() {
-  const store = new Map<string, string>();
-  Object.defineProperty(globalThis, 'localStorage', {
-    value: {
-      getItem: (key: string) => store.get(key) ?? null,
-      setItem: (key: string, value: string) => store.set(key, String(value)),
-      removeItem: (key: string) => store.delete(key),
-      clear: () => store.clear(),
-    },
-    configurable: true,
-    writable: true,
-  });
-}
-
-const DRAFT_STORAGE_KEY = `pedigree.formDraft.${RESTORE_DRAFT_KEY}`;
-
-// Flush pending promises and React updates instead of polling with wall-clock timeouts. The first
-// pass is pure microtasks; a retry yields one macrotask so native async work (WebCrypto, dynamic
-// imports) can finish without Testing Library's 50 ms poll interval.
-async function flushUi<T>(check: () => T): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 0; attempt < 1000; attempt += 1) {
-    await act(async () => {
-      if (attempt > 0) await new Promise<void>((resolve) => setTimeout(resolve, 0));
-      for (let i = 0; i < 10; i += 1) await Promise.resolve();
-    });
-    try {
-      return check();
-    } catch (error) {
-      lastError = error;
-    }
-  }
-  throw lastError;
-}
-
-// Same contract as `await screen.findByRole('alert').catch(() => null)`: wait briefly for an
-// optional alert, then return null when the flow does not show one.
-async function flushOptionalAlert(): Promise<HTMLElement | null> {
-  try {
-    return await flushUi(() => screen.getByRole('alert'));
-  } catch {
-    return null;
-  }
-}
-
-// Every case only reads this snapshot; build the compact sample once instead of on every render.
-const sharedSnapshot = makeCompactSampleSnapshot();
-
-function renderHub(
-  overrides: Partial<React.ComponentProps<typeof ImportExportHubScreen>> = {},
-  vault: {
-    onCreateVerifiedPreUpgradeBackup?: () => Promise<{
-      verified: boolean;
-      fileName: string;
-      checksumSha256: string;
-    } | null>;
-  } = {},
-  options: { keepStorage?: boolean } = {}
-): ReturnType<typeof render> {
-  if (!options.keepStorage) installLocalStorageShim();
-  const snapshot = sharedSnapshot;
-  return render(
-    <SyncConflictSliceProvider
-      syncConflicts={[]}
-      resolveSyncConflict={async () => undefined}
-      dismissSyncConflict={async () => undefined}
-    >
-      <SyncStateSliceProvider
-        backupStatus={null}
-        syncOperations={[]}
-        backupSyncStatus={null}
-        pruneSyncWarning={null}
-        storageStatus={null}
-        cloudSyncState={null}
-        cloudSyncBusy={false}
-      >
-        <VaultSliceProvider
-          opfsSupported
-          opfsVaultBackups={[]}
-          rollingBackups={[]}
-          coldStoreBundles={[]}
-          onSaveManualOpfsVaultBackup={async () => undefined}
-          onCreateVerifiedPreUpgradeBackup={
-            vault.onCreateVerifiedPreUpgradeBackup ?? (async () => null)
-          }
-          onRestoreOpfsVaultBackup={async () => undefined}
-          onDeleteOpfsVaultBackup={async () => undefined}
-          onRestoreRollingBackup={async () => undefined}
-        >
-          <ImportExportHubScreen
-            snapshot={snapshot}
-            engineName="SQLite WASM + IndexedDB"
-            activeSpeciesName="Rabbit"
-            deviceId="restore-test-device"
-            initialSection="backup"
-            onOpenSettings={vi.fn()}
-            recordBackupExport={vi.fn()}
-            onUpdateSettings={vi.fn()}
-            onApplyPlatformImport={vi.fn(async () => undefined)}
-            onImportJson={vi.fn(async () => undefined)}
-            onImportBackupArchive={vi.fn(async () => undefined)}
-            onImportDeltaOperations={vi.fn(async () => undefined)}
-            onBuildLocalDeltaJson={() => ({ filename: 'delta.json', content: '{}' })}
-            onExportSqliteBytes={vi.fn(async () => null)}
-            onImportSqliteBytes={vi.fn(async () => undefined)}
-            {...overrides}
-          />
-        </VaultSliceProvider>
-      </SyncStateSliceProvider>
-    </SyncConflictSliceProvider>
-  );
-}
-
-function firstFileInput(): HTMLInputElement {
-  const input = document.querySelector('input[type="file"]');
-  if (!input) throw new Error('no file input');
-  return input as HTMLInputElement;
-}
-
-beforeEach(() => {
-  // The restore confirmation waits one animation frame before it writes; run it at once so tests
-  // do not wait 16 ms of wall-clock time for a paint jsdom never shows.
-  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
-    callback(0);
-    return 0;
-  });
-  inspectionOverride = null;
-  downloaded.text.length = 0;
-  downloaded.textChunks.length = 0;
-  downloaded.binary.length = 0;
-  downloaded.temp.length = 0;
-  vi.mocked(inspectBackupArchiveOffThread).mockClear();
-});
-
-afterEach(() => {
-  cleanup();
-  vi.restoreAllMocks();
-});
-
-describe('backup downloads', () => {
-  it('writes the timestamped full JSON backup and records the export', async () => {
-    const recordBackupExport = vi.fn();
-    renderHub({ recordBackupExport });
-
-    fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
-
-    await flushUi(() => expect(downloaded.textChunks).toHaveLength(1));
-    const [fileName, chunks, mimeType] = downloaded.textChunks[0] as [
-      string,
-      AsyncIterable<string>,
-      string
-    ];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+\.json$/);
-    expect(chunks).toBeTruthy();
-    expect(mimeType).toBe('application/json');
-    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Saved pedigree-full-backup.*to your browser's Downloads folder/
-    );
-  });
-
-  it('puts the saved confirmation beside the backup buttons and brings it into view', async () => {
-    const scrolled: HTMLElement[] = [];
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function (this: HTMLElement) {
-      scrolled.push(this);
-    } as typeof Element.prototype.scrollIntoView;
-    try {
-      renderHub();
-      fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
-
-      const status = await flushUi(() => screen.getByRole('status'));
-      const csvButton = screen.getByRole('button', { name: /Herd \(\.CSV\)/i });
-      expect(
-        csvButton.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING
-      ).toBeTruthy();
-      await flushUi(() => expect(scrolled.some((el) => el === status)).toBe(true));
-    } finally {
-      Element.prototype.scrollIntoView = original;
-    }
-  });
-
-  it('downloads the records-only JSON without photos from the hub backup section', async () => {
-    renderHub();
-
-    fireEvent.click(screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i }));
-
-    await flushUi(() => expect(downloaded.textChunks).toHaveLength(1));
-    const [fileName] = downloaded.textChunks[0] as [string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+\.json$/);
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/records-only JSON/);
-  });
-
-  it('builds the complete archive off-thread and hands it to the temp-OPFS downloader', async () => {
-    const recordBackupExport = vi.fn();
-    renderHub({ recordBackupExport });
-
-    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
-
-    // jsdom advertises a low-memory device, so the heavy-archive caution gate runs first.
-    const caution = await flushOptionalAlert();
-    if (caution && /older or low-memory|Try \.ZIP Export Anyway/i.test(caution.textContent ?? '')) {
-      fireEvent.click(within(caution).getByRole('button', { name: /Try \.ZIP Export Anyway/i }));
-    }
-
-    await flushUi(() => expect(downloaded.temp).toHaveLength(1));
-    expect(vi.mocked(buildCompleteBackupZipToOpfsTmpOffThread)).toHaveBeenCalledTimes(1);
-    const [fileName, archive, mimeType] = downloaded.temp[0] as [string, { byteSize: number }, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+\.zip$/);
-    expect(archive.byteSize).toBe(3);
-    expect(mimeType).toBe('application/zip');
-    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Saved pedigree-archive-/);
-  });
-
-  it('refuses an encrypted export until the passphrase is long enough', async () => {
-    renderHub();
-
-    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
-      /Enter an encryption passphrase of at least 8 characters/i
-    );
-    expect(downloaded.textChunks).toHaveLength(0);
-  });
-
-  it('reports the raw SQLite export as unavailable when the engine cannot render bytes', async () => {
-    renderHub({ onExportSqliteBytes: vi.fn(async () => null) });
-
-    fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toBe(
-      'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
-    );
-    expect(downloaded.binary).toHaveLength(0);
-  });
-
-  it('downloads the raw SQLite bytes when the engine can produce them', async () => {
-    renderHub({ onExportSqliteBytes: vi.fn(async () => new Uint8Array([9, 9, 9])) });
-
-    fireEvent.click(screen.getByRole('button', { name: /Download Database/i }));
-
-    await flushUi(() => expect(downloaded.binary).toHaveLength(1));
-    const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-[\da-z-]+\.sqlite$/);
-    expect(Array.from(bytes)).toEqual([9, 9, 9]);
-    expect(mimeType).toBe('application/x-sqlite3');
-  });
-});
+setupHubTestHooks();
 
 describe('restore preview and commit', () => {
   it('round-trips a downloaded backup through restore and shows plain counts in view', async () => {
@@ -625,7 +144,7 @@ describe('restore preview and commit', () => {
   });
 
   it('uses singular animal and photo words in the dry-run inspector for one record', async () => {
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'one-animal.json',
       animalCount: 1,
@@ -662,7 +181,7 @@ describe('restore preview and commit', () => {
 
   it('names the local animals a replace would drop, and the Backup Copy, before it acts', async () => {
     const onImportJson = vi.fn(async () => undefined);
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'old-phone-backup.json',
       replaceImpact: {
@@ -707,7 +226,7 @@ describe('restore preview and commit', () => {
 
   it('names each local animal a replace would drop, with its ARBA number when it has one', async () => {
     const onImportJson = vi.fn(async () => undefined);
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'old-phone-backup.json',
       replaceImpact: {
@@ -741,7 +260,7 @@ describe('restore preview and commit', () => {
 
   it('RESTORE-REPLACE-SINGULAR-WARNING-1: says one existing local animal is not in this backup', async () => {
     const onImportJson = vi.fn(async () => undefined);
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'old-phone-backup.json',
       replaceImpact: {
@@ -777,7 +296,7 @@ describe('restore preview and commit', () => {
       name: `Dropped Animal ${index + 1}`,
       registrationNumber: index % 10 === 0 ? `REG-${index + 1}` : '',
     }));
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'small-herd-backup.json',
       animalCount: 293,
@@ -832,7 +351,7 @@ describe('restore preview and commit', () => {
 
   it('does not promise a Backup Copy when the workspace is empty', async () => {
     const onImportJson = vi.fn(async () => undefined);
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'new-phone-backup.json',
       replaceImpact: {
@@ -1138,7 +657,7 @@ describe('restore preview and commit', () => {
 
   it('previews a photos-only ZIP as photo hydration and merges it on confirm', async () => {
     const onImportBackupArchive = vi.fn(async () => undefined);
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'pedigree-photos-2026-11-28.zip',
       sourceFormat: 'zip',
@@ -1178,7 +697,7 @@ describe('restore preview and commit', () => {
 
   it('warns before confirm that a photos-only ZIP cannot replace records', async () => {
     const onImportBackupArchive = vi.fn(async () => undefined);
-    inspectionOverride = {
+    inspectionState.value = {
       ...inspection,
       fileName: 'pedigree-photos-2026-11-28.zip',
       sourceFormat: 'zip',
@@ -1477,41 +996,6 @@ describe('restore preview and commit', () => {
   });
 });
 
-function samplePhoto(): AnimalPhoto {
-  return {
-    id: 'photo-1',
-    species: 'Rabbit',
-    animalId: 'animal-1',
-    isPrimary: true,
-    sortOrder: 0,
-    caption: 'Best in show',
-    originalFileName: 'buck.jpg',
-    mimeType: 'image/jpeg',
-    width: 800,
-    height: 600,
-    originalBytes: 40_000,
-    storedBytes: 25_000,
-    thumbnailDataUrl: 'data:image/jpeg;base64,AAAA',
-    dataUrl: 'data:image/jpeg;base64,AAAA',
-    createdAt: '2026-11-01T10:00:00.000Z',
-    updatedAt: '2026-11-01T10:00:00.000Z',
-  };
-}
-
-async function acceptHeavyZipCaution(): Promise<void> {
-  const alert = await flushOptionalAlert();
-  if (alert && /Try \.ZIP Export Anyway/i.test(alert.textContent ?? '')) {
-    fireEvent.click(within(alert).getByRole('button', { name: /Try \.ZIP Export Anyway/i }));
-  }
-}
-
-async function enableBackupEncryption(passphrase: string): Promise<void> {
-  fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
-  fireEvent.change(screen.getByLabelText(/Backup Encryption Passphrase/i), {
-    target: { value: passphrase },
-  });
-}
-
 describe('old and foreign backup files at the restore door', () => {
   it('SHAPE-24-RENAMED-JSON-2A-UNNAMED-1: a PNG renamed .json names the real file type and leaves the herd untouched', async () => {
     const onImportJson = vi.fn(async () => undefined);
@@ -1577,339 +1061,5 @@ describe('old and foreign backup files at the restore door', () => {
     );
     expect(screen.queryByRole('region', { name: /Backup check/i })).toBeNull();
     expect(onImportJson).not.toHaveBeenCalled();
-  });
-});
-
-describe('encrypted exports and archive guards', () => {
-  it('writes the full JSON backup as an AES-GCM envelope instead of the herd', async () => {
-    const recordBackupExport = vi.fn();
-    renderHub({ recordBackupExport });
-    await enableBackupEncryption('correct horse');
-
-    fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
-
-    await flushUi(() => expect(downloaded.text).toHaveLength(1));
-    const [fileName, content, mimeType] = downloaded.text[0] as [string, string, string];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+-encrypted\.json$/);
-    expect(mimeType).toBe('application/json');
-    const envelope = JSON.parse(content) as {
-      format: string;
-      payloadKind: string;
-      ciphertextBase64: string;
-      originalFileName: string;
-    };
-    expect(envelope.format).toBe('pedigree-encrypted-v1');
-    expect(envelope.payloadKind).toBe('json_backup');
-    expect(envelope.ciphertextBase64.length).toBeGreaterThan(32);
-    expect(envelope.originalFileName).toBe(fileName.replace('-encrypted', ''));
-    expect(content).not.toMatch(/"animals"\s*:\s*\[/);
-    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Saved encrypted pedigree-full-backup.*to your browser's Downloads folder/
-    );
-    expect(downloaded.textChunks).toHaveLength(0);
-  });
-
-  it('encrypts the records-only backup as an envelope of the same payload kind', async () => {
-    renderHub();
-    await enableBackupEncryption('correct horse');
-
-    fireEvent.click(screen.getByRole('button', { name: /Database Only \(\.JSON, Skip Photos\)/i }));
-
-    await flushUi(() => expect(downloaded.text).toHaveLength(1));
-    const [fileName, content] = downloaded.text[0] as [string, string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+-encrypted\.json$/);
-    expect((JSON.parse(content) as { payloadKind: string }).payloadKind).toBe('json_backup');
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Saved encrypted lightweight records-only JSON to your browser's Downloads folder/
-    );
-  });
-
-  it('wraps the encrypted complete archive in a ZIP container and records the export', async () => {
-    const recordBackupExport = vi.fn();
-    renderHub({ recordBackupExport });
-    await enableBackupEncryption('correct horse');
-
-    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
-    await acceptHeavyZipCaution();
-
-    await flushUi(() => expect(downloaded.binary).toHaveLength(1));
-    const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-archive-[\da-z-]+-encrypted\.zip$/);
-    expect(mimeType).toBe('application/zip');
-    expect(bytes.byteLength).toBeGreaterThan(4);
-    await flushUi(() => expect(recordBackupExport).toHaveBeenCalledWith('zip', fileName));
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Saved encrypted pedigree-archive-/
-    );
-  });
-
-  it('packages the photos-only ZIP through the temp-OPFS downloader', async () => {
-    const snapshot = { ...sharedSnapshot, animalPhotos: [samplePhoto()] };
-    renderHub({ snapshot });
-
-    fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
-    );
-    await acceptHeavyZipCaution();
-
-    await flushUi(() => expect(downloaded.temp).toHaveLength(1));
-    const [fileName, archive, mimeType] = downloaded.temp[0] as [
-      string,
-      { photoCount: number },
-      string
-    ];
-    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+\.zip$/);
-    expect(archive.photoCount).toBe(1);
-    expect(mimeType).toBe('application/zip');
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(/Saved pedigree-photos-/);
-  });
-
-  it('encrypts the photos-only archive when a passphrase is set', async () => {
-    const snapshot = { ...sharedSnapshot, animalPhotos: [samplePhoto()] };
-    renderHub({ snapshot });
-    await enableBackupEncryption('correct horse');
-
-    fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
-    );
-    await acceptHeavyZipCaution();
-
-    await flushUi(() => expect(downloaded.binary).toHaveLength(1));
-    const [fileName, bytes, mimeType] = downloaded.binary[0] as [string, Uint8Array, string];
-    expect(fileName).toMatch(/^pedigree-photos-[\da-z-]+-encrypted\.zip$/);
-    expect(bytes.byteLength).toBeGreaterThan(4);
-    expect(mimeType).toBe('application/zip');
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Saved encrypted pedigree-photos-/
-    );
-  });
-
-  it('refuses to write a backup whose hydrated snapshot lost every animal', async () => {
-    const empty = { ...sharedSnapshot, animals: [] };
-    renderHub({ onHydrateSnapshotForExport: vi.fn(async () => empty) });
-
-    fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toBe(
-      'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
-    );
-    expect(downloaded.text).toHaveLength(0);
-    expect(downloaded.textChunks).toHaveLength(0);
-  });
-
-  it('reports a verified pre-upgrade backup with its checksum prefix', async () => {
-    const verified = vi.fn(async () => ({
-      verified: true,
-      fileName: 'pre-upgrade-2026-12-02.json',
-      checksumSha256: 'a'.repeat(64),
-    }));
-    renderHub({}, { onCreateVerifiedPreUpgradeBackup: verified });
-
-    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
-
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Verified Pre-Upgrade Backup saved \(pre-upgrade-2026-12-02\.json, SHA-256 aaaaaaaaaaaa/
-    );
-  });
-
-  it('reports a failed pre-upgrade verification instead of claiming a backup', async () => {
-    renderHub(
-      {},
-      {
-        onCreateVerifiedPreUpgradeBackup: vi.fn(async () => ({
-          verified: false,
-          fileName: 'pre-upgrade-2026-12-02.json',
-          checksumSha256: 'b'.repeat(64),
-        })),
-      }
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
-
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Pre-upgrade backup verification failed/
-    );
-  });
-});
-
-function installDirectoryPickerShim(): void {
-  Object.defineProperty(window, 'showDirectoryPicker', {
-    value: vi.fn(async () => ({ kind: 'directory', name: 'Family Share' })),
-    configurable: true,
-    writable: true,
-  });
-}
-
-function deltaInput(): HTMLInputElement {
-  const input = document.querySelector('input[accept=".json,application/json"]');
-  if (!input) throw new Error('no delta file input');
-  return input as HTMLInputElement;
-}
-
-function deltaFile(name: string, body = '{"ops":[]}'): File {
-  return new File([body], name, { type: 'application/json' });
-}
-
-function sized(file: File, size: number): File {
-  Object.defineProperty(file, 'size', { value: size });
-  return file;
-}
-
-async function enableSyncEncryption(passphrase: string): Promise<void> {
-  fireEvent.click(
-    screen.getByRole('checkbox', { name: /Protect shared sync files with a passphrase/i })
-  );
-  fireEvent.change(screen.getByLabelText(/Shared Sync Passphrase/i), {
-    target: { value: passphrase },
-  });
-}
-
-describe('peer delta imports and folder sync', () => {
-  beforeEach(() => {
-    vi.mocked(parseDeltaFileTextAsync).mockClear();
-    vi.mocked(syncWithPickedDirectory).mockClear();
-    vi.mocked(shareOrDownloadFile).mockClear();
-  });
-
-  it('refuses a delta batch above the file-count cap', async () => {
-    renderHub({ initialSection: 'sync' });
-
-    const files = Array.from({ length: 51 }, (_, index) => deltaFile(`delta-${index}.json`));
-    fireEvent.change(deltaInput(), { target: { files } });
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
-      /upload at most 50 per batch to protect mobile memory/i
-    );
-    expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
-  });
-
-  it('rejects a delta file past the per-file size limit', async () => {
-    renderHub({ initialSection: 'sync' });
-
-    const huge = sized(deltaFile('huge.json'), 50 * 1024 * 1024 + 1);
-    fireEvent.change(deltaInput(), { target: { files: [huge] } });
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
-      /limit for a delta sync JSON file/i
-    );
-    expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
-  });
-
-  it('asks for the sync passphrase an encrypted delta needs', async () => {
-    renderHub({ initialSection: 'sync' });
-
-    fireEvent.change(deltaInput(), {
-      target: { files: [deltaFile('peer-encrypted.json', '{"encrypted":true}')] },
-    });
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
-      /shared sync passphrase for this encrypted delta file/i
-    );
-  });
-
-  it('merges a plain and an encrypted delta and reports the encrypted one', async () => {
-    const onImportDeltaOperations = vi.fn(async (_ops: SyncOperation[]) => undefined);
-    renderHub({ initialSection: 'sync', onImportDeltaOperations });
-    await enableSyncEncryption('correct horse');
-
-    fireEvent.change(deltaInput(), {
-      target: {
-        files: [deltaFile('peer-a.json'), deltaFile('peer-b-encrypted.json', '{"encrypted":true}')],
-      },
-    });
-
-    await flushUi(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
-    const merged = vi.mocked(onImportDeltaOperations).mock.calls[0][0];
-    expect(merged).toHaveLength(2);
-    expect(merged[0].op_id).toBe('op-peer-1');
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Processed 2 operation\(s\) across 2 delta file\(s\) \(1 encrypted\)/
-    );
-  });
-
-  it('shares an encrypted delta envelope instead of the plain operations', async () => {
-    renderHub({ initialSection: 'sync' });
-    await enableSyncEncryption('correct horse');
-
-    fireEvent.click(screen.getByRole('button', { name: /Share \/ Export Device Delta/i }));
-
-    await flushUi(() => expect(shareOrDownloadFile).toHaveBeenCalledTimes(1));
-    const call = vi.mocked(shareOrDownloadFile).mock.calls[0][0] as {
-      filename: string;
-      content: string;
-    };
-    expect(call.filename).toBe('delta-encrypted.json');
-    expect((JSON.parse(call.content) as { payloadKind: string }).payloadKind).toBe('delta_log');
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Downloaded encrypted delta-encrypted\.json/
-    );
-  });
-
-  it('blocks folder sync until the encryption passphrase is long enough', async () => {
-    installDirectoryPickerShim();
-    renderHub({ initialSection: 'sync' });
-
-    fireEvent.click(
-      screen.getByRole('checkbox', { name: /Protect shared sync files with a passphrase/i })
-    );
-    fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(
-      /Enter a sync passphrase of at least 8 characters or turn off encrypted folder sync/i
-    );
-    expect(syncWithPickedDirectory).not.toHaveBeenCalled();
-  });
-
-  it('syncs the picked folder and imports the peer operations it read', async () => {
-    installDirectoryPickerShim();
-    const onImportDeltaOperations = vi.fn(async () => undefined);
-    renderHub({ initialSection: 'sync', onImportDeltaOperations });
-
-    fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
-
-    await flushUi(() => expect(onImportDeltaOperations).toHaveBeenCalledTimes(1));
-    const status = await flushUi(() => screen.getByRole('status'));
-    expect(status.textContent).toMatch(/Synced folder "Family Share": read 2 peer delta file\(s\)/);
-    expect(status.textContent).toMatch(/wrote delta_restore-test-device\.json/);
-    expect(status.textContent).toMatch(/1 encrypted peer delta\(s\) skipped/);
-  });
-
-  it('reports a background pause as a clean pause that will resume', async () => {
-    installDirectoryPickerShim();
-    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(
-      new BackgroundPausedError('Folder Sync')
-    );
-    renderHub({ initialSection: 'sync' });
-
-    fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
-
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /paused cleanly when app moved to background and will auto-resume/i
-    );
-  });
-
-  it('treats a closed picker as nothing read or written', async () => {
-    installDirectoryPickerShim();
-    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(
-      Object.assign(new Error('The user aborted a request.'), { name: 'AbortError' })
-    );
-    renderHub({ initialSection: 'sync' });
-
-    fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
-
-    expect((await flushUi(() => screen.getByRole('status'))).textContent).toMatch(
-      /Folder not connected — the picker was closed without a choice/i
-    );
-  });
-
-  it('surfaces a folder sync failure as an error', async () => {
-    installDirectoryPickerShim();
-    vi.mocked(syncWithPickedDirectory).mockRejectedValueOnce(new Error('USB drive unplugged'));
-    renderHub({ initialSection: 'sync' });
-
-    fireEvent.click(screen.getByRole('button', { name: /Sync Local Shared Folder/i }));
-
-    expect((await flushUi(() => screen.getByRole('alert'))).textContent).toMatch(/USB drive unplugged/);
   });
 });

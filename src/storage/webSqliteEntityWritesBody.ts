@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Entity-write methods for the web SQLite adapter: SQLite and in-memory fallback branches, shared
+ * PART 2 — FOR AI / DEVELOPERS: Entity-write methods for the web SQLite adapter: SQLite and in-memory fallback branches, shared
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

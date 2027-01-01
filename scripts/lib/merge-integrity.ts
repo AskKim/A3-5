@@ -45,8 +45,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CHILD_PROCESS_MAX_BUFFER_BYTES } from './processCommand';
 
-let activeRoot = process.cwd();
-
 // HEAD first: the landings a push is about to carry exist only on this branch, so auditing
 // origin/main alone would check every merge except the ones being landed.
 
@@ -56,6 +54,8 @@ let activeRoot = process.cwd();
 interface AnalyzeMergeIntegrityOptions {
   /** Repository root the git commands run in. */
   root: string;
+  /** Environment for git children; defaults to `process.env`. */
+  env?: NodeJS.ProcessEnv;
   /** The commit the audit is asked about: HEAD, origin/main or a fetched tip. */
   ref?: string;
   /**
@@ -93,23 +93,31 @@ export interface MergeIntegrityConfig {
   allowedDrops: AllowedDrop[];
 }
 
-function git(argv: string[], input?: string): { ok: boolean; out: string } {
+interface AuditContext {
+  root: string;
+  env: NodeJS.ProcessEnv;
+}
+
+function git(ctx: AuditContext, argv: string[], input?: string): { ok: boolean; out: string } {
   const result = spawnSync('git', argv, {
-    cwd: activeRoot,
+    cwd: ctx.root,
+    env: ctx.env,
     encoding: 'utf8',
     input,
     maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
   return {
     ok: (result.status ?? 1) === 0,
-    out: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim(),
+    // Parse stdout only: a warning on stderr must not become a path or a revision.
+    out: (result.stdout ?? '').trim(),
   };
 }
 
 /** Paths a commit has that `other` does not, as reported by a deletion diff. */
-function deletedPaths(commit: string, other: string): string[] {
+function deletedPaths(ctx: AuditContext, commit: string, other: string): string[] {
   const result = spawnSync('git', ['diff', '--name-only', '--diff-filter=D', '-z', other, commit], {
-    cwd: activeRoot,
+    cwd: ctx.root,
+    env: ctx.env,
     encoding: 'utf8',
     maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
@@ -124,11 +132,12 @@ function deletedPaths(commit: string, other: string): string[] {
  * lines are matched to the inputs by position. Reading the output for the `<commit>:` prefix instead
  * matched nothing, which quietly turned every leg that asks this question into a no-op.
  */
-function presentPaths(commit: string, paths: string[]): Set<string> {
+function presentPaths(ctx: AuditContext, commit: string, paths: string[]): Set<string> {
   const present = new Set<string>();
   if (paths.length === 0) return present;
   const result = spawnSync('git', ['cat-file', '--batch-check'], {
-    cwd: activeRoot,
+    cwd: ctx.root,
+    env: ctx.env,
     encoding: 'utf8',
     input: `${paths.map((rel) => `${commit}:${rel}`).join('\n')}\n`,
     maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
@@ -141,14 +150,14 @@ function presentPaths(commit: string, paths: string[]): Set<string> {
   return present;
 }
 
-function subject(commit: string): string {
-  return git(['log', '-1', '--format=%s', commit]).out;
+function subject(ctx: AuditContext, commit: string): string {
+  return git(ctx, ['log', '-1', '--format=%s', commit]).out;
 }
 
 /** Paths `.gitattributes` marks `merge=ours`: the branch copy is the intended result by definition. */
-function oursMergedPaths(): Set<string> {
+function oursMergedPaths(ctx: AuditContext): Set<string> {
   const names = new Set<string>();
-  const file = path.join(activeRoot, '.gitattributes');
+  const file = path.join(ctx.root, '.gitattributes');
   if (!fs.existsSync(file)) return names;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     const [name, ...rest] = line.trim().split(/\s+/);
@@ -158,9 +167,9 @@ function oursMergedPaths(): Set<string> {
 }
 
 /** Paths `.gitattributes` gives any merge driver, so a merge never lands as a textual conflict. */
-function strategyPaths(): Set<string> {
+function strategyPaths(ctx: AuditContext): Set<string> {
   const names = new Set<string>();
-  const file = path.join(activeRoot, '.gitattributes');
+  const file = path.join(ctx.root, '.gitattributes');
   if (!fs.existsSync(file)) return names;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     const [name, ...rest] = line.trim().split(/\s+/);
@@ -175,11 +184,11 @@ function strategyPaths(): Set<string> {
  * document nobody should hand-resolve: `KNOWLEDGE_BASE.md` lost its `merge=ours` line that way and
  * conflicted on every merge after it.
  */
-function regeneratedWithoutStrategy(patterns: string[]): string[] {
+function regeneratedWithoutStrategy(ctx: AuditContext, patterns: string[]): string[] {
   if (patterns.length === 0) return [];
   const regexes = patterns.map((source) => new RegExp(source));
-  const strategised = strategyPaths();
-  return git(['ls-files', '-z'])
+  const strategised = strategyPaths(ctx);
+  return git(ctx, ['ls-files', '-z'])
     .out.split('\0')
     .filter((rel) => rel !== '')
     .filter((rel) => regexes.some((pattern) => pattern.test(rel)) && !strategised.has(rel));
@@ -190,12 +199,17 @@ function regeneratedWithoutStrategy(patterns: string[]): string[] {
  * resolve: it must carry that side's blob. A file both sides touched is a real conflict and is left
  * to the person who resolved it.
  */
-function unilateralChanges(base: string, first: string, second: string): { firstOnly: string[]; secondOnly: string[] } {
+function unilateralChanges(
+  ctx: AuditContext,
+  base: string,
+  first: string,
+  second: string
+): { firstOnly: string[]; secondOnly: string[] } {
   // `-z`: without it git C-quotes a non-ASCII path (`"src/g\303\244rd.ts"`), and every later
   // `-- <path>` or `<commit>:<path>` lookup then asks about a file that does not exist, so a reverted
   // fix in such a path was invisible to this leg.
   const namesOf = (ref: string): Set<string> =>
-    new Set(git(['diff', '--name-only', '--no-renames', '-z', base, ref]).out.split('\0').filter(Boolean));
+    new Set(git(ctx, ['diff', '--name-only', '--no-renames', '-z', base, ref]).out.split('\0').filter(Boolean));
   const firstChanged = namesOf(first);
   const secondChanged = namesOf(second);
   return {
@@ -205,9 +219,10 @@ function unilateralChanges(base: string, first: string, second: string): { first
 }
 
 /** The lines of `commit`'s copy of `rel`, or null when that commit has no copy of it. */
-function fileLines(commit: string, rel: string): string[] | null {
+function fileLines(ctx: AuditContext, commit: string, rel: string): string[] | null {
   const result = spawnSync('git', ['show', `${commit}:${rel}`], {
-    cwd: activeRoot,
+    cwd: ctx.root,
+    env: ctx.env,
     encoding: 'utf8',
     maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES,
   });
@@ -231,16 +246,17 @@ function lineCounts(lines: string[]): Map<string, number> {
  * path drop, and the deletion leg already names that.
  */
 function sideChangeCarried(
+  ctx: AuditContext,
   merge: string,
   side: string,
   base: string | null,
   rel: string
 ): boolean {
-  const sideLines = fileLines(side, rel);
+  const sideLines = fileLines(ctx, side, rel);
   if (sideLines === null) return true;
-  const mergeLines = fileLines(merge, rel);
+  const mergeLines = fileLines(ctx, merge, rel);
   if (mergeLines === null) return false;
-  const baseLines = base ? fileLines(base, rel) : null;
+  const baseLines = base ? fileLines(ctx, base, rel) : null;
   if (baseLines === null) return true;
   const baseCount = lineCounts(baseLines);
   const sideCount = lineCounts(sideLines);
@@ -261,7 +277,7 @@ function sideChangeCarried(
  * leg into a silent pass. So the paths go on the command line in chunks, and a failing `git diff`
  * throws instead of answering empty.
  */
-function notCarriedFrom(merge: string, side: string, paths: string[]): Set<string> {
+function notCarriedFrom(ctx: AuditContext, merge: string, side: string, paths: string[]): Set<string> {
   const changed = new Set<string>();
   const CHUNK = 200;
   for (let index = 0; index < paths.length; index += CHUNK) {
@@ -269,7 +285,7 @@ function notCarriedFrom(merge: string, side: string, paths: string[]): Set<strin
     const result = spawnSync(
       'git',
       ['diff', '--name-only', '--no-renames', '-z', side, merge, '--', ...chunk],
-      { cwd: activeRoot, encoding: 'utf8', maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES }
+      { cwd: ctx.root, env: ctx.env, encoding: 'utf8', maxBuffer: CHILD_PROCESS_MAX_BUFFER_BYTES }
     );
     if ((result.status ?? 1) !== 0) {
       throw new Error(`git diff ${side.slice(0, 7)}..${merge.slice(0, 7)} failed: ${(result.stderr ?? '').trim()}`);
@@ -282,14 +298,14 @@ function notCarriedFrom(merge: string, side: string, paths: string[]): Set<strin
 export function analyzeMergeIntegrity(
   options: AnalyzeMergeIntegrityOptions
 ): MergeIntegrityOutcome {
-  activeRoot = options.root;
+  const ctx: AuditContext = { root: options.root, env: options.env ?? process.env };
   const MAX_PATHS_REPORTED = 20;
   const problems: string[] = [];
 const notes: string[] = [];
 
 // Leg 1 — the paths a landing has already dropped once must still be in the tree.
 for (const rel of options.config.mustExist) {
-  if (fs.existsSync(path.join(activeRoot, rel))) continue;
+  if (fs.existsSync(path.join(ctx.root, rel))) continue;
   problems.push(
     `restored path is missing from the tree: ${rel}\n` +
       `    a landing merge dropped it again; find that merge with \`git log --full-history --all -- ${rel}\` and restore the file from the parent that still has it`
@@ -300,13 +316,13 @@ for (const rel of options.config.mustExist) {
 const ref = options.ref;
 // The ref is an input now, so a typo, a pruned branch or a ref that was never fetched would leave
 // `git rev-list` empty and the audit reading as a clean pass over zero merges: name it instead.
-const refResolves = ref !== undefined && git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).ok;
-const shallow = git(['rev-parse', '--is-shallow-repository']).out === 'true';
+const refResolves = ref !== undefined && git(ctx, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).ok;
+const shallow = git(ctx, ['rev-parse', '--is-shallow-repository']).out === 'true';
 const incrementalBase =
   options.since &&
   refResolves &&
-  git(['rev-parse', '--verify', '--quiet', `${options.since}^{commit}`]).ok &&
-  git(['merge-base', '--is-ancestor', options.since, ref!]).ok
+  git(ctx, ['rev-parse', '--verify', '--quiet', `${options.since}^{commit}`]).ok &&
+  git(ctx, ['merge-base', '--is-ancestor', options.since, ref!]).ok
     ? options.since
     : null;
 if (!ref) {
@@ -319,7 +335,7 @@ if (!ref) {
   notes.push(
     'SKIP — shallow clone: the merge history is not here, so leg 1 above is the whole audit in this checkout.'
   );
-} else if (!incrementalBase && !git(['cat-file', '-e', `${options.config.cutoff}^{commit}`]).ok) {
+} else if (!incrementalBase && !git(ctx, ['cat-file', '-e', `${options.config.cutoff}^{commit}`]).ok) {
   // The shallow branch above already took the checkout where a missing cutoff is expected, so this
   // clone is full and the commit is simply not here: the configuration is wrong, and skipping it
   // reported a green audit that never ran (observed at 3398de7b: no problems, one SKIP note, exit 0).
@@ -327,7 +343,7 @@ if (!ref) {
     `configured cutoff ${options.config.cutoff.slice(0, 12)} is not a commit in this clone, so the merge audit never ran: ` +
       'fix `cutoff` in scripts/merge-integrity.json. A full clone holds every committed id; only a shallow checkout may skip leg 2, and it says so.'
   );
-} else if (!incrementalBase && !git(['merge-base', '--is-ancestor', options.config.cutoff, ref]).ok) {
+} else if (!incrementalBase && !git(ctx, ['merge-base', '--is-ancestor', options.config.cutoff, ref]).ok) {
   // A cutoff that is not an ancestor of the ref means the merge range cannot be read: the caller is
   // asking about a ref that predates it (or a diverged history). Reading it anyway left the range empty
   // and then called every `allowedDrops` entry stale — advice that deletes a live exemption and re-arms
@@ -337,13 +353,13 @@ if (!ref) {
   );
 } else {
   const lowerBound = incrementalBase ?? options.config.cutoff;
-  const merges = git(['rev-list', '--merges', ref, `^${lowerBound}`])
+  const merges = git(ctx, ['rev-list', '--merges', ref, `^${lowerBound}`])
     .out.split('\n')
     .filter(Boolean);
   const allowed = new Map(options.config.allowedDrops.map((entry) => [entry.merge, new Set(entry.paths)]));
   const ignorePrefixes = options.config.ignorePathPrefixes ?? [];
   const regenerated = (options.config.regeneratedPaths ?? []).map((source) => new RegExp(source));
-  const oursMerged = oursMergedPaths();
+  const oursMerged = oursMergedPaths(ctx);
   const exempt = (rel: string): boolean =>
     ignorePrefixes.some((prefix) => rel.startsWith(prefix)) ||
     oursMerged.has(rel) ||
@@ -351,16 +367,16 @@ if (!ref) {
   const usedAllowed = new Set<string>();
 
   for (const merge of merges) {
-    const parents = git(['rev-parse', `${merge}^1`, `${merge}^2`]).out.split('\n').filter(Boolean);
+    const parents = git(ctx, ['rev-parse', `${merge}^1`, `${merge}^2`]).out.split('\n').filter(Boolean);
     if (parents.length !== 2) continue;
     const [first, second] = parents;
-    const base = git(['merge-base', first, second]).out.split('\n')[0];
+    const base = git(ctx, ['merge-base', first, second]).out.split('\n')[0];
     const candidates = [
-      ...new Set([...deletedPaths(merge, first), ...deletedPaths(merge, second)]),
+      ...new Set([...deletedPaths(ctx, merge, first), ...deletedPaths(ctx, merge, second)]),
     ].filter((rel) => !ignorePrefixes.some((prefix) => rel.startsWith(prefix)));
-    const tree = git(['rev-parse', `${merge}^{tree}`]).out;
-    const firstTree = git(['rev-parse', `${first}^{tree}`]).out;
-    const secondTree = git(['rev-parse', `${second}^{tree}`]).out;
+    const tree = git(ctx, ['rev-parse', `${merge}^{tree}`]).out;
+    const firstTree = git(ctx, ['rev-parse', `${first}^{tree}`]).out;
+    const secondTree = git(ctx, ['rev-parse', `${second}^{tree}`]).out;
     // A whole-tree copy discards the other side's edits inside files that still exist, which the
     // deletion scan below cannot see: without this the merge passes as long as no file vanished.
     const wholeCopyOf =
@@ -374,32 +390,32 @@ if (!ref) {
     // deletion scan cannot see it at all — the file still exists, so it never appears in a delete diff
     // and `git log -- <path>` shows nothing. That is how a landed commit carried a stale copy of a file
     // its own commit had changed, and how main kept losing work nobody asked to lose.
-    const unilateral = base ? unilateralChanges(base, first, second) : { firstOnly: [], secondOnly: [] };
+    const unilateral = base ? unilateralChanges(ctx, base, first, second) : { firstOnly: [], secondOnly: [] };
     // Only files the side still has: a path the merged side deleted is a deletion, and leg 2 (or a
     // deliberate retirement) owns it. Treating it as a stale copy would report a restore hint that
     // deletes the file.
-    const secondPresent = presentPaths(second, unilateral.secondOnly.filter((rel) => !exempt(rel)));
-    const firstPresent = presentPaths(first, unilateral.firstOnly.filter((rel) => !exempt(rel)));
+    const secondPresent = presentPaths(ctx, second, unilateral.secondOnly.filter((rel) => !exempt(rel)));
+    const firstPresent = presentPaths(ctx, first, unilateral.firstOnly.filter((rel) => !exempt(rel)));
     const contentDrops = [
-      ...[...notCarriedFrom(merge, second, [...secondPresent])].map((rel) => ({ rel, from: second })),
-      ...[...notCarriedFrom(merge, first, [...firstPresent])].map((rel) => ({ rel, from: first })),
+      ...[...notCarriedFrom(ctx, merge, second, [...secondPresent])].map((rel) => ({ rel, from: second })),
+      ...[...notCarriedFrom(ctx, merge, first, [...firstPresent])].map((rel) => ({ rel, from: first })),
     ]
       // A copy that differs from the side's blob is only a loss when the side's own new lines are
       // gone with it. A resolution edit keeps them and adds more, so it passes here.
-      .filter((drop) => !sideChangeCarried(merge, drop.from, base, drop.rel))
+      .filter((drop) => !sideChangeCarried(ctx, merge, drop.from, base, drop.rel))
       .filter((drop) => {
       // Only a loss still in the tree is red: a later landing that restored the side's content has
       // already repaired it, and re-reporting repaired history buries the live loss.
-      const merged = git(['rev-parse', '--verify', '--quiet', `${merge}:${drop.rel}`]).out;
-      const current = git(['rev-parse', '--verify', '--quiet', `${ref}:${drop.rel}`]).out;
+      const merged = git(ctx, ['rev-parse', '--verify', '--quiet', `${merge}:${drop.rel}`]).out;
+      const current = git(ctx, ['rev-parse', '--verify', '--quiet', `${ref}:${drop.rel}`]).out;
       return merged !== '' && merged === current;
     });
 
     if (candidates.length === 0 && wholeCopyOf === null && contentDrops.length === 0) continue;
 
-    const inFirst = presentPaths(first, candidates);
-    const inSecond = presentPaths(second, candidates);
-    const inBase = base ? presentPaths(base, candidates) : new Set<string>();
+    const inFirst = presentPaths(ctx, first, candidates);
+    const inSecond = presentPaths(ctx, second, candidates);
+    const inBase = base ? presentPaths(ctx, base, candidates) : new Set<string>();
     const dropped = candidates.filter((rel) => {
       const firstHad = inFirst.has(rel);
       const secondHad = inSecond.has(rel);
@@ -412,7 +428,7 @@ if (!ref) {
     // the ones still missing and forces an `allowedDrops` entry for a file the tree already has. Only
     // paths absent from the audited tree are red, so an entry is needed only when the deletion is
     // intended and the path is meant to stay gone.
-    const stillMissing = presentPaths(ref, dropped);
+    const stillMissing = presentPaths(ctx, ref, dropped);
     const liveDropped = dropped.filter((rel) => !stillMissing.has(rel));
 
     if (liveDropped.length === 0 && wholeCopyOf === null && contentDrops.length === 0) continue;
@@ -430,7 +446,7 @@ if (!ref) {
       problems.push(
         `merge ${merge.slice(0, 12)} kept its own copy of ${unexcusedContent.length} file(s) the other side had changed: ` +
           `${live.map((drop) => drop.rel).join(', ')}${unexcusedContent.length > live.length ? `, and ${unexcusedContent.length - live.length} more` : ''}${named}\n` +
-          `    ${subject(merge)}\n` +
+          `    ${subject(ctx, merge)}\n` +
           `    cause: the file changed on one side only, so the merge had one correct answer and kept the other side's copy instead \u2014 the file still exists, ` +
           'so nothing shows the loss in `git log -- <path>` and the next landing inherits the stale copy.\n' +
           `    restore them (\`git checkout ${otherSide} -- <paths>\`); if the rollback was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in scripts/merge-integrity.json.`
@@ -450,14 +466,14 @@ if (!ref) {
       // as a whole-tree copy that discarded the branch's own edits. `dda8b389` reverted this block by
       // merging from a base before it, which is the loss this gate exists to name.
       const keptChanged = base
-        ? git(['diff', '--name-only', '--no-renames', '-z', base, kept]).out.split('\0').filter(Boolean)
-        : git(['diff', '--name-only', '--diff-filter=M', '-z', kept, merge]).out.split('\0').filter(Boolean);
+        ? git(ctx, ['diff', '--name-only', '--no-renames', '-z', base, kept]).out.split('\0').filter(Boolean)
+        : git(ctx, ['diff', '--name-only', '--diff-filter=M', '-z', kept, merge]).out.split('\0').filter(Boolean);
       liveOverwrites = keptChanged
         .filter((rel) => !ignorePrefixes.some((prefix) => rel.startsWith(prefix)) && !exempt(rel))
         .filter((rel) => {
-          const merged = git(['rev-parse', '--verify', '--quiet', `${merge}:${rel}`]).out;
-          const current = git(['rev-parse', '--verify', '--quiet', `${ref}:${rel}`]).out;
-          const keptBlob = git(['rev-parse', '--verify', '--quiet', `${kept}:${rel}`]).out;
+          const merged = git(ctx, ['rev-parse', '--verify', '--quiet', `${merge}:${rel}`]).out;
+          const current = git(ctx, ['rev-parse', '--verify', '--quiet', `${ref}:${rel}`]).out;
+          const keptBlob = git(ctx, ['rev-parse', '--verify', '--quiet', `${kept}:${rel}`]).out;
           return merged !== '' && merged === current && merged !== keptBlob;
         });
       unexcusedOverwrites = liveOverwrites.filter((rel) => !excused.has(rel));
@@ -484,7 +500,7 @@ if (!ref) {
           `merge ${merge.slice(0, 12)} replaced its whole tree with ${wholeCopyOf === first ? 'its first' : 'its second'} parent\u2019s, ` +
             `discarding ${unexcusedOverwrites.length} file(s) the other side had changed: ` +
             `${listed.join(', ')}${unexcusedOverwrites.length > listed.length ? `, and ${unexcusedOverwrites.length - listed.length} more` : ''}${named}\n` +
-            `    ${subject(merge)}\n` +
+            `    ${subject(ctx, merge)}\n` +
             `    cause: a whole-tree copy keeps every path that still exists, so only the edits inside them are lost \u2014 a file that lost its content does not vanish from \`git log\`.\n` +
             `    restore them (\`git checkout ${otherSide} -- <paths>\`) and merge ${ref} again; if the loss was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in scripts/merge-integrity.json.`
         );
@@ -509,13 +525,13 @@ if (!ref) {
     problems.push(
       `merge ${merge.slice(0, 12)} dropped ${unexcusedDrops.length} path(s) the other side still had: ` +
         `${shown.join(', ')}${unexcusedDrops.length > shown.length ? `, and ${unexcusedDrops.length - shown.length} more` : ''}${named}\n` +
-        `    ${subject(merge)}\n` +
+        `    ${subject(ctx, merge)}\n` +
         `    cause: ${cause}\n` +
         `    restore them (\`git checkout ${dropSource} -- <paths>\`) and merge ${ref} again; if the deletion was intended, add these exact paths to the merge\u2019s \`allowedDrops\` entry in scripts/merge-integrity.json.`
     );
   }
 
-  const unguarded = regeneratedWithoutStrategy(options.config.regeneratedPaths ?? []);
+  const unguarded = regeneratedWithoutStrategy(ctx, options.config.regeneratedPaths ?? []);
   if (unguarded.length > 0) {
     problems.push(
       `${unguarded.length} generated path(s) have no \`merge=<driver>\` line in .gitattributes: ${unguarded.join(', ')}. ` +

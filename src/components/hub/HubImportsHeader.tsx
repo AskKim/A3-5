@@ -64,7 +64,7 @@ export function HubImportsHeader({
               onClick={() => onOpenBackupSection?.()}
               className={`min-h-[40px] px-3.5 py-1.5 rounded-lg ${CLASSES.r} text-xs font-semibold hover:opacity-95`}
             >
-              Open Recovery &amp; Backups
+              Rescue Toolbox
             </button>
           )}
         </div>

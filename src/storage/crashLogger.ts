@@ -378,7 +378,7 @@ export function handleUnhandledRejectionReason(reason: unknown): void {
     emitAsyncErrorToast({
       title: 'Device Storage Full',
       detail:
-        'A background save could not fit in browser storage. Open Recovery & Backups to download a .JSON copy or free space.',
+        'A background save could not fit in browser storage. Rescue Toolbox to download a .JSON copy or free space.',
       severity: 'error',
       sticky: true,
       category: 'storage',

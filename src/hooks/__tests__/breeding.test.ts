@@ -301,6 +301,37 @@ describe('logBreedingAction', () => {
 });
 
 describe('updateBreedingOutcomeAction', () => {
+  it('TAB-CLOSE-FORM-NO-MARK-1: writes a pending save mark while saving an outcome and clears it after', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const deps = makeDeps();
+    deps.adapter.saveBreeding = vi.fn(() => gate);
+    window.localStorage.clear();
+
+    const saving = updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 5,
+      stillbornCount: 1,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 0,
+    });
+    await vi.waitFor(() => expect(deps.adapter.saveBreeding).toHaveBeenCalled());
+
+    const raw = window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+    expect(JSON.parse(raw ?? '{}')).toMatchObject({ v: 1, action: 'save' });
+    expect(typeof JSON.parse(raw ?? '{}').tabId).toBe('string');
+
+    release();
+    await expect(saving).resolves.toBe(true);
+    expect(window.localStorage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY)).toBeNull();
+  });
+
   it('registers newborn kits as Kit and reports the created count', async () => {
     const deps = makeDeps();
     const ok = await updateBreedingOutcomeAction(deps, breeding(), {

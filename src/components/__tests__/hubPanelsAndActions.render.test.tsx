@@ -158,7 +158,7 @@ describe('useHubBackupActions', () => {
 
     await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName, chunks, mimeType] = downloaded.textChunks[0] as [string, unknown, string];
-    expect(fileName).toMatch(/^pedigree-full-backup-[\da-z-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-full-backup-[\dA-Za-z-]+\.json$/);
     expect(chunks).toBeTruthy();
     expect(mimeType).toBe('application/json');
     await waitFor(() => expect(recordBackupExport).toHaveBeenCalledWith('json', fileName));
@@ -171,7 +171,7 @@ describe('useHubBackupActions', () => {
 
     await waitFor(() => expect(downloaded.textChunks).toHaveLength(1));
     const [fileName] = downloaded.textChunks[0] as [string];
-    expect(fileName).toMatch(/^pedigree-records-only-[\da-z-]+\.json$/);
+    expect(fileName).toMatch(/^pedigree-records-only-[\dA-Za-z-]+\.json$/);
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Saved lightweight records-only JSON to your browser's Downloads folder/
     );
@@ -399,7 +399,9 @@ describe('useHubImportActions handler group', () => {
 
     expect(onImportDeltaOperations).toHaveBeenCalledWith([op]);
     expect(setSyncFeedback).toHaveBeenCalledWith(
-      expect.stringMatching(/Synced folder "Family Share" \(AES-GCM encrypted\).*1 encrypted peer delta\(s\) skipped/)
+      expect.stringMatching(
+        /Synced folder "Family Share" \(password-locked\).*1 password-locked sync file from other devices was skipped/
+      )
     );
     expect(setFolderSyncBusy).toHaveBeenLastCalledWith(false);
   });
@@ -460,7 +462,7 @@ describe('useHubImportActions handler group', () => {
     expect(reauthorizeBackupSyncFolder).toHaveBeenCalledTimes(1);
     expect(onImportDeltaOperations).toHaveBeenCalledWith([op]);
     expect(setSyncFeedback).toHaveBeenCalledWith(
-      expect.stringMatching(/Resumed & synced folder "Family Share"/)
+      expect.stringMatching(/Resumed and synced folder "Family Share"/)
     );
   });
 

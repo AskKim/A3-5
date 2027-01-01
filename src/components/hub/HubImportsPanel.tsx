@@ -16,6 +16,7 @@ import { countLabel } from './HubHeader';
 import { HubCalendarImportSection } from './HubCalendarImportSection';
 import { HubExternalImportsSection } from './HubExternalImportsSection';
 import { HubImportsHeader } from './HubImportsHeader';
+import { QuickFileConverterPanel } from '../incoming/QuickFileConverterPanel';
 import type { HubImportsPanelProps } from './hubImportsTypes';
 import { HubNativeRestoreSection } from './HubNativeRestoreSection';
 
@@ -268,6 +269,9 @@ export function HubImportsPanel({
       setStagedOcrPreview={setStagedOcrPreview}
       stagedOcrPreview={stagedOcrPreview}
     />
+
+    {/* Part 2B2: Convert a file without saving it, the last step after a handed-off file. */}
+    <QuickFileConverterPanel snapshot={snapshot} />
 
     {/* Part 2C: Calendar File Import */}
     {icsCalendarEnabled && <HubCalendarImportSection onOpenCalendarImport={onOpenCalendarImport} />}

@@ -442,7 +442,7 @@ describe('GettingStartedScreen', () => {
     expect(
       (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
     ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rescue Toolbox' }));
     expect(onOpenImport).toHaveBeenCalledTimes(1);
   });
 

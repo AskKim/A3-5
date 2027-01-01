@@ -9,6 +9,7 @@ import { Database, Loader2, Lock, Upload } from 'lucide-react';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { formatLocalDateTime } from '../../domain/localeFormatter';
 import { sanitizeFileName } from '../../domain/inputSanitization';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import { CLASSES } from './hubClasses';
@@ -210,7 +211,7 @@ export function HubNativeRestoreSection({
             <p className={HUB_MUTED_TEXT_CLASS}>
               {restoreDraft.mode === 'replace' ? 'Restore / Replace' : 'Merge'} ·{' '}
               {formatByteSizePure(restoreDraft.size)} · Last modified{' '}
-              {new Date(restoreDraft.lastModified).toLocaleString()}
+              {formatLocalDateTime(restoreDraft.lastModified)}
             </p>
             <p className={HUB_MUTED_TEXT_CLASS}>
               The file bytes are not kept on this device. Pick the file again to continue. You will be
