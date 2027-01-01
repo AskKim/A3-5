@@ -33,6 +33,7 @@ import {
   saveColdStoreTag,
 } from '../domain/coldStorePeek';
 import { formatBreedVariety } from '../domain/models';
+import { formatLocalDate, formatLocalDateTime } from '../domain/localeFormatter';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { foldSearchText } from '../domain/inputSanitization';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
@@ -426,7 +427,7 @@ export function ColdStoreModal({
                           )}
                         </div>
                         <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
-                          Offloaded {new Date(bundle.createdAtIso).toLocaleString('en-US')} ·{' '}
+                          Offloaded {formatLocalDateTime(bundle.createdAtIso)} ·{' '}
                           {bundle.photoCount} photo{bundle.photoCount === 1 ? '' : 's'} ·{' '}
                           {bundle.careLogCount} care log{bundle.careLogCount === 1 ? '' : 's'} ·{' '}
                           {formatByteSizePure(bundle.byteSize)}
@@ -482,7 +483,7 @@ export function ColdStoreModal({
                       <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                         {isConfirmDelete ? (
                           <ConfirmDeletePrompt
-                            message={`Delete the offloaded animals from ${new Date(bundle.createdAtIso).toLocaleDateString('en-US')}? Their ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with them. This cannot be undone.`}
+                            message={`Delete the offloaded animals from ${formatLocalDate(bundle.createdAtIso)}? Their ${bundle.photoCount} photo${bundle.photoCount === 1 ? '' : 's'} and ${bundle.careLogCount} care log${bundle.careLogCount === 1 ? '' : 's'} go with them. This cannot be undone.`}
                             busy={isBusy}
                             onConfirm={() => {
                               void handleDelete(bundle.coldKey);

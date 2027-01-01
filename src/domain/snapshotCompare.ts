@@ -14,6 +14,7 @@ import {
   readDeclaredSchemaVersion,
   type WorkspaceSnapshot,
 } from './models';
+import { formatLocalDateReadable } from './localeFormatter';
 
 type BackupJsonSealState = 'sealed' | 'unsealed' | 'mismatch';
 
@@ -399,9 +400,5 @@ export function buildBackupHealthDrillSummary(input: {
 export function formatShortDrillDate(iso: string): string {
   const ms = Date.parse(iso);
   if (!Number.isFinite(ms)) return iso.slice(0, 10) || 'today';
-  return new Date(ms).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  return formatLocalDateReadable(new Date(ms));
 }

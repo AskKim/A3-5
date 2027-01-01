@@ -52,8 +52,8 @@ export function useMileageTaxPanelState(props: MileageTaxPanelProps) {
     [mileageLogs]
   );
   const [yearFilter, setYearFilter] = useState<string>(() => {
-    const curYear = todayDateIso().slice(0, 4);
-    return availableYears.includes(curYear) || availableYears.length === 0 ? curYear : 'all';
+    if (availableYears.length > 0) return availableYears[0];
+    return todayDateIso().slice(0, 4);
   });
   const [purposeFilter, setPurposeFilter] = useState<'all' | MileageTripPurpose>('all');
   const [searchQuery, setSearchQuery] = useState('');

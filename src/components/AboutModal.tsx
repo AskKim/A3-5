@@ -65,7 +65,7 @@ export function AboutModal({
   const isOnline = useConnectivityStatus().navigatorOnline;
   const [linkNotice, setLinkNotice] = React.useState<string | null>(null);
   const privacyHref = staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/');
-  const noticesHref = staticFileHrefFor('THIRD_PARTY_NOTICES.txt', import.meta.env.BASE_URL || '/');
+  const noticesHref = `${staticFileHrefFor('privacy.html', import.meta.env.BASE_URL || '/') }#notices`;
 
   if (!isOpen) return null;
 

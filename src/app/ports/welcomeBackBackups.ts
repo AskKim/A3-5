@@ -14,6 +14,7 @@
  */
 
 import { listRollingSnapshotBackups } from './storageProtection';
+import { formatLocalDate } from '../../domain/localeFormatter';
 
 export interface BrowserBackupSummary {
   key: string;
@@ -22,8 +23,7 @@ export interface BrowserBackupSummary {
 }
 
 function formatSavedDate(iso: string): string {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? 'saved copy' : date.toLocaleDateString();
+  return formatLocalDate(iso) || 'saved copy';
 }
 
 async function openOpfsDirectory(name: string): Promise<FileSystemDirectoryHandle | null> {

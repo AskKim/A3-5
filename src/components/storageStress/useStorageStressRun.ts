@@ -36,6 +36,7 @@ import type {
 } from '../../domain/adminPluginTypes';
 import { exportWorkspaceBackupJson } from '@domain/syncAndExports';
 import { downloadTextFile } from '@utils/webFileActions';
+import { formatLocalTime } from '../../domain/localeFormatter';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import {
   NO_LOCAL_BACKUP_STORE_MESSAGE,
@@ -337,7 +338,7 @@ export function useStorageStressRun(
           await storagePort.saveRollingBackup(snapshot);
         }
         if (!mountedRef.current) return;
-        setBackupAt(new Date().toLocaleTimeString());
+        setBackupAt(formatLocalTime(new Date()));
 
         setPhase('building');
         await yieldToUi();
@@ -486,7 +487,7 @@ export function useStorageStressRun(
         await storagePort.saveRollingBackup(snapshot);
       }
       if (!mountedRef.current) return;
-      setBackupAt(new Date().toLocaleTimeString());
+      setBackupAt(formatLocalTime(new Date()));
 
       const adapter = requireAdapter();
       storagePort.resetRunBytesWritten();

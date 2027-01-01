@@ -18,7 +18,7 @@
  *    for future external platform schemas.
  */
 
-import { Suspense, useEffect, useId, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { PreRestoreArchiveInspection } from '../domain/archiveInspector';
 import type { ImportSummaryLine } from '../domain/importedAnimalCompleteness';
 import {
@@ -38,6 +38,22 @@ import {
 } from '../domain/models';
 import type { SyncOperation } from '../domain/syncOutbox';
 import { getIncomingFilePort } from '../app/ports/incomingFile';
+import {
+  IncomingFileTriageDialog,
+  type IncomingTriageKind,
+} from './incoming/IncomingFileTriageDialog';
+
+/** The three shapes a handed-off file falls into, from its name alone; the port has checked bytes. */
+function incomingTriageKindForFile(name: string): IncomingTriageKind {
+  const lower = name.toLowerCase();
+  if (lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db')) {
+    return 'sqlite';
+  }
+  if (lower.endsWith('.json') || lower.endsWith('.zip') || lower.endsWith('.pedigree')) {
+    return 'backup';
+  }
+  return 'table';
+}
 import {
   detectCurrentBrowserCompatibility,
   DeviceCapabilityController,
@@ -385,6 +401,12 @@ export function ImportExportHubScreen({
   });
   incomingUploadRef.current = { archive: handleBackupArchiveUpload, sqlite: handleSqliteUpload };
   const setImportError = stateProps.ba.setImportError;
+  // A file another app handed over waits here: the drawer asks what to do with it, and nothing is
+  // read into the herd until the keeper picks one of its choices.
+  const [incomingTriage, setIncomingTriage] = useState<{
+    file: File;
+    kind: IncomingTriageKind;
+  } | null>(null);
   useEffect(() => {
     const port = getIncomingFilePort();
     if (!port.isSupported()) return;
@@ -392,14 +414,7 @@ export function ImportExportHubScreen({
       void (async () => {
         const file = await port.toFile(handoff);
         if (!file) return;
-        const lower = file.name.toLowerCase();
-        const isSqlite =
-          lower.endsWith('.sqlite') || lower.endsWith('.sqlite3') || lower.endsWith('.db');
-        if (isSqlite) {
-          await incomingUploadRef.current.sqlite(file);
-        } else {
-          await incomingUploadRef.current.archive(file, 'replace');
-        }
+        setIncomingTriage({ file, kind: incomingTriageKindForFile(file.name) });
       })().catch(() => {
         setImportError('Could not open the handed-off file. Try again.');
       });
@@ -663,6 +678,37 @@ export function ImportExportHubScreen({
           const loaded = await loadOpfsColdBundle(coldKey, settings);
           return loaded?.unpacked ?? null;
         }}
+      />
+
+      {/* A handed-off file asks first: preview, convert, or use the app's own restore or import. */}
+      <IncomingFileTriageDialog
+        open={incomingTriage !== null}
+        fileName={incomingTriage?.file.name ?? ''}
+        kind={incomingTriage?.kind ?? 'table'}
+        sizeBytes={incomingTriage?.file.size ?? 0}
+        onPreviewOnly={() => {
+          const pending = incomingTriage;
+          setIncomingTriage(null);
+          if (!pending) return;
+          void (pending.kind === 'sqlite'
+            ? incomingUploadRef.current.sqlite(pending.file)
+            : incomingUploadRef.current.archive(pending.file, 'merge')
+          ).catch(() => setImportError('Could not open the handed-off file. Try again.'));
+        }}
+        onConvert={() => {
+          setIncomingTriage(null);
+          setSectionView('imports');
+        }}
+        onRestoreOrImport={() => {
+          const pending = incomingTriage;
+          setIncomingTriage(null);
+          if (!pending) return;
+          void (pending.kind === 'sqlite'
+            ? incomingUploadRef.current.sqlite(pending.file)
+            : incomingUploadRef.current.archive(pending.file, 'replace')
+          ).catch(() => setImportError('Could not open the handed-off file. Try again.'));
+        }}
+        onClose={() => setIncomingTriage(null)}
       />
 
       {/* Calendar review: it writes only the rows the keeper confirmed, through the store's cascade. */}
