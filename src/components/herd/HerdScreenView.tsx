@@ -9,6 +9,7 @@
  */
 import { useHerdScreenView } from './herdScreenView/useHerdScreenView';
 import { HerdPendingDraftBanner } from './herdScreenView/HerdPendingDraftBanner';
+import { ResumePositionRibbon } from './herdScreenView/ResumePositionRibbon';
 import { HerdProfilePanel } from './herdScreenView/HerdProfilePanel';
 import { HerdFilterBar } from './herdScreenView/HerdFilterBar';
 import { HerdToolbarActions } from './herdScreenView/HerdToolbarActions';
@@ -21,6 +22,7 @@ export function renderHerdScreenView(...args: Parameters<typeof useHerdScreenVie
   const v = useHerdScreenView(...args);
   return (
     <div className="space-y-0.5 sm:space-y-5 max-sm:-mt-[15px] max-sm:flex max-sm:flex-col max-sm:gap-2 max-sm:space-y-0">
+      <ResumePositionRibbon v={v} />
       <HerdPendingDraftBanner v={v} />
       {v.activeAnimal ? (
         <HerdProfilePanel v={v} />

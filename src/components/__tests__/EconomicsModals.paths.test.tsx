@@ -357,7 +357,12 @@ describe('EconomicsModals remaining interaction paths', () => {
     render(
       <Harness
         open={{ ledger: false, proc: false, project: true }}
-        initialProject={{ ...makeEmptyProjectDraft('Ada'), id: 'p-1', linkedAnimalIds: ['a-buck'] }}
+        initialProject={{
+          ...makeEmptyProjectDraft('Ada'),
+          id: 'p-1',
+          projectYear: '2026',
+          linkedAnimalIds: ['a-buck'],
+        }}
       />
     );
     let project = screen.getByRole('dialog', { name: /Edit .* Project Book/ });

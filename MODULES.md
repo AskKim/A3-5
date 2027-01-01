@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1524
+- **Total Non-Test Source Modules:** 1529
 - **Reusable Framework (non-content-specific):** 113 (7.4%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1411 (92.6%)
-  - Domain Engines (`src/domain/`): 378
+- **Content-Specific Modules:** 1416 (92.6%)
+  - Domain Engines (`src/domain/`): 380
   - App Composition & Configs (`src/app/`): 70
   - Storage Adapters & Workers (`src/storage/`): 109
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 714
+  - UI Screens & Modals (`src/components/`): 717
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1411)
+## 2. Content-Specific Modules (1416)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (378)
+### Domain Engines & Compatibility Facades (`src/domain/`) (380)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -342,6 +342,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/importers/pedigreeImportEngine/types.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/pedigreeOcrParser.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/importers/quickFileConverter.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/registry.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/sharedImportReaders.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/importers/taskCsvImport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -375,6 +376,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/models/helpers/formDrafts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers/sampleData.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers/schemaAndSnapshots.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/helpers/sessionPosition.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers/smallHelpers.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers/species.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/helpers/speciesRecordCounts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -885,7 +887,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (714)
+### Content-Specific UI Screens & Modals (`src/components/`) (717)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1199,6 +1201,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/herd/herdScreenView/HerdPendingDraftBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdScreenView/HerdProfilePanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdScreenView/HerdToolbarActions.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/herd/herdScreenView/ResumePositionRibbon.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdScreenView/shared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdScreenView/useHerdScreenView.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/herd/herdScreenViewPrintImports.ts` | Content-specific React screen, panel, or modal component. |
@@ -1264,6 +1267,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/importExport/useImportExportHubScreenState.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/ImportExportHubScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/importExportHubStoreProps.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/incoming/IncomingFileTriageDialog.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/incoming/QuickFileConverterPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/InstallTapNotice.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/journal/JournalOnThisDayCard.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/JournalScreen.tsx` | Content-specific React screen, panel, or modal component. |
