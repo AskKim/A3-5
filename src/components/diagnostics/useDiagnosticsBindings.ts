@@ -25,7 +25,6 @@ import {
 import { usePlatformBridge } from '@app/PlatformBridgeContext';
 import {
   checkStorageStatus,
-  MANUAL_OFFLINE_LINK_MESSAGE,
   StorageProtectionStatus,
   useConnectivityStatus,
 } from '../../app/ports/storageProtection';
@@ -174,29 +173,18 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     setConfig,
     setFeedback,
     refreshDiagnostics,
-    () => setLastBuiltMailMeta(null)
+    () => undefined
   );
-  const { actionLock, keeperAction, recipientEmail, setRecipientEmailError } = supportLog;
+  const { actionLock, keeperAction } = supportLog;
 
   const supportBundle = useDiagnosticsSupportBundle(
     snapshot,
     deviceCapability,
     onHydrateSnapshotForExport,
-    recipientEmail,
     keeperAction,
     actionLock,
-    setRecipientEmailError,
     setFeedback
   );
-  const { setLastBuiltMailMeta } = supportBundle;
-
-  const handleOpenSupportEmail = (href: string) => {
-    if (!connectivity.navigatorOnline) {
-      setFeedback(MANUAL_OFFLINE_LINK_MESSAGE);
-      return;
-    }
-    platformBridge.openExternalUrl?.(href, 'support_email');
-  };
 
   const currentHeapPct = summary?.currentMemory.heapPercent;
   const currentHeapUsed = summary?.currentMemory.usedHeapBytes;
@@ -228,7 +216,6 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     expandedLogId,
     feedback,
     filteredEntries,
-    handleOpenSupportEmail,
     healthRepairsList,
     healthReport,
     isOnline: connectivity.isEffectivelyOnline,
@@ -267,7 +254,6 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     setFeedback,
     setHealthRepairsList,
     setHealthReport,
-    setLastBuiltMailMeta,
     setLocalStorageStatus,
     setLogFilter,
     setPhotoFootprint,

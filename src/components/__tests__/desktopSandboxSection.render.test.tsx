@@ -68,7 +68,7 @@ describe('DesktopSandboxSection', () => {
       expect(screen.getByText(/Kim/)).toBeTruthy();
     });
     expect(screen.getByText(/Portable \(beside exe\)/)).toBeTruthy();
-    expect(screen.getByText(/Records folder:/)).toBeTruthy();
+    expect(screen.getByText(/Record folder:/, { selector: 'p' })).toBeTruthy();
     expect(screen.getByText('Beside the app (portable)')).toBeTruthy();
 
     const deleteButtons = screen.getAllByRole('button', { name: /Delete/i });

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The support bundle builder — include options, heavy-bundle and quota warnings, the built bundle share or download, and the mailto link to attach it.
+ * PART 1 — FOR HUMANS: The troubleshooting pack builder — include options, heavy-bundle and quota warnings, and the built pack share or save.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Split out of `useDiagnosticsBindings.ts` so the support-bundle concern owns its own imports.
@@ -12,7 +12,6 @@ import { useMemo, useState } from 'react';
 import { getDiagnosticsPort } from '../../app/ports/diagnostics';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { getHeavyZipExportGate } from '../../domain/deviceCapability';
-import { validateSupportRecipientEmail } from '../../domain/developmentGuardrails';
 import {
   DiagnosticQuotaPreflightResult,
   isQuotaExceededError,
@@ -23,11 +22,7 @@ import {
   downloadBinaryFile,
   shareBinaryFileOrDownload,
 } from '@utils/webFileActions';
-import {
-  buildSupportBundleMailtoHref,
-  type DiagnosticsSupportBundleParams,
-  type DiagnosticsSupportMailMeta,
-} from './diagnosticsSupportBundleTypes';
+import type { DiagnosticsSupportBundleParams } from './diagnosticsSupportBundleTypes';
 
 export type { DiagnosticsSupportBundleParams } from './diagnosticsSupportBundleTypes';
 
@@ -35,10 +30,8 @@ export function useDiagnosticsSupportBundle(
   snapshot: DiagnosticsSupportBundleParams['snapshot'],
   deviceCapability: DiagnosticsSupportBundleParams['deviceCapability'],
   onHydrateSnapshotForExport: DiagnosticsSupportBundleParams['onHydrateSnapshotForExport'],
-  recipientEmail: DiagnosticsSupportBundleParams['recipientEmail'],
   keeperAction: DiagnosticsSupportBundleParams['keeperAction'],
   actionLock: DiagnosticsSupportBundleParams['actionLock'],
-  setRecipientEmailError: DiagnosticsSupportBundleParams['setRecipientEmailError'],
   setFeedback: DiagnosticsSupportBundleParams['setFeedback']
 ) {
   const [includeDataInBundle, setIncludeDataInBundle] = useState(false);
@@ -47,9 +40,6 @@ export function useDiagnosticsSupportBundle(
     preflight: DiagnosticQuotaPreflightResult;
     attemptShare: boolean;
   } | null>(null);
-  const [lastBuiltMailMeta, setLastBuiltMailMeta] = useState<DiagnosticsSupportMailMeta | null>(
-    null
-  );
   const [pendingHeavyBundleAttemptShare, setPendingHeavyBundleAttemptShare] = useState<
     boolean | null
   >(null);
@@ -68,13 +58,6 @@ export function useDiagnosticsSupportBundle(
     skipCaution = false,
     skipQuotaWarning = false
   ) => {
-    const emailValidation = validateSupportRecipientEmail(recipientEmail);
-    if (!emailValidation.ok) {
-      setRecipientEmailError(emailValidation.error);
-      setFeedback(emailValidation.error);
-      return;
-    }
-    setRecipientEmailError(null);
     const hasEmbeddedPhotos =
       includeDataInBundle && includePhotosInBundle && (snapshot.animalPhotos ?? []).length > 0;
     if (!skipCaution && hasEmbeddedPhotos && heavyBundleGate.requiresConfirmation) {
@@ -84,7 +67,6 @@ export function useDiagnosticsSupportBundle(
     setPendingHeavyBundleAttemptShare(null);
     await actionLock.runLocked(async () => {
       setFeedback(null);
-      setLastBuiltMailMeta(null);
       setQuotaWarningGate(null);
       try {
         const estimatedBundleBytes =
@@ -95,10 +77,10 @@ export function useDiagnosticsSupportBundle(
         const quotaPreflight = await verifyStorageQuotaForDiagnosticAction({
           operation: 'support_bundle_zip',
           operationLabel: hasEmbeddedPhotos
-            ? 'Support Bundle + Photos (.ZIP)'
+            ? 'Troubleshooting Pack + Photos (.ZIP)'
             : includeDataInBundle
-              ? 'Support Bundle + Workspace Data (.ZIP)'
-              : 'Support Bundle Logs (.ZIP)',
+              ? 'Troubleshooting Pack + Records (.ZIP)'
+              : 'Troubleshooting Pack (.ZIP)',
           estimatedRequiredBytes: estimatedBundleBytes,
           requiresOpfsPreferred: true,
         });
@@ -128,23 +110,13 @@ export function useDiagnosticsSupportBundle(
           buildInfo: runningShellBuildInfo(),
         });
 
-        const recipient = emailValidation.email;
-        setLastBuiltMailMeta({
-        filename: built.filename,
-        summary: sum,
-        includedData: built.includedData,
-        includedPhotos: built.includedPhotos,
-      });
-
       if (attemptShare) {
         const mode = await shareBinaryFileOrDownload({
           filename: built.filename,
           bytes: built.bytes,
           mimeType: 'application/zip',
-          title: 'Pedigree Bug Report Bundle',
-          text: `${
-            recipient ? `Bug report for ${recipient}. ` : ''
-          }Includes ${built.logCount} diagnostic logs${
+          title: 'Pedigree Troubleshooting Pack',
+          text: `Includes ${built.logCount} diagnostic logs${
             built.includedData
               ? ` and ${built.animalCount} animal records${
                   built.includedPhotos ? ` (${built.photoCount} photos)` : ' (photos omitted)'
@@ -159,19 +131,13 @@ export function useDiagnosticsSupportBundle(
             : mode === 'shared'
               ? `Opened Share Sheet with ${built.filename} (${formatByteSizePure(
                   built.bytes.byteLength
-                )}). Choose your email app to send${recipient ? ` to ${recipient}` : ''}.`
-              : `Downloaded ${built.filename} (${formatByteSizePure(
-                  built.bytes.byteLength
-                )}).${
-                  recipient
-                    ? ` Tap "Open Email Draft" below and attach the downloaded .ZIP to email ${recipient}.`
-                    : ' Type a recipient email above or tap "Open Email Draft" below and attach the downloaded .ZIP.'
-                }`
+                )}).`
+              : `Saved ${built.filename} (${formatByteSizePure(built.bytes.byteLength)}).`
         );
       } else {
         await downloadBinaryFile(built.filename, built.bytes, 'application/zip');
         setFeedback(
-          `Downloaded ${built.filename} (${formatByteSizePure(built.bytes.byteLength)} — ${
+          `Saved ${built.filename} (${formatByteSizePure(built.bytes.byteLength)} — ${
             built.logCount
           } logs${built.includedData ? `, ${built.animalCount} animals` : ''}).`
         );
@@ -181,22 +147,20 @@ export function useDiagnosticsSupportBundle(
         level: 'error',
         category: isQuotaExceededError(err) ? 'storage' : 'storage',
         message: isQuotaExceededError(err)
-          ? 'Browser storage quota exceeded while building bug report archive'
-          : 'Failed to create bug report bundle archive',
+          ? 'Browser storage quota exceeded while building the troubleshooting pack archive'
+          : 'Failed to create the troubleshooting pack archive',
         error: err,
       });
       setFeedback(
         isQuotaExceededError(err)
-          ? 'Browser storage quota exceeded while staging .ZIP bundle. Uncheck photos or use lightweight .TXT / .JSON exports.'
+          ? 'Browser storage quota exceeded while staging the .ZIP archive. Untick photos or use the smaller self-check report.'
           : err instanceof Error
             ? err.message
-            : 'Could not build bug report bundle. Try unchecking photos if memory is low.'
+            : 'Could not build the troubleshooting pack. Try unticking photos if memory is low.'
       );
     }
     });
   };
-
-  const mailtoHref = buildSupportBundleMailtoHref(recipientEmail, lastBuiltMailMeta);
 
   return {
     includeDataInBundle,
@@ -207,10 +171,7 @@ export function useDiagnosticsSupportBundle(
     setPendingHeavyBundleAttemptShare,
     quotaWarningGate,
     setQuotaWarningGate,
-    lastBuiltMailMeta,
-    setLastBuiltMailMeta,
     heavyBundleGate,
-    mailtoHref,
     totalPhotoBytes,
     handleBuildBundle,
   };

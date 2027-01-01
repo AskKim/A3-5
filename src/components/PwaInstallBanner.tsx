@@ -111,7 +111,7 @@ export function PwaInstallBanner({
             {canPromptInstall ? (
               <button type="button" onClick={() => { setTapLine(ANDROID_INSTALL_PROMPT_LINE); onInstall(); }} title={hint} className="min-h-11 px-2.5 truncate rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Install app</button>
             ) : isIos ? (
-              <p className="text-[11px] font-semibold" title={hint}>Share → Add to Home Screen</p>
+              <button type="button" onClick={() => setTapLine(IPHONE_INSTALL_LINE)} title={hint} className="min-h-11 px-2.5 truncate rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Share → Add to Home Screen</button>
             ) : (
               <button type="button" onClick={() => setTapLine(ANDROID_INSTALL_MENU_LINE)} title={hint} className="min-h-11 px-2.5 truncate rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold">Menu → Install app</button>
             )}
@@ -122,7 +122,11 @@ export function PwaInstallBanner({
 
       {/* `sm` and up: the full line, with the same two controls. */}
       <div className="t hidden sm:flex flex-wrap items-center justify-between gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-4 py-2.5 text-xs">
-        <span className="text-(--workspace-muted)">{hint}</span>
+        {isIos && !canPromptInstall ? (
+          <button type="button" onClick={() => setTapLine(IPHONE_INSTALL_LINE)} title={hint} className="min-h-11 text-left text-(--workspace-muted) underline">{hint}</button>
+        ) : (
+          <span className="text-(--workspace-muted)">{hint}</span>
+        )}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {canPromptInstall && (
             <button

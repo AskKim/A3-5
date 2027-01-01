@@ -102,7 +102,7 @@ describe('DesktopSandboxSection flows', () => {
     expect(screen.getByText(/Admin Test \(isolated\)/)).toBeTruthy();
 
     // Blank names keep both buttons disabled.
-    const nameInput = screen.getByLabelText('New sandbox name');
+    const nameInput = screen.getByLabelText('New record folder name');
     const createButton = screen.getByRole('button', { name: 'Create' }) as HTMLButtonElement;
     const createSwitch = screen.getByRole('button', { name: /Create & Switch/ }) as HTMLButtonElement;
     expect(createButton.disabled).toBe(true);
@@ -114,7 +114,7 @@ describe('DesktopSandboxSection flows', () => {
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('bridge_sandbox_create', { name: 'Ranch', switchTo: false });
     });
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Sandbox created.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Record folder created.'));
     expect((nameInput as HTMLInputElement).value).toBe('');
 
     fireEvent.change(nameInput, { target: { value: 'Field' } });
@@ -123,7 +123,7 @@ describe('DesktopSandboxSection flows', () => {
       expect(invoke).toHaveBeenCalledWith('bridge_sandbox_create', { name: 'Field', switchTo: true });
     });
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Switching to new sandbox…')
+      expect(screen.getByRole('alert').textContent).toContain('Switching to new record folder…')
     );
 
     // Rename the active "Field" sandbox; the full-length hint appears at 60 characters.
@@ -139,7 +139,7 @@ describe('DesktopSandboxSection flows', () => {
         name: 'x'.repeat(60),
       });
     });
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Sandbox renamed.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Record folder renamed.'));
 
     // Rename cancel, then a blank save does nothing.
     fireEvent.click(screen.getAllByRole('button', { name: 'Rename' })[1]);
@@ -169,7 +169,7 @@ describe('DesktopSandboxSection flows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Ask which sandbox to open on launch/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Ask which record folder to open on launch/i }));
     await waitFor(() => {
       expect(invoke).toHaveBeenCalledWith('bridge_sandbox_set_ask_on_launch', { askOnLaunch: true });
     });
@@ -221,7 +221,7 @@ describe('DesktopSandboxSection flows', () => {
     });
     const { unmount } = render(<DesktopSandboxSection />);
     await waitFor(() =>
-      expect(screen.getByText('No desktop sandboxes yet. Create one below to start.')).toBeTruthy()
+      expect(screen.getByText('No separate record folders yet. Create one below to start.')).toBeTruthy()
     );
     unmount();
 
@@ -255,13 +255,13 @@ describe('DesktopSandboxSection flows', () => {
     await waitFor(() => expect(screen.getByText(/Kim/)).toBeTruthy());
 
     fireEvent.click(screen.getByRole('button', { name: 'Switch' }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Sandbox action failed.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Record folder action failed.'));
 
     fireEvent.click(screen.getAllByRole('button', { name: /Delete/ })[1]);
     fireEvent.click(screen.getByRole('button', { name: /Back up first/ }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Sandbox action failed.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Record folder action failed.'));
     fireEvent.click(screen.getByRole('button', { name: /Delete permanently/ }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Sandbox action failed.'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Record folder action failed.'));
 
     fireEvent.click(screen.getByRole('button', { name: 'Open Backups Folder' }));
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('folder'));
