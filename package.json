@@ -62,6 +62,7 @@
     "verify:build": "npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser",
     "verify:hidden-builds": "tsx scripts/verify-hidden-builds.ts",
     "verify:decisions": "tsx scripts/verify-decisions.ts",
+    "verify:gate-map": "tsx scripts/verify-gate-map.ts",
     "measure": "tsx scripts/measure.ts",
     "rules:load": "tsx scripts/agent-rules.ts --load",
     "pre-merge:check": "tsx scripts/pre-merge-check.ts",
