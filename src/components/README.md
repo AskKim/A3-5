@@ -744,7 +744,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `eLegs/useELegsScreen.ts` | E-Legs screen state, refs and handlers, moved from ELegsScreen.tsx. |
 | `gettingStarted/GettingStartedSampleEstimateForm.tsx` | The Getting Started start-mode form: choose an empty workspace, sample herd or import, with sample-size estimate and low-memory refusal. |
 | `gettingStarted/gettingStartedShared.ts` | Shared Getting Started class strings, choice and estimate types, step labels and first-run messages. |
-| `gettingStarted/GettingStartedSteps.tsx` | The three Getting Started steps: workspace name, species selection and start mode, including the install banner and finish controls. |
+| `gettingStarted/GettingStartedSteps.tsx` | The three Getting Started steps: workspace name, species selection and start mode, including the install banner and finish controls. The accept-default button is owned by `@askkim/pedigree-admin` (`AcceptDefaultButton`). |
 | `gettingStarted/useGettingStartedScreen.ts` | Getting Started screen state, sample-size estimate loading, species selection and finish handlers. |
 | `judgeNotebook/JudgeNotebookDisabledGate.tsx` | The gate shown when the Judge Notebook is disabled for a species, with Back to Hub and Enable actions. |
 | `judgeNotebook/judgeNotebookFormAdapters.ts` | Form adapters for Judge Notebook assignments, clubs and expenses: defaults, cents and number parsing, and form to record conversions. |
