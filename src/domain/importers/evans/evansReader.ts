@@ -29,6 +29,7 @@
  */
 import {
   normalizeFlexibleDateIso,
+  parseCurrencyToCents,
   parseFlexibleWeightToGrams,
 } from '@engine/codecs/archiveAndCsvUtils';
 import { isIdentifiableImportedAnimal } from '../../importedAnimalCompleteness';
@@ -93,6 +94,16 @@ export interface EvansAnimal {
   damKey?: string;
   /** The dam record's `Name` when the key resolves and that record has a name. */
   damName?: string;
+  /** `DOD`, the death date, normalized to ISO the way `DOB` is. */
+  deceasedDateIso?: string;
+  /** `SoldFor`, the sale price the file writes in plain dollars, in whole cents. */
+  salePriceCents?: number;
+  /** `ForSalePrice`, the asking price in plain dollars, in whole cents. */
+  askingPriceCents?: number;
+  /** `BuyerKey` as written, resolved or not. */
+  buyerKey?: string;
+  /** The `Contacts` record's name that `BuyerKey` points at, when both resolve. */
+  buyerName?: string;
   /** Every non-empty field on the record, for fields this reader does not type yet. */
   fields: Readonly<Record<string, string>>;
 }
@@ -120,7 +131,8 @@ type EvansProblemCode =
   | 'duplicate-key'
   | 'duplicate-field'
   | 'invalid-field'
-  | 'same-parent';
+  | 'same-parent'
+  | 'unresolved-buyer';
 
 /** One refusal or warning; `message` is a plain sentence naming the record and what is missing. */
 interface EvansParseProblem {
@@ -169,6 +181,10 @@ interface EvansImportAnimal {
   soldDateIso?: string;
   sire?: string;
   dam?: string;
+  deceasedDateIso?: string;
+  salePriceCents?: number;
+  askingPriceCents?: number;
+  buyerName?: string;
   sireKey?: string;
   sireName?: string;
   damKey?: string;
@@ -257,10 +273,33 @@ function parseArchived(storageArea: string | undefined): boolean | undefined {
   return undefined;
 }
 
+/**
+ * Reads the `Contacts` section as `ID` to a display name. A contact has no single name element:
+ * `FirstName` and `LastName` are separate, and a rabbitry name stands alone. Blank parts are left
+ * out rather than joined as empty strings.
+ */
+function readContactNames(root: EvansXmlElement): Map<string, string> {
+  const names = new Map<string, string>();
+  const contacts = root.children.find((child) => child.name === 'Contacts');
+  if (contacts === undefined) return names;
+  for (const record of contacts.children) {
+    if (record.name !== 'Record') continue;
+    const { fields } = readFields(record);
+    const id = fields.ID;
+    if (id === undefined) continue;
+    const parts = [fields.FirstName, fields.LastName].filter(
+      (part): part is string => part !== undefined && part.length > 0
+    );
+    const name = parts.length > 0 ? parts.join(' ') : fields.Rabbitry;
+    if (name !== undefined && name.length > 0 && !names.has(id)) names.set(id, name);
+  }
+  return names;
+}
+
 function evansAnimalRecordLabel(recordNumber: number, animal: EvansAnimal): string {
   const details = [`CID ${animal.key}`];
-  if (animal.name !== undefined) details.push(`name "${animal.name}"`);
-  if (animal.earNumber !== undefined) details.push(`ear number "${animal.earNumber}"`);
+  if (animal.name !== undefined) details.push(`name \"${animal.name}\"`);
+  if (animal.earNumber !== undefined) details.push(`ear number \"${animal.earNumber}\"`);
   return `Animals record ${recordNumber} (${details.join(', ')})`;
 }
 
@@ -328,6 +367,9 @@ export function parseEvansXml(source: string): EvansParseResult {
   const counts = emptyCounts();
   const header = buildHeader(root);
   const drafts: AnimalDraft[] = [];
+  // Contacts is read first because a `BuyerKey` points into it by `ID`, whatever order the file
+  // writes its sections in.
+  const contactNames = readContactNames(root);
 
   for (const child of root.children) {
     if (child.name === 'Header') continue;
@@ -335,7 +377,7 @@ export function parseEvansXml(source: string): EvansParseResult {
       problems.push({
         code: 'unknown-section',
         section: child.name,
-        message: `Unknown section "${child.name}". An Evans export has Header and nine sections: Animals, Contacts, Winnings, Litters, CritterWeights, LitterWeights, Mileage, PictureMap and Wool.`,
+        message: `Unknown section \"${child.name}\". An Evans export has Header and nine sections: Animals, Contacts, Winnings, Litters, CritterWeights, LitterWeights, Mileage, PictureMap and Wool.`,
       });
       continue;
     }
@@ -393,6 +435,14 @@ export function parseEvansXml(source: string): EvansParseResult {
       if (breederName !== undefined) animal.breederName = breederName;
       const notes = fields.Comments;
       if (notes !== undefined) animal.notes = notes;
+      const deceasedDateIso = parseDateIso(fields.DOD);
+      if (deceasedDateIso !== undefined) animal.deceasedDateIso = deceasedDateIso;
+      const salePriceCents = parseCurrencyToCents(fields.SoldFor);
+      if (salePriceCents > 0) animal.salePriceCents = salePriceCents;
+      const askingPriceCents = parseCurrencyToCents(fields.ForSalePrice);
+      if (askingPriceCents > 0) animal.askingPriceCents = askingPriceCents;
+      const buyerKey = fields.BuyerKey;
+      if (buyerKey !== undefined) animal.buyerKey = buyerKey;
       const sireKey = fields.SireKey;
       if (sireKey !== undefined) animal.sireKey = sireKey;
       const damKey = fields.DamKey;
@@ -408,13 +458,26 @@ export function parseEvansXml(source: string): EvansParseResult {
         if (raw !== undefined && parsed === undefined) {
           problems.push({
             code: 'invalid-field', section: 'Animals', recordNumber, recordKey: key, field,
-            message: `${evansAnimalRecordLabel(recordNumber, animal)} has a ${field} value "${raw}" that is not a readable ${what}; it was left blank.`,
+            message: `${evansAnimalRecordLabel(recordNumber, animal)} has a ${field} value \"${raw}\" that is not a readable ${what}; it was left blank.`,
           });
         }
       };
       invalid('Sex', fields.Sex, sex, 'sex');
       invalid('DOB', fields.DOB, birthDateIso, 'birth date');
       invalid('DateSold', fields.DateSold, soldDateIso, 'date');
+      invalid('DOD', fields.DOD, deceasedDateIso, 'date');
+      if (fields.SoldFor !== undefined && salePriceCents === 0) {
+        problems.push({
+          code: 'invalid-field', section: 'Animals', recordNumber, recordKey: key, field: 'SoldFor',
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a SoldFor value \"${fields.SoldFor}\" that is not a readable price; it was left blank.`,
+        });
+      }
+      if (fields.ForSalePrice !== undefined && askingPriceCents === 0) {
+        problems.push({
+          code: 'invalid-field', section: 'Animals', recordNumber, recordKey: key, field: 'ForSalePrice',
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a ForSalePrice value \"${fields.ForSalePrice}\" that is not a readable price; it was left blank.`,
+        });
+      }
       invalid('Weight', fields.Weight, weightGrams, 'weight');
       invalid('Legs', fields.Legs, legsCount, 'legs count');
       if (sireKey !== undefined && sireKey === damKey) {
@@ -450,7 +513,7 @@ export function parseEvansXml(source: string): EvansParseResult {
     if (first) {
       problems.push({
         code: 'duplicate-key', section: 'Animals', recordNumber: draft.recordNumber, recordKey: draft.animal.key, field: 'CID',
-        message: `Animals record ${draft.recordNumber} repeats CID ${draft.animal.key} (duplicate) already used by "${first.name ?? first.earNumber ?? 'an earlier record'}"; both records are kept, and parent keys naming CID ${draft.animal.key} resolve to the first.`,
+        message: `Animals record ${draft.recordNumber} repeats CID ${draft.animal.key} (duplicate) already used by \"${first.name ?? first.earNumber ?? 'an earlier record'}\"; both records are kept, and parent keys naming CID ${draft.animal.key} resolve to the first.`,
       });
     } else byKey.set(draft.animal.key, draft.animal);
   }
@@ -466,7 +529,7 @@ export function parseEvansXml(source: string): EvansParseResult {
           recordKey: animal.key,
           field: 'SireKey',
           key: animal.sireKey,
-          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a SireKey "${animal.sireKey}" that resolves to no animal in this file.`,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a SireKey \"${animal.sireKey}\" that resolves to no animal in this file.`,
         });
       } else if (sire.name !== undefined) {
         animal.sireName = sire.name;
@@ -482,10 +545,26 @@ export function parseEvansXml(source: string): EvansParseResult {
           recordKey: animal.key,
           field: 'DamKey',
           key: animal.damKey,
-          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a DamKey "${animal.damKey}" that resolves to no animal in this file.`,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a DamKey \"${animal.damKey}\" that resolves to no animal in this file.`,
         });
       } else if (dam.name !== undefined) {
         animal.damName = dam.name;
+      }
+    }
+    if (animal.buyerKey !== undefined) {
+      const buyer = contactNames.get(animal.buyerKey);
+      if (buyer === undefined) {
+        problems.push({
+          code: 'unresolved-buyer',
+          section: 'Animals',
+          recordNumber,
+          recordKey: animal.key,
+          field: 'BuyerKey',
+          key: animal.buyerKey,
+          message: `${evansAnimalRecordLabel(recordNumber, animal)} has a BuyerKey \"${animal.buyerKey}\" that resolves to no contact in this file.`,
+        });
+      } else {
+        animal.buyerName = buyer;
       }
     }
   }
@@ -528,6 +607,10 @@ export function mapEvansAnimalsToImportRows(
     setIfPresent(row, 'breederName', animal.breederName);
     setIfPresent(row, 'notes', animal.notes);
     setIfPresent(row, 'soldDateIso', animal.soldDateIso);
+    setIfPresent(row, 'deceasedDateIso', animal.deceasedDateIso);
+    setIfPresent(row, 'salePriceCents', animal.salePriceCents);
+    setIfPresent(row, 'askingPriceCents', animal.askingPriceCents);
+    setIfPresent(row, 'buyerName', animal.buyerName);
     setIfPresent(row, 'sire', animal.sireName);
     setIfPresent(row, 'dam', animal.damName);
     setIfPresent(row, 'sireKey', animal.sireKey);
