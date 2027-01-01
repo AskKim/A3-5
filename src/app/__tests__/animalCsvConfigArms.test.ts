@@ -60,8 +60,20 @@ describe('animal CSV schema configuration arms', () => {
     });
   });
 
-  it('reads a row with only a name and no optional columns', () => {
+  it('refuses a row with no species when the caller gives no fallback', () => {
     const result = parseAndValidateCsv('Animal Name\nBramble\n', createAnimalCsvSchemaConfig());
+
+    expect(result.validRecords).toHaveLength(0);
+    expect(result.issues.map((issue) => issue.message)).toContain(
+      'Animal profile requires a species.'
+    );
+  });
+
+  it('reads a row with only a name and no optional columns', () => {
+    const result = parseAndValidateCsv(
+      'Animal Name\nBramble\n',
+      createAnimalCsvSchemaConfig({ fallbackSpecies: 'Rabbit' })
+    );
 
     expect(result.issues).toEqual([]);
     expect(result.validRecords).toHaveLength(1);

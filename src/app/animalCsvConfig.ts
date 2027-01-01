@@ -224,7 +224,9 @@ export interface AnimalCsvConfigOptions {
 export function createAnimalCsvSchemaConfig(
   options: AnimalCsvConfigOptions = {}
 ): CsvSchemaConfig<Animal, AnimalCsvFieldKey> {
-  const fallbackSpecies = (options.fallbackSpecies || '').trim() || 'Rabbit';
+  // No built-in species: a row with no species column and no caller fallback is refused with the
+  // clear species error instead of being silently filed under one breed (FIX-162).
+  const fallbackSpecies = (options.fallbackSpecies || '').trim();
 
   return {
     schemaId: 'pedigree-animal-profile-v1',
