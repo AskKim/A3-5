@@ -138,8 +138,13 @@ describe('GettingStartedScreen paths', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     const rabbit = screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement;
     expect(rabbit.checked).toBe(true);
-    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
+    expect(rabbit.disabled).toBe(false);
+    const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
+    expect(goat.disabled).toBe(true);
+    expect(goat.checked).toBe(false);
 
+    fireEvent.click(goat);
+    expect(goat.checked).toBe(false);
     fireEvent.click(rabbit);
     expect(rabbit.checked).toBe(true);
 
@@ -184,7 +189,7 @@ describe('GettingStartedScreen paths', () => {
     );
     expect(screen.getByText(/1 of 1 selected\. At least one species is required/)).toBeTruthy();
     expect((screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement).checked).toBe(true);
-    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
+    expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).disabled).toBe(true);
   });
 
   it('returns early from history setup when the restored step already matches history', () => {
