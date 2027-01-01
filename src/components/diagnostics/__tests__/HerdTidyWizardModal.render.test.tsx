@@ -124,7 +124,7 @@ describe('HerdTidyWizardModal', () => {
     fireEvent.click(screen.getByRole('button', { name: /Show more \(2 more\)/ }));
     expect(screen.getAllByLabelText(/Birth date for Rabbit/).length).toBe(12);
 
-    fireEvent.click(screen.getAllByRole('button', { name: 'Skip for now' })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Skip this item' })[0]);
     expect(screen.getByRole('status').textContent).toContain('Skipped Rabbit 1 for now.');
     expect(screen.getByText(/Add missing birth dates \(11\)/)).toBeTruthy();
 
@@ -316,6 +316,67 @@ describe('HerdTidyWizardModal', () => {
     const presentation = container.querySelector('[role="presentation"]') as HTMLElement;
     fireEvent.click(presentation);
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps group numbers stable and reports skipped counts honestly', () => {
+    const snapshot = makeTidySnapshot();
+    render(
+      <HerdTidyWizardModal
+        report={{ ...makeReport(), issues: [] }}
+        activeSpecies="Rabbit"
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        snapshot={snapshot}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.getByText(/Step 1 of 4 · 15 quick items left/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Next group/ }));
+    expect(screen.getByText(/Step 2 of 4/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Skip this item' }));
+    expect(screen.getByText(/Step 3 of 4 · 14 quick items left · 1 skipped/)).toBeTruthy();
+    expect(screen.getByText(/Set biological sex \(1\)/)).toBeTruthy();
+  });
+
+  it('blocks Escape, backdrop, close and skip while a save is in progress', async () => {
+    const snapshot = makeTidySnapshot();
+    let resolveSave!: (value: string | null) => void;
+    const savePromise = new Promise<string | null>((resolve) => {
+      resolveSave = resolve;
+    });
+    const onSaveAnimalDraft = vi.fn(() => savePromise);
+    const onClose = vi.fn();
+    const { container } = render(
+      <HerdTidyWizardModal
+        report={makeReport()}
+        activeSpecies="Rabbit"
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        snapshot={snapshot}
+        onSaveAnimalDraft={onSaveAnimalDraft}
+        onClose={onClose}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('Birth date for Rabbit 1'), {
+      target: { value: '2025-01-01' },
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]);
+    await waitFor(() => expect(onSaveAnimalDraft).toHaveBeenCalledTimes(1));
+    const closeBtn = screen.getByRole('button', {
+      name: 'Close Tidy Herd wizard',
+    }) as HTMLButtonElement;
+    const skipBtn = screen.getAllByRole('button', { name: 'Skip this item' })[0] as HTMLButtonElement;
+    expect(closeBtn.disabled).toBe(true);
+    expect(skipBtn.disabled).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(container.querySelector('[role="presentation"]') as HTMLElement);
+    fireEvent.click(closeBtn);
+    fireEvent.click(skipBtn);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Skipped Rabbit 1/)).toBeNull();
+    resolveSave('r1');
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toContain('Saved birth date for Rabbit 1.')
+    );
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('shows the all-clear state when no tidy items remain', () => {

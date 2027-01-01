@@ -88,18 +88,18 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
               <h2 className="font-display text-lg font-semibold text-[var(--workspace-ink)]">
                 {showLogsSections
                   ? 'Crash Logs and Bug Reports'
-                  : 'Database Health, Photo Pruner & Cache Recovery'}
+                  : 'Device Storage, Photo Space & Cache Recovery'}
               </h2>
               <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                 {showLogsSections
                   ? `${entries.length} log${entries.length === 1 ? '' : 's'} · ${errorEntriesCountForHeader} error${errorEntriesCountForHeader === 1 ? '' : 's'}`
-                  : `${(snapshot.animalPhotos ?? []).length} photo${(snapshot.animalPhotos ?? []).length === 1 ? '' : 's'} · DB health · Cache recovery`}
+                  : `${(snapshot.animalPhotos ?? []).length} photo${(snapshot.animalPhotos ?? []).length === 1 ? '' : 's'} · Herd health · Cache recovery`}
               </span>
             </div>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               {showLogsSections
                 ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
-                : 'Audit photo byte usage, scan structural integrity, reset connections, or purge stale browser caches safely.'}
+                : 'Check photo space, scan records, reset connections, or clear old app caches safely.'}
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 shrink-0 text-xs font-semibold text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
@@ -122,7 +122,7 @@ export function DiagnosticsAndSupportPanel(props: DiagnosticsAndSupportPanelProp
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               {showLogsSections
                 ? `Keeps app crashes, failed actions and low-memory notes for ${config.retentionDays} days.`
-                : 'Audit photo byte usage, scan structural integrity, reset connections, or purge stale browser caches safely.'}
+                : 'Check photo space, scan records, reset connections, or clear old app caches safely.'}
             </p>
           </div>
           <Bug className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />

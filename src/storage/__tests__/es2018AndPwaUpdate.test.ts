@@ -368,7 +368,7 @@ describe('pwaUpdateManager (manual prompt gate & controllerchange handshake)', (
   });
 });
 
-describe('storageProtection — manual offline toggle & captive-portal connectivity probe', () => {
+describe('storageProtection — Pause App Updates toggle & captive-portal connectivity probe', () => {
   it('switches effective online state immediately and detects captive HTML vs valid JSON manifests', async () => {
     resetConnectivityStateForTests();
 

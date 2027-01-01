@@ -666,7 +666,7 @@ describe('DiagnosticsAndSupportPanel log tools', () => {
     renderPanel({ storageStatus: nativeStatus });
 
     expect(screen.getByText(/navigator.storage.persisted\(\) = false/i)).toBeTruthy();
-    expect(screen.getByText(/WebView &lt;109 detected|WebView <109 detected/i)).toBeTruthy();
+    expect(screen.getByText(/Older WebView detected.*Device Storage is limited/i)).toBeTruthy();
     expect(screen.getByText(/Native Backup Vault: 3 snapshot\(s\)/i)).toBeTruthy();
     expect(screen.getByText(/last 2026-11-28T22:00:00.000Z/i)).toBeTruthy();
   });
@@ -1061,7 +1061,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
 
     const analyzeAnswer = deferred<Awaited<ReturnType<typeof onAnalyzePhotoFootprint>>>();
     onAnalyzePhotoFootprint.mockReturnValueOnce(analyzeAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Space/i }));
 
     await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(1));
     expect(onAnalyzePhotoFootprint.mock.results[0]?.value).toBe(analyzeAnswer.promise);
@@ -1112,7 +1112,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
 
     const analyzeAnswer = deferred<Awaited<ReturnType<typeof onAnalyzePhotoFootprint>>>();
     onAnalyzePhotoFootprint.mockReturnValueOnce(analyzeAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Space/i }));
     await waitFor(() => expect(onAnalyzePhotoFootprint).toHaveBeenCalledTimes(1));
     expect(onAnalyzePhotoFootprint.mock.results[0]?.value).toBe(analyzeAnswer.promise);
     await act(async () => {
@@ -1135,14 +1135,14 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     expect(onReoptimizeOversizedPhotos).not.toHaveBeenCalled();
 
     mocks.state.quota = 'ok';
-    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
     expect(screen.getByRole('alert').textContent).toMatch(/Backup Copy/i);
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/ }));
     expect(screen.queryByRole('alert')).toBeNull();
 
     const compactAnswer = deferred<Awaited<ReturnType<typeof onPruneFullResPhotoPayloads>>>();
     onPruneFullResPhotoPayloads.mockReturnValueOnce(compactAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Compact Full-Res to Thumbnails/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
     await waitFor(() => expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1));
     expect(onPruneFullResPhotoPayloads.mock.results[0]?.value).toBe(compactAnswer.promise);
@@ -1156,6 +1156,71 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       await Promise.resolve();
     });
     expect(screen.getByRole('status').textContent).toMatch(/Compacted 1 full-res/i);
+  });
+
+  it('previews full-res compaction with MB estimates, guards quota, and blocks Escape or cancel during a write', async () => {
+    const onAnalyzePhotoFootprint = vi.fn(async () =>
+      footprint({
+        totalStoredBytes: 3 * 1024 * 1024,
+        totalThumbnailBytes: 1024 * 1024,
+        estimatedReclaimableFullResBytes: 2 * 1024 * 1024,
+      })
+    );
+    const onPruneFullResPhotoPayloads = vi.fn(async () => ({
+      prunedCount: 1,
+      reclaimedBytes: 2 * 1024 * 1024,
+    }));
+    renderPanel({ onAnalyzePhotoFootprint, onPruneFullResPhotoPayloads });
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Space/i }));
+    await waitFor(() => expect(screen.getByText(/Scanned 3 photo/)).toBeTruthy());
+
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
+    const preview = screen.getByRole('alert');
+    expect(preview.textContent).toMatch(/3\.00 MB before, 1\.00 MB after/i);
+    expect(preview.textContent).toMatch(/Storage check and Backup Copy run first/i);
+    expect(preview.textContent).toMatch(/undo/i);
+    expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
+    expect(mocks.verifyQuota).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: /Cancel/ }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
+
+    mocks.state.quota = 'blocked';
+    fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
+    await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(/Not enough storage/i)
+    );
+    expect(onPruneFullResPhotoPayloads).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toBeTruthy();
+
+    mocks.state.quota = 'ok';
+    const compactAnswer = deferred<Awaited<ReturnType<typeof onPruneFullResPhotoPayloads>>>();
+    onPruneFullResPhotoPayloads.mockReturnValueOnce(compactAnswer.promise);
+    fireEvent.click(screen.getByRole('button', { name: /Confirm Compact to Thumbnails/i }));
+    await waitFor(() => expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1));
+    const cancelBtn = screen.getByRole('button', { name: /Cancel/ }) as HTMLButtonElement;
+    const confirmBtn = screen.getByRole('button', {
+      name: /Confirm Compact to Thumbnails/i,
+    }) as HTMLButtonElement;
+    expect(cancelBtn.disabled).toBe(true);
+    expect(confirmBtn.disabled).toBe(true);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(cancelBtn);
+    fireEvent.click(document.body);
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toMatch(/Not enough storage/i);
+    await act(async () => {
+      compactAnswer.resolve({ prunedCount: 1, reclaimedBytes: 2 * 1024 * 1024 });
+      await compactAnswer.promise;
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toMatch(/Backup Copy saved first/i)
+    );
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(onPruneFullResPhotoPayloads).toHaveBeenCalledTimes(1);
   });
 
   it('reports the health scan, repairs and locates conflicts', async () => {
@@ -1175,7 +1240,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
 
     const scanAnswer = deferred<HealthReport>();
     onScanDatabaseHealth.mockReturnValueOnce(scanAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Scan Herd & DB Health/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Check Herd Health/i }));
     await waitFor(() => expect(onScanDatabaseHealth).toHaveBeenCalledTimes(1));
     expect(onScanDatabaseHealth.mock.results[0]?.value).toBe(scanAnswer.promise);
     await act(async () => {
@@ -1222,7 +1287,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     onResetDatabaseConnection.mockReturnValueOnce(resetAnswer.promise);
     const listCallsBeforeReset = mocks.listDiagnosticLogs.mock.calls.length;
     const summaryCallsBeforeReset = mocks.getDiagnosticSummary.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Reset DB Connection \(Keep Data\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Reconnect Device Storage \(Keep Data\)/i }));
     await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(1));
     expect(onResetDatabaseConnection.mock.results[0]?.value).toBe(resetAnswer.promise);
     await act(async () => {
@@ -1230,7 +1295,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       await resetAnswer.promise;
     });
     await settleRefresh(listCallsBeforeReset, summaryCallsBeforeReset);
-    expect(screen.getByRole('status').textContent).toMatch(/cleanly closed & re-opened/i);
+    expect(screen.getByRole('status').textContent).toMatch(/closed and re-opened/i);
 
     const purgeAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
     onPurgeCorruptedCaches.mockReturnValueOnce(purgeAnswer.promise);
@@ -1266,7 +1331,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     );
 
     onResetDatabaseConnection.mockRejectedValueOnce(new Error('Handle is wedged'));
-    fireEvent.click(screen.getByRole('button', { name: /Reset DB Connection \(Keep Data\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Reconnect Device Storage \(Keep Data\)/i }));
     await waitFor(() => expect(onResetDatabaseConnection).toHaveBeenCalledTimes(2));
     await act(async () => {
       await Promise.resolve(onResetDatabaseConnection.mock.results[1]?.value).catch(
@@ -1284,18 +1349,18 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     }));
     renderPanel({ onPurgeCorruptedCaches });
 
-    fireEvent.click(screen.getByRole('button', { name: /Purge & Rebuild Local DB/i }));
-    const phraseInput = screen.getByLabelText(/Type confirmation phrase to rebuild local database/i);
+    fireEvent.click(screen.getByRole('button', { name: /Rebuild Device Storage \(Backup First\)/i }));
+    const phraseInput = screen.getByLabelText(/Type confirmation phrase to rebuild Device Storage/i);
 
     fireEvent.change(phraseInput, { target: { value: 'wrong phrase' } });
     expect(
-      screen.getByRole('button', { name: /Download Backup & Rebuild DB/i }).hasAttribute('disabled')
+      screen.getByRole('button', { name: /Download Backup & Rebuild Storage/i }).hasAttribute('disabled')
     ).toBe(true);
 
     fireEvent.change(phraseInput, {
       target: { value: DESTRUCTIVE_CONFIRM_PHRASES.rebuild_local_db },
     });
-    const confirm = screen.getByRole('button', { name: /Download Backup & Rebuild DB/i });
+    const confirm = screen.getByRole('button', { name: /Download Backup & Rebuild Storage/i });
     await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false));
 
     const rebuildAnswer = deferred<Awaited<ReturnType<typeof onPurgeCorruptedCaches>>>();
@@ -1319,7 +1384,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       await rebuildAnswer.promise;
     });
     await settleRefresh(listCallsBeforeRebuild, summaryCallsBeforeRebuild);
-    expect(screen.getByRole('status').textContent).toMatch(/rebuilt local IndexedDB cleanly/i);
+    expect(screen.getByRole('status').textContent).toMatch(/rebuilt Device Storage cleanly/i);
     expect(screen.queryByLabelText(/Type confirmation phrase/i)).toBeNull();
   });
 
@@ -1333,7 +1398,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     });
 
     expect(screen.queryByRole('button', { name: /Inspect Captured Logs/i })).toBeNull();
-    expect(screen.getByText(/Database Health, Photo Pruner & Cache Recovery/i)).toBeTruthy();
+    expect(screen.getByText(/Device Storage, Photo Space & Cache Recovery/i)).toBeTruthy();
 
     const toggle = screen.getByRole('button', { expanded: false });
     fireEvent.click(toggle);
@@ -1356,6 +1421,6 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
     );
 
     expect(screen.getByRole('button', { name: /Inspect Captured Logs/i })).toBeTruthy();
-    expect(screen.queryByText(/Photo Storage & Orphan Attachment Pruner/i)).toBeNull();
+    expect(screen.queryByText(/Photo Space & Orphan Attachment Pruner/i)).toBeNull();
   });
 });

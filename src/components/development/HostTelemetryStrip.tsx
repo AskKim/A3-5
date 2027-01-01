@@ -63,7 +63,7 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
                 : 'IDB Active'}{' '}
               · {collectionFootprint.totalRecords.toLocaleString('en-US')} records ·{' '}
               {connectivity.manualOffline
-                ? 'Manual Offline'
+                ? 'Pause App Updates'
                 : connectivity.isEffectivelyOnline
                 ? 'Online'
                 : 'Offline'}
@@ -150,7 +150,7 @@ export function HostTelemetryStrip({ assessment, snapshot, storageStatus, opfsSu
               </div>
               <div className={`font-display text-lg ${CLASSES.z} mt-1`}>
                 {connectivity.manualOffline
-                  ? 'Manual Offline'
+                  ? 'Pause App Updates'
                   : connectivity.isEffectivelyOnline
                   ? 'Online'
                   : 'Offline'}

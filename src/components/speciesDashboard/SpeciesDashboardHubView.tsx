@@ -18,12 +18,7 @@ import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
 import { buildTidyGroups, countTotalTidyItems } from '../../domain/dataHealthFixers';
-import {
-  collectSampleManagedAnimalIds,
-  EDIT_PAIRING_SESSION_KEY,
-  isSampleTestingId,
-  type WorkspaceSnapshot,
-} from '../../domain/models';
+import { EDIT_PAIRING_SESSION_KEY, type WorkspaceSnapshot } from '../../domain/models';
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from '../SpeciesHubBlocks';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import { DashboardLayoutPresetsBar } from './DashboardLayoutPresetsBar';
@@ -31,7 +26,6 @@ import { FirstRunBackupCard } from './FirstRunBackupCard';
 import { PinnedMemoCard } from './PinnedMemoCard';
 import { QuickActionThumbBar } from './QuickActionThumbBar';
 import { QuickSnapPhotoButton } from './QuickSnapPhotoButton';
-import { SampleHerdTourCard } from './SampleHerdTourCard';
 import { SpeciesAttentionAlerts } from './SpeciesAttentionAlerts';
 import { WithdrawalPoster } from '../WithdrawalPoster';
 import {
@@ -197,15 +191,8 @@ export function SpeciesDashboardHubView({
     [healthReport, speciesProfile.name, snapshot.animals, snapshot.speciesProfiles]
   );
 
-  const isActiveSpeciesSampleMode = useMemo(() => {
-    const managed = collectSampleManagedAnimalIds(snapshot.animals ?? animals);
-    return animals.some((a) => !a.deletedAtIso && (isSampleTestingId(a.id) || managed.has(a.id)));
-  }, [animals, snapshot.animals]);
-
   return (
     <div className="space-y-6">
-      <SampleHerdTourCard isSampleMode={isActiveSpeciesSampleMode} onNavigate={onNavigate} />
-
       <FirstRunBackupCard
         snapshot={snapshot}
         backupSyncStatus={state.backupSyncStatus}

@@ -364,7 +364,7 @@ function vetDocsPort(): React.ComponentProps<typeof HealthReferencePanel>['vetDo
 function hostProps() {
   return {
     isOnline: navigator.onLine !== false,
-    offlineLinkMessage: 'Turn off Manual Offline Mode to open links.',
+    offlineLinkMessage: 'Turn off Pause App Updates to open links.',
     vetDocs: vetDocsPort(),
     openExternalUrl: (url: string, purpose: string) =>
       Boolean(mocks.bridge.openExternalUrl?.(url, purpose)),
@@ -455,7 +455,7 @@ describe('HealthReferencePanel wiki sources', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('opens a guide while Manual Offline Mode is on and the browser is online', () => {
+  it('opens a guide while Pause App Updates is on and the browser is online', () => {
     setManualOfflineMode(true);
     renderPanel();
     expect(screen.getByText('Online links ready')).toBeTruthy();
@@ -477,7 +477,7 @@ describe('HealthReferencePanel wiki sources', () => {
 
       expect(mocks.openExternalUrl).not.toHaveBeenCalled();
       expect(screen.getByRole('alert').textContent).toContain(
-        'Turn off Manual Offline Mode to open links.'
+        'Turn off Pause App Updates to open links.'
       );
     } finally {
       Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });

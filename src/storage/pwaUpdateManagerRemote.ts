@@ -490,7 +490,7 @@ function markOfflineHelperStateDownloaded(): void {
   setState({ offlineHelperDownloaded: true });
 }
 
-/** OFFLINE-SW-BROWSER-UPDATE-1: with Manual Offline Mode the worker is not registered, so read the worker marker and watch the existing registration for downloads. */
+/** OFFLINE-SW-BROWSER-UPDATE-1: with Pause App Updates the worker is not registered, so read the worker marker and watch the existing registration for downloads. */
 function watchOfflineHelperDownload(): void {
   const markerKey = () =>
     new URL(

@@ -72,7 +72,7 @@ function healthPanelHostProps() {
   const restricted = [...DEFAULT_RESTRICTED_WIKI_SOURCES];
   return {
     isOnline: true,
-    offlineLinkMessage: 'Turn off Manual Offline Mode to open links.',
+    offlineLinkMessage: 'Turn off Pause App Updates to open links.',
     vetDocs: {
       getVetDocsFolderStatus: async () => status,
       connectVetDocsFolder: async () => {
@@ -199,7 +199,7 @@ describe('SettingsAndSyncScreen', () => {
     }
   });
 
-  it('opens the Android release builds link while Manual Offline Mode is on and the browser is online', () => {
+  it('opens the Android release builds link while Pause App Updates is on and the browser is online', () => {
     const original = navigator.userAgent;
     Object.defineProperty(window.navigator, 'userAgent', {
       value:
@@ -220,7 +220,7 @@ describe('SettingsAndSyncScreen', () => {
         'https://github.com/AskKim/Pedigree/releases/latest'
       );
       expect(openWindow).not.toHaveBeenCalled();
-      expect(screen.queryByText(/Manual Offline Mode/)).toBeNull();
+      expect(screen.queryByText(/Pause App Updates/)).toBeNull();
     } finally {
       Object.defineProperty(window.navigator, 'userAgent', { value: original, configurable: true });
     }
@@ -245,7 +245,7 @@ describe('SettingsAndSyncScreen', () => {
       expect(openExternalUrl).not.toHaveBeenCalled();
       expect(openWindow).not.toHaveBeenCalled();
       expect(
-        screen.getByText('Turn off Manual Offline Mode to open links.')
+        screen.getByText('Turn off Pause App Updates to open links.')
       ).toBeTruthy();
     } finally {
       Object.defineProperty(window.navigator, 'userAgent', { value: original, configurable: true });
