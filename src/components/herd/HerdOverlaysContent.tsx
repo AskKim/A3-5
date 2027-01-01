@@ -117,6 +117,9 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
     setShowAnimalModal(false);
     openHub();
   };
+  const closeSpeciesSettings = () => setShowSpeciesSettings(false);
+  const closeColdStore = () => setShowColdStoreModal(false);
+  const closeMigration = () => setMigrationModalState(null);
   const sampleRecordCountLabel = speciesSampleRecordCount.toLocaleString();
   const sampleRecordNoun = speciesSampleRecordCount === 1 ? 'record' : 'records';
   const sampleSpeciesName = speciesProfile.name.toLowerCase();
@@ -230,7 +233,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
   <HerdModalSuspenseBoundary
     routeKey="herd-species-settings"
     label="Species Settings"
-    onClose={() => setShowSpeciesSettings(false)}
+    onClose={closeSpeciesSettings}
   >
     <SpeciesEditorModal
       initialProfile={speciesProfile}
@@ -238,7 +241,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
       recordCount={animals.length}
       speciesAnimals={animals}
       onSave={store.saveSpeciesProfile}
-      onClose={() => setShowSpeciesSettings(false)}
+      onClose={closeSpeciesSettings}
     />
   </HerdModalSuspenseBoundary>
 )}
@@ -247,7 +250,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
   <HerdModalSuspenseBoundary
     routeKey="herd-archived-herds"
     label="Offloaded animals"
-    onClose={() => setShowColdStoreModal(false)}
+    onClose={closeColdStore}
   >
     <ColdStoreModal
       isOpen={showColdStoreModal}
@@ -277,7 +280,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
         const loaded = await loadOpfsColdBundle(coldKey, settings);
         return loaded?.unpacked ?? null;
       }}
-      onClose={() => setShowColdStoreModal(false)}
+      onClose={closeColdStore}
     />
   </HerdModalSuspenseBoundary>
 )}
@@ -286,7 +289,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
   <HerdModalSuspenseBoundary
     routeKey="herd-species-migration"
     label="Species Migration"
-    onClose={() => setMigrationModalState(null)}
+    onClose={closeMigration}
   >
     <SpeciesMigrationModal
       snapshot={snapshot}
@@ -297,7 +300,7 @@ export function HerdOverlaysContent({ deps }: { deps: HerdOverlaysDeps }) {
         await deps.onMigrateAnimalsSpecies(ids, target, options);
         deps.setCheckedIds([]);
       }}
-      onClose={() => setMigrationModalState(null)}
+      onClose={closeMigration}
     />
   </HerdModalSuspenseBoundary>
 )}
