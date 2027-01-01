@@ -234,14 +234,24 @@ describe('barnSitterSheet rows', () => {
     expect(empty.empty).toBe(true);
     expect(empty.printedOnIso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(empty.html).toContain('No animals on this care sheet.');
-    expect(empty.html).toContain('None recorded');
+    expect(empty.html).toContain('Vet:');
+    expect(empty.html).toContain('Emergency contact:');
+    expect(empty.html).toContain('Barn sitter:');
     expect(empty.html).toContain('The Free Pedigree Project');
   });
 
-  it('accepts positional arrays and falls back contact details from settings', () => {
+  it('accepts positional arrays and takes contacts from the optional Settings contacts', () => {
     const animal = makeAnimal('a', { name: 'Amber', cageLocation: 'R-1' });
     const cage = { id: 'c1', species: 'Rabbit', label: 'R-1', section: 'Barn', capacity: 1, notes: '', createdAt: '', updatedAt: '' };
-    const settings = makeSettings({ breederName: 'Farm Breeder', breederPhone: '555-2222', breederEmail: 'farm@example.com', breederAddress: 'Lane 1' });
+    const settings = makeSettings({
+      breederName: 'Farm Breeder',
+      breederPhone: '555-2222',
+      breederEmail: 'farm@example.com',
+      breederAddress: 'Lane 1',
+      vetContact: { name: 'Dr Vale', phone: '555-3333' },
+      emergencyContact: { name: 'Neighbour Nan', phone: '555-4444' },
+      backupSitterContact: { name: 'Sam Sitter', phone: '555-5555' },
+    });
     const doc = buildBarnSitterSheetHtml(
       [animal],
       [cage],
@@ -253,7 +263,12 @@ describe('barnSitterSheet rows', () => {
     );
     expect(doc.rows).toHaveLength(1);
     expect(doc.rows[0].cageRow).toBe('Barn');
-    expect(doc.emergencyContacts[0]).toMatchObject({ name: 'Farm Breeder', phone: '555-2222' });
-    expect(doc.html).toContain('Farm Breeder');
+    expect(doc.emergencyContacts).toHaveLength(3);
+    expect(doc.emergencyContacts[0]).toMatchObject({ name: 'Dr Vale', phone: '555-3333' });
+    expect(doc.html).toContain('Dr Vale');
+    expect(doc.html).toContain('Sam Sitter');
+    // The owner's own details never stand in for an emergency contact.
+    expect(doc.html).not.toContain('555-2222');
+    expect(doc.html).not.toContain('farm@example.com');
   });
 });
