@@ -39,7 +39,7 @@ import { HomeSpeciesCard } from './home/HomeSpeciesCard';
 import { ALERT_ICON, ALERT_ROW, HEADING, MUTED_XS, ROW_GAP, SAGE_ICON } from './home/homeClasses';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
-import { useConnectivityStatus } from '../storage/storageProtection/connectivity';
+import { useConnectivityStatus } from '../app/ports/storageProtection';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
