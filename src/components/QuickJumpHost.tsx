@@ -38,7 +38,7 @@ interface QuickJumpHostProps {
 export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: QuickJumpHostProps) {
   const open = useSyncExternalStore(subscribeQuickJumpOpen, getQuickJumpOpen, getQuickJumpOpen);
   // Subscribe to browser-local sandbox module overrides so the host re-renders on toggle.
-  useSandboxModuleOverrides();
+  const sandboxOverrides = useSandboxModuleOverrides();
   const onClose = closeQuickJump;
   if (!open) return null;
   return (
@@ -51,6 +51,7 @@ export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: 
         snapshot={snapshot}
         activeSpeciesName={activeSpeciesName}
         isRouteEnabled={isAppRouteEnabled}
+        sandboxOverrides={sandboxOverrides}
         onClose={onClose}
         onSelectRoute={(nextRoute) => {
           setRoute(nextRoute);
