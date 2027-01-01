@@ -126,7 +126,7 @@
     "@askkim/care-log": "0.1.0-alpha.9",
     "@askkim/health-reference": "0.1.0-alpha.5",
     "@askkim/offline-pwa-engine": "0.1.0-alpha.5",
-    "@askkim/pedigree-admin": "^0.1.0-alpha.5",
+    "@askkim/pedigree-admin": "0.1.0-alpha.5",
     "@askkim/pedigree-bench": "0.1.0-alpha.3",
     "@askkim/pedigree-cage-cards": "0.1.0-alpha.4",
     "@askkim/pedigree-calendar": "0.1.0-alpha.5",
