@@ -11,6 +11,7 @@ import { formatReadableDate, localDayIso, todayDateIso } from '../../domain/mode
 import { MEMO_STARTER_TEMPLATES } from '../../domain/memoTemplates';
 import { MAX_SPECIES_MEMO_CHARS, MEMO_EMOJI_PALETTE } from '../../domain/speciesMemo';
 import { CLASSES, fieldLengthHint } from './shared';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { SpeciesMemoList } from './SpeciesMemoList';
 import type { SpeciesMemoScreenState } from './useSpeciesMemoScreen';
 export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
@@ -146,16 +147,18 @@ export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
                 </div>
               )}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setTemplateNotice('Feed run list opened.');
-                setRunListOpen(true);
-              }}
-              className={CLASSES.p}
-            >
-              Build Feed Run List
-            </button>
+            {isAppRouteEnabled('feed') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTemplateNotice('Feed run list opened.');
+                  setRunListOpen(true);
+                }}
+                className={CLASSES.p}
+              >
+                Build Feed Run List
+              </button>
+            )}
             {!isAllSpecies && (
               <button
                 type="button"

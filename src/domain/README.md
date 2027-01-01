@@ -145,7 +145,6 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `barnSitterSheet.ts` | A stripped-down care sheet for a helper or family member: animal photo and name, feed scoop amount, water and diet notes, active medications with dosing times, and emergency contacts, ordered by cage row. No money, CRM, buyer or genetics data appears on it. |
 | `dailyBarnWrapUp.ts` | Builds the calm "Today's Wrap-Up" summary: what was logged today (weights, completed tasks, breedings and births, treatments) and which open tasks slipped past today. |
 | `feedBurnRate.ts` | Estimates how much feed is used per day from logged feed batches and intake allocations, then works out how many days of feed are left, the projected run-out date, and the cost per animal per day. Shows "Not enough usage data yet" when there is no allocation history instead of inventing a rate. |
-| `feedShoppingList.ts` | Builds one feed-run checklist from low-stock feed batches and pinned Memo Pad barn supply items. Feed lines say what to buy and how much, lowest stock first. |
 | `journalOnThisDay.ts` | Finds journal entries from the same calendar day in earlier years, so a keeper can compare last year's lambing, feeding or health notes with today. It also keeps one optional barn or weather photo per journal entry in safe storage that never crashes when blocked. |
 | `quarantineTimer.ts` | Works out when a quarantined animal's isolation ends, how many days are left, and the gentle biosecurity reminder to keep it out of breeding pens until then. |
 

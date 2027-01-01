@@ -12,7 +12,7 @@ import {
   buildFeedShoppingList,
   FEED_RUN_LIST_EMPTY_MESSAGE,
   type FeedShoppingMemoItem,
-} from '../feedShoppingList';
+} from '@askkim/pedigree-feed/feedShoppingList';
 
 function batch(overrides: Partial<FeedBatch>): FeedBatch {
   return {

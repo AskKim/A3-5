@@ -13,7 +13,7 @@ import { SpeciesMemoEditor } from './speciesMemo/SpeciesMemoEditor';
 import { CLASSES, type SpeciesMemoScreenFields } from './speciesMemo/shared';
 import { useSpeciesMemoScreen } from './speciesMemo/useSpeciesMemoScreen';
 export { renderInlineTokens } from './speciesMemo/inlineTokens';
-const FeedRunListSheet = lazy(() => import('./FeedRunListSheet'));
+const FeedRunListSheet = lazy(() => import('@askkim/pedigree-feed/FeedRunListSheet'));
 interface SpeciesMemoScreenProps extends SpeciesMemoScreenFields {}
 export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
   const state = useSpeciesMemoScreen(props);
