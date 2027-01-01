@@ -124,12 +124,11 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
   );
 
   useEffect(() => {
-    const open = (id: string) => jumpToSection(id as SettingsSectionId);
-    window.__openSection = open;
-    if (window.__qjs) open(window.__qjs);
-    window.__qjs = undefined;
+    window._s = jumpToSection as Window['_s'];
+    if (window._q) window._s!(window._q);
+    window._q = undefined;
     return () => {
-      window.__openSection = undefined;
+      window._s = undefined;
     };
   }, [jumpToSection]);
 

@@ -27,8 +27,8 @@ export function QuickJumpDialog({
   snapshot,
   activeSpeciesName,
   isRouteEnabled,
-  expanded: expandedProp,
-  onExpandedChange,
+  more: expandedProp,
+  onMore: onExpandedChange,
   onSelectSettingsSection,
   onClose,
   onSelectRoute,
@@ -96,8 +96,8 @@ export function QuickJumpDialog({
     } else if (target.kind === 'settings') {
       if (onSelectSettingsSection) onSelectSettingsSection(target.sectionId);
       else {
-        if (window.__openSection) window.__openSection(target.sectionId);
-        else window.__qjs = target.sectionId;
+        if (window._s) window._s(target.sectionId);
+        else window._q = target.sectionId;
         onSelectRoute('settings');
       }
     } else if (target.kind === 'animal') {

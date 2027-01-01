@@ -68,8 +68,8 @@ export const QUICK_JUMP_TOP_MATCHES = 5;
 
 declare global {
   interface Window {
-    __qjs?: string;
-    __openSection?: (sectionId: string) => void;
+    _q?: string;
+    _s?: (sectionId: string) => void;
   }
 }
 
@@ -101,8 +101,8 @@ export interface QuickJumpDialogProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;
   isRouteEnabled: (route: string) => boolean;
-  expanded?: boolean;
-  onExpandedChange?: (expanded: boolean) => void;
+  more?: boolean;
+  onMore?: (expanded: boolean) => void;
   onSelectSettingsSection?: (sectionId: QuickJumpSettingsSectionId) => void;
   onClose: () => void;
   onSelectRoute: (route: WorkspaceRoute) => void;

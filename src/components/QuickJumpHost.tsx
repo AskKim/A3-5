@@ -37,24 +37,20 @@ interface QuickJumpHostProps {
 export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: QuickJumpHostProps) {
   const open = useSyncExternalStore(subscribeQuickJumpOpen, getQuickJumpOpen, getQuickJumpOpen);
   const [expanded, setExpanded] = useState(false);
-  const onClose = () => {
-    setExpanded(false);
-    closeQuickJump();
-  };
   if (!open) return null;
   return (
     <RouteErrorBoundary
       routeKey="quick-jump-finder"
       routeLabel="Quick-Jump Finder"
-      onNavigateHome={onClose}
+      onNavigateHome={closeQuickJump}
     >
       <QuickJumpDialog
         snapshot={snapshot}
         activeSpeciesName={activeSpeciesName}
         isRouteEnabled={isAppRouteEnabled}
-        expanded={expanded}
-        onExpandedChange={setExpanded}
-        onClose={onClose}
+        more={expanded}
+        onMore={setExpanded}
+        onClose={closeQuickJump}
         onSelectRoute={(nextRoute) => {
           setRoute(nextRoute);
         }}
