@@ -19,6 +19,7 @@ import {
   normalizeWeightUnit,
 } from '../models';
 import { sanitizeSpeciesMemo } from '../speciesMemo';
+import { sanitizeRecurringChoreDays } from '../recurringChoreBackup';
 import {
   sanitizeCustomColors,
   sanitizePlainDictionary,
@@ -144,6 +145,10 @@ export function parseWorkspaceBackupSettings(
             typeof val === 'string' ? sanitizeSingleLineText(val, 200) : undefined
           )
         : fallbackSettings.dismissedMemoAlertSignatures ?? {},
+    recurringChoreDays:
+      rawSettings.recurringChoreDays !== undefined
+        ? sanitizeRecurringChoreDays(rawSettings.recurringChoreDays)
+        : fallbackSettings.recurringChoreDays ?? {},
     allSpeciesMemoText:
       rawSettings.allSpeciesMemoText !== undefined
         ? sanitizeSpeciesMemo(rawSettings.allSpeciesMemoText)
