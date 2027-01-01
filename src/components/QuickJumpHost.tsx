@@ -16,6 +16,7 @@ import {
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { RouteErrorBoundary } from '@utils/lazyRoute';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
 import { ROUTES } from './routes';
 import type {
   WorkspaceRoute,
@@ -36,6 +37,8 @@ interface QuickJumpHostProps {
 
 export function QuickJumpHost({ activeSpeciesName, setRoute, snapshot, store }: QuickJumpHostProps) {
   const open = useSyncExternalStore(subscribeQuickJumpOpen, getQuickJumpOpen, getQuickJumpOpen);
+  // Subscribe to browser-local sandbox module overrides so the host re-renders on toggle.
+  useSandboxModuleOverrides();
   const onClose = closeQuickJump;
   if (!open) return null;
   return (

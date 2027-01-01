@@ -21,6 +21,7 @@ import { rankQuickJumpItems } from '../domain/quickJumpIndex';
 import type { QuickJumpItem } from '../domain/quickJumpIndex';
 import type { QuickJumpDialogProps } from './quickJump/shared';
 import { useQuickJumpIndex } from './quickJump/useQuickJumpIndex';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
 import { QuickJumpResults } from './quickJump/Results';
 
 export function QuickJumpDialog({
@@ -56,11 +57,14 @@ export function QuickJumpDialog({
   const deferredQuery = useDeferredValue(query);
   const [activeIndex, setActiveIndex] = useState(0);
 
+  // Subscribe to browser-local sandbox module overrides so the index re-builds on toggle.
+  const sandboxOverrides = useSandboxModuleOverrides();
   const { indexed, results } = useQuickJumpIndex(
     snapshot,
     activeSpeciesName,
     isRouteEnabled,
-    deferredQuery
+    deferredQuery,
+    sandboxOverrides
   );
 
   useEffect(() => {
