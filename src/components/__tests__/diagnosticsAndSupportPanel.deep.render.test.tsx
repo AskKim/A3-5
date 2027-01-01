@@ -1171,7 +1171,7 @@ describe('DiagnosticsAndSupportPanel maintenance', () => {
       reclaimedBytes: 2 * 1024 * 1024,
     }));
     renderPanel({ onAnalyzePhotoFootprint, onPruneFullResPhotoPayloads });
-    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Storage/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Analyze Photo Space/i }));
     await waitFor(() => expect(screen.getByText(/Scanned 3 photo/)).toBeTruthy());
 
     fireEvent.click(screen.getByRole('button', { name: /Preview Full-Res Compaction/i }));
