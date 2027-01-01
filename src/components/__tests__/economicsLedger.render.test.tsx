@@ -8,7 +8,8 @@
  * project book with its inline feed log. Handlers are spied; no modal child is opened.
  */
 
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -433,7 +434,7 @@ describe('EconomicsLedgerScreen ledger tab', () => {
       receiptAnswer.reject(new Error('Could not decode image'));
       await expect(receiptPortAnswer).rejects.toThrow('Could not decode image');
     });
-    expect(screen.getByRole('alert').textContent).toContain('Photo could not be prepared on this browser. Try a smaller JPG/PNG.');
+    expect(screen.getByRole('alert').textContent).toContain('Could not prepare that receipt photo. Try another image file.');
   });
 });
 

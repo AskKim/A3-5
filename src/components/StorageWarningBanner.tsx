@@ -58,7 +58,7 @@ export function StorageWarningBanner({
           onClick={onOpenRecoveryBackups}
           className="min-h-11 sm:min-h-[30px] max-w-full shrink-0 px-2.5 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
         >
-          Open Recovery &amp; Backups
+          Rescue Toolbox
         </button>
       )}
       {!quiet && (

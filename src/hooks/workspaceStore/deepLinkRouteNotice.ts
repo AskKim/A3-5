@@ -22,6 +22,9 @@ import { normalizeRouteBase } from '../../domain/routePaths';
 import { ROUTE_TITLES, type WorkspaceRoute } from './workspaceRoutes';
 
 const KNOWN_ROUTES = new Set<string>(Object.keys(ROUTE_TITLES));
+const PATH_ROUTE_ALIASES: Readonly<Record<string, WorkspaceRoute>> = {
+  'hide-module': 'hider-helper',
+};
 
 /**
  * Why a `?route=` hint opened nothing, or null when there is nothing worth telling the user.
@@ -40,6 +43,15 @@ export function explainUnavailableRouteHint(
     return 'That link needs a screen this app does not include. It opens on the home screen instead.';
   }
   return `A link asked for ${title}, which cannot be opened from a link alone, so the app opened its usual first screen. Open it from the menu.`;
+}
+
+/** True when a known route hint was refused because its module is hidden. */
+export function isHiddenModuleRouteHint(
+  hint: string | null | undefined,
+  isEnabled: (route: string) => boolean = isAppRouteEnabled
+): boolean {
+  const name = hint?.trim();
+  return Boolean(name && KNOWN_ROUTES.has(name) && !isEnabled(name));
 }
 
 /**
@@ -65,5 +77,6 @@ export function routeHintFromPathname(pathname: string, base = '/'): string | nu
     // keeper could have meant and nothing to fix on this device.
     return null;
   }
-  return KNOWN_ROUTES.has(segment) ? segment : null;
+  const routeName = PATH_ROUTE_ALIASES[segment] ?? segment;
+  return KNOWN_ROUTES.has(routeName) ? routeName : null;
 }

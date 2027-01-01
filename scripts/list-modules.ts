@@ -79,6 +79,10 @@ if (process.argv.includes('--json')) {
 const markdown = formatModuleCatalogMarkdown(catalog);
 
 if (process.argv.includes('--write')) {
+  if (process.env.A35_BASELINE_WRITE !== '1') {
+    console.error('[list:modules] FAIL — baseline was not rewritten: --write requires A35_BASELINE_WRITE=1 set by hand in your shell. No npm script sets it, so a gate cannot rewrite its own baseline.');
+    process.exit(1);
+  }
   fs.writeFileSync(MODULES_MD_PATH, markdown, 'utf8');
   console.log(
     `[list:modules] Wrote MODULES.md (${catalog.nonContentCount} framework/non-content, ${catalog.contentSpecificCount} content-specific, ${catalog.totalModules} total).`

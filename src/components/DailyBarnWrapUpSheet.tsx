@@ -146,7 +146,18 @@ export default function DailyBarnWrapUpSheet({
         </div>
 
         {wrapUp.isQuietDay ? (
-          <p className="text-sm text-[var(--workspace-muted)]">Quiet day in the barn</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3">
+            <p className="text-sm text-[var(--workspace-muted)]">
+              Quiet day in the barn. Close this sheet, then add or open an animal in Herd to log today's care.
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 min-w-11 px-3 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold"
+            >
+              Close
+            </button>
+          </div>
         ) : (
           <div className="space-y-3">
             <WrapUpGroupBlock

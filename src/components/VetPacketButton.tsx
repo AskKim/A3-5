@@ -24,7 +24,11 @@ type VetPacketButtonProps = {
     activeAnimal: Animal;
     weightPoints: readonly CareLog[];
     activeAnimalLogs: readonly CareLog[];
-    settings: { workspaceName?: string };
+    settings: {
+      workspaceName?: string;
+      vetContact?: { name?: string; phone?: string; email?: string; notes?: string };
+      emergencyContact?: { name?: string; phone?: string; email?: string; notes?: string };
+    };
     setPreviewDoc: (doc: { title: string; filename: string; html: string } | null) => void;
   };
 };
@@ -43,7 +47,11 @@ export function VetPacketButton({ deps }: VetPacketButtonProps) {
     deps.setPreviewDoc({
       title: `Vet Visit Packet — ${animal.name || animal.tattoo || 'Animal'}`,
       filename: buildVetVisitPacketFileName(animal),
-      html: renderVetVisitPacketHtml(packet, { workspaceName: deps.settings.workspaceName }),
+      html: renderVetVisitPacketHtml(packet, {
+        workspaceName: deps.settings.workspaceName,
+        vetContact: deps.settings.vetContact,
+        emergencyContact: deps.settings.emergencyContact,
+      }),
     });
   };
 

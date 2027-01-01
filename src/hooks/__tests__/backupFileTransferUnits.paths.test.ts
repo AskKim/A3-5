@@ -27,6 +27,7 @@ const TS = '2026-02-04T00:00:00.000Z';
 
 afterEach(() => {
   window.localStorage.clear();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 

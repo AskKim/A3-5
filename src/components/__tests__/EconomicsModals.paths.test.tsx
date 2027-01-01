@@ -7,7 +7,8 @@
  * every cancel/backdrop/close route, project book field edits and the report preview close.
  */
 import { useRef, useState } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { render } from './support/hostUiRender';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EconomicsModals } from '../economics/EconomicsModals';
@@ -356,7 +357,12 @@ describe('EconomicsModals remaining interaction paths', () => {
     render(
       <Harness
         open={{ ledger: false, proc: false, project: true }}
-        initialProject={{ ...makeEmptyProjectDraft('Ada'), id: 'p-1', linkedAnimalIds: ['a-buck'] }}
+        initialProject={{
+          ...makeEmptyProjectDraft('Ada'),
+          id: 'p-1',
+          projectYear: '2026',
+          linkedAnimalIds: ['a-buck'],
+        }}
       />
     );
     let project = screen.getByRole('dialog', { name: /Edit .* Project Book/ });

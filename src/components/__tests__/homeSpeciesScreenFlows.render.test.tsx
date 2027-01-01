@@ -990,9 +990,9 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
       const order = visualChildOrder(root);
 
       expect(order.indexOf(sampleBar)).toBeLessThan(order.indexOf(titleSection));
-      expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(weekAhead));
+      expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(notices));
+      expect(order.indexOf(notices)).toBeLessThan(order.indexOf(weekAhead));
       expect(order.indexOf(weekAhead)).toBeLessThan(order.indexOf(livestock));
-      expect(order.indexOf(livestock)).toBeLessThan(order.indexOf(notices));
       expect(livestock.contains(card)).toBe(true);
       expect(livestock.contains(addSpecies)).toBe(true);
       expect(
@@ -1027,9 +1027,9 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
     const notices = screen.getByRole('region', { name: 'Home notices' });
 
     const children = Array.from(root.children);
-    expect(children.indexOf(weekAhead)).toBeGreaterThan(children.indexOf(titleSection));
+    expect(children.indexOf(notices)).toBeGreaterThan(children.indexOf(titleSection));
+    expect(children.indexOf(weekAhead)).toBeGreaterThan(children.indexOf(notices));
     expect(children.indexOf(livestock)).toBeGreaterThan(children.indexOf(weekAhead));
-    expect(children.indexOf(notices)).toBeGreaterThan(children.indexOf(livestock));
     expect(screen.getByText('Startup')).toBeTruthy();
     for (const child of children) {
       expect((child as HTMLElement).style.order).toBe('');
@@ -1071,8 +1071,8 @@ describe('HomeSpeciesScreen — redesigned home order', () => {
     });
     const order = visualChildOrder(root);
 
-    expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(emptyLivestock));
-    expect(order.indexOf(emptyLivestock)).toBeLessThan(order.indexOf(notices));
+    expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(notices));
+    expect(order.indexOf(notices)).toBeLessThan(order.indexOf(emptyLivestock));
     expect(screen.queryByRole('button', { name: /Week Ahead/ })).toBeNull();
     expect(screen.getByRole('note').textContent).toContain('Early testing version');
     expect(

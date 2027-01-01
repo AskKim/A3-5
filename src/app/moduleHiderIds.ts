@@ -486,19 +486,50 @@ export function isRouteVisibleWithHidden(
 
 export const SANDBOX_MODULE_OVERRIDES_STORAGE_KEY = 'pedigree.dev.moduleStatusOverrides.v1';
 
+/**
+ * Keeper-side Simple 3-Screen Mode lives in its own browser-local key. It layers a preset over
+ * visibility checks without touching the sandbox override key or any workspace record.
+ */
+export const SIMPLE_MODE_STORAGE_KEY = 'pedigree.simpleMode.v1';
+
+/** The one content screen Simple 3-Screen Mode keeps; Home and Settings are shell screens. */
+export const SIMPLE_MODE_KEPT_CONTENT_MODULE_IDS = ['herd'] as const;
+
+/** Every other content screen or feature pack is hidden while Simple 3-Screen Mode is on. */
+export const SIMPLE_MODE_HIDDEN_MODULE_IDS: readonly AppModuleId[] = Object.freeze(
+  CONTENT_MODULE_IDS.filter(
+    (id) => !(SIMPLE_MODE_KEPT_CONTENT_MODULE_IDS as readonly string[]).includes(id)
+  )
+);
+
+const SIMPLE_MODE_HIDDEN_MODULE_SET: ReadonlySet<string> = new Set(SIMPLE_MODE_HIDDEN_MODULE_IDS);
+
+/** Whether Simple 3-Screen Mode hides this module id. */
+export function isHiddenInSimpleMode(moduleId: string): boolean {
+  return SIMPLE_MODE_HIDDEN_MODULE_SET.has(moduleId);
+}
+
 type SandboxOverrideListener = () => void;
 const sandboxOverrideListeners = new Set<SandboxOverrideListener>();
 let cachedSandboxOverrides: Partial<Record<AppModuleId, AppModuleStatus>> | null = null;
+let cachedSimpleModeEnabled: boolean | null = null;
 let sandboxStorageListenerInstalled = false;
 
-/** Another tab changed the overrides: drop the cache and tell subscribers. */
+/** Another tab changed the overrides or Simple Mode: drop caches and tell subscribers. */
 function ensureSandboxStorageListener(): void {
   if (sandboxStorageListenerInstalled || typeof window === 'undefined') return;
   if (typeof window.addEventListener !== 'function') return;
   sandboxStorageListenerInstalled = true;
   window.addEventListener('storage', (event: StorageEvent) => {
-    if (event.key !== null && event.key !== SANDBOX_MODULE_OVERRIDES_STORAGE_KEY) return;
+    if (
+      event.key !== null &&
+      event.key !== SANDBOX_MODULE_OVERRIDES_STORAGE_KEY &&
+      event.key !== SIMPLE_MODE_STORAGE_KEY
+    ) {
+      return;
+    }
     cachedSandboxOverrides = null;
+    cachedSimpleModeEnabled = null;
     for (const listener of sandboxOverrideListeners) listener();
   });
 }
@@ -538,17 +569,67 @@ export function getSandboxModuleOverrides(): Readonly<Partial<Record<AppModuleId
   return cachedSandboxOverrides;
 }
 
-/** Resets the in-memory sandbox override cache (used by tests). */
+/** Resets the in-memory override and Simple Mode caches (used by tests). */
 export function resetSandboxModuleOverridesCache(): void {
   cachedSandboxOverrides = null;
+  cachedSimpleModeEnabled = null;
 }
 
-/** Subscribes to live sandbox module override changes in the current browser. */
+/** Subscribes to live module visibility changes in the current browser. */
 export function subscribeSandboxModuleOverrides(listener: SandboxOverrideListener): () => void {
   sandboxOverrideListeners.add(listener);
   return () => {
     sandboxOverrideListeners.delete(listener);
   };
+}
+
+/** Whether Simple 3-Screen Mode is on in this browser. */
+export function isSimpleModeEnabled(): boolean {
+  if (typeof window === 'undefined') return false;
+  ensureSandboxStorageListener();
+  if (cachedSimpleModeEnabled === null) {
+    cachedSimpleModeEnabled = readSimpleModeFromStorage();
+  }
+  return cachedSimpleModeEnabled;
+}
+
+function readSimpleModeFromStorage(): boolean {
+  try {
+    const raw = window.localStorage.getItem(SIMPLE_MODE_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed: unknown = JSON.parse(raw);
+    return Boolean(
+      parsed && typeof parsed === 'object' && (parsed as { enabled?: unknown }).enabled === true
+    );
+  } catch {
+    // Malformed or unavailable storage means Simple Mode is off.
+    return false;
+  }
+}
+
+/** Turns Simple 3-Screen Mode on or off. Only the preset key changes; no record is touched. */
+export function setSimpleModeEnabled(enabled: boolean): void {
+  ensureSandboxStorageListener();
+  cachedSimpleModeEnabled = enabled;
+  if (typeof window !== 'undefined') {
+    try {
+      if (enabled) {
+        window.localStorage.setItem(SIMPLE_MODE_STORAGE_KEY, JSON.stringify({ enabled: true }));
+      } else {
+        window.localStorage.removeItem(SIMPLE_MODE_STORAGE_KEY);
+      }
+    } catch {
+      // Private browsing or quota: keep the in-memory preset for this tab.
+    }
+  }
+  for (const listener of sandboxOverrideListeners) {
+    listener();
+  }
+}
+
+/** Subscribes to Simple 3-Screen Mode changes (shares the visibility listener set). */
+export function subscribeSimpleMode(listener: SandboxOverrideListener): () => void {
+  return subscribeSandboxModuleOverrides(listener);
 }
 
 function writeSandboxOverrides(next: Partial<Record<AppModuleId, AppModuleStatus>>): void {
@@ -589,8 +670,9 @@ export function clearSandboxModuleOverrides(): void {
   writeSandboxOverrides({});
 }
 
-/** Effective status in this browser: sandbox override, else build word. */
+/** Effective status in this browser: Simple 3-Screen preset, else sandbox override, else build word. */
 export function getEffectiveModuleStatus(moduleId: AppModuleId): AppModuleStatus {
+  if (isSimpleModeEnabled() && isHiddenInSimpleMode(moduleId)) return 'hidden';
   const overrides = getSandboxModuleOverrides();
   return overrides[moduleId] ?? MODULE_STATUS[moduleId];
 }

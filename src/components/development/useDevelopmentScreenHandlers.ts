@@ -1,6 +1,25 @@
 /**
+ * PART 1 — FOR HUMANS: Handlers for the developer console.
+ * PART 2 — FOR AI / DEVELOPERS: Handlers for the developer console.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
+ *
+ * PART 1 — FOR HUMANS: The button handlers behind the Developer screen. They run a storage quota
+ * probe, an OPFS export canary, an orphan temporary-file sweep, a vault sync flush and an idle
+ * worker stop; change the update policy; inject a test diagnostic event; download a pre-reset
+ * backup; and run the guarded temporary-file purge, sync-outbox clear, record wipe and factory
+ * restore actions. Each action runs only after the keeper presses its button, and the destructive
+ * actions check their confirmation phrase first.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * React hook `useDevelopmentScreenHandlers(state, props)` for the lazy Developer route. It reads
+ * the workspace snapshot and port-backed callbacks, updates `DevelopmentScreenState`, and returns
+ * the handlers used by the Developer panels. Destructive checks use
+ * `isDestructiveActionConfirmationValid` from `developmentGuardrails` and a per-action lock.
+ * All persistence goes through the callbacks in `DevelopmentScreenProps`; this module writes no
+ * records itself. It has no direct DOM access and no storage import.
  */
 import { afterPaint } from '@utils/browserUiHelpers';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';

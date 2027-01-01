@@ -390,6 +390,41 @@ describe('web file launch port', () => {
     stop();
   });
 
+  it('takes a spreadsheet, an XML pedigree, a GEDCOM file and a real calendar file by content', async () => {
+    logDiagnosticEventMock.mockClear();
+    const listener = vi.fn();
+    const stop = webIncomingFilePort.subscribe(listener);
+    const csv = deliverLaunchedWebFile(
+      new File(['Name,Ear_ID\r\nClover,OR-102\r\n'], 'herd.csv', { type: 'text/csv' })
+    );
+    expect((await webIncomingFilePort.toFile(csv))?.name).toBe('herd.csv');
+    const xml = deliverLaunchedWebFile(
+      new File(['<?xml version="1.0"?><Pedigree/>'], 'Evans.XML', { type: 'application/xml' })
+    );
+    expect((await webIncomingFilePort.toFile(xml))?.name).toBe('Evans.XML');
+    const ged = deliverLaunchedWebFile(
+      new File(['0 HEAD\n1 CHAR UTF-8\n0 TRLR\n'], 'herd.ged', { type: 'text/plain' })
+    );
+    expect((await webIncomingFilePort.toFile(ged))?.name).toBe('herd.ged');
+    const ics = deliverLaunchedWebFile(
+      new File(['BEGIN:VCALENDAR\nVERSION:2.0\nEND:VCALENDAR\n'], 'shows.ics', {
+        type: 'text/calendar',
+      })
+    );
+    expect((await webIncomingFilePort.toFile(ics))?.name).toBe('shows.ics');
+    // A table renamed .ics is refused by its bytes, and the file name keeps its capital letters
+    // because an ear tag in a name is case-sensitive.
+    const fakeCalendar = deliverLaunchedWebFile(
+      new File(['Name,Ear_ID\r\n'], 'fake.ics', { type: 'text/calendar' })
+    );
+    expect(await webIncomingFilePort.toFile(fakeCalendar)).toBeNull();
+    const upper = deliverLaunchedWebFile(
+      new File(['Name,Ear_ID\r\n'], 'Herd-OR102.CSV', { type: 'text/csv' })
+    );
+    expect((await webIncomingFilePort.toFile(upper))?.name).toBe('Herd-OR102.CSV');
+    stop();
+  });
+
   it('reads a launchQueue handle into the hub channel', async () => {
     const getFile = vi.fn(
       async () => new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], 'bundle.zip', { type: 'application/zip' })

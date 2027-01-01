@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 import { describe, expect, it } from 'vitest';
-import type { CareLog } from '../models';
+import { formatWeight, type CareLog } from '../models';
 import {
   buildVetVisitPacket,
   buildVetVisitPacketFileName,
@@ -181,5 +181,225 @@ describe('Veterinary Visit Packet builder', () => {
     expect(buildVetVisitPacketFileName(makeAnimal('id-2', { tattoo: '', name: '' }))).toBe(
       'vet-visit-packet-id-2.htm'
     );
+    expect(buildVetVisitPacketFileName(makeAnimal('', { tattoo: '', name: '' }))).toBe(
+      'vet-visit-packet-animal.htm'
+    );
+  });
+
+  it('formats age in days, months and years and marks a future birth date as Not recorded', () => {
+    const at = (birthDateIso: string) =>
+      buildVetVisitPacket(makeAnimal('vet-age', { birthDateIso }), [], [], '2026-12-27').signalment
+        .age;
+
+    expect(at('2026-12-26')).toBe('1 day');
+    expect(at('2026-12-25')).toBe('2 days');
+    expect(at('2026-11-27')).toBe('30 days');
+    expect(at('2026-11-26')).toBe('1 mo');
+    expect(at('2025-12-27')).toBe('1 yr');
+    expect(at('2024-10-28')).toBe('2 yrs 1 mo');
+    expect(at('2026-12-28')).toBe('Not recorded');
+  });
+
+  it('summarizes each care type honestly, including missing doses and generic vet titles', () => {
+    const animal = makeAnimal('vet-summary', { name: 'Hazel' });
+    const logs = [
+      makeLog(animal.id, {
+        id: 'med',
+        dateIso: '2026-12-20',
+        medicationName: 'Ivermectin',
+        dosage: '1 mL',
+        administrationRoute: 'Oral',
+      }),
+      makeLog(animal.id, {
+        id: 'generic-title',
+        dateIso: '2026-12-19',
+        title: 'Health / Vet',
+      }),
+      makeLog(animal.id, {
+        id: 'titled-vet',
+        dateIso: '2026-12-18',
+        title: 'Nail Trim',
+      }),
+      makeLog(animal.id, {
+        id: 'weight',
+        dateIso: '2026-12-17',
+        type: 'Weight Check',
+        title: 'Weight Check',
+        weightGrams: 4000,
+      }),
+      makeLog(animal.id, {
+        id: 'bcs',
+        dateIso: '2026-12-16',
+        type: 'Health Score / BCS',
+        title: 'BCS check',
+        bodyConditionScore: 5,
+        bodyConditionScale: 9,
+      }),
+      makeLog(animal.id, {
+        id: 'journal',
+        dateIso: '2026-12-15',
+        type: 'Journal Note',
+        title: 'Changed hay',
+      }),
+      makeLog(animal.id, {
+        id: 'blank',
+        dateIso: '2026-12-14',
+        type: 'Journal Note',
+        title: '   ',
+      }),
+    ];
+    const packet = buildVetVisitPacket(animal, [], logs, '2026-12-27');
+    const summary = new Map(packet.careNotes.map((entry) => [entry.id, entry.summary]));
+
+    expect(summary.get('med')).toBe('Ivermectin · 1 mL · via Oral');
+    expect(summary.get('generic-title')).toBe('Medication');
+    expect(summary.get('titled-vet')).toBe('Nail Trim');
+    expect(summary.get('weight')).toBe('8.8 lbs');
+    expect(summary.get('bcs')).toBe('BCS 5 / 9');
+    expect(summary.get('journal')).toBe('Changed hay');
+    expect(summary.get('blank')).toBe('Not recorded');
+  });
+
+  it('ignores care logs from other animals and keeps the logged animal\'s own entries', () => {
+    const animal = makeAnimal('vet-own', { name: 'Hazel' });
+    const logs = [
+      makeLog('other-animal', { id: 'foreign', dateIso: '2026-12-20', title: 'Foreign note' }),
+      makeLog(animal.id, { id: 'own', dateIso: '2026-12-20', title: 'Own note' }),
+    ];
+    const packet = buildVetVisitPacket(animal, [], logs, '2026-12-27');
+
+    expect(packet.careNotes.map((entry) => entry.id)).toEqual(['own']);
+  });
+
+  it('falls back to care entries for weights, drops invalid weights, and breaks date ties by id', () => {
+    const animal = makeAnimal('vet-weight-source', { name: 'Hazel', weightGrams: 3500 });
+    const careEntries = [
+      makeLog(animal.id, {
+        id: 'w-b',
+        dateIso: '2026-12-20',
+        type: 'Weight Check',
+        weightGrams: 4100,
+      }),
+      makeLog(animal.id, {
+        id: 'w-a',
+        dateIso: '2026-12-20',
+        type: 'Weight Check',
+        weightGrams: 4200,
+      }),
+      makeLog(animal.id, { id: 'zero', dateIso: '2026-12-21', weightGrams: 0 }),
+      makeLog(animal.id, { id: 'bad-date', dateIso: 'not-a-date', weightGrams: 4300 }),
+    ];
+
+    const packet = buildVetVisitPacket(animal, [], careEntries, '2026-12-27');
+
+    expect(packet.recentWeights.map((entry) => entry.id)).toEqual(['w-a', 'w-b']);
+    expect(packet.signalment.weight).toBe(formatWeight(4200, 'lbs'));
+
+    const usesAnimalWeight = buildVetVisitPacket(animal, [], [], '2026-12-27');
+    expect(usesAnimalWeight.signalment.weight).toBe(formatWeight(3500, 'lbs'));
+  });
+
+  it('drops withdrawal holds that clear today or already cleared, and sorts by clear date', () => {
+    const animal = makeAnimal('vet-holds', { name: 'Hazel' });
+    const logs = [
+      makeLog(animal.id, {
+        id: 'clears-today',
+        medicationName: 'Penicillin',
+        withdrawalClearDateIso: '2026-12-27',
+      }),
+      makeLog(animal.id, {
+        id: 'already-clear',
+        medicationName: 'Penicillin',
+        withdrawalClearDateIso: '2026-12-26',
+      }),
+      makeLog(animal.id, {
+        id: 'later',
+        dateIso: '2026-12-10',
+        medicationName: 'Ivermectin',
+        withdrawalClearDateIso: '2026-12-31',
+      }),
+      makeLog(animal.id, {
+        id: 'sooner',
+        dateIso: '2026-12-20',
+        medicationName: 'Penicillin',
+        withdrawalClearDateIso: '2026-12-29',
+      }),
+    ];
+    const packet = buildVetVisitPacket(animal, [], logs, '2026-12-27');
+
+    expect(packet.activeWithdrawals.map((entry) => entry.id)).toEqual(['sooner', 'later']);
+    expect(packet.activeWithdrawals[0]).toMatchObject({
+      clearDateIso: '2026-12-29',
+      clearDate: 'Dec 29, 2026',
+      daysRemaining: 2,
+    });
+  });
+
+  it('joins breed and variety, keeps a missing birth date blank, and ignores a non-positive BCS', () => {
+    const withBreed = makeAnimal('vet-signalment', {
+      breed: 'New Zealand',
+      variety: 'Red',
+      birthDateIso: 'not-a-date',
+      weightGrams: 0,
+    });
+    const packet = buildVetVisitPacket(withBreed, [], [], '2026-12-27');
+
+    expect(packet.signalment.breedVariety).toBe('New Zealand / Red');
+    expect(packet.signalment.birthDateIso).toBe('');
+    expect(packet.signalment.birthDate).toBe('Not recorded');
+    expect(packet.signalment.age).toBe('Not recorded');
+
+    const noBreed = makeAnimal('vet-no-breed', { breed: '', variety: '' });
+    const noBreedPacket = buildVetVisitPacket(noBreed, [], [], '2026-12-27');
+    expect(noBreedPacket.signalment.breedVariety).toBe('Not recorded');
+
+    const bcsLog = makeLog(noBreed.id, {
+      id: 'bad-bcs',
+      dateIso: '2026-12-20',
+      type: 'Health Score / BCS',
+      title: 'BCS check',
+      bodyConditionScore: 0,
+    });
+    const badBcsPacket = buildVetVisitPacket(noBreed, [], [bcsLog], '2026-12-27');
+    expect(badBcsPacket.signalment.bodyConditionScore).toBe('Not recorded');
+    expect(badBcsPacket.careNotes[0].summary).toBe('BCS Not recorded');
+  });
+
+  it('defaults an unreadable BCS scale to 5 and falls back to today when the date is invalid', () => {
+    const animal = makeAnimal('vet-scale', { name: 'Hazel' });
+    const log = makeLog(animal.id, {
+      id: 'bcs-five',
+      dateIso: '2026-12-20',
+      type: 'Health Score / BCS',
+      title: 'BCS check',
+      bodyConditionScore: 3,
+    });
+    const packet = buildVetVisitPacket(animal, [], [log], 'not-a-date');
+
+    expect(packet.generatedDateIso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(packet.signalment.bodyConditionScore).toBe('3 / 5');
+  });
+
+  it('renders the workspace name, empty withdrawal sentence, and per-field Not recorded values', () => {
+    const animal = makeAnimal('vet-render', {
+      name: 'Hazel',
+      tattoo: '',
+      breed: '',
+      variety: '',
+      breederName: '',
+      ownerName: '',
+      status: '' as never,
+      birthDateIso: '',
+      weightGrams: 0,
+    });
+    const packet = buildVetVisitPacket(animal, [], [], '2026-12-27');
+    const html = renderVetVisitPacketHtml(packet, { workspaceName: 'Maple Farm' });
+
+    expect(html).toContain('<strong>Maple Farm</strong>');
+    expect(html).toContain('None active as of Dec 27, 2026.');
+    expect(html).toContain('<th scope="row">ID / Tattoo</th><td>Not recorded</td>');
+    expect(html).toContain('<th scope="row">Status</th><td>Not recorded</td>');
+    expect(html).toContain('Recent Weights (Up to 6)');
   });
 });
+

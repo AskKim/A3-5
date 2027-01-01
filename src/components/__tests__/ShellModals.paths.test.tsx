@@ -161,7 +161,7 @@ describe('AppShellModals paths', () => {
     const deps = makeShellDeps();
     render(<AppShellModals deps={deps} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Rescue Toolbox' }));
     expect(deps.setRoute).toHaveBeenCalledWith(ROUTES.importExport);
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open Developer Tools' }));

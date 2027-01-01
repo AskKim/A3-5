@@ -10,7 +10,8 @@ Pure TypeScript, no DOM and no storage.
 | --- | --- |
 | `exporterTypes.ts` | The rules every export format has to follow. |
 | `registry.ts` | The list of available export formats, so a new one can be added without changing the screens; re-exports the concern modules under `registry/`. |
-| `registry/builtinExporters.ts` | The built-in export formats and their settings, plus the planned external schema targets; moved out of `registry.ts`. |
+| `registry/builtinExporters.ts` | Thin entry for the built-in export formats and the planned external schema targets; builds the descriptors through `builtinExporterBodies.ts`. |
+| `registry/builtinExporterBodies.ts` | The built-in exporter descriptor metadata and payload bodies, split from `builtinExporters.ts`. |
 | `registry/catalog.ts` | Builds the exporter catalog, describes each plugin and loads or runs an external exporter by id; moved out of `registry.ts`. |
 | `registry/shared.ts` | Small shared helpers and the plugin descriptor type for the exporter registry; moved out of `registry.ts`. |
 | `exporterLabels.ts` | The words on an exporter card, and the rule that keeps them true: a heading names no format (the badge shows it), and the button names the file's one extension. |

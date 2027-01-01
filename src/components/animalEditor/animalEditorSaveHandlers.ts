@@ -151,12 +151,12 @@ export function createAnimalEditorSaveHandlers(ctx: AnimalEditorSaveContext) {
           return;
         }
         cloneAfterSaveRef.current = false;
-        setSubmitGuardError('Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.');
+        setSubmitGuardError('Could not save this record. Your typed entries are still here. Rescue Toolbox to export a backup or free space, then try again.');
         return;
       }
       if (savedResult === null) {
         cloneAfterSaveRef.current = false;
-        setSubmitGuardError('Could not save record to browser storage — your typed entries have been kept intact. Open Recovery & Backups to export or free space, then try again.');
+        setSubmitGuardError('Could not save record to browser storage — your typed entries have been kept intact. Rescue Toolbox to export or free space, then try again.');
         return;
       }
       if (weightUnit !== preferredUnit) try { await onRememberWeightUnit?.(weightUnit); } catch { // preference write never fails the save

@@ -485,12 +485,20 @@ export function verifyDownloadedVaultBackupZip(
     typeof record.checksumSha256 === 'string' ? record.checksumSha256.trim().toLowerCase() : '';
   if (!/^[0-9a-f]{64}$/.test(declaredChecksum)) throwBackupRefusal();
   const computed = sha256HexPure(JSON.stringify(rawSnapshot));
-  if (computed !== declaredChecksum) throwBackupRefusal();
+  if (computed !== declaredChecksum)
+    throwBackupRefusal(
+      'This Backup Copy was changed after it was saved, so it no longer matches its saved check value.'
+    );
   let migrated: MigratedBackupResult | null = null;
   try {
     migrated = migrateAndValidateBackupEnvelope(record, fallbackSettings);
-  } catch {
-    // Envelope validation errors become the one plain refusal sentence.
+  } catch (err) {
+    // Envelope validation errors become a plain refusal sentence that names the reason.
+    const msg = err instanceof Error ? err.message : '';
+    if (/newer version/i.test(msg))
+      throwBackupRefusal('This Backup Copy was made by a newer version of the app. Update the app first, then restore it.');
+    if (/older version/i.test(msg))
+      throwBackupRefusal('This Backup Copy was made by an older version of the app that this build cannot read, and there is no upgrade path.');
     throwBackupRefusal();
   }
   if (!migrated || migrated.checksumValid !== true) throwBackupRefusal();

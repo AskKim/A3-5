@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: HTML builders for the breeder showcase.
+ * PART 2 — FOR AI / DEVELOPERS: HTML builders for the breeder showcase.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */

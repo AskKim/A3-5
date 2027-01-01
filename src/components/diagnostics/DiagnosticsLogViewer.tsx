@@ -20,6 +20,7 @@ import {
 } from '../../app/ports/diagnostics';
 
 import type { DiagnosticsBindings } from './useDiagnosticsBindings';
+import { formatLocalTimeWithZone } from '../../domain/localeFormatter';
 
 type DiagnosticsLogViewerProps = Pick<
   DiagnosticsBindings,
@@ -209,7 +210,7 @@ export function DiagnosticsLogViewer(props: DiagnosticsLogViewerProps) {
                           </div>
                         </div>
                         <span className="font-mono text-[10px] text-[var(--workspace-muted)] shrink-0">
-                          {new Date(entry.timestampMs).toLocaleTimeString('en-US')}
+                          {formatLocalTimeWithZone(entry.timestampMs)}
                         </span>
                       </button>
 

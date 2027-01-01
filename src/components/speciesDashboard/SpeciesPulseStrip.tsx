@@ -37,14 +37,14 @@ import type { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCr
 import type { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 
 const SHARED_CLASS_1 = 'text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
-const SHARED_CLASS_2 = 'text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
+const SHARED_CLASS_2 = 'text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
 const SHARED_CLASS_3 = 'text-xs text-[var(--workspace-muted)] break-words leading-snug';
 const SHARED_CLASS_4 = 'font-mono text-xs font-semibold tabular-nums whitespace-nowrap';
 const SHARED_CLASS_5 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
 const SHARED_CLASS_6 = 'font-mono text-xs font-semibold tabular-nums';
 
 const SPECIES_PULSE_ACTION_CLASS =
-  'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors';
+  'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 min-h-[44px] text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors';
 const SPECIES_PULSE_ICON_CLASS =
   'w-7 h-7 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-sage)] inline-flex items-center justify-center shrink-0';
 const SPECIES_PULSE_TITLE_CLASS =
@@ -172,12 +172,12 @@ export function SpeciesPulseStrip({
 
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-col xl:flex-row lg:flex-1 lg:min-w-0 items-stretch gap-2 max-w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 lg:flex-1 lg:min-w-0 max-w-full">
             {isAppRouteEnabled('bench') && (
             <button
               type="button"
               onClick={() => onNavigate('bench')}
-              className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
+              className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 min-h-[44px] text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
             >
               <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                 <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
@@ -188,7 +188,7 @@ export function SpeciesPulseStrip({
                     Bench Mode
                   </span>
                   <span className={SPECIES_PULSE_LABEL_CLASS}>
-                    Fast row weights, BCS &amp; trims
+                    Fast row weights, body condition scores &amp; trims
                   </span>
                 </span>
               </span>
@@ -200,7 +200,7 @@ export function SpeciesPulseStrip({
             <button
               type="button"
               onClick={() => onNavigate('memo')}
-              className="bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
+              className="bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 min-h-[44px] text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
             >
               <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
                 <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
@@ -210,7 +210,7 @@ export function SpeciesPulseStrip({
                   <span className={SPECIES_PULSE_TITLE_CLASS}>
                     Memo Pad
                   </span>
-                  <span className={SPECIES_PULSE_TITLE_CLASS}>
+                  <span className={SPECIES_PULSE_LABEL_CLASS}>
                     Open the permanent Memo Pad
                   </span>
                 </span>

@@ -12,6 +12,7 @@ import { YMD_DATE, type BiologicalSex, type BreedingStatus } from '../primitives
 import type { Animal } from '../herdRecords';
 import type { SpeciesProfile } from '../settingsAndSpecies';
 import { parseIsoUtcMs } from './dates';
+import { formatLocalDate, formatReadableDateUtc } from '../../localeFormatter';
 
 /** Formats an ancestor for a printed pedigree sheet label. */
 export function formatAncestorLabel(animal: Animal | null | undefined, roleFallback: string): string {
@@ -226,12 +227,7 @@ export function formatReadableDate(dateIso: string): string {
   ) {
     return dateIso;
   }
-  return dt.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+  return formatReadableDateUtc(dt);
 }
 
 /**
@@ -248,7 +244,7 @@ export function formatIsoDateForDisplay(
 ): string {
   const calendarMs = parseIsoUtcMs(value ?? undefined);
   if (calendarMs !== null) {
-    return new Date(calendarMs).toLocaleDateString('en-US', { timeZone: 'UTC' });
+    return formatLocalDate(new Date(calendarMs), undefined, 'UTC');
   }
   const trimmed = value?.trim() ?? '';
   if (!trimmed) return '';
@@ -256,7 +252,5 @@ export function formatIsoDateForDisplay(
   // to `Date.parse`, which would roll it forward into March.
   if (YMD_DATE.test(trimmed)) return '';
   const instantMs = Date.parse(trimmed);
-  return Number.isFinite(instantMs)
-    ? new Date(instantMs).toLocaleDateString('en-US', timeZone ? { timeZone } : undefined)
-    : '';
+  return Number.isFinite(instantMs) ? formatLocalDate(new Date(instantMs), undefined, timeZone) : '';
 }

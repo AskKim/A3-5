@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-31 11:50 CST — bo
+
+- Did: Deleted retired docs DUPLICATE_HELPERS_TRIAGE.md and its index rows from docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt
+- Ref: Docs sweep per decision 2026-12-25-retired-docs-stay-retired
+- Do not repeat: nothing
+
 ### 2026-12-31 07:42 CST — bo
 
 - Did: Built WO-107 Slice B on A3-5: wired the pure GC packet helper into the E-Legs screen. Any animal at 3 of 3 legs now shows a min-h-11 Build GC Packet button in src/components/eLegs/ELegsLegRow.tsx; the panel (state in useELegsScreen.ts, leg input built from show results and logged legs in eLegsRows.ts) shows the animal summary, three leg lines, full-size certificate photo refs with size hints, and a role=status aria-live=polite readiness line that says Ready to submit with counts only when the helper is ready, else lists each plain missing-item line. Escape closes the panel and returns focus to the row button. Code commit a7d4c4519a landed on main through Merge Train merge a4dcce4717.

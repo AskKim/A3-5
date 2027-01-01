@@ -285,7 +285,28 @@ export function resolveSpeciesHerdView(
   return DEFAULT_SPECIES_HERD_VIEW;
 }
 
-export interface WorkspaceSettings {
+/**
+ * One optional person a keeper may want on a care sheet: the vet, an emergency contact, or the
+ * barn sitter. Every field is optional, so an empty contact is the same as no contact.
+ */
+export interface CareContact {
+  name?: string;
+  phone?: string;
+  email?: string;
+  notes?: string;
+}
+
+/** Optional vet, emergency and barn sitter details on the workspace settings. */
+export interface CareContactsSettings {
+  /** Optional vet details. Kept only when the keeper fills them in. */
+  vetContact?: CareContact;
+  /** Optional emergency contact, separate from the owner details above. */
+  emergencyContact?: CareContact;
+  /** Optional barn sitter details for the care sheet. */
+  backupSitterContact?: CareContact;
+}
+
+export interface WorkspaceSettings extends CareContactsSettings {
   id: string;
   workspaceName: string;
   breederName: string;
