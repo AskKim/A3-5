@@ -14,6 +14,9 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { CLASSES } from './shared';
 import type { SpeciesMigrationForm } from './useSpeciesMigration';
 
+const countFeedBatches = (n: number) =>
+  formatCountNoun(n, 'feed batch').replace('feed batchs', 'feed batches');
+
 export function MigrationPreview({
   form,
   step,
@@ -36,14 +39,17 @@ export function MigrationPreview({
   const feedVisible = isAppRouteEnabled('feed');
   const cagesVisible = isAppRouteEnabled('cages');
 
+  if (!previewResult) return null;
+  const hiddenModuleRecordCount =
+    (showsVisible ? 0 : previewResult.showsUpdated) +
+    (feedVisible ? 0 : previewResult.feedBatchesMigrated + previewResult.feedAllocationsMigrated) +
+    (cagesVisible ? 0 : previewResult.cagesMigratedOrAdded);
+  const hiddenModuleLine =
+    hiddenModuleRecordCount > 0
+      ? `${formatCountNoun(hiddenModuleRecordCount, 'record')} from hidden modules will also move — nothing is lost.`
+      : '';
+
   if (step === 'configure') {
-    if (!previewResult) return null;
-    const hiddenModuleRecordCount =
-      (showsVisible ? 0 : previewResult.showsUpdated) +
-      (feedVisible
-        ? 0
-        : previewResult.feedBatchesMigrated + previewResult.feedAllocationsMigrated) +
-      (cagesVisible ? 0 : previewResult.cagesMigratedOrAdded);
     return (
       <div className="p-3.5 rounded-xl bg-[var(--workspace-sage-tint)]/45 border border-[var(--workspace-sage)]/40 flex items-start gap-2.5 text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5" aria-hidden="true" />
@@ -72,18 +78,15 @@ export function MigrationPreview({
               ? `, ${formatCountNoun(previewResult.showsUpdated, 'show')}`
               : ''}
             {feedVisible && previewResult.feedBatchesMigrated > 0
-              ? `, ${formatCountNoun(previewResult.feedBatchesMigrated, 'feed batch').replace('feed batchs', 'feed batches')}`
+              ? `, ${countFeedBatches(previewResult.feedBatchesMigrated)}`
               : ''}
             {feedVisible && previewResult.feedAllocationsMigrated > 0
               ? `, ${formatCountNoun(previewResult.feedAllocationsMigrated, 'feed log')}`
               : ''}
             .
           </p>
-          {hiddenModuleRecordCount > 0 && (
-            <p className="text-xs text-[var(--workspace-muted)]">
-              {formatCountNoun(hiddenModuleRecordCount, 'record')} from hidden modules will also
-              move — nothing is lost.
-            </p>
+          {hiddenModuleLine && (
+            <p className="text-xs text-[var(--workspace-muted)]">{hiddenModuleLine}</p>
           )}
           <p className="text-[11px]">
             Click <strong>Review &amp; Confirm</strong> next to verify everything that will
@@ -95,13 +98,6 @@ export function MigrationPreview({
   }
 
   // confirm step
-  if (!previewResult) return null;
-  const hiddenModuleRecordCount =
-    (showsVisible ? 0 : previewResult.showsUpdated) +
-    (feedVisible
-      ? 0
-      : previewResult.feedBatchesMigrated + previewResult.feedAllocationsMigrated) +
-    (cagesVisible ? 0 : previewResult.cagesMigratedOrAdded);
   const movingRecordParts = [
     formatCountNoun(previewResult.photosMigrated, 'photo'),
     formatCountNoun(previewResult.careLogsMigrated, 'care/weight log'),
@@ -118,9 +114,7 @@ export function MigrationPreview({
   }
   if (feedVisible) {
     if (previewResult.feedBatchesMigrated > 0) {
-      movingRecordParts.push(
-        formatCountNoun(previewResult.feedBatchesMigrated, 'feed batch').replace('feed batchs', 'feed batches')
-      );
+      movingRecordParts.push(countFeedBatches(previewResult.feedBatchesMigrated));
     }
     if (previewResult.feedAllocationsMigrated > 0) {
       movingRecordParts.push(formatCountNoun(previewResult.feedAllocationsMigrated, 'feed allocation'));
@@ -158,11 +152,8 @@ export function MigrationPreview({
             {movingRecordParts.join(', ')}.
           </li>
 
-          {hiddenModuleRecordCount > 0 && (
-            <li className="text-xs text-[var(--workspace-muted)]">
-              {formatCountNoun(hiddenModuleRecordCount, 'record')} from hidden modules will also
-              move — nothing is lost.
-            </li>
+          {hiddenModuleLine && (
+            <li className="text-xs text-[var(--workspace-muted)]">{hiddenModuleLine}</li>
           )}
 
           {previewResult.createdTargetProfile ? (

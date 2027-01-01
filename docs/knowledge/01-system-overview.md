@@ -101,18 +101,18 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1439 TypeScript/TSX/CSS files, 293,853 lines.
-- **Tests:** 1139 test files, 327,494 lines, run by Vitest.
-- **Module split:** 1538 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1425 content-specific modules.
+- **Source files:** 1443 TypeScript/TSX/CSS files, 294,164 lines.
+- **Tests:** 1141 test files, 327,806 lines, run by Vitest.
+- **Module split:** 1542 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1429 content-specific modules.
 - **npm scripts:** 113 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 726 | 131,887 |
-| `src/domain/` | 380 | 92,486 |
+| `src/components/` | 728 | 131,989 |
+| `src/domain/` | 382 | 92,561 |
 | `src/storage/` | 109 | 26,861 |
 | `src/hooks/` | 131 | 23,473 |
-| `src/app/` | 70 | 10,059 |
+| `src/app/` | 70 | 10,193 |
 | `src/utils/` | 14 | 2,745 |
 | `src/index.css/` | 1 | 2,346 |
 | `src/App.tsx/` | 1 | 1,660 |
@@ -132,16 +132,16 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Group | Modules | Share |
 | --- | --- | --- |
 | Engine foundation (`packages/engine/src/engine/`) | 62 | 4.0% |
-| Non-content features (`packages/engine/src/features/`) | 30 | 2.0% |
+| Non-content features (`packages/engine/src/features/`) | 30 | 1.9% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.4% |
-| Domain engines (`src/domain/`) | 380 | 24.7% |
-| App composition (`src/app/`) | 70 | 4.6% |
+| Domain engines (`src/domain/`) | 382 | 24.8% |
+| App composition (`src/app/`) | 70 | 4.5% |
 | Storage adapters (`src/storage/`) | 109 | 7.1% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 131 | 8.5% |
-| UI screens (`src/components/`) | 726 | 47.2% |
+| UI screens (`src/components/`) | 728 | 47.2% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1538 | 100% |
+| **Total** | 1542 | 100% |
 
 <!-- /KB:GENERATED:MODULE_SPLIT -->
 

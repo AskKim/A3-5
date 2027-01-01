@@ -36,11 +36,7 @@ import {
 } from './models';
 import { countAllSpeciesRecords } from './models';
 import { bumpRecordRevision } from './syncOutbox';
-import {
-  formatCustomFieldValue,
-  type AnimalCustomFieldsMap,
-  type CustomFieldDefinition,
-} from './customSpeciesFields';
+import { formatCustomFieldValue, type CustomFieldDefinition } from './customSpeciesFields';
 
 export interface SpeciesMigrationResult {
   snapshot: WorkspaceSnapshot;
@@ -85,35 +81,22 @@ function preserveUnmappedCustomFields(
   animal: Animal,
   targetFieldIds: ReadonlySet<string>,
   sourceDefs: readonly CustomFieldDefinition[]
-): { customFields?: AnimalCustomFieldsMap; notes: string } {
+): string {
   const customFields = animal.customFields;
-  if (!customFields) return { notes: animal.notes };
-  const sourceDefById = new Map(sourceDefs.map((def) => [def.id, def]));
+  if (!customFields) return animal.notes;
   const unmappedLines: string[] = [];
   for (const [fieldId, value] of Object.entries(customFields)) {
     if (!fieldId || targetFieldIds.has(fieldId)) continue;
-    if (typeof value === 'string' && !value.trim()) continue;
-    const def = sourceDefById.get(fieldId);
-    const label = def?.label?.trim() || fieldId;
-    const formatted = def
-      ? formatCustomFieldValue(def, value)
-      : typeof value === 'boolean'
-        ? value
-          ? 'Yes'
-          : 'No'
-        : String(value).trim();
-    if (!formatted) continue;
-    unmappedLines.push(`- ${label}: ${formatted}`);
+    const def = sourceDefs.find((d) => d.id === fieldId);
+    const formatted = formatCustomFieldValue(def ?? { type: 'text' }, value);
+    if (formatted) unmappedLines.push(`- ${def?.label?.trim() || fieldId}: ${formatted}`);
   }
-  if (unmappedLines.length === 0) return { customFields, notes: animal.notes };
+  if (unmappedLines.length === 0) return animal.notes;
   const existingNotes = animal.notes ?? '';
   const missingLines = unmappedLines.filter((line) => !existingNotes.includes(line));
-  if (missingLines.length === 0) return { customFields, notes: existingNotes };
+  if (missingLines.length === 0) return existingNotes;
   const block = `${MIGRATED_CUSTOM_FIELD_HEADING}\n${missingLines.join('\n')}`;
-  const notes = existingNotes.trim()
-    ? `${existingNotes.trimEnd()}\n\n${block}`
-    : block;
-  return { customFields, notes };
+  return existingNotes.trim() ? `${existingNotes.trimEnd()}\n\n${block}` : block;
 }
 
 interface PedigreeFamilyExpansion {
@@ -400,12 +383,10 @@ export function migrateAnimalsToSpecies(
     const sourceDefs =
       snapshot.speciesProfiles.find((profile) => isSameSpecies(profile.name, a.species))
         ?.customFields ?? [];
-    const preserved = preserveUnmappedCustomFields(a, targetCustomFieldIds, sourceDefs);
     return {
       ...a,
       species: targetName,
-      ...(preserved.customFields ? { customFields: preserved.customFields } : {}),
-      notes: preserved.notes,
+      notes: preserveUnmappedCustomFields(a, targetCustomFieldIds, sourceDefs),
       _rev: bumpRecordRevision(a),
       updatedAt: ts,
     };

@@ -11,7 +11,7 @@
  * to the first paint even when the module is off (`npm run verify:hidden-boot`). So the wiring holds
  * no import of `@features/ics-calendar` at all, and this file is loaded by whoever builds the feed —
  * today only tests, because the feed the app ships is `buildIcsCalendarForTasks` in
- * `@domain/calendarExport`.
+ * `@askkim/pedigree-calendar/calendarExport`.
  *
  * It is deliberately absent from `src/app/index.ts`: that barrel is on the boot path, and re-exporting
  * this file there would put the hidden feature back into boot.
@@ -28,7 +28,7 @@ import { selectOpenTasks, type WorkspaceTask } from '../domain/models';
  * Binds `@features/ics-calendar` to `WorkspaceTask` rows.
  *
  * Tested, but no screen calls it yet: the feed the app ships is `buildIcsCalendarForTasks` in
- * `@domain/calendarExport`.
+ * `@askkim/pedigree-calendar/calendarExport`.
  *
  * @param tasks Every task in the workspace; closed tasks and rows with no real due date are skipped
  * @param options Calendar name, alarm minutes and a fixed `DTSTAMP` for a repeatable test
@@ -59,7 +59,7 @@ export function buildPedigreeTasksIcsFeed(
     }));
 
   return buildGenericIcsCalendar(events, {
-    calendarName: options.calendarName || 'pedigree Tasks',
+    calendarName: options.calendarName || 'Pedigree Tasks',
     prodId: '-//pedigree//calendar//EN',
     uidDomain: 'pedigree.local',
     dtStampIso: options.dtStampIso,
