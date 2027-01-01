@@ -89,6 +89,7 @@ export {
   formatBreedingStatusForSpecies,
   formatIsoDateForDisplay,
   formatReadableDate,
+  formatWithdrawalHoldLabel,
   formatSexForSpecies,
   isSameSpecies,
   normalizeBiologicalSex,
