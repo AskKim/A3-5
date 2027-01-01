@@ -202,6 +202,7 @@ export function renderAnimalProfileHeader(
             Cage Card
           </button>
           )}
+          {isAppRouteEnabled('pedigree') && (
           <button
             {...BUTTON_PROPS}
             onClick={() => deps.openFormalPedigreePreview(activeAnimal)}
@@ -210,6 +211,8 @@ export function renderAnimalProfileHeader(
             <FileText className="w-3.5 h-3.5" {...ICON_PROPS} />
             Print or save PDF
           </button>
+          )}
+          {isAppRouteEnabled('pedigree') && (
           <button
             {...BUTTON_PROPS}
             onClick={() => deps.openBirthCertificatePreview(activeAnimal)}
@@ -219,6 +222,7 @@ export function renderAnimalProfileHeader(
             <Award className={CLASSES.r} {...ICON_PROPS} />
             Birth Certificate
           </button>
+          )}
           <VetPacketButton deps={deps} />
           {isAppRouteEnabled('pedigree-cards') && isAnimalAvailableForSale(activeAnimal) && (
             <button
