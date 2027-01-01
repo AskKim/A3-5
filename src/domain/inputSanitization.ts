@@ -115,6 +115,15 @@ export function hasJsonMagic(bytes: Uint8Array): boolean {
   return /^[{[]/.test(head);
 }
 
+/** Largest calendar file the app opens from the import screen or an incoming file. */
+export const MAX_ICS_FILE_BYTES = 2 * 1024 * 1024;
+
+/** True when the file head carries a calendar's `BEGIN:VCALENDAR` line. */
+export function hasIcsCalendarMagic(bytes: Uint8Array): boolean {
+  const head = new TextDecoder().decode(bytes).replace(/^\uFEFF/, '').trimStart();
+  return /^BEGIN:VCALENDAR/i.test(head);
+}
+
 /** One run of characters outside `a-z` and `0-9`, the separator a slug replaces with `-`. */
 export const SLUG_NON_ALNUM_PATTERN = /[^a-z0-9]+/g;
 
