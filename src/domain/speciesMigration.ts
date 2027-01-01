@@ -36,6 +36,7 @@ import {
 } from './models';
 import { countAllSpeciesRecords } from './models';
 import { bumpRecordRevision } from './syncOutbox';
+import { formatCustomFieldValue, type CustomFieldDefinition } from './customSpeciesFields';
 
 export interface SpeciesMigrationResult {
   snapshot: WorkspaceSnapshot;
@@ -68,6 +69,34 @@ export interface SpeciesMigrationOptions {
   migrateEntireSpecies?: boolean;
   /** Explicit source species name (required when `migrateEntireSpecies` is true and animal count may be 0). */
   sourceSpeciesName?: string;
+}
+
+const MIGRATED_CUSTOM_FIELD_HEADING = 'Custom fields kept from the previous species:';
+
+/**
+ * Keeps every unmapped custom-field value on the animal and copies it into the Memo so it stays
+ * visible after a species change. Mapped fields (defined on the target species) stay in the bag only.
+ */
+function preserveUnmappedCustomFields(
+  animal: Animal,
+  targetFieldIds: ReadonlySet<string>,
+  sourceDefs: readonly CustomFieldDefinition[]
+): string {
+  const customFields = animal.customFields;
+  if (!customFields) return animal.notes;
+  const unmappedLines: string[] = [];
+  for (const [fieldId, value] of Object.entries(customFields)) {
+    if (!fieldId || targetFieldIds.has(fieldId)) continue;
+    const def = sourceDefs.find((d) => d.id === fieldId);
+    const formatted = formatCustomFieldValue(def ?? { type: 'text' }, value);
+    if (formatted) unmappedLines.push(`- ${def?.label?.trim() || fieldId}: ${formatted}`);
+  }
+  if (unmappedLines.length === 0) return animal.notes;
+  const existingNotes = animal.notes ?? '';
+  const missingLines = unmappedLines.filter((line) => !existingNotes.includes(line));
+  if (missingLines.length === 0) return existingNotes;
+  const block = `${MIGRATED_CUSTOM_FIELD_HEADING}\n${missingLines.join('\n')}`;
+  return existingNotes.trim() ? `${existingNotes.trimEnd()}\n\n${block}` : block;
 }
 
 interface PedigreeFamilyExpansion {
@@ -345,17 +374,23 @@ export function migrateAnimalsToSpecies(
     );
   }
 
-  // 1. Update species on selected animals (ALL statuses; preserving sireId & damId UUIDs)
-  const nextAnimals: Animal[] = snapshot.animals.map((a) =>
-    actuallyMovingIds.has(a.id)
-      ? {
-          ...a,
-          species: targetName,
-          _rev: bumpRecordRevision(a),
-          updatedAt: ts,
-        }
-      : a
-  );
+  // 1. Update species on selected animals (ALL statuses; preserving sireId & damId UUIDs).
+  // Unmapped custom-field values stay in the animal's customFields bag and are copied into the
+  // Memo so a species change never drops them silently (IDEA-238).
+  const targetCustomFieldIds = new Set((targetProfile.customFields ?? []).map((field) => field.id));
+  const nextAnimals: Animal[] = snapshot.animals.map((a) => {
+    if (!actuallyMovingIds.has(a.id)) return a;
+    const sourceDefs =
+      snapshot.speciesProfiles.find((profile) => isSameSpecies(profile.name, a.species))
+        ?.customFields ?? [];
+    return {
+      ...a,
+      species: targetName,
+      notes: preserveUnmappedCustomFields(a, targetCustomFieldIds, sourceDefs),
+      _rev: bumpRecordRevision(a),
+      updatedAt: ts,
+    };
+  });
 
   const nextAnimalById = new Map(nextAnimals.map((a) => [a.id, a]));
 
