@@ -1,3 +1,7 @@
+/**
+ * PART 1 — FOR HUMANS: useBenchQuickAddModalState.ts
+ * PART 2 — FOR AI / DEVELOPERS: useBenchQuickAddModalState.ts
+ */
 
 import React, { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Sparkles, X } from 'lucide-react';

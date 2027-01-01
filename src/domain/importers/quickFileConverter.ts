@@ -4,7 +4,7 @@
  * table, then saves it or drops it. Nothing here touches the saved herd, the browser storage or
  * the photo store, so a wrong file can never overwrite anything.
  *
- * PART 2 — FOR DEVELOPERS
+ * PART 2 — FOR AI / DEVELOPERS
  * The heavy lifting stays in the existing importers: this module only chooses one of them, runs
  * its parse over the raw bytes, and hands the parsed animals to the same CSV writer the
  * export screen uses. The returned object is plain data, so callers can show it, download it,

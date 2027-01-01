@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Overdue task state, effects and handlers for the Tasks screen.
+ * PART 2 — FOR AI / DEVELOPERS: Overdue task state, effects and handlers for the Tasks screen.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

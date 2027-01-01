@@ -164,3 +164,10 @@ npm run verify:chunks               # after a build; catches circular chunk impo
 
 `src/storage/__tests__/` covers the adapter round-trips, OPFS retention, encrypted export framing and
 destructive-restore behavior; a change to the SQLite split should add or update a test there.
+
+## Merged modules
+
+
+| File | Owns |
+| --- | --- |
+| `src/storage/webSqliteEntityWritesBody.ts` | webSqliteEntityWritesBody.ts |

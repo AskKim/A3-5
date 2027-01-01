@@ -1,4 +1,11 @@
 # Data dictionary — Settings and identity
+## PART 1 — FOR HUMANS
+
+Data dictionary for Settings and identity fields.
+
+## PART 2 — FOR AI / DEVELOPERS
+
+Internal reference.
 
 Date: 2026-12-31
 Source read: `origin/main` tip `e2eb3f22c` (fetched before reading)

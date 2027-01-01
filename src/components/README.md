@@ -766,3 +766,73 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 - `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
 - `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.
+
+## Additional modules
+
+| File | Owns |
+| --- | --- |
+| `PedigreeHostUiBridge.tsx` | Bridge between the PWA host and the pedigree shell. |
+| `animalPhotoGallery/animalPhotoGalleryTypes.ts` | Shared types for the animal photo gallery. |
+| `animalPhotoGallery/useAnimalPhotoGalleryHandlers.ts` | Handlers for the animal photo gallery. |
+| `animalPhotoGallery/useAnimalPhotoGalleryHydration.ts` | Photo hydration effects for the gallery. |
+| `animalPhotoGallery/useAnimalPhotoGalleryState.ts` | State for the animal photo gallery. |
+| `bench/benchEntryCardBcs.tsx` | BCS block of the bench entry card. |
+| `bench/benchEntryCardBody.tsx` | Body of the bench entry card. |
+| `bench/benchEntryCardCage.tsx` | Cage block of the bench entry card. |
+| `bench/benchEntryCardContext.ts` | Context type for the bench entry card. |
+| `bench/benchEntryCardFooter.tsx` | Footer of the bench entry card. |
+| `bench/benchEntryCardHeader.tsx` | Header of the bench entry card. |
+| `bench/benchEntryCardNotes.tsx` | Notes block of the bench entry card. |
+| `bench/benchEntryCardTrim.tsx` | Trim block of the bench entry card. |
+| `bench/benchEntryCardWeight.tsx` | Weight block of the bench entry card. |
+| `bench/benchScreenTypes.ts` | Shared types for the bench screen. |
+| `bench/useBenchScreenDraftState.ts` | Draft state for the bench screen. |
+| `bench/useBenchScreenHandlers.ts` | Handlers for the bench screen. |
+| `bench/useBenchScreenQueueState.ts` | Queue state for the bench screen. |
+| `bench/useBenchScreenState.ts` | State for the bench screen. |
+| `development/RuntimeSyncPanels.tsx` | Runtime sync panels for the developer console. |
+| `development/useDevelopmentScreenHandlers.ts` | Handlers for the developer console. |
+| `development/useDevelopmentScreenState.ts` | State for the developer console. |
+| `external-importer/ImportMappingColumns.tsx` | Column mapping for external imports. |
+| `keeperHelpDocumentationContent.ts` | Keeper help documentation content. |
+
+## Merged modules
+
+
+| File | Owns |
+| --- | --- |
+| `src/components/DeviceCapabilityCardBody.tsx` | DeviceCapabilityCardBody.tsx |
+| `src/components/SimpleModeCard.tsx` | SimpleModeCard.tsx |
+| `src/components/bench/benchQuickAddModalBottom.tsx` | benchQuickAddModalBottom.tsx |
+| `src/components/bench/benchQuickAddModalTop.tsx` | benchQuickAddModalTop.tsx |
+| `src/components/bench/useBenchQuickAddModalState.ts` | useBenchQuickAddModalState.ts |
+| `src/components/development/RuntimeSyncBrowserMatrixPanel.tsx` | RuntimeSyncBrowserMatrixPanel.tsx |
+| `src/components/development/RuntimeSyncConnectivityPanel.tsx` | RuntimeSyncConnectivityPanel.tsx |
+| `src/components/development/RuntimeSyncHandlesFreezePanel.tsx` | RuntimeSyncHandlesFreezePanel.tsx |
+| `src/components/development/RuntimeSyncOutboxPanel.tsx` | RuntimeSyncOutboxPanel.tsx |
+| `src/components/development/RuntimeSyncPanelHeader.tsx` | RuntimeSyncPanelHeader.tsx |
+| `src/components/development/RuntimeSyncUpdatePolicyPanel.tsx` | RuntimeSyncUpdatePolicyPanel.tsx |
+| `src/components/development/runtimeSyncShared.ts` | runtimeSyncShared.ts |
+| `src/components/external-importer/ImportReviewSectionBody.tsx` | ImportReviewSectionBody.tsx |
+| `src/components/external-importer/importReview/ActiveArchivedSection.tsx` | ActiveArchivedSection.tsx |
+| `src/components/external-importer/importReview/ConflictsSection.tsx` | ConflictsSection.tsx |
+| `src/components/external-importer/importReview/DeferredMediaSection.tsx` | DeferredMediaSection.tsx |
+| `src/components/external-importer/importReview/LikelyMatchesSection.tsx` | LikelyMatchesSection.tsx |
+| `src/components/external-importer/importReview/MatchedExistingNotice.tsx` | MatchedExistingNotice.tsx |
+| `src/components/external-importer/importReview/NewSpeciesSection.tsx` | NewSpeciesSection.tsx |
+| `src/components/external-importer/importReview/ReviewWarningsSection.tsx` | ReviewWarningsSection.tsx |
+| `src/components/external-importer/importReview/StagedPhotosSection.tsx` | StagedPhotosSection.tsx |
+| `src/components/founderAndHeritability/FounderCohortChart.tsx` | FounderCohortChart.tsx |
+| `src/components/founderAndHeritability/FounderPedigreeSection.tsx` | FounderPedigreeSection.tsx |
+| `src/components/herd/HerdCareJournalContent.tsx` | HerdCareJournalContent.tsx |
+| `src/components/herd/HerdOverlaysContent.tsx` | HerdOverlaysContent.tsx |
+| `src/components/herd/herdScreenView/ResumePositionRibbon.tsx` | ResumePositionRibbon.tsx |
+| `src/components/incoming/IncomingFileTriageDialog.tsx` | IncomingFileTriageDialog.tsx |
+| `src/components/incoming/QuickFileConverterPanel.tsx` | QuickFileConverterPanel.tsx |
+| `src/components/settings-sync/CareContactsBlock.tsx` | CareContactsBlock.tsx |
+| `src/components/tasksScreen/taskFormActions.ts` | taskFormActions.ts |
+| `src/components/tasksScreen/taskToggle.ts` | taskToggle.ts |
+| `src/components/tasksScreen/useOverdueTaskActions.ts` | useOverdueTaskActions.ts |
+| `src/components/tasksScreen/useSeasonalChecklist.ts` | useSeasonalChecklist.ts |
+| `src/components/tasksScreen/useTaskListWindow.ts` | useTaskListWindow.ts |
+| `src/components/tasksScreen/useTasksScreenState.ts` | useTasksScreenState.ts |

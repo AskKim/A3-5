@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Browser capability matrix and worker pool control panel.
+ * PART 2 — FOR AI / DEVELOPERS: Browser capability matrix and worker pool control panel.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

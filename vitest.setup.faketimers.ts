@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Setup file: fails any test that leaves fake timers installed after it runs.
+ * PART 2 — FOR AI / DEVELOPERS: Setup file: fails any test that leaves fake timers installed after it runs.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

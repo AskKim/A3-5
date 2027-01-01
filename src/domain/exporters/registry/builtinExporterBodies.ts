@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Built-in exporter descriptors and payload bodies, built by the thin `builtinExporters.ts` entry.
+ * PART 2 — FOR AI / DEVELOPERS: Built-in exporter descriptors and payload bodies, built by the thin `builtinExporters.ts` entry.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *

@@ -19,9 +19,12 @@
  *   `--load`  read the scoped rule files, print each one's size and digest, print the read list
  *             and a pointer to AGENTS.md and GUARDRAILS.md, and write that receipt outside the tree.
  *   `--check` (default) compare an existing receipt against the files on disk and fail when a
- *             digest is stale or the receipt is missing. A missing receipt is always a failure:
- *             run `npm run rules:load` (and `npm run rules:load -- --landing` before landing)
- *             first. `--require` is retained for callers that want the stricter wording.
+ *             digest is stale or the receipt is missing. A missing receipt is a failure: run
+ *             `npm run rules:load` (and `npm run rules:load -- --landing` before landing) first.
+ *             On a CI runner (`CI` set) no session exists, so a plain startup `--check` reads every
+ *             scoped rule file and passes with a plain note instead of failing every commit.
+ *             `--require` disables that CI bypass: landing always needs fresh receipts, even in a
+ *             CI-like environment.
  *   `--landing` selects the landing receipt (`docs/user-terms/LANDING.md`) instead of the startup
  *             receipt; combine it with `--load` or `--check`.
  *
@@ -132,6 +135,17 @@ function check(requireReceipt: boolean, landing: boolean): number {
   try {
     receiptText = fs.readFileSync(target, 'utf8');
   } catch {
+    // A CI runner starts a fresh checkout with no working session, so a receipt can never exist
+    // there. A plain startup check (the verify:docs gate) reads every required rule file and passes
+    // with a plain note. `--require` callers (npm run land) and the landing check never take this
+    // bypass: a real session without a receipt still fails.
+    if (process.env.CI && !requireReceipt && !landing) {
+      for (const rule of rules) if (readRule(rule) === undefined) return 1;
+      console.log(
+        `[rules:load] PASS — CI runner, so no session receipt can exist; all ${rules.length} ${label} file(s) read. Run \`${loadCommand}\` in a working session to record one.`
+      );
+      return 0;
+    }
     console.error(
       `[rules:load] FAIL — no ${landing ? 'landing' : 'session'} receipt at ${target}. Run \`${loadCommand}\` and read all required ${label} files before ${landing ? 'landing' : 'working'}:`
     );

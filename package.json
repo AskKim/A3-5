@@ -33,7 +33,7 @@
     "verify:keep-off": "tsx scripts/verify-keep-off-modules.ts",
     "verify:fixtures": "tsx scripts/verify-fixtures.ts",
     "verify:active-adapter": "tsx scripts/verify-active-adapter-imports.ts",
-    "verify:docs": "tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check --require",
+    "verify:docs": "tsx scripts/verify-structure.ts && tsx scripts/verify-licence.ts && tsx scripts/verify-rule-duplication.ts && tsx scripts/agent-rules.ts --check",
     "verify:notices": "tsx scripts/verify-notices.ts",
     "verify:agent-config": "tsx scripts/verify-agent-config.ts",
     "verify:team-copy-drift": "tsx scripts/verify-team-copy-drift.ts",

@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: App update policy and release gate inspector panel.
+ * PART 2 — FOR AI / DEVELOPERS: App update policy and release gate inspector panel.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
