@@ -47,7 +47,9 @@ type TaskCsvField =
   | 'linked_animal_id'
   | 'linked_breeding_id'
   | 'created_at'
-  | 'updated_at';
+  | 'updated_at'
+  | 'start'
+  | 'zone';
 
 const TASK_CSV_FIELDS: readonly TaskCsvField[] = [
   'species',
@@ -61,6 +63,8 @@ const TASK_CSV_FIELDS: readonly TaskCsvField[] = [
   'linked_breeding_id',
   'created_at',
   'updated_at',
+  'start',
+  'zone',
 ];
 
 const normalizeHeader = (value: string) =>
@@ -166,6 +170,13 @@ export function planTaskCsvImport(
     }
     const completed = statusText === 'completed';
 
+    const startText = cell('start').trim();
+    let startDateIso = '';
+    if (startText) {
+      startDateIso = normalizeFlexibleDateIso(startText);
+      if (!startDateIso) fail(`Start date "${startText}" could not be read`);
+    }
+
     const createdRaw = cell('created_at');
     const updatedRaw = cell('updated_at');
     const createdAt = createdRaw.trim() ? createdRaw : nowIso;
@@ -177,11 +188,12 @@ export function planTaskCsvImport(
       title,
       category: category as TaskCategory,
       priority: priority as TaskPriority,
-      startDateIso: '',
+      startDateIso,
       dueDateIso,
       linkedAnimalId: cell('linked_animal_id').trim(),
       linkedAnimalName: cell('animal').trim(),
       linkedBreedingId: cell('linked_breeding_id').trim(),
+      assigneeZone: cell('zone').trim(),
       completed,
       _rev: 1,
       createdAt,
