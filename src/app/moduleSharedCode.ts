@@ -111,6 +111,11 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'The QR matrix and the animal deep-link payload are rendered inside the cage-card, pedigree and binder documents, so the QR launchers leave while the shared codec and payload stay.',
       keptBy: ['src/domain/batchPrint/index.ts'],
     },
+    'barn-sitter': {
+      reason:
+        'The care sheet builder is the document code the Reports screen’s Print Care Sheet button keeps printing with while the barn-sitter plugin is hidden, so the sheet builder stays and only the plugin’s own launchers and panel leave.',
+      keptBy: ['src/components/ReportsScreen.tsx'],
+    },
     'cage-cards': {
       reason:
         'The cage, hutch and pen card builders are the batch-print and print-preview document code the pedigree sheets also use — and the QR card buttons keep printing through them on `qr-codes` — so the plain launchers leave while the builders stay.',
