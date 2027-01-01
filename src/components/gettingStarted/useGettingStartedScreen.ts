@@ -38,8 +38,8 @@ const welcomeBackWasOpenRef = useRef(false);
 const [workspaceName, setWorkspaceName] = useState(restoredDraft?.workspaceName ?? '');
 const profiles = snapshot.speciesProfiles.filter((sp) => speciesKey(sp.name) === 'rabbit');
 const [selected, setSelected] = useState<string[]>(() => {
-const restoredSelected = restoredDraft?.selected?.filter((name) => name && speciesKey(name) === 'rabbit') ?? [];
-  return restoredSelected.length ? restoredSelected : defaultSpeciesNames(profiles);
+const restored = restoredDraft?.selected?.filter((name) => speciesKey(name) === 'rabbit');
+  return restored?.length ? restored : defaultSpeciesNames(profiles);
 });
   // Default to the sample card per Kim's 2026-12-14 ruling; only an over-budget device falls back to empty.
 const [mode, setMode] = useState<'sample' | 'empty' | 'import'>(restoredDraft?.mode ?? 'sample');
