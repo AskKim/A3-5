@@ -258,7 +258,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-economics` | `0.1.0-alpha.5` | 10 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.3` | 6 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
 | `@askkim/pedigree-evans` | `0.1.0-alpha.2` | 4 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
-| `@askkim/pedigree-feed` | `0.1.0-alpha.5` | 13 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
+| `@askkim/pedigree-feed` | `0.1.0-alpha.6` | 14 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
 | `@askkim/pedigree-genetics` | `0.1.0-alpha.3` | 5 | Extracted `genetics` plugin package (Genetics Lab, Coat Explorer, Pairing Matrix, carrier filters, mounted genetics panels), pinned exact on npm. |
 | `@askkim/pedigree-growth` | `0.1.0-alpha.5` | 7 | Extracted `growth` plugin package (Growth & Survival Lab, target curve charts, survival analytics), pinned exact on npm. |
 | `@askkim/pedigree-herdboss` | `0.1.0-alpha.1` | 3 | Extracted `herdboss` plugin package (HerdBoss table reader, normalizer, secondary/photo importer, and run state; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
@@ -283,7 +283,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 276 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 502 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 501 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -394,8 +394,8 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 129,664 | grep the file path you care about |
-| `MODULES.md` | 181,352 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 129,299 | grep the file path you care about |
+| `MODULES.md` | 181,137 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,305 | `npm run owner:queue` |
@@ -411,8 +411,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 120,068 | `rg` it for the component name |
-| `src/domain/README.md` | 51,914 | `rg` it for the module name |
+| `src/components/README.md` | 119,890 | `rg` it for the component name |
+| `src/domain/README.md` | 51,728 | `rg` it for the module name |
 | `scripts/README.md` | 52,716 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,453 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |

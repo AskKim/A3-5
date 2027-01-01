@@ -14,6 +14,11 @@ import { SpeciesMemoScreen } from '../SpeciesMemoScreen';
 import { makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { formatReadableDate, todayDateIso } from '../../domain/models';
 
+vi.mock('../../app/ModuleHider', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ModuleHider')>();
+  return { ...actual, isAppRouteEnabled: () => true };
+});
+
 const species = makeSpeciesProfile('Rabbit');
 
 function renderMemo(
