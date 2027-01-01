@@ -102,6 +102,8 @@ export function BenchViewModeToggle({
 export interface BenchTableWeightInputProps {
   row: BenchTableRow;
   draft: BenchTableDraftValues;
+  /** Weight unit the draft is typed in; pounds-and-ounces stays a text field. */
+  unit: WeightUnit;
   weightError: string | null;
   placeholder: string;
   className: string;
@@ -200,6 +202,7 @@ export function BenchTableMode({
                     <WeightInput
                       row={row}
                       draft={draft}
+                      unit={weightUnit}
                       weightError={weightError}
                       placeholder={meta.placeholder}
                       className={`${TABLE_INPUT_CLASS} min-w-[110px] font-mono ${
