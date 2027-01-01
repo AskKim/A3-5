@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Shared types for the bench screen.
+ * PART 2 — FOR AI / DEVELOPERS: Shared types for the bench screen.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */

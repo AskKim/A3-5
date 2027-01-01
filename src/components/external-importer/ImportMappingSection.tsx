@@ -1,4 +1,8 @@
 /**
+ * PART 1 — FOR HUMANS: Column mapping section for external imports.
+ * PART 2 — FOR AI / DEVELOPERS: Column mapping section for external imports.
+ */
+/**
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
