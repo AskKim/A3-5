@@ -216,7 +216,7 @@ inventory of every entry in `scripts/gates.json` and where each one gets the fac
 | `verify:landing-merge` | `JSON.parse` of `merge-integrity.json` plus git merge history | not a shipped fact | Process and history. |
 | `verify:memory` | Imports policy modules, runs a real vitest adapter suite, `JSON.parse` of the budget; scans `sqliteSnapshotReaders.ts` for SQL markers | config-loaded + build-derived + text-with-a-reason | Step 5 checks the SQL projection text; step 6 proves the same cap by running the adapter. |
 | `verify:wire` | Reads and parses `docs/agent/team/wire/*.md` | not a shipped fact | Team log. |
-| `verify:wire-index` | Regenerates and compares the wire `INDEX.md` | not a shipped fact | Generated docs index. |
+| `wire:index` | Regenerates and compares the wire `INDEX.md` | not a shipped fact | Generated docs index. |
 | `verify:ask-index` | Regenerates and compares the ask `INDEX.md` | not a shipped fact | Generated docs index. |
 | `verify:agent-index` | Reads state pages, `docs/README.md` entries and rule pages | not a shipped fact | Documentation index. |
 | `verify:workflows-catalog` | Parses workflow YAML comment paragraphs and compares generated `src/app/adminWorkflows.ts` | text-with-a-reason | The workflow YAML comments are the source of the shipped Admin catalog text; there is no build-derived source for the prose. |

@@ -42,7 +42,7 @@ page: `AskKim/buffy` `agent/archive/state/doc-index-check-2026-12-17.md`.
   (after Nightly Upkeep at 09:17 UTC, off the hour, no cron collision) and `workflow_dispatch`.
 - **Script:** `scripts/check-doc-index.ts`, npm script `check:doc-index`; `--dry-run` prints the
   issue body without calling `gh`. `--gate` (npm script `verify:agent-index`, in
-  `scripts/gates.json` beside `verify:wire-index` and `verify:ask-index`) skips the issue and exits 1
+  `scripts/gates.json` beside `wire:index` and `verify:ask-index`) skips the issue and exits 1
   on any finding, so a new state page with no `docs/README.md` entry fails the landing.
 - **Permissions:** top-level `contents: read`; the job grants `contents: read` and `issues: write`
   and uses only the default `GITHUB_TOKEN`. No branch is written and no repository file is edited.

@@ -298,7 +298,7 @@ function findReaders(root: string, pages: Set<string>): Map<string, string> {
 
   for (const page of pages) {
     if (evidence.has(page)) continue;
-    if (page.startsWith('docs/agent/team/wire/')) add(page, 'check verify:wire / verify:wire-index');
+    if (page.startsWith('docs/agent/team/wire/')) add(page, 'check verify:wire / wire:index');
     else if (page.startsWith('docs/agent/team/ask/')) add(page, 'check verify:ask-index');
     else if (page.startsWith('docs/agent/team/wake/')) add(page, 'check verify:wake-cards');
     else if (page.startsWith('docs/agent/platforms/')) add(page, 'check verify:agent-config');
