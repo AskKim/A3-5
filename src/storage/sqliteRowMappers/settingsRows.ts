@@ -26,6 +26,7 @@ import {
   normalizeWeightUnit,
 } from '../../domain/models';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
+import { sanitizeRecurringChoreDays } from '../../domain/recurringChoreBackup';
 import { getAdjustedNowIsoUtc } from '../storageProtection';
 import { attachUnknownFields, isKnownSettingsField } from '../sqliteRowWriters';
 import type { SqliteRowMapperContext } from './context';
@@ -130,6 +131,7 @@ export function mapSettingsRow(
       typeof extraSettings.dismissedMemoAlertSignatures === 'object'
         ? (extraSettings.dismissedMemoAlertSignatures as Record<string, string>)
         : {},
+    recurringChoreDays: sanitizeRecurringChoreDays(extraSettings.recurringChoreDays),
     allSpeciesMemoText: sanitizeSpeciesMemo(extraSettings.allSpeciesMemoText ?? ''),
     ...(typeof extraSettings.allSpeciesMemoUpdatedAt === 'string' &&
     extraSettings.allSpeciesMemoUpdatedAt.trim()
