@@ -258,7 +258,6 @@ describe('GettingStartedScreen residuals', () => {
 
   it('offers only Rabbit on Quick Start Step 2 and never lets the last one go', () => {
     renderScreen();
-    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     const rabbit = screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement;
     expect(rabbit.checked).toBe(true);
@@ -268,24 +267,17 @@ describe('GettingStartedScreen residuals', () => {
     expect(rabbit.checked).toBe(true);
   });
 
-  it('steps back from the species step and takes the empty and import modes', async () => {
+  it('steps back from Start to Species and takes the empty and import modes', async () => {
     const { onComplete } = renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Back/i }));
-    expect(screen.getByText(/Name your farm/i)).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Rabbit/i })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
-    // Step 2 refuses to continue until a species is ticked; pick one if the default has not landed.
-    const toModes = screen.getByRole('button', { name: /Continue/i });
-    if ((toModes as HTMLButtonElement).disabled) {
-      fireEvent.click(screen.getByRole('checkbox', { name: /Rabbit/i }));
-      await waitFor(() => expect((toModes as HTMLButtonElement).disabled).toBe(false));
-    }
-    fireEvent.click(toModes);
-
     fireEvent.click(await screen.findByRole('radio', { name: /Add your first animal/i }));
     fireEvent.click(screen.getByRole('radio', { name: /Explore with a sample herd/i }));
     fireEvent.click(screen.getByRole('radio', { name: /Import my records/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     fireEvent.click(screen.getByRole('button', { name: /Finish and open Import/i }));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalled());
@@ -296,7 +288,6 @@ describe('GettingStartedScreen residuals', () => {
 
   it('warns an over-budget device and keeps Rabbit only', async () => {
     renderScreen({ deviceCapability: capabilityWithBudget(100) });
-    fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
     expect((screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement).disabled).toBe(true);
     const toModes = screen.getByRole('button', { name: /Continue/i });
     await waitFor(() => expect((toModes as HTMLButtonElement).disabled).toBe(false));
