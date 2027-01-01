@@ -7,7 +7,7 @@
  *
  * Strictly Opt-In & Offline-Safe Weekly Weather Forecast Client (`src/storage/weatherForecast.ts`).
  *
- * - Honors Manual App Offline Mode & `navigator.onLine` via `getConnectivitySnapshot()`.
+ * - Honors Pause App Updates & `navigator.onLine` via `getConnectivitySnapshot()`.
  * - Uses keyless Open-Meteo public endpoints with a bounded 6s `AbortController` timeout.
  * - Caches the latest 7-day forecast in `localStorage` so previously fetched forecasts stay
  *   available offline without any background polling.
@@ -143,7 +143,7 @@ export async function searchWeatherLocations(
       results: [],
       offline: true,
       error: conn.manualOffline
-        ? 'Manual App Offline Mode is enabled. Disable it in Development to search locations, or enter coordinates manually.'
+        ? 'Pause App Updates is on. Turn it off in Development to search locations, or enter coordinates manually.'
         : 'Device is offline. You can still enter latitude/longitude manually or use your cached location.',
     };
   }
@@ -239,7 +239,7 @@ export async function fetchWeeklyWeatherForecast(params: {
       bundle: cached,
       source: 'offline',
       message: conn.manualOffline
-        ? 'Manual App Offline Mode active — weather fetch paused.'
+        ? 'Pause App Updates is on — weather fetch paused.'
         : 'Offline — showing last cached forecast if available.',
     };
   }

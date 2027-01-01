@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Decides whether the app is online or offline, runs the Manual Offline Mode switch and the connection probe, and tracks clock skew.
+ * PART 1 — FOR HUMANS: Decides whether the app is online or offline, runs the Pause App Updates switch and the connection probe, and tracks clock skew.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Manual Offline Mode toggle, connectivity probe, clock-skew recording and the connectivity React
+ * Pause App Updates toggle, connectivity probe, clock-skew recording and the connectivity React
  * hooks. Split unchanged out of `storageProtection.ts`, which re-exports every public symbol.
  */
 
@@ -19,7 +19,7 @@ import {
 import { scopeStorageKey } from '../storageNamespace';
 import { readStored, writeStored } from './shared';
 
-// Manual Offline Mode Toggle & Timed Connectivity Probe
+// Pause App Updates Toggle & Timed Connectivity Probe
 const MANUAL_OFFLINE_STORAGE_KEY = scopeStorageKey('pedigree_manual_offline_v1');
 /** Skew above this is surfaced to the user as a clock warning. */
 export const CLOCK_DRIFT_WARNING_THRESHOLD_MS = 5 * 60_000; // 5 minutes
@@ -139,7 +139,7 @@ export function recordAcceptedResponseDateSkew(
   return recordServerDateHeaderSkew(response.headers?.get?.('date'));
 }
 
-/** Snapshot of effective connectivity, manual offline mode and probe state. */
+/** Snapshot of effective connectivity, Pause App Updates and probe state. */
 export function getConnectivitySnapshot(): ConnectivityStatusSnapshot {
   let simulatedOffline = false;
   // Admin simulation only. Vite folds this block out of a keeper build.
@@ -184,22 +184,22 @@ function notifyConnectivityListeners(): void {
 }
 
 /** True when the user forced offline mode. */
-/** Online only when the browser is online and manual offline mode is off. */
+/** Online only when the browser is online and Pause App Updates is off. */
 /** One shared keeper sentence for every refused outside link while offline. */
-export const MANUAL_OFFLINE_LINK_MESSAGE = 'Turn off Manual Offline Mode to open links.';
-export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Manual Offline Mode to sync Calendar.';
-export const MANUAL_OFFLINE_OCR_MESSAGE = 'Turn off Manual Offline Mode to download the scan engine.';
+export const MANUAL_OFFLINE_LINK_MESSAGE = 'Turn off Pause App Updates to open links.';
+export const GOOGLE_CALENDAR_OFFLINE_MESSAGE = 'Turn off Pause App Updates to sync Calendar.';
+export const MANUAL_OFFLINE_OCR_MESSAGE = 'Turn off Pause App Updates to download the scan engine.';
 
 export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;
 }
 
-/** NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode. */
+/** NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Pause App Updates. */
 export function isOfflineNow(): boolean {
   return !getEffectiveOnlineStatus();
 }
 
-/** True while the browser has a connection, even with Manual Offline Mode on (keeper click paths). */
+/** True while the browser has a connection, even with Pause App Updates on (keeper click paths). */
 export function getBrowserOnlineStatus(): boolean {
   return getConnectivitySnapshot().navigatorOnline;
 }
@@ -212,7 +212,7 @@ export function markNetworkUnreachable(): void {
   notifyConnectivityListeners();
 }
 
-/** Tells the controlling service worker whether Manual Offline Mode is on (OFFLINE-NET-1). */
+/** Tells the controlling service worker whether Pause App Updates is on (OFFLINE-NET-1). */
 function notifyServiceWorkerManualOffline(enabled: boolean): void {
   const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
   if (!sw) return;
@@ -227,18 +227,18 @@ function notifyServiceWorkerManualOffline(enabled: boolean): void {
   if (sw.controller) sw.controller.postMessage({ type: 'OFFLINE', on: enabled });
 }
 
-/** Toggles manual offline mode for the session and notifies subscribers. */
+/** Toggles Pause App Updates for the session and notifies subscribers. */
 export function setManualOfflineMode(enabled: boolean): void {
   manualOfflineState = Boolean(enabled);
   writeStored(MANUAL_OFFLINE_STORAGE_KEY, manualOfflineState ? 'true' : 'false');
   if (manualOfflineState) {
-    probeDetailState = 'Manual App Offline Mode active.';
+    probeDetailState = 'Pause App Updates is on.';
   } else {
     if (probeStatusState === 'unreachable') {
       probeStatusState = 'idle';
     }
     // NETWORK-GAIN-LOSS-1: turning the switch off clears the active-mode notice even when no
-    // probe ran in between, so the screen never keeps saying manual offline is still active.
+    // probe ran in between, so the screen never keeps saying Pause App Updates is still on.
     probeDetailState = '';
   }
   notifyServiceWorkerManualOffline(manualOfflineState);
@@ -365,7 +365,7 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
       };
       window.addEventListener('online', handleBrowserOnline);
       window.addEventListener('offline', handleBrowserOffline);
-      // NETWORK-GAIN-LOSS-1-V: another tab toggled Manual Offline Mode. The `storage` event is
+      // NETWORK-GAIN-LOSS-1-V: another tab toggled Pause App Updates. The `storage` event is
       // the only notice this tab gets, so follow it, tell the worker and wake the subscribers.
       window.onstorage = (event) => {
         if (event.key === MANUAL_OFFLINE_STORAGE_KEY) {

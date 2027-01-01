@@ -434,7 +434,7 @@ function renderHealthPanel() {
       speciesName={speciesProfile.name}
       onStatusNotice={vi.fn()}
       isOnline
-      offlineLinkMessage="Turn off Manual Offline Mode to open links."
+      offlineLinkMessage="Turn off Pause App Updates to open links."
       vetDocs={vetDocsPort}
       openExternalUrl={(url, purpose) => Boolean(healthMocks.openExternalUrl(url, purpose))}
       downloadPdf={(name, blob) => healthMocks.downloadBlobDirect(name, blob)}

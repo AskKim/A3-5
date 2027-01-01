@@ -249,7 +249,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(stamp.textContent).not.toMatch(/up to date|checked just now/i);
   });
 
-  it('says it could not check while Manual Offline Mode is on without calling build.json (NETWORK-GAIN-LOSS-1-T)', async () => {
+  it('says it could not check while Pause App Updates is on without calling build.json (NETWORK-GAIN-LOSS-1-T)', async () => {
     setManualOfflineMode(true);
     const fetchMock = vi.fn(async () => jsonResponse(matchingManifest()));
     vi.stubGlobal('fetch', fetchMock);

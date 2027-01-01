@@ -57,7 +57,7 @@ describe('SafetyBackupFailedError', () => {
 });
 
 describe('platform probes', () => {
-  it('reports browser connectivity separately from Manual Offline Mode', () => {
+  it('reports browser connectivity separately from Pause App Updates', () => {
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
     expect(getBrowserOnlineStatus()).toBe(true);
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
