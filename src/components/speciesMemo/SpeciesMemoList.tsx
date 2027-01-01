@@ -7,14 +7,20 @@
  * Presentational component module; state and handlers stay in its host or hook.
  */
 import { CheckSquare, Square } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { parseMemoBlocks } from '../../domain/speciesMemo';
 import { renderInlineTokens } from './inlineTokens';
 import { CLASSES } from './shared';
 import type { SpeciesMemoScreenState } from './useSpeciesMemoScreen';
+const ReadAloudControl = lazy(() => import('../ReadAloudControl'));
 export function SpeciesMemoList(targetName: string, draft: string, handleTogglePreviewChecklist: SpeciesMemoScreenState[29]) {
   const blocks = parseMemoBlocks(draft);
   return (
-    <div className="p-4 sm:p-6 min-h-[340px]">
+    <div className="min-h-[340px]">
+      <Suspense fallback={null}>
+        <ReadAloudControl text={draft} />
+      </Suspense>
+      <div className="p-4 sm:p-6">
       {blocks.length === 0 ? (
         <p className="text-sm text-[var(--workspace-muted)] italic">
           Nothing written in {targetName} Memo Pad yet. Switch to Write to add an entry.
@@ -76,6 +82,7 @@ export function SpeciesMemoList(targetName: string, draft: string, handleToggleP
           })}
         </div>
       )}
+      </div>
     </div>
   );
 }

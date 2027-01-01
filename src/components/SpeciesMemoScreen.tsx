@@ -38,8 +38,8 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
             </h1>
             <p className={CLASSES.k}>
               {isAllSpecies
-                ? 'Permanent local scratch pad shared across every species on this device. Saved automatically on this device.'
-                : `Permanent local scratch pad for ${speciesProfile.name.toLowerCase()} notes, feed ratios, show reminders, and quick checklists. Saved automatically on this device.`}
+                ? 'Local scratch pad shared by every species. Saves automatically.'
+                : `Local scratch pad for ${speciesProfile.name.toLowerCase()} notes and checklists. Saves automatically.`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 max-w-full">
