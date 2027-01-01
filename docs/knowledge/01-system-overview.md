@@ -101,14 +101,14 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1474 TypeScript/TSX/CSS files, 296,387 lines.
+- **Source files:** 1474 TypeScript/TSX/CSS files, 296,391 lines.
 - **Tests:** 1154 test files, 329,607 lines, run by Vitest.
 - **Module split:** 1573 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1460 content-specific modules.
 - **npm scripts:** 114 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 746 | 132,958 |
+| `src/components/` | 746 | 132,962 |
 | `src/domain/` | 386 | 93,234 |
 | `src/storage/` | 114 | 27,117 |
 | `src/hooks/` | 131 | 23,497 |
@@ -152,5 +152,5 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 - **Canonical `/grill-me` specs:** `AskKim/buffy` `PRODUCT_CHARTER.md`, `AskKim/buffy` `specs/BARN_UX_SPEC.md`, `AskKim/buffy` `specs/LOSSLESS_IMPORTS_SPEC.md`, `AskKim/buffy` `specs/BACKUP_RECOVERY_SPEC.md`, `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`, `AskKim/buffy` `specs/SPECIES_AND_SHARING_SPEC.md`, `AskKim/buffy` `CONTRIBUTING_VISION.md`.
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
-engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
+engine/features/app layers, 06 the build and the shells, 07 the engineering system and every
 dependency, 08 the bugs that shaped the rules, and 09 the evaluation this document was written from.
