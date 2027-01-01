@@ -409,7 +409,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const [openAllSpeciesMemo, setRouteWithMemoReset, task] = useMemoAndTaskActions(
     sliceCorePorts, entityCrudPorts, adapterRef, snapshot, pendingCalendarSync,
     setPendingCalendarSync, setGoogleSyncBusy, setGoogleAuthConnected, setGoogleUserEmail,
-    setGoogleCalendars, setErrorMessage, setMemoScope, setRoute
+    setGoogleCalendars, setErrorMessage, setStatusMessage, setMemoScope, setRoute
   );
 
   // =============================================================================================

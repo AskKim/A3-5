@@ -10,6 +10,7 @@
  */
 
 import type { ComponentProps } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import type { RouteRenderContext, RouteView } from './types';
 
@@ -28,7 +29,7 @@ export const growthRoute = {
       onConsumePreselectedAnimalIds={() => store.setPreselectedGrowthAnimalIds(null)}
       onSaveTargetWeightCurve={store.updateSpeciesTargetWeightCurve}
       onBackToBreeding={() => navigate('breeding')}
-      onGoToHerd={() => navigate('herd')}
+      onGoToHerd={isAppRouteEnabled('herd') ? () => navigate('herd') : undefined}
     />
   ),
 } as const satisfies RouteView;

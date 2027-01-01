@@ -630,8 +630,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     isAppRouteEnabled(store.route) || store.route === "admin"
       ? store.route
       : ROUTES.home;
-  const setRoute = (next: WorkspaceRoute) =>
-    setStoredRoute(isAppRouteEnabled(next) || next === "admin" ? next : ROUTES.home);
+  const setRoute = (next: WorkspaceRoute) => setStoredRoute(next);
   // DEFECT "WIZARD SWALLOWS DEEP LINKS": Getting Started used to own the first run on every route,
   // so `/herd/` and `/breeding/` opened on the welcome screen and the visitor never saw the page
   // asked for. The wizard lives at the root now; every other route renders its own screen and

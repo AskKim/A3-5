@@ -19,6 +19,7 @@
  */
 
 import type { ComponentProps } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { todayDateIso } from '../../domain/models';
 import type { RouteRenderContext, RouteView } from './types';
@@ -43,8 +44,8 @@ export const eLegsRoute = {
         store.setSelectedAnimalId(animalId);
         navigate('herd');
       }}
-      onGoToHerd={() => navigate('herd')}
-      onAddRabbit={() => navigate('herd')}
+      onGoToHerd={isAppRouteEnabled('herd') ? () => navigate('herd') : undefined}
+      onAddRabbit={isAppRouteEnabled('herd') ? () => navigate('herd') : undefined}
       onSaveShow={store.saveShow}
       onLogCareEntry={store.addCareLog}
     />

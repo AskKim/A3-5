@@ -10,6 +10,7 @@
  * `[openAllSpeciesMemo, setRouteWithMemoReset, task]` as a tuple.
  */
 import { useCallback, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { PendingGoogleCalendarSync } from '@askkim/pedigree-calendar/calendarExport';
 import type { GoogleCalendarOption } from '../../app/pedigreeCalendarClient';
@@ -17,6 +18,7 @@ import type { EntityCrudPorts } from './entityCrudController';
 import type { SliceCorePorts } from './slicePorts';
 import type { TaskCalendarAdapterPort } from './taskCalendarActionDeps';
 import type { WorkspaceRoute } from './workspaceRoutes';
+import { explainUnavailableRouteHint } from './deepLinkRouteNotice';
 import { useTaskCalendarActions } from './useTaskCalendarActions';
 
 export function useMemoAndTaskActions(
@@ -31,6 +33,7 @@ export function useMemoAndTaskActions(
   setGoogleUserEmail: (email: string | null) => void,
   setGoogleCalendars: (calendars: GoogleCalendarOption[]) => void,
   setErrorMessage: (message: string | null) => void,
+  setStatusMessage: Dispatch<SetStateAction<string | null>>,
   setMemoScope: Dispatch<SetStateAction<'species' | 'all'>>,
   setRoute: Dispatch<SetStateAction<WorkspaceRoute>>
 ) {
@@ -38,10 +41,18 @@ export function useMemoAndTaskActions(
     setMemoScope('all');
     setRoute('memo');
   }, []);
-  const setRouteWithMemoReset = useCallback((next: WorkspaceRoute) => {
-    setMemoScope('species');
-    setRoute(next);
-  }, []);
+  const setRouteWithMemoReset = useCallback(
+    (next: WorkspaceRoute) => {
+      setMemoScope('species');
+      if (next !== 'admin' && !isAppRouteEnabled(next)) {
+        setStatusMessage(explainUnavailableRouteHint(next));
+        setRoute('home');
+        return;
+      }
+      setRoute(next);
+    },
+    [setMemoScope, setRoute, setStatusMessage]
+  );
   const task = useTaskCalendarActions({
     ...sliceCorePorts,
     entityCrudPorts,
