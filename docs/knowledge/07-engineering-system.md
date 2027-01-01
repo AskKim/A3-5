@@ -435,7 +435,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,659 |
+| `docs/knowledge/07-engineering-system.md` | 45,660 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,203 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
@@ -456,7 +456,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,099 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,068 |
 | `docs/agent/rules/MEASURING.md` | 24,176 |
-| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 9,319 |
+| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 10,767 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
 | `docs/agent/rules/NIGHTLY_UPKEEP.md` | 2,423 |
 | `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,717 |
