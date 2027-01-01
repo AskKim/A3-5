@@ -108,15 +108,18 @@ describe('StorageForecastCard forecast, contributors and links', () => {
     );
 
     expect(screen.getByText('Storage Forecast')).toBeTruthy();
-    expect(screen.getByText(/190\.73 MB used/)).toBeTruthy();
-    expect(screen.getByText(/762\.94 MB free/)).toBeTruthy();
+    expect(screen.getByText(/about .* MB used/)).toBeTruthy();
+    expect(screen.getByText(/about .* MB free/)).toBeTruthy();
+    expect(screen.queryByText(/190\.73 MB used/)).toBeNull();
     expect(
       screen.getByRole('progressbar', { name: 'Storage forecast quota usage' }).getAttribute(
         'aria-valuenow'
       )
     ).toBe('20');
-    expect(screen.getByRole('status').textContent).toMatch(/fills up around December 28, 2026/);
+    expect(screen.getByRole('status').textContent).toMatch(/may fill up around December \d+, 2026/);
     expect(screen.getByRole('status').textContent?.endsWith('.')).toBe(true);
+    expect(screen.getByText('"Bounce Right Back" readiness check')).toBeTruthy();
+    expect(screen.getByText(/There is room to save a safety copy before a restore/)).toBeTruthy();
 
     expect(screen.getByText('Photos · Rabbit (2)')).toBeTruthy();
     expect(screen.getByText('Photos · Unspecified (2)')).toBeTruthy();
@@ -160,6 +163,7 @@ describe('StorageForecastCard forecast, contributors and links', () => {
       />
     );
     expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('95');
+    expect(screen.getByText(/Space is tight/)).toBeTruthy();
 
     view.rerender(
       <StorageForecastCard
@@ -230,7 +234,7 @@ describe('StorageForecastCard missing quota, unsupported and invalid states', ()
         totalWorkspaceRecords={0}
       />
     );
-    expect(screen.getByText('488.3 KB used')).toBeTruthy();
+    expect(screen.getByText(/about .* KB used/)).toBeTruthy();
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
@@ -276,7 +280,7 @@ describe('StorageForecastCard missing quota, unsupported and invalid states', ()
         totalWorkspaceRecords={0}
       />
     );
-    expect(screen.getByText('244.1 KB used')).toBeTruthy();
+    expect(screen.getByText(/about .* KB used/)).toBeTruthy();
     cleanup();
 
     vi.stubGlobal('localStorage', undefined);

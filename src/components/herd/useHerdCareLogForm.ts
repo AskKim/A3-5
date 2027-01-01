@@ -8,12 +8,15 @@
 
 import { useRef, useState } from 'react';
 import { useDefaultDateIso, useTodayDateIso } from '../../hooks/useTodayDateIso';
-import type { CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
+import { generateUuid, type CareLogType, type UltrasoundResult, type WeightUnit } from '../../domain/models';
 
 export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
   const todayIso = useTodayDateIso();
   const [showLogForm, setShowLogForm] = useState(false);
   const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
+  // A new care log gets its id once. A retry after a partly saved attempt then names the log that
+  // already landed, so the save updates it instead of adding a second one.
+  const [newCareLogId, setNewCareLogId] = useState(() => generateUuid());
   const editingCareLogBaseRevRef = useRef<number | null>(null);
   const [logType, setLogType] = useState<CareLogType>('Weight Check');
   const [logTitle, setLogTitle] = useState('');
@@ -34,6 +37,7 @@ export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
 
   const resetLogFields = () => {
     setEditingCareLogId(null);
+    setNewCareLogId(generateUuid());
     setLogType('Weight Check');
     resetLogDateIso();
     setLogTitle('');
@@ -88,5 +92,6 @@ export function useHerdCareLogForm(effectiveWeightUnit: WeightUnit) {
     logUltrasoundFetalCount,
     setLogUltrasoundFetalCount,
     resetLogFields,
+    newCareLogId,
   ] as const;
 }

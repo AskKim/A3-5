@@ -16,14 +16,23 @@ import type { ColdStoreIndexEntry } from '../../domain/backupVault';
 import type { WipedStorageRecoveryContext } from '../../app/ports/opfsStorage';
 import type { RollingBackupMeta } from '../../app/ports/storageProtection';
 
-export const readRecoveryKeeperAction = () =>
-  (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
+export const readRecoveryKeeperAction = () => {
+  const field = document.getElementById('keeper-action');
+  return field instanceof HTMLTextAreaElement ? field.value : '';
+};
 export function RecoveryKeeperActionField() {
   return (
-    <label>
-      What were you doing?
-      <textarea id="keeper-action" />
-      Optional. Type what you did. It goes in the report.
+    <label className="block space-y-1 text-xs text-[var(--workspace-ink)]">
+      <span className="font-semibold">What were you doing?</span>
+      <textarea
+        id="keeper-action"
+        maxLength={500}
+        aria-describedby="keeper-action-help"
+        className="w-full min-h-11 px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+      />
+      <span id="keeper-action-help" className="block text-[var(--workspace-muted)]">
+        Optional. Type what you did. It goes in the report.
+      </span>
     </label>
   );
 }

@@ -8,6 +8,7 @@
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { isQuotaExceededError, reportStorageWriteFailure } from '../../app/ports/storageProtection';
 import { hasJsonMagic, hasZipMagic, sanitizeFileName } from '../../domain/inputSanitization';
+import { decodeUtf8 } from '../../utils/es2018Shims';
 
 const ENCRYPTION_PASSPHRASE_MIN_MESSAGE =
   'Enter an encryption passphrase of at least 8 characters before exporting an encrypted backup.';
@@ -57,8 +58,7 @@ export function skippedPhotoNote(count: number | undefined): string {
 
 /** Contents decide the backup kind: SQLite magic, ZIP magic, or a JSON object start. */
 export function sniffBackupBytes(bytes: Uint8Array): 'sqlite' | 'zip' | 'json' | '' {
-  const decoder = new TextDecoder('utf-8');
-  if (bytes.length >= 16 && decoder.decode(bytes.subarray(0, 16)) === 'SQLite format 3\0') {
+  if (bytes.length >= 16 && decodeUtf8(bytes.subarray(0, 16)) === 'SQLite format 3\0') {
     return 'sqlite';
   }
   if (hasZipMagic(bytes)) return 'zip';

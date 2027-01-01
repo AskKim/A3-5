@@ -78,7 +78,7 @@ describe('shortEventLabel', () => {
     expect(shortEventLabel(event({ kind: 'show' }))).toBe('Show');
     expect(shortEventLabel(event({ kind: 'show_deadline' }))).toBe('Entry');
     expect(shortEventLabel(event({ kind: 'task', title: 'Place Nestbox: Cinnamon Hollow Ember' }))).toBe(
-      'Nestbox'
+      'Care'
     );
     expect(
       shortEventLabel(event({ kind: 'task', title: 'Pre-Kindling Health & Bedding Check: Ember' }))

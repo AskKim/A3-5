@@ -31,13 +31,6 @@ export interface GrowthTargetStatusResult {
   shortfallPercent: number;
 }
 
-interface GrowthTargetStatusInput {
-  animal?: { birthDateIso?: unknown; weightGrams?: unknown } | null;
-  targetCurve?: unknown;
-  asOfDate?: unknown;
-  thresholdPercent?: unknown;
-}
-
 /**
  * Returns the animal's status against its target growth curve.
  * Does not mutate the input.

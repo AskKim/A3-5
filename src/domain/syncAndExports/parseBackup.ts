@@ -29,6 +29,10 @@ import {
 import { keepUnknownRawFields, safeId } from '../workspaceBackupParsing/shared';
 import { moveTransferSpeciesMemoToAnimalNote } from './speciesBackup';
 
+/** Plain words for a file that was written without photo image data. */
+export const PHOTOS_OMITTED_WARNING =
+  'This file was saved without photos, so it holds no photo images. Every other record was read.';
+
 /**
  * Parses both current (`v5`) and legacy Kotlin demo (`v3`/`v4`) JSON backups into a normalized
  * `WorkspaceSnapshot`, automatically upgrading `earTag` -> `tattoo`, epoch millis -> ISO dates,
@@ -70,6 +74,9 @@ export function parseWorkspaceBackupJsonWithStamp(
   const speciesProfiles = parseWorkspaceBackupSpeciesProfiles(raw, ts);
   const readWarnings: string[] = [];
   if (integrity === 'unsealed') readWarnings.push(BACKUP_UNSEALED_WARNING);
+  // A records-only file and a lighter-tier sync file carry no photo image data. Say so, so an
+  // empty gallery after a restore is never read as lost photos.
+  if (raw.photosOmitted === true) readWarnings.push(PHOTOS_OMITTED_WARNING);
   const animals = parseWorkspaceBackupAnimals(raw, ts, readWarnings);
   const animalById = new Map(animals.map((a) => [a.id, a]));
 

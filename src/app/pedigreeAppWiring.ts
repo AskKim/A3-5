@@ -246,7 +246,7 @@ export function initializePedigreeRuntimeDefaults(bridge?: IPlatformBridge): IPl
   setGoogleCalendarClientHooksLoader(() => ({
     onDiagnosticEvent: (entry) => logDiagnosticEvent(entry),
     onServerDateHeader: (dateHeader) => recordServerDateHeaderSkew(dateHeader),
-    isOnline: () => getBrowserOnlineStatus(),
+    isOnline: getEffectiveOnlineStatus,
     resolveOAuthRedirectUri: (webRedirectUri) =>
       resolveOAuthRedirectUri(webRedirectUri, activeBridge.getCapabilities().shell === 'android-webview'),
   }));

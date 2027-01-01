@@ -20,9 +20,9 @@
  *   1. the tree — `git status --porcelain=v1 -uall --ignored=matching`, so an untracked file and an
  *      ignored-but-present file (a downloaded backup, a `shots/` folder) are both seen;
  *   2. the branch — `git diff --name-status --diff-filter=A <merge-base origin/main HEAD>..HEAD`, so an
- *      artifact already committed on this branch is named too. In a shallow clone, or with no
- *      `origin/main`, this leg prints that it was skipped and the tree leg still runs; a skipped leg is
- *      never counted as a pass of it.
+ *      artifact already committed on this branch is named too. If `origin/main` is missing (a shallow
+ *      CI checkout), the check fetches main and HEAD once at depth 200 and tries again; if that fails,
+ *      the leg prints that it was skipped and the tree leg still runs. A skipped leg is never counted as a pass.
  *
  * The patterns are about what a test or browser run makes, not about whole folders. An exemption is a
  * path prefix with a reason a reader can decide on, in the same spirit as the boot-entry allowlist: a
@@ -180,10 +180,27 @@ function treeCandidates(): string[] {
 
 /** Leg 2: files this branch adds, which a landing would carry even when the tree is clean. */
 function branchCandidates(): { paths: string[]; skippedReason?: string } {
-  let base: string;
-  try {
-    base = git(['merge-base', 'origin/main', 'HEAD']).trim();
-  } catch {
+  const mergeBase = (): string | null => {
+    try {
+      return git(['merge-base', 'origin/main', 'HEAD']).trim();
+    } catch {
+      // Absence is the answer: no merge base means the caller tries the fetch, then prints the skip.
+      return null;
+    }
+  };
+  let base = mergeBase();
+  if (!base) {
+    try {
+      // CI checks out a depth-1 branch without an origin/main ref. Fetch main to create the ref and
+      // HEAD to deepen the branch tip; one fetch at depth 200 lets the merge-base run.
+      const head = git(['rev-parse', 'HEAD']).trim();
+      git(['fetch', '--no-tags', '--depth=200', 'origin', '+refs/heads/main:refs/remotes/origin/main', head]);
+    } catch {
+      // Best-effort fetch: the caller prints the existing failure message with the commands to run.
+    }
+    base = mergeBase();
+  }
+  if (!base) {
     // No merge base means no comparison is possible; the caller prints the skip, so this is not silent.
     return { paths: [], skippedReason: 'shallow clone or no origin/main: the branch leg cannot run — fetch deeper (git fetch --unshallow, or git fetch --depth=200 origin) and re-run' };
   }

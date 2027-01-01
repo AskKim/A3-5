@@ -19,6 +19,7 @@
 import { ArrowLeft, BookOpen, FileText } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { MarkdownLite } from './MarkdownLite';
+import { getEffectiveOnlineStatus } from '../app/PlatformBridgeContext';
 
 interface TeamworkViewerPageProps {
   onBackToAdmin: () => void;
@@ -57,7 +58,7 @@ export function TeamworkViewerPage({ onBackToAdmin }: TeamworkViewerPageProps) {
     let cancelled = false;
     setContent(null);
     setError(null);
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (!getEffectiveOnlineStatus()) {
       setError('You are offline. Connect to the internet to load this team file.');
       return () => {
         cancelled = true;

@@ -106,6 +106,9 @@ export function BackupDrillReminderStrip({
             A quick read-only check shows your latest backup opens cleanly. Your live herd is never
             changed.
           </p>
+          <p className="text-sm text-[var(--workspace-muted)]">
+            Off-device: iPhone/iPad iOS Safari Save to Files, AirDrop, or Email to yourself; Android SD/USB; Windows Downloads to USB.
+          </p>
         </div>
       </div>
 

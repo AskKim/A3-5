@@ -34,6 +34,7 @@ import {
 } from '../app/ports/diagnostics';
 import type { buildSupportMailtoHref as BuildSupportMailtoHrefFn } from '../domain/supportBundleText';
 import {
+  isOfflineNow,
   listRollingSnapshotBackups,
   loadRollingSnapshotBackup,
 } from '../app/ports/storageProtection';
@@ -47,7 +48,7 @@ import { routeHrefFor } from '@domain/routePaths';
 const SHARE_CANCELLED_MESSAGE = 'Share sheet canceled — no file was saved.';
 const CRASH_RESET_OFFLINE_MESSAGE =
   'This reset needs the network and the records on this device are safe, so reconnect and try again.';
-const isNavigatorOffline = (): boolean => navigator.onLine === false;
+const isRescueOffline = (): boolean => isOfflineNow();
 const CN0 = 'bg-(--workspace-canvas,#f2e9da)';
 const CN1 = 'disabled:opacity-50';
 const CN2 = 'font-semibold';
@@ -426,7 +427,7 @@ export class CrashErrorBoundary extends React.Component<
               onClick={async () => {
                 const showOffline = () =>
                   this.setState({ busy: false, feedback: CRASH_RESET_OFFLINE_MESSAGE });
-                if (isNavigatorOffline()) {
+                if (isRescueOffline()) {
                   showOffline();
                   return;
                 }
@@ -434,7 +435,7 @@ export class CrashErrorBoundary extends React.Component<
                 try {
                   await purgeStaleBrowserCaches();
                 } finally {
-                  if (isNavigatorOffline()) {
+                  if (isRescueOffline()) {
                     showOffline();
                   } else {
                     getDiagnosticsPort().markCleanSessionExit();

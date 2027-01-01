@@ -293,3 +293,148 @@ export function analyzePedigreeTree(
     subjectKnown3Gen,
   };
 }
+
+
+// ---------------------------------------------------------------------------------------------
+// Pedigree detective (T5-07b). Read-only: it reports what looks wrong with parent links and dates
+// and never changes an animal. `isDeletedAnimalStub` keeps a delete marker out of the reports.
+
+export type PedigreeFindingKind =
+  | 'missing-sire'
+  | 'missing-dam'
+  | 'self-parent'
+  | 'birth-before-parent'
+  | 'duplicate-tattoo';
+
+export interface PedigreeFinding {
+  readonly kind: PedigreeFindingKind;
+  /** The animal the finding is about. */
+  readonly animalId: string;
+  /** The other animals involved, if any, for a one-tap jump. */
+  readonly involvedIds: readonly string[];
+  /** One plain sentence the keeper can act on. */
+  readonly sentence: string;
+}
+
+const PEDIGREE_FINDING_ORDER: Readonly<Record<PedigreeFindingKind, number>> = {
+  'missing-sire': 0,
+  'missing-dam': 1,
+  'self-parent': 2,
+  'birth-before-parent': 3,
+  'duplicate-tattoo': 4,
+};
+
+function detectiveName(animal: Animal): string {
+  const name = (animal.name ?? '').trim();
+  const tattoo = (animal.tattoo ?? '').trim();
+  if (name && tattoo) return `${name} (${tattoo})`;
+  return name || tattoo || animal.id;
+}
+
+function detectiveDay(value: string | undefined): number | null {
+  const text = (value ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+  const time = Date.parse(`${text}T00:00:00Z`);
+  return Number.isFinite(time) ? time : null;
+}
+
+/**
+ * Every pedigree finding in the herd, sorted so the same herd always produces the same list.
+ * The input array and every animal in it are only read.
+ */
+export function findPedigreeFindings(animals: readonly Animal[]): readonly PedigreeFinding[] {
+  const byId = new Map<string, Animal>();
+  for (const animal of animals) {
+    if (!isDeletedAnimalStub(animal)) byId.set(animal.id, animal);
+  }
+
+  const findings: PedigreeFinding[] = [];
+  const tattooGroups = new Map<string, Animal[]>();
+
+  for (const animal of animals) {
+    if (isDeletedAnimalStub(animal)) continue;
+
+    const sireId = (animal.sireId ?? '').trim();
+    const damId = (animal.damId ?? '').trim();
+    const birthDay = detectiveDay(animal.birthDateIso);
+
+    const parentCases: ReadonlyArray<{
+      readonly kind: PedigreeFindingKind;
+      readonly missingKind: PedigreeFindingKind;
+      readonly role: string;
+      readonly parentId: string;
+    }> = [
+      { kind: 'self-parent', missingKind: 'missing-sire', role: 'sire', parentId: sireId },
+      { kind: 'self-parent', missingKind: 'missing-dam', role: 'dam', parentId: damId },
+    ];
+
+    for (const parentCase of parentCases) {
+      if (!parentCase.parentId) continue;
+      if (parentCase.parentId === animal.id) {
+        findings.push({
+          kind: parentCase.kind,
+          animalId: animal.id,
+          involvedIds: [animal.id],
+          sentence: `${detectiveName(animal)} is listed as its own ${parentCase.role}. Pick the real ${parentCase.role}.`,
+        });
+        continue;
+      }
+      const parent = byId.get(parentCase.parentId);
+      if (!parent) {
+        findings.push({
+          kind: parentCase.missingKind,
+          animalId: animal.id,
+          involvedIds: [parentCase.parentId],
+          sentence: `${detectiveName(animal)} points to a ${parentCase.role} that is not in the herd any more.`,
+        });
+        continue;
+      }
+      const parentBirth = detectiveDay(parent.birthDateIso);
+      if (birthDay !== null && parentBirth !== null && birthDay < parentBirth) {
+        findings.push({
+          kind: 'birth-before-parent',
+          animalId: animal.id,
+          involvedIds: [parent.id],
+          sentence: `${detectiveName(animal)} was born before its ${parentCase.role} ${detectiveName(parent)}. Check both birth dates.`,
+        });
+      }
+    }
+
+    const tattoo = (animal.tattoo ?? '').trim().toLowerCase();
+    if (tattoo) {
+      const key = `${(animal.species ?? '').trim().toLowerCase()}|${tattoo}`;
+      const group = tattooGroups.get(key);
+      if (group) group.push(animal);
+      else tattooGroups.set(key, [animal]);
+    }
+  }
+
+  for (const group of tattooGroups.values()) {
+    if (group.length < 2) continue;
+    const names = group.map((animal) => detectiveName(animal)).join(', ');
+    for (const animal of group) {
+      const others = group.filter((other) => other.id !== animal.id).map((other) => other.id);
+      findings.push({
+        kind: 'duplicate-tattoo',
+        animalId: animal.id,
+        involvedIds: others,
+        sentence: `More than one ${(animal.species || 'animal').toLowerCase()} carries the tattoo number ${animal.tattoo.trim()}: ${names}.`,
+      });
+    }
+  }
+
+  findings.sort((left, right) => {
+    const kindDelta = PEDIGREE_FINDING_ORDER[left.kind] - PEDIGREE_FINDING_ORDER[right.kind];
+    if (kindDelta !== 0) return kindDelta;
+    return left.animalId.localeCompare(right.animalId);
+  });
+
+  return Object.freeze(findings.map((finding) => Object.freeze(finding)));
+}
+
+/** Plain sentences for a review list, in the same order as the findings. */
+export function describePedigreeFindings(
+  findings: readonly PedigreeFinding[]
+): readonly string[] {
+  return findings.map((finding) => finding.sentence);
+}

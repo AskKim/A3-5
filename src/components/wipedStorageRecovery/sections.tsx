@@ -174,8 +174,8 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
                 onClick={() => void restoreRecoveryRolling(rb.key)}
                 className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl text-xs ${CN6} ${CN4} inline-flex ${CN7} ${CN5} gap-2 ${
                   !latest && idx === 0
-                    ? 'bg-[var(--workspace-sage)] ${CN1} hover:opacity-95'
-                    : 'border border-[var(--workspace-border)] ${CN3} hover:bg-[var(--workspace-subtle)]'
+                    ? `bg-[var(--workspace-sage)] ${CN1} hover:opacity-95`
+                    : `border border-[var(--workspace-border)] ${CN3} hover:bg-[var(--workspace-subtle)]`
                 }`}
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />

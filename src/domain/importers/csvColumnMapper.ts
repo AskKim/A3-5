@@ -12,6 +12,7 @@
  */
 
 import { isSafeRecordKey, sanitizeSingleLineText } from '../inputSanitization';
+import { CUSTOM_FIELD_CSV_PREFIX } from '../customSpeciesFields';
 import { normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
 import type {
   CsvColumnMappingSelection,
@@ -526,6 +527,16 @@ export function resolveCsvColumnAssignments(
             ? CSV_REBUILT_COLUMN_REASONS[normalizedKey]
             : undefined)
         : undefined;
+    // The app's own roster writes species custom fields as `custom:<id>`. They are data, not
+    // unknown columns: keep the id so the reader saves each value back on the animal.
+    const customFieldId =
+      !assignedField &&
+      override !== '__ignore__' &&
+      !rebuiltReason &&
+      header.startsWith(CUSTOM_FIELD_CSV_PREFIX) &&
+      header.length > CUSTOM_FIELD_CSV_PREFIX.length
+        ? header.slice(CUSTOM_FIELD_CSV_PREFIX.length)
+        : undefined;
 
     columns.push({
       header,
@@ -536,6 +547,7 @@ export function resolveCsvColumnAssignments(
       sampleValues,
       ...(weightUnitHint ? { weightUnitHint } : {}),
       ...(rebuiltReason ? { rebuiltByApp: rebuiltReason } : {}),
+      ...(customFieldId ? { customFieldId } : {}),
     });
 
     if (assignedField) {
@@ -564,10 +576,12 @@ export function resolveCsvColumnAssignments(
     });
   }
 
-  const matchedColumns = columns.filter((c) => c.assignedField !== '').map((c) => c.header);
+  const matchedColumns = columns
+    .filter((c) => c.assignedField !== '' || c.customFieldId)
+    .map((c) => c.header);
   const rebuiltColumns = columns.filter((c) => c.rebuiltByApp).map((c) => c.header);
   const unmappedColumns = columns
-    .filter((c) => c.assignedField === '' && !c.rebuiltByApp)
+    .filter((c) => c.assignedField === '' && !c.rebuiltByApp && !c.customFieldId)
     .map((c) => c.header);
   // The first header the keeper left on `weight` decides the unit; a unit column still wins when one
   // is mapped, because the reader asks for it first.

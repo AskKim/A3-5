@@ -41,7 +41,7 @@ export function useCloudOAuthCallbackEffect(deps: CloudOAuthCallbackDeps): void 
           setCloudSyncState(getCloudSyncClientState());
           if (res.error) {
             logDiagnosticEvent({ level: 'warn', category: 'runtime', message: res.error });
-            setErrorMessage('Cloud sign-in did not finish. Try signing in again.');
+            setErrorMessage(res.offline && res.error ? res.error : 'Cloud sign-in did not finish. Try signing in again.');
           } else if (res.provider) {
             notify(`Connected ${cloudSyncProviderLabel(res.provider)} (memory-only OAuth token).`);
           }

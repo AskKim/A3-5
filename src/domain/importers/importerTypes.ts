@@ -167,6 +167,8 @@ export interface CsvColumnPreviewItem {
    * derived columns). The value is the reason shown in the mapping screen.
    */
   rebuiltByApp?: string;
+  /** Set on a `custom:<id>` roster column: the value is saved in this animal's custom fields. */
+  customFieldId?: string;
 }
 
 export interface CsvTableMappingSummary {

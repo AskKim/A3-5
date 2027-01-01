@@ -1199,7 +1199,7 @@ export default defineConfig(() => {
                 // sheet builder and controls ride here too, so they add no chunk, no static edge
                 // and no precache byte either.
                 name: 'DailyBarnWrapUpSheet',
-                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-feed[\\/]src[\\/](?:FeedRunListSheet|feedShoppingList)\.(?:tsx|ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
@@ -1234,7 +1234,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'sc',
-                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket)\.ts|hidden-screen:ownershipLine)$/,
+                test: /(?:[\\/]src[\\/]domain[\\/](?:shareablePedigreeCard|transferPacket|transferPacketCodec)\.ts|hidden-screen:ownershipLine)$/,
                 includeDependenciesRecursively: false,
                 priority: 43,
               },
@@ -1268,7 +1268,7 @@ export default defineConfig(() => {
                 // dependencies are this chunk and `offThreadWorkerClient`, so they trim
                 // ImportExportHubScreen with no new chunk, static edge or precache KiB.
                 name: 'ui',
-                test: /[\\/]src[\\/](?:utils[\\/]webFileActions\.ts|components[\\/]schedulerGantt[\\/]ganttPrintLazy\.ts|app[\\/]ports[\\/]incomingFile\.tsx|components[\\/](?:importExport[\\/]ExportersSection\.tsx|hub[\\/](?:hubClasses\.ts|TidyPanel\.tsx))|domain[\\/]exporters[\\/]exporterLabels\.ts|app[\\/](?:adminQuickAddPack|ports[\\/](?:storageStress|pwaUpdateManager))\.ts|components[\\/](?:ModuleOwned|DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:workspaceTidy|arbaBreeds|mobileNavPrefs|displayPrefs|shareTargetInbox|shareTargetIntake|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/](?:useSpeciesReset\.ts|workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts)|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx)|(?:node_modules[\\/](?:@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))|qr-codes[\\/]src[\\/]qrCardDeepLink)\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
+                test: /[\\/]src[\\/](?:utils[\\/]webFileActions\.ts|components[\\/]schedulerGantt[\\/]ganttPrintLazy\.ts|app[\\/]ports[\\/]incomingFile\.tsx|components[\\/](?:importExport[\\/]ExportersSection\.tsx|hub[\\/](?:hubClasses\.ts|TidyPanel\.tsx))|domain[\\/]exporters[\\/]exporterLabels\.ts|app[\\/](?:adminQuickAddPack|ports[\\/](?:storageStress|pwaUpdateManager))\.ts|components[\\/](?:ModuleOwned|DialogShell|InstallTapNotice|PwaInstallBanner|SampleParentWarning|TopMenu|ActionNotice|BackControl|SaveFailureNotice|QuickJumpHost|MobileBottomNavEnhanced|PrimaryNavEnhanced|BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/](?:workspaceTidy|arbaBreeds|mobileNavPrefs|displayPrefs|shareTargetInbox|shareTargetIntake|models[\\/]weightInput)\.ts|storage[\\/]displayPrefsStorage\.ts|hooks[\\/](?:useSpeciesReset\.ts|workspaceStore[\\/](?:benchEntryRevert|animalUndo|showAndFeedActionUnits|diagnosticsMaintenanceUnits)\.ts)|components[\\/]settings-sync[\\/]settingsClasses\.ts|components[\\/]saveFailureScope\.ts|domain[\\/]storageStress\.ts|components[\\/]common[\\/](?:DuplicateAnimalHint|NextTattooChip)\.tsx|domain[\\/](?:qrCardDeepLink|animalTimeline|breedingRestWindow|dataHealthFixers|cloneLittermateDraft|duplicateAnimalHint|sequentialTattooId|quietHours|subsetExport)\.ts|domain[\\/]importers[\\/]importBatchHistory\.ts|components[\\/]AnimalSubsetExportPanel\.tsx|components[\\/]navCatalogIcons\.ts)|(?:node_modules[\\/](?:@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/](?:engine[\\/]codecs[\\/]icsStamp|utils[\\/](?:useActionNotice|comboboxListPlacement|comboboxNav|useVirtualWindow))|qr-codes[\\/]src[\\/]qrCardDeepLink)\.ts|lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/](?:arrow-down-up|calendar-clock|columns-2|corner-down-left|file-json-2|file-plus-2|chart-column|file-braces-corner|file-plus-corner|hash|heart|keyboard|paw-print|qr-code|trophy|undo-2)\.mjs))$/,
                 includeDependenciesRecursively: false,
                 priority: 40,
               },
@@ -1303,7 +1303,7 @@ export default defineConfig(() => {
               },
               {
                 name: 'pedigreeAppWiring',
-                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActionsConfig\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
+                test: /[\\/]src[\\/]app[\\/](?:pedigreeAppWiring|localSaveNotice)\.ts$|[\\/]src[\\/]native[\\/]pedigreeBridge(?:\.ts|\/.+\.ts)$|[\\/]src[\\/]utils[\\/](?:webFileActionsConfig\.ts|keeperActionField\.tsx|freshShellReload\.ts|staleShell\.ts|lazyRoute\.tsx)$|[\\/]src[\\/]domain[\\/](?:freshShellReloadKeys|upgradeGate)\.ts$|[\\/]src[\\/]storage[\\/]pwaUpdateManager(?:State|Remote)?\.ts$|[\\/](?:node_modules[\\/]@askkim[\\/]offline-pwa-engine[\\/]src[\\/]engine|src[\\/]engine)[\\/](?:bridge[\\/](?:desktopBridgeAdapter|platformBridge|nativeOAuth)\.ts|storage[\\/](?:storageKeyFilter|nativeBridgeStorageAdapter)\.ts)|[\\/]src[\\/]components[\\/]DevelopmentErrorBoundary\.tsx$/,
                 includeDependenciesRecursively: false,
                 priority: 18,
               },

@@ -190,6 +190,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `syncAndExports/singleAnimalTransfer.ts` | Builds the single-animal transfer file; moved out of `syncAndExports.ts`. |
 | `syncAndExports/speciesBackup.ts` | Species backup reasons and the transfer-file memo move helper; moved out of `syncAndExports.ts`. |
 | `transferPacket.ts` | Builds and checks single-animal offline transfer files (`.pedigree-transfer.json`) so one animal and its 3- or 4-generation pedigree can move between devices with no cloud and no private seller data. |
+| `transferPacketCodec.ts` | Transfer packet constants, types, photo checks and packet validation; split from `transferPacket.ts`, which re-exports its public names. |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |
@@ -300,6 +301,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `sampleData.ts` | Example animals for trying the app safely. |
 | `sampleData/buildFullPredefinedSampleSnapshot.ts` | Builds the starting workspace snapshot filled with example data for every predefined species. |
 | `sampleData/buildSampleDataForSpecies.ts` | Builds the example herd for one species: animals, cages, breedings, chores, logs and a show. |
+| `sampleData/buildSampleDataForSpeciesHerd.ts` | Builds the sample herd records for one species. |
+| `sampleData/buildSampleDataForSpeciesRecords.ts` | Builds the sample record rows for one species. |
 | `sampleData/filterSampleBundleForReload.ts` | Makes an example herd safe to load again: drops seeded rows already in the workspace and keeps the keeper's own species memo. |
 | `sampleData/sampleAncestors.ts` | Holds the shapes for sample herd data and builds the earlier ancestors in an example animal's family tree. |
 | `sampleData/samplePhoto.ts` | Holds the small placeholder photo that every example animal uses, as inline PNG data with its size. |

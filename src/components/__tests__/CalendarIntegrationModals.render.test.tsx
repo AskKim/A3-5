@@ -96,7 +96,7 @@ describe('CalendarSyncConfirmModal', () => {
     expect(screen.getByText(/Primary Google Calendar/)).toBeTruthy();
     expect(screen.getByText(/Clean nestbox/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Offline \.ICS/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Download offline calendar file \(\.ics\)/ }));
     expect(harness.onFallbackOfflineIcs).toHaveBeenCalledTimes(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -107,14 +107,14 @@ describe('CalendarSyncConfirmModal', () => {
     renderModal({ isOnline: false });
 
     expect(screen.getByText('Device appears offline')).toBeTruthy();
-    expect(screen.queryByText(/Offline \.ICS & Web Calendar Templates Ready/)).toBeNull();
+    expect(screen.queryByText(/Offline calendar file \(\.ics\) & Web Calendar Templates Ready/)).toBeNull();
     expect(screen.queryByRole('button', { name: /Add 1 to Google Calendar/ })).toBeNull();
   });
 
   it('shows the signed-out hint and single-task browser templates while online', () => {
     renderModal({ isOnline: true, isSignedIn: false });
 
-    expect(screen.getByText(/Offline \.ICS & Web Calendar Templates Ready/)).toBeTruthy();
+    expect(screen.getByText(/Offline calendar file \(\.ics\) & Web Calendar Templates Ready/)).toBeTruthy();
     expect(screen.getByRole('link', { name: /Google Calendar Web/ })).toBeTruthy();
     expect(screen.getByRole('link', { name: /Outlook Web/ })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Add 1 to Google Calendar/ })).toBeNull();

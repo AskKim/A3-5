@@ -35,6 +35,10 @@ import {
   setManualOfflineMode,
 } from '../../storage/storageProtection';
 
+vi.mock('../../app/ModuleHider', () => ({
+  isAppRouteEnabled: () => true,
+}));
+
 const TS = '2026-04-10T10:00:00.000Z';
 const TS2 = '2026-04-10T11:00:00.000Z';
 

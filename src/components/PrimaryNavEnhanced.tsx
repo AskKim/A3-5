@@ -12,29 +12,18 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { ChevronDown, Search } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
+import { useSandboxModuleOverrides } from './ModuleBadgeInspectorHost';
 import { routeHrefFor } from '../domain/routePaths';
-import { resolveActiveNavRoute } from '../app/activeNavParent';
-import { requestQuickJumpOpen } from '@utils/quickJumpTrigger';
 import { ROUTES } from './routes';
+import {
+  isNavDestinationEnabled,
+  listNavDestinations,
+  resolveActiveNavRoute,
+} from '../app/activeNavParent';
+import { requestQuickJumpOpen } from '@utils/quickJumpTrigger';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
 
-const PRIMARY_NAV_ITEMS = [
-  [ROUTES.home, 'All Species', 'h'],
-  [ROUTES.dashboard, 'Dashboard', 'd'],
-  [ROUTES.herd, 'Herd', 'r'],
-  [ROUTES.bench, 'Bench', 'k'],
-  [ROUTES.breeding, 'Breeding Record', 'b'],
-  [ROUTES.growth, 'Growth', null],
-  [ROUTES.pedigree, 'Pedigree', 'p'],
-  [ROUTES.memo, 'Memo Pad', null],
-  [ROUTES.reports, 'Reports', 'o'],
-] as const;
-
-const TABLET_MORE_ROUTES: ReadonlySet<WorkspaceRoute> = new Set([
-  ROUTES.bench,
-  ROUTES.growth,
-  ROUTES.memo,
-]);
+const PRIMARY_NAV_DESTINATIONS = listNavDestinations('primary');
 
 export function PrimaryNavEnhanced({
   route,
@@ -44,6 +33,8 @@ export function PrimaryNavEnhanced({
   onNavigate: (route: WorkspaceRoute) => void;
 }) {
   const activeRoute = resolveActiveNavRoute(route);
+  // Subscribe to browser-local sandbox module overrides so nav entries re-render on toggle.
+  const sandboxOverrides = useSandboxModuleOverrides();
   const menuId = useId();
   const moreBtnRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -51,14 +42,17 @@ export function PrimaryNavEnhanced({
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 56, right: 16 });
 
   const enabledItems = useMemo(
-    () => PRIMARY_NAV_ITEMS.filter(([id]) => isAppRouteEnabled(id)),
-    []
+    () =>
+      PRIMARY_NAV_DESTINATIONS.filter((entry) =>
+        isNavDestinationEnabled(entry, isAppRouteEnabled)
+      ),
+    [sandboxOverrides]
   );
   const tabletMoreItems = useMemo(
-    () => enabledItems.filter(([id]) => TABLET_MORE_ROUTES.has(id)),
+    () => enabledItems.filter((entry) => entry.tabletMore),
     [enabledItems]
   );
-  const activeInTabletMore = tabletMoreItems.some(([id]) => id === activeRoute);
+  const activeInTabletMore = tabletMoreItems.some((entry) => entry.id === activeRoute);
 
   const updateMenuPosition = useCallback(() => {
     const el = moreBtnRef.current;
@@ -140,11 +134,13 @@ export function PrimaryNavEnhanced({
       className="hidden md:flex items-center md:gap-2 xl:gap-4 text-xs lg:text-sm font-medium min-w-0"
     >
       <div className="flex items-center md:gap-2.5 xl:gap-5 min-w-0 overflow-x-auto scrollbar-themed">
-      {enabledItems.map(([id, label, shortcut]) => {
+      {enabledItems.map((entry) => {
+        const id = ROUTES[entry.id as WorkspaceRoute];
+        const { label, shortcut } = entry;
         const active = activeRoute === id;
         // Bench, Growth and Memo only fit from xl (1280 px). At 1024 the Manual Offline pill grows
         // the right zone to 391 px, so the five original links stay alone with the 10 px gap.
-        const responsiveClass = TABLET_MORE_ROUTES.has(id) ? 'hidden xl:inline-flex' : 'inline-flex';
+        const responsiveClass = entry.tabletMore ? 'hidden xl:inline-flex' : 'inline-flex';
         return (
           <a
             key={id}
@@ -209,7 +205,9 @@ export function PrimaryNavEnhanced({
             style={{ top: `${menuPos.top}px`, right: `${menuPos.right}px` }}
             className="xl:hidden fixed z-50 min-w-44 rounded-xl border border-(--workspace-border) bg-(--workspace-surface) p-1.5 shadow-lg space-y-1"
           >
-            {tabletMoreItems.map(([id, label]) => {
+            {tabletMoreItems.map((entry) => {
+              const id = entry.id as WorkspaceRoute;
+              const { label } = entry;
               const active = activeRoute === id;
               return (
                 <a
