@@ -10,6 +10,7 @@
 
 import type { ComponentProps } from 'react';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { RouteRenderContext, RouteView } from './types';
 
 const PedigreeScreen = lazyNamedRoute<
@@ -33,7 +34,7 @@ export const pedigreeRoute = {
         store.setSelectedAnimalId(id);
         navigate('herd');
       }}
-      onGoToHerd={() => navigate('herd')}
+      onGoToHerd={isAppRouteEnabled('herd') ? () => navigate('herd') : undefined}
       onToggleIncludePhotoOnPedigree={(include) => {
         void store.updateSettings({ includePhotoOnPedigree: include }, { silent: true });
       }}

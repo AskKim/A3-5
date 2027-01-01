@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { type ComponentProps, useMemo, useRef, useState } from 'react';
 import { lazyNamedRoute } from '@utils/lazyRoute';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
 import { buildTidyGroups, countTotalTidyItems } from '../../domain/dataHealthFixers';
 
@@ -199,7 +200,7 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
                         </ul>
                       )}
                     </div>
-                    {onLocateConflicts &&
+                    {isAppRouteEnabled('herd') && onLocateConflicts &&
                       (issue.code === 'DUPLICATE_SPECIES_TATTOO' ||
                         issue.code === 'PARENT_SEX_MISMATCH') && (
                         <button
