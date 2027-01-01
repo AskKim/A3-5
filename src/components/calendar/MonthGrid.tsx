@@ -56,7 +56,7 @@ const EVENT_SHORT_LABELS: Record<BreedingCalendarEvent['kind'], string> = {
  * kindling keeps `Kindling`, and only a title with none of these falls back to its first word.
  */
 const TASK_SHORT_LABELS: ReadonlyArray<readonly [RegExp, string]> = [
-  [/nestbox/i, 'Nestbox'],
+  [/nestbox/i, 'Care'],
   [/pre-k/i, 'Precheck'],
   [/kindl/i, 'Kindling'],
   [/wean/i, 'Wean'],
