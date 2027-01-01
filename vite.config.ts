@@ -1205,11 +1205,11 @@ export default defineConfig(() => {
                 priority: 42,
               },
               {
-                // WO-85 printable Gantt wall sheet controls ride in the existing excluded lazy
-                // chunk for RecurringChoreControls, so they add no chunk, no precache entry and a
-                // short preload list.
+                // WO-85 printable Gantt wall sheet controls and T3-02d's safe backup drill ride in
+                // the existing excluded lazy chunk for RecurringChoreControls, so they add no chunk,
+                // no precache entry and a short preload list.
                 name: 'Px',
-                test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
+                test: /[\\/]src[\\/]components[\\/](?:tasksScreen[\\/]RecurringChoreControls|schedulerGantt[\\/]GanttPrintSheetButton|hub[\\/]HubBackupSafeDrill)\.tsx$|[\\/]src[\\/]domain[\\/]ganttPrintSheet\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },

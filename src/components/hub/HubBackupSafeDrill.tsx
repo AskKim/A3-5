@@ -9,7 +9,7 @@
  *
  * Read-only drill mounted inside `HubBackupPanel`. JSON and ZIP files go through the existing
  * backup archive inspector. No store, storage adapter, localStorage or IndexedDB write is made
- * here. This module rides the excluded `DailyBarnWrapUpSheet` lazy chunk, so it adds no precache byte.
+ * here. This module rides the excluded `Px` lazy chunk, so it adds no precache byte.
  */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';

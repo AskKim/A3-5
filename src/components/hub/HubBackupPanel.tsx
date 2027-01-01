@@ -443,7 +443,7 @@ export function HubBackupPanel({
           disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
           aria-busy={zipExportBusy === 'json-light'}
           onClick={() => void handleDownloadDatabaseOnlyBackup()}
-          title="Saves all herd, pedigree, breeding, and care logs as compact .JSON without loading full-resolution photos into memory"
+          title="Saves herd, pedigree, breeding and care logs as .JSON"
           className={HUB_CLASS_1}
         >
           <Database className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
@@ -459,7 +459,7 @@ export function HubBackupPanel({
           disabled={zipExportBusy !== null || archiveExportLock.isSubmitting}
           aria-busy={zipExportBusy === 'csv'}
           onClick={() => void handleDownloadRecordsCsv()}
-          title="The herd roster as a UTF-8 CSV for Excel, Sheets or LibreOffice — readable anywhere, not restorable; restore from .JSON or .ZIP"
+          title="Herd roster CSV for Excel/Sheets; not restorable, use .JSON or .ZIP"
           className={HUB_CLASS_1}
         >
           <FileSpreadsheet className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
@@ -481,8 +481,8 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadPhotosOnlyZip()}
           title={
             totalArchivePhotos === 0
-              ? 'Add photos to any animal first to download a photos folder backup'
-              : 'Download all animal images, including offloaded photos, organized into species & animal folders (.ZIP)'
+              ? 'Add photos to any animal first'
+              : 'Download animal images, including offloaded photos (.ZIP)'
           }
           className={`${CLASSES.H} border ${CLASSES.g} text-base ${CLASSES.B} disabled:opacity-45 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`}
         >

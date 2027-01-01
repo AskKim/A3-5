@@ -227,7 +227,7 @@ export function FirstRunBackupCard({
             ))}
           </ol>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            Pick the file in Test This Backup Safely to check it; this reminder clears once a backup is recorded.
+            Test This Backup Safely checks it; this clears once a backup is recorded.
           </p>
         </div>
       </div>
