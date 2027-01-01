@@ -53,7 +53,7 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   desc: string;
   route?: string;
 }> = [
-  { key: 'H', label: 'All Species Home', desc: 'Summary & species hub', route: 'home' },
+  { key: 'H', label: 'Home', desc: 'Summary & species hub', route: 'home' },
   { key: 'D', label: 'Species Dashboard', desc: 'Species overview', route: 'dashboard' },
   { key: 'R', label: 'Herd Registry', desc: 'Open Herd', route: 'herd' },
   { key: 'K', label: 'Clipboard', desc: 'Fast cage-row entry', route: 'bench' },

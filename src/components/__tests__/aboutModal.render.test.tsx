@@ -157,7 +157,8 @@ describe('AboutModal', () => {
     expect(text).toContain('Import/Export');
     expect(text).toContain('Complete Backup (.ZIP)');
     expect(text).toContain('Timestamped Full Backup (.JSON)');
-    expect(text).toContain('Downloads folder');
+    expect(text).toContain("device's Downloads or Files area");
+    expect(text).toContain('move it somewhere safe');
     expect(text).toContain('free, open-source');
   });
 
