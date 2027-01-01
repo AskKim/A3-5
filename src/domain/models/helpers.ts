@@ -17,6 +17,7 @@ export {
   formatCountNoun,
   isPlainMoneyInput,
   isTaskOpen,
+  stripTrailingSpeciesTag,
   MONEY_INPUT_ERROR,
   moneyInputError,
   nonNegInt,
