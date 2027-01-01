@@ -143,7 +143,7 @@ export function CareContactsBlock(props: {
                   value={contact.email ?? ''}
                   onChange={(e) => setField(row.key, 'email', e.target.value)}
                   onBlur={save}
-                  placeholder="name@example.com"
+                  placeholder="e.g. clinic email"
                   autoCorrect="off"
                   autoCapitalize="none"
                   spellCheck={false}
