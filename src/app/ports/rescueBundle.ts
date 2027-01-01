@@ -29,6 +29,7 @@ import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/backupVault';
 import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from '../../domain/syncAndExports';
 import { nowIsoUtc, type WorkspaceSnapshot } from '../../domain/models';
 import { CURRENT_APP_VERSION } from '../../domain/upgradeGate';
+import { encodeUtf8 } from '../../utils/utf8Codec';
 import { getDiagnosticsPort } from './diagnostics';
 import {
   checkStorageStatus,
@@ -52,7 +53,7 @@ const ROLLING_UNREADABLE_REASON =
   'The rolling safety copies could not be read from this browser. The other items are still in this bundle.';
 
 function toBytes(text: string): Uint8Array {
-  return new TextEncoder().encode(text);
+  return encodeUtf8(text);
 }
 
 function safeArchiveKey(key: string, fallback: string): string {
