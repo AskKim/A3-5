@@ -159,7 +159,7 @@ export function CalendarSyncConfirmModal({
             onClick={onCancel}
             disabled={isBusy}
             aria-label="Close calendar confirmation"
-            className="min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] shrink-0"
+            className="min-h-11 min-w-11 rounded-lg border border-[var(--workspace-border)] flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -177,7 +177,7 @@ export function CalendarSyncConfirmModal({
                 <div className="font-semibold">Device appears offline</div>
                 <p className="text-[var(--workspace-muted)] mt-0.5">
                   Online Google Calendar sync cannot connect right now. Use{' '}
-                  <strong>Download Offline .ICS</strong> below for desktop Outlook, Apple Calendar,
+                  <strong>Download offline calendar file (.ics)</strong> below for desktop Outlook, Apple Calendar,
                   or your local calendar app.
                 </p>
               </div>
@@ -222,10 +222,10 @@ export function CalendarSyncConfirmModal({
           {isOnline && !isSignedIn && (
             <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-1.5">
               <div className="font-semibold text-[var(--workspace-ink)]">
-                Offline .ICS &amp; Web Calendar Templates Ready
+                Offline calendar file (.ics) &amp; Web Calendar Templates Ready
               </div>
               <p className="text-[var(--workspace-muted)]">
-                Download <strong>Offline .ICS</strong> below for any calendar app, or a browser
+                Download <strong>offline calendar file (.ics)</strong> below for any calendar app, or a browser
                 link per chore.
               </p>
               <SignInWithGoogleButton
@@ -276,7 +276,7 @@ export function CalendarSyncConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={isBusy}
-            className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold hover:bg-[var(--workspace-subtle)]"
+            className="min-h-11 px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-semibold hover:bg-[var(--workspace-subtle)]"
           >
             Cancel
           </button>
@@ -285,10 +285,10 @@ export function CalendarSyncConfirmModal({
             type="button"
             onClick={onFallbackOfflineIcs}
             disabled={isBusy}
-            className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            Download Offline .ICS
+            Download offline calendar file (.ics)
           </button>
 
           {isOnline && isSignedIn && (
@@ -298,7 +298,7 @@ export function CalendarSyncConfirmModal({
                 void onConfirmGoogleSync();
               }}
               disabled={isBusy}
-              className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50"
             >
               <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
               {isBusy
