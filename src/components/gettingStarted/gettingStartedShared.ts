@@ -40,3 +40,11 @@ export function defaultSpeciesNames(profiles: WorkspaceSnapshot['speciesProfiles
   const rabbit = profiles.find((sp) => speciesKey(sp.name) === 'rabbit');
   return [rabbit?.name ?? profiles[0]?.name ?? 'Rabbit'];
 }
+/** Quick Start Step 2 offers Rabbit only (IDEA-229); other species stay in Settings. */
+const QUICK_START_SPECIES_KEYS: ReadonlySet<string> = new Set(['rabbit']);
+export function quickStartProfiles(
+  profiles: WorkspaceSnapshot['speciesProfiles']
+): WorkspaceSnapshot['speciesProfiles'] {
+  const offered = profiles.filter((sp) => QUICK_START_SPECIES_KEYS.has(speciesKey(sp.name)));
+  return offered.length > 0 ? offered : profiles.slice(0, 1);
+}

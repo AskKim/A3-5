@@ -255,19 +255,13 @@ describe('GettingStartedScreen residuals', () => {
     return { onComplete };
   }
 
-  it('adds and removes a species, never letting the last one go', () => {
+  it('offers only Rabbit on Quick Start Step 2 and never lets the last one go', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
 
     const rabbit = screen.getByRole('checkbox', { name: /Rabbit/i }) as HTMLInputElement;
-    const goat = screen.getByRole('checkbox', { name: /Goat/i }) as HTMLInputElement;
     expect(rabbit.checked).toBe(true);
-
-    fireEvent.click(goat);
-    expect(goat.checked).toBe(true);
-
-    fireEvent.click(goat);
-    expect(goat.checked).toBe(false);
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
 
     fireEvent.click(rabbit);
     expect(rabbit.checked).toBe(true);
@@ -299,16 +293,16 @@ describe('GettingStartedScreen residuals', () => {
     );
   });
 
-  it('warns an over-budget device and keeps only the smallest sample herd', async () => {
-    // 500 records holds one sample species but not two, so the trim has something to fix.
-    renderScreen({ deviceCapability: capabilityWithBudget(500) });
+  it('warns an over-budget device and keeps Rabbit only', async () => {
+    renderScreen({ deviceCapability: capabilityWithBudget(100) });
     fireEvent.click(screen.getByRole('button', { name: /Continue/i }));
-    fireEvent.click(screen.getByRole('checkbox', { name: /Goat/i }));
+    expect(screen.queryByRole('checkbox', { name: /Goat/i })).toBeNull();
     const toModes = screen.getByRole('button', { name: /Continue/i });
     await waitFor(() => expect((toModes as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(toModes);
 
     await waitFor(() => expect(screen.getByText(/sample herd is about/i)).toBeTruthy());
+    expect(document.body.textContent).toMatch(/across 1 species\./);
     expect(
       ((await screen.findByRole('radio', {
         name: /Explore with a sample herd/i,
@@ -317,13 +311,9 @@ describe('GettingStartedScreen residuals', () => {
 
     const keep = screen.getByRole('button', { name: /Keep only the smallest sample herd/i });
     fireEvent.click(keep);
-    expect(document.body.textContent).toMatch(/1 species\./);
-    // The trim exists to keep the sample, so the smaller herd must be chosen and offered again.
-    const sample = screen.getByRole('radio', {
-      name: /Explore with a sample herd/i,
-    }) as HTMLInputElement;
-    await waitFor(() => expect(sample.disabled).toBe(false));
-    expect(sample.checked).toBe(true);
+    expect(
+      (screen.getByRole('radio', { name: /Add your first animal/i }) as HTMLInputElement).checked
+    ).toBe(true);
   });
 });
 
