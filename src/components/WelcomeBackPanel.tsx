@@ -160,8 +160,8 @@ export function WelcomeBackPanel({
       {view === 'question' && (
         <>
           <p className={SHARED_CLASS_2}>
-            If the browser cleared this site's data, the only copy left is a backup you saved
-            outside the browser.
+            If the browser cleared this site's data, your way back is a backup you saved
+            elsewhere. This browser may also still hold a copy.
           </p>
           <p className="text-xs font-semibold">What happened?</p>
           <div className="grid gap-2" role="group" aria-label="What happened?">
@@ -183,7 +183,7 @@ export function WelcomeBackPanel({
           ) : backups.length > 0 ? (
             <>
               <p className={SHARED_CLASS_3}>
-                This browser still holds these backups.
+                This browser still holds these backups. This list shows what is here. To restore one, use the backup file button below.
               </p>
               <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] overflow-hidden">
                 {backups.map((backup) => (
@@ -200,7 +200,7 @@ export function WelcomeBackPanel({
             </p>
           )}
           <p className={SHARED_CLASS_3}>
-            If you saved a backup file outside this browser, open it in Import/Export.
+            If you saved a backup file outside this browser, open it in Import / Export.
           </p>
           <div className={SHARED_CLASS_1}>
             <OpenBackupButton onClick={onOpenBackupLoader} busy={busy} />
@@ -235,7 +235,7 @@ export function WelcomeBackPanel({
         <>
           <p className={SHARED_CLASS_2}>
             A new phone can bring your records across with a backup file. Save it on the new phone,
-            then open it in Import/Export.
+            then open it in Import / Export.
           </p>
           <div className={SHARED_CLASS_1}>
             <OpenBackupButton onClick={onOpenBackupLoader} busy={busy} />

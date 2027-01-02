@@ -58,7 +58,8 @@ export const REFUSED = 'Nothing was changed. Try it again, or pick another backu
 /** An older backup picked on this screen, held until the keeper presses the restore button. */
 export type PendingUpload =
   | { kind: 'json'; fileName: string; jsonText: string; warning: string }
-  | { kind: 'zip'; fileName: string; bytes: Uint8Array; warning: string };
+  | { kind: 'zip'; fileName: string; bytes: Uint8Array; warning: string }
+  | { kind: 'sqlite'; fileName: string; sqliteBytes: Uint8Array; warning: string };
 
 /**
  * Returns the unsealed warning when a picked file is a readable backup that carries no integrity

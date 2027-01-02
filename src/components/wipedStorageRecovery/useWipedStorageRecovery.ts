@@ -121,8 +121,17 @@ export function useWipedStorageRecovery(props: WipedStorageRecoveryModalProps) {
     let jsonText: string | null = null;
     try {
       const lower = safeName.toLowerCase();
-      if (lower.endsWith('.json') || lower.endsWith('.zip')) {
-        const isJson = lower.endsWith('.json');
+      // Sniff the first bytes when the name does not say what the file is, so a renamed backup
+      // still reaches the right door instead of a plain refusal.
+      let sniffed: 'json' | 'zip' | 'sqlite' | null = null;
+      if (!/\.(json|zip|sqlite|db|sqlite3)$/.test(lower)) {
+        const sniffHead = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
+        if (hasJsonMagic(sniffHead)) sniffed = 'json';
+        else if (hasZipMagic(sniffHead)) sniffed = 'zip';
+        else if (String.fromCharCode(...sniffHead.slice(0, 15)) === 'SQLite format 3') sniffed = 'sqlite';
+      }
+      if (lower.endsWith('.json') || lower.endsWith('.zip') || sniffed === 'json' || sniffed === 'zip') {
+        const isJson = lower.endsWith('.json') || sniffed === 'json';
         const check = validateUploadFileSize(
           safeName,
           file.size,
@@ -159,7 +168,7 @@ export function useWipedStorageRecovery(props: WipedStorageRecoveryModalProps) {
           }
           await onImportArchiveReplace(bytes, safeName);
         }
-      } else if (lower.endsWith('.sqlite') || lower.endsWith('.db') || lower.endsWith('.sqlite3')) {
+      } else if (lower.endsWith('.sqlite') || lower.endsWith('.db') || lower.endsWith('.sqlite3') || sniffed === 'sqlite') {
         const check = validateUploadFileSize(safeName, file.size, MAX_SQLITE_DB_BYTES, 'SQLite database');
         if (!check.ok) {
           setErr(check.error);
@@ -172,7 +181,17 @@ export function useWipedStorageRecovery(props: WipedStorageRecoveryModalProps) {
           setErr(describeUnreadableBackup(safeName, null, new Error(headerCheck.error)));
           return;
         }
-        await onImportSqlite(sqliteBytes);
+        // A SQLite file replaces the whole local database, so show what was picked and wait for
+        // the keeper's confirmation before anything is written.
+        setBusyAction(null);
+        setWipedNote(null);
+        setPendingUpload({
+          kind: 'sqlite',
+          fileName: safeName,
+          sqliteBytes,
+          warning: `${safeName} replaces the whole local database with the copy inside this file. Press the button again to restore it.`,
+        });
+        return;
       } else {
         setErr('Please choose a .JSON, .ZIP, or .SQLITE backup file.');
       }
@@ -195,6 +214,7 @@ export function useWipedStorageRecovery(props: WipedStorageRecoveryModalProps) {
     await afterPaint();
     try {
       if (upload.kind === 'json') await onImportJsonReplace(upload.jsonText);
+      else if (upload.kind === 'sqlite') await onImportSqlite(upload.sqliteBytes);
       else await onImportArchiveReplace(upload.bytes, upload.fileName);
       setPendingUpload(null);
     } catch (err) {

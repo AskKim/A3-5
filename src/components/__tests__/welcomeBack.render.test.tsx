@@ -52,7 +52,7 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy();
     expect(
       screen.getByText(
-        'If the browser cleared this site\'s data, the only copy left is a backup you saved outside the browser.'
+        'If the browser cleared this site\'s data, your way back is a backup you saved elsewhere. This browser may also still hold a copy.'
       )
     ).toBeTruthy();
     expect(
@@ -75,7 +75,7 @@ describe('WelcomeBackPanel', () => {
       screen.getByRole('button', { name: 'I cleared or reset my data by accident' })
     );
 
-    expect(await screen.findByText('This browser still holds these backups.')).toBeTruthy();
+    expect(await screen.findByText('This browser still holds these backups. This list shows what is here. To restore one, use the backup file button below.')).toBeTruthy();
     expect(screen.getByText('manual-vault.zip')).toBeTruthy();
     expect(screen.getByText('293 animals · 1 photo')).toBeTruthy();
     expect(screen.getByText('Rolling backup')).toBeTruthy();
@@ -90,7 +90,7 @@ describe('WelcomeBackPanel', () => {
     );
 
     expect(await screen.findByText('This browser has no backup to list.')).toBeTruthy();
-    expect(screen.queryByText('This browser still holds these backups.')).toBeNull();
+    expect(screen.queryByText('This browser still holds these backups. This list shows what is here. To restore one, use the backup file button below.')).toBeNull();
     expect(screen.getByRole('button', { name: 'Finish and open Import' })).toBeTruthy();
   });
 
@@ -111,7 +111,7 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('heading', { name: 'Move to a new phone' })).toBeTruthy();
     expect(
       screen.getByText(
-        'A new phone can bring your records across with a backup file. Save it on the new phone, then open it in Import/Export.'
+        'A new phone can bring your records across with a backup file. Save it on the new phone, then open it in Import / Export.'
       )
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Finish and open Import' }));
@@ -166,7 +166,7 @@ describe('WelcomeBackPanel', () => {
     );
     expect(
       await screen.findByText(
-        'If you saved a backup file outside this browser, open it in Import/Export.'
+        'If you saved a backup file outside this browser, open it in Import / Export.'
       )
     ).toBeTruthy();
   });

@@ -21,7 +21,7 @@ export function DeveloperRescueLink() {
           href={routeHrefFor('development', base)}
           className="underline font-semibold inline-flex min-h-11 items-center"
         >
-          Open the Developer page
+          Open the Rescue Toolbox
         </a>{' '}
         — it stays on your device, and help tools live there.
       </span>

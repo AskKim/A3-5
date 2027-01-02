@@ -62,7 +62,7 @@ export function WarningSection({ context, latest, rolling, corrupt, wsName, mark
                 <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Latest Local Backup Available</span>
               </div>
-              <div className={`text-[11px] font-mono tabular-nums ${CL1}`}>
+              <div className={`text-xs font-mono tabular-nums ${CL1}`}>
                 {VAULT_KIND_LABELS[latest.kind]} · {formatLocalDateTime(latest.createdAtIso)} ·{' '}
                 {latest.animalCount} animals · {latest.photoCount} photos ·{' '}
                 {formatByteSizePure(latest.byteSize)}
@@ -77,14 +77,14 @@ export function WarningSection({ context, latest, rolling, corrupt, wsName, mark
                   {rolling.length === 1 ? 'Copy' : 'Copies'} Found
                 </span>
               </div>
-              <div className={`text-[11px] font-mono tabular-nums ${CL1}`}>
+              <div className={`text-xs font-mono tabular-nums ${CL1}`}>
                 Latest: {formatLocalDateTime(rolling[0].savedAtIso)} ·{' '}
                 {rolling[0].animalCount} animals ·{' '}
                 {rolling[0].photoCount} photos
               </div>
             </>
           ) : (
-            <div className={`text-[11px] ${CL1}`}>
+            <div className={`text-xs ${CL1}`}>
               {context.opfsColdCount > 0
                 ? `Found offloaded animals in ${context.opfsColdCount} saved file${context.opfsColdCount === 1 ? '' : 's'}, or upload a backup file below.`
                 : 'No local backup or Backup Copy was found in this browser. Upload a .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
@@ -102,7 +102,7 @@ export function WarningSection({ context, latest, rolling, corrupt, wsName, mark
                 readRecoveryKeeperAction()
               )?.catch(() => setErr('Could not export the report. Try again.'))
             }
-            className="min-h-[40px] underline"
+            className="min-h-[44px] underline"
           >
             Download Error Logs (.TXT)
           </button>
@@ -121,7 +121,7 @@ export function FeedbackSection({ busy, note, err }: View) {
           <p
             role={busy === 'upload' ? undefined : 'status'}
             aria-live="polite"
-            className={`text-[11px] ${CL1}`}
+            className={`text-xs ${CL1}`}
           >
             {note}
           </p>
@@ -158,9 +158,10 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
           )}
 
           {latest && (
-            <p className={`text-[10px] leading-relaxed ${CL1}`}>
-              This restores a local backup this build wrote. A backup from an earlier build is not
-              imported by design — restore its JSON or ZIP backup file below, or pick a Backup Copy.
+            <p className={`text-xs leading-relaxed ${CL1}`}>
+              This restores a local backup that this version of the app wrote. A backup from an
+              older version cannot be loaded here. Restore its backup file below, or pick one of the
+              older copies.
             </p>
           )}
 
@@ -237,7 +238,7 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
 
           {reset ? (
             <div className={`p-3 rounded-xl ${CN3} border border-[var(--workspace-terracotta)] space-y-2`}>
-              <div className={`text-[11px] ${CL2}`}>
+              <div className={`text-xs ${CL2}`}>
                 {reset === 'sample'
                   ? 'This clears the corrupted/prior-use flag and reloads the sample starter herds. Existing local backups and offloaded animals stay untouched until overwritten.'
                   : 'This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Existing local backups and offloaded animals stay untouched.'}
@@ -247,7 +248,7 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
                   type="button"
                   disabled={busy !== null}
                   onClick={() => void resetRecoveryDialog(reset)}
-                  className={`min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs ${CN6} ${CN4}`}
+                  className={`min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs ${CN6} ${CN4}`}
                 >
                   {busy === 'fresh'
                     ? 'Initializing...'
@@ -260,7 +261,7 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
                   type="button"
                   disabled={busy !== null}
                   onClick={() => setReset(null)}
-                  className={`min-h-[40px] px-3 py-1.5 rounded-lg border ${CL0} ${CN2} text-xs`}
+                  className={`min-h-[44px] px-3 py-1.5 rounded-lg border ${CL0} ${CN2} text-xs`}
                 >
                   Cancel
                 </button>
@@ -272,7 +273,7 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
                 type="button"
                 disabled={busy !== null}
                 onClick={() => setReset('empty')}
-                className={`w-full min-h-[42px] px-4 py-2 rounded-xl border ${CL0} ${CN2} text-xs ${CN6} ${CN0} ${CN4}`}
+                className={`w-full min-h-[44px] px-4 py-2 rounded-xl border ${CL0} ${CN2} text-xs ${CN6} ${CN0} ${CN4}`}
               >
                 Start Over with an Empty App
               </button>
@@ -280,7 +281,7 @@ export function PickerSection({ latest, rolling, onRestoreRollingBackup, coldSto
                 type="button"
                 disabled={busy !== null}
                 onClick={() => setReset('sample')}
-                className={`w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-medium ${CL1} hover:text-[var(--workspace-ink)] ${CN0} ${CN4}`}
+                className={`w-full min-h-[44px] px-4 py-2 rounded-xl text-xs font-medium ${CL1} hover:text-[var(--workspace-ink)] ${CN0} ${CN4}`}
               >
                 Reload Sample Data
               </button>
