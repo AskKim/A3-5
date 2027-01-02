@@ -980,3 +980,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/__tests__/breedingScreen.deep.render.part2.test.tsx` — `pedigree-domain` — BreedingScreen ledger part 2 and litter outcome tests split from `breedingScreen.deep.render.test.tsx`.
 - `src/storage/__tests__/storageBacklogResiduals.helper.ts` — `pedigree-domain` — Shared mocks, fixtures, storage module re-exports and cached empty-shell snapshot template split from `storageBacklogResiduals.test.ts`; no jsdom directive or render setup.
 - `src/storage/__tests__/storageBacklogResiduals.part2.test.ts` — `pedigree-domain` — Fallback worker, IndexedDB, folder sync and outbox tests split from `storageBacklogResiduals.test.ts`.
+- `src/hooks/__tests__/breeding.helper.ts` — `pedigree-domain` — Shared fixtures, dependency builder and storage module re-exports split from `breeding.test.ts`; no jsdom directive or render setup.
+- `src/hooks/__tests__/breeding.part2.test.ts` — `pedigree-domain` — Complete-task, optional outcome, kindling CSV and pre-birth kindling tests split from `breeding.test.ts`.
