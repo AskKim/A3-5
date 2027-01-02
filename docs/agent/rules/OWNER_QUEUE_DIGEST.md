@@ -40,7 +40,7 @@ State page: `AskKim/buffy` `agent/archive/state/owner-register-digest-2026-12-17
 
 - **Workflow:** `.github/workflows/owner-register-digest.yml` (`Owner Register Digest`), cron
   `27 9 * * *` UTC and `workflow_dispatch`. The slot is clear of Nightly Upkeep (`17 9 * * *`),
-  Doc Index Check (`53 9 * * *`), Weekly Doc Sweep (`23 2 * * 0`), Repo Operations (`0 2 * * 0`)
+  Weekly Doc Sweep (`23 2 * * 0`), Repo Operations (`0 2 * * 0`)
   and the failed-branch cleanup (`17 */6 * * *`).
 - **Script:** `scripts/owner-register-digest.ts`; `--dry-run` runs both checks and prints the issue
   text without calling `gh`.
