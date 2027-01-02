@@ -440,7 +440,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,203 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
-| `docs/agent/rules/AGENT_READING_MAP.md` | 6,395 |
+| `docs/agent/rules/AGENT_READING_MAP.md` | 6,551 |
 | `docs/agent/rules/AI_STUDIO_FAST_BOOT.md` | 3,969 |
 | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,455 |
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
