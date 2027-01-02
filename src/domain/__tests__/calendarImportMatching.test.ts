@@ -635,3 +635,40 @@ describe('matchCalendarEvents', () => {
     expect(rows.map((row) => row.status)).toEqual(['matched', 'unparsed']);
   });
 });
+
+describe('a trailing [Species] tag on a pairing title', () => {
+  it('is read off the title and returned as the species tag', () => {
+    expect(parseCalendarEventTitle('RAB - bred Buck x Dam [Rabbit]')).toEqual({
+      code: 'RAB',
+      sireQuery: 'Buck',
+      damQuery: 'Dam',
+      speciesTag: 'Rabbit',
+    });
+    expect(parseCalendarEventTitle('T033 - Due (Jake) [Rabbit]')).toEqual({
+      code: '',
+      sireQuery: 'Jake',
+      damQuery: 'T033',
+      parentsInRoleOrder: true,
+      speciesTag: 'Rabbit',
+    });
+    expect(parseCalendarEventTitle('Bred - Daisy x Buck')).toEqual({
+      code: '',
+      sireQuery: 'Daisy',
+      damQuery: 'Buck',
+    });
+  });
+
+  it('settles the species from the tag when the animals are not in the herd yet', () => {
+    const rows = matchCalendarEvents({
+      events: [
+        { eventId: 'e1', summary: 'Bred - Jill x Billy [Goat]', dateIso: '2026-12-03' },
+        { eventId: 'e2', summary: 'Bred - Jill x Billy [Rabbit]', dateIso: '2026-12-04' },
+      ],
+      speciesProfiles: profiles,
+      animals,
+      settings,
+    });
+    expect(rows.map((row) => row.speciesName)).toEqual(['Goat', 'Rabbit']);
+    expect(rows.map((row) => row.status)).toEqual(['animal-unmatched', 'animal-unmatched']);
+  });
+});

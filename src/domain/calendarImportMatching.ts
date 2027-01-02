@@ -183,7 +183,12 @@ interface CalendarEventTitleParts {
   damQuery: string;
   /** True when the title names each parent by role (`Dam - Bred (Sire)`), so order settings must not swap them. */
   parentsInRoleOrder?: boolean;
+  /** The species tag a title ends with (`Due - Doe x Buck [Rabbit]`), or `''` when it has none. */
+  speciesTag?: string;
 }
+
+/** A trailing `[Rabbit]` species tag: the shape the Settings preview writes on every chore title. */
+const SPECIES_TAG_SUFFIX = /\s*\[([^[\]]{1,40})\]\s*$/;
 
 const PAIRING_VERBS = /\b(?:bred|breed|bread|mated|covered|served|servicing)\b/i;
 const PAIR_SEPARATOR = /\s+(?:x|×|cross|to|with)\s+/i;
@@ -318,39 +323,58 @@ export function parseCalendarEventTitle(
   summary: string,
   _options?: { noCode?: boolean }
 ): CalendarEventTitleParts | null {
-  const text = summary.trim();
+  // A species tag at the end of the title is read first and taken off the text, so every format
+  // below parses a tagged title exactly as it parses the untagged one.
+  const tagged = stripSpeciesTag(summary.trim());
+  const text = tagged.body;
+  const speciesTag = tagged.speciesTag;
   if (!text) return null;
+  const withTag = (parts: CalendarEventTitleParts): CalendarEventTitleParts =>
+    speciesTag ? { ...parts, speciesTag } : parts;
 
   if (BOX_LABEL.test(text)) return null;
 
   const parenPair = parseParentheticalPairing(text);
   if (parenPair) {
-    return {
+    return withTag({
       code: '',
       sireQuery: parenPair.sireQuery,
       damQuery: parenPair.damQuery,
       parentsInRoleOrder: true,
-    };
+    });
   }
 
   const leading = LEADING_VERB.exec(text);
   if (leading) {
     const pair = splitPairing(leading[2], true);
-    return pair ? { code: '', ...pair } : null;
+    return pair ? withTag({ code: '', ...pair }) : null;
   }
 
   const codeMatch = CODE_PREFIX.exec(text);
   if (codeMatch) {
     const pair = splitPairing(codeMatch[2]);
-    return pair ? { code: codeMatch[1].toUpperCase(), ...pair } : null;
+    return pair ? withTag({ code: codeMatch[1].toUpperCase(), ...pair }) : null;
   }
 
   const prefixed = unprefixedVerb(text);
   if (prefixed) {
     const pair = splitPairing(prefixed.rest, true);
-    return pair ? { code: '', ...pair } : null;
+    return pair ? withTag({ code: '', ...pair }) : null;
   }
   return null;
+}
+
+/**
+ * The title without its trailing `[Species]` tag, and the tag text. A title with no tag comes back
+ * unchanged, so a bare bracket that is part of the keeper's own wording still reads as it did.
+ */
+function stripSpeciesTag(text: string): { body: string; speciesTag: string } {
+  const match = SPECIES_TAG_SUFFIX.exec(text);
+  if (!match) return { body: text, speciesTag: '' };
+  const tag = match[1].trim();
+  const body = text.slice(0, match.index).trim();
+  if (!tag || !body) return { body: text, speciesTag: '' };
+  return { body, speciesTag: tag };
 }
 
 /**
@@ -358,7 +382,7 @@ export function parseCalendarEventTitle(
  * already counted from the other end, so the bred date is worked back by the species' gestation.
  */
 function calendarTitleDateKind(summary: string): 'bred' | 'due' {
-  const text = summary.trim();
+  const text = stripSpeciesTag(summary.trim()).body;
   if (/^due\b/i.test(text)) return 'due';
   const parenPair = parseParentheticalPairing(text);
   if (parenPair) return parenPair.verb.toLowerCase() === 'due' ? 'due' : 'bred';
@@ -617,6 +641,13 @@ export function matchCalendarEvents(params: {
     const sireKey = normalizeAnimalQueryKey(parts.sireQuery);
     const damKey = normalizeAnimalQueryKey(parts.damQuery);
     let speciesName = '';
+    // A trailing `[Rabbit]` tag names the species directly, so it settles a title the keeper's own
+    // calendar wrote, and it outranks anything read from the animals below.
+    const tagSpecies = parts.speciesTag
+      ? speciesNames.find(
+          (name) => normalizeAnimalQueryKey(name) === normalizeAnimalQueryKey(parts.speciesTag || '')
+        ) || ''
+      : '';
 
     if (parts.code) {
       // The code belongs to a species name in settings; only a species that still exists can match.
@@ -637,6 +668,8 @@ export function matchCalendarEvents(params: {
         });
         return;
       }
+    } else if (tagSpecies) {
+      speciesName = tagSpecies;
     } else {
       // CAL-UNPREFIXED-1: with no prefix, settle the species from the animals themselves. When one
       // name matches the herd and the other is missing, the matched side still settles the species
