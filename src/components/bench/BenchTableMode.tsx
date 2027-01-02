@@ -21,6 +21,7 @@ import { formatWeight, todayDateIso, type WeightUnit } from '../../domain/models
 import { getWeightInputMeta } from '../../domain/models/weightInput';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { useActionNotice } from '@utils/useActionNotice';
+import { ActionNotice } from '../ActionNotice';
 
 type BenchViewMode = 'cards' | 'table';
 interface BenchTableDraftValues {
@@ -119,6 +120,7 @@ export function BenchTableMode({
   evaluation,
   saving,
   statusMessage,
+  actionNotice,
   onDraftChange,
   onSave,
   WeightInput,
@@ -129,6 +131,7 @@ export function BenchTableMode({
   evaluation: BatchWeightEvaluation;
   saving: boolean;
   statusMessage: string;
+  actionNotice: ReturnType<typeof useActionNotice>;
   onDraftChange: (animalId: string, field: keyof BenchTableDraftValues, value: string) => void;
   onSave: () => void;
   WeightInput: ComponentType<BenchTableWeightInputProps>;
@@ -152,13 +155,15 @@ export function BenchTableMode({
         <div>
           <h2 className="font-display text-base font-semibold">Batch Weight Table</h2>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            Type New Wt, press Enter for next animal. Blank rows skip.
+            Type a new weight, then press Enter for the next animal. Blank rows are skipped. BCS means Body Condition Score, from 1 (thin) to 9 (obese).
           </p>
         </div>
         <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
-          Unit: {weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash' ? 'lb/oz' : weightUnit}
+          Unit: {weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash' ? 'pounds and ounces' : weightUnit}
         </span>
       </div>
+
+      <ActionNotice notice={actionNotice.notice} onDismiss={actionNotice.dismiss} className="w-full" />
 
       <div className="overflow-x-auto max-w-full">
         <table className="w-full min-w-[620px] border-collapse text-left text-xs">
@@ -168,10 +173,10 @@ export function BenchTableMode({
           <thead>
             <tr className="border-b border-[var(--workspace-border)]">
               <th scope="col" className="px-2 py-2 font-semibold">Cage</th>
-              <th scope="col" className="px-2 py-2 font-semibold">Name</th>
-              <th scope="col" className="px-2 py-2 font-semibold">Last Wt</th>
-              <th scope="col" className="px-2 py-2 font-semibold">New Wt</th>
-              <th scope="col" className="px-2 py-2 font-semibold">BCS</th>
+              <th scope="col" className="sticky left-0 bg-[var(--workspace-surface)] px-2 py-2 font-semibold">Name</th>
+              <th scope="col" className="px-2 py-2 font-semibold">Last weight</th>
+              <th scope="col" className="px-2 py-2 font-semibold">New weight</th>
+              <th scope="col" className="px-2 py-2 font-semibold">Body condition</th>
               <th scope="col" className="px-2 py-2 font-semibold">Notes</th>
             </tr>
           </thead>
@@ -192,7 +197,7 @@ export function BenchTableMode({
                   <td className="px-2 py-1.5 font-mono text-[var(--workspace-muted)] whitespace-nowrap">
                     {row.cageLabel || '—'}
                   </td>
-                  <td className="px-2 py-1.5 font-semibold max-w-[140px] break-words">
+                  <td className="sticky left-0 bg-[var(--workspace-surface)] px-2 py-1.5 font-semibold max-w-[140px] break-words">
                     {row.name}
                   </td>
                   <td className="px-2 py-1.5 font-mono text-[var(--workspace-muted)] whitespace-nowrap">
