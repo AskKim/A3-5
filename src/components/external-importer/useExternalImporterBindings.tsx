@@ -174,7 +174,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   ] = useExternalImporterSetup(snapshot, activeSpeciesName, availablePlatformIds);
 
   const platformBridge = usePlatformBridge();
-  const reviewDraftKey = `external-importer:${snapshot.settings.lastRestoreMeta?.restoredAtIso?.trim() || 'initial'}|review`;
+  // Scoped to the species being imported into and to the restore, so a draft from another
+  // workspace or an older restore is never offered as this panel's review.
+  const reviewDraftKey = `external-importer:${activeSpeciesName || 'unknown'}:${snapshot.settings.lastRestoreMeta?.restoredAtIso?.trim() || 'initial'}|review`;
   const [restoredDraft] = useState(() => readExternalImporterReviewDraft(reviewDraftKey));
   const [restoredFileSizes] = useState<Record<string, number>>(() =>
     Object.fromEntries(
@@ -323,6 +325,14 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
       ...rawPreview,
       animals: rawPreview.animals.filter((a) => !skipped.has(a.id)),
       stagedPhotos: rawPreview.stagedPhotos.filter((p) => !skipped.has(p.animalId)),
+      // A skipped row takes its own records with it: nothing may be saved for an animal that
+      // the keeper chose not to import.
+      conflicts: rawPreview.conflicts.filter((c) => !skipped.has(c.animalId)),
+      breedings: rawPreview.breedings.filter(
+        (b) => !skipped.has(b.sireId) && !skipped.has(b.damId)
+      ),
+      tasks: rawPreview.tasks.filter((t) => !skipped.has(t.linkedAnimalId)),
+      careLogs: rawPreview.careLogs.filter((log) => !skipped.has(log.animalId)),
     };
   }, [rawPreview, likelyMatchChoices]);
   const effectiveParseError = parseError || previewParseError;

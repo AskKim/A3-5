@@ -245,7 +245,7 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
 });
 
 describe('ExternalImporterPanel review draft and leave guard', () => {
-  const DRAFT_KEY = 'pedigree.formDraft.external-importer:initial|review';
+  const DRAFT_KEY = 'pedigree.formDraft.external-importer:Rabbit:initial|review';
   const fileBody = 'Name,Species\nBramble,Rabbit\n';
   const fileSize = new TextEncoder().encode(fileBody).length;
 
