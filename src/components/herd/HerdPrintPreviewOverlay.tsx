@@ -41,6 +41,7 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
   const localizeCard = (html: string) => (card ? card.l(html) : html);
   const [thermalLabelPreset, setThermalLabelPreset] = useState<ThermalLabelPresetId | null>(loadThermalLabelPreset);
   const qrCodesEnabled = isAppRouteEnabled('qr-codes');
+  const geneticsEnabled = isAppRouteEnabled('genetics');
   const thermalQrAllowed = qrCodesEnabled && Boolean(deps.appBaseUrl);
   const handleSelectThermalPreset = (presetId: ThermalLabelPresetId) => {
     setThermalLabelPreset(presetId);
@@ -219,7 +220,7 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
                         includePhotos: showcaseOptions.includePhotos,
                         preferThumbnails: deps.isConstrainedDevice,
                         includePedigreeSummary: true,
-                        includeGenotypes: showcaseOptions.includeGenotypes,
+                        includeGenotypes: geneticsEnabled && showcaseOptions.includeGenotypes,
                         includeContactInfo: true,
                         layoutMode: showcaseOptions.layoutMode,
                         appBaseUrl: appBaseUrl,
@@ -367,20 +368,22 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
                 />
                 <span>Include all species</span>
               </label>
-              <label className={SHOWCASE_CHECK_LABEL}>
-                <input
-                  type="checkbox"
-                  checked={showcaseOptions.includeGenotypes}
-                  onChange={(e) =>
-                    setShowcaseOptions((prev) => ({
-                      ...prev,
-                      includeGenotypes: e.target.checked,
-                    }))
-                  }
-                  className={SHOWCASE_CHECKBOX}
-                />
-                <span>Show genotypes</span>
-              </label>
+              {geneticsEnabled && (
+                <label className={SHOWCASE_CHECK_LABEL}>
+                  <input
+                    type="checkbox"
+                    checked={showcaseOptions.includeGenotypes}
+                    onChange={(e) =>
+                      setShowcaseOptions((prev) => ({
+                        ...prev,
+                        includeGenotypes: e.target.checked,
+                      }))
+                    }
+                    className={SHOWCASE_CHECKBOX}
+                  />
+                  <span>Show genotypes</span>
+                </label>
+              )}
               <select
                 aria-label="Showcase layout mode"
                 value={showcaseOptions.layoutMode}
@@ -406,7 +409,8 @@ export function HerdPrintPreviewOverlay({ deps }: { deps: HerdOverlaysDeps }) {
           ) : undefined
         }
         headerNotice={
-          previewDoc.hasGenetics || (previewDoc.isShowcase && showcaseOptions.includeGenotypes)
+          (geneticsEnabled && previewDoc.hasGenetics) ||
+          (geneticsEnabled && previewDoc.isShowcase && showcaseOptions.includeGenotypes)
             ? <ColorGeneticsNotice compact />
             : undefined
         }

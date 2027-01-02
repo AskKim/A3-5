@@ -175,6 +175,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     undefined;
   const geneticsOn = isModulePanelOn('genetics');
   const economicsOn = isModulePanelOn('economics');
+  const showsOn = isModulePanelOn('shows');
   const quickSireBlank = quickSireName.trim() === '';
   const quickDamBlank = quickDamName.trim() === '';
   const hasSire = usingQuickSire ? !quickSireBlank : sireId !== '';
@@ -196,9 +197,11 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     saveRestWindowDays(speciesProfile.name, days);
   };
   const todayIso = todayDateIso();
+  // Show holds are show content: while `shows` is hidden the pairing logger shows no hold line
+  // and reads no hold records.
   const activeShowHoldIds: string[] = [];
-  if (!usingQuickDam && damId) activeShowHoldIds.push(damId);
-  if (!usingQuickSire && sireId) activeShowHoldIds.push(sireId);
+  if (showsOn && !usingQuickDam && damId) activeShowHoldIds.push(damId);
+  if (showsOn && !usingQuickSire && sireId) activeShowHoldIds.push(sireId);
   const activeShowHolds =
     activeShowHoldIds.length > 0
       ? getActiveShowHolds(loadShowHolds(), activeShowHoldIds, todayIso)
@@ -537,7 +540,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             </div>
           </div>
 
-          {activeShowHolds.map((showHold) => {
+          {showsOn && activeShowHolds.map((showHold) => {
             const isDamHold = !usingQuickDam && showHold.animalId === damId;
             const holdParentLabel = isDamHold ? parentLabels.dam : parentLabels.sire;
             return (

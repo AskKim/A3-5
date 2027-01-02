@@ -29,9 +29,11 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 
-// `pedigree-cards` (share card & breeder showcase) is off in the shipped build, so this suite forces
-// it back on to drive the For-Sale catalog the herd toolbar owns.
-const { FORCED_MODULES } = vi.hoisted(() => ({ FORCED_MODULES: new Set<string>(['pedigree-cards']) }));
+// `pedigree-cards` (share card & breeder showcase) and `genetics` are off in the shipped build, so
+// this suite forces them back on to drive the For-Sale catalog options the herd toolbar owns.
+const { FORCED_MODULES } = vi.hoisted(() => ({
+  FORCED_MODULES: new Set<string>(['pedigree-cards', 'genetics']),
+}));
 
 vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@engine/primitives/appConfig')>();
@@ -288,5 +290,18 @@ describe('HerdScreen preview options', () => {
 
     fireEvent.click(screen.getByLabelText('Show genotypes'));
     expect((screen.getByLabelText('Show genotypes') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('hides the showcase genotype option while the genetics module is hidden', async () => {
+    FORCED_MODULES.delete('genetics');
+    try {
+      renderHerd();
+      fireEvent.click(screen.getByRole('button', { name: /For-Sale Catalog \(1\)/ }));
+
+      await screen.findByRole('dialog', { name: /Breeder Showcase/ });
+      expect(screen.queryByLabelText('Show genotypes')).toBeNull();
+    } finally {
+      FORCED_MODULES.add('genetics');
+    }
   });
 });
