@@ -15,7 +15,7 @@ every deep-linkable route by the path the build publishes. A local `npm run buil
 (`/herd/`, `/import-export/`, …); the A3-5 Pages deploy build, made with `--base=/A3-5/`, gives
 `/A3-5/herd/`, `/A3-5/import-export/`, …. Run the check with `--base=/A3-5/` to open those paths.
 For each route it checks four things: the page rendered a heading, that heading belongs to the route
-(most screens use the title; `Bench` reads `Bench · Rabbit` and `memo` reads `Rabbit Memo Pad`), the
+(most screens use the title, while `Bench` reads `Clipboard · Rabbit`), the
 `document.title` starts with the route's title, and no request reached the network.
 
 It prints one line per route: route, path, whether it loaded, the title it got, and PASS or FAIL with
