@@ -440,10 +440,14 @@ describe('SpeciesEditorModal calendar code', () => {
       onSaveCalendarCode,
     });
     fireEvent.change(field(/Calendar code/), { target: { value: 'shp' } });
-    expect(screen.getByText('Used by Sheep')).toBeTruthy();
+    expect(
+      screen.getByText('The calendar code SHP is used by Sheep. Pick another one.')
+    ).toBeTruthy();
+    expect(field(/Calendar code/).getAttribute('aria-invalid')).toBe('true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Livestock Schedule' }));
     await vi.waitFor(() => expect(onSaveCalendarCode).not.toHaveBeenCalled());
+    expect(screen.getByRole('button', { name: 'Save Livestock Schedule' })).toBeTruthy();
   });
 
   it('offers no code editor when the host has no settings writer', () => {

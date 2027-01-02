@@ -73,7 +73,7 @@ function openDialog() {
 }
 
 function pickFile(file: File) {
-  const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+  const input = screen.getByLabelText(/Calendar file \(\.ics or \.cal\)/) as HTMLInputElement;
   fireEvent.change(input, { target: { files: [file] } });
   return input;
 }
@@ -280,7 +280,7 @@ describe('CalendarImportModal file reads', () => {
   it('does nothing when the picker change carries no file', async () => {
     render(<Harness />);
     await openDialog();
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics or \.cal\)/) as HTMLInputElement;
     fireEvent.change(input, { target: { files: [] } });
     expect(screen.queryByText(/Reading /)).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();

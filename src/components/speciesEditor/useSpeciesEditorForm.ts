@@ -255,6 +255,10 @@ export function useSpeciesEditorForm({
     showCalendarCode && cleanedCalendarCode.length >= 2
       ? calendarCodeOwner?.(cleanedCalendarCode, initialProfile?.name ?? name) ?? null
       : null;
+  // A code another species holds is refused on the form, with the keeper's own code left in place.
+  const calendarCodeError = heldCodeOwner
+    ? `The calendar code ${cleanedCalendarCode} is used by ${heldCodeOwner}. Pick another one.`
+    : null;
 
   // Draft per-breed override inputs
   const [overrideBreed, setOverrideBreed] = useState('');
@@ -455,6 +459,11 @@ export function useSpeciesEditorForm({
       return;
     }
 
+    if (calendarCodeError) {
+      setErrorMsg(calendarCodeError);
+      return;
+    }
+
     if (customFields.length > 0) {
       const nextErrors: Record<string, string> = {};
       for (const field of customFields) {
@@ -571,7 +580,7 @@ export function useSpeciesEditorForm({
     customFields, customFieldChoicesDraft, customFieldErrors,
     addCustomField, updateCustomFieldLabel, updateCustomFieldType,
     updateCustomFieldChoicesText, removeCustomField,
-    showCalendarCode, heldCodeOwner, errorMsg, setErrorMsg, speciesNameError,
+    showCalendarCode, heldCodeOwner, calendarCodeError, errorMsg, setErrorMsg, speciesNameError,
     overrideBreed, setOverrideBreed,
     overrideGestation, setOverrideGestation, overrideWean, setOverrideWean,
     overrideRebreed, setOverrideRebreed, overrideMaturity, setOverrideMaturity,

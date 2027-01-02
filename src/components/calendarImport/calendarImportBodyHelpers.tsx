@@ -403,13 +403,13 @@ export default (
 
         <div className={`flex flex-wrap ${IC} gap-2`}>
           <label htmlFor="calendar-import-file" className="sr-only">
-            Calendar file (.ics)
+            Calendar file (.ics or .cal)
           </label>
           <input
             ref={fileInputRef}
             id="calendar-import-file"
             type="file"
-            accept=".ics,text/calendar"
+            accept=".ics,.cal,text/calendar"
             tabIndex={-1}
             onChange={(event) => {
               const file = event.target.files?.[0];

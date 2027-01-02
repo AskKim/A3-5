@@ -140,6 +140,27 @@ describe('CalendarImportModal remaining paths', () => {
     expect(screen.getByText(/Pick a .ics export/)).toBeTruthy();
   });
 
+  it('opens a .cal file that a phone calendar app renamed or saved', async () => {
+    const { container } = render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+      />
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.getAttribute('accept')).toContain('.cal');
+
+    fireEvent.change(input, {
+      target: { files: [new File([ICS], 'phone-export.cal', { type: '' })] },
+    });
+    await waitFor(() => expect(screen.queryByText(/Reading phone-export\.cal/)).toBeNull());
+    expect(screen.queryByText(/is not a calendar export/)).toBeNull();
+    expect(screen.queryByText(/has no events/)).toBeNull();
+  });
+
   it('reports a file read rejection and a read timeout, and ignores stale reads', async () => {
     const { container } = render(
       <CalendarImportModal

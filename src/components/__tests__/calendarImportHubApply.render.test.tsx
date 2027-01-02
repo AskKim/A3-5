@@ -214,7 +214,7 @@ describe('calendar import through the hub', () => {
     fireEvent.click(screen.getByRole('button', { name: /Review a Calendar \(\.ICS\) File/i }));
 
     // The review's own file field, not the backup restorer's: the hub carries several.
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/i) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics or \.cal\)/i) as HTMLInputElement;
     const file = new File([ICS], 'breedings.ics', { type: 'text/calendar' });
     fireEvent.change(input, { target: { files: [file] } });
 

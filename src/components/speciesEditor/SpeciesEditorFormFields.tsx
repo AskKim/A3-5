@@ -59,7 +59,7 @@ export function SpeciesEditorFormFields({
   const {
     baseId, creationMode, setCreationMode, resetToCustomBlank, applyPreset,
     name, setName, errorMsg, setErrorMsg, speciesNameError, birthEventLabel, setBirthEventLabel,
-    showCalendarCode, calendarCode, setCalendarCode, heldCodeOwner,
+    showCalendarCode, calendarCode, setCalendarCode, heldCodeOwner, calendarCodeError,
     gestationDays, setGestationDays, weanDays, setWeanDays,
     rebreedDays, setRebreedDays, maturityDays, setMaturityDays,
     juniorAgeMonths, setJuniorAgeMonths, maleLabel, setMaleLabel,
@@ -172,16 +172,24 @@ export function SpeciesEditorFormFields({
                 value={calendarCode}
                 onChange={(e) => setCalendarCode(e.target.value.toUpperCase())}
                 placeholder="ABC"
+                autoCorrect="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                aria-invalid={calendarCodeError ? true : undefined}
                 className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono uppercase"
               />
               <p className={`text-[11px] ${MUTED_TEXT_CLASS} leading-relaxed`}>
                 An entry like <code>RAB - bred Buck x Dam</code> uses this to know the species. It is
                 saved with the species, case never matters, and one code belongs to one species.
               </p>
-              {heldCodeOwner && (
-                <p className="text-[11px] text-[var(--workspace-terracotta)]">
-                  Used by {heldCodeOwner}
-                </p>
+              {calendarCodeError ? (
+                <p className="text-[11px] text-[var(--workspace-terracotta)]">{calendarCodeError}</p>
+              ) : (
+                heldCodeOwner && (
+                  <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                    Used by {heldCodeOwner}
+                  </p>
+                )
               )}
             </div>
           )}
