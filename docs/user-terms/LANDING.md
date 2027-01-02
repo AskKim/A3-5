@@ -132,3 +132,12 @@ npm run verify:landing-merge
 ```
 
 Only add an entry `{merge, paths, reason}` to `allowedDrops` in `scripts/merge-integrity.json` when the deletion was genuinely intended. An entry excuses **only** the exact paths it lists, and must be judged on the merged tree (an entry that looks load-bearing on bare `main` can be stale on a merged landing tree).
+
+
+### 8. Cheap upload path and the already-fixed check
+
+**Cheap upload path.** A branch push that only adds or edits a few files can use the GitHub tree API instead of the contents API. Send one tree with `base_tree` set to the parent commit's tree, plus the existing blob shas of the unchanged files, so each file is not uploaded again.
+
+Before you trust that tree, check that the tree sha the API returns is equal to the tree sha of your local commit. If they differ, the branch is wrong, so stop and fix it before you queue.
+
+**Already-fixed check.** Before you write a fix or a README row, look at current main and confirm the thing is still missing. If main already has it, say ALREADY DONE and change nothing. The Merge Train moves fast, and a duplicate change costs a landing slot.
