@@ -108,8 +108,8 @@ type IncomingKind = 'json' | 'zip' | 'sqlite' | 'csv' | 'xml' | 'ged' | 'ics';
 
 /** What a keeper reads when a file of this kind cannot be opened, in plain words. */
 const INCOMING_KIND_LABEL: Record<IncomingKind, string> = {
-  json: 'a JSON backup file',
-  zip: 'a backup .ZIP archive',
+  json: 'a .json backup file',
+  zip: 'a backup .zip archive',
   sqlite: 'a SQLite database',
   csv: 'a spreadsheet table',
   xml: 'an XML pedigree file',

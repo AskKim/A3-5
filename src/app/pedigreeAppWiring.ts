@@ -398,7 +398,7 @@ export function createAnimalProfileRepository(storage: IStorageAdapter): AnimalP
     const { normalizeAnimalProfileRecord, serializeAnimalProfiles } = await import(
       './animalProfileSchema'
     );
-    const normalized = profiles.map((p) => normalizeAnimalProfileRecord(p, p.species || 'Rabbit'));
+    const normalized = profiles.map((p) => normalizeAnimalProfileRecord(p, p.species || ''));
     await storage.setItem(ANIMAL_PROFILES_STORAGE_KEY, serializeAnimalProfiles(normalized));
     if (hasStorageOperation(storage, 'flush')) {
       await storage.flush?.();
@@ -420,7 +420,7 @@ export function createAnimalProfileRepository(storage: IStorageAdapter): AnimalP
     let added = 0;
     let updated = 0;
     for (const item of incoming) {
-      const clean = normalizeAnimalProfileRecord(item, item.species || 'Rabbit');
+      const clean = normalizeAnimalProfileRecord(item, item.species || '');
       if (byId.has(clean.id)) {
         updated += 1;
       } else {
@@ -593,7 +593,7 @@ export function wrapPedigreeEncryptedZip(
     payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
     readmeTitle: 'The Free Pedigree Project — Passphrase-Encrypted Backup',
     restoreHint:
-      'Restore via The Free Pedigree Project -> Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.',
+      'Restore via The Free Pedigree Project -> Settings -> App Info -> Open Import / Export -> Restore / Replace (.json / .zip), then enter your passphrase.',
     originalFileNameLabel,
   });
 }
