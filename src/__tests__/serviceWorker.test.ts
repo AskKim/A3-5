@@ -14,6 +14,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SHARE_INBOX_CACHE } from '../domain/shareTargetInbox';
 import { SHARE_INTAKE_MESSAGE_TYPE } from '../domain/shareTargetIntake';
+import { makeShareRequest } from './support/serviceWorkerMocks';
 
 const workbox = vi.hoisted(() => ({
   precacheAndRoute: vi.fn(),
@@ -43,6 +44,11 @@ vi.mock('workbox-precaching', () => ({
 vi.mock('workbox-routing', () => ({
   registerRoute: workbox.registerRoute,
 }));
+
+vi.mock('../app/moduleHiderIds', () => import('./support/serviceWorkerMocks').then((m) => m.mh()));
+vi.mock('../domain/runtimeCachePrune', () =>
+  import('./support/serviceWorkerMocks').then((m) => m.rcp())
+);
 
 const APP_ORIGIN = self.location.origin;
 const SCOPE = `${APP_ORIGIN}/`;
@@ -164,44 +170,6 @@ function dispatchFetch(
   listener({ request, respondWith } as unknown as Event);
   const answered = respondWith.mock.calls[0]?.[0] as Promise<Response> | undefined;
   return { respondWith, answered };
-}
-
-/**
- * A share POST whose parsed body is the given form.
- *
- * The multipart encoding itself is covered by `shareTargetIntake.test.ts`; here the subject is the
- * worker's wiring, so the parsed `FormData` is handed to the request directly. The `File` instances
- * are the environment's own, which is what the intake's `instanceof File` check reads.
- */
-function makeShareRequest(options: {
-  files?: File[];
-  title?: string;
-  text?: string;
-  url?: string;
-  declaredLength?: string;
-  headers?: Record<string, string>;
-}): Request {
-  const form = new FormData();
-  for (const file of options.files ?? []) form.append('files', file);
-  if (options.title) form.append('title', options.title);
-  if (options.text) form.append('text', options.text);
-  if (options.url) form.append('url', options.url);
-  return shareRequestWithForm(form, options.declaredLength, options.headers);
-}
-
-function shareRequestWithForm(
-  form: FormData,
-  declaredLength?: string,
-  extraHeaders?: Record<string, string>
-): Request {
-  const headers: Record<string, string> = { ...(extraHeaders ?? {}) };
-  if (declaredLength) headers['content-length'] = declaredLength;
-  const request = new Request(SCOPE, {
-    method: 'POST',
-    headers: Object.keys(headers).length > 0 ? headers : undefined,
-  });
-  Object.defineProperty(request, 'formData', { configurable: true, value: async () => form });
-  return request;
 }
 
 function navigateRequest(target: string, mode: string = 'navigate'): Request {

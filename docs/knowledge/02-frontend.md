@@ -56,7 +56,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `home` | All Species | no | shell | `src/components/routes/home.tsx` | 104 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
-| `bench` | Clipboard | yes | active | `src/components/routes/bench.tsx` | 44 |
+| `bench` | Clipboard | yes | active | `src/components/routes/bench.tsx` | 48 |
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 49 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 36 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 41 |
@@ -140,7 +140,7 @@ instead of wherever the previous screen had been scrolled.
 `--workspace-canvas/surface/subtle/border/control-border/ink/muted`, `--workspace-sage*`,
 `--workspace-terracotta*`, `--workspace-slate*`, `--workspace-danger*`, each with a light and a dark
 value; `--ui-*` aliases sit on top for shared components. Brand faces are self-hosted from
-`public/fonts/` with a latin `unicode-range`, so non-latin names fall through to the platform stack
+`public/fonts/` with a latin `unicode-range`, so non-latin names fall through the platform stack
 instead of rendering tofu. The in-app theme is an explicit class, not `prefers-color-scheme`;
 `themeColorSync` collapses the two pre-script `theme-color` metas into the user's choice at runtime.
 

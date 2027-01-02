@@ -11,9 +11,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEPLOY_OAUTH_PLACEHOLDER,
+  budgetAskLines,
   budgetBuildEnv,
   budgetDirections,
   budgetFailureLine,
+  budgetOverages,
   isReusableKeeperManifest,
   previewBase,
   summariseBudgetFailure,
@@ -80,6 +82,35 @@ describe('bundle budget gate', () => {
     );
     expect(line).not.toContain('biggest file');
     expect(line.length).toBeLessThanOrEqual(140);
+  });
+
+  it('prints the required ask format with the overage in bytes and KiB and the smallest raise', () => {
+    const stderr = [
+      '[verify:chunks] FAIL — 2 bundle budget failure(s):',
+      '  - precache size: 4771KiB exceeds the 4768KiB budget — biggest file: archiveAndImport.worker-U7CPWP16.js (334 KiB)',
+      '  - boot closure size: 1216KiB exceeds the 1213KiB budget — biggest file: index-K.js (371 KiB)',
+    ].join('\n');
+
+    const overages = budgetOverages(stderr);
+    expect(overages).toEqual([
+      { what: 'precache size', measuredKiB: 4771, ceilingKiB: 4768, overKiB: 3, overBytes: 3072 },
+      { what: 'boot closure size', measuredKiB: 1216, ceilingKiB: 1213, overKiB: 3, overBytes: 3072 },
+    ]);
+
+    const ask = budgetAskLines('keeper (base /)', stderr).join('\n');
+    expect(ask).toContain('ASK FORMAT');
+    expect(ask).toContain('load it only when its screen opens');
+    expect(ask).toContain('Overage (keeper (base /), precache size): over by 3 KiB (3072 bytes');
+    expect(ask).toContain('measured 4771 KiB against the 4768 KiB ceiling');
+    expect(ask).toContain('Options tried (keeper (base /), precache size)');
+    expect(ask).toContain('saved ___ B (___ KiB)');
+    expect(ask).toContain('Smallest raise that would work (keeper (base /), precache size): 4768 → 4771 KiB (+3 KiB = 3072 bytes)');
+    expect(ask).toContain('A raise is its own request, never part of a feature landing.');
+  });
+
+  it('prints no ask when the only failure is not a size overage', () => {
+    expect(budgetAskLines('keeper (base /)', '  - chunk count: 116 exceeds the 115 budget')).toEqual([]);
+    expect(budgetAskLines('keeper (base /)', '')).toEqual([]);
   });
 
   it('says a ceiling failed when the check exits red without a failure line', () => {

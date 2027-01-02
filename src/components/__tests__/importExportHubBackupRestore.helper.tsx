@@ -64,6 +64,90 @@ vi.mock('lucide-react', async () => {
   return createDecorativeIconMock();
 });
 
+// The hub panels and modals outside the backup/restore path are not exercised by these suites.
+// Their light stubs keep the same component export and prop contract and render nothing.
+vi.mock('../hub/HubExternalImportsSection', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { HubExternalImportsSection: light.HubExternalImportsSection };
+});
+vi.mock('../hub/HubCalendarImportSection', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { HubCalendarImportSection: light.HubCalendarImportSection };
+});
+vi.mock('../incoming/QuickFileConverterPanel', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { QuickFileConverterPanel: light.QuickFileConverterPanel };
+});
+vi.mock('../CalendarImportModal', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { CalendarImportModal: light.CalendarImportModal };
+});
+vi.mock('../ColdStoreModal', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { ColdStoreModal: light.ColdStoreModal };
+});
+vi.mock('../incoming/IncomingFileTriageDialog', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { IncomingFileTriageDialog: light.IncomingFileTriageDialog };
+});
+vi.mock('../importExport/ExportersSection', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { ExportersSection: light.ExportersSection };
+});
+vi.mock('../SampleDataNudges', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { SampleDataNudges: light.SampleDataNudges };
+});
+vi.mock('../AnimalSubsetExportPanel', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { AnimalSubsetExportPanel: light.AnimalSubsetExportPanel };
+});
+vi.mock('../UnifiedBackupVaultPanel', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { UnifiedBackupVaultPanel: light.UnifiedBackupVaultPanel };
+});
+vi.mock('../hub/TidyPanel', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { TidyPanel: light.TidyPanel };
+});
+vi.mock('../CloudAppFolderSyncPanel', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { CloudAppFolderSyncPanel: light.CloudAppFolderSyncPanel };
+});
+
+vi.mock('@app/PlatformBridgeContext', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return {
+    PlatformBridgeProvider: light.PlatformBridgeProvider,
+    usePlatformBridge: light.usePlatformBridge,
+    getEffectiveOnlineStatus: light.getEffectiveOnlineStatus,
+  };
+});
+
+vi.mock('../../app/ports/incomingFile', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return { getIncomingFilePort: light.getIncomingFilePort };
+});
+
+vi.mock('../../app/ports/deviceCapabilityDetector', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return {
+    detectCurrentBrowserCompatibility: light.detectCurrentBrowserCompatibility,
+    detectCurrentDeviceCapability: light.detectCurrentDeviceCapability,
+    useDeviceCapability: light.useDeviceCapability,
+  };
+});
+
+vi.mock('../../domain/exporters/registry', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
+  return {
+    BUILTIN_NON_NATIVE_EXPORTERS: light.BUILTIN_NON_NATIVE_EXPORTERS,
+    PLANNED_EXTERNAL_SCHEMA_TARGETS: light.PLANNED_EXTERNAL_SCHEMA_TARGETS,
+    EXTERNAL_EXPORTERS: light.EXTERNAL_EXPORTERS,
+    runExternalExporter: light.runExternalExporter,
+  };
+});
+
 export const downloaded: {
   text: unknown[];
   textChunks: unknown[];
@@ -111,8 +195,8 @@ vi.mock('@utils/webFileActions', async (importOriginal) => {
 // gets asserted here: which guard refuses a batch, which sentence a pause produces, and which
 // operations reach the store. `op` is built inside the factory because `vi.mock` is hoisted above
 // the module's own consts.
-vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../app/ports/localSyncChannels')>();
+vi.mock('../../app/ports/localSyncChannels', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
   const op: SyncOperation = {
     op_id: 'op-peer-1',
     entity_type: 'animal',
@@ -124,11 +208,11 @@ vi.mock('../../app/ports/localSyncChannels', async (importOriginal) => {
     new_value: { name: 'Peer Buck' },
   };
   return {
-    ...actual,
+    ...light,
     parseDeltaFileTextAsync: vi.fn(async (text: string, passphrase?: string) => {
       const encrypted = text.includes('encrypted');
       if (encrypted && !passphrase) {
-        throw new actual.EncryptedSyncPassphraseError(
+        throw new light.EncryptedSyncPassphraseError(
           'PASSPHRASE_REQUIRED',
           'Enter the shared sync passphrase for this encrypted delta file.'
         );
@@ -227,10 +311,10 @@ export const inspectWithRealParser: typeof inspectBackupArchiveOffThread = async
 // payload as well.
 export const inspectionState: { value: PreRestoreArchiveInspection | null } = { value: null };
 
-vi.mock('../../app/ports/offThreadWorkerClient', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../app/ports/offThreadWorkerClient')>();
+vi.mock('../../app/ports/offThreadWorkerClient', async () => {
+  const light = await import('./support/hubRestoreLightMocks');
   return {
-    ...actual,
+    ...light,
     inspectBackupArchiveOffThread: vi.fn(async (_bytes: Uint8Array, fileName: string) => ({
       inspection: inspectionState.value ?? { ...inspection, fileName },
     })),

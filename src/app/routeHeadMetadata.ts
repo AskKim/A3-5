@@ -63,6 +63,10 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
       'Build three- to six-generation pedigree trees and calculate the Wright coefficient of inbreeding from recorded parentage.',
     economics:
       'Track what a herd costs and earns: feed, purchases, sales and a detailed ledger by animal and by year.',
+    'youth-4h-books':
+      'Keep a 4-H youth project record book beside the herd: enrolled animals, feed and costs, goals and a printable completion report.',
+    'youth-ffa-books':
+      'Keep an FFA supervised agricultural experience record book beside the herd: enrolled animals, feed and costs, goals and a printable completion report.',
     reports:
       'Print or save herd inventories, breeding schedules, task sheets and pedigree certificates from the records on this device.',
     memo: 'Notes attached to the herd: reminders, decisions and observations that do not belong in an animal record.',

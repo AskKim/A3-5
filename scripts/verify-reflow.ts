@@ -68,6 +68,8 @@ const SWEPT_ROUTES = [
   'calendar',
   'pedigree',
   'economics',
+  'youth-4h-books',
+  'youth-ffa-books',
   'reports',
   'memo',
   'journal',

@@ -129,7 +129,7 @@ export function BackupCompareModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50"
+      className="fixed inset-0 z-(--z-modal) flex items-center justify-center p-3 sm:p-4 bg-black/50"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -173,7 +173,7 @@ export function BackupCompareModal({
             />
             <span>
               {isSandbox
-                ? 'Throwaway sandbox preview — nothing in your live records is changed. Closing this dialog discards the preview from memory.'
+                ? 'This is a preview only. Nothing in your live records changes, and closing this dialog removes the preview.'
                 : 'Read-only point-in-time preview — safe if another tab edits records. Nothing in your live herd is changed.'}
             </span>
           </div>
@@ -204,7 +204,7 @@ export function BackupCompareModal({
               </div>
               <p className="text-xs text-[var(--workspace-ink)]">{drillSummary.detail}</p>
               <p className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
-                Schema v{drillSummary.schemaVersion} · {drillSummary.speciesCount} species ·{' '}
+                {drillSummary.speciesCount} species ·{' '}
                 {drillSummary.animalCount} animals · {drillSummary.photoCount} photos ·{' '}
                 {drillSummary.breedingCount} breedings · {drillSummary.careLogCount} care logs
               </p>

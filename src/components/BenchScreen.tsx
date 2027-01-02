@@ -14,6 +14,7 @@ import { saveBenchSession, clearBenchSession } from '../domain/benchSession';
 import { BENCH_SECTION_ALL } from '../domain/bench';
 import { UndoToastBanner } from './common/UndoToastBanner';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
+import { BarnTemperatureLogPanel } from './bench/BarnTemperatureLogPanel';
 import { renderBenchHeaderSection } from './bench/BenchHeaderSection';
 import { renderBenchEmptyQueue } from './bench/BenchEmptyQueue';
 import { renderBenchEntryCard } from './bench/BenchEntryCard';
@@ -99,7 +100,7 @@ export function BenchScreen(props: BenchScreenProps) {
   const showWeightBlock=d.showWeightBlock, showBcsBlock=d.showBcsBlock, showTrimBlock=d.showTrimBlock, showCageBlock=d.showCageBlock, benchFiltersActive=d.benchFiltersActive;
   const handleSelectIndex=d.handleSelectIndex, handleSkipNext=d.handleSkipNext, handleStepPrev=d.handleStepPrev, commitBenchEntry=d.commitBenchEntry;
 
-  const { onBackToHub, onQuickAddAnimal, onOpenAnimal, onOpenPedigree, onArchiveAnimal, onCommitEntry, onRevertEntry, settings, activeData, onCommitEntry: _oc } = props;
+  const { onBackToHub, onQuickAddAnimal, onOpenAnimal, onOpenPedigree, onArchiveAnimal, onCommitEntry, onRevertEntry, settings, activeData, onSaveBarnTemperatureLogs, onSaveBarnTemperatureThresholds, onCommitEntry: _oc } = props;
 
   const insertDictation = () => {
     setNotesInput((prev: string) => mergeDictatedText(prev, dictationPreview));
@@ -322,6 +323,15 @@ export function BenchScreen(props: BenchScreenProps) {
             {dictationStatus}
           </p>
         </div>
+      )}
+      {onSaveBarnTemperatureLogs && onSaveBarnTemperatureThresholds && (
+        <BarnTemperatureLogPanel
+          logs={settings.barnTemperatureLogs ?? []}
+          thresholds={settings.barnTemperatureAlertThresholds}
+          todayIso={todayIso}
+          onSaveLogs={onSaveBarnTemperatureLogs}
+          onSaveThresholds={onSaveBarnTemperatureThresholds}
+        />
       )}
       <UndoToastBanner
         action={undoToast.current}

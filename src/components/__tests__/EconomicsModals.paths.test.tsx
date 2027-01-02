@@ -89,47 +89,33 @@ const entry = (id: string): LedgerEntry => ({
 interface HarnessProps {
   initialLedger?: LedgerFormDraft;
   initialProc?: ProcessingFormDraft;
-  initialProject?: YouthProjectFormDraft;
   open?: { ledger?: boolean; proc?: boolean; project?: boolean };
   lightbox?: LedgerEntry | null;
   hydrated?: { entryId: string; dataUrl: string } | null;
-  report?: boolean;
 }
 
 function Harness({
   initialLedger = makeEmptyLedgerDraft(),
   initialProc = makeEmptyProcessingDraft(),
-  initialProject = makeEmptyProjectDraft('Ada'),
   open = {},
   lightbox = null,
   hydrated = null,
-  report = false,
 }: HarnessProps) {
   const [ledgerDraft, setLedgerDraft] = useState(initialLedger);
   const [procDraft, setProcDraft] = useState(initialProc);
-  const [projectDraft, setProjectDraft] = useState(initialProject);
   const [ledgerModalOpen, setLedgerModalOpen] = useState(open.ledger ?? true);
   const [procModalOpen, setProcModalOpen] = useState(open.proc ?? true);
-  const [projectModalOpen, setProjectModalOpen] = useState(open.project ?? true);
   const [lightboxEntry, setLightboxEntry] = useState<LedgerEntry | null>(lightbox);
-  const [reportPreview, setReportPreview] = useState(
-    report
-      ? { title: 'Project report', filename: 'report.htm', htmlContent: '<p>Report</p>' }
-      : null
-  );
   const ledgerDialogRef = useRef<HTMLDivElement | null>(null);
   const lightboxDialogRef = useRef<HTMLDivElement | null>(null);
   const procDialogRef = useRef<HTMLDivElement | null>(null);
-  const projectDialogRef = useRef<HTMLDivElement | null>(null);
   const receiptInputRef = useRef<HTMLInputElement | null>(null);
   const ledgerSubmitLock = useAsyncSubmitLock();
   const procSubmitLock = useAsyncSubmitLock();
-  const projectSubmitLock = useAsyncSubmitLock();
   const spies = {
     handleReceiptFileChange: vi.fn(async () => undefined),
     handleSubmitLedger: vi.fn(async () => undefined),
     handleSubmitProcessing: vi.fn(async () => undefined),
-    handleSubmitProject: vi.fn(async () => undefined),
   };
 
   return (
@@ -160,22 +146,13 @@ function Harness({
         procError="proc failed"
         procModalOpen={procModalOpen}
         procSubmitLock={procSubmitLock}
-        projectDialogRef={projectDialogRef}
-        projectDraft={projectDraft}
-        projectError="project failed"
-        projectModalOpen={projectModalOpen}
-        projectSubmitLock={projectSubmitLock}
         receiptBusy={false}
         receiptInputRef={receiptInputRef}
-        reportPreview={reportPreview}
         setLedgerDraft={setLedgerDraft}
         setLedgerModalOpen={setLedgerModalOpen}
         setLightboxEntry={setLightboxEntry}
         setProcDraft={setProcDraft}
         setProcModalOpen={setProcModalOpen}
-        setProjectDraft={setProjectDraft}
-        setProjectModalOpen={setProjectModalOpen}
-        setReportPreview={setReportPreview}
         speciesProfile={makeSpeciesProfile('Rabbit')}
         weightUnit="grams"
         youthProjectBooks={[
@@ -354,60 +331,4 @@ describe('EconomicsModals remaining interaction paths', () => {
     expect(screen.queryByRole('dialog', { name: 'Log Meat & Pelt Processing' })).toBeNull();
   });
 
-  it('edits every project field, toggles enrollment, and closes by cancel, close button and backdrop', () => {
-    render(
-      <Harness
-        open={{ ledger: false, proc: false, project: true }}
-        initialProject={{
-          ...makeEmptyProjectDraft('Ada'),
-          id: 'p-1',
-          projectYear: '2026',
-          linkedAnimalIds: ['a-buck'],
-        }}
-      />
-    );
-    let project = screen.getByRole('dialog', { name: /Edit .* Project Book/ });
-    fireEvent.change(within(project).getByLabelText('Youth Organization'), {
-      target: { value: 'FFA' },
-    });
-    fireEvent.change(within(project).getByDisplayValue('2026'), { target: { value: '2027' } });
-    fireEvent.change(within(project).getByDisplayValue('Active'), {
-      target: { value: 'Completed' },
-    });
-    fireEvent.change(within(project).getByLabelText('End Date'), {
-      target: { value: '2026-12-31' },
-    });
-    fireEvent.change(within(project).getByLabelText(/Ending Inventory Value/), {
-      target: { value: '125.00' },
-    });
-    fireEvent.change(within(project).getByLabelText(/Fair, Showmanship/), {
-      target: { value: 'County fair demo' },
-    });
-    fireEvent.click(within(project).getByLabelText(/Willow/));
-    expect((within(project).getByText(/2 selected/) as HTMLElement)).toBeTruthy();
-    fireEvent.click(within(project).getByLabelText(/Cedar/));
-    expect((within(project).getByText(/1 selected/) as HTMLElement)).toBeTruthy();
-
-    fireEvent.click(within(project).getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('dialog', { name: /Project Book/ })).toBeNull();
-
-    cleanup();
-    render(<Harness open={{ ledger: false, proc: false, project: true }} />);
-    project = screen.getByRole('dialog', { name: /Create .* Project Book/ });
-    fireEvent.click(within(project).getByLabelText('Close youth project modal'));
-    expect(screen.queryByRole('dialog', { name: /Project Book/ })).toBeNull();
-
-    cleanup();
-    render(<Harness open={{ ledger: false, proc: false, project: true }} />);
-    fireEvent.click(screen.getByRole('dialog', { name: /Create .* Project Book/ }));
-    expect(screen.queryByRole('dialog', { name: /Project Book/ })).toBeNull();
-  });
-
-  it('opens the report preview and closes it through its modal callback', async () => {
-    render(<Harness open={{ ledger: false, proc: false, project: false }} report />);
-    expect(await screen.findByText('Project report')).toBeTruthy();
-    const close = screen.getAllByRole('button', { name: /Close/i })[0]!;
-    fireEvent.click(close);
-    await waitFor(() => expect(screen.queryByText('Project report')).toBeNull());
-  });
 });
