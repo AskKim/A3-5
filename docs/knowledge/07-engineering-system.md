@@ -414,7 +414,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 128,158 | `rg` it for the component name |
+| `src/components/README.md` | 128,388 | `rg` it for the component name |
 | `src/domain/README.md` | 53,945 | `rg` it for the module name |
 | `scripts/README.md` | 53,229 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
@@ -456,7 +456,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/HIDE_MODULE.md` | 6,879 |
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,099 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,068 |
-| `docs/agent/rules/MEASURING.md` | 24,169 |
+| `docs/agent/rules/MEASURING.md` | 23,327 |
 | `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,549 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
 | `docs/agent/rules/NIGHTLY_UPKEEP.md` | 3,016 |
