@@ -50,7 +50,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
           <p className={`${TB} ${MUTED} mt-0.5`}>
             {opfsSupported
               ? `Saved inside this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual Backup Copies, plus ${tierPolicy.rollingIdbCap} rolling Backup Copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
-              : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback Backup Copies are kept.`}{' '}
+              : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} extra Backup Copies are kept in this browser.`}{' '}
 Clearing browser data can remove them. Keep a file off-device.
           </p>
         </div>
@@ -103,16 +103,16 @@ Clearing browser data can remove them. Keep a file off-device.
             </div>
             <p id={SHARED_TEXT_1} className={SHARED_CLASS_11}>
               {!opfsSupported
-                ? 'Disabled: local file storage is unavailable in this browser version. Rolling backups remain saved in this browser; download Timestamped Backup (.JSON) copies manually.'
+                ? 'This browser cannot keep files for you. Rolling backups stay in this browser; download a timestamped backup (.json) yourself.'
                 : backupSyncStatus?.supported
                   ? backupSyncStatus.configured
                     ? `Connected: "${backupSyncStatus.folderName}" · Expiring backups copy here automatically before local cleanup.`
                     : 'Choose a folder on this device or in cloud storage. Old backups copy there before they are removed.'
-                  : 'Disabled: Persistent folder access (showDirectoryPicker) is unsupported in this browser (e.g., iOS Safari or older Firefox). Export manual .JSON backups off-device regularly.'}
+                  : 'This browser cannot keep a folder open for backups, which iOS Safari and older Firefox cannot do. Save a .json backup off this device yourself.'}
             </p>
             {opfsSupported && backupSyncStatus?.configured && (
               <div aria-live="polite" className={`${TB} font-mono ${MUTED} pt-0.5`}>
-                Permission:{' '}
+                Folder access:{' '}
                 <span className={`${INK} ${FS}`}>
                   {backupSyncStatus.permissionState === 'granted'
                     ? 'Ready (auto-offload active)'
@@ -174,7 +174,7 @@ Clearing browser data can remove them. Keep a file off-device.
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
         <div className="flex-1 min-w-0 space-y-1">
           <input type="text" aria-label="Optional Backup Copy note" placeholder="Backup Copy label (optional)" value={noteInput} maxLength={120} onChange={(e) => setNoteInput(e.target.value)} className={`w-full ${MH} px-3 py-2 ${RXL} ${C} border ${B} ${TB}`} />
-          <p className={`text-[11px] ${MUTED} tabular-nums`}>
+          <p className={`text-xs ${MUTED} tabular-nums`}>
             {fieldLengthHint(noteInput, 120)}
           </p>
         </div>

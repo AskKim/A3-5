@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1579
-- **Reusable Framework (non-content-specific):** 113 (7.2%)
+- **Total Non-Test Source Modules:** 1583
+- **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1466 (92.8%)
+- **Content-Specific Modules:** 1470 (92.9%)
   - Domain Engines (`src/domain/`): 389
   - App Composition & Configs (`src/app/`): 75
   - Storage Adapters & Workers (`src/storage/`): 114
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 748
+  - UI Screens & Modals (`src/components/`): 752
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1466)
+## 2. Content-Specific Modules (1470)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (389)
 
@@ -906,7 +906,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (748)
+### Content-Specific UI Screens & Modals (`src/components/`) (752)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -969,6 +969,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/BackControl.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/backup/BackupCompareModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/backup/BackupSafetyCheckCard.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/bench/BarnTemperatureLogPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/bench/benchClasses.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/bench/BenchEmptyQueue.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/bench/BenchEntryCard.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1454,6 +1455,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/routes/tasks.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/types.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/routes/workflows.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routes/youth-4h-books.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/routes/youth-ffa-books.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routeViews/AdminRouteView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routeViews/DevelopmentRouteView.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/routeViews/HiderHelperRouteView.tsx` | Content-specific React screen, panel, or modal component. |
@@ -1658,6 +1661,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/WithdrawalPosterPluginProps.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanelPluginProps.ts` | Content-specific React screen, panel, or modal component. |
+| `src/components/YouthProjectBooksScreen.tsx` | Content-specific React screen, panel, or modal component. |
 
 ### Application Entry & Root Styles (`src/*`) (5)
 

@@ -17,7 +17,10 @@ import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 're
 import { EconomicsHeaderBar } from './economics/EconomicsHeaderBar';
 import { LedgerTab } from './economics/LedgerTab';
 import { ProcessingTab } from './economics/ProcessingTab';
-import { ProjectsTab } from './economics/ProjectsTab';
+import {
+  YouthProjectBooksEditor,
+  type YouthProjectBooksEditorHandle,
+} from './economics/YouthProjectBooksEditor';
 import { EconomicsModals } from './economics/EconomicsModals';
 import {
   calculateDressOutPercent,
@@ -25,7 +28,6 @@ import {
   computeLitterProfitMargins,
   evaluateProcessingSummary,
   evaluateSpeciesEconomicsSummary,
-  evaluateYouthProjectSummary,
   formatEconomicsLedgerCsv,
   formatProcessingLogsCsv,
   getLedgerCategoryLabel,
@@ -34,7 +36,6 @@ import {
 import { SLUG_NON_ALNUM_PATTERN, foldSearchText, isImageFileLike, sanitizeSafeRasterImageDataUrl } from '@askkim/pedigree-host/domain/inputSanitization';
 import {
   WorkspaceSettings,
-  generateUuid,
   LedgerEntry,
   MileageLog,
   moneyInputError,
@@ -44,19 +45,16 @@ import {
   resolveSpeciesWeightUnit,
   todayDateIso,
   YouthProjectBook,
-  YouthProjectFeedLogEntry,
 } from '@askkim/pedigree-host/domain/models';
 import { getWeightInputMeta, parseWeightInputToGrams } from '@askkim/pedigree-host/domain/models/weightInput';
 import type {
   EconomicsTab,
   LedgerFormDraft,
   ProcessingFormDraft,
-  YouthProjectFormDraft,
 } from './economics/ledgerDrafts';
 import {
   makeEmptyLedgerDraft,
   makeEmptyProcessingDraft,
-  makeEmptyProjectDraft,
   parseCurrencyInputToCents,
 } from './economics/ledgerDrafts';
 import type {
@@ -188,34 +186,14 @@ export function EconomicsLedgerScreen({
   const [procError, setProcError] = useState<string | null>(null);
   const [confirmDeleteProcId, setConfirmDeleteProcId] = useState<string | null>(null);
 
-  // Tab 3: Youth Project Books
-  const [projectModalOpen, setProjectModalOpen] = useState(false);
-  const [projectDraft, setProjectDraft] = useState<YouthProjectFormDraft>(() =>
-    makeEmptyProjectDraft(settings.breederName || '')
-  );
-  const [projectError, setProjectError] = useState<string | null>(null);
-  const [confirmDeleteProjectId, setConfirmDeleteProjectId] = useState<string | null>(null);
-  const [expandedFeedProjectId, setExpandedFeedProjectId] = useState<string | null>(null);
-  const [feedLogDateIso, setFeedLogDateIso] = useState<string | null>(null);
-  const [feedLogType, setFeedLogType] = useState('');
-  const [feedLogQty, setFeedLogQty] = useState('');
-  const [feedLogUnit, setFeedLogUnit] = useState('lbs');
-  const [feedLogCost, setFeedLogCost] = useState('');
-  const [feedLogBatchId, setFeedLogBatchId] = useState('');
-  const [feedLogNotes, setFeedLogNotes] = useState('');
-  const [reportPreview, setReportPreview] = useState<{
-    title: string;
-    filename: string;
-    htmlContent: string;
-  } | null>(null);
+  // Tab 3 (youth project books) owns its own state in `YouthProjectBooksEditor`.
 
   // Async submit & keyed delete locks
   const ledgerSubmitLock = useAsyncSubmitLock();
   const procSubmitLock = useAsyncSubmitLock();
-  const projectSubmitLock = useAsyncSubmitLock();
-  const feedLogSubmitLock = useAsyncSubmitLock();
   const deleteLock = useAsyncKeyedLock();
   const onTabKeyDown = useTabListKeyboard();
+  const youthEditorRef = useRef<YouthProjectBooksEditorHandle | null>(null);
 
   const youth4hBooksEnabled = Boolean(isAppRouteEnabled?.('youth-4h-books') ?? true);
   const youthFfaBooksEnabled = Boolean(isAppRouteEnabled?.('youth-ffa-books') ?? true);
@@ -251,11 +229,6 @@ export function EconomicsLedgerScreen({
     isOpen: procModalOpen,
     onClose: () => setProcModalOpen(false),
   });
-  const projectDialogRef = useAccessibleDialog({
-    isOpen: projectModalOpen,
-    onClose: () => setProjectModalOpen(false),
-  });
-
   // Derived Analytics
   const econSummary = useMemo(
     () =>
@@ -305,14 +278,6 @@ export function EconomicsLedgerScreen({
   const procSummary = useMemo(
     () => evaluateProcessingSummary(processingLogs, todayDateIso()),
     [processingLogs]
-  );
-
-  const projectSummaries = useMemo(
-    () =>
-      youthProjectBooks.map((project) =>
-        evaluateYouthProjectSummary(project, { animals, breedings, ledgerEntries })
-      ),
-    [youthProjectBooks, animals, breedings, ledgerEntries]
   );
 
   const filteredLedgerEntries = useMemo(() => {
@@ -549,105 +514,6 @@ export function EconomicsLedgerScreen({
     }
   };
 
-  const handleSubmitProject = async (e: FormEvent) => {
-    e.preventDefault();
-    const projectTitle = projectDraft.projectTitle.trim();
-    if (!projectTitle) {
-      setProjectError('Please enter a project title.');
-      return;
-    }
-    const projectMoneyError =
-      moneyInputError(projectDraft.startingInventoryValue) ||
-      moneyInputError(projectDraft.endingInventoryValue);
-    if (projectMoneyError) {
-      setProjectError(projectMoneyError);
-      return;
-    }
-    setProjectError(null);
-    const existingBook = projectDraft.id
-      ? youthProjectBooks.find((p) => p.id === projectDraft.id)
-      : undefined;
-
-    const res = await projectSubmitLock.runLocked(() =>
-      onSaveYouthProjectBook({
-        ...(projectDraft.id ? { id: projectDraft.id } : {}),
-        ...(projectDraft._rev !== undefined ? { _rev: projectDraft._rev } : {}),
-        species: speciesProfile.name,
-        organization: projectDraft.organization,
-        projectTitle,
-        memberName: projectDraft.memberName.trim(),
-        clubOrChapter: projectDraft.clubOrChapter.trim(),
-        leaderOrAdvisor: projectDraft.leaderOrAdvisor.trim(),
-        projectYear: projectDraft.projectYear.trim() || todayDateIso().slice(0, 4),
-        startDateIso: projectDraft.startDateIso.trim() || todayDateIso(),
-        endDateIso: projectDraft.endDateIso.trim(),
-        status: projectDraft.status,
-        linkedAnimalIds: projectDraft.linkedAnimalIds,
-        linkedBreedingIds: projectDraft.linkedBreedingIds,
-        startingInventoryValueCents: parseCurrencyInputToCents(projectDraft.startingInventoryValue),
-        endingInventoryValueCents: parseCurrencyInputToCents(projectDraft.endingInventoryValue),
-        feedLogs: existingBook?.feedLogs ?? [],
-        goalsAndReflection: projectDraft.goalsAndReflection.trim(),
-        showAndCommunityNotes: projectDraft.showAndCommunityNotes.trim(),
-        notes: projectDraft.notes.trim(),
-      })
-    );
-    if (!res.skipped && res.value) {
-      setProjectModalOpen(false);
-    }
-  };
-
-  const handleAddProjectFeedLog = async (project: YouthProjectBook, e: FormEvent) => {
-    e.preventDefault();
-    const feedType = feedLogType.trim();
-    const qty = Number.parseFloat(feedLogQty);
-    const costCents = parseCurrencyInputToCents(feedLogCost);
-    if (!feedType) {
-      setActionNotice('Please enter a feed or ration description for the project feed log.');
-      return;
-    }
-    const feedMoneyError = moneyInputError(feedLogCost);
-    if (feedMoneyError) {
-      setActionNotice(feedMoneyError);
-      return;
-    }
-    const newEntry: YouthProjectFeedLogEntry = {
-      id: generateUuid(),
-      dateIso: feedLogDateIso || todayDateIso(),
-      feedType,
-      quantity: Number.isFinite(qty) && qty > 0 ? Number(qty.toFixed(2)) : 0,
-      unit: feedLogUnit.trim() || 'lbs',
-      costCents,
-      ...(feedLogBatchId ? { linkedFeedBatchId: feedLogBatchId } : {}),
-      ...(feedLogNotes.trim() ? { notes: feedLogNotes.trim() } : {}),
-    };
-    const res = await feedLogSubmitLock.runLocked(() =>
-      onSaveYouthProjectBook({
-        ...project,
-        feedLogs: [newEntry, ...(project.feedLogs ?? [])],
-      })
-    );
-    if (!res.skipped && res.value) {
-      setFeedLogType('');
-      setFeedLogQty('');
-      setFeedLogCost('');
-      setFeedLogBatchId('');
-      setFeedLogNotes('');
-    }
-  };
-
-  const handleRemoveProjectFeedLog = async (
-    project: YouthProjectBook,
-    entryId: string
-  ) => {
-    await deleteLock.runKeyLocked(`yfl:${entryId}`, () =>
-      onSaveYouthProjectBook({
-        ...project,
-        feedLogs: (project.feedLogs ?? []).filter((fl) => fl.id !== entryId),
-      })
-    );
-  };
-
   return (
     <div className="space-y-6">
       {/* Header Bar */}
@@ -668,13 +534,10 @@ export function EconomicsLedgerScreen({
           setProcDraft,
           setProcError,
           setProcModalOpen,
-          setProjectDraft,
-          setProjectError,
-          setProjectModalOpen,
+          onNewProjectBook: () => youthEditorRef.current?.openNewProjectBook(),
           speciesProfile,
           youthProjectBooks,
           activeData,
-          settings,
           onBackToHub,
           youth4hBooksEnabled,
           youthFfaBooksEnabled,
@@ -740,40 +603,23 @@ export function EconomicsLedgerScreen({
         }}
       />
 
-      <ProjectsTab
+      <YouthProjectBooksEditor
+        ref={youthEditorRef}
         {...{
           activeTab,
-          confirmDeleteProjectId,
           currencyCode,
           deleteLock,
-          expandedFeedProjectId,
-          feedLogCost,
-          feedLogDateIso: feedLogDateIso ?? todayDateIso(),
-          feedLogQty,
-          feedLogSubmitLock,
-          feedLogType,
-          feedLogUnit,
-          handleAddProjectFeedLog,
-          handleRemoveProjectFeedLog,
-          projectSummaries,
-          setConfirmDeleteProjectId,
-          setExpandedFeedProjectId,
-          setFeedLogCost,
-          setFeedLogDateIso,
-          setFeedLogQty,
-          setFeedLogType,
-          setFeedLogUnit,
-          setProjectDraft,
-          setProjectError,
-          setProjectModalOpen,
-          setReportPreview,
-          speciesProfile,
-          settings,
+          ledgerEntries,
+          animals,
+          breedings,
           animalPhotos,
           careLogs,
           onDeleteYouthProjectBook,
-          youth4hBooksEnabled,
-          youthFfaBooksEnabled,
+          onNotice: (message: string) => setActionNotice(message),
+          onSaveYouthProjectBook,
+          speciesProfile,
+          settings,
+          youthProjectBooks,
         }}
       />
 
@@ -797,7 +643,6 @@ export function EconomicsLedgerScreen({
           handleReceiptFileChange,
           handleSubmitLedger,
           handleSubmitProcessing,
-          handleSubmitProject,
           hydratedLightboxReceipt,
           ledgerDialogRef,
           ledgerDraft,
@@ -811,22 +656,13 @@ export function EconomicsLedgerScreen({
           procError,
           procModalOpen,
           procSubmitLock,
-          projectDialogRef,
-          projectDraft,
-          projectError,
-          projectModalOpen,
-          projectSubmitLock,
           receiptBusy,
           receiptInputRef,
-          reportPreview,
           setLedgerDraft,
           setLedgerModalOpen,
           setLightboxEntry,
           setProcDraft,
           setProcModalOpen,
-          setProjectDraft,
-          setProjectModalOpen,
-          setReportPreview,
           speciesProfile,
           weightUnit,
           youthProjectBooks,

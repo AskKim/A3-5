@@ -22,88 +22,43 @@ import type { Mock } from 'vitest';
 import { ShowsScreen, type ShowsScreenProps } from '../ShowsScreen';
 import type { CareLog, ShowAnimalResult, ShowEvent } from '../../domain/models';
 import { addDaysIso, todayDateIso } from '../../domain/models';
-import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
-import { activeDataFrom } from './activeSpeciesDataFixture';
 import {
   resetImageOptimizerPort,
   setImageOptimizerPort,
   type ImageOptimizerPort,
 } from '../../app/ports/imageOptimizer';
+import {
+  animalFixture,
+  baseData,
+  deferAnswer,
+  resultFixture,
+  showFixture,
+  snapshot,
+  species,
+  timestamps,
+  withdrawLog,
+  type HerdAnimal,
+} from './support/showsScreenMocks';
 
-const snapshot = makeCompactSampleSnapshot();
-const species = snapshot.speciesProfiles[0];
-const baseData = activeDataFrom(snapshot, species.name);
-const timestamps = { createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
-
-type HerdAnimal = ReturnType<typeof activeDataFrom>['animals'][number];
-
-function animalFixture(id: string, name: string): HerdAnimal {
-  return {
-    ...baseData.animals[0],
-    id,
-    name,
-    cageLocation: '',
-    tattoo: id.toUpperCase(),
-    status: 'Active',
-    archived: false,
-    offloadedColdKey: undefined,
-  };
-}
-
-function showFixture(overrides: Partial<ShowEvent> & Pick<ShowEvent, 'id' | 'name'>): ShowEvent {
-  return {
-    species: species.name,
-    location: 'Fairgrounds',
-    sanctioningBody: 'ARBA',
-    eventDateIso: '2026-12-05',
-    entryDeadlineIso: '',
-    enteredAnimalIds: [],
-    notes: '',
-    ...timestamps,
-    ...overrides,
-  };
-}
-
-function resultFixture(animalId: string, overrides?: Partial<ShowAnimalResult>): ShowAnimalResult {
-  return {
-    animalId,
-    classPlacement: '',
-    awards: [],
-    judgeName: '',
-    judgeNotes: '',
-    legsEarned: 0,
-    legCertificateNumber: '',
-    eLegAttachments: [],
-    ...overrides,
-  };
-}
-
-function withdrawLog(animalId: string): CareLog {
-  return {
-    id: `care-withdrawal-${animalId}`,
-    species: species.name,
-    animalId,
-    dateIso: todayDateIso(),
-    type: 'Health / Vet',
-    title: 'Antibiotic course',
-    weightGrams: 0,
-    showLegEarned: false,
-    medicationName: 'Baytril',
-    withdrawalDays: 30,
-    notes: '',
-    ...timestamps,
-  };
-}
-
-function deferAnswer<T>() {
-  let resolve!: (value: T | PromiseLike<T>) => void;
-  let reject!: (reason?: unknown) => void;
-  const promise = new Promise<T>((nextResolve, nextReject) => {
-    resolve = nextResolve;
-    reject = nextReject;
-  });
-  return { promise, resolve, reject };
-}
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
+vi.mock('../settings-sync/useSettingsSyncBindings', () => ({}));
+vi.mock('../PrintPreviewModal', () =>
+  import('./support/showsScreenMocks').then((m) => m.previewModal())
+);
+vi.mock('@app/ports/imageOptimizer', () =>
+  import('./support/showsScreenMocks').then((m) => m.imageOptimizer())
+);
+vi.mock('../../domain/fullBinderPack', () => ({}));
+vi.mock('../../domain/barnSitterSheet', () => ({}));
+vi.mock('../../domain/carrierGenetics', () =>
+  import('./support/showsScreenMocks').then((m) => m.carrierGenetics())
+);
+vi.mock('../../domain/geneticsEngine', () =>
+  import('./support/showsScreenMocks').then((m) => m.geneticsEngine())
+);
 
 function renderShows(options?: {
   animals?: HerdAnimal[];

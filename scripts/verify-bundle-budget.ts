@@ -167,6 +167,67 @@ export function budgetFailureLine(label: string, stderr: string): string {
     .join('\n');
 }
 
+/** One over-ceiling KiB number from a `verify:chunks` failure line, with the overage worked out. */
+export interface BudgetOverage {
+  /** The count name, e.g. `precache size` or `largest chunk (index-ABC.js)`. */
+  readonly what: string;
+  /** Measured value in whole KiB, as the check printed it (rounded up). */
+  readonly measuredKiB: number;
+  /** Ceiling in whole KiB. */
+  readonly ceilingKiB: number;
+  /** Measured minus ceiling, in whole KiB. */
+  readonly overKiB: number;
+  /** Overage in bytes at 1,024 bytes per KiB (the check rounds sizes up to whole KiB). */
+  readonly overBytes: number;
+}
+
+/** Every `…: XKiB exceeds the YKiB budget` failure line, parsed into numbers. */
+export function budgetOverages(stderr: string): BudgetOverage[] {
+  const overages: BudgetOverage[] = [];
+  for (const raw of stderr.split('\n')) {
+    const line = raw.trim().replace(/^-\s*/, '');
+    const match = /^(.+?): (\d+)\s?KiB exceeds the (\d+)\s?KiB budget/.exec(line);
+    if (!match) continue;
+    const measuredKiB = Number(match[2]);
+    const ceilingKiB = Number(match[3]);
+    const overKiB = measuredKiB - ceilingKiB;
+    if (overKiB <= 0) continue;
+    overages.push({
+      what: match[1],
+      measuredKiB,
+      ceilingKiB,
+      overKiB,
+      overBytes: overKiB * 1024,
+    });
+  }
+  return overages;
+}
+
+/**
+ * The ask Kim requires when a build is over a ceiling: the overage in bytes and KiB, the options tried
+ * and their savings, and the smallest raise that would work. Printed beside each over-ceiling number
+ * (owner rule, 2027-01-02: fit the current number first; a raise is its own request).
+ */
+export function budgetAskLines(label: string, stderr: string): string[] {
+  const overages = budgetOverages(stderr);
+  if (overages.length === 0) return [];
+  const lines = [
+    '[verify:bundle-budget] ASK FORMAT — the number is the limit, not a target. Fit it first: (1) load it only when its screen opens, (2) split it into a smaller chunk, (3) move shared code out of the first load, (4) cut the same number of bytes elsewhere in the same change. Bring a ceiling to Kim only when those steps are done, and send this ask:',
+  ];
+  for (const overage of overages) {
+    lines.push(
+      `  - Overage (${label}, ${overage.what}): over by ${overage.overKiB} KiB (${overage.overBytes} bytes; the check rounds up to whole KiB) — measured ${overage.measuredKiB} KiB against the ${overage.ceilingKiB} KiB ceiling.`
+    );
+    lines.push(
+      `  - Options tried (${label}, ${overage.what}): name each step above and its measured saving in bytes and KiB, e.g. (1) loaded only when its screen opens — saved ___ B (___ KiB); (2) split into a smaller chunk — saved ___ B (___ KiB); (3) moved shared code out of the first load — saved ___ B (___ KiB); (4) cut the same bytes elsewhere — saved ___ B (___ KiB).`
+    );
+    lines.push(
+      `  - Smallest raise that would work (${label}, ${overage.what}): ${overage.ceilingKiB} → ${overage.ceilingKiB + overage.overKiB} KiB (+${overage.overKiB} KiB = ${overage.overBytes} bytes). A raise is its own request, never part of a feature landing.`
+    );
+  }
+  return lines;
+}
+
 /**
  * True only for the manifest a keeper (`base /`, no preview identity) release build writes. The dev
  * preview is also `auditBuild: false`, so checking that alone would reuse its Admin-carrying 114-chunk
@@ -255,6 +316,9 @@ function checkDirection(direction: BudgetDirection, repository: string, reuseDis
   );
   for (const line of budgetFailureLine(direction.label, check.stderr ?? '').split('\n')) {
     console.error(`  - ${line}`);
+  }
+  for (const line of budgetAskLines(direction.label, check.stderr ?? '')) {
+    console.error(line);
   }
   return 1;
 }

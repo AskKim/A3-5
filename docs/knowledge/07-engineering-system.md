@@ -258,7 +258,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@askkim/pedigree-charts` | `0.1.0-alpha.4` | 5 | Extracted Pedigree Charts plugin package (`linebreeding-map` overlay and `descendants` poster), pinned exact on npm. |
 | `@askkim/pedigree-crm` | `0.1.0-alpha.6` | 10 | Extracted `crm` plugin package (Client CRM, waitlist, reservations, sales ledger, breeder contacts), pinned exact on npm. |
 | `@askkim/pedigree-docs` | `0.1.0-alpha.2` | 3 | Extracted `documentation` content pack (pedigree/species guide catalog and drafted placeholder docs for `@askkim/pwa-docs`), pinned exact on npm. |
-| `@askkim/pedigree-economics` | `0.1.0-alpha.5` | 10 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
+| `@askkim/pedigree-economics` | `0.1.0-alpha.6` | 11 | Extracted `economics` plugin package (economics ledger, P&L summaries, feed cost rollups, margin analysis), pinned exact on npm. |
 | `@askkim/pedigree-elegs` | `0.1.0-alpha.3` | 6 | Extracted `e-legs` plugin package (Earned Legs screen, Herd Leg Entry button, filter helpers), pinned exact on npm. |
 | `@askkim/pedigree-evans` | `0.1.0-alpha.2` | 4 | Extracted `evans` plugin package (Evans ExportedData XML reader, preview, importer, and writer; stays hidden on MODULE_KEEP_OFF), pinned exact on npm. |
 | `@askkim/pedigree-feed` | `0.1.0-alpha.6` | 14 | Extracted `feed` plugin package (feed inventory, allocations, biosecurity, recall exposure, manufacturer directory), pinned exact on npm. |
@@ -286,7 +286,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@sqlite.org/sqlite-wasm` | `3.55.0-build1` | 2 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `0.8.4` | 16 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `1.96.0` | 280 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `19.3.1` | 514 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `19.3.1` | 518 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `19.3.1` | 6 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `1.17.0` | 15 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -335,6 +335,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
+
+**Test-file speed: trim imports first, and measure a split before landing it (2027-01-02).** A test file pays for its import graph as well as for its test bodies: transform and import can be a third of a standalone run. Replacing heavy modules with light mocks of the same contract (the same prop types, the same hook tuple and state shape, the same loader and named-export contract, with the real helpers kept wherever an assertion depends on them) cut `herdOverlays.render.test.tsx` from 223 modules / 1.87 MB to 52 modules / 491 KB, and moved its interleaved paired median from 4,482 to 3,581 ms (−20.1%). The same kind of cut won in `herdScreenBulkAndFilters` (−13.9%, 3,708 → 3,193 ms), `animalProfileView` (−8.3%, 2,697 → 2,472 ms), `cloudAppFolderSync` (Vitest duration 302 → 247 ms) and `collectionActions` (Vitest duration 830 → 685 ms), with test counts and names unchanged. Mocks big enough to grow the test file go in a support file in the `__tests__/support/` folder beside it, so the test file itself does not grow. A split into two jsdom files is the other move, and on these fixed-size render files it did not pay: each extra jsdom file adds its own environment and module graph, and that cost more than the parallel test time saved. Two measured splits were slower on the paired median and were reverted the same day: `homeSpeciesScreenFlows` 4,468 → 5,034 ms (+12.7%) and `importExportHubRestore` 3,254 → 3,710 ms (+14%). So a test-speed change lands only when an interleaved paired control on the same host shows the paired median improved or did not regress, with the Vitest duration median reported beside the wall median; otherwise the change is reverted.
 
 **The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. CI still owns the schedule, not a different check: `npm run verify:coverage` is the same command with the same `vitest.config.ts` floors, and since 2026-12-13 CI runs it once in the required job as a report-only step (see below). The global floors now sit about 7 points under main, but their replacement belongs to P4 of `AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
 
@@ -398,7 +400,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
 | `EXTRACTION_INVENTORY.md` | 144,449 | grep the file path you care about |
-| `MODULES.md` | 186,470 | `npm run list:modules` |
+| `MODULES.md` | 186,909 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 149,627 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 123,872 | `npm run owner:queue` |
@@ -436,7 +438,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/04-domain-engines.md` | 13,864 |
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
-| `docs/knowledge/07-engineering-system.md` | 45,729 |
+| `docs/knowledge/07-engineering-system.md` | 47,426 |
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,335 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |

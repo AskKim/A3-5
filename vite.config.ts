@@ -1170,6 +1170,16 @@ export default defineConfig(() => {
           codeSplitting: {
             groups: [
               {
+                // T5-07a: the standalone 4-H/FFA project books screen is part of the economics plugin
+                // and shares its editor and margins code with the Economics & Yields screen. Fold its
+                // lazy wrapper, plugin screen, editor and margins into the existing EconomicsLedgerScreen
+                // chunk so the audit build stays at its 156-chunk ceiling with no new chunk or entry.
+                name: 'EconomicsLedgerScreen',
+                test: /[\\/]src[\\/]components[\\/](?:EconomicsLedgerScreen|YouthProjectBooksScreen)\.tsx$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-economics[\\/]src[\\/]/,
+                includeDependenciesRecursively: false,
+                priority: 42,
+              },
+              {
                 name: 'ih',
                 test: /[\\/]src[\\/](?:components[\\/]ColdStoreModal\.tsx|domain[\\/]coldStorePeek\.ts)$/,
                 includeDependenciesRecursively: false,
