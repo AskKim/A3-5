@@ -13,7 +13,11 @@
 
 import type { Animal, BreedingRecord } from '../models';
 import { normalizePalpationResult, normalizeUltrasoundResult } from '../models';
-import { collectSampleManagedAnimalIds, kindlingBeforeParentBirthMessage } from '../models/helpers';
+import {
+  buildQuickParentAnimal,
+  collectSampleManagedAnimalIds,
+  kindlingBeforeParentBirthMessage,
+} from '../models/helpers';
 import { MAX_CSV_ROWS, readCsvFileRows } from '../inputSanitization';
 import { normalizeFlexibleDateIso } from '@engine/codecs/archiveAndCsvUtils';
 
@@ -24,6 +28,10 @@ interface KindlingImportRow {
   damId: string;
   sireName: string;
   damName: string;
+  /** Set when the row names a sire the herd does not hold: a placeholder parent is made for it. */
+  missingSireRef?: string;
+  /** Set when the row names a dam the herd does not hold: a placeholder parent is made for it. */
+  missingDamRef?: string;
   bredDateIso: string;
   expectedDueDateIso: string;
   actualBirthDateIso: string;
@@ -165,15 +173,16 @@ function parseKindlingCsv(
     if (sireHit.wrongSex) { refuse(`sire "${sireRef}" is recorded as ${sireHit.wrongSex.sex}, not Male`); continue; }
     const dam = damHit.animal;
     const sire = sireHit.animal;
-    if (!dam) { refuse(`dam "${damRef || 'blank'}" is not in the herd`); continue; }
-    if (!sire) { refuse(`sire "${sireRef || 'blank'}" is not in the herd`); continue; }
-    if (sire.id === dam.id) { refuse('sire and dam are the same animal'); continue; }
-    if (kindlingNorm(sire.species) !== kindlingNorm(dam.species)) {
+    if (!dam && !damRef) { refuse('dam is blank, so there is no parent to link or name'); continue; }
+    if (!sire && !sireRef) { refuse('sire is blank, so there is no parent to link or name'); continue; }
+    if (dam && sire && sire.id === dam.id) { refuse('sire and dam are the same animal'); continue; }
+    if (dam && sire && kindlingNorm(sire.species) !== kindlingNorm(dam.species)) {
       refuse(`sire is a ${sire.species} and dam is a ${dam.species}`); continue;
     }
     const rowSpecies = value(cols.species);
-    if (rowSpecies && kindlingNorm(rowSpecies) !== kindlingNorm(dam.species)) {
-      refuse(`row says species "${rowSpecies}" but the parents are ${dam.species}`); continue;
+    const knownSpecies = (dam?.species || sire?.species || '').trim();
+    if (rowSpecies && knownSpecies && kindlingNorm(rowSpecies) !== kindlingNorm(knownSpecies)) {
+      refuse(`row says species "${rowSpecies}" but the parents are ${knownSpecies}`); continue;
     }
     const dates = {
       bred: value(cols.bred),
@@ -261,11 +270,13 @@ function parseKindlingCsv(
     if (!status) { refuse(`status "${rawStatus}" is not a known breeding status`); continue; }
     parsed.push({
       line,
-      species: value(cols.species) || dam.species || 'Rabbit',
-      sireId: sire.id,
-      damId: dam.id,
-      sireName: sire.name,
-      damName: dam.name,
+      species: value(cols.species) || knownSpecies,
+      sireId: sire?.id || '',
+      damId: dam?.id || '',
+      sireName: sire?.name || sireRef,
+      damName: dam?.name || damRef,
+      ...(sire ? {} : { missingSireRef: sireRef }),
+      ...(dam ? {} : { missingDamRef: damRef }),
       bredDateIso: iso.bred,
       expectedDueDateIso: iso.due,
       actualBirthDateIso: iso.kindled,
@@ -313,15 +324,47 @@ export function planKindlingImport(
   sampleParentRecords: number;
   /** Ids of those records, so the keeper can skip just the sample-parent rows before saving. */
   sampleParentRecordIds: string[];
+  /** One placeholder parent per missing sire or dam, marked needsAttention, for the keeper to fix. */
+  placeholderParents: Animal[];
+  /** How many placeholder parents this file needs. */
+  placeholderParentCount: number;
+  /** Ids of the records that need a placeholder parent, so the keeper can skip just those rows. */
+  placeholderParentRecordIds: string[];
 } {
   const { rows, skipped } = parseKindlingCsv(raw, animals);
   const known = [...breedings];
   const records: BreedingRecord[] = [];
+  const placeholderParents: Animal[] = [];
+  const placeholderParentRecordIds: string[] = [];
+  const placeholdersByRef = new Map<string, Animal>();
+  const placeholderFor = (ref: string, sex: 'Male' | 'Female', species: string): Animal => {
+    const key = `${sex}:${kindlingNorm(ref)}`;
+    const found = placeholdersByRef.get(key);
+    if (found) {
+      if (!found.species && species) found.species = species;
+      return found;
+    }
+    const animal = buildQuickParentAnimal(ref, sex, species, stamp.nowIso);
+    placeholdersByRef.set(key, animal);
+    placeholderParents.push(animal);
+    return animal;
+  };
   let existing = 0;
   for (const row of rows) {
+    const needsPlaceholder = Boolean(row.missingDamRef || row.missingSireRef);
+    if (row.missingDamRef) {
+      const placeholderDam = placeholderFor(row.missingDamRef, 'Female', row.species);
+      row.damId = placeholderDam.id;
+      row.damName = placeholderDam.name;
+    }
+    if (row.missingSireRef) {
+      const placeholderSire = placeholderFor(row.missingSireRef, 'Male', row.species);
+      row.sireId = placeholderSire.id;
+      row.sireName = placeholderSire.name;
+    }
     const parentBirthRefusal = kindlingBeforeParentBirthMessage(
       row.actualBirthDateIso,
-      animals,
+      [...animals, ...placeholderParents],
       row
     );
     if (parentBirthRefusal) {
@@ -362,6 +405,7 @@ export function planKindlingImport(
     };
     known.push(record);
     records.push(record);
+    if (needsPlaceholder) placeholderParentRecordIds.push(record.id);
   }
   const sampleManagedIds = collectSampleManagedAnimalIds(animals);
   const sampleParentRecordIds = records
@@ -373,5 +417,8 @@ export function planKindlingImport(
     skipped,
     sampleParentRecords: sampleParentRecordIds.length,
     sampleParentRecordIds,
+    placeholderParents,
+    placeholderParentCount: placeholderParents.length,
+    placeholderParentRecordIds,
   };
 }
