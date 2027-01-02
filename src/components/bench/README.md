@@ -42,6 +42,7 @@ keep their own flags: `pedigree` owns the View Pedigree link in `benchEntryCardH
 | `BenchEmptyQueue.tsx` | The empty state when no animal matches the filters, with Add and Reset Bench Filters actions. |
 | `BenchTableMode.tsx` | The Bench batch weight table, the Cards / Table view toggle and their state hook. |
 | `BenchQuickAddModal.tsx` | The compact barn-side Quick Add Animal dialog with Dam recent-litter lookup. |
+| `BarnTemperatureLogPanel.tsx` | The Clipboard barn temperature log: reading entry, per-day list and user-set alert levels. |
 | `benchQuickAddModalTop.tsx` | The top block of the Quick Add Animal dialog. |
 | `benchQuickAddModalBottom.tsx` | The bottom block of the Quick Add Animal dialog. |
 | `useBenchQuickAddModalState.ts` | The Quick Add Animal dialog state and props type. |
