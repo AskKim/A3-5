@@ -102,7 +102,7 @@ export function SpeciesPulseStrip({
             type="button"
             onClick={() => onNavigate('breeding')}
             aria-label={`Pregnancies: ${activeGestations.length}, open Breeding Record`}
-            className={`${SHARED_CELL_CLASS} shrink-0`}
+            className={`min-h-11 ${SHARED_CELL_CLASS} shrink-0`}
           >
             <span className={SHARED_LABEL_CLASS}>Pregnancies</span>
             <span className={SHARED_VALUE_CLASS}>{activeGestations.length}</span>
@@ -114,7 +114,7 @@ export function SpeciesPulseStrip({
             type="button"
             onClick={() => onNavigate('tasks')}
             aria-label={`Open Tasks: ${openTasksCount}, open Tasks`}
-            className={`${SHARED_CELL_CLASS} shrink-0`}
+            className={`min-h-11 ${SHARED_CELL_CLASS} shrink-0`}
           >
             <span className={SHARED_LABEL_CLASS}>Open Tasks</span>
             <span className={SHARED_VALUE_CLASS}>{openTasksCount}</span>
@@ -126,7 +126,7 @@ export function SpeciesPulseStrip({
           aria-pressed={healthWatchOpen}
           onClick={onToggleHealthWatch}
           aria-label={`Health Watch: ${healthWatchCount}, ${healthWatchOpen ? 'hide' : 'show'} Health Watch`}
-          className={`${SHARED_CELL_CLASS} shrink-0 ${
+          className={`min-h-11 ${SHARED_CELL_CLASS} shrink-0 ${
             healthWatchOpen ? 'bg-[var(--workspace-sage-tint)]' : ''
           }`}
         >

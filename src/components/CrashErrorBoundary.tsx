@@ -596,7 +596,7 @@ export class CrashErrorBoundary extends React.Component<
                 onChange={(e) => {
                   this.setState({ recipientEmail: e.target.value });
                 }}
-                placeholder="name@example.com"
+                placeholder="Recipient email address"
                 className={`w-full min-h-11 px-3 py-2 rounded-lg ${CN0} border ${CL0} text-sm text-(--workspace-ink,#241e18) placeholder:text-(--workspace-muted,#63584a)`}
               />
             </div>

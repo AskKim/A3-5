@@ -126,7 +126,7 @@ export function TopMenu({
               disabled={disabled}
               autoFocus={index === 0}
               onClick={action ? go(action) : undefined}
-              className={itemClass}
+              className={`min-h-11 ${itemClass}`}
             >
               <Icon className={MENU_ICON} aria-hidden="true" />{label}
             </button>

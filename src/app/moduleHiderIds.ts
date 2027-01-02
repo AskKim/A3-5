@@ -68,9 +68,9 @@ const ACTIVE: AppModuleStatus = 'active';
 
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
   ...CONTENT_PLUGIN_DEFAULT_STATUS,
-  herdboss: ACTIVE,
-  // Evans XML enabled for testing against real exports (EVANS-READER-1).
-  evans: ACTIVE,
+  herdboss: HIDDEN,
+  // Evans XML ships hidden until real-export proof lands (EVANS-READER-1).
+  evans: HIDDEN,
   'csv-importer': ACTIVE,
   'csv-exporter': ACTIVE,
   'pedigree-print': ACTIVE,
