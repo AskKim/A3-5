@@ -249,6 +249,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `speciesMigration/MigrationPreview.tsx` | Shows what the species migration will move before the keeper confirms it, in configure and confirm steps. |
 | `speciesMigration/TargetSpeciesPicker.tsx` | Lets the keeper pick a predefined species or type a custom one to migrate into. |
 | `speciesMigration/useSpeciesMigration.ts` | The migration form state and rules: movable animals, connected pedigree family, target options, validation and confirm write. |
+| `speciesMigration/README.md` | The species migration dialog parts: the target species picker, migration preview, footer actions, shared styles and types, and the form state and rules hook, its data owner, its module id and its import rules. |
 | `ColdStoreModal.tsx` | Retired herds packed into archive files, with restore. |
 
 ## Breeding, genetics and analytics
