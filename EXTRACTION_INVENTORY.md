@@ -966,3 +966,6 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/__tests__/settingsAndSyncScreenFlows.render.calendar.test.tsx` — `pedigree-domain` — Calendar connection flows split from `settingsAndSyncScreenFlows.render.test.tsx`.
 - `src/components/__tests__/herdRegistry.render.helper.tsx` — `pedigree-domain` — Shared mocks, fixtures, cached default workspace and render helpers split from `herdRegistry.render.test.tsx`.
 - `src/components/__tests__/herdRegistry.render.care.test.tsx` — `pedigree-domain` — Animal page care log, weight and sample-data flows split from `herdRegistry.render.test.tsx`.
+- `src/hooks/__tests__/utilsFeaturesAppResiduals.helper.tsx` — `pedigree-domain` — Shared calendar mock, browser/calendar fixtures and cached sample-snapshot clone helper split from `utilsFeaturesAppResiduals.test.tsx`.
+- `src/hooks/__tests__/utilsFeaturesAppResiduals.shims.test.tsx` — `pedigree-domain` — Old-browser shim, blob reader and workspace store residual arms split from `utilsFeaturesAppResiduals.test.tsx`.
+- `src/hooks/__tests__/utilsFeaturesAppResiduals.hooks.test.tsx` — `pedigree-domain` — Browser file action, route, keyboard inset, module hider and reload selection residual arms split from `utilsFeaturesAppResiduals.test.tsx`.
