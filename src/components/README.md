@@ -849,6 +849,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `src/components/herd/herdScreenView/ResumePositionRibbon.tsx` | ResumePositionRibbon.tsx |
 | `src/components/incoming/IncomingFileTriageDialog.tsx` | IncomingFileTriageDialog.tsx |
 | `src/components/incoming/QuickFileConverterPanel.tsx` | QuickFileConverterPanel.tsx |
+| `src/components/incoming/README.md` | The incoming file triage and converter parts: the triage drawer and the quick file converter panel, its data owner, its module id and its import rules. |
 | `src/components/settings-sync/CareContactsBlock.tsx` | CareContactsBlock.tsx |
 | `src/components/tasksScreen/taskFormActions.ts` | taskFormActions.ts |
 | `src/components/tasksScreen/taskToggle.ts` | taskToggle.ts |
