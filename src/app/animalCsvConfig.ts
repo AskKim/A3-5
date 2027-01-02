@@ -17,6 +17,21 @@ import {
   type CsvSchemaConfig,
   normalizeDateStringIso,
 } from '@features/csv-importer';
+import { parseDollarsToCents } from '../domain/models';
+import type { AnimalCustomFieldsMap } from '../domain/customSpeciesFields';
+
+/** Reads a stored custom-field map back from its JSON cell, and drops a cell it cannot read. */
+const readCustomFieldsCell = (raw: unknown): AnimalCustomFieldsMap | undefined => {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return undefined;
+    const map = parsed as AnimalCustomFieldsMap;
+    return Object.keys(map).length ? map : undefined;
+  } catch {
+    return undefined;
+  }
+};
 import {
   normalizeAnimalSex,
   validateAnimalProfile,
@@ -42,10 +57,46 @@ export type AnimalCsvFieldKey =
   | 'cageLocation'
   | 'breederName'
   | 'ownerName'
-  | 'notes';
+  | 'notes'
+  | 'soldDateIso'
+  | 'salePrice'
+  | 'buyerName'
+  | 'purchaseCost'
+  | 'forSale'
+  | 'askingPrice'
+  | 'saleNotes'
+  | 'deceasedDateIso'
+  | 'deathCause'
+  | 'culled'
+  | 'cullKind'
+  | 'cullDateIso'
+  | 'cullReason'
+  | 'customFields';
 
 const INVALID_BIRTH_DATE = '__invalid_date__';
 const UNSETTLED_BIRTH_DATE = '__unsettled_date__';
+
+/** Reads a date cell, keeping only a date the app can store. */
+const readDateCell = (raw: unknown): string =>
+  typeof raw === 'string' && raw.trim() ? normalizeDateStringIso(raw.trim()) || '' : '';
+
+/** Reads a yes/no cell, so a boolean field survives a round trip. */
+const readFlagCell = (raw: unknown): boolean | undefined => {
+  if (typeof raw !== 'string') return undefined;
+  const clean = raw.trim().toLowerCase();
+  if (!clean) return undefined;
+  if (['yes', 'y', 'true', '1'].includes(clean)) return true;
+  if (['no', 'n', 'false', '0'].includes(clean)) return false;
+  return undefined;
+};
+
+/** Writes a boolean field as a spreadsheet yes/no cell. */
+const writeFlagCell = (value: boolean | undefined): string =>
+  value === undefined ? '' : value ? 'yes' : 'no';
+
+/** Writes cents as a plain dollar cell so no rounding happens on the way out. */
+const writeMoneyCell = (cents: number | undefined): string =>
+  typeof cents === 'number' && Number.isFinite(cents) ? (cents / 100).toFixed(2) : '';
 
 const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
   {
@@ -107,6 +158,7 @@ const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
       'dateofbirth',
       'born',
       'kindled',
+      'kidded',
       'whelped',
       'lambed',
       'farrowed',
@@ -126,6 +178,21 @@ const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[] = [
       return val === INVALID_BIRTH_DATE ? 'Unrecognized birth date format' : null;
     },
   },
+  // The exit, sale, death and cull columns keep a Full All-Fields CSV lossless (FIX-162).
+  { key: 'soldDateIso', label: 'Sold Date', aliases: ['solddate', 'saledate', 'dateofsale', 'sold'] },
+  { key: 'salePrice', label: 'Sale Price', aliases: ['saleprice', 'soldprice', 'saleamount'] },
+  { key: 'buyerName', label: 'Buyer Name', aliases: ['buyer', 'buyername', 'soldto'] },
+  { key: 'purchaseCost', label: 'Purchase Cost', aliases: ['purchasecost', 'cost', 'purchaseprice'] },
+  { key: 'forSale', label: 'For Sale', aliases: ['forsale', 'listed'] },
+  { key: 'askingPrice', label: 'Asking Price', aliases: ['askingprice', 'listprice'] },
+  { key: 'saleNotes', label: 'Sale Notes', aliases: ['salenotes', 'salenote'] },
+  { key: 'deceasedDateIso', label: 'Deceased Date', aliases: ['deceaseddate', 'died', 'deathdate', 'dateofdeath'] },
+  { key: 'deathCause', label: 'Death Cause', aliases: ['deathcause', 'causeofdeath'] },
+  { key: 'culled', label: 'Culled', aliases: ['culled', 'cull'] },
+  { key: 'cullKind', label: 'Cull Kind', aliases: ['cullkind', 'culltype'] },
+  { key: 'cullDateIso', label: 'Cull Date', aliases: ['culldate', 'dateofcull'] },
+  { key: 'cullReason', label: 'Cull Reason', aliases: ['cullreason', 'reasonforcull'] },
+  { key: 'customFields', label: 'Custom Fields', aliases: ['customfields', 'custom'] },
   {
     key: 'weight',
     label: 'Weight',
@@ -283,8 +350,32 @@ export function createAnimalCsvSchemaConfig(
             typeof mappedValues.cageLocation === 'string' ? mappedValues.cageLocation : '',
           breederName:
             typeof mappedValues.breederName === 'string' ? mappedValues.breederName : '',
-          ownerName: typeof mappedValues.ownerName === 'string' ? mappedValues.ownerName : '',
+          ownerName:
+            typeof mappedValues.ownerName === 'string' ? mappedValues.ownerName : '',
           notes: typeof mappedValues.notes === 'string' ? mappedValues.notes : '',
+          soldDateIso: readDateCell(mappedValues.soldDateIso),
+          salePriceCents: parseDollarsToCents(
+            typeof mappedValues.salePrice === 'string' ? mappedValues.salePrice : ''
+          ),
+          buyerName: typeof mappedValues.buyerName === 'string' ? mappedValues.buyerName : '',
+          purchaseCostCents: parseDollarsToCents(
+            typeof mappedValues.purchaseCost === 'string' ? mappedValues.purchaseCost : ''
+          ),
+          forSale: readFlagCell(mappedValues.forSale),
+          askingPriceCents: parseDollarsToCents(
+            typeof mappedValues.askingPrice === 'string' ? mappedValues.askingPrice : ''
+          ),
+          saleNotes: typeof mappedValues.saleNotes === 'string' ? mappedValues.saleNotes : '',
+          deceasedDateIso: readDateCell(mappedValues.deceasedDateIso),
+          deathCause: typeof mappedValues.deathCause === 'string' ? mappedValues.deathCause : '',
+          culled: readFlagCell(mappedValues.culled),
+          cullKind:
+            typeof mappedValues.cullKind === 'string' && mappedValues.cullKind.trim()
+              ? (mappedValues.cullKind.trim().toLowerCase() === 'hard' ? 'Hard' : 'Soft')
+              : undefined,
+          cullDateIso: readDateCell(mappedValues.cullDateIso),
+          cullReason: typeof mappedValues.cullReason === 'string' ? mappedValues.cullReason : '',
+          customFields: readCustomFieldsCell(mappedValues.customFields),
         },
         fallbackSpecies
       );
@@ -334,6 +425,24 @@ export function createAnimalCsvExportSchema(options: {
       { key: 'breederName', header: 'Breeder Name', format: (a) => a.breederName },
       { key: 'ownerName', header: 'Owner Name', format: (a) => a.ownerName },
       { key: 'notes', header: 'Notes', format: (a) => a.notes },
+      { key: 'soldDateIso', header: 'Sold Date', format: (a) => a.soldDateIso || '' },
+      { key: 'salePrice', header: 'Sale Price', format: (a) => writeMoneyCell(a.salePriceCents) },
+      { key: 'buyerName', header: 'Buyer Name', format: (a) => a.buyerName || '' },
+      { key: 'purchaseCost', header: 'Purchase Cost', format: (a) => writeMoneyCell(a.purchaseCostCents) },
+      { key: 'forSale', header: 'For Sale', format: (a) => writeFlagCell(a.forSale) },
+      { key: 'askingPrice', header: 'Asking Price', format: (a) => writeMoneyCell(a.askingPriceCents) },
+      { key: 'saleNotes', header: 'Sale Notes', format: (a) => a.saleNotes || '' },
+      { key: 'deceasedDateIso', header: 'Deceased Date', format: (a) => a.deceasedDateIso || '' },
+      { key: 'deathCause', header: 'Death Cause', format: (a) => a.deathCause || '' },
+      { key: 'culled', header: 'Culled', format: (a) => writeFlagCell(a.culled) },
+      { key: 'cullKind', header: 'Cull Kind', format: (a) => a.cullKind || '' },
+      { key: 'cullDateIso', header: 'Cull Date', format: (a) => a.cullDateIso || '' },
+      { key: 'cullReason', header: 'Cull Reason', format: (a) => a.cullReason || '' },
+      {
+        key: 'customFields',
+        header: 'Custom Fields',
+        format: (a) => (a.customFields && Object.keys(a.customFields).length ? JSON.stringify(a.customFields) : ''),
+      },
     ],
   };
 }

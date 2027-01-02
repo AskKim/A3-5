@@ -259,4 +259,71 @@ describe('animal CSV export schema formatting', () => {
     expect(defaultWeight(makeAnimal('a-2', { weightGrams: 1000 }))).toBe(formatWeight(1000, 'lbs_oz'));
     expect(kgWeight(makeAnimal('a-3', { weightGrams: 1000 }))).toBe(formatWeight(1000, 'kg'));
   });
+
+  it('exports the exit, sale, death and cull fields so a full CSV loses nothing', () => {
+    const exportSchema = createAnimalCsvExportSchema();
+    const animal = makeAnimal('a-9', {
+      soldDateIso: '2025-04-02',
+      salePriceCents: 4500,
+      buyerName: 'Nell',
+      purchaseCostCents: 1200,
+      forSale: true,
+      askingPriceCents: 5000,
+      saleNotes: 'Picked up at the fair',
+      deceasedDateIso: '2026-01-30',
+      deathCause: 'Age',
+      culled: true,
+      cullKind: 'Hard',
+      cullDateIso: '2025-11-09',
+      cullReason: 'Temperament',
+      customFields: { herdTag: 'B-12' },
+    });
+
+    const expected: Record<string, string> = {
+      soldDateIso: '2025-04-02',
+      salePrice: '45.00',
+      buyerName: 'Nell',
+      purchaseCost: '12.00',
+      forSale: 'yes',
+      askingPrice: '50.00',
+      saleNotes: 'Picked up at the fair',
+      deceasedDateIso: '2026-01-30',
+      deathCause: 'Age',
+      culled: 'yes',
+      cullKind: 'Hard',
+      cullDateIso: '2025-11-09',
+      cullReason: 'Temperament',
+      customFields: '{"herdTag":"B-12"}',
+    };
+
+    for (const [key, value] of Object.entries(expected)) {
+      expect(formatColumn(exportSchema, key as never)(animal)).toBe(value);
+    }
+  });
+
+  it('reads the same exit fields back from a CSV row', () => {
+    const csv =
+      'Animal Name,Sold Date,Sale Price,Buyer Name,Purchase Cost,For Sale,Asking Price,Sale Notes,' +
+      'Deceased Date,Death Cause,Culled,Cull Kind,Cull Date,Cull Reason,Custom Fields\r\n' +
+      'Bramble,2025-04-02,45.00,Nell,12.00,yes,50.00,Picked up at the fair,2026-01-30,Age,yes,Hard,' +
+      '2025-11-09,Temperament,"{""herdTag"":""B-12""}"\r\n';
+
+    const result = parseAndValidateCsv(csv, createAnimalCsvSchemaConfig({ fallbackSpecies: 'Rabbit' }));
+    const record = result.validRecords[0];
+
+    expect(record?.soldDateIso).toBe('2025-04-02');
+    expect(record?.salePriceCents).toBe(4500);
+    expect(record?.buyerName).toBe('Nell');
+    expect(record?.purchaseCostCents).toBe(1200);
+    expect(record?.forSale).toBe(true);
+    expect(record?.askingPriceCents).toBe(5000);
+    expect(record?.saleNotes).toBe('Picked up at the fair');
+    expect(record?.deceasedDateIso).toBe('2026-01-30');
+    expect(record?.deathCause).toBe('Age');
+    expect(record?.culled).toBe(true);
+    expect(record?.cullKind).toBe('Hard');
+    expect(record?.cullDateIso).toBe('2025-11-09');
+    expect(record?.cullReason).toBe('Temperament');
+    expect(record?.customFields).toEqual({ herdTag: 'B-12' });
+  });
 });
