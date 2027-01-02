@@ -460,7 +460,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,549 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
 | `docs/agent/rules/NIGHTLY_UPKEEP.md` | 3,016 |
-| `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,717 |
+| `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,692 |
 | `docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md` | 16,443 |
 | `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md` | 3,598 |
 | `docs/agent/rules/OWNER_QUEUE_DIGEST.md` | 3,937 |
