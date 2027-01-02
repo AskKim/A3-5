@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Measuring — one command per number
 
-**Last-Edited Timestamp:** 2026-12-21
+**Last-Edited Timestamp:** 2027-01-02
 
 ## PART 1 — FOR HUMANS
 
@@ -190,7 +190,7 @@ the two manual doc checks that are not in `verify:gates`.
 | `verify:fixtures` | Reads the import-samples README table and folder | not a shipped fact | Fixture provenance only. |
 | `verify:active-adapter` | Comment-stripped `src/` and `scripts/` source scanned for import specifiers of `src/storage/activeWorkspaceAdapter.ts` | text-with-a-reason | The one-adapter import boundary is a source rule; regex import scans can miss a re-export hop. |
 | `verify:docs` | Runs `verify-structure` (reads `.github/structure.txt` and lists `.github/**`), `verify-licence` (reads `LICENSE`, `LICENSE-APACHE`, `NOTICE` and CI YAML), `verify-rule-duplication` (reads `AGENTS.md` and `docs/agent/**` rule text) and `agent-rules --check` (rule receipts) | text-with-a-reason + not a shipped fact | Repository map, licence files and rule text are the artefacts; process files only. |
-| `verify:notices` | Reads the production dependency tree in `package-lock.json` and the two `THIRD_PARTY_NOTICES` files | text-with-a-reason | The notices files are the artefact; the lockfile is the expected list. |
+| `verify:notices` | Reads the production dependency tree in `package-lock.json` and `THIRD_PARTY_NOTICES.md` | text-with-a-reason | The notices file is the artefact; the lockfile is the expected list. |
 | `verify:knowledge-base` | Imports real module and route registries; reads decisions, chapters and route source for the docs page | not a shipped fact | Output is `KNOWLEDGE_BASE.md`. |
 | `verify:agent-config` | Reads generated primers, rule files, prompts, `package.json` and `.aider.conf.yml` | not a shipped fact | Instruction and process files. |
 | `verify:layers` | Comment-stripped non-test `src/**` scanned for static/dynamic imports, aliases and DOM globals | text-with-a-reason | Layer and DOM boundaries are rules on shipped source; the regex import scan is static, not a build graph. |
