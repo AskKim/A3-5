@@ -754,6 +754,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `gettingStarted/gettingStartedShared.ts` | Shared Getting Started class strings, choice and estimate types, step labels and first-run messages. |
 | `gettingStarted/GettingStartedSteps.tsx` | The three Getting Started steps: workspace name, species selection and start mode, including the install banner and finish controls. The accept-default button is owned by `@askkim/pedigree-admin` (`AcceptDefaultButton`). |
 | `gettingStarted/useGettingStartedScreen.ts` | Getting Started screen state, sample-size estimate loading, species selection and finish handlers. |
+| `gettingStarted/README.md` | The Getting Started split parts: the three steps, the start-mode form, the shared types and class strings, the screen hook, its data owner, its module id and its import rules. |
 | `judgeNotebook/JudgeNotebookDisabledGate.tsx` | The gate shown when the Judge Notebook is disabled for a species, with Back to Hub and Enable actions. |
 | `judgeNotebook/judgeNotebookFormAdapters.ts` | Form adapters for Judge Notebook assignments, clubs and expenses: defaults, cents and number parsing, and form to record conversions. |
 | `judgeNotebook/useJudgeNotebookPanels.tsx` | State hooks for the Judge Notebook assignment, club and expense panels, including their form drafts and save actions. |
