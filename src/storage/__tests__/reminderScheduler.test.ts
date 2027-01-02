@@ -68,20 +68,22 @@ afterEach(() => {
 
 describe('reminder state persistence', () => {
   it('starts disabled with no history', () => {
-    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(loadReminderState()).toEqual({ enabled: false, backupCheckInEnabled: false, withdrawalHoldEnabled: false, snoozes: [], deliveredKeys: [] });
   });
 
   it('survives a malformed payload instead of throwing', () => {
     localStorage.setItem('pedigree.reminders.v1', '{not json');
     expect(loadReminderState().enabled).toBe(false);
     localStorage.setItem('pedigree.reminders.v1', '{"enabled":"yes","snoozes":"x"}');
-    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(loadReminderState()).toEqual({ enabled: false, backupCheckInEnabled: false, withdrawalHoldEnabled: false, snoozes: [], deliveredKeys: [] });
   });
 
   it('persists the opt-in without dropping delivered history', () => {
     saveReminderState({ deliveredKeys: ['a@2026-03-01#0'] });
     expect(setRemindersEnabled(true)).toEqual({
       enabled: true,
+      backupCheckInEnabled: false,
+      withdrawalHoldEnabled: false,
       snoozes: [],
       deliveredKeys: ['a@2026-03-01#0'],
     });
@@ -343,7 +345,7 @@ describe('reminder failure reporting', () => {
   it('records a stored state that could not be parsed', () => {
     localStorage.setItem('pedigree.reminders.v1', '{not json');
 
-    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(loadReminderState()).toEqual({ enabled: false, backupCheckInEnabled: false, withdrawalHoldEnabled: false, snoozes: [], deliveredKeys: [] });
     expect(logDiagnosticEventMock).toHaveBeenCalledWith(
       expect.objectContaining({
         level: 'warn',

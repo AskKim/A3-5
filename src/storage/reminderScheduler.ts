@@ -68,6 +68,10 @@ interface ReminderSnoozeEntry {
 
 export interface ReminderPersistedState {
   enabled: boolean;
+  /** Opt-in local nudge: backup check-in. OFF by default. */
+  backupCheckInEnabled: boolean;
+  /** Opt-in local nudge: withdrawal HOLD ending soon. OFF by default. */
+  withdrawalHoldEnabled: boolean;
   snoozes: ReminderSnoozeEntry[];
   deliveredKeys: string[];
   deliveredAt?: Record<string, string>;
@@ -86,6 +90,8 @@ const DELIVERY_LOCK_NAME = scopeStorageKey('reminders.delivery');
 
 const EMPTY_STATE: ReminderPersistedState = {
   enabled: false,
+  backupCheckInEnabled: false,
+  withdrawalHoldEnabled: false,
   snoozes: [],
   deliveredKeys: [],
 };
@@ -126,6 +132,8 @@ function safeParse(raw: string | null): ReminderPersistedState {
     }
     return {
       enabled: record.enabled === true,
+      backupCheckInEnabled: record.backupCheckInEnabled === true,
+      withdrawalHoldEnabled: record.withdrawalHoldEnabled === true,
       snoozes,
       deliveredKeys,
       ...(Object.keys(deliveredAt).length > 0 ? { deliveredAt } : {}),
@@ -218,6 +226,31 @@ export async function requestReminderPermission(): Promise<ReminderPermissionSta
 /** Turns reminders on/off without forgetting what was already delivered. */
 export function setRemindersEnabled(enabled: boolean): ReminderPersistedState {
   return saveReminderState({ enabled });
+}
+
+/** Turns the backup check-in nudge on/off (OFF by default). */
+export function setBackupCheckInEnabled(enabled: boolean): ReminderPersistedState {
+  return saveReminderState({ backupCheckInEnabled: enabled === true });
+}
+
+/** Turns the withdrawal HOLD nudge on/off (OFF by default). */
+export function setWithdrawalHoldEnabled(enabled: boolean): ReminderPersistedState {
+  return saveReminderState({ withdrawalHoldEnabled: enabled === true });
+}
+
+/** Pauses every reminder category and the master switch in one tap. */
+export function pauseAllReminders(): ReminderPersistedState {
+  return saveReminderState({
+    enabled: false,
+    backupCheckInEnabled: false,
+    withdrawalHoldEnabled: false,
+  });
+}
+
+/** Snoozes one reminder for 7 days from now. */
+export function snoozeReminderFor7Days(key: string): ReminderPersistedState {
+  const until = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  return snoozeReminderEntry(key, until);
 }
 
 /** Snoozes one reminder until an explicit instant; replaces an earlier snooze for the same key. */

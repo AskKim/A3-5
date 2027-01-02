@@ -90,6 +90,7 @@ export {
   formatIsoDateForDisplay,
   formatReadableDate,
   formatWithdrawalHoldLabel,
+  MISSING_CLEAR_DATE_HOLD,
   formatSexForSpecies,
   isSameSpecies,
   normalizeBiologicalSex,

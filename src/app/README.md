@@ -119,3 +119,4 @@ npm test -- src/app         # wiring and port contract tests
 | `moduleReferenceTableDataFramework.ts` | Framework-level module reference data backing the Admin module chart. |
 | `moduleReferenceTableDataScreens.ts` | Screen-level module reference data backing the Admin module chart. |
 | `moduleReferenceTableDataTools.ts` | Tool-level module reference data backing the Admin module chart. |
+| `reminderNudges.ts` | Pure helpers for the T4-00d opt-in local nudges: backup check-in and withdrawal HOLD ending soon text, days-since-backup math, and the honest device reliability line. Pure shapes and builders only; it owns no UI and writes nothing. |

@@ -30,6 +30,10 @@ import {
   loadReminderState,
   requestReminderPermission,
   setRemindersEnabled,
+  setBackupCheckInEnabled,
+  setWithdrawalHoldEnabled,
+  pauseAllReminders,
+  snoozeReminderFor7Days,
   snoozeReminderEntry,
   type ReminderDeliveryResult,
   type ReminderPermissionState,
@@ -61,6 +65,10 @@ interface RemindersPort {
   getPermission(): ReminderPermissionState;
   requestPermission(): Promise<ReminderPermissionState>;
   setEnabled(enabled: boolean): ReminderPersistedState;
+  setBackupCheckInEnabled(enabled: boolean): ReminderPersistedState;
+  setWithdrawalHoldEnabled(enabled: boolean): ReminderPersistedState;
+  pauseAll(): ReminderPersistedState;
+  snooze7Days(key: string): ReminderPersistedState;
   snooze(key: string, untilIso: string): ReminderPersistedState;
   /** Composes the schedule and delivers everything already due. Never throws. */
   runDue(params: RunDueRemindersParams): Promise<ReminderRunResult>;
@@ -72,6 +80,10 @@ export const browserRemindersPort: RemindersPort = {
   getPermission: getReminderPermissionState,
   requestPermission: requestReminderPermission,
   setEnabled: setRemindersEnabled,
+  setBackupCheckInEnabled,
+  setWithdrawalHoldEnabled,
+  pauseAll: pauseAllReminders,
+  snooze7Days: snoozeReminderFor7Days,
   snooze: snoozeReminderEntry,
   async runDue(params) {
     const state = loadReminderState();

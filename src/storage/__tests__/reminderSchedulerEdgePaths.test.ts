@@ -53,7 +53,7 @@ afterEach(() => {
 describe('reminder state storage failures', () => {
   it('reads defaults when the browser store is missing', () => {
     vi.stubGlobal('localStorage', undefined);
-    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(loadReminderState()).toEqual({ enabled: false, backupCheckInEnabled: false, withdrawalHoldEnabled: false, snoozes: [], deliveredKeys: [] });
     expect(setRemindersEnabled(true).enabled).toBe(true);
     expect(() => resetReminderSchedulerForTests()).not.toThrow();
   });
@@ -63,7 +63,7 @@ describe('reminder state storage failures', () => {
       throw new Error('storage blocked');
     });
 
-    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(loadReminderState()).toEqual({ enabled: false, backupCheckInEnabled: false, withdrawalHoldEnabled: false, snoozes: [], deliveredKeys: [] });
     expect(logMock).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'warn', message: 'Reminder state could not be read' })
     );
@@ -71,9 +71,9 @@ describe('reminder state storage failures', () => {
 
   it('treats null or array payloads as empty state', () => {
     localStorage.setItem('pedigree.reminders.v1', 'null');
-    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(loadReminderState()).toEqual({ enabled: false, backupCheckInEnabled: false, withdrawalHoldEnabled: false, snoozes: [], deliveredKeys: [] });
     localStorage.setItem('pedigree.reminders.v1', '[]');
-    expect(loadReminderState()).toEqual({ enabled: false, snoozes: [], deliveredKeys: [] });
+    expect(loadReminderState()).toEqual({ enabled: false, backupCheckInEnabled: false, withdrawalHoldEnabled: false, snoozes: [], deliveredKeys: [] });
   });
 
   it('reports a quota refusal on save but keeps the in-session state', () => {
