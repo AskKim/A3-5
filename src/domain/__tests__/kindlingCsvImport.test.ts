@@ -136,7 +136,7 @@ describe('planKindlingImport', () => {
     expect(plan.existing).toBe(1);
   });
 
-  it('refuses rows with wrong-sex, ambiguous, missing or mismatched parents', () => {
+  it('refuses rows with wrong-sex, ambiguous, same-animal or mismatched parents', () => {
     const sameNameHerd = [
       makeAnimal('d1', { name: 'Twin', sex: 'Female', tattoo: 'T1' }),
       makeAnimal('d2', { name: 'Twin', sex: 'Female', tattoo: 'T2' }),
@@ -146,8 +146,6 @@ describe('planKindlingImport', () => {
     const plan = planKindlingImport(
       csv(
         { sire: 'Willow', dam: 'Apollo', bred: '2026-01-01' },
-        { sire: 'Ghost', dam: 'Willow', bred: '2026-01-01' },
-        { sire: 'Apollo', dam: 'Ghost', bred: '2026-01-01' },
         { sire: 'MaleTwin', dam: 'Willow', bred: '2026-01-01' },
         { sire: 'Apollo', dam: 'Twin', bred: '2026-01-01' }
       ),
@@ -160,12 +158,35 @@ describe('planKindlingImport', () => {
     expect(reasons).toContain('dam "Apollo" is recorded as Male, not Female');
     expect(reasons).toEqual(
       expect.arrayContaining([
-        'sire "Ghost" is not in the herd',
-        'dam "Ghost" is not in the herd',
         'sire "MaleTwin" matches more than one animal in the herd; use the ear tag',
         'dam "Twin" matches more than one animal in the herd; use the ear tag',
       ])
     );
+  });
+
+  it('makes a needs-attention placeholder parent for a missing sire or dam', () => {
+    const plan = planKindlingImport(
+      csv(
+        { sire: 'Ghost', dam: 'Willow', bred: '2026-01-01' },
+        { sire: 'Apollo', dam: 'Ghost', bred: '2026-01-05' }
+      ),
+      [buck, doe],
+      [],
+      stamp
+    );
+    expect(plan.skipped).toEqual([]);
+    expect(plan.records).toHaveLength(2);
+    expect(plan.placeholderParents.map((animal) => [animal.name, animal.sex])).toEqual([
+      ['Ghost', 'Male'],
+      ['Ghost', 'Female'],
+    ]);
+    expect(plan.placeholderParents.every((animal) => animal.needsAttention === true)).toBe(true);
+    expect(plan.placeholderParents[0].notes).toMatch(/review/i);
+    expect(plan.placeholderParentCount).toBe(2);
+    expect(plan.placeholderParentRecordIds).toHaveLength(2);
+    expect(plan.records[0].sireName).toBe('Ghost');
+    expect(plan.records[0].sireId).toBe(plan.placeholderParents[0].id);
+    expect(plan.records[1].damId).toBe(plan.placeholderParents[1].id);
   });
 
   it('refuses same-animal parents and cross-species mismatches', () => {
