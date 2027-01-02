@@ -24,6 +24,8 @@ import { crmRoute } from './crm';
 import { dashboardRoute } from './dashboard';
 import { developmentRoute } from './development';
 import { economicsRoute } from './economics';
+import { youth4hBooksRoute } from './youth-4h-books';
+import { youthFfaBooksRoute } from './youth-ffa-books';
 import { feedRoute } from './feed';
 import { geneticsRoute } from './genetics';
 import { growthRoute } from './growth';
@@ -86,6 +88,8 @@ export const ROUTES = {
   pedigree: 'pedigree',
   feed: 'feed',
   economics: 'economics',
+  'youth-4h-books': 'youth-4h-books',
+  'youth-ffa-books': 'youth-ffa-books',
   crm: 'crm',
   reports: 'reports',
   memo: 'memo',
@@ -117,6 +121,8 @@ export const ROUTE_VIEWS: Record<WorkspaceRoute, RouteView> = {
   pedigree: withModuleBadge(pedigreeRoute),
   feed: withModuleBadge(feedRoute),
   economics: withModuleBadge(economicsRoute),
+  'youth-4h-books': withModuleBadge(youth4hBooksRoute),
+  'youth-ffa-books': withModuleBadge(youthFfaBooksRoute),
   crm: withModuleBadge(crmRoute),
   reports: withModuleBadge(reportsRoute),
   memo: withModuleBadge(memoRoute),

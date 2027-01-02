@@ -38,6 +38,10 @@ export const benchRoute = {
       onQuickAddAnimal={(draft) => store.saveAnimal(draft)}
       onArchiveAnimal={(animalId) => store.archiveAnimals([animalId], true)}
       onBackToHub={() => navigate('dashboard')}
+      onSaveBarnTemperatureLogs={(logs) => store.updateSettings({ barnTemperatureLogs: logs })}
+      onSaveBarnTemperatureThresholds={(thresholds) =>
+        store.updateSettings({ barnTemperatureAlertThresholds: thresholds })
+      }
     />
   ),
 } as const satisfies RouteView;

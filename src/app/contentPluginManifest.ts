@@ -8,9 +8,9 @@
  * Declarative Content-Plugin Manifest (`src/app/contentPluginManifest.ts`).
  *
  * Consolidates metadata (`id`, `kind`, `defaultStatus`, `routePath`, `deepLinkable`, `modulePath`,
- * `exportName`) for all 29 content modules — both the 18 route-backed screens and the 11 route-less
- * panels (`healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`,
- * `cages`, `storage-forecast`, `rescue-bundle`, `withdrawal-poster`, `scoped-cache-reset`).
+ * `exportName`) for all 29 content modules — both the 20 route-backed screens and the 9 route-less
+ * panels (`healthReference`, `binder`, `qr-codes`, `wool`, `cages`, `storage-forecast`,
+ * `rescue-bundle`, `withdrawal-poster`, `scoped-cache-reset`).
  *
  * Kept free of `src/components/` and `moduleHiderIds.ts` imports (reading only `deepLinkRoutes.ts`)
  * so `moduleHiderIds.ts`, route registration, and Node build scripts can read it without layer
@@ -28,8 +28,6 @@ export const ROUTELESS_CONTENT_PLUGIN_IDS = [
   'healthReference',
   'binder',
   'qr-codes',
-  'youth-4h-books',
-  'youth-ffa-books',
   'wool',
   'cages',
   'storage-forecast',
@@ -49,6 +47,8 @@ export const ROUTE_CONTENT_PLUGIN_IDS = [
   'pedigree',
   'feed',
   'economics',
+  'youth-4h-books',
+  'youth-ffa-books',
   'crm',
   'reports',
   'memo',
@@ -107,8 +107,8 @@ const RAW_CONTENT_PLUGIN_MANIFEST_ROWS: readonly ManifestRow[] = [
   ['healthReference', 'panel', 'hidden', null, 'src/components/HealthReferencePanel', 'HealthReferenceModal'],
   ['binder', 'panel', 'hidden', null, 'src/components/print-preview/BinderOptionsPanel', 'BinderOptionsPanel'],
   ['qr-codes', 'panel', 'hidden', null, null, null],
-  ['youth-4h-books', 'panel', 'hidden', null, null, null],
-  ['youth-ffa-books', 'panel', 'hidden', null, null, null],
+  ['youth-4h-books', 'route', 'hidden', '/youth-4h-books/', 'src/components/routes/youth-4h-books', 'youth4hBooksRoute'],
+  ['youth-ffa-books', 'route', 'hidden', '/youth-ffa-books/', 'src/components/routes/youth-ffa-books', 'youthFfaBooksRoute'],
   ['wool', 'panel', 'hidden', null, 'src/components/WoolHarvestPanel', 'WoolHarvestPanel'],
   ['cages', 'panel', 'hidden', null, 'src/components/FacilityPenBoard', 'FacilityPenBoard'],
   ['storage-forecast', 'panel', 'hidden', null, 'src/components/settings-sync/StorageForecastCard', 'StorageForecastCard'],

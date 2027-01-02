@@ -17,11 +17,7 @@ import {
   parseWeightInputToGrams,
 } from '@askkim/pedigree-host/domain/models/weightInput';
 import { formatYouthBooksLabel } from '../EconomicsHeaderBar';
-import type {
-  LedgerFormDraft,
-  ProcessingFormDraft,
-  YouthProjectFormDraft,
-} from '../ledgerDrafts';
+import type { LedgerFormDraft, ProcessingFormDraft } from '../ledgerDrafts';
 import type { EconomicsModalsProps } from './shared';
 
 export function useEconomicsModals(props: EconomicsModalsProps) {
@@ -35,9 +31,6 @@ export function useEconomicsModals(props: EconomicsModalsProps) {
     setLightboxEntry,
     setProcDraft,
     setProcModalOpen,
-    setProjectDraft,
-    setProjectModalOpen,
-    setReportPreview,
     weightUnit,
     youthProjectBooks,
     youth4hBooksEnabled,
@@ -47,12 +40,6 @@ export function useEconomicsModals(props: EconomicsModalsProps) {
   const visibleYouthBooks = youthProjectBooks.filter((book) =>
     book.organization === '4-H' ? youth4hBooksEnabled : youthFfaBooksEnabled
   );
-  const projectOrgFieldLabel =
-    youth4hBooksEnabled && youthFfaBooksEnabled
-      ? 'Club / FFA Chapter'
-      : youthFfaBooksEnabled
-        ? 'FFA Chapter'
-        : 'Club / Chapter';
   const liveWeightUnit = procDraft.liveWeightUnit ?? weightUnit;
   const dressedWeightUnit = procDraft.dressedWeightUnit ?? weightUnit;
   const liveWeightMeta = getWeightInputMeta(liveWeightUnit);
@@ -81,8 +68,6 @@ export function useEconomicsModals(props: EconomicsModalsProps) {
     setLedgerDraft((prev) => ({ ...prev, ...patch }));
   const patchProcDraft = (patch: Partial<ProcessingFormDraft>) =>
     setProcDraft((prev) => ({ ...prev, ...patch }));
-  const patchProjectDraft = (patch: Partial<YouthProjectFormDraft>) =>
-    setProjectDraft((prev) => ({ ...prev, ...patch }));
   const changeLedgerCategory = (cat: LedgerCategory) => {
     const opt = LEDGER_CATEGORY_OPTIONS.find((o) => o.value === cat);
     setLedgerDraft((prev) => ({
@@ -103,18 +88,10 @@ export function useEconomicsModals(props: EconomicsModalsProps) {
         dressedWeightUnit: liveUnit,
       };
     });
-  const toggleProjectAnimal = (animalId: string, checked: boolean) =>
-    setProjectDraft((prev) => ({
-      ...prev,
-      linkedAnimalIds: checked
-        ? [...prev.linkedAnimalIds, animalId]
-        : prev.linkedAnimalIds.filter((x) => x !== animalId),
-    }));
   return {
     ...props,
     youthBooksLabel,
     visibleYouthBooks,
-    projectOrgFieldLabel,
     liveWeightUnit,
     dressedWeightUnit,
     liveWeightMeta,
@@ -126,15 +103,11 @@ export function useEconomicsModals(props: EconomicsModalsProps) {
     lightboxReceiptPreview,
     patchLedgerDraft,
     patchProcDraft,
-    patchProjectDraft,
     changeLedgerCategory,
     swapProcWeights,
-    toggleProjectAnimal,
     closeLedger: () => setLedgerModalOpen(false),
     closeLightbox: () => setLightboxEntry(null),
     closeProc: () => setProcModalOpen(false),
-    closeProject: () => setProjectModalOpen(false),
-    closeReport: () => setReportPreview(null),
   };
 }
 

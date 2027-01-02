@@ -25,6 +25,8 @@ export const DEEP_LINKABLE_ROUTE_NAMES = [
   'calendar',
   'pedigree',
   'economics',
+  'youth-4h-books',
+  'youth-ffa-books',
   'reports',
   'memo',
   'journal',

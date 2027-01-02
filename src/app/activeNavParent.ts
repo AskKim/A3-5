@@ -116,6 +116,8 @@ export const NAV_CATALOG: readonly NavDestination[] = (
     navDestination('genetics', 'dna'),
     navDestination('feed', 'package'),
     navDestination('economics', 'money'),
+    navDestination('youth-4h-books', 'trophy'),
+    navDestination('youth-ffa-books', 'book'),
     navDestination('crm', 'users', { l: 'CRM' }),
     navDestination('journal', 'book'),
     navDestination('importExport', 'arrows', { l: 'Import' }),
