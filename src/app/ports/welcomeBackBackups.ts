@@ -20,10 +20,27 @@ export interface BrowserBackupSummary {
   key: string;
   label: string;
   detail: string;
+  /** ISO save time when the browser recorded one, so the panel can show the age. */
+  savedAtIso?: string;
 }
 
 function formatSavedDate(iso: string): string {
   return formatLocalDate(iso) || 'saved copy';
+}
+
+function savedAtOrUndefined(value: unknown): string | undefined {
+  return typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : undefined;
+}
+
+/** Plain age line for one backup, or a plain note when the save time was not recorded. */
+export function backupAgeLabel(savedAtIso: string | undefined, nowMs: number = Date.now()): string {
+  const ts = savedAtIso ? Date.parse(savedAtIso) : Number.NaN;
+  if (Number.isNaN(ts)) return 'Save date not recorded.';
+  const days = Math.max(0, Math.floor((nowMs - ts) / 86_400_000));
+  if (days === 0) return 'Saved today.';
+  if (days === 1) return 'Saved 1 day ago.';
+  if (days >= 7) return `Saved ${days} days ago. This backup is old.`;
+  return `Saved ${days} days ago.`;
 }
 
 async function openOpfsDirectory(name: string): Promise<FileSystemDirectoryHandle | null> {
@@ -104,6 +121,7 @@ async function listOpfsIndexedBackups(options: {
       key: `${options.prefix}:${fileName || fallbackKey}`,
       label: fileName || options.fallbackLabel,
       detail: `${animalCount} animal${animalCount === 1 ? '' : 's'} · ${photoCount} photo${photoCount === 1 ? '' : 's'}`,
+      ...(savedAtOrUndefined(record.createdAtIso) ? { savedAtIso: savedAtOrUndefined(record.createdAtIso) } : {}),
     });
   }
   return items;
@@ -139,6 +157,7 @@ export async function loadBrowserBackups(): Promise<BrowserBackupSummary[]> {
       key: `rolling:${backup.key}`,
       label: `Rolling backup · ${formatSavedDate(backup.savedAtIso)}`,
       detail: `${backup.animalCount} animal${backup.animalCount === 1 ? '' : 's'} · ${backup.photoCount} photo${backup.photoCount === 1 ? '' : 's'}`,
+      ...(savedAtOrUndefined(backup.savedAtIso) ? { savedAtIso: backup.savedAtIso } : {}),
     });
   }
   for (const bundle of cold) items.push(bundle);

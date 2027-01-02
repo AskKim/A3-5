@@ -66,6 +66,7 @@ describe('HubBackupPanel', () => {
 
     fireEvent.click(container.querySelector('[id$="-backup-encrypt-toggle"]') as HTMLElement);
     expect(container.querySelector('[id$="-backup-passphrase"]')).toBeTruthy();
+    expect(screen.getByText(/Trusted Backup Buddy/)).toBeTruthy();
   });
 
   it('shows the dev-preview download note while admin is on', () => {
