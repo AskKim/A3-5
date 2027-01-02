@@ -39,7 +39,7 @@ describe('hidden screen omission plan', () => {
     expect(missingRouteScreens(parsed)).toEqual([]);
     for (const routeId of parsed.routeIds) {
       const screen = parsed.screens[routeId];
-      expect(screen?.modulePath).toMatch(/^\.\.\/[A-Za-z]/);
+      expect(screen?.modulePath).toMatch(/^\.\/[A-Za-z]/);
       expect(screen?.exportName.length).toBeGreaterThan(0);
     }
   });
@@ -224,6 +224,9 @@ describe('hidden module stubs', () => {
       // Kim, 2026-12-27: Withdrawal Hold Poster is its own hidden-by-default module on the species
       // dashboard, so its strip and poster builder are stubbed out of the keeper build.
       'WithdrawalPoster',
+      // T4-01: the Barn-Sitter sheet is a panel docked in Reports, so its panel is stubbed out of
+      // the keeper build.
+      'BarnSitterSheetPanel',
       // Kim, 2026-12-15 (HIDE-CAGES-1): the Cages module owns the hub cage-block panels, the
       // facility board and the editor cage field, so their stubs leave the keeper build.
       'SpeciesCagesHeader',
