@@ -178,7 +178,7 @@ export function SpeciesEditorFormFields({
                 className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono uppercase"
               />
               <p className={`text-[11px] ${MUTED_TEXT_CLASS} leading-relaxed`}>
-                An entry like <code>RAB - bred Buck x Dam</code> uses this to know the species. It is
+                An entry like <code>ABC - bred Sire x Dam</code> uses this to know the species. It is
                 saved with the species, case never matters, and one code belongs to one species.
               </p>
               {heldCodeOwner && (

@@ -756,7 +756,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     openSection('Contacts & Sharing');
 
     const file = new File([new Uint8Array([1, 2, 3])], 'herd-logo.png', { type: 'image/png' });
-    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
+    fireEvent.change(screen.getByLabelText('Upload farm logo'), {
       target: { files: [file] },
     });
 
@@ -776,7 +776,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     openSection('Contacts & Sharing');
     const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
 
-    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
+    fireEvent.change(screen.getByLabelText('Upload farm logo'), {
       target: { files: [new File([new Uint8Array([1])], 'huge.png', { type: 'image/png' })] },
     });
 
@@ -800,7 +800,7 @@ describe('SettingsAndSyncScreen logo handling', () => {
     openSection('Contacts & Sharing');
 
     const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
-    fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
+    fireEvent.change(screen.getByLabelText('Upload farm logo'), {
       target: { files: [new File([new Uint8Array([1])], 'x.svg', { type: 'image/svg+xml' })] },
     });
 

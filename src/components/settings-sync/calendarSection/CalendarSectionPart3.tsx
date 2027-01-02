@@ -39,8 +39,8 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
         </div>
         <p className={`text-xs ${CLASSES.r}`}>
           Reads pairings from Google Calendar or a file. Titles like{' '}
-          <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
-          <code>Due - Buck x Dam</code> become breeding records; other dated titles stay unread.
+          <code>ABC - bred Sire x Dam</code>, <code>Bred - Dam x Sire</code> or{' '}
+          <code>Due - Dam x Sire</code> become breeding records; other dated titles stay unread.
         </p>
         <div className="space-y-2">
           <div className={`text-xs ${CLASSES.c}`}>
