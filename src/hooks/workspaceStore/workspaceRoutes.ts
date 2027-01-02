@@ -28,6 +28,8 @@ export type WorkspaceRoute =
   | 'pedigree'
   | 'feed'
   | 'economics'
+  | 'youth-4h-books'
+  | 'youth-ffa-books'
   | 'crm'
   | 'reports'
   | 'memo'
@@ -74,6 +76,8 @@ export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
   pedigree: 'Pedigree',
   feed: 'Feed Ledger',
   economics: 'Economics',
+  'youth-4h-books': '4-H Project Books',
+  'youth-ffa-books': 'FFA Project Books',
   crm: 'Client CRM',
   reports: 'Reports',
   memo: 'Memo Pad',

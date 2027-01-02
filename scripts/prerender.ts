@@ -155,6 +155,24 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
         'Totals are computed locally and split by species and period, so a project ledger can be produced without exporting anything.',
       ],
     },
+    'youth-4h-books': {
+      title: '4-H Project Books',
+      description:
+        'Keep a 4-H youth project record book beside the herd: enrolled animals, feed and costs, goals and a printable completion report.',
+      paragraphs: [
+        'The 4-H Project Books screen keeps a youth project record book beside the records it draws on: the animals enrolled in the project, their feed and costs, and the money in and out.',
+        'Each book prints a completion report for a county fair or an advisor sign-off, and every total is computed locally from this device.',
+      ],
+    },
+    'youth-ffa-books': {
+      title: 'FFA Project Books',
+      description:
+        'Keep an FFA supervised agricultural experience record book beside the herd: enrolled animals, feed and costs, goals and a printable completion report.',
+      paragraphs: [
+        'The FFA Project Books screen keeps an SAE record book beside the records it draws on: the animals enrolled in the project, their feed and costs, and the money in and out.',
+        'Each book prints a completion report for a chapter advisor sign-off, and every total is computed locally from this device.',
+      ],
+    },
     reports: {
       title: 'Reports',
       description:
@@ -236,6 +254,8 @@ const ROUTE_LABELS: Readonly<Record<DeepLinkableRouteName, string>> = Object.fre
   calendar: 'Calendar',
   pedigree: 'Pedigree',
   economics: 'Economics',
+  'youth-4h-books': '4-H Project Books',
+  'youth-ffa-books': 'FFA Project Books',
   reports: 'Reports',
   memo: 'Memo Pad',
   journal: 'Journal',

@@ -55,7 +55,7 @@ describe('contentPluginManifest (P5a)', () => {
       (id) => id !== 'importExport' && id !== 'settings' && id !== 'development'
     );
     expect(new Set(deepLinkContentIds)).toEqual(new Set(domainContentDeepLinks));
-    expect(listContentPlugins('route')).toHaveLength(18);
+    expect(listContentPlugins('route')).toHaveLength(20);
 
     const deepLinkSet = new Set<string>(DEEP_LINKABLE_ROUTE_NAMES);
     for (const entry of CONTENT_PLUGIN_MANIFEST) {

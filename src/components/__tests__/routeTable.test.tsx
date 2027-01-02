@@ -63,6 +63,7 @@ const routeScreensPreloaded = Promise.all([
   import('../routeViews/SuggestionsRouteView'),
   import('../TasksScreen'),
   import('../routeViews/WorkflowsRouteView'),
+  import('../YouthProjectBooksScreen'),
 ]);
 function preloadRouteScreens(): Promise<unknown> {
   return routeScreensPreloaded;
@@ -144,7 +145,7 @@ describe('the route table', () => {
   it('spells every route the same way in all three maps', () => {
     expect(Object.keys(ROUTE_VIEWS)).toEqual(routeIds);
     expect(Object.keys(ROUTE_LABELS)).toEqual(routeIds);
-    expect(routeIds).toHaveLength(27);
+    expect(routeIds).toHaveLength(29);
   });
 
   it.each(routeIds)('%s names itself and renders', (route) => {
