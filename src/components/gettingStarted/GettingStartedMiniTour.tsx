@@ -58,6 +58,7 @@ export function readMiniTourDismissed(): boolean {
   try {
     return typeof localStorage !== 'undefined' && localStorage.getItem(MINI_TOUR_STORAGE_KEY) === 'dismissed';
   } catch {
+    // Blocked or private-mode storage: treat the tour as not dismissed and show it again.
     return false;
   }
 }

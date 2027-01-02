@@ -101,21 +101,21 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1480 TypeScript/TSX/CSS files, 297,054 lines.
+- **Source files:** 1483 TypeScript/TSX/CSS files, 297,480 lines.
 - **Tests:** 1158 test files, 330,062 lines, run by Vitest.
-- **Module split:** 1579 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1466 content-specific modules.
+- **Module split:** 1582 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1469 content-specific modules.
 - **npm scripts:** 114 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 748 | 133,190 |
+| `src/components/` | 750 | 133,611 |
 | `src/domain/` | 389 | 93,524 |
 | `src/storage/` | 114 | 27,117 |
 | `src/hooks/` | 131 | 23,497 |
-| `src/app/` | 75 | 10,508 |
+| `src/app/` | 76 | 10,517 |
 | `src/utils/` | 14 | 2,841 |
-| `src/index.css/` | 1 | 2,381 |
-| `src/App.tsx/` | 1 | 1,660 |
+| `src/index.css/` | 1 | 2,382 |
+| `src/App.tsx/` | 1 | 1,655 |
 | `src/native/` | 4 | 1,460 |
 | `src/sw.ts/` | 1 | 750 |
 | `src/main.tsx/` | 1 | 88 |
@@ -135,13 +135,13 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Non-content features (`packages/engine/src/features/`) | 30 | 1.9% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.3% |
 | Domain engines (`src/domain/`) | 389 | 24.6% |
-| App composition (`src/app/`) | 75 | 4.7% |
+| App composition (`src/app/`) | 76 | 4.8% |
 | Storage adapters (`src/storage/`) | 114 | 7.2% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 131 | 8.3% |
-| UI screens (`src/components/`) | 748 | 47.4% |
+| UI screens (`src/components/`) | 750 | 47.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1579 | 100% |
+| **Total** | 1582 | 100% |
 
 <!-- /KB:GENERATED:MODULE_SPLIT -->
 
