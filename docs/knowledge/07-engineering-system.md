@@ -445,7 +445,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,455 |
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
 | `docs/agent/rules/ASSISTANT_ROUND.md` | 3,824 |
-| `docs/agent/rules/BROWSER_EVIDENCE.md` | 24,932 |
+| `docs/agent/rules/BROWSER_EVIDENCE.md` | 25,419 |
 | `docs/agent/rules/COVERAGE.md` | 178,296 |
 | `docs/agent/rules/DOC_CLAIMS.md` | 6,510 |
 | `docs/agent/rules/DOC_INDEX_ROWS.md` | 3,690 |
