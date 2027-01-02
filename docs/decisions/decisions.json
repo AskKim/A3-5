@@ -1901,6 +1901,15 @@
       "status": "active",
       "where": "scripts/verify-locale-formatter.ts",
       "gate": "verify:locale-formatter"
+    },
+    {
+      "id": "2027-01-02-fit-the-current-budget-first-then-ask",
+      "decidedOn": "2027-01-02",
+      "decision": "The number is the limit, not a target. A feature that does not fit the current ceiling or budget number (keeper and dev preview builds alike) does not land as it is. To make it fit, try in order: load it only when its screen opens, split it into a smaller chunk, move shared code out of the first load, or cut the same number of bytes somewhere else in the same change. Ask Kim to raise a ceiling only when those steps are done and the overage is measured. The ask names the overage in bytes and KiB, each option tried and its measured saving, and the smallest raise that would work. A raise is its own request, never part of a feature landing.",
+      "why": "Kim set this rule on 2027-01-02 while closing the open owner row decision-install-budget-room: the repeated pattern of raising each ceiling by the measured size of the feature that landed turned the budget into a record of growth instead of a limit. She asked for stronger wording because softer 'make every effort' wording had failed before; this version names the limit, lists the steps to try in order, and fixes the ask format.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/agent/rules/RULE_DETAILS.md"
     }
   ]
 }
