@@ -28,6 +28,7 @@ function renderPanel(
     loadBackups?: () => Promise<BrowserBackupSummary[]>;
     onBackToSetup?: () => void;
     onOpenBackupLoader?: () => void;
+    nowMs?: number;
   } = {}
 ) {
   const onBackToSetup = overrides.onBackToSetup ?? vi.fn();
@@ -40,6 +41,7 @@ function renderPanel(
       onBackToSetup={onBackToSetup}
       onOpenBackupLoader={onOpenBackupLoader}
       loadBackups={loadBackups}
+      nowMs={overrides.nowMs}
     />
   );
   return { onBackToSetup, onOpenBackupLoader, loadBackups };
@@ -52,7 +54,7 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy();
     expect(
       screen.getByText(
-        'If the browser cleared this site\'s data, the only copy left is a backup you saved outside the browser.'
+        'If the browser cleared this site\'s data, the only copy left is a backup you saved elsewhere.'
       )
     ).toBeTruthy();
     expect(
@@ -63,11 +65,24 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('button', { name: "I'm new — set me up" })).toBeTruthy();
   });
 
-  it('names the backups this browser still holds, with no invented list', async () => {
+  it('names the backups this browser still holds, with their real age and no invented list', async () => {
+    const nowMs = Date.parse('2027-01-01T12:00:00.000Z');
     renderPanel({
+      nowMs,
       backups: [
-        { key: 'vault:1', label: 'manual-vault.zip', detail: '293 animals · 1 photo' },
+        {
+          key: 'vault:1',
+          label: 'manual-vault.zip',
+          detail: '293 animals · 1 photo',
+          savedAtIso: '2026-12-31T12:00:00.000Z',
+        },
         { key: 'rolling:1', label: 'Rolling backup', detail: '12 animals · 0 photos' },
+        {
+          key: 'rolling:old',
+          label: 'Old rolling backup',
+          detail: '1 animal · 0 photos',
+          savedAtIso: '2026-12-01T12:00:00.000Z',
+        },
       ],
     });
 
@@ -79,6 +94,9 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByText('manual-vault.zip')).toBeTruthy();
     expect(screen.getByText('293 animals · 1 photo')).toBeTruthy();
     expect(screen.getByText('Rolling backup')).toBeTruthy();
+    expect(screen.getByText('Saved 1 day ago.')).toBeTruthy();
+    expect(screen.getByText('Save date not recorded.')).toBeTruthy();
+    expect(screen.getByText('Saved 31 days ago. This backup is old.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Finish and open Import' })).toBeTruthy();
   });
 
@@ -89,7 +107,7 @@ describe('WelcomeBackPanel', () => {
       screen.getByRole('button', { name: 'I cleared or reset my data by accident' })
     );
 
-    expect(await screen.findByText('This browser has no backup to list.')).toBeTruthy();
+    expect(await screen.findByText('There is no backup in this browser yet.')).toBeTruthy();
     expect(screen.queryByText('This browser still holds these backups.')).toBeNull();
     expect(screen.getByRole('button', { name: 'Finish and open Import' })).toBeTruthy();
   });
@@ -137,7 +155,7 @@ describe('WelcomeBackPanel', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'I cleared or reset my data by accident' })
     );
-    await screen.findByText('This browser has no backup to list.');
+    await screen.findByText('There is no backup in this browser yet.');
     fireEvent.click(screen.getByRole('button', { name: "I'm new — set me up" }));
     expect(onBackToSetup).toHaveBeenCalledTimes(2);
 

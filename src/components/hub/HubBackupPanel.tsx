@@ -339,6 +339,11 @@ export function HubBackupPanel({
             </p>
           </div>
         )}
+        <p className={HUB_MUTED_TEXT_CLASS}>
+          <strong>Trusted Backup Buddy:</strong> keep a spare backup with a friend you trust. If
+          you lock a backup with a passphrase, make sure family can open it, or your animals may
+          lose their pedigree.
+        </p>
       </div>
     )}
 

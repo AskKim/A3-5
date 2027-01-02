@@ -9,16 +9,19 @@
  *
  * `GettingStartedScreen` mounts `WelcomeBackPanel` inside its own lazy route chunk, so the first-run
  * entry chunk stays small. It reads the browser-held backup lists only when the keeper asks what happened, catches a failed
- * read as an empty list, and never invents a backup. The backup-file door is the existing Import /
- * Export loader, reached through `GettingStartedScreen`'s import completion path.
+ * read as an empty list, and never invents a backup. Each backup shows its real saved age, says
+ * plainly when there is none yet, and marks a backup older than 7 days. The backup-file door is
+ * the existing Import / Export loader, reached through `GettingStartedScreen`'s import completion path.
  */
 
 import { ArrowLeft } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
+  backupAgeLabel,
   loadBrowserBackups,
   type BrowserBackupSummary,
 } from '../app/ports/welcomeBackBackups';
+import { HelpAFriendCard } from './HelpAFriendCard';
 
 const SHARED_CLASS_1 = 'flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2';
 const SHARED_CLASS_2 = 'text-xs leading-relaxed text-[var(--workspace-muted)]';
@@ -37,9 +40,11 @@ interface WelcomeBackPanelProps {
   errorMessage?: string | null;
   /** True while the import completion write is in flight. */
   busy?: boolean;
+  /** Test seam: the clock used for backup age lines. */
+  nowMs?: number;
 }
 
-type View = 'question' | 'accident' | 'file' | 'phone';
+type View = 'question' | 'accident' | 'file' | 'phone' | 'friend';
 
 function WayBack({ onClick }: { onClick: () => void }) {
   return (
@@ -108,6 +113,7 @@ export function WelcomeBackPanel({
   loadBackups = loadBrowserBackups,
   errorMessage,
   busy,
+  nowMs = Date.now(),
 }: WelcomeBackPanelProps) {
   const [view, setView] = useState<View>('question');
   const [backups, setBackups] = useState<BrowserBackupSummary[] | null>(null);
@@ -139,7 +145,9 @@ export function WelcomeBackPanel({
         ? "Your browser's backups"
         : view === 'file'
           ? 'Load a backup file'
-          : 'Move to a new phone';
+          : view === 'friend'
+            ? 'Help a Friend Get Started'
+            : 'Move to a new phone';
 
   return (
     <section
@@ -161,7 +169,7 @@ export function WelcomeBackPanel({
         <>
           <p className={SHARED_CLASS_2}>
             If the browser cleared this site's data, the only copy left is a backup you saved
-            outside the browser.
+            elsewhere.
           </p>
           <p className="text-xs font-semibold">What happened?</p>
           <div className="grid gap-2" role="group" aria-label="What happened?">
@@ -171,6 +179,13 @@ export function WelcomeBackPanel({
             <AnswerButton onClick={() => setView('file')}>I have a backup file</AnswerButton>
             <AnswerButton onClick={() => setView('phone')}>I moved to a new phone</AnswerButton>
           </div>
+          <button
+            type="button"
+            onClick={() => setView('friend')}
+            className="min-h-[44px] text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
+          >
+            Help a friend get started
+          </button>
         </>
       )}
 
@@ -189,14 +204,17 @@ export function WelcomeBackPanel({
                 {backups.map((backup) => (
                   <li key={backup.key} className="px-3 py-2.5">
                     <p className="text-sm font-semibold break-words">{backup.label}</p>
-                    <p className="text-[11px] text-[var(--workspace-muted)]">{backup.detail}</p>
+                    <p className="text-xs text-[var(--workspace-muted)]">{backup.detail}</p>
+                    <p className="text-xs text-[var(--workspace-muted)]">
+                      {backupAgeLabel(backup.savedAtIso, nowMs)}
+                    </p>
                   </li>
                 ))}
               </ul>
             </>
           ) : (
             <p className={SHARED_CLASS_3}>
-              This browser has no backup to list.
+              There is no backup in this browser yet.
             </p>
           )}
           <p className={SHARED_CLASS_3}>
@@ -230,6 +248,8 @@ export function WelcomeBackPanel({
           </div>
         </>
       )}
+
+      {view === 'friend' && <HelpAFriendCard onBack={() => setView('question')} />}
 
       {view === 'phone' && (
         <>
