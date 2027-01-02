@@ -77,6 +77,17 @@ export interface ShowsScreenState {
   eLegLightbox: { imageUrl: string; title: string; subtitle?: string } | null;
   pendingShowWithdrawalWarning: ShowWithdrawalConflictEvaluation | null;
   showDocPreview: ShowsScreenStateDocPreview;
+  showDocSyncBreeder: boolean;
+  updateShowDocPreviewField: (
+    field:
+      | 'exhibitorName'
+      | 'exhibitorAddress'
+      | 'exhibitorPhone'
+      | 'exhibitorEmail'
+      | 'exhibitorArbaNumber',
+    value: string
+  ) => void;
+  setShowDocSyncBreeder: (v: boolean) => void;
   showEditorDialogRef: React.RefObject<HTMLDivElement | null>;
   eLegLightboxRef: React.RefObject<HTMLDivElement | null>;
   showDateWithdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
@@ -127,6 +138,7 @@ export interface ShowsScreenHandlerCtx {
   today: string;
   onSaveShow: SpeciesDashboardStore['saveShow'];
   onDeleteShow: SpeciesDashboardStore['deleteShow'];
+  onUpdateSettings?: SpeciesDashboardStore['updateSettings'];
   showEditorOpen: boolean;
   editingShowId: string | null;
   editingShowRev: number | undefined;
@@ -147,6 +159,7 @@ export interface ShowsScreenHandlerCtx {
   pendingShowWithdrawalWarning: ShowWithdrawalConflictEvaluation | null;
   showDocPreview: ShowsScreenStateDocPreview;
   showDateWithdrawalByAnimalId: Map<string, any>;
+  setShowDocSyncBreeder: (v: boolean) => void;
   setShowEditorOpen: (v: boolean) => void;
   setEditingShowId: (v: string | null) => void;
   setEditingShowRev: (v: number | undefined) => void;

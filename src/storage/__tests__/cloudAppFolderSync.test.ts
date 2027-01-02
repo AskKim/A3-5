@@ -5,37 +5,18 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryLocalStorage as createMemoryStorage } from './support/memoryLocalStorage';
-import {
-  CloudDeltaChunkBundle,
-  CloudRemoteFileEntry,
-} from '../../domain/cloudAppFolderSync';
+import { stubFetchJson } from './support/cloudAppFolderSyncMocks';
+import { CloudDeltaChunkBundle, CloudRemoteFileEntry } from '../../domain/cloudAppFolderSync';
 import { createOutboxOperation, SyncOperation } from '../../domain/syncOutbox';
-import {
-  clearAllCloudSyncState,
-  clearCloudSyncMemoryToken,
-  CloudSyncTransport,
-  CloudSyncTransportError,
-  consumeCloudOAuthPkceCallback,
-  createGoogleDriveAppFolderTransport,
-  createOneDriveAppRootTransport,
-  getCloudSyncClientState,
-  getCloudSyncMemoryToken,
-  hasCloudSyncMemoryToken,
-  resetPersistedCloudCircuitBreaker,
-  runCloudAppFolderSync,
-  setCloudSyncMemoryToken,
-  startCloudOAuthPkceRedirect,
-  updatePersistedCloudSyncSettings,
-} from '../cloudAppFolderSync';
+import { clearAllCloudSyncState, clearCloudSyncMemoryToken, CloudSyncTransport, CloudSyncTransportError, consumeCloudOAuthPkceCallback, createGoogleDriveAppFolderTransport, createOneDriveAppRootTransport, getCloudSyncClientState, getCloudSyncMemoryToken, hasCloudSyncMemoryToken, resetPersistedCloudCircuitBreaker, runCloudAppFolderSync, setCloudSyncMemoryToken, startCloudOAuthPkceRedirect, updatePersistedCloudSyncSettings } from '../cloudAppFolderSync';
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { Mock } from 'vitest';
 import { logDiagnosticEvent } from '../crashLogger';
 import { getRecordedClockSkewMs, resetConnectivityStateForTests } from '../storageProtection';
 
-vi.mock('../crashLogger', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../crashLogger')>();
-  return { ...actual, logDiagnosticEvent: vi.fn() };
-});
+vi.mock('../crashLogger', async () => (await import('./support/cloudAppFolderSyncMocks')).createCrashLoggerMock());
+vi.mock('../storageProtection', async () => (await import('./support/cloudAppFolderSyncMocks')).createStorageProtectionMock());
+vi.mock('../localSyncChannels', async () => (await import('./support/cloudAppFolderSyncMocks')).createLocalSyncChannelsMock());
 
 const logDiagnosticEventMock = vi.mocked(logDiagnosticEvent);
 
@@ -394,14 +375,6 @@ describe('storage/cloudAppFolderSync — real provider transports', () => {
     clearAllCloudSyncState();
     vi.unstubAllGlobals();
   });
-
-  function stubFetchJson(body: unknown, status = 200) {
-    const mock = vi.fn(async (..._args: FetchArgs) =>
-      new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-    );
-    vi.stubGlobal('fetch', mock);
-    return mock;
-  }
 
   it('refuses to call Google Drive or OneDrive without a memory-only token', async () => {
     const fetchMock = stubFetchJson({ files: [] });

@@ -19,6 +19,9 @@ export function ShowsScreenModals({ state }: { state: ShowsScreenState }) {
     woolModuleVisible,
     showDocPreview,
     setShowDocPreview,
+    showDocSyncBreeder,
+    updateShowDocPreviewField,
+    setShowDocSyncBreeder,
     renderedShowDocument,
   } = state;
 
@@ -84,14 +87,80 @@ export function ShowsScreenModals({ state }: { state: ShowsScreenState }) {
                 <input
                   type="text"
                   value={showDocPreview.exhibitorName}
-                  onChange={(e) =>
-                    setShowDocPreview((prev) =>
-                      prev ? { ...prev, exhibitorName: e.target.value } : prev
-                    )
-                  }
+                  onChange={(e) => updateShowDocPreviewField('exhibitorName', e.target.value)}
                   placeholder="Exhibitor Name"
                   className={`${SHOW_INPUT_44_CLASS} w-36 privacy-sensitive`}
                 />
+              </label>
+
+              <label className="flex flex-col gap-0.5">
+                <span className={SHOW_FIELD_LABEL_CLASS}>
+                  Exhibitor Phone
+                </span>
+                <input
+                  type="tel"
+                  value={showDocPreview.exhibitorPhone}
+                  onChange={(e) => updateShowDocPreviewField('exhibitorPhone', e.target.value)}
+                  placeholder="Phone"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  className={`${SHOW_INPUT_44_CLASS} w-36 privacy-sensitive`}
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5">
+                <span className={SHOW_FIELD_LABEL_CLASS}>
+                  Exhibitor Email
+                </span>
+                <input
+                  type="email"
+                  value={showDocPreview.exhibitorEmail}
+                  onChange={(e) => updateShowDocPreviewField('exhibitorEmail', e.target.value)}
+                  placeholder="Email"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  className={`${SHOW_INPUT_44_CLASS} w-44 privacy-sensitive`}
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5">
+                <span className={SHOW_FIELD_LABEL_CLASS}>
+                  Exhibitor Address
+                </span>
+                <input
+                  type="text"
+                  value={showDocPreview.exhibitorAddress}
+                  onChange={(e) => updateShowDocPreviewField('exhibitorAddress', e.target.value)}
+                  placeholder="Street, city, ZIP"
+                  className={`${SHOW_INPUT_44_CLASS} w-52 privacy-sensitive`}
+                />
+              </label>
+
+              <label className="flex flex-col gap-0.5">
+                <span className={SHOW_FIELD_LABEL_CLASS}>
+                  Registry No.
+                </span>
+                <input
+                  type="text"
+                  value={showDocPreview.exhibitorArbaNumber}
+                  onChange={(e) => updateShowDocPreviewField('exhibitorArbaNumber', e.target.value)}
+                  placeholder="Optional"
+                  autoCorrect="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  className={`${SHOW_INPUT_44_CLASS} w-28 privacy-sensitive`}
+                />
+              </label>
+
+              <label className="inline-flex items-center gap-1.5 min-h-[44px]! px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showDocSyncBreeder}
+                  onChange={(e) => setShowDocSyncBreeder(e.target.checked)}
+                />
+                <span>Update my saved breeder info</span>
               </label>
 
               {showDocPreview.kind === 'entry_form' ? (
