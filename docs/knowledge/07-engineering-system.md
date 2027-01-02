@@ -470,7 +470,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/PLATFORM_SHELLS.md` | 3,513 |
 | `docs/agent/rules/POLL_LIST.md` | 1,935 |
 | `docs/agent/rules/READING_CYCLE.md` | 6,970 |
-| `docs/agent/rules/RULE_DETAILS.md` | 10,683 |
+| `docs/agent/rules/RULE_DETAILS.md` | 10,908 |
 | `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,976 |
 | `docs/agent/rules/SILENT_CATCH_REASONS.md` | 11,405 |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 |
