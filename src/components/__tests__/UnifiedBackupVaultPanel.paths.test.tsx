@@ -132,7 +132,7 @@ describe('UnifiedBackupVaultPanel paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'it was written by an older version (schema v4)'
+        'it was written by an older version of this app'
       )
     );
 
@@ -247,7 +247,7 @@ describe('UnifiedBackupVaultPanel paths', () => {
       target: { files: [zipFile('same-key.zip')] },
     });
     await waitFor(() => expect(imported.importBackup).toHaveBeenCalled());
-    expect(screen.getAllByText(/Local backup · v6 · 12 animals/)).toHaveLength(1);
+    expect(screen.getAllByText(/Local backup · 12 animals/)).toHaveLength(1);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm Restore' })).toBeTruthy());
   });
 
@@ -284,7 +284,7 @@ describe('UnifiedBackupVaultPanel paths', () => {
     fireEvent.change(input, { target: { files: [zipFile('other.zip')] } });
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'Could not open this Backup Copy from this device. Nothing in your records were changed. Pick another Backup Copy, or try that file again.'
+        'Could not open this Backup Copy from this device. Nothing in your records was changed. Pick another Backup Copy, or try that file again.'
       )
     );
   });
