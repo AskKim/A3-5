@@ -465,7 +465,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md` | 3,560 |
 | `docs/agent/rules/OWNER_QUEUE_DIGEST.md` | 3,937 |
 | `docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md` | 3,068 |
-| `docs/agent/rules/PEDIGREE_FROM_BACKUP.md` | 2,741 |
+| `docs/agent/rules/PEDIGREE_FROM_BACKUP.md` | 2,893 |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 |
 | `docs/agent/rules/PLATFORM_SHELLS.md` | 3,513 |
 | `docs/agent/rules/POLL_LIST.md` | 1,907 |
