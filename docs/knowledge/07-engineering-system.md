@@ -448,7 +448,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/BROWSER_EVIDENCE.md` | 24,932 |
 | `docs/agent/rules/COVERAGE.md` | 178,296 |
 | `docs/agent/rules/DOC_CLAIMS.md` | 5,839 |
-| `docs/agent/rules/DOC_INDEX_ROWS.md` | 4,580 |
+| `docs/agent/rules/DOC_INDEX_ROWS.md` | 3,690 |
 | `docs/agent/rules/ENGINE_DIGEST.md` | 1,971 |
 | `docs/agent/rules/ENGINE_REPO_SETUP.md` | 6,257 |
 | `docs/agent/rules/FRIEND_TEST_KIT.md` | 12,699 |
