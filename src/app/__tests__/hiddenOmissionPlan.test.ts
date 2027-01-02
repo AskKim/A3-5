@@ -39,7 +39,7 @@ describe('hidden screen omission plan', () => {
     expect(missingRouteScreens(parsed)).toEqual([]);
     for (const routeId of parsed.routeIds) {
       const screen = parsed.screens[routeId];
-      expect(screen?.modulePath).toMatch(/^\.\/[A-Za-z]/);
+      expect(screen?.modulePath).toMatch(/^\.\.\/[A-Za-z]/);
       expect(screen?.exportName.length).toBeGreaterThan(0);
     }
   });
