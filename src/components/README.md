@@ -26,6 +26,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routeViews/PromptsRouteView.tsx` | The Prompts Directory with its host services, loaded lazily by `routes/prompts.tsx`. |
 | `routeViews/SuggestionsRouteView.tsx` | The Suggestions Backlog with its host services, loaded lazily by `routes/suggestions.tsx`. |
 | `routeViews/WorkflowsRouteView.tsx` | The Workflows screen with its host data, loaded lazily by `routes/workflows.tsx`. |
+| `routeViews/README.md` | The lazy route views: Admin, Development, Hide Module Helper, Prompts Directory, Settings, Suggestions Backlog and Workflows, their data owner, their module id and their import rules. |
 | `routes/admin.tsx` | The Admin route: module ownership, prompts and backlog entry points. |
 | `routes/bench.tsx` | The Bench route: fast sequential weights, BCS, trims and moves. |
 | `routes/breeding.tsx` | The Breeding Lab route: COI checks, Punnett predictions and births. |
