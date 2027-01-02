@@ -116,6 +116,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `common/QrCardScannerModal.tsx` | Scans a printed cage or animal QR card with the camera when supported, or lets the keeper paste the card link by hand; uses the native `BarcodeDetector` only and stops camera tracks and timers on close. |
 | `common/UndoToastBanner.tsx` | The small bottom bar offering a one-tap Undo button after a reversible change, or a plain message if Undo could not run; never steals focus on appear. |
 | `common/VarietyIdentifierModal.tsx` | 3-step guided variety identifier modal; never auto-saves or overwrites the genotype and only fills the variety when the keeper presses Use. |
+| `common/README.md` | The shared small UI pieces. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `PrimaryNavEnhanced.tsx` | The row of screen links in the top bar on a wide screen: real anchors keep prerendered screens crawlable, in-app clicks stay instant, a nested route lights its parent, and it renders nothing when no entry is enabled. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
@@ -262,6 +263,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
 | `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `calendarImport/CalendarImportSections.tsx` | The calendar import dialog render — modal shell and chrome, date window, file picker, status and empty states, review list and apply panel; moved out of `CalendarImportModal`. |
+| `calendarImport/CalendarImportSectionsBody.tsx` | The calendar import dialog body, split out of `CalendarImportSections`. |
 | `calendarImportWrite.ts` | The one writer behind both calendar-review doors: saves the animal a title names (name and species from the row), then writes the breeding through the store's cascade so it reaches the Breeding page's month grid. |
 | `CoatExplorerSandbox.tsx` | What-if pairing playground for coat colors. |
 | `ColoredGenotypeDisplay.tsx` | Color-coded genotype rendering with its legend. |
@@ -307,6 +309,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `print-preview/PreviewNotices.tsx` | Preview notice rows: extra toolbar content, genetics reminder, file-action error and blocked-print banner. |
 | `print-preview/PreviewStage.tsx` | Scrolling viewport, sizer and sandboxed iframe that render the preview document. |
 | `print-preview/printPreviewTypes.tsx` | `PrintPreviewModalProps`, `PrintPreviewController`/`PrintPreviewBindings` and the file-action types the panels take `Pick` slices of. |
+| `print-preview/README.md` | The print preview panel parts. |
 | `printPreviewGestures.ts` | The print preview's pinch, Ctrl/Cmd-wheel and pan listener wiring, taking the modal's refs and zoom callbacks (IMP-553). |
 | `PedigreeOcrScannerPanel.tsx` | Paper-pedigree OCR from a photo or scanned PDF, queued for review. |
 | `ExternalImporterPanel.tsx` | Importing from other apps (including the two-file HerdBoss export) with staged files. |
@@ -617,6 +620,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/calendarSection/CalendarSectionPart2.tsx` | The Google Calendar connect, calendar list, event fetch and disconnect controls. |
 | `settings-sync/calendarSection/CalendarSectionPart3.tsx` | The incoming calendar import card: file or Google Calendar review, species fallback and task export entries. |
 | `settings-sync/calendarSection/CalendarSectionPart4.tsx` | The automatic task dispatch, alarm lead times, Quiet Hours and morning digest controls. |
+| `settings-sync/calendarSection/README.md` | The Settings calendar section parts. |
 | `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
 | `settings-sync/DesktopSandboxSection.tsx` | Settings subunit (Tauri desktop shell only): create, switch, rename, back up and delete named record sandboxes and toggle ask-on-launch. |
 | `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
@@ -653,6 +657,8 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigree/usePedigreeZoom.ts` | The pedigree chart's zoom, pinch, pan, fit and keyboard controls. |
 | `pedigree/PedigreeControlsPanel.tsx` | The pedigree controls toolbar: subject picker, 3–8 generation depth, zoom, export entries, the conflict alert, the retained soft warning and the ARBA readiness banner. |
 | `pedigree/PedigreeCanvas.tsx` | The pinch-to-zoom Bezier chart itself: node cards, genotype and flag overlays, connector paths, branch expanders, loading skeletons and the subject card. |
+| `pedigree/PedigreeCanvasCard.tsx` | The pedigree chart's animal card, split out of `PedigreeCanvas`. |
+| `pedigree/PedigreeCanvasView.tsx` | The pedigree chart view, split out of `PedigreeCanvas`. |
 | `pedigree/PedigreeOffspringStrip.tsx` | The quick jump strip of the subject's offspring, with their sex and tattoo. |
 | `pedigree/PedigreeFounderAnalytics.tsx` | The lazily loaded founder-contribution and heritability panel, behind its own route error boundary. |
 | `pedigree/PedigreeLinkParentDialog.tsx` | The assign-parent dialog: candidate list, archived toggle, search, inline create form and footer. |
@@ -765,6 +771,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 
 - `SyncConflictHarnessPanel.tsx` — development-only panel that runs the sync conflict harness; renders only with `?devHarness=1`.
 - `dev/syncConflictHarness.ts` — development-only harness: fabricates a second device that edits the same `weightGrams` field on up to 2,500 animals and calls the real `mergeDeltaOperations`. It exercises op validation, field-level replay and the conflict rule; it does not exercise transport, the resolution UI or persisting the merged copy.
+- `dev/README.md` — the development-only sync conflict harness.
 
 ## Additional modules
 

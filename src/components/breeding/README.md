@@ -37,6 +37,7 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | Folder | Owns |
 | --- | --- |
 | `litterOutcome/` | Litter outcome modal pieces. |
+| `litterOutcome/README.md` | The litter outcome dialog parts. |
 
 ## What this module owns
 

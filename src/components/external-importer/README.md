@@ -66,6 +66,7 @@ the Coat Genetics Notice inside `importReview/ConflictsSection.tsx`.
 | `importReview/StagedPhotosSection.tsx` | The deferred media notice and staged photo optimisation notice with progress. |
 | `importReview/DeferredMediaSection.tsx` | The deferred media notice shown in the import review. |
 | `importReview/shared.ts` | Shared constants and prop types for the import review section parts. |
+| `importReview/README.md` | The import review section parts. |
 
 ## Behaviour hooks and shared helpers
 

@@ -55,8 +55,11 @@ names; callers do not change. Behaviour, wording, ids and test selectors stay th
 | Folder | Owns |
 | --- | --- |
 | `animalEditorSections/` | Animal editor sections used from the herd screen. |
+| `animalEditorSections/README.md` | The animal editor section parts used by the herd screen. |
 | `animalProfile/` | Animal profile tabs, header, genetics, care, gallery, lineage and memorial. |
+| `animalProfile/README.md` | The animal profile section parts. |
 | `herdScreenView/` | Filter bar, toolbar, list, profile panel and overlays for the herd screen. |
+| `herdScreenView/README.md` | The herd screen view parts. |
 
 ## What this module owns
 

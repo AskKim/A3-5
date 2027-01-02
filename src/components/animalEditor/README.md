@@ -13,6 +13,7 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `genetics/GeneticsCarriersPart.tsx` | The carrier-trait fields and clearance proofs inside the animal editor's genetics section. |
 | `genetics/GeneticsGenotypePart.tsx` | The genotype field, variety helper and rufus intensity control in the animal editor's genetics section. |
 | `genetics/GeneticsLocusBuilderPart.tsx` | The locus-by-locus genotype builder in the animal editor's genetics section. |
+| `genetics/README.md` | The animal editor genetics parts. |
 | `AnimalEditorOffloadPrompt.tsx` | The OPFS `/cold` offload prompt shown after a Sold/Deceased save. |
 | `AnimalEditorPhotoSection.tsx` | The animal editor's photo strip — the file input, staged count, error banner and removable staged thumbnails. |
 | `AnimalEditorSaveFeedback.tsx` | Save-time messages inside the animal editor: active withdrawal status, warning boxes, concurrent-conflict alert and save-failure alert. |

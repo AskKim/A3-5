@@ -303,6 +303,16 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/hub/README.md`](../src/components/hub/README.md) — the Import / Export Hub section, card and action units, their data owner and their module flag.
 - [`../src/components/external-importer/README.md`](../src/components/external-importer/README.md) — the external platform importer parts: staging, mapping, preview, review and commit sections, their data owner and their module flags.
 - [`../src/components/bench/README.md`](../src/components/bench/README.md) — the Bench screen, entry card, table mode and Quick Add parts, their data owner and their module flags.
+- [`../src/components/animalEditor/genetics/README.md`](../src/components/animalEditor/genetics/README.md) — the animal editor genetics section parts.
+- [`../src/components/breeding/litterOutcome/README.md`](../src/components/breeding/litterOutcome/README.md) — the litter outcome dialog parts.
+- [`../src/components/common/README.md`](../src/components/common/README.md) — the shared small UI pieces.
+- [`../src/components/dev/README.md`](../src/components/dev/README.md) — the development-only sync conflict harness.
+- [`../src/components/external-importer/importReview/README.md`](../src/components/external-importer/importReview/README.md) — the external import review section parts.
+- [`../src/components/herd/animalEditorSections/README.md`](../src/components/herd/animalEditorSections/README.md) — the animal editor section parts used by the herd screen.
+- [`../src/components/herd/animalProfile/README.md`](../src/components/herd/animalProfile/README.md) — the animal profile section parts.
+- [`../src/components/herd/herdScreenView/README.md`](../src/components/herd/herdScreenView/README.md) — the herd screen view parts.
+- [`../src/components/print-preview/README.md`](../src/components/print-preview/README.md) — the print preview panel parts.
+- [`../src/components/settings-sync/calendarSection/README.md`](../src/components/settings-sync/calendarSection/README.md) — the Settings calendar section parts.
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.
