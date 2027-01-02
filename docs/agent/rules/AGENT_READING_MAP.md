@@ -50,7 +50,7 @@ larger than every source file in the project:
 | `docs/agent/team/wire/jamie.md` | 710 | read the newest lines only (`head -n 40 docs/agent/team/wire/jamie.md`, newest first), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,768 | read the newest lines only (`head -n 40 docs/agent/team/wire/nora.md`, newest first), never the whole author file |
 | `docs/agent/team/wire/terry.md` | 710 | read the newest lines only (`head -n 40 docs/agent/team/wire/terry.md`, newest first), never the whole author file |
-| `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/COVERAGE.md` | 178,871 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,361 | `rg` it for one platform or finding |
 | `src/components/README.md` | 131,788 | `rg` it for the component name |
