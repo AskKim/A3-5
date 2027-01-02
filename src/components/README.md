@@ -390,6 +390,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `feed-ledger/FeedLedgerBurnRateCard.tsx` | The feed burn-rate card: estimates how long feed batches last and the run-out forecast from allocations and animal count. |
 | `journal/JournalEntryPhotoControl.tsx` | Add, view and remove one optional photo on a journal entry. If photo storage is blocked or full, a plain notice says so and the entry text stays untouched. |
 | `journal/JournalOnThisDayCard.tsx` | A small card above the journal timeline that shows entries from this same calendar day in earlier years. It hides itself when no earlier year matches today. |
+| `journal/README.md` | The Journal split parts: the editor, timeline, search and filter, summary stats and On This Day card, its data owner, its module id and its import rules. |
 | `speciesDashboard/dashboardClasses.ts` | Shared class strings for the species dashboard cards and buttons, kept in one place for the precached dashboard chunk. |
 | `speciesDashboard/TodaysWrapUpLauncher.tsx` | The calm "Today's Wrap-Up" button on the species dashboard. It opens the summary sheet only when the keeper presses it; nothing opens by itself. |
 

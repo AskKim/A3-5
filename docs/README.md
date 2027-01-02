@@ -302,6 +302,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/home/README.md`](../src/components/home/README.md) — the Home landing screen parts: the summary strip, the Week Ahead agenda, the species cards and their alert boxes, the shared props type and class strings, its data owner, its module id and its import rules.
 - [`../src/components/importExport/README.md`](../src/components/importExport/README.md) — the Import/Export Hub split parts: the screen state, the five data and action hooks, the Exporters section, its data owner, its module id and its import rules.
 - [`../src/components/incoming/README.md`](../src/components/incoming/README.md) — the incoming file triage and converter parts: the triage drawer and the quick file converter panel, its data owner, its module id and its import rules.
+- [`../src/components/journal/README.md`](../src/components/journal/README.md) — the Journal split parts: the editor, timeline, search and filter, summary stats and On This Day card, its data owner, its module id and its import rules.
 - [`../src/components/calendar/README.md`](../src/components/calendar/README.md) — the shared month grid: weekday header, day cells, moon and holiday markers, event chips and selected day, its data owner, its module id and its import rules.
 - [`../src/components/development/README.md`](../src/components/development/README.md) — the developer console parts.
 - [`../src/components/herd/README.md`](../src/components/herd/README.md) — the herd screen and animal profile parts.
