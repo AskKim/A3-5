@@ -68,7 +68,7 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
             <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">
               Compare Photos
             </h2>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Pick two dated photos to view before and after.
             </p>
           </div>
@@ -76,7 +76,7 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
             type="button"
             onClick={close}
             aria-label="Close photo compare"
-            className="min-h-11 min-w-11 px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold shrink-0"
+            className="min-h-[44px] min-w-[44px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold shrink-0"
           >
             Close
           </button>
@@ -136,7 +136,7 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
                 type="button"
                 aria-pressed={mode === 'side-by-side'}
                 onClick={() => setMode('side-by-side')}
-                className={`min-h-11 px-3 rounded-md text-xs font-semibold ${
+                className={`min-h-[44px] min-w-[44px] px-3 rounded-md text-xs font-semibold ${
                   mode === 'side-by-side'
                     ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                     : 'text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
@@ -148,7 +148,7 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
                 type="button"
                 aria-pressed={mode === 'slider'}
                 onClick={() => setMode('slider')}
-                className={`min-h-11 px-3 rounded-md text-xs font-semibold ${
+                className={`min-h-[44px] min-w-[44px] px-3 rounded-md text-xs font-semibold ${
                   mode === 'slider'
                     ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
                     : 'text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
@@ -159,7 +159,8 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
             </div>
             <label
               htmlFor={`${idPrefix}-date-stamp`}
-              className="inline-flex items-center gap-2 min-h-11 px-1 text-xs font-medium text-[var(--workspace-ink)]"
+              className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] px-1 text-xs font-medium text-[var(--workspace-ink)]"
+              style={{ minHeight: 44, minWidth: 44 }}
             >
               <input
                 id={`${idPrefix}-date-stamp`}
@@ -195,20 +196,20 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
                           draggable={false}
                         />
                       ) : (
-                        <div className="p-4 text-center text-[11px] text-[var(--workspace-muted)]">
+                        <div className="p-4 text-center text-xs text-[var(--workspace-muted)]">
                           Photo image not available on this device. Restore a backup to view it.
                         </div>
                       )}
-                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-semibold">
+                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-semibold">
                         {label}
                       </span>
                       {showDateStamp && (
-                        <span className="absolute bottom-2.5 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-medium">
+                        <span className="absolute bottom-2.5 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-xs font-medium">
                           {photoCompareDateLabel(photo)}
                         </span>
                       )}
                     </div>
-                    <figcaption className="text-[11px] text-[var(--workspace-muted)] truncate">
+                    <figcaption className="text-xs text-[var(--workspace-muted)] truncate">
                       {photoCompareDateLabel(photo)}
                       {photo.caption ? ` · ${photo.caption}` : ''}
                     </figcaption>
@@ -227,7 +228,7 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
                     draggable={false}
                   />
                 ) : (
-                  <div className="p-4 text-center text-[11px] text-[var(--workspace-muted)]">
+                  <div className="p-4 text-center text-xs text-[var(--workspace-muted)]">
                     Before photo image not available on this device.
                   </div>
                 )}
@@ -241,7 +242,7 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
                   />
                 ) : (
                   <div
-                    className="absolute inset-0 flex items-center justify-center p-4 text-center text-[11px] text-[var(--workspace-muted)] bg-black/20 transition-all duration-150"
+                    className="absolute inset-0 flex items-center justify-center p-4 text-center text-xs text-[var(--workspace-muted)] bg-black/20 transition-all duration-150"
                     style={{ clipPath: `inset(0 0 0 ${100 - sliderValue}%)` }}
                   >
                     After photo image not available on this device.
@@ -252,18 +253,18 @@ export default function PhotoCompareDialog({ photos, onClose }: PhotoCompareDial
                   className="pointer-events-none absolute top-0 bottom-0 bg-white shadow-md transition-all duration-150"
                   style={{ left: `${sliderValue}%`, width: 2 }}
                 />
-                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-semibold pointer-events-none">
+                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-semibold pointer-events-none">
                   Before
                 </span>
-                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-[11px] font-semibold pointer-events-none">
+                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-black/70 text-white text-xs font-semibold pointer-events-none">
                   After
                 </span>
                 {showDateStamp && (
                   <>
-                    <span className="absolute bottom-2.5 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-medium pointer-events-none">
+                    <span className="absolute bottom-2.5 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-xs font-medium pointer-events-none">
                       {photoCompareDateLabel(before)}
                     </span>
-                    <span className="absolute bottom-2.5 right-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[11px] font-medium pointer-events-none">
+                    <span className="absolute bottom-2.5 right-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-xs font-medium pointer-events-none">
                       {photoCompareDateLabel(after)}
                     </span>
                   </>
