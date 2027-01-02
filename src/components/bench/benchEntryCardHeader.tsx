@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
-import { List, ChevronLeft, ChevronRight, SkipForward, Loader2, Check, Archive, ExternalLink, GitFork, Scale, Sparkles, Scissors, MapPin, AlertTriangle, RotateCcw, ShieldAlert } from 'lucide-react';
+import { List, ChevronLeft, ChevronRight, SkipForward, Loader2, Check, ExternalLink, GitFork, Scale, Sparkles, Scissors, MapPin, AlertTriangle, RotateCcw, ShieldAlert } from 'lucide-react';
 import { formatReadableDate, formatSexForSpecies, formatWeight, type WeightUnit } from '../../domain/models';
 import { formatWeightInputValue, getWeightInputError, getWeightInputMeta } from '../../domain/models/weightInput';
 import { BENCH_BCS_PRESETS } from '../../domain/bench';
@@ -17,6 +17,7 @@ import { resolveAnimalAgeBadge } from '../../domain/ageBadge';
 import { benchAvatarCode, BUTTON_PROPS, ICON_PROPS } from './benchHelpers';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { CLASSES } from './benchClasses';
+import { BenchArchiveButton } from './BenchHeaderSection';
 import { WeightField } from '../WeightUnitSelect';
 import { ActionNotice } from '../ActionNotice';
 import type { BenchEntryCardContext } from './benchEntryCardContext';
@@ -165,30 +166,30 @@ export function renderBenchEntryCardHeader(ctx: BenchEntryCardContext) {
               <span>Pedigree / Print</span>
             </button>
           )}
-          {onArchiveAnimal && (
-            <button
-              {...BUTTON_PROPS}
-              disabled={submitLock.isSubmitting}
-              onClick={() => {
-                void submitLock.runLocked(async () => {
-                  await onArchiveAnimal(activeAnimal.id);
-                  if (queue.length > 1) {
-                    const nextIdx = (currentIndex + 1) % queue.length;
-                    const nextRow = queue[nextIdx];
-                    if (nextRow && nextRow.animal.id !== activeAnimal.id) {
-                      setActiveAnimalId(nextRow.animal.id);
-                    }
-                  }
-                });
-              }}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40"
-            >
-              <Archive className="w-3.5 h-3.5" {...ICON_PROPS} />
-              <span>Move to Archived</span>
-            </button>
-          )}
         </div>
       </div>
+
+      {/* The one destructive action sits on its own row, below the read actions, and asks first. */}
+      {onArchiveAnimal && (
+        <div className="flex justify-end">
+          <BenchArchiveButton
+            animalName={activeAnimal.name}
+            disabled={submitLock.isSubmitting}
+            onArchive={() => {
+              void submitLock.runLocked(async () => {
+                await onArchiveAnimal(activeAnimal.id);
+                if (queue.length > 1) {
+                  const nextIdx = (currentIndex + 1) % queue.length;
+                  const nextRow = queue[nextIdx];
+                  if (nextRow && nextRow.animal.id !== activeAnimal.id) {
+                    setActiveAnimalId(nextRow.animal.id);
+                  }
+                }
+              });
+            }}
+          />
+        </div>
+      )}
     </>
   );
 }
