@@ -741,7 +741,7 @@ One-time setup that no agent can complete: it needs your accounts, and the value
 - **tier:** `soft`
 - **summary:** Google Calendar sign-in reads the client ID from the build variable; an empty value leaves the manual field.
 - **action:** In AskKim/A3-5 and AskKim/Pedigree, add the Actions repository variable `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` with the web OAuth client ID from the Google Cloud console.
-- **done when:** Both Pages builds carry the client ID, and Settings → Calendar Integration & Task Alarms connects without typing it.
+- **done when:** Both Pages builds carry the client ID, and Settings → Calendar connects without typing it.
 - **evidence:**
   - `.github/workflows/deploy-pages.yml` :: vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID
 
@@ -1260,7 +1260,7 @@ Heading and weight-unit wording choices.
 - **note:** OWNER-CALLS-2026-12-23 row S1; raised at one-thing-two-names-2026-12-23.md:39; touches src/components/settings-sync/useSettingsViewDerived.tsx:841; src/components/settings-sync/SpeciesStandardsSection.tsx:75
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | S1 |
-  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Species & Pedigree Standards
+  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Species & Defaults
 
 ### Choose one heading for Appearance
 
@@ -1272,7 +1272,7 @@ Heading and weight-unit wording choices.
 - **note:** OWNER-CALLS-2026-12-23 row S2; raised at one-thing-two-names-2026-12-23.md:40; touches src/components/settings-sync/useSettingsViewDerived.tsx:846; src/components/settings-sync/AppearanceSection.tsx:64
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | S2 |
-  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Appearance
+  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Look & Reading Comfort
 
 ### Choose one heading for Calendar & Alarms
 
@@ -1284,7 +1284,7 @@ Heading and weight-unit wording choices.
 - **note:** OWNER-CALLS-2026-12-23 row S3; raised at one-thing-two-names-2026-12-23.md:41; touches src/components/settings-sync/useSettingsViewDerived.tsx:851; src/components/settings-sync/CalendarSection.tsx:123
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | S3 |
-  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Calendar Integration & Task Alarms
+  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Calendar
 
 ### Choose one heading for Storage & Photos
 
@@ -1296,7 +1296,7 @@ Heading and weight-unit wording choices.
 - **note:** OWNER-CALLS-2026-12-23 row S4; raised at one-thing-two-names-2026-12-23.md:42; touches src/components/settings-sync/useSettingsViewDerived.tsx:856; src/components/settings-sync/StorageMemorySection.tsx:72
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | S4 |
-  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Device Storage, Photos & Memory
+  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: Backups & Storage
 
 ### Choose one heading for Backup & Shortcuts
 
@@ -1308,7 +1308,7 @@ Heading and weight-unit wording choices.
 - **note:** OWNER-CALLS-2026-12-23 row S5; raised at one-thing-two-names-2026-12-23.md:43; touches src/components/settings-sync/useSettingsViewDerived.tsx:861; src/components/settings-sync/BackupInstallShortcutsSection.tsx:103; src/components/settings-sync/settingsSyncTypes.tsx:96-117
 - **evidence:**
   - `docs/agent/state/OWNER-CALLS-2026-12-23.md` :: | S5 |
-  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: backupSectionHeading
+  - `src/components/settings-sync/useSettingsViewDerived.tsx` :: label: 'App Info'
 
 ### Choose one name for the Pounds & Oz weight unit
 
