@@ -7,18 +7,18 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1579
-- **Reusable Framework (non-content-specific):** 113 (7.2%)
+- **Total Non-Test Source Modules:** 1582
+- **Reusable Framework (non-content-specific):** 113 (7.1%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1466 (92.8%)
+- **Content-Specific Modules:** 1469 (92.9%)
   - Domain Engines (`src/domain/`): 389
-  - App Composition & Configs (`src/app/`): 75
+  - App Composition & Configs (`src/app/`): 76
   - Storage Adapters & Workers (`src/storage/`): 114
   - Native Bridge (`src/native/`): 4
   - State Store Hook (`src/hooks/`): 131
-  - UI Screens & Modals (`src/components/`): 748
+  - UI Screens & Modals (`src/components/`): 750
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -166,7 +166,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1466)
+## 2. Content-Specific Modules (1469)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (389)
 
@@ -562,7 +562,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing/speciesProfiles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (75)
+### Application Composition & Configs (`src/app/`, `@app/*`) (76)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -577,6 +577,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/animalProfileSchema.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/appConfig.interface.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/backupNowAction.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/breedingJumpKey.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/contentPluginManifest.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/devHmrClientStub.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/displayPrefsPort.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -906,7 +907,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/workspaceStoreConcerns.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceStoreTypes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (748)
+### Content-Specific UI Screens & Modals (`src/components/`) (750)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -1170,9 +1171,11 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/founderAndHeritability/FounderPedigreeSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/FounderAndHeritabilityPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GeneticsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/gettingStarted/GettingStartedMiniTour.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/gettingStarted/GettingStartedSampleEstimateForm.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/gettingStarted/gettingStartedShared.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/gettingStarted/GettingStartedSteps.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/gettingStarted/GettingStartedThemeSubset.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/gettingStarted/useGettingStartedScreen.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/GettingStartedScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/GrowthAndSurvivalLab.tsx` | Content-specific React screen, panel, or modal component. |

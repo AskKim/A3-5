@@ -419,12 +419,12 @@ Choices about the counts, controls and doors on the Dashboard hub.
 
 - **id:** `decision-dashboard-kindlings-active-count`
 - **tier:** `soft`
-- **summary:** The Dashboard reads `Kindlings 2 active` while the Breeding ledger shows 3 records. The strip counts the Bred pairing and the already-kindled litter, and the ledger opens on All Statuses.
+- **summary:** The Dashboard strip reads `Pregnancies 2` while the Breeding ledger shows 3 records. The strip counts the Bred pairing and the already-kindled litter, and the ledger opens on All Statuses.
 - **action:** Choose whether a kindled litter still counts as active, whether the label says how many are still due, or whether the Breeding screen opens filtered to active pairings.
 - **done when:** The Dashboard Kindlings count and the Breeding ledger agree in the way you chose.
 - **note:** Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).
 - **evidence:**
-  - `src/components/speciesDashboard/SpeciesPulseStrip.tsx` :: {activeGestations.length} active
+  - `src/components/speciesDashboard/SpeciesPulseStrip.tsx` :: const activePregnanciesCount = activeGestations.filter((
 
 ### Decide whether the Dashboard remembers the Tasks Open / Done choice
 
