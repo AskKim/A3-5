@@ -259,6 +259,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `breedingCalendar/BreedingCalendarPanelPart3.tsx` | The optional online 7-day weather forecast drawer for the breeding calendar. |
 | `breedingCalendar/BreedingCalendarPanelPart4.tsx` | The breeding calendar month grid and selected-day details panel. |
 | `breedingCalendar/useBreedingCalendarPanel.ts` | The breeding calendar state hook: month, selected day, moon phases, holidays, weather cache and events. |
+| `breedingCalendar/README.md` | The breeding calendar split parts: header, summary strip, weather drawer, month grid, shared props and state hook, their data owner, their module flag and their import rules. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
 | `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `calendarImport/CalendarImportSections.tsx` | Thin entry for the calendar import dialog: re-exports the dialog body and its helpers from `CalendarImportSectionsBody.tsx`. |

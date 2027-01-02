@@ -39,6 +39,7 @@ its flag is off.
 | --- | --- |
 | `HubHeader.tsx` | The page header, quick route controls, live telemetry strip and the workspace section jump bar, including the `reports` module's door. |
 | `HubBackupPanel.tsx` | The System Backup section: the backup card, optional encryption, the redundant full-system ZIP backups and the OPFS vault card. |
+| `HubBackupSafeDrill.tsx` | The "Test This Backup Safely" read-only drill: opens a picked backup file in memory, checks it and counts its records without writing to the workspace. |
 | `HubImportsPanel.tsx` | The Imports section: the banner, native system imports with the encrypted-archive prompt and dry-run inspector, the external format importers, the paper OCR scanner and the calendar entry. |
 | `HubImportsHeader.tsx` | The Imports banner with its title, refusal alert, feedback line and backup notice. |
 | `HubNativeRestoreSection.tsx` | The 2A native restore card: Merge/Restore/Replace doors, CSV import, draft and passphrase prompt. |
