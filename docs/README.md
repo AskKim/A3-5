@@ -298,6 +298,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/facility/README.md`](../src/components/facility/README.md) — the facility pen editor parts: the inline pen editor, its draft state and save flow, its data owner, its module id and its import rules.
 - [`../src/components/feed-ledger/README.md`](../src/components/feed-ledger/README.md) — the feed ledger re-export shim: the types and bindings re-exported from `@askkim/pedigree-feed`, its data owner, its module id and its import rules.
 - [`../src/components/founderAndHeritability/README.md`](../src/components/founderAndHeritability/README.md) — the founder and heritability panel parts: the cohort chart and the pedigree founder section, its data owner, its module id and its import rules.
+- [`../src/components/gettingStarted/README.md`](../src/components/gettingStarted/README.md) — the Getting Started split parts: the three steps, the start-mode form, the shared types and class strings, the screen hook, its data owner, its module id and its import rules.
 - [`../src/components/calendar/README.md`](../src/components/calendar/README.md) — the shared month grid: weekday header, day cells, moon and holiday markers, event chips and selected day, its data owner, its module id and its import rules.
 - [`../src/components/development/README.md`](../src/components/development/README.md) — the developer console parts.
 - [`../src/components/herd/README.md`](../src/components/herd/README.md) — the herd screen and animal profile parts.
