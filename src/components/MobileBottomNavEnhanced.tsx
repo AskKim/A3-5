@@ -138,18 +138,18 @@ export function MobileBottomNavEnhanced({
               type="button"
               onClick={() => handleSelectRoute(id)}
               aria-current={active ? 'page' : undefined}
-              className={`h-full min-h-12 min-w-0 px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--workspace-sage) ${
+              className={`h-full min-h-11 min-w-0 px-0.5 py-0.5 flex flex-col items-center justify-center gap-0.5 text-[10px] leading-none font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--workspace-sage) ${
                 active ? 'text-(--workspace-ink) font-semibold' : 'text-(--workspace-muted)'
               }`}
             >
               <span
-                className={`px-2 py-0.5 rounded-full transition-colors ${
+                className={`px-1.5 py-0.5 rounded-full transition-colors ${
                   active ? 'bg-(--workspace-sage-tint) text-(--workspace-ink)' : ''
                 }`}
               >
                 <Icon className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span className="max-w-full text-center leading-tight break-words">{label}</span>
+              <span className="max-w-full text-center leading-none truncate">{label}</span>
             </button>
           );
         })}
@@ -159,14 +159,14 @@ export function MobileBottomNavEnhanced({
           aria-expanded={moreOpen}
           aria-controls={sheetId}
           onClick={() => setMoreOpen((prev) => !prev)}
-          className={`h-full min-h-12 min-w-0 px-0.5 py-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--workspace-sage) ${
+          className={`h-full min-h-11 min-w-0 px-0.5 py-0.5 flex flex-col items-center justify-center gap-0.5 text-[10px] leading-none font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--workspace-sage) ${
             moreOpen || activeIsInMore
               ? 'text-(--workspace-ink) font-semibold'
               : 'text-(--workspace-muted) hover:text-(--workspace-ink)'
           }`}
         >
           <span
-            className={`px-2 py-0.5 rounded-full border transition-colors ${
+            className={`px-1.5 py-0.5 rounded-full border transition-colors ${
               moreOpen || activeIsInMore
                 ? 'bg-(--workspace-sage-tint) text-(--workspace-ink) border-(--workspace-sage)'
                 : 'border-transparent'
@@ -174,7 +174,7 @@ export function MobileBottomNavEnhanced({
           >
             <Menu className="w-4 h-4" aria-hidden="true" />
           </span>
-          <span className="max-w-full text-center leading-tight">
+          <span className="max-w-full text-center leading-none">
             More
             {activeIsInMore && <span className="sr-only"> (current screen inside)</span>}
           </span>

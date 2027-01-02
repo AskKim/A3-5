@@ -30,7 +30,7 @@ export function RestoreResultCard({ lines, onOpen }: RestoreResultCardProps) {
     <div
       role="status"
       aria-label="Restore result"
-      className={`p-3 rounded-xl ${CLASSES.k} text-base break-words whitespace-pre-line`}
+      className={`p-3 rounded-xl ${CLASSES.k} text-sm break-words whitespace-pre-line`}
     >
       {lines.map((line, index) =>
         typeof line === 'string' ? (

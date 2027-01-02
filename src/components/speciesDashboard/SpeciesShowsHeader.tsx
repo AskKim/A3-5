@@ -31,29 +31,27 @@ export function SpeciesShowsHeader({
 }: SpeciesShowsHeaderProps) {
   return (
     <HubCardHeader
+      reorderControls={reorderControls}
       actions={
-        <>
-          {reorderControls}
-          <button
-            ref={addButtonRef}
-            type="button"
-            aria-expanded={showEditorOpen}
-            onClick={onAddShow}
-            className="min-h-[44px] max-w-full px-2 py-1.5 rounded-lg border border-[var(--workspace-border)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex flex-wrap items-center justify-center gap-1"
-          >
-            <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>Add Show</span>
-          </button>
-        </>
+        <button
+          ref={addButtonRef}
+          type="button"
+          aria-expanded={showEditorOpen}
+          onClick={onAddShow}
+          className="min-h-[44px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex flex-wrap items-center justify-center gap-1"
+        >
+          <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>Add Show</span>
+        </button>
       }
     >
       <div className="flex items-center gap-1.5">
         <h2 className="font-display text-lg font-semibold truncate">Shows &amp; Events</h2>
-        <span className="text-base font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
+        <span className="text-xs font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">
           #{index + 1}
         </span>
       </div>
-      <p className="text-base text-[var(--workspace-muted)]">
+      <p className="text-xs text-[var(--workspace-muted)]">
         Show strings &amp; entry deadlines for {speciesName}
       </p>
     </HubCardHeader>

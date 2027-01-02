@@ -86,12 +86,12 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
   return (
     <>
     {/* Species Breeding & Litter History Ledger */}
-    <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
+    <section className="scroll-mt-20 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
       <div className="flex flex-wrap flex-col sm:flex-row sm:items-center justify-between gap-3">
         <h2
           id="bl"
           tabIndex={-1}
-          className="font-display text-lg font-semibold"
+          className="scroll-mt-20 font-display text-lg font-semibold"
         >
           {speciesProfile.name} Breeding &amp; {speciesProfile.birthEventLabel} Ledger (
           {filteredBreedings.length}
@@ -126,10 +126,11 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
             <select
               aria-label="Filter breeding status"
               value={ledgerStatusFilter}
-              onChange={(e) => setLedgerStatusFilter(e.target.value as 'all' | BreedingStatus)}
+              onChange={(e) => setLedgerStatusFilter(e.target.value as 'all' | 'active' | BreedingStatus)}
               className="min-h-[44px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
               <option value="all">All Statuses</option>
+              <option value="active">Active Pregnancies</option>
               {BREEDING_STATUSES.map((st) => (
                 <option key={st} value={st}>
                   {keeperBreedingStatus(st, speciesProfile)}

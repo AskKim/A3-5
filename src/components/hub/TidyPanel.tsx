@@ -108,11 +108,11 @@ export function TidyPanel({
   };
 
   return (
-    <div className={`rounded-xl border ${CLASSES.g} p-3.5 space-y-2 text-base`}>
+    <div className={`rounded-xl border ${CLASSES.g} p-3.5 space-y-2 text-sm`}>
       <div className={`${CLASSES.L} gap-3`}>
         <div className="min-w-0 space-y-1">
-          <h3 className={CLASSES.h}>Tidy app data</h3>
-          <p className="text-base leading-relaxed text-[var(--workspace-muted)]">
+          <h3 className={`text-base ${CLASSES.h}`}>Tidy app data</h3>
+          <p className="text-sm leading-relaxed text-[var(--workspace-muted)]">
             Tidy removes finished chores older than 12 months and task reminder entries that point
             to no task. It keeps every animal, breeding, care log and photo, plus all open chores
             and anything from the last 12 months. Pressing Tidy now adds the four-month Tidy
@@ -140,7 +140,7 @@ export function TidyPanel({
           aria-label="Confirm tidy"
           className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-surface)] p-3 space-y-2"
         >
-          <p role="alert" className={`text-base ${CLASSES.h}`}>
+          <p role="alert" className={`text-sm ${CLASSES.h}`}>
             {plan.removedCount === 0
               ? 'Nothing old to remove. Tidy sets the four-month reminder chore.'
               : `Tidy will remove ${plan.removedCount} old finished ${
@@ -159,7 +159,7 @@ export function TidyPanel({
               ))}
             </ul>
           )}
-          <p className="text-base leading-relaxed text-[var(--workspace-muted)]">
+          <p className="text-sm leading-relaxed text-[var(--workspace-muted)]">
             It keeps every animal, breeding, care log and photo. It also keeps open chores, chores
             with no due date, chores finished in the last 12 months, and every backup file. Tidied
             chores cannot be brought back.
@@ -174,7 +174,7 @@ export function TidyPanel({
               type="button"
               onClick={() => void runTidy()}
               disabled={busy}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-base ${CLASSES.S}`}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-sm ${CLASSES.S}`}
             >
               {busy ? 'Tidying…' : 'Tidy now'}
             </button>
@@ -182,7 +182,7 @@ export function TidyPanel({
               type="button"
               onClick={() => setConfirmOpen(false)}
               disabled={busy}
-              className={`min-h-[44px] px-3.5 py-2 rounded-xl border ${CLASSES.d} text-base ${CLASSES.S}`}
+              className={`min-h-[44px] px-3.5 py-2 rounded-xl border ${CLASSES.d} text-sm ${CLASSES.S}`}
             >
               Cancel
             </button>
@@ -191,7 +191,7 @@ export function TidyPanel({
       )}
 
       {feedback && (
-        <p role="status" className={`text-base ${CLASSES.h}`}>
+        <p role="status" className={`text-sm ${CLASSES.h}`}>
           {feedback}
         </p>
       )}

@@ -15,12 +15,15 @@ import { DEFAULT_WORKSPACE_NAME } from '../../domain/onboarding';
 import { DeviceCapabilityCard } from '../DeviceCapabilityCard';
 import { WelcomeBackPanel } from '../WelcomeBackPanel';
 import { GettingStartedSampleEstimateForm } from './GettingStartedSampleEstimateForm';
-import { AcceptDefaultButton, FINISH_EMPTY_WORKSPACE_LABEL, FINISH_SAMPLE_HERD_LABEL, KEEP_DEFAULT_LABEL } from '@askkim/pedigree-admin/AcceptDefaultButton';
+import { GettingStartedMiniTour } from './GettingStartedMiniTour';
+import { GettingStartedThemeSubset } from './GettingStartedThemeSubset';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { AcceptDefaultButton } from '@askkim/pedigree-admin/AcceptDefaultButton';
 import { CLASSES, FIRST_RUN_STORAGE_FULL_SENTENCE, QUICK_START_STEPS, STEP_LABELS, STEP_ONE_EXPLANATION, nextQuickStartStep, quickStartPosition, speciesKey } from './gettingStartedShared';
 import type { GettingStartedModel } from './useGettingStartedScreen';
 type PwaBannerProps = ComponentProps<typeof import('../PwaInstallBanner')['PwaInstallBanner']>;
 export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: ComponentType<PwaBannerProps>) {
-  const [mode, , sampleOverBudget, estimatesPending, , sampleAnimals, sampleRecords, selected, snapshot, , , errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack] = m;
+  const [mode, , sampleOverBudget, estimatesPending, , sampleAnimals, sampleRecords, selected, snapshot, , , errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack, miniTourOpen, setMiniTourOpen] = m;
   const isFirstStep = step === QUICK_START_STEPS[0];
   const isFarmStep = step === 1;
   const position = quickStartPosition(step);
@@ -35,7 +38,7 @@ export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: Co
     <section ref={sectionRef} aria-labelledby="page-title" data-g="" className="max-w-3xl mx-auto space-y-5 pb-10 scroll-mt-5" >
       <header className="space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
-          Getting Started · Step {position} of 3
+          {miniTourOpen ? 'Getting Started · Quick Tour' : `Getting Started · Step ${position} of 3`}
         </p>
         <h1 id="page-title" data-getting-started-heading ref={isFirstStep ? headingRef : undefined} tabIndex={isFirstStep ? -1 : undefined} className={ isFirstStep ? 'font-display text-2xl sm:text-3xl font-semibold' : 'sr-only' } >
           Welcome to The Free Pedigree Project
@@ -54,7 +57,13 @@ export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: Co
             {QUICK_START_STEPS.map((entryStep, index) => {
 const label = STEP_LABELS[entryStep - 1];
 const number = index + 1;
-const state = entryStep === step ? 'current' : index < position - 1 ? 'done' : 'todo';
+const state = miniTourOpen
+  ? 'todo'
+  : entryStep === step
+    ? 'current'
+    : index < position - 1
+      ? 'done'
+      : 'todo';
               return (
                 <li key={label} aria-current={state === 'current' ? 'step' : undefined} className={state === 'current' ? 'font-semibold text-[var(--workspace-ink)]' : ''} >
                   {state === 'done' ? <Check className="inline w-3 h-3 mr-1" aria-hidden="true" /> : null}
@@ -67,9 +76,20 @@ const state = entryStep === step ? 'current' : index < position - 1 ? 'done' : '
             })}
           </ol>
           {isFirstStep && !welcomeBackOpen && (
-            <button ref={welcomeBackTriggerRef} type="button" data-welcome-back-trigger="" aria-controls="welcome-back-panel" onClick={() => setWelcomeBackOpen(true)} className="ml-auto min-h-[44px] inline-flex shrink-0 items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]" >
-              Been here before?
-            </button>
+            <div className="ml-auto flex flex-wrap items-center gap-3">
+              {!miniTourOpen && (
+                <button
+                  type="button"
+                  onClick={() => setMiniTourOpen(true)}
+                  className="min-h-[44px] inline-flex shrink-0 items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                >
+                  Mini tour
+                </button>
+              )}
+              <button ref={welcomeBackTriggerRef} type="button" data-welcome-back-trigger="" aria-controls="welcome-back-panel" onClick={() => setWelcomeBackOpen(true)} className="min-h-[44px] inline-flex shrink-0 items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]" >
+                Been here before?
+              </button>
+            </div>
           )}
         </div>
       </header>
@@ -82,6 +102,11 @@ const state = entryStep === step ? 'current' : index < position - 1 ? 'done' : '
       )}
       {welcomeBackOpen ? (
         <WelcomeBackPanel onBackToSetup={closeWelcomeBack} onOpenBackupLoader={() => void finishOnboarding('import')} errorMessage={errorMessage} busy={busy} />
+      ) : miniTourOpen ? (
+        <GettingStartedMiniTour
+          isRouteEnabled={isAppRouteEnabled}
+          onFinishTour={() => setMiniTourOpen(false)}
+        />
       ) : (
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-2">
@@ -108,6 +133,11 @@ const state = entryStep === step ? 'current' : index < position - 1 ? 'done' : '
             <p className={CLASSES.d}>
               Leave this blank to keep <span className="font-semibold">{DEFAULT_WORKSPACE_NAME}</span>.
             </p>
+            <GettingStartedThemeSubset
+              settings={snapshot.settings}
+              disabled={busy}
+              onUpdateSettings={onApplyLowMemorySettings}
+            />
           </div>
         )}
         {step === 2 && (

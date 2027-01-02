@@ -16,13 +16,14 @@ import type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
 
 export type { SpeciesCagesHeaderProps } from './SpeciesCagesHeaderPluginProps';
 
-export function SpeciesCagesHeader(props: SpeciesCagesHeaderProps) {
+export function SpeciesCagesHeader({ reorderControls, ...rest }: SpeciesCagesHeaderProps) {
   return (
     <PluginSpeciesCagesHeader
-      {...props}
+      {...rest}
+      reorderControls={null}
       metaClassName={MONO_META_CLASS}
       renderHeader={({ actions, children }: any) => (
-        <HubCardHeader actionsGap={1.5} actions={actions}>
+        <HubCardHeader actionsGap={1.5} reorderControls={reorderControls} actions={actions}>
           {children}
         </HubCardHeader>
       )}

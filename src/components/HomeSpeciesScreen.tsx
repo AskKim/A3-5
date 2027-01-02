@@ -30,9 +30,8 @@ import {
   evaluateSpeciesNeedsAttentionAlert,
 } from '../domain/alerts';
 import { isAppRouteEnabled } from '../app/ModuleHider';
-import { FIRST_ANIMAL_DOOR_KEY } from '../domain/models';
+import { FIRST_ANIMAL_DOOR_KEY, todayDateIso } from '../domain/models';
 import { getSafeSessionStorage } from '../app/ports/storageProbes';
-import { countSpeciesTestingRecords, todayDateIso } from '../domain/models';
 import { HomeWeekAheadAgenda } from './home/HomeWeekAheadAgenda';
 import { HomeSummaryStrip } from './home/HomeSummaryStrip';
 import { HomeSpeciesCard } from './home/HomeSpeciesCard';
@@ -41,7 +40,6 @@ import { DeviceCapabilityCard } from './DeviceCapabilityCard';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SimpleModeCard } from './SimpleModeCard';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
-import { SampleHerdTourCard } from './speciesDashboard/SampleHerdTourCard';
 import type { HomeSpeciesScreenProps } from './home/homeScreenProps';
 
 export type { HomeSpeciesScreenProps };
@@ -379,10 +377,6 @@ export function HomeSpeciesScreen({
   homeNotices.sort((a, b) => a.priority - b.priority);
   const primaryNotice = homeNotices[0];
   const extraNotices = homeNotices.slice(1);
-  const homeTourSpeciesName = snapshot.speciesProfiles[0]?.name ?? '';
-  const showHomeTour =
-    Boolean(homeTourSpeciesName) &&
-    snapshot.speciesProfiles.some((profile) => countSpeciesTestingRecords(snapshot, profile.name) > 0);
 
   return (
     <div className="flex flex-col gap-4">
@@ -396,27 +390,24 @@ export function HomeSpeciesScreen({
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance break-words pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
-          {/* Early-testing warning: always on home, daily use included — never gated
-              to first run. Plain keeper language, strongly worded. */}
+          {/* Early-testing warning: single compact row matching Summary Strip and Week Ahead. */}
           <div
             role="note"
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-[13px] leading-snug text-[var(--workspace-ink)]"
+            className="w-full max-w-2xl min-h-11 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-[11px] sm:text-xs leading-snug text-[var(--workspace-ink)]"
           >
             <AlertTriangle
-              className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+              className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
               aria-hidden="true"
             />
-            <span>
-              <strong>Early testing version</strong> — use with extreme caution. Testing changes
-              can still change or lose records, so download a Complete Backup (.ZIP) of anything
-              you cannot lose.
+            <span className="truncate">
+              <strong>Early testing version</strong> — use with extreme caution.
             </span>
           </div>
         </div>
       </section>
 
-      <section aria-label="Home notices" className="flex flex-col gap-2">
-        {primaryNotice && (
+      {primaryNotice && (
+        <section aria-label="Home notices" className="flex flex-col gap-2">
           <div className="flex flex-col gap-2">
             {primaryNotice.node}
             {extraNotices.length > 0 && (
@@ -436,15 +427,7 @@ export function HomeSpeciesScreen({
                 <div key={notice.key}>{notice.node}</div>
               ))}
           </div>
-        )}
-      </section>
-
-      {showHomeTour && (
-        <SampleHerdTourCard
-          isSampleMode
-          isRouteEnabled={isAppRouteEnabled}
-          onNavigate={(route) => onOpenSpecies(homeTourSpeciesName, route)}
-        />
+        </section>
       )}
 
       {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}

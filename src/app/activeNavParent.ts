@@ -118,8 +118,8 @@ export const NAV_CATALOG: readonly NavDestination[] = (
     navDestination('economics', 'money'),
     navDestination('crm', 'users', { l: 'CRM' }),
     navDestination('journal', 'book'),
-    navDestination('importExport', 'arrows', { l: 'Import' }),
-    navDestination('settings', 'settings', { m: null }),
+    navDestination('importExport', 'arrows', { l: 'Import', s: [] }),
+    navDestination('settings', 'settings', { m: null, s: [] }),
   ] as const).map((entry, index) => ({ ...entry, order: index + 1 }))
 );
 

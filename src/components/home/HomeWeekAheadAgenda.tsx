@@ -97,31 +97,26 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
   return (
         <section
           aria-label="Week Ahead — Next 7 Days"
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
+          className="w-full max-w-2xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl overflow-hidden"
         >
-          <div className="px-4 py-2.5">
+          <div className="px-3 py-0">
             <button
               type="button"
               onClick={() => setAgendaOpen((prev) => !prev)}
               aria-expanded={agendaOpen}
-              aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
+              aria-label={`Week Ahead — Next ${agendaHorizonDays} Days${!agendaOpen && agenda.items.length === 0 ? '. Clear — expand for Next 14 Days' : ''}`}
               className="w-full flex items-center gap-2 text-left min-w-0 min-h-11"
             >
               <CalendarDays className={ICON_SAGE} aria-hidden="true" />
-              <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="flex flex-1 min-w-0 items-center justify-between gap-2">
                 <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
                   Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
                 </span>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)]">
+                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)] truncate">
                   {agenda.items.length === 0
                     ? 'Clear'
                     : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
                 </span>
-                {!agendaOpen && agenda.items.length === 0 && (
-                  <span className="basis-full text-[11px] leading-snug text-[var(--workspace-muted)]">
-                    Nothing in the next 7 days. Expand for Next 14 Days.
-                  </span>
-                )}
               </span>
               {agendaOpen ? (
                 <ChevronUp className={ICON_MUTED} aria-hidden="true" />

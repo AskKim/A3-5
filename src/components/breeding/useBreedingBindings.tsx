@@ -26,6 +26,7 @@ import {
 } from '../../domain/rebreedPrefill';
 import { resolveEffectiveSpeciesProfileForBreeding } from '../../domain/taskMaster';
 import {
+  ACTIVE_PREBIRTH_STATUSES,
   Animal,
   BreedingRecord,
   BreedingStatus,
@@ -39,6 +40,7 @@ import {
   todayDateIso,
   WorkspaceSettings,
 } from '../../domain/models';
+import { BREEDING_JUMP_SECTION_SESSION_KEY } from '../../app/breedingJumpKey';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
@@ -150,7 +152,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   );
   const [includeArchivedParents, setIncludeArchivedParents] = useState(false);
   const [ledgerQuery, setLedgerQuery] = useState('');
-  const [ledgerStatusFilter, setLedgerStatusFilter] = useState<'all' | BreedingStatus>('all');
+  const [ledgerStatusFilter, setLedgerStatusFilter] = useState<'all' | 'active' | BreedingStatus>('all');
   /** Two-press delete: the first press arms, the second removes. A mis-tap must not lose a litter. */
   const [pendingDeleteBreedingId, setPendingDeleteBreedingId] = useState<string | null>(null);
   const [breedingCertPreview, setBreedingCertPreview] = useState<{
@@ -335,20 +337,39 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (consumedPreselectedBreedingRef.current) return;
     consumedPreselectedBreedingRef.current = true;
     let targetId: string | null = null;
+    let jumpSection: string | null = null;
     try {
       const ss = getSafeSessionStorage();
       targetId = ss?.getItem(EDIT_PAIRING_SESSION_KEY) ?? null;
       if (targetId) ss?.removeItem(EDIT_PAIRING_SESSION_KEY);
+      jumpSection = ss?.getItem(BREEDING_JUMP_SECTION_SESSION_KEY) ?? null;
+      if (jumpSection) ss?.removeItem(BREEDING_JUMP_SECTION_SESSION_KEY);
     } catch {
       // Blocked storage: no pairing target; the breeding page opens at the top as before.
       targetId = null;
+      jumpSection = null;
     }
-    if (!targetId) return;
-    const target = breedings.find((b) => b.id === targetId);
-    if (!target) return;
-    loadPairingIntoLogger(target);
-    scrollLoggerIntoView();
-    focusHeading('pl');
+    if (targetId) {
+      const target = breedings.find((b) => b.id === targetId);
+      if (!target) return;
+      loadPairingIntoLogger(target);
+      scrollLoggerIntoView();
+      focusHeading('pl');
+      return;
+    }
+    if (jumpSection === 'ledger-active') {
+      setLedgerStatusFilter('active');
+      window.setTimeout(() => {
+        const el = document.getElementById('bl');
+        if (el && typeof el.scrollIntoView === 'function') {
+          const reduced =
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        }
+        focusHeading('bl');
+      }, 0);
+    }
   }, [breedings, loadPairingIntoLogger]);
 
   useEffect(() => {
@@ -360,7 +381,9 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const filteredBreedings = useMemo(() => {
     const q = foldSearchText(ledgerQuery);
     return breedings.filter((b) => {
-      if (ledgerStatusFilter !== 'all' && b.status !== ledgerStatusFilter) {
+      if (ledgerStatusFilter === 'active') {
+        if (!ACTIVE_PREBIRTH_STATUSES.has(b.status)) return false;
+      } else if (ledgerStatusFilter !== 'all' && b.status !== ledgerStatusFilter) {
         return false;
       }
       if (!q) return true;

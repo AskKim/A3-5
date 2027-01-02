@@ -17,6 +17,7 @@
  */
 
 import type { ComponentProps } from 'react';
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { todayDateIso } from '../../domain/models';
 import type { RouteRenderContext, RouteView } from './types';
@@ -42,6 +43,30 @@ export const calendarRoute = {
       onOpenTask={() => navigate('tasks')}
       onOpenTasks={() => navigate('tasks')}
       onOpenBreeding={() => navigate('breeding')}
+      ganttProps={{
+        speciesProfile: activeSpeciesData.speciesProfile,
+        animals: activeSpeciesData.animals,
+        tasks: activeSpeciesData.tasks,
+        breedings: activeSpeciesData.breedings,
+        settings: snapshot.settings,
+        deviceId: store.deviceId,
+        syncOperations: store.syncOperations,
+        syncConflicts: store.syncConflicts,
+        backupSyncStatus: store.backupSyncStatus,
+        p2pSyncEnabled: isAppRouteEnabled('p2p-sync'),
+        onToggleTask: store.toggleTaskCompleted,
+        onRescheduleTask: store.rescheduleTask,
+        onApplySmartEscalations: store.applySmartTaskEscalations,
+        onDeleteTask: store.deleteTask,
+        onOpenAnimal: (animalId) => {
+          store.setSelectedAnimalId(animalId);
+          navigate('herd');
+        },
+        onReconcileOutboxOps: store.reconcileP2pOutboxOps,
+        onResolveSyncConflict: store.resolveSyncConflict,
+        onDismissSyncConflict: store.dismissSyncConflict,
+        onBuildLocalDeltaJson: store.buildLocalDeltaJsonPayload,
+      }}
       key={store.activeSpeciesData?.speciesProfile.name}
     />
   ),

@@ -14,7 +14,7 @@ import {
   FileBarChart2,
   GitFork,
   Home,
-  ListFilter,
+  PawPrint,
   Sparkles,
   type LucideIcon,
 } from 'lucide-react';
@@ -34,7 +34,7 @@ const MOBILE_NAV_DESTINATIONS = listNavDestinations('mobile').filter(
 const FALLBACK_ICONS: Partial<Record<NavIconKey, LucideIcon>> = {
   home: Home,
   calCheck: CalendarCheck,
-  filter: ListFilter,
+  filter: PawPrint,
   sparkles: Sparkles,
   fork: GitFork,
   chart: FileBarChart2,
@@ -82,19 +82,18 @@ function MobileBottomNavFallback({
             type="button"
             onClick={() => onNavigate(id)}
             aria-current={active ? 'page' : undefined}
-            className={`h-full min-w-0 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+            className={`h-full min-h-11 min-w-0 py-0.5 flex flex-col items-center justify-center gap-0.5 text-[10px] leading-none font-medium transition-colors ${
               active ? 'text-(--workspace-ink) font-semibold' : 'text-(--workspace-muted)'
             }`}
           >
             <span
-              className={`px-2 py-0.5 rounded-full transition-colors ${
+              className={`px-1.5 py-0.5 rounded-full transition-colors ${
                 active ? 'bg-(--workspace-accent-fill) text-(--workspace-accent-on-fill)' : ''
               }`}
             >
               {Icon ? <Icon className="w-4 h-4" aria-hidden="true" /> : null}
             </span>
-            {/* No `truncate`: "All Species" needs two lines at 320px. */}
-            <span className="max-w-full text-center leading-[1.15]">{label}</span>
+            <span className="max-w-full text-center leading-none truncate">{label}</span>
           </button>
         );
       })}

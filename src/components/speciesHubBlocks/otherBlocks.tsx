@@ -254,8 +254,8 @@ export function renderOtherBlock(
               ).length;
               return (
                 <section key={blockId} {...dragProps} className={cardClass}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <h2 className={SHARED_CLASS_6}>
                           Shows &amp; Events
@@ -269,7 +269,7 @@ export function renderOtherBlock(
                         {speciesProfile.name}
                       </p>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 max-w-full">
+                    <div className="shrink-0">
                       {renderReorderControls()}
                     </div>
                   </div>

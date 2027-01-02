@@ -27,7 +27,7 @@ export interface SampleEstimate {
   records: number;
 }
 export const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
-/** Calm quick start order as step numbers: Species, then Start mode, then Farm name. Labels come from `STEP_LABELS`, and the tour is optional Step 4 on Home. */
+/** Calm quick start order as step numbers: Species, then Start mode, then Farm name. Labels come from `STEP_LABELS`; the optional mini tour opens first without requiring sample animals. */
 export const QUICK_START_STEPS = [2, 3, 1] as const;
 export type QuickStartStep = (typeof QUICK_START_STEPS)[number];
 export function quickStartPosition(step: QuickStartStep): number {

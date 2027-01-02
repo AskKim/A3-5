@@ -17,6 +17,7 @@ import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilit
 import { usePlatformBridge } from '../../app/PlatformBridgeContext';
 import { shouldShowInstallReminder, usePWAInstall } from '../../app/ports/storageProtection';
 import { QUICK_START_STEPS, type GettingStartedChoice, type SampleEstimate, defaultSpeciesNames, quickStartPosition, speciesKey } from './gettingStartedShared';
+import { readMiniTourDismissed } from './GettingStartedMiniTour';
 export function useGettingStartedScreen({
   snapshot, errorMessage, deviceCapability, onComplete, onOpenImport, onApplyLowMemorySettings, onOpenSettings,
 }: {
@@ -31,6 +32,9 @@ export function useGettingStartedScreen({
   // Restore half-finished onboarding after a refresh.
 const [restoredDraft] = useState(() => readFormDraft<{ step: 1 | 2 | 3; workspaceName: string; selected: string[]; mode: 'sample' | 'empty' | 'import' }>( 'getting-started' ) );
 const [step, setStep] = useState<1 | 2 | 3>(restoredDraft?.step ?? 2);
+const [miniTourOpen, setMiniTourOpen] = useState<boolean>(
+  () => !restoredDraft && !readMiniTourDismissed()
+);
 const [storageFullRefusal, setStorageFullRefusal] = useState(false);
 const [welcomeBackOpen, setWelcomeBackOpen] = useState(false);
 const welcomeBackTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -278,6 +282,6 @@ const finishOnboarding = async (chosenMode: 'sample' | 'empty' | 'import', nameO
   };
 const focusSaveFailureBanner = () => { const banner = document.querySelector<HTMLElement>('[data-save-failure-banner]'); if (!banner) return; banner.scrollIntoView?.({ block: 'center' }); banner.focus(); };
 const closeWelcomeBack = () => setWelcomeBackOpen(false);
-return [mode, setMode, sampleOverBudget, estimatesPending, sampleBudget, sampleAnimals, sampleRecords, selected, snapshot, keepOnlySmallSample, tier, errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack] as const;
+return [mode, setMode, sampleOverBudget, estimatesPending, sampleBudget, sampleAnimals, sampleRecords, selected, snapshot, keepOnlySmallSample, tier, errorMessage, deviceCapability, onOpenImport, onApplyLowMemorySettings, onOpenSettings, step, storageFullRefusal, welcomeBackOpen, setWelcomeBackOpen, welcomeBackTriggerRef, workspaceName, setWorkspaceName, busy, nameInputId, headingRef, sectionRef, isIos, canPromptInstall, promptInstall, showSetupInstallOffer, profiles, estimates, sampleUnmeasurable, toggleSpecies, advanceToStep, stepBack, finishOnboarding, acceptCardDefault, focusSaveFailureBanner, closeWelcomeBack, miniTourOpen, setMiniTourOpen] as const;
 }
 export type GettingStartedModel = ReturnType<typeof useGettingStartedScreen>;
