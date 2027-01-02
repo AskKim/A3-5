@@ -961,3 +961,6 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/__tests__/externalImporterPanel.deep.render.helper.tsx` — `pedigree-domain` — Shared mocks, fixtures and render helpers split from `externalImporterPanel.deep.render.test.tsx`.
 - `src/components/__tests__/externalImporterPanel.deep.render.spreadsheet.test.tsx` — `pedigree-domain` — Spreadsheet review tests split from `externalImporterPanel.deep.render.test.tsx`.
 - `src/components/__tests__/externalImporterPanel.deep.render.commit.test.tsx` — `pedigree-domain` — Commit, diagnostics and review draft guard tests split from `externalImporterPanel.deep.render.test.tsx`.
+- `src/components/__tests__/settingsAndSyncScreenFlows.render.helper.tsx` — `pedigree-domain` — Shared mocks, fixtures, calendar snapshot helper and render helpers split from `settingsAndSyncScreenFlows.render.test.tsx`.
+- `src/components/__tests__/settingsAndSyncScreenFlows.render.backupLaunchers.test.tsx` — `pedigree-domain` — Backup, install, launcher and logo flows split from `settingsAndSyncScreenFlows.render.test.tsx`.
+- `src/components/__tests__/settingsAndSyncScreenFlows.render.calendar.test.tsx` — `pedigree-domain` — Calendar connection flows split from `settingsAndSyncScreenFlows.render.test.tsx`.
