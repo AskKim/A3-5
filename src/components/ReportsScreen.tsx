@@ -15,6 +15,7 @@
  */
 
 import { useMemo } from 'react';
+import { isModulePanelOn } from '@app/ModuleHider';
 import { RotateCcw } from 'lucide-react';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
@@ -30,13 +31,16 @@ import type { ReportsScreenProps } from './reportsScreen/shared';
 
 export function ReportsScreen(props: ReportsScreenProps) {
   const state = useReportsScreen(props);
+  // T3-08a: a hidden module leaves no card, label or pen data behind in Reports.
+  const cagesOn = isModulePanelOn('cages');
+  const binderOn = isModulePanelOn('binder');
 
   const lossSummary = useMemo(() => {
     if (!props.snapshot || !state.selectedSpeciesProfile) return null;
     const animals = props.snapshot.animals.filter(
       (a) =>
         isSameSpecies(a.species, state.selectedSpeciesProfile!.name) &&
-        (          a.status === 'Deceased' ||
+        (a.status === 'Deceased' ||
           a.culled === true ||
           Boolean(a.deceasedDateIso?.trim()) ||
           Boolean(a.cullReason?.trim()) ||
@@ -113,7 +117,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
                     isSameSpecies(a.species, speciesName)
                   ),
                   careLogs: props.snapshot.careLogs,
-                  cages: props.snapshot.cages,
+                  cages: cagesOn ? props.snapshot.cages : [],
                   animalPhotos: props.snapshot.animalPhotos,
                   speciesName,
                   workspaceName: props.snapshot.settings.workspaceName,
@@ -156,28 +160,30 @@ export function ReportsScreen(props: ReportsScreenProps) {
             >
               Print Blank Intake Sheet
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                const speciesName = state.selectedSpeciesProfile!.name;
-                const doc = buildFullBinderPack({
-                  animals: props.snapshot.animals,
-                  careLogs: props.snapshot.careLogs,
-                  cages: props.snapshot.cages,
-                  speciesName,
-                  workspaceName: props.snapshot.settings.workspaceName,
-                  settings: props.snapshot.settings,
-                });
-                state.setPrintPreview({
-                  title: doc.title,
-                  filename: doc.filename,
-                  html: doc.html,
-                });
-              }}
-              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
-            >
-              Build Full Binder
-            </button>
+            {binderOn && (
+              <button
+                type="button"
+                onClick={() => {
+                  const speciesName = state.selectedSpeciesProfile!.name;
+                  const doc = buildFullBinderPack({
+                    animals: props.snapshot.animals,
+                    careLogs: props.snapshot.careLogs,
+                    cages: cagesOn ? props.snapshot.cages : [],
+                    speciesName,
+                    workspaceName: props.snapshot.settings.workspaceName,
+                    settings: props.snapshot.settings,
+                  });
+                  state.setPrintPreview({
+                    title: doc.title,
+                    filename: doc.filename,
+                    html: doc.html,
+                  });
+                }}
+                className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
+              >
+                Build Full Binder
+              </button>
+            )}
           </div>
         )}
 

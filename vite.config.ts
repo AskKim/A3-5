@@ -1200,7 +1200,7 @@ export default defineConfig(() => {
                 // and no precache byte either. T3-02d's safe backup drill rides here too: its only
                 // imports (React and the already-loaded worker client) are already in this chunk.
                 name: 'DailyBarnWrapUpSheet',
-                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet|hub[\\/]HubBackupSafeDrill)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp)\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-feed[\\/]src[\\/](?:FeedRunListSheet|feedShoppingList)\.(?:tsx|ts)$/,
+                test: /[\\/]src[\\/]components[\\/](?:DailyBarnWrapUpSheet|FeedRunListSheet|MorningBarnBriefingCard|hub[\\/]HubBackupSafeDrill)\.tsx$|[\\/]src[\\/]domain[\\/](?:feedShoppingList|dailyBarnWrapUp|morningBarnBriefing)\.ts$|[\\/]node_modules[\\/]@askkim[\\/]pedigree-feed[\\/]src[\\/](?:FeedRunListSheet|feedShoppingList)\.(?:tsx|ts)$|[\\/]node_modules[\\/]@askkim[\\/]care-log[\\/]src[\\/](?:plugin[\\/]src[\\/]domain[\\/])?withdrawalHoldPoster\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 42,
               },
