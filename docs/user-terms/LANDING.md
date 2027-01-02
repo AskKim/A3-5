@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 `main` accepts changes from one process only: the **Merge Train**. Instead of pushing to `main` or waiting for a pull request review, an agent runs `npm run land`. That pushes the commit to a temporary `queue-*` branch, runs a quick parallel pre-check, and wakes the Merge Train.
 
-The train merges queued branches onto `main` one batch at a time, rebuilds generated files, runs the project checks on the merged tree, and advances `main` only when everything passes. After a drain that changes app code, it triggers one dev GitHub Pages publish on the new `main` tip.
+The train merges queued branches onto `main` one batch at a time, rebuilds generated files, runs the project checks on the merged tree, and advances `main` only when everything passes. After a drain that changes anything outside the non-bundled docs paths, it triggers one dev GitHub Pages publish on the new `main` tip.
 
 If a branch conflicts or fails a check, `main` is untouched and the branch is parked as `failed-<id>` with its commits intact. In a multi-branch batch, clean branches still land and only the failing branch is quarantined. The agent repairs the issue on its branch, re-queues it, and deletes its `failed-*` branch once landed. An automated cleanup workflow also runs every 6 hours to rescue recoverable `failed-*` branches and clear merged or stale ones.
 
@@ -27,7 +27,7 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
 ```
 
 - **Auth:** `npm run land` pushes over your git remote and uses `GH_TOKEN`/`GITHUB_TOKEN` to read the `merge-train` commit status. If your shell has no push credentials, use the push method in your platform file.
-- **Manual push naming rule:** If you push a queue branch without `npm run land`, the branch name **must** match `^queue-[0-9]+-[0-9a-fA-F]+(-[0-9]+)?$` (for example `queue-1798000000000-a1b2c3d`, no slashes). Both `queue-preflight.yml` and `land-queue.yml` silently ignore non-matching `queue-*` names.
+- **Manual push naming rule:** If you push a queue branch without `npm run land`, the branch name **must** match `^queue-\d+-[0-9a-f]{7,40}$` (lowercase hex, 7–40 characters, no suffix or slash; for example `queue-1798000000000-a1b2c3d`). That is the one rule in `scripts/lib/pushGuard.ts`, and `scripts/merge-train.ts` silently ignores a `queue-*` name that fails it. `queue-preflight.yml` and `land-queue.yml` validate or gate on the looser `^queue-[0-9]+-[0-9a-fA-F]+(-[0-9]+)?$`, so a branch that matches only that pattern runs preflight and wakes the train but is never drained.
 - **Queue once:** Waiting is normal when other branches are ahead of you. Do not push a second copy of the same commit.
 
 ### 2. Before you queue (hygiene & pre-flight)
@@ -49,7 +49,7 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
    npm run preflight:lint
    npm run verify:gates -- --skip-build   # add --docs-only for strictly non-bundled docs
    ```
-   - For code/config changes, run what the train runs after its fast gates, and make each pass before queuing:
+   - For code/config changes, run `npm run verify:fast` and what the train runs after its fast gates, and make each pass before queuing:
      ```bash
      npm run verify:fast
      npm run verify:audit-budget -- --build
@@ -57,7 +57,7 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
      npm run verify:bundle-budget -- --reuse-keeper-dist
      npm run verify:test-baseline
      ```
-     Add `npm run relock:boot` if a boot-locked file was intentionally changed, and `npm run build` if you need the full build.
+     Run `A35_BASELINE_WRITE=1 npm run relock:boot -- --write` if a boot-locked file was intentionally changed (plain `npm run relock:boot` only checks and fails on drift), and `npm run build` if you need the full build.
    - `gen-preflight.mjs` without `--check` prints `drifted:` and still exits 0; use `--check` locally (the train's `preflight:lint` catches drift).
    - A generated file the train rebuilds (see `scripts/merge-integrity.json#regeneratedPaths`) must be regenerated on the branch and committed, or a gate that counts it fails in the train. A new test file is one example: it changes the inventory counts in `docs/knowledge/01-system-overview.md`.
    - Report what you ran and what it printed. "The gates passed locally" means these commands ran on this branch and passed.
@@ -66,9 +66,9 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
 
 1. **Parallel preflight (`.github/workflows/queue-preflight.yml`):** Fires immediately on `queue-*` push. It speculatively merges `origin/main`, runs `scripts/post-git-merge.sh` + fast gates (plus `relock:boot`, build/budget, `verify:syntax-floor`, and `verify:test-baseline` for non-docs-only branches), posts a `queue-preflight` commit status, and wakes `land-queue.yml` via `workflow_dispatch` (early if the train is idle, and deduped at the end).
 2. **Single-writer drain (`.github/workflows/land-queue.yml` → `scripts/merge-train.ts`):** Runs with `MERGE_TRAIN=1` as `askkim-merge-train[bot]`. Triggered by preflight dispatch, with a `*/15 * * * *` cron safety net and a 22-minute soft wall-clock budget.
-   - **Order & batching:** Drains preflight-clean branches first and preflight-failing branches after them (oldest timestamp first inside each group). Tries up to 16 clean branches in one combined check; on failure (or >16), falls back to chunks of 6 with bisect fallback so clean branches land and only the broken branch is quarantined.
+   - **Order & batching:** Drains preflight-clean branches first and preflight-failing branches after them; clean docs-only branches go in a fast lane ahead of clean code branches, and each group runs in branch-name (timestamp) order. Tries up to 16 clean branches in one combined check; on failure (or >16), falls back to chunks of 6 with bisect fallback so clean branches land and only the broken branch is quarantined.
    - **Merge & narrow auto-resolutions (`--no-ff`):**
-     - Paths in `scripts/merge-integrity.json#regeneratedPaths` take `ours` and are rebuilt by `scripts/post-git-merge.sh` (`MODULES.md`, `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md`, `wire/INDEX.md`, `ask/INDEX.md`, agent primers, and `npm run rules:load`).
+     - Paths in `scripts/merge-integrity.json#regeneratedPaths` take `ours`; `scripts/post-git-merge.sh` then rebuilds `MODULES.md`, `KNOWLEDGE_BASE.md` and the `docs/knowledge/` chapters, `wire/INDEX.md`, `ask/INDEX.md`, the agent primers, and the rules receipt (`npm run rules:load`). `EXTRACTION_INVENTORY.md` is in that list but the script does not rewrite it.
      - Pure additive table rows inside an existing Markdown table in `docs/README.md` or `docs/agent/README.md` keep both sides; pure additive paths in `docs/agent/LIVE_DOCS.txt` are unioned and deduplicated.
      - Any edit/deletion of an existing line, malformed/duplicate row, or conflict in any other file quarantines the branch.
    - **Fast checks (`fastCheckSteps` — every batch):**
@@ -96,8 +96,8 @@ npm run land:batch -- <sha1> <sha2> ...   # push 1–6 commits in one git push (
 | --- | --- | --- |
 | `landed` / `already-landed` | Commit is proved an ancestor of `origin/main`; `queue-*` deleted. | Done. Verify with the ancestry check below. |
 | `held` (`error` status starting with `held:`) | Completed CI on the **current** `origin/main` tip is red. Branch stays on `queue-*` (not quarantined). | Wait for `main` CI to turn green, **or** queue a fix: while `main` is red, the train tests up to 3 branches per pass (rotating untested ones first) and lands a branch only if the merged tree passes `verify:test-baseline` + its own gates. (CI coverage is `continue-on-error: true` and never blocks.) |
-| `quarantined` | Conflict or red gate. Train pushes `failed-<id>` at your commit, posts `merge-train` `failure` naming the gate/path, then deletes `queue-*`. | Fix on your branch, re-queue with `npm run land`, and delete your `failed-<id>` branch once landed. |
-| `unverified` | Train could not prove landing or quarantine (e.g. `failed-*` ref would exceed GitHub's 255-byte limit, or branch vanished mid-drain). | Check `origin/main` and `failed-*`; shorten or delete a >255-byte `queue-*` name. |
+| `quarantined` | Conflict or red gate. Train pushes `failed-<id>` at your commit, deletes `queue-*`, then posts `merge-train` `failure` naming the gate/path. | Fix on your branch, re-queue with `npm run land`, and delete your `failed-<id>` branch once landed. |
+| `unverified` | Train could not prove landing or quarantine (e.g. `failed-*` ref would exceed GitHub's 255-byte limit, an empty merge could not be proved on `origin/main`, or a branch was still on the queue when the drain ended). A branch that vanishes mid-drain is skipped, not `unverified`. | Check `origin/main` and `failed-*`; shorten or delete a >255-byte `queue-*` name, or re-queue a branch left waiting. |
 
 Confirm a landing directly (works on a public repo without push credentials):
 
@@ -113,7 +113,7 @@ To watch queue and quarantine branches without login: `git ls-remote https://git
 
 A `failed-*` branch keeps your commits intact. Compare it against current `origin/main`, fix the named gate or conflict on your branch, commit, and land via `npm run land`. Once your fix is proved on `origin/main`, delete your own `failed-*` branch (`git push origin --delete failed-<id>`).
 
-If a chat vanishes mid-failure, `.github/workflows/cleanup-failed-branches.yml` (`scripts/cleanup-failed-branches.ts`) runs every 6 hours (`17 */6 * * *`): it deletes `failed-*` branches whose changes are already on `origin/main` (zero `+` lines in `git cherry`, past 24h), tries to rescue recoverable unmerged branches onto fresh `queue-*` branches, deletes unresolvable branches older than 72h (except `PROTECTED_FAILED_BRANCHES`), and updates the rolling `failed-branch-cleanup` issue. See [`HOUSEKEEPING.md`](./HOUSEKEEPING.md) for full cleanup policy.
+If a chat vanishes mid-failure, `.github/workflows/cleanup-failed-branches.yml` (`scripts/cleanup-failed-branches.ts`) runs every 6 hours (`17 */6 * * *`): it never touches `PROTECTED_FAILED_BRANCHES`, deletes `failed-*` branches whose changes are already on `origin/main` (zero `+` lines in `git cherry`, past 24h), tries to rescue recoverable unmerged branches onto fresh `queue-*` branches, deletes unresolvable branches older than 72h, and updates the rolling `failed-branch-cleanup` issue. See [`HOUSEKEEPING.md`](./HOUSEKEEPING.md) for full cleanup policy.
 
 ### 7. Merge integrity guard (never overwrite `main`)
 
