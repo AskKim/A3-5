@@ -27,7 +27,7 @@ import {
   validateUploadFileSize,
 } from '../../domain/inputSanitization';
 import { inspectBackupArchiveOffThread } from '../../app/ports/offThreadWorkerClient';
-import { readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
+import { encodeUtf8, readBlobAsArrayBuffer, readBlobAsText } from '@utils/es2018Shims';
 import { describeFailedRestore, describeUnreadableBackup } from './backupSentences';
 import { handleBackupQuotaError, restoredBackupLine, sniffBackupBytes, sniffNonBackupKind } from './hubBackupMessages';
 
@@ -205,7 +205,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
           promptRestorePassphrase(file, 'json', mode, encryptedEnvelope);
           return;
         }
-        await inspectPendingRestore(new TextEncoder().encode(text), safeName, mode, { jsonText: text });
+        await inspectPendingRestore(encodeUtf8(text), safeName, mode, { jsonText: text });
       } else {
         const buf = await readBlobAsArrayBuffer(file);
         const rawBytes = new Uint8Array(buf);
@@ -240,7 +240,7 @@ export function createHubBackupImportActions(params: useHubBackupActionsParams) 
           : null;
       const plainBytes =
         plainText !== null
-          ? new TextEncoder().encode(plainText)
+          ? encodeUtf8(plainText)
           : await decryptBytesWithPassphrase(prompt.envelope, prompt.passphrase);
       const { inspection } = await inspectBackupArchiveOffThread(
         plainBytes,
