@@ -1,6 +1,6 @@
 # A field or a button belongs to the module that displays it
 
-**Last-Edited Timestamp:** 2026-12-19
+**Last-Edited Timestamp:** 2027-01-02
 
 ## PART 1 — FOR HUMANS
 
@@ -17,10 +17,9 @@ The four cases Kim ruled on 2026-12-13:
 - **Tasks** stays visible and is a real module. It has a route and a page, so nothing was built.
 - **Shows** gets its own module. Its screen lists the shows, with the entry form, remark cards and
   results; the planned past/upcoming split and task-list link are not built. It stays hidden for now.
-  Hiding it must not remove the legs field from the animal: the profile's read-only `Show Legs / GC`
-  readout stays, but the editor's `Show Legs Won` field is still gated on `shows` today, so hiding
-  `shows` removes that field. That gate is still open. Done: `shows` is hidden and the species hub card
-  leaves with it, counts included.
+  The legs field stays on the animal: the profile's read-only `Show Legs / GC` readout stays, and
+  the editor's `Show Legs Won` field is gated on `shows`, so it leaves with the module. Done: `shows`
+  is hidden and the species hub card leaves with it, counts included.
 - **Legs** data stays a field on the animal — how many legs were earned, and which show each leg came from.
   The legs data is not a module of its own. The E-Legs screen and its Herd E-Legs button belong to the
   separate hidden module `e-legs`; the `leg-entry` stub was retired in `56b6e153e` (2026-12-15).
@@ -33,11 +32,11 @@ Kim's own example is money: the acquisition cost collects and saves, and no reac
 because the Economics module is off. The answer is not to guess: because economics is hidden on purpose,
 that field must not collect yet. It is hidden now.
 
-What is still open, in plain terms: the displayed legs count is stored in `Animal.legsCount`, sourced
-from `ShowAnimalResult.legsEarned` and `CareLog.showLegEarned`; the summary uses the maximum of the
-three. No new column is needed. The profile's read-only `Show Legs / GC` readout exists, but the
-editor's `Show Legs Won` field is still gated on `shows`; ungating that field is the remaining screen
-job. See PART 2.
+Where the legs data lives, in plain terms: the displayed legs count is stored in
+`Animal.legsCount`, sourced from `ShowAnimalResult.legsEarned` and `CareLog.showLegEarned`; the
+summary uses the maximum of the three. No new column is needed. The profile's read-only
+`Show Legs / GC` readout stays, and the editor's `Show Legs Won` field is gated on `shows`. See
+PART 2.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -68,13 +67,13 @@ tags the whole route DOM, and hiding the module removes the route.
 
 - **Legs as a field on the animal (case 3), checked 2026-12-13.** The model is already right. A
   `ShowAnimalResult` carries `legsEarned: number` (0–20, `finiteNonNegInt` in
-  `src/domain/showResults.ts`) and it belongs to one show, with an optional judge name and an optional
-  certificate number. The displayed count is stored in `Animal.legsCount`, sourced from
-  `ShowAnimalResult.legsEarned` and `CareLog.showLegEarned`; `computeAnimalShowSummary` sets
-  `effectiveLegs` to the maximum of `Animal.legsCount`, the show-result legs and the care-log legs, and
-  the distinct judges come from show results with a judge name. No new column, no migration, no backup
-  row. The profile's read-only `Show Legs / GC` readout exists; the remaining gap is the editor's
-  `Show Legs Won` field, which is still gated on `shows` and needs ungating.
+  `@askkim/pedigree-shows/showResults`) and it belongs to one show, with an optional judge name and an
+  optional certificate number. The displayed count is stored in `Animal.legsCount`, sourced from
+  `ShowAnimalResult.legsEarned` and `CareLog.showLegEarned`; `computeAnimalShowSummary` (in the same
+  package) sets `effectiveLegs` to the maximum of `Animal.legsCount`, the show-result legs and the
+  care-log legs, and the distinct judges come from show results with a judge name. No new column, no
+  migration, no backup row. The profile's read-only `Show Legs / GC` readout stays; the editor's
+  `Show Legs Won` field is gated on `shows` and hidden with it.
 - **Still to decide:** whether the E-Legs screen (`e-legs`, hidden and with its own `/e-legs/` route) is
   itself the module that should go once legs live on the animal. Kim's ruling keeps legs as a field, so
   that screen has no home in the target shape; leave it alone until she says.
@@ -85,7 +84,7 @@ tags the whole route DOM, and hiding the module removes the route.
   absent while `economics` is hidden and present when it is active; `shows` is hidden and its route is
   off; the herd leg button is absent while `e-legs` is hidden and opens E-Legs when only `e-legs` is
   on; `tasks` keeps an active module with a page. The hub card is gated at
-  `src/components/SpeciesHubBlocks.tsx:1184` (`if (!isAppRouteEnabled('shows')) return null;`); this test
-  does not assert the card. The two money cases failed before the fix.
+  `src/components/speciesHubBlocks/otherBlocks.tsx:249` (`if (!isAppRouteEnabled('shows')) return null;`);
+  this test does not assert the card. The two money cases failed before the fix.
 - `src/components/__tests__/moduleGating.render.test.tsx` — route-less modules are declared with no
   screen of their own, so a new route-less module cannot slip in unnamed.
