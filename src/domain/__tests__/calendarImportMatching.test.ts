@@ -427,6 +427,46 @@ describe('CAL-BRED-DUE-1 — Kim’s old-style Bred/Due titles and missing anima
     expect(runTitle('Due - K768 ( Cooper)').dateKind).toBe('due');
   });
 
+  it('reads a species code before a Due pairing with a parenthetical sire', () => {
+    expect(parseCalendarEventTitle('RAB - Due - Doe (Buck)')).toEqual({
+      code: 'RAB',
+      sireQuery: 'Buck',
+      damQuery: 'Doe',
+      parentsInRoleOrder: true,
+    });
+    expect(parseCalendarEventTitle('RAB - Due - Doe (Buck) [Rabbit]')).toEqual({
+      code: 'RAB',
+      sireQuery: 'Buck',
+      damQuery: 'Doe',
+      parentsInRoleOrder: true,
+    });
+  });
+
+  it('reads a species code before a Due pairing split by x or ×', () => {
+    expect(parseCalendarEventTitle('RAB - Due - Doe x Buck')).toEqual({
+      code: 'RAB',
+      sireQuery: 'Buck',
+      damQuery: 'Doe',
+      parentsInRoleOrder: true,
+    });
+    expect(parseCalendarEventTitle('RAB - Due - Doe × Buck')).toEqual({
+      code: 'RAB',
+      sireQuery: 'Buck',
+      damQuery: 'Doe',
+      parentsInRoleOrder: true,
+    });
+  });
+
+  it('keeps the no-code T033 parenthetical due as before and leaves a one-animal due unpaired', () => {
+    expect(parseCalendarEventTitle('T033 - Due (Jake)')).toEqual({
+      code: '',
+      sireQuery: 'Jake',
+      damQuery: 'T033',
+      parentsInRoleOrder: true,
+    });
+    expect(parseCalendarEventTitle('RAB - Due (Jake)')).toBeNull();
+  });
+
   it('keeps a Kindled title out of the pairing rows', () => {
     expect(parseCalendarEventTitle('T057 - Kindled (Jake)')).toBeNull();
     const row = runTitle('T057 - Kindled (Jake)');

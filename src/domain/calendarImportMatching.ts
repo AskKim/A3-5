@@ -208,6 +208,10 @@ const LEADING_VERB_PAREN = /^\s*(bred|due)\b[\s\-–—:.]*(.+?)\s*\(\s*([^()]+?
 /** `Paprika - Bred (T817)`, `T033 - Due (Jake)` or `Klindt doe bred (K711)`: dam first, sire in parentheses. */
 const PAREN_ROLE_PAIR = /^(.+?)\s*(?:[-–—:]\s*)?\b(bred|due)\b\s*\(\s*([^()]+?)\s*\)\s*$/i;
 const PAIR_SPLIT_ANY = /\s+[x×]\s+/i;
+/** `RAB - Due - Doe (Buck)`: a species code, then the verb, then dam, with the sire in parentheses. */
+const CODED_PAREN_PAIR = /^\s*([A-Za-z0-9]{2,3})\s*[-–—:.)]+\s*(?:due|bred)\b\s*[-–—:.]*\s*(.+?)\s*\(\s*([^()]+?)\s*\)\s*$/i;
+/** `RAB - Due (Jake)`: a code and one animal only, so a single-animal due, not a pairing. */
+const CODED_SINGLE_ANIMAL_DUE = /^\s*([A-Za-z0-9]{2,3})\s*[-–—:.)]+\s*due\b\s*\(\s*[^()]+\s*\)\s*$/i;
 
 /**
  * Reads the parenthetical Bred/Due shapes Kim's calendar uses. The outer name is the dam and the
@@ -318,10 +322,27 @@ export function parseCalendarEventTitle(
   summary: string,
   _options?: { noCode?: boolean }
 ): CalendarEventTitleParts | null {
-  const text = summary.trim();
+  const text = summary
+    .trim()
+    .replace(/\s*\[[^\]]*\]\s*$/, '')
+    .trim();
   if (!text) return null;
 
   if (BOX_LABEL.test(text)) return null;
+
+  if (CODED_SINGLE_ANIMAL_DUE.test(text)) return null;
+  const codedParen = CODED_PAREN_PAIR.exec(text);
+  if (codedParen) {
+    const damQuery = codedParen[2].trim();
+    const sireQuery = codedParen[3].trim();
+    if (!damQuery || !sireQuery || PAIR_SPLIT_ANY.test(damQuery)) return null;
+    return {
+      code: codedParen[1].toUpperCase(),
+      sireQuery,
+      damQuery,
+      parentsInRoleOrder: true,
+    };
+  }
 
   const parenPair = parseParentheticalPairing(text);
   if (parenPair) {
@@ -341,8 +362,21 @@ export function parseCalendarEventTitle(
 
   const codeMatch = CODE_PREFIX.exec(text);
   if (codeMatch) {
+    const code = codeMatch[1].toUpperCase();
+    const afterCode = codeMatch[2].trim();
+    const dueVerb = /^due\b[\s\-–—:.]*(.*)$/i.exec(afterCode);
+    if (dueVerb) {
+      const duePair = splitPairing(dueVerb[1], true);
+      if (!duePair) return null;
+      return {
+        code,
+        sireQuery: duePair.damQuery,
+        damQuery: duePair.sireQuery,
+        parentsInRoleOrder: true,
+      };
+    }
     const pair = splitPairing(codeMatch[2]);
-    return pair ? { code: codeMatch[1].toUpperCase(), ...pair } : null;
+    return pair ? { code, ...pair } : null;
   }
 
   const prefixed = unprefixedVerb(text);
@@ -358,7 +392,10 @@ export function parseCalendarEventTitle(
  * already counted from the other end, so the bred date is worked back by the species' gestation.
  */
 function calendarTitleDateKind(summary: string): 'bred' | 'due' {
-  const text = summary.trim();
+  const text = summary
+    .trim()
+    .replace(/\s*\[[^\]]*\]\s*$/, '')
+    .trim();
   if (/^due\b/i.test(text)) return 'due';
   const parenPair = parseParentheticalPairing(text);
   if (parenPair) return parenPair.verb.toLowerCase() === 'due' ? 'due' : 'bred';
