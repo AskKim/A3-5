@@ -15,13 +15,20 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ReactNode } from 'react';
 import { HerdOverlays, type HerdOverlaysProps } from '../herd/HerdOverlays';
-import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+
+vi.mock('../settings-sync/useSettingsSyncBindings', () => ({ useSettingsSyncBindings: () => ({}) }));
+vi.mock('../../app/ports/storageProtection', () => ({ useConnectivityStatus: () => ({ clockSkewMs: 0 }) }));
+vi.mock('@utils/lazyRoute', async () => (await import('./support/herdOverlaysLazyRouteMock')).createLightLazyRouteMock());
+vi.mock('../../domain/syncAndExports', async () => {
+  const { buildEffectivePedigreePrintOptions } = await import('./support/herdOverlaysPrintOptionsMock');
+  return { buildEffectivePedigreePrintOptions };
+});
 
 const modalProbe = vi.hoisted(() => ({
   throwAnimal: false,
@@ -178,61 +185,10 @@ vi.mock('../SpeciesMigrationModal', () => ({
   },
 }));
 
-vi.mock('../PrintPreviewModal', () => ({
-  PrintPreviewModal: (props: {
-    title?: string;
-    filename?: string;
-    htmlContent?: string;
-    includePrimaryPhoto?: boolean;
-    includeCageCardQr?: boolean;
-    onToggleIncludePrimaryPhoto?: (include: boolean) => void;
-    onToggleIncludeCageCardQr?: (include: boolean) => void;
-    onDownloadPdf?: () => Promise<void>;
-    onClose?: () => void;
-    onUpdateBreederLogo?: (dataUrl: string) => void;
-    extraToolbarContent?: ReactNode;
-    headerNotice?: ReactNode;
-  }) => {
-    if (modalProbe.throwPrint) throw new Error('print preview crashed');
-    return (
-    <div role="dialog" aria-label="Print Preview Stub">
-      <span data-testid="preview-title">{props.title}</span>
-      <span data-testid="preview-filename">{props.filename}</span>
-      <span data-testid="preview-html">{props.htmlContent}</span>
-      <span data-testid="preview-photo">{String(props.includePrimaryPhoto)}</span>
-      <span data-testid="preview-qr">{String(props.includeCageCardQr)}</span>
-      {props.onToggleIncludePrimaryPhoto ? (
-        <button type="button" onClick={() => props.onToggleIncludePrimaryPhoto?.(true)}>
-          toggle-photo
-        </button>
-      ) : null}
-      {props.onToggleIncludeCageCardQr ? (
-        <button type="button" onClick={() => props.onToggleIncludeCageCardQr?.(false)}>
-          toggle-qr
-        </button>
-      ) : null}
-      {props.onDownloadPdf ? (
-        <button type="button" onClick={() => void props.onDownloadPdf?.()}>
-          download-pdf
-        </button>
-      ) : null}
-      {props.onUpdateBreederLogo ? (
-        <button
-          type="button"
-          onClick={() => props.onUpdateBreederLogo?.('data:image/png;base64,LOGO')}
-        >
-          update-breeder-logo
-        </button>
-      ) : null}
-      <button type="button" onClick={() => props.onClose?.()}>
-        close-preview
-      </button>
-      {props.extraToolbarContent}
-      {props.headerNotice}
-    </div>
-    );
-  },
-}));
+vi.mock('../PrintPreviewModal', async () => {
+  const { createPrintPreviewModalMock } = await import('./support/herdOverlaysPrintPreviewMock');
+  return createPrintPreviewModalMock(modalProbe);
+});
 
 vi.mock('../herd/HerdBatchPrintPreview', () => ({
   HerdBatchPrintPreview: (props: { onClose: () => void }) => (
@@ -270,7 +226,7 @@ vi.mock('../ColorGeneticsNotice', () => ({
   ColorGeneticsNotice: () => <div data-testid="genetics-notice" />,
 }));
 
-const snapshot: WorkspaceSnapshot = buildFullPredefinedSampleSnapshot();
+const snapshot: WorkspaceSnapshot = makeCompactSampleSnapshot();
 const speciesProfile = snapshot.speciesProfiles[0];
 const activeData = activeDataFrom(snapshot, speciesProfile.name);
 const subject: Animal = activeData.animals[0];
