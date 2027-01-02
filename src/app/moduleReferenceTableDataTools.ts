@@ -106,7 +106,7 @@ export const ADMIN_MODULE_REFERENCE_TOOLS_ROWS = {
     id: 'scoped-cache-reset',
     title: 'Scoped Cache Reset',
     summary:
-      'A cache reset panel in Database Health and Photo Pruner & Cache Recovery that clears only the cache for the page\'s own path. Counts workers: “Service workers for this path: 1 to unregister; 1 other-scope worker(s) stay.” Clear App Shell Cache opens a warning that herd records, photos and browser database data are not touched; Confirm Clear App Cache or Cancel (Escape) follows, then “Cleared … Left … Herd records, photos and browser database data were not changed.” Sibling deployments and the pedigree-manual-offline cache stay.',
+      'A cache reset panel in Database Health and Photo Pruner & Cache Recovery that clears only the cache for the page\\'s own path. Counts workers: “Service workers for this path: 1 to unregister; 1 other-scope worker(s) stay.” Clear App Shell Cache opens a warning that herd records, photos and browser database data are not touched; Confirm Clear App Cache or Cancel (Escape) follows, then “Cleared … Left … Herd records, photos and browser database data were not changed.” Sibling deployments and the pedigree-manual-offline cache stay.',
     suite: 'src/domain/__tests__/scopedCacheFilter.test.ts',
     evidence: 'untested',
     hideEffect: 'launcher',
@@ -145,6 +145,17 @@ export const ADMIN_MODULE_REFERENCE_TOOLS_ROWS = {
     hideEffect: 'controls',
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `ownership` ACTIVE in src/app/moduleHiderIds.ts. While hidden the animal editor omits the Co-Ownership / Lease (optional) fold; the Owner field, the More details (optional) folds and the rest of the editor stay. The keeper build stubs out the fold, its save helper and the Shareable Pedigree Card attribution line.',
+  },
+  'barn-sitter': {
+    id: 'barn-sitter',
+    title: 'Barn-Sitter Sheet',
+    summary:
+      'A care sheet for a helper or family member: animal photo and name, cage row, feed scoop amount, water and diet notes, active medications, and the Vet / Emergency / Barn sitter contacts saved in Settings. Blank write-in lines print when no contact is saved.',
+    suite: 'src/domain/__tests__/barnSitterSheet.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route; registered with defaultStatus hidden (T4-01). While hidden the Reports screen omits the Barn-Sitter Sheet panel (care-notes window, species scope, blank sitter note lines and Print Barn-Sitter Sheet) and keeps its own Print Care Sheet button; the panel is stubbed out of the keeper build. The owner\\u2019s own breeder name, phone and email are never printed as an emergency contact; only the optional Settings contacts are, or blank write-in lines.',
   },
   'vet-visit-packet': {
     id: 'vet-visit-packet',
