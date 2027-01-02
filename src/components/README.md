@@ -649,6 +649,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `feed-ledger/FeedLedgerTagPhotoLightbox.tsx` | The full tag-photo lightbox dialog. |
 | `feed-ledger/feedLedgerTypes.ts` | The feed ledger's props interface, tab and filter unions, the batch draft type and its pure builders. |
 | `feed-ledger/useFeedLedgerBindings.tsx` | Every hook, derived summary, handler, lock and reset gate behind the feed ledger, returned as typed bindings the panels take a slice of. |
+| `feed-ledger/README.md` | The feed ledger re-export shim: the types and bindings re-exported from `@askkim/pedigree-feed`, its data owner, its module id and its import rules. |
 | `pedigree/pedigreeTypes.ts` | The pedigree screen's props interface, the 20%–200% tree-zoom band and `clampTreeZoom`, shared by the panels and the bindings hook. |
 | `pedigree/usePedigreeScreenBindings.tsx` | Every hook, handler, memo, probe, ref and lock behind the pedigree explorer, returned as typed bindings the panels take a slice of. |
 | `pedigree/pedigreeScreenHelpers.ts` | The pedigree screen's props type and its pure zoom and drawing-depth helpers. |
