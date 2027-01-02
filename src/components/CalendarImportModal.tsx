@@ -387,11 +387,6 @@ export function CalendarImportModal({
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
-    if (!/\.ics$/i.test(file.name) && !/^text\/calendar$/i.test(file.type.trim())) {
-      setReadBusy(null);
-      setReadError(`“${safeName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`);
-      return;
-    }
     if (file.size > MAX_ICS_FILE_BYTES) {
       setReadBusy(null);
       setReadError(icsRefusal(safeName, 'is over the 2 MB calendar file limit.'));
@@ -431,7 +426,7 @@ export function CalendarImportModal({
       setReadError(
         timedOut
           ? `“${safeName}” took too long to read. Choose the calendar file again.`
-          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is a .ics export.`
+          : `Could not read “${safeName}”. Choose another calendar file, or check that it is a .ics/.cal export.`
       );
     } finally {
       if (timer !== undefined) clearTimeout(timer);

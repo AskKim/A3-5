@@ -42,7 +42,7 @@ export function SpeciesEditorFooter({
   canDeleteEmptySpecies,
   recordCount,
 }: SpeciesEditorFooterProps) {
-  const { isEditing, submitLock } = form;
+  const { isEditing, submitLock, heldCodeOwner } = form;
   const [confirmRemoveSpecies, setConfirmRemoveSpecies] = useState(false);
   return (
     <>
@@ -121,7 +121,7 @@ export function SpeciesEditorFooter({
               </button>
               <button
                 type="submit"
-                disabled={submitLock.isSubmitting}
+                disabled={submitLock.isSubmitting || Boolean(heldCodeOwner)}
                 aria-busy={submitLock.isSubmitting}
                 className="min-h-[42px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 inline-flex items-center gap-1.5 disabled:opacity-65"
               >
