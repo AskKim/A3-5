@@ -770,6 +770,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigreeOcr/PedigreeOcrScannerPanelPart3.tsx` | The Pedigree OCR scanner panel's third part: generation groups, parent slot editor and parsed value controls. |
 | `pedigreeOcr/PedigreeOcrScannerPanelPart4.tsx` | The Pedigree OCR scanner panel's fourth part: slot confirmation, unknown-value and review controls. |
 | `pedigreeOcr/usePedigreeOcrScanner.ts` | Pedigree OCR scanner state and handlers: scan session, page navigation, slot drafts and import preview. |
+| `pedigreeOcr/README.md` | The Pedigree OCR scanner panel parts: the four parts, shared props and the state hook, its data owner, its module id and its import rules. |
 | `speciesMemo/inlineTokens.tsx` | Renders inline memo tokens such as species names, links and checkboxes for the memo preview. |
 | `speciesMemo/SpeciesMemoEditor.tsx` | The Species Memo editor: formatting toolbar, inline token preview, checklist blocks and save and pin controls. |
 | `speciesMemo/SpeciesMemoList.tsx` | The Species Memo list and preview: checklist blocks and inline token rendering. |
