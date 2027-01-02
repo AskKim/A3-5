@@ -229,7 +229,7 @@ export const ADMIN_MODULE_REFERENCE_SCREENS_ROWS = {
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the local health wiki and vet PDF library are not ready for keepers. No route: hiding it removes the Home vet PDF backup reminder banner with its Mark Backed Up Today, Open Vet PDF Folder and Snooze 7d buttons; the Health Library button in Settings; the Health Wikis & Vet PDFs button in Settings → Backup, Install & Shortcuts (where the heading changes from Backup & Health Library to Backup); the Health Wikis & Vet PDFs buttons on the hub and the animal page; and the Health Library modal. The phone More sheet has no Health entry either way. Its module is stubbed out next build; the vet PDF reminder leaves, while the reminder engine stays in the shell.',
+      'Hidden because the local health wiki and vet PDF library are not ready for keepers. No route: hiding it removes the Home vet PDF backup reminder banner with its Mark Backed Up Today, Open Vet PDF Folder and Snooze 7d buttons; the Health Library button in Settings; the Health Wikis & Vet PDFs button in Settings → App Info (where the heading changes from Backup & Health Library to Backup); the Health Wikis & Vet PDFs buttons on the hub and the animal page; and the Health Library modal. The phone More sheet has no Health entry either way. Its module is stubbed out next build; the vet PDF reminder leaves, while the reminder engine stays in the shell.',
   },
   binder: {
     id: 'binder',

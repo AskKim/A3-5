@@ -59,7 +59,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
               baseId={baseId}
               id="species_standards"
               icon={Sparkles}
-              title="Species & Pedigree Standards"
+              title="Species & Defaults"
               meta={`${defaultSpecies} · ${WEIGHT_UNIT_LABELS[preferredUnit]} · ${currencyCode} · ${defaultGenerations} Gen`}
               description="Primary species, startup page, units, currency and pedigree depth"
               open={subunitOpen.species_standards}

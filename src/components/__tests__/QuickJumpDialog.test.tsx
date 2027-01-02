@@ -330,9 +330,9 @@ describe('QuickJumpDialog', () => {
     fireEvent.change(input, { target: { value: 'Boer' } });
     expect(screen.getAllByRole('option')[0]!.textContent).toContain('Herd');
 
-    fireEvent.change(input, { target: { value: 'Appearance' } });
+    fireEvent.change(input, { target: { value: 'Look & Reading Comfort' } });
     expect(screen.getAllByRole('option')[0]!.textContent).toContain(
-      'Appearance & Custom Color Studio'
+      'Look & Reading Comfort'
     );
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSelectSettingsSection).toHaveBeenCalledWith('appearance');
@@ -351,8 +351,8 @@ describe('QuickJumpDialog', () => {
         onSelectMemo={vi.fn()}
       />
     );
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Calendar Integration' } });
-    expect(screen.queryByText('Calendar Integration & Task Alarms')).toBeNull();
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Calendar' } });
+    expect(screen.queryByText('Calendar')).toBeNull();
   });
 
   it('shows top matches first, then expands to all ranked matches in one step', () => {

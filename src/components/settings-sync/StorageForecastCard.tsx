@@ -251,7 +251,7 @@ export function StorageForecastCard(props: StorageForecastCardProps) {
 
       {contributors.length > 0 && (
         <div className="space-y-1.5">
-          <h3 className={`text-[11px] ${CLASSES.l}`}>Top space contributors</h3>
+          <h3 className={`text-xs ${CLASSES.l}`}>Top space contributors</h3>
           <ul className="space-y-1 text-xs min-w-0">
             {contributors.map((item) => (
               <li

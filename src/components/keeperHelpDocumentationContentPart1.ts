@@ -151,7 +151,7 @@ export const KEEPER_HELP_DOCS_PART_1: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       '## Pick the unit',
       '',
-      'Open Settings, then `2. Species & Pedigree Standards`. Under `Default Weight Display Unit. A species can set its own unit.`, pick one:',
+      'Open Settings, then `2. Species & Defaults`. Under `Default Weight Display Unit. A species can set its own unit.`, pick one:',
       '',
       '- Imperial: `Pounds & Oz`, `Pounds # Oz (7#6)` or `Decimal Pounds`.',
       '- Metric: `Kilograms (Metric)` or `Grams (Metric)`.',
