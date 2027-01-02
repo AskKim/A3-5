@@ -555,6 +555,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `WithdrawalPoster.tsx` | The hidden withdrawal strip and Print Hold Board button mounted by the species dashboard; it owns the poster preview state and loads the print modal lazily. |
 | `WithdrawalPosterPluginProps.ts` | Standalone prop contract for the `withdrawal-poster` plugin package: the inputs the withdrawal hold strip takes from the species dashboard, with only types crossing the boundary. |
 | `tasks/TasksPrintButton.tsx` | The "Print task list" button on the Tasks screen — opens the print preview of the rows the screen is showing right now, with the same filter and order; it owns the preview's open state and imports the shared preview modal statically, as the Breeding Tick Sheet button does. |
+| `tasks/README.md` | The Tasks parts: the CSV import card and the print button, its data owner, its module id and its import rules. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, route cards and links. |
 | `speciesDashboard/BackupDrillReminderStrip.tsx` | A calm, dismissible monthly strip that reminds you to run the read-only "Test My Latest Backup" check when the last verified check is older than 30 days or never run. |
 | `speciesDashboard/QuickSnapPhotoButton.tsx` | One button on the species dashboard that opens the camera, then asks which animal the photo is for before saving it. |
