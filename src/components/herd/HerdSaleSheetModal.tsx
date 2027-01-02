@@ -15,7 +15,7 @@ import { Download, X } from 'lucide-react';
 import { DialogShell } from '../DialogShell';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { downloadTextFile } from '@utils/webFileActions';
-import type { WorkspaceSnapshot } from '../../domain/models';
+import { formatCountNoun, type WorkspaceSnapshot } from '../../domain/models';
 import {
   buildSaleSheetResult,
   SALE_SHEET_MAX_ANIMALS,
@@ -93,7 +93,7 @@ export function HerdSaleSheetModal({ snapshot, selectedIds, onClose }: HerdSaleS
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-4">
+    <div className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/50 p-3 sm:p-4">
       <DialogShell
         dialogRef={dialogRef}
         ariaLabelledBy="sale-sheet-modal-title"
@@ -103,7 +103,7 @@ export function HerdSaleSheetModal({ snapshot, selectedIds, onClose }: HerdSaleS
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="sale-sheet-modal-title" className="text-base font-semibold">
-              Sale Sheet ({selectedIds.length} animals)
+              Sale Sheet ({formatCountNoun(selectedIds.length, 'animal')})
             </h2>
             <p className="mt-1 text-xs text-[var(--workspace-muted)]">
               One self-contained page for {SALE_SHEET_MIN_ANIMALS} to {SALE_SHEET_MAX_ANIMALS} animals.

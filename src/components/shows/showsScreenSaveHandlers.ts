@@ -32,6 +32,7 @@ export function useShowsScreenSaveHandlers(ctx: ShowsScreenHandlerCtx) {
   const {
     animals, careLogs, speciesProfile, settings, herdById, today,
     onSaveShow,
+    setShowDocSyncBreeder,
     showEditorOpen, editingShowId, editingShowRev,
     showName, showLocation, showSanction, showDateIso, showDeadlineIso, showNotes,
     showAnimalIds, showResultsByAnimalId,
@@ -145,14 +146,23 @@ export function useShowsScreenSaveHandlers(ctx: ShowsScreenHandlerCtx) {
     show: ShowEvent,
     kind: 'entry_form' | 'remark_cards'
   ) => {
+    const addressParts = [
+      settings.breederAddress,
+      settings.breederLocation,
+      settings.breederZip,
+      settings.breederCountry,
+    ]
+      .map((part) => (part || '').trim())
+      .filter(Boolean);
+    setShowDocSyncBreeder(false);
     setShowDocPreview({
       show,
       kind,
       division: 'Open',
       exhibitorName: settings.breederName || '',
-      exhibitorAddress: '',
-      exhibitorPhone: '',
-      exhibitorEmail: '',
+      exhibitorAddress: addressParts.join(', '),
+      exhibitorPhone: settings.breederPhone || '',
+      exhibitorEmail: settings.breederEmail || '',
       exhibitorArbaNumber: '',
       secretaryEmail: '',
       entryFeePerAnimal: '',

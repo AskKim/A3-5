@@ -28,6 +28,55 @@ import { ReportsPreview } from './reportsScreen/ReportsPreview';
 import { NoSpeciesReports } from './reportsScreen/EmptyStates';
 import { useReportsScreen } from './reportsScreen/useReportsScreen';
 import type { ReportsScreenProps } from './reportsScreen/shared';
+import type { WorkspaceSettings } from '../domain/models';
+
+/** One labeled contact line: filled details when set, a blank write-in line when not. */
+function careContactLine(
+  label: string,
+  contact:
+    | {
+        name?: string;
+        phone?: string;
+        email?: string;
+        address?: string;
+        notes?: string;
+      }
+    | undefined
+) {
+  const name = (contact?.name || '').trim();
+  const phone = (contact?.phone || '').trim();
+  const email = (contact?.email || '').trim();
+  const address = (contact?.address || '').trim();
+  const notes = (contact?.notes || '').trim();
+  if (!name && !phone && !email && !address && !notes) {
+    return {
+      name: label,
+      notes: 'Phone: ____________________   Email: ____________________',
+    };
+  }
+  return {
+    name: name ? `${label}: ${name}` : label,
+    phone: phone || undefined,
+    email: email || undefined,
+    address: address || undefined,
+    notes: notes || undefined,
+  };
+}
+
+/** Separate Owner, Vet, Emergency Contact and Backup Sitter lines for the care sheet. */
+function buildCareSheetContacts(settings: WorkspaceSettings) {
+  return [
+    careContactLine('Owner', {
+      name: settings.breederName,
+      phone: settings.breederPhone,
+      email: settings.breederEmail,
+      address: settings.breederAddress,
+    }),
+    careContactLine('Vet', settings.vetContact),
+    careContactLine('Emergency Contact', settings.emergencyContact),
+    careContactLine('Backup Sitter', settings.backupSitterContact),
+  ];
+}
 
 export function ReportsScreen(props: ReportsScreenProps) {
   const state = useReportsScreen(props);
@@ -121,14 +170,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
                   animalPhotos: props.snapshot.animalPhotos,
                   speciesName,
                   workspaceName: props.snapshot.settings.workspaceName,
-                  emergencyContacts: [
-                    {
-                      name: props.snapshot.settings.breederName,
-                      phone: props.snapshot.settings.breederPhone,
-                      email: props.snapshot.settings.breederEmail,
-                      address: props.snapshot.settings.breederAddress,
-                    },
-                  ],
+                  emergencyContacts: buildCareSheetContacts(props.snapshot.settings),
                 });
                 state.setPrintPreview({
                   title: doc.title,
