@@ -347,6 +347,10 @@ export interface WorkspaceSettings extends CareContactsSettings {
   /** Species codes, identifier field and pair order used by the calendar importer. */
   calendarImport?: CalendarImportSettings;
   weatherForecast?: WeatherForecastSettings;
+  /** Optional barn temperature/condition logs; stored in the main DB and backup envelope. */
+  barnTemperatureLogs?: import('./barnClimate').BarnTemperatureLog[];
+  /** User-editable high/low alert levels; absent means no alert. */
+  barnTemperatureAlertThresholds?: import('./barnClimate').BarnTemperatureAlertThresholds;
   autoOffloadRetiredToOpfs?: boolean;
   feedTagPurgeWindowDays?: FeedPurgeWindowDays;
   enableJudgeNotebook?: boolean;

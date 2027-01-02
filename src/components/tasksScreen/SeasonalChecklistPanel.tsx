@@ -21,6 +21,7 @@ interface SeasonalChecklistPanelProps {
   seasonalPlan: SeasonalPackPlan | null;
   speciesProfile: ActiveSpeciesData['speciesProfile'];
   confirmAddSeasonalPack: () => Promise<void>;
+  updateSeasonalPackItem: (index: number, title: string) => void;
   seasonalCancelRef: RefObject<HTMLButtonElement | null>;
   seasonalTriggerRef: RefObject<HTMLButtonElement | null>;
   setSeasonalMessage: Dispatch<SetStateAction<string>>;
@@ -39,6 +40,7 @@ export function SeasonalChecklistPanel({
   seasonalPlan,
   speciesProfile,
   confirmAddSeasonalPack,
+  updateSeasonalPackItem,
   seasonalCancelRef,
   seasonalTriggerRef,
   setSeasonalMessage,
@@ -86,35 +88,47 @@ export function SeasonalChecklistPanel({
               <div className={INK_LABEL_CLASS}>
                 {selectedSeasonalPack.label}
               </div>
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 {selectedSeasonalPack.description}
               </p>
             </div>
-            {seasonalPlan.toCreate.length > 0 ? (
-              <div className="space-y-1">
-                <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                  To add ({seasonalPlan.toCreate.length})
-                </div>
-                <ul className="list-disc pl-5 text-xs text-[var(--workspace-ink)] space-y-0.5">
-                  {seasonalPlan.toCreate.map((item) => (
-                    <li key={item.title}>
-                      {item.title} — {item.category}, {item.priority}
-                      {item.dueDateIso ? `, due ${formatReadableDate(item.dueDateIso)}` : ''}
-                    </li>
-                  ))}
-                </ul>
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-[var(--workspace-ink)]">
+                To add ({seasonalPlan.toCreate.length}) — edit any step; clear one to skip it
               </div>
-            ) : (
-              <p className="text-xs text-[var(--workspace-muted)]">
-                Every chore in this checklist already exists as an open task for {speciesProfile.name}.
-              </p>
-            )}
+              <ul className="space-y-1.5">
+                {selectedSeasonalPack.items.map((item, index) => {
+                  const planned = seasonalPlan.toCreate.find((entry) => entry.title === item.title);
+                  return (
+                    <li key={index} className="space-y-0.5">
+                      <input
+                        type="text"
+                        aria-label={`${selectedSeasonalPack.label} step ${index + 1}`}
+                        value={item.title}
+                        maxLength={120}
+                        onChange={(event) => updateSeasonalPackItem(index, event.target.value)}
+                        className="w-full min-h-11 px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs text-[var(--workspace-ink)]"
+                      />
+                      <div className="text-xs text-[var(--workspace-muted)]">
+                        {item.category}, {item.priority}
+                        {planned?.dueDateIso ? `, due ${formatReadableDate(planned.dueDateIso)}` : ''}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              {seasonalPlan.toCreate.length === 0 && (
+                <p className="text-xs text-[var(--workspace-muted)]">
+                  Every chore in this checklist already exists as an open task for {speciesProfile.name}.
+                </p>
+              )}
+            </div>
             {seasonalPlan.skippedTitles.length > 0 && (
               <div className="space-y-1">
-                <div className="text-[11px] font-semibold text-[var(--workspace-muted)]">
+                <div className="text-xs font-semibold text-[var(--workspace-muted)]">
                   Skipped open duplicates ({seasonalPlan.skippedTitles.length})
                 </div>
-                <ul className="list-disc pl-5 text-[11px] text-[var(--workspace-muted)] space-y-0.5">
+                <ul className="list-disc pl-5 text-xs text-[var(--workspace-muted)] space-y-0.5">
                   {seasonalPlan.skippedTitles.map((title) => (
                     <li key={title}>{title}</li>
                   ))}
