@@ -411,7 +411,7 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/team/wire/jamie.md` | 710 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,768 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
 | `docs/agent/team/wire/terry.md` | 710 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
-| `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
 | `src/components/README.md` | 127,949 | `rg` it for the component name |
@@ -446,7 +446,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
 | `docs/agent/rules/ASSISTANT_ROUND.md` | 3,824 |
 | `docs/agent/rules/BROWSER_EVIDENCE.md` | 24,932 |
-| `docs/agent/rules/COVERAGE.md` | 176,348 |
+| `docs/agent/rules/COVERAGE.md` | 178,296 |
 | `docs/agent/rules/DOC_CLAIMS.md` | 5,839 |
 | `docs/agent/rules/DOC_INDEX_ROWS.md` | 4,580 |
 | `docs/agent/rules/ENGINE_DIGEST.md` | 1,971 |
