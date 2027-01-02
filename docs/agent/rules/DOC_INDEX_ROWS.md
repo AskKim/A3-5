@@ -1,67 +1,60 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Doc index rows: the daily check that state and rule-named pages are indexed
+# Doc index rows: the retired daily doc check
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2027-01-02
 
 ## PART 1 — FOR HUMANS
 
-`.github/workflows/doc-index-check.yml` runs every day at 09:53 UTC (03:53 CST / 04:53 CDT) and
-by manual dispatch. It checks the newest `main` and never changes a file.
+The daily `Doc Index Check` workflow (`.github/workflows/doc-index-check.yml`, cron `53 9 * * *`)
+and its script `scripts/check-doc-index.ts` were deleted in `479d0bc6c` on 2026-12-26. No scheduled
+job or gate checks `docs/agent/README.md` state rows, stale `docs/README.md` rows, or the pages named
+by a rule in `docs/agent/rules/`. The rolling `doc-index-check` issue is no longer updated.
 
-What it checks:
+What still checks the doc index:
 
-- every page under `docs/agent/state/` that still exists has its entry in `docs/README.md`, reusing the restored `npm run audit:docs -- --check` (manual; the separate `check-doc-index` script was pruned in `78c9839bf`);
-- no entry in `docs/README.md` points at a state page that is gone;
-- every page named by a rule in `docs/agent/rules/` exists.
+- `npm run audit:docs -- --check` is a manual check. It exits 1 on findings and is not in
+  `scripts/gates.json`. It reports each internal `docs/**` page missing from `docs/README.md`,
+  including `docs/agent/state/*.md`, plus other doc drift.
+- Nightly Upkeep (`.github/workflows/nightly-upkeep.yml`, `17 9 * * *`) and Weekly Doc Sweep
+  (`.github/workflows/weekly-doc-sweep.yml`, `23 2 * * 0`) run `audit:docs -- --check` and put
+  findings in their own rolling issues. Both are report-only and never change a file.
 
-It reports to ONE rolling GitHub issue labeled `doc-index-check`, titled `Doc index check`. The
-issue lists each missing or stale row with its path and each missing rule-named page with the rule
-and line. A clean run updates the same issue with a clean report. The job never opens a pull
-request and never pushes to `main`.
+When you land a new state page, still add its entry to `docs/README.md` and its row in
+`docs/agent/README.md`. That is convention; no gate or scheduled job checks the
+`docs/agent/README.md` row any more.
 
-When you land a new state page, add its entry to `docs/README.md`.
+**How to run it by hand:** `npm run audit:docs -- --check`. There is no GitHub Actions workflow to
+dispatch.
 
-When a report arrives, read it first. Add each missing entry to `docs/README.md`, fix or remove each
-stale row, and fix any rule line that names a page that moved or was deleted. Land the fix through
-the Merge Train. The issue is one rolling report, not a plan or a claim.
-
-**How to run it by hand:** GitHub → Actions → **Doc Index Check** → **Run workflow** on `main`.
-Locally, `npm run check:doc-index -- --dry-run` prints the issue body and changes nothing, and
-`npm run verify:agent-index` runs the check as a gate: it exits 1 on any finding, so a missing row
-fails a landing.
-
-**Rule detail:** [`scripts/check-doc-index.ts`](../../../scripts/check-doc-index.ts) and
-[`.github/workflows/doc-index-check.yml`](../../../.github/workflows/doc-index-check.yml). State
-page: `AskKim/buffy` `agent/archive/state/doc-index-check-2026-12-17.md`.
+**Rule detail:** [`scripts/audit-docs.ts`](../../../scripts/audit-docs.ts),
+[`.github/workflows/nightly-upkeep.yml`](../../../.github/workflows/nightly-upkeep.yml) and
+[`.github/workflows/weekly-doc-sweep.yml`](../../../.github/workflows/weekly-doc-sweep.yml). The
+workflow tables in `.github/README.md` and `.github/WORKFLOWS_GUIDE.md` still list the deleted
+workflow. State page: `AskKim/buffy` `agent/archive/state/doc-index-check-2026-12-17.md`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Workflow:** `.github/workflows/doc-index-check.yml` (`Doc Index Check`), cron `53 9 * * *` UTC
-  (after Nightly Upkeep at 09:17 UTC, off the hour, no cron collision) and `workflow_dispatch`.
-- **Script:** `scripts/check-doc-index.ts`, npm script `check:doc-index`; `--dry-run` prints the
-  issue body without calling `gh`. `--gate` (npm script `verify:agent-index`, in
-  `scripts/gates.json` beside `wire:index` and `verify:ask-index`) skips the issue and exits 1
-  on any finding, so a new state page with no `docs/README.md` entry fails the landing.
-- **Permissions:** top-level `contents: read`; the job grants `contents: read` and `issues: write`
-  and uses only the default `GITHUB_TOKEN`. No branch is written and no repository file is edited.
-- **Reuse:** `npm run audit:docs -- --check` (restored 2026-12-26 as a manual check, not in `verify:gates`) prints the `index gaps` lines for
-  `docs/agent/state/*.md` as missing `docs/README.md` entries
-  (audit-docs already owns the general docs index check). It adds stale-row detection in
-  `docs/README.md` and the rule-named-page existence check. `verify:agent-doc-links` stays the CI gate for dead links.
-- **Rule-named pages:** scans `docs/agent/rules/*.md` outside fenced code for explicit `docs/...md`
-  paths and relative Markdown links resolving under `docs/`; skips external URLs, and skips wildcards
-  and `<placeholder>` paths only for explicit paths; relative links are resolved literally.
-- **Issue:** label `doc-index-check`, title `Doc index check`, body marker
-  `<!-- doc-index-check -->`. The script searches open issues for `doc-index-check in:body`, edits
-  the first match's body in place, and when none exists opens a `Doc index check` issue with the
-  `doc-index-check` label only when label creation succeeds. Exit code is 0 after a normal run,
-  clean or not; findings are issue content, never a red scheduled run. With `--gate` the exit code
-  is 1 when there is any finding, which is what `verify:agent-index` in `scripts/gates.json` uses;
-  the scheduled workflow never passes `--gate`.
-- **Tests:** `src/domain/__tests__/docIndexCheck.test.ts` covers the clean report, missing `docs/README.md` entries, stale rows, missing rule-named pages, audit output parsing
-  and formatter output. `npm run workflows:write` keeps the workflow catalog synced;
+- **Removed:** `.github/workflows/doc-index-check.yml` (`Doc Index Check`, cron `53 9 * * *`),
+  `scripts/check-doc-index.ts`, `src/domain/__tests__/docIndexCheck.test.ts`, npm scripts
+  `check:doc-index` and `verify:agent-index`, and the `.github/structure.txt` entry were deleted in
+  `479d0bc6c` (2026-12-26). None are in the tree today.
+- **Current check:** `scripts/audit-docs.ts`, npm script `audit:docs`; manual, not in
+  `scripts/gates.json`; `--check` exits 1 on findings. Its `index gaps` section reports each
+  internal `docs/**` page missing from `docs/README.md` (state pages included), each `src/**` README
+  missing from `docs/README.md`, and each `verify:*`, `audit:*`, `list:*` or `regen:*` npm script
+  missing from `scripts/README.md`. It does not check `docs/agent/README.md` rows, stale rows, or
+  rule-named page existence.
+- **Scheduled callers:** Nightly Upkeep (`17 9 * * *`) and Weekly Doc Sweep (`23 2 * * 0`) run
+  `npm run audit:docs -- --check` and parse its output into their own rolling issues
+  (`nightly-upkeep`, `weekly-doc-sweep`); a failure is reported in the issue, not a red run. Both
+  are report-only.
+- **Stale references:** `.github/README.md` and `.github/WORKFLOWS_GUIDE.md` still list
+  `doc-index-check.yml`, and the `docs/agent/README.md` row for this page still says "daily doc
+  index row check".
+- **Tests:** `src/domain/__tests__/weeklyDocSweep.test.ts` covers the weekly sweep output parsers;
+  there is no `docIndexCheck` test. `npm run workflows:write` keeps the workflow catalog synced;
   `verify:structure` checks `.github/structure.txt`.
 - **Never touches:** prompts, the scorecard, `AskKim/Pedigree`, deploy files, budgets, ceilings,
   gates, or `export/`, `import/`, `upload/`, `old/`.
