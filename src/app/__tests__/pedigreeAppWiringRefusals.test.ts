@@ -392,7 +392,8 @@ describe('animal CSV storage workflows', () => {
     const { storage, data } = makeStorage();
     const imported = await importAnimalCsvToStorage(
       'Animal Name,Breed,Weight\nBramble,New Zealand Red,4 lb\nClover,Rex,\n',
-      storage
+      storage,
+      { fallbackSpecies: 'Rabbit' }
     );
 
     expect(imported.savedCount).toBe(2);
@@ -407,6 +408,25 @@ describe('animal CSV storage workflows', () => {
 
     const goats = await exportAnimalCsvFromStorage(storage, { species: 'Goat' });
     expect(goats.rowCount).toBe(0);
+  });
+
+  it('links a Sire or Dam column back to the animal it names', async () => {
+    const { storage } = makeStorage();
+    const repo = createAnimalProfileRepository(storage);
+    await repo.saveProfiles([
+      makeAnimal('a-1', { name: 'Clover', tattoo: 'C7' }),
+      makeAnimal('a-2', { name: 'Bramble', tattoo: 'B4' }),
+    ]);
+
+    await importAnimalCsvToStorage(
+      'Animal Name,ID,Sire,Dam\nHazel,H1,Clover (C7),a-2\n',
+      storage,
+      { fallbackSpecies: 'Rabbit' }
+    );
+
+    const hazel = (await repo.loadProfiles()).find((animal) => animal.name === 'Hazel');
+    expect(hazel?.sireId).toBe('a-1');
+    expect(hazel?.damId).toBe('a-2');
   });
 });
 

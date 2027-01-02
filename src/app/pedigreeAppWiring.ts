@@ -480,12 +480,44 @@ export async function importAnimalCsvToStorage(
   });
   const repository = createAnimalProfileRepository(storage);
 
+  // A Sire or Dam column may carry an id, a tag or "Name (Tag)" as the export writes it. Read it
+  // back against the herd on hand so a round trip keeps the real link instead of the label.
+  async function resolveParentRefs(records: Animal[]): Promise<Animal[]> {
+    const existing = await repository.loadProfiles();
+    const byKey = new Map<string, string>();
+    for (const animal of existing) {
+      byKey.set(animal.id.trim().toLowerCase(), animal.id);
+      if (animal.tattoo.trim()) byKey.set(animal.tattoo.trim().toLowerCase(), animal.id);
+      if (animal.name.trim()) byKey.set(animal.name.trim().toLowerCase(), animal.id);
+    }
+    const resolveOne = (raw: string): string => {
+      const clean = (raw || '').trim();
+      if (!clean) return '';
+      const direct = byKey.get(clean.toLowerCase());
+      if (direct) return direct;
+      const labelled = /^(.*?)\s*\(([^)]+)\)$/.exec(clean);
+      if (labelled) {
+        const tag = byKey.get(labelled[2].trim().toLowerCase());
+        if (tag) return tag;
+        const name = byKey.get(labelled[1].trim().toLowerCase());
+        if (name) return name;
+      }
+      return clean;
+    };
+    return records.map((record) => ({
+      ...record,
+      sireId: resolveOne(record.sireId),
+      damId: resolveOne(record.damId),
+    }));
+  }
+
   return runCsvImport(
     input,
     schema,
     async (records) => {
-      await repository.upsertProfiles(records);
-      return { savedCount: records.length };
+      const resolved = await resolveParentRefs(records);
+      await repository.upsertProfiles(resolved);
+      return { savedCount: resolved.length };
     },
     {
       columnOverrides: options.columnOverrides,
