@@ -13,6 +13,7 @@
 
 import type { BenchBatchEntryDraft } from './bench';
 import type { WeightUnit } from './models';
+import { NEW_BODY_CONDITION_SCALE } from './bodyConditionScale';
 import { getWeightInputError, parseWeightInputToGrams } from './models/weightInput';
 
 export interface BatchWeightDraftRow {
@@ -51,10 +52,10 @@ function evaluateBcs(raw: string | undefined): { bcs: number; error: string | nu
   const clean = (raw ?? '').trim();
   if (!clean) return { bcs: 0, error: null };
   const parsed = Number(clean);
-  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 20) {
+  if (!Number.isFinite(parsed) || parsed <= 0 || parsed > NEW_BODY_CONDITION_SCALE) {
     return { bcs: 0, error: BCS_ERROR };
   }
-  return { bcs: Math.min(20, Math.round(parsed * 10) / 10), error: null };
+  return { bcs: Math.round(parsed * 10) / 10, error: null };
 }
 
 /**

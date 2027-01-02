@@ -37,3 +37,9 @@ export function formatBodyConditionScore(score: number, scale: BodyConditionScal
 export function formatReportBodyCondition(score: number, scale: BodyConditionScale): string {
   return `${score.toFixed(1)}/${scale}`;
 }
+
+/** Highest score the entry form accepts for a species: 1-9 for rabbits and most stock, 1-5 for sheep and goats. */
+export function bodyConditionMaxForSpecies(speciesName: string): BodyConditionScale {
+  const name = speciesName.trim().toLowerCase();
+  return name.includes('goat') || name.includes('sheep') ? OLD_BODY_CONDITION_SCALE : NEW_BODY_CONDITION_SCALE;
+}
