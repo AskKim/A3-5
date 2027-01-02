@@ -321,6 +321,13 @@ export const MODULE_MOUNTED_PANELS: Readonly<
       exportName: 'WithdrawalPoster',
     },
   ],
+  // Barn-Sitter sheet panel is docked in Reports and stubbed when hidden (T4-01 slice b).
+  'barn-sitter': [
+    {
+      modulePath: 'src/components/barn-sitter/BarnSitterSheetPanel',
+      exportName: 'BarnSitterSheetPanel',
+    },
+  ],
   cages: [
     {
       modulePath: 'src/components/speciesDashboard/SpeciesCagesHeader',

@@ -16,6 +16,7 @@
 
 import { useMemo } from 'react';
 import { isModulePanelOn } from '@app/ModuleHider';
+import { BarnSitterSheetPanel } from './barn-sitter/BarnSitterSheetPanel';
 import { RotateCcw } from 'lucide-react';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
@@ -185,6 +186,16 @@ export function ReportsScreen(props: ReportsScreenProps) {
               </button>
             )}
           </div>
+        )}
+
+        {/* Docked barn-sitter panel (T4-01), shown only while the plugin is on. */}
+        {isModulePanelOn('barn-sitter') && (
+          <BarnSitterSheetPanel
+            snapshot={props.snapshot}
+            speciesProfiles={state.speciesProfiles}
+            selectedSpeciesName={state.selectedSpeciesProfile?.name ?? ''}
+            onPrint={state.setPrintPreview}
+          />
         )}
 
         {/* Global Audience, Category & Date Range Filter Strip */}
