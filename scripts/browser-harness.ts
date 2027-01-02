@@ -181,15 +181,17 @@ export const installPageIdentityHelper = async (page: Page): Promise<void> => {
 };
 
 /**
- * The three presses that leave Getting Started on its documented defaults, in order.
+ * The Getting Started presses that leave it on its documented defaults, in order.
  *
  * Step 1 keeps the name blank (the store stamps `DEFAULT_WORKSPACE_NAME`), step 2 keeps the species the
- * screen preselects so no click can silently drop the only required choice, and step 3 picks the empty
- * workspace on purpose: the screen recommends the starter herd (Kim's ruling of 2026-12-14,
+ * screen preselects and then picks the empty workspace on purpose: the screen recommends the starter
+ * herd (Kim's ruling of 2026-12-14,
  * `docs/decisions/decisions.json`), and the gates measure an empty workspace rather than a sample herd
  * the gate never asked for. The click is deliberate, never a default the screen happens to carry.
+ * Step 3 names the farm and is left blank, so `SETUP_MODE_STEP` is the step that carries the choice,
+ * never a press count.
  */
-const SETUP_CONTINUE_STEPS = [1, 2] as const;
+const SETUP_MODE_STEP = 2;
 
 /**
  * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
@@ -207,19 +209,25 @@ export const finishGettingStarted = async (page: Page): Promise<boolean> => {
     .then(() => true)
     .catch(() => false);
   if (!shown) return false;
-  for (const step of SETUP_CONTINUE_STEPS) {
-    await page
-      .getByRole('button', { name: /^Continue$/ })
-      .click({ timeout: 15_000 })
-      .catch((error: unknown) => {
-        throw new Error(`could not leave Getting Started step ${step}: ${firstReadableLine(error)}`);
-      });
-  }
+  await page
+    .getByRole('button', { name: /^Continue$/ })
+    .click({ timeout: 15_000 })
+    .catch((error: unknown) => {
+      throw new Error(`could not leave Getting Started step 1: ${firstReadableLine(error)}`);
+    });
   await page
     .locator('input[name="getting-started-mode"][value="empty"]')
     .check({ timeout: 15_000 })
     .catch((error: unknown) => {
-      throw new Error(`could not choose the empty workspace on step 3: ${firstReadableLine(error)}`);
+      throw new Error(
+        `could not choose the empty workspace on step ${SETUP_MODE_STEP}: ${firstReadableLine(error)}`,
+      );
+    });
+  await page
+    .getByRole('button', { name: /^Continue$/ })
+    .click({ timeout: 15_000 })
+    .catch((error: unknown) => {
+      throw new Error(`could not leave Getting Started step ${SETUP_MODE_STEP}: ${firstReadableLine(error)}`);
     });
   await page
     .getByRole('button', { name: /^Finish setup$/ })
