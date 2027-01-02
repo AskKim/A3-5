@@ -54,6 +54,7 @@ folder's own rules below say what may import what.
 | `animalCsvConfig.ts` | The animal column schema and field mappings the CSV importer and exporter are configured with. |
 | `pedigreeOcrSummary.ts` | The pedigree card's six OCR fields — name, tattoo, birth date, registration number, breed, weight — as rules over the generic extractor in `@features/ocr-parser`. Its own module so the boot wiring does not import the hidden OCR module: load it at the click that runs a scan. |
 | `animalProfileSchema.ts` | The animal record schema: required fields, validation and the serialized profile shape. |
+| `enterOnceBridges.ts` | The shared "enter once" handoff seam (IDEA-256): builds labeled Owner, Vet, Emergency Contact and Backup Sitter lines, plus plain ledger and mileage payloads from a breeding fee, a show expense or trip, and a feed receipt, so modules and plugins reuse one contract instead of copying forms. Pure shapes and builders only; it owns no UI and writes nothing. |
 | `PlatformBridgeContext.tsx` | React context that gives every screen the platform bridge without threading it through props. |
 | `moduleReferenceTable.ts` | Raw Admin module reference data: each module's backing, evidence status, check author and hide effect, split from the module reference helper so chart helpers stay cheap to read. |
 
