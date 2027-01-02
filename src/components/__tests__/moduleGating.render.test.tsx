@@ -133,7 +133,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     youthProjectBooks: snapshot.youthProjectBooks ?? [],
     clientContacts: snapshot.clientContacts ?? [],
     waitlistEntries: snapshot.waitlistEntries ?? [],
-    animalReservations: snapshot.animalReservations ?? [],
+    animalReservations: snapshot.animalReservations ?? [],,
     woolHarvests: snapshot.woolHarvests ?? [],
     mileageLogs: snapshot.mileageLogs ?? [],
     journalEntries: snapshot.journalEntries ?? [],
@@ -592,6 +592,8 @@ const NON_ROUTE_MODULE_IDS = [
   'rescue-bundle',
   'withdrawal-poster',
   'scoped-cache-reset',
+  // No route: the Barn-Sitter sheet is a panel docked in Reports (T4-01).
+  'barn-sitter',
 ];
 
 function readWorkspaceRoutes(): string[] {
