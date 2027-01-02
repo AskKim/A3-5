@@ -25,6 +25,7 @@ export function useVoiceInput(onText: (text: string) => void): VoiceInputControl
       const w = typeof window !== 'undefined' ? (window as unknown as Record<string, unknown>) : null;
       return !!w && typeof (w.SpeechRecognition ?? w.webkitSpeechRecognition) === 'function';
     } catch {
+      // Locked-down hosts may throw while checking the API; report no support.
       return false;
     }
   });
