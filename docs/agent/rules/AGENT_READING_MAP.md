@@ -10,7 +10,7 @@ when you need them, the pages you can skip, and where each rule lives.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-24
+**Last-Edited:** 2027-01-02
 
 The runner loads `AGENTS.md` on its own. At startup, read `prompts/master_system_prompt.md`,
 `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, and open
@@ -40,15 +40,15 @@ larger than every source file in the project:
 | `KNOWLEDGE_BASE.md` | 1,366 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
 | `HUMAN_QUEUE.md` | 125,305 | `npm run owner:queue` |
-| `docs/agent/team/wire/chats.md` | 1,098,798 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
-| `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
-| `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
-| `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`tail -n 40 docs/agent/team/wire/casey.md`), never the whole author file |
-| `docs/agent/team/wire/dana.md` | 288,970 | read the newest lines only (`tail -n 40 docs/agent/team/wire/dana.md`), never the whole author file |
-| `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`tail -n 40 docs/agent/team/wire/frank.md`), never the whole author file |
-| `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
-| `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
-| `docs/agent/team/wire/terry.md` | 717 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
+| `docs/agent/team/wire/chats.md` | 1,098,798 | read the newest lines only (`head -n 40 docs/agent/team/wire/chats.md`, newest first), never the whole file |
+| `docs/agent/team/wire/bea.md` | 59,966 | read the newest lines only (`head -n 40 docs/agent/team/wire/bea.md`, newest first), never the whole author file |
+| `docs/agent/team/wire/bo.md` | 460,578 | read the newest lines only (`head -n 40 docs/agent/team/wire/bo.md`, newest first), never the whole author file |
+| `docs/agent/team/wire/casey.md` | 59,203 | read the newest lines only (`head -n 40 docs/agent/team/wire/casey.md`, newest first), never the whole author file |
+| `docs/agent/team/wire/dana.md` | 288,970 | read the newest lines only (`head -n 40 docs/agent/team/wire/dana.md`, newest first), never the whole author file |
+| `docs/agent/team/wire/frank.md` | 939 | read the newest lines only (`head -n 40 docs/agent/team/wire/frank.md`, newest first), never the whole author file |
+| `docs/agent/team/wire/jamie.md` | 717 | read the newest lines only (`head -n 40 docs/agent/team/wire/jamie.md`, newest first), never the whole author file |
+| `docs/agent/team/wire/nora.md` | 10,775 | read the newest lines only (`head -n 40 docs/agent/team/wire/nora.md`, newest first), never the whole author file |
+| `docs/agent/team/wire/terry.md` | 717 | read the newest lines only (`head -n 40 docs/agent/team/wire/terry.md`, newest first), never the whole author file |
 | `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
