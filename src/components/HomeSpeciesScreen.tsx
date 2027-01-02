@@ -500,7 +500,7 @@ export function HomeSpeciesScreen({
             <input
               id={onboardingInputId}
               type="text"
-              placeholder="e.g. Willow Creek Rabbitry"
+              placeholder="e.g. Willow Creek Farm"
               value={onboardingWorkspaceName}
               onChange={(e) => setOnboardingWorkspaceName(e.target.value)}
               className="flex-1 min-w-0 min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
