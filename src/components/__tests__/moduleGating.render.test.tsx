@@ -592,6 +592,8 @@ const NON_ROUTE_MODULE_IDS = [
   'rescue-bundle',
   'withdrawal-poster',
   'scoped-cache-reset',
+  // The for-sale showcase is opened from the herd screen, so it owns no route of its own.
+  'for-sale',
 ];
 
 function readWorkspaceRoutes(): string[] {
