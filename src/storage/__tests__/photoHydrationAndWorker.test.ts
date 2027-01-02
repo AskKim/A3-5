@@ -5,6 +5,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
+import { makeTestSnapshot } from './support/photoHydrationAndWorkerMocks';
 import {
   analyzePhotoStorageFootprintPure,
   OVERSIZED_PHOTO_BYTES_THRESHOLD,
@@ -42,117 +43,19 @@ import {
   resetArchiveWorkerForTests,
 } from '../offThreadWorkerClient';
 
-function makeTestSnapshot(): WorkspaceSnapshot {
-  const sample = makeCompactSampleSnapshot();
-  const settings = sample.settings;
-  const rabbitPhoto: AnimalPhoto = {
-    id: 'photo-rabbit-1',
-    species: 'Rabbit',
-    animalId: 'a-rabbit-1',
-    isPrimary: true,
-    sortOrder: 0,
-    caption: 'Front pose',
-    originalFileName: 'clover.jpg',
-    mimeType: 'image/png',
-    width: 1,
-    height: 1,
-    originalBytes: 1000,
-    storedBytes: 68,
-    thumbnailDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-    dataUrl:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-    createdAt: '2025-01-01T00:00:00.000Z',
-    updatedAt: '2025-01-01T00:00:00.000Z',
-  };
-  const goatPhoto: AnimalPhoto = {
-    id: 'photo-goat-1',
-    species: 'Goat',
-    animalId: 'a-goat-1',
-    isPrimary: true,
-    sortOrder: 0,
-    caption: 'Dairy stand',
-    originalFileName: 'daisy.jpg',
-    mimeType: 'image/png',
-    width: 1,
-    height: 1,
-    originalBytes: 1200,
-    storedBytes: 68,
-    thumbnailDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-    dataUrl:
-      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-    createdAt: '2025-01-01T00:00:00.000Z',
-    updatedAt: '2025-01-01T00:00:00.000Z',
-  };
-
-  return {
-    settings,
-    speciesProfiles: sample.speciesProfiles.slice(0, 2),
-    animals: [
-      {
-        id: 'a-rabbit-1',
-        species: 'Rabbit',
-        name: 'Clover',
-        tattoo: 'CLV1',
-        breed: 'Holland Lop',
-        variety: 'Broken Tort',
-        sex: 'Female',
-        birthDateIso: '2024-03-01',
-        sireId: '',
-        damId: '',
-        weightGrams: 1650,
-        status: 'Active',
-        archived: false,
-        needsAttention: false,
-        legsCount: 0,
-        registrationNumber: '',
-        grandChampionNumber: '',
-        cageLocation: 'R-1',
-        breederName: 'Tester',
-        ownerName: 'Tester',
-        genotype: [],
-        genotypeRaw: '',
-        notes: '',
-        createdAt: '2025-01-01T00:00:00.000Z',
-        updatedAt: '2025-01-01T00:00:00.000Z',
-      },
-      {
-        id: 'a-goat-1',
-        species: 'Goat',
-        name: 'Daisy',
-        tattoo: 'DSY1',
-        breed: 'Nigerian Dwarf',
-        variety: 'Chamoisee',
-        sex: 'Female',
-        birthDateIso: '2023-04-12',
-        sireId: '',
-        damId: '',
-        weightGrams: 28000,
-        status: 'Active',
-        archived: false,
-        needsAttention: false,
-        legsCount: 0,
-        registrationNumber: '',
-        grandChampionNumber: '',
-        cageLocation: 'G-1',
-        breederName: 'Tester',
-        ownerName: 'Tester',
-        genotype: [],
-        genotypeRaw: '',
-        notes: '',
-        createdAt: '2025-01-01T00:00:00.000Z',
-        updatedAt: '2025-01-01T00:00:00.000Z',
-      },
-    ],
-    animalPhotos: [rabbitPhoto, goatPhoto],
-    cages: [],
-    breedings: [],
-    tasks: [],
-    careLogs: [],
-    shows: [],
-    feedBatches: [],
-    feedAllocations: [],
-  };
-}
+vi.mock('../../domain/syncAndExports', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.sx()));
+vi.mock('../../domain/binder', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.bd()));
+vi.mock('../../domain/csvExport', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.cs()));
+vi.mock('../../domain/fullBinderPack', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.fb()));
+vi.mock('../../domain/barnSitterSheet', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.bs()));
+vi.mock('../../storage/crashLogger', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.cr()));
+vi.mock('../../storage/storageProtection', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.sp()));
+vi.mock('../../storage/localSyncChannels', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.ls()));
+vi.mock('../../storage/deviceCapabilityDetector', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.dc()));
+vi.mock('../../domain/backupStatus', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.bst()));
+vi.mock('@app/pedigreeAppWiring', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.aw()));
+vi.mock('../../domain/carrierGenetics', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.cg()));
+vi.mock('../../domain/geneticsEngine', () => import('./support/photoHydrationAndWorkerMocks').then((m) => m.ge()));
 
 function createSimpleOpfsMock() {
   const dirs = new Map<string, Map<string, Uint8Array>>();
