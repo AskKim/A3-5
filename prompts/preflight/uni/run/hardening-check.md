@@ -30,7 +30,7 @@
 # 3\. Re-verify §9, one line per property
 
 1. **Origins** — re-run the origin census over `src/`, `public/` and `index.html` and diff it against §4. A new origin is `[HIGH]` unless it is a synthetic placeholder, and it is `[HIGH]` with no exceptions if it is a font, script, style, analytics or tracker host.
-2. **No third-party resource load** — `fonts.googleapis.com`, `fonts.gstatic.com`, `google-analytics`, `googletagmanager`, `cdn.jsdelivr`, `unpkg.com`, `sentry`, `hotjar`, `mixpanel` in tracked source is `[CRIT]`. The brand faces are self-hosted (`public/fonts/`) and precached; a CDN reference proves the exception came back.
+2. **No third-party resource load** — `fonts.googleapis.com`, `fonts.gstatic.com`, `google-analytics`, `googletagmanager`, `cdn.jsdelivr`, `unpkg.com`, `sentry`, `hotjar`, `mixpanel` in tracked source is `[CRIT]`. The brand faces are self-hosted (`public/fonts/`); they are not precached (Kim 2026-01-02), so a CDN reference proves the exception came back.
 3. **Sink budget** — recount `innerHTML` / `dangerouslySetInnerHTML` / `document.write` / `outerHTML` outside tests. Growth past §5's number is `[HIGH]` until §5 records the file and the escaping used. A new sink that interpolates an owner-entered or imported string without escaping is `[CRIT]`.
 4. **Parsers** — compare `src/domain/importers/`, `parseWorkspaceBackupJson`, the ZIP readers and the share-target POST body against §6. An unlisted parser is `[WARN]`; an unlisted parser that writes to the store without a size/depth bound is `[HIGH]`.
 5. **Archive path rule** — for every ZIP reader, confirm extracted entries resolve inside the destination (reject absolute paths and `..` segments). A missing guard is `[CRIT]` (zip-slip).

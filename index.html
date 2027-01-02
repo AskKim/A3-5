@@ -271,8 +271,9 @@
       }
     </script>
     <!-- PRERENDER_JSONLD_END -->
-    <!-- Brand faces are self-hosted (public/fonts/, SIL OFL 1.1) and precached by the service worker.
-         Only the two faces painted on first run are preloaded; the mono face loads on demand. -->
+    <!-- Brand faces are self-hosted (public/fonts/, SIL OFL 1.1); the service worker does not precache
+         them (Kim 2026-01-02), so the page loads them when online and offline falls back to system
+         fonts. Only the two faces painted on first run are preloaded; the mono face loads on demand. -->
     <link
       rel="preload"
       href="/fonts/plus-jakarta-sans-latin.woff2"

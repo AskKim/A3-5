@@ -16,8 +16,9 @@
  *    Every emitted file is precached except the twelve prerendered screen pages: they are served for
  *    crawlers, which are online, and an offline open of a screen uses the landing shell instead.
  * 3. the navigation fallback with the same denylist as before,
- * 4. nothing cross-origin: the brand faces are self-hosted in `public/fonts/` and arrive through the
- *    precache, so no font CDN is contacted and no runtime font cache is registered.
+ * 4. nothing cross-origin: the brand faces are self-hosted in `public/fonts/` and are loaded when
+ *    online (no font CDN is contacted); they are not precached, so offline the browser falls back to
+ *    its system fonts. No runtime font cache is registered.
  *
  * A shared file is parked in the Cache API rather than IndexedDB: a service worker cannot reach the
  * page's database, but both sides can open the same cache. The port reads and deletes those entries,

@@ -98,7 +98,7 @@ loader. Keeper boot now measures 23 chunks / 1,200 KiB, with 127 precache entrie
 API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients and redirects to the
 import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
 same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
-cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `social-card.png`,
+cached: fonts are self-hosted and loaded when online, not precached (Kim 2026-01-02). `globIgnores` excludes install screenshots, `social-card.png`,
 `splash/**` (iOS launch plates the app never fetches), `privacy.html`, `desktop-print.html`/`.js`,
 `ocr/**` (6.8 MiB fetched on first scan), and the prerendered screen pages (`<screen>/index.html`):
 those pages are served for crawlers, which are online, so they are not precached — an offline cold

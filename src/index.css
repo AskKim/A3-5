@@ -46,8 +46,8 @@
 }
 
 /* Self-hosted brand faces (SIL OFL 1.1): public/fonts/*.woff2, licence text in public/fonts/OFL.txt.
-   No font CDN is contacted at runtime; the files are precached by the service worker, so the first
-   offline launch renders in the brand faces rather than the fallback stack. The `unicode-range` is
+   No font CDN is contacted at runtime; the files are not precached (Kim 2026-01-02), so the first
+   offline launch renders in the fallback stack while the brand faces load when online. The `unicode-range` is
    the latin subset the files actually contain: without it a Cyrillic or CJK name would be claimed by
    these faces and render as tofu instead of falling through to Georgia / the platform stack. */
 @font-face {

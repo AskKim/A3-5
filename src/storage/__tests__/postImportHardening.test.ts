@@ -278,7 +278,7 @@ describe('IMP-052 — Pure binaryEncoding helpers, dialog counter, and index.htm
     const bootGuard = fs.readFileSync(path.resolve(process.cwd(), 'public/boot/guard.js'), 'utf8');
     expect(bootGuard).toContain('indexedDbAvailable');
     expect(html).not.toMatch(/missingCritical\.push\(['"]IndexedDB['"]\)/);
-    // No font CDN is contacted: the three faces ship in public/fonts/ and are precached.
+    // No font CDN is contacted: the three faces ship in public/fonts/ (self-hosted, not precached).
     expect(html).not.toMatch(/fonts\.(?:googleapis|gstatic)\.com/);
     expect(html).not.toContain('media="print"');
     expect(html).toContain('/fonts/plus-jakarta-sans-latin.woff2');
