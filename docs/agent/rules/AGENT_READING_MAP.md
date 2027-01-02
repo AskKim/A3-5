@@ -16,7 +16,8 @@ The runner loads `AGENTS.md` on its own. At startup, read `prompts/master_system
 `docs/user-terms/USER_TERMS.md` and `docs/user-terms/HOUSEKEEPING.md` in full, once each, and open
 `docs/agent/rules/GUARDRAILS.md` now; read `docs/user-terms/LANDING.md` before queuing and
 `docs/agent/platforms/freebuff.md` §5 before saving. Run `npm run rules:load` once per session: it
-hashes all six files and writes a receipt. Do not open a file again once read.
+hashes the five startup files and writes a receipt; `npm run rules:load -- --landing` hashes
+`docs/user-terms/LANDING.md` into its own receipt before queuing. Do not open a file again once read.
 A Gemini session opens `GEMINI.md` directly. Freebuff does not load `FREEBUFF.md` on its own: a Freebuff chat opens it once when it follows the platform-file line in `AGENTS.md` §1, and holds it for the Freebuff delta alone.
 
 ## 1. Read these pages only when they apply
@@ -59,8 +60,7 @@ larger than every source file in the project:
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
-`docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
-bundle.
+`android-wrapper/` on an import-only boot, and `dist/` — read the source, not the bundle.
 
 ## 3. Where each rule actually lives
 
@@ -73,9 +73,9 @@ bundle.
 | Poll read list (lesson 11) | [`POLL_LIST.md`](./POLL_LIST.md) — no automated check today |
 | Generated files, ids and merges | [`AGENT_RULES_GENERATED_FILES.md`](../../AGENT_RULES_GENERATED_FILES.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
-| Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
+| Writing a new module: how its code leaves the build when hidden | `src/app/moduleSharedCode.ts` header (route stub, payload, build stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none); id tables live in `src/app/moduleHiderIds.ts` |
 | Team folder: what each team page is for | [`docs/agent/team/README.md`](../team/README.md) |
-| Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md), `npm run verify:ask` |
+| Ask line: questions and answers, one file per author | [`docs/agent/team/ASK.md`](../team/ASK.md), `npm run ask:index -- --check` |
 | Decisions already settled, with their reasons | [`docs/decisions/decisions.json`](../../decisions/decisions.json), `npm run verify:decisions` |
 | Files a chat holds before opening a gate, chunk budget, merge train or plan | [`docs/agent/team/HANDS_OFF.md`](../team/HANDS_OFF.md) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
