@@ -54,7 +54,7 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy();
     expect(
       screen.getByText(
-        'If the browser cleared this site\'s data, the only copy left is a backup you saved outside the browser.'
+        'If the browser cleared this site\'s data, the only copy left is a backup you saved elsewhere.'
       )
     ).toBeTruthy();
     expect(

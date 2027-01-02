@@ -169,7 +169,7 @@ export function WelcomeBackPanel({
         <>
           <p className={SHARED_CLASS_2}>
             If the browser cleared this site's data, the only copy left is a backup you saved
-            outside the browser.
+            elsewhere.
           </p>
           <p className="text-xs font-semibold">What happened?</p>
           <div className="grid gap-2" role="group" aria-label="What happened?">

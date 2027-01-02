@@ -1471,10 +1471,7 @@ export default defineConfig(() => {
                 // `backupSafetyCheck` and its card ride here too: they trim the largest keeper
                 // chunk (ImportExportHubScreen) into the existing backup chunk with no new chunk
                 // and no new static edge.
-                // `installerBuilds` (the Help a Friend check) rides here too: it loads only on an
-                // explicit tap from the existing Getting Started chunk and shares this chunk's
-                // foundations and storage-protection edges, so no chunk or precache entry joins.
-                test: /[\\/]src[\\/](?:app[\\/](?:backupNowAction|installerBuilds)\.ts|domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels|backupSafetyCheck)\.ts|components[\\/](?:herd[\\/]ThermalLabelPresetChips|backup[\\/]BackupSafetyCheckCard)\.tsx)|[\\/]node_modules[\\/]@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream|qr-codes[\\/]src[\\/]thermalCageCard|binder[\\/]src[\\/]themePaletteBinder)\.ts$/,
+                test: /[\\/]src[\\/](?:app[\\/]backupNowAction\.ts|domain[\\/](?:syncAndExports(?:[\\/](?!thermalCageCard\.ts$)[A-Za-z0-9]+)?|syncAndExports[\\/]thermalCageCard\.ts|syncExportBuilders|backupVault|backupVaultMerge(?:[\\/][A-Za-z0-9]+)?|binder|binderSections(?:[\\/][A-Za-z0-9]+)?|breedingPairingEdit|csvExport|themePaletteBinder|workspaceBackupParsing(?:[\\/][A-Za-z0-9]+)?|workspaceBackupHeader|formatTags|vaultKindLabels|backupSafetyCheck)\.ts|components[\\/](?:herd[\\/]ThermalLabelPresetChips|backup[\\/]BackupSafetyCheckCard)\.tsx)|[\\/]node_modules[\\/]@askkim[\\/](?:offline-pwa-engine[\\/]src[\\/]engine[\\/]primitives[\\/]jsonStream|qr-codes[\\/]src[\\/]thermalCageCard|binder[\\/]src[\\/]themePaletteBinder)\.ts$/,
                 includeDependenciesRecursively: false,
                 priority: 12,
               },

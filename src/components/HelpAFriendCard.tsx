@@ -26,8 +26,13 @@ export function HelpAFriendCard({ onBack }: { onBack: () => void }) {
     setBusy(true);
     setStatus(null);
     try {
-      const { fetchInstallerBuilds } = await import('../app/installerBuilds');
-      const snap = await fetchInstallerBuilds();
+      // The dev preview already ships the Admin host and its installer-build reader in one
+      // existing chunk, so reuse it there; a keeper build loads the public reader on its own.
+      const adminActive =
+        typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active';
+      const snap = adminActive
+        ? await (await import('../app/adminViewHost')).buildAdminInstallerBuildsPageServices().fetchBuilds()
+        : await (await import('../app/installerBuilds')).fetchInstallerBuilds();
       if (!snap.ok) {
         setStatus(snap.message);
       } else {
@@ -54,7 +59,7 @@ export function HelpAFriendCard({ onBack }: { onBack: () => void }) {
         <p className="text-sm font-semibold">Help a Friend Get Started</p>
         <ol className="list-decimal pl-5 space-y-1 text-xs leading-relaxed">
           <li>
-            Open this address in a browser on the friend&apos;s phone or computer:{' '}
+            Open this address on the friend&apos;s phone or computer:{' '}
             <span className="font-mono break-all">{address}</span>
           </li>
           <li>
@@ -66,7 +71,7 @@ export function HelpAFriendCard({ onBack }: { onBack: () => void }) {
             Follow Getting Started: choose Rabbit, then a sample herd or an empty workspace, then
             name the farm.
           </li>
-          <li>Everything stays on that device. Nothing is uploaded and no account is needed.</li>
+          <li>Everything stays on that device. No upload and no account.</li>
           <li>To move records later, save a backup file and open it on the new device.</li>
         </ol>
       </div>
