@@ -78,7 +78,7 @@ export function SpeciesShowsList({
   return (
     <>
                 {shows.length === 0 ? (
-                  <p className="text-base text-[var(--workspace-muted)]">
+                  <p className="text-xs text-[var(--workspace-muted)]">
                     No shows scheduled. Click &ldquo;Add Show&rdquo; to track entries, placements,
                     awards, judge notes, and E-Leg certificates.
                   </p>
@@ -106,19 +106,19 @@ export function SpeciesShowsList({
                           <div className="flex items-start justify-between gap-2 shw-r">
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-base font-semibold">{s.name}</span>
+                                <span className="text-sm font-semibold">{s.name}</span>
                                 {totalLegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-base font-semibold">
+                                  <span className="px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono text-xs font-semibold">
                                     Show total: {formatLegCount(totalLegsInShow)}
                                   </span>
                                 )}
                                 {totalELegsInShow > 0 && (
-                                  <span className="px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] font-mono text-base">
+                                  <span className="px-1.5 py-0.5 rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] font-mono text-xs">
                                     {totalELegsInShow} E-Leg Vault
                                   </span>
                                 )}
                               </div>
-                              <div className="text-base text-[var(--workspace-muted)]">
+                              <div className="text-xs text-[var(--workspace-muted)]">
                                 {s.sanctioningBody} · {formatReadableDate(s.eventDateIso)}
                                 {s.location ? ` · ${s.location}` : ''}
                                 {s.entryDeadlineIso
@@ -126,7 +126,7 @@ export function SpeciesShowsList({
                                   : ''}
                               </div>
                               {s.notes && (
-                                <p className="text-base text-[var(--workspace-muted)] mt-0.5">
+                                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                                   {s.notes}
                                 </p>
                               )}
@@ -136,7 +136,7 @@ export function SpeciesShowsList({
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'entry_form')}
                                 title="Preview, print, or email ARBA Show Entry Form"
-                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Entry Form</span>
@@ -145,7 +145,7 @@ export function SpeciesShowsList({
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'remark_cards')}
                                 title="Print 4-up or 1-up Show Remark Cards"
-                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Remark Cards</span>
@@ -153,7 +153,7 @@ export function SpeciesShowsList({
                               <button
                                 type="button"
                                 onClick={() => onEditShow(s)}
-                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Results</span>
@@ -170,7 +170,7 @@ export function SpeciesShowsList({
                                   onDeleteShow(s.id);
                                 }}
                                 aria-label={`Remove ${s.name}`}
-                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-base font-medium inline-flex flex-wrap items-center gap-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                                className="min-h-[44px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Remove</span>
@@ -181,14 +181,14 @@ export function SpeciesShowsList({
                           {deleteBlocked?.showId === s.id && (
                             <p
                               role="alert"
-                              className="text-base font-medium text-[var(--workspace-danger)]"
+                              className="text-sm font-medium text-[var(--workspace-danger)]"
                             >
                               {deleteBlocked.message}
                             </p>
                           )}
 
                           {mergedIds.length === 0 && (
-                            <p className="text-base text-[var(--workspace-muted)]">
+                            <p className="text-xs text-[var(--workspace-muted)]">
                               No animals are entered in this show yet. Press Results to add them.
                             </p>
                           )}
@@ -205,7 +205,7 @@ export function SpeciesShowsList({
                                 return (
                                   <div
                                     key={animalId}
-                                    className="px-2.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base space-y-1"
+                                    className="px-2.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1"
                                   >
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                       <button
@@ -219,37 +219,37 @@ export function SpeciesShowsList({
                                       </button>
                                       <div className="flex flex-wrap items-center gap-1.5">
                                         {currentLegs !== null && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-base">
+                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-xs">
                                             {formatLegCount(currentLegs)}
                                           </span>
                                         )}
                                         {res?.classPlacement && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-base">
+                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-sm">
                                             {res.classPlacement}
                                           </span>
                                         )}
                                         {res?.awards.map((code) => (
                                           <span
                                             key={code}
-                                            className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-base"
+                                            className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-xs"
                                           >
                                             {code}
                                           </span>
                                         ))}
                                         {(res?.legsEarned ?? 0) > 0 && (
-                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-base">
+                                          <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-xs">
                                             +{formatLegCount(res?.legsEarned ?? 0)}
                                           </span>
                                         )}
                                         {(res?.pointsEarned ?? 0) > 0 && (
-                                          <span className="font-mono text-base text-[var(--workspace-muted)]">
+                                          <span className="font-mono text-xs text-[var(--workspace-muted)]">
                                             {res?.pointsEarned ?? 0} pts
                                           </span>
                                         )}
                                       </div>
                                     </div>
                                     {(res?.judgeName || res?.judgeNotes || res?.legCertificateNumber) && (
-                                      <div className="text-base text-[var(--workspace-muted)]">
+                                      <div className="text-xs text-[var(--workspace-muted)]">
                                         {res.judgeName ? `Judge: ${res.judgeName}` : ''}
                                         {res.judgeName && res.legCertificateNumber ? ' · ' : ''}
                                         {res.legCertificateNumber

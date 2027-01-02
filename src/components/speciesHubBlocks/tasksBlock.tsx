@@ -25,6 +25,7 @@ import { SpeciesTaskListPrintButton } from '../speciesDashboard/SpeciesTaskListP
 import { NewTaskForm } from '../speciesDashboard/NewTaskForm';
 import { BirthCheckoffTray, TaskQuickCheckoff, WeaningTray } from '../speciesDashboard/TaskCheckoffTray';
 import { TaskRowActions, TaskRowHeader } from '../speciesDashboard/TaskRowChrome';
+import { BackupReminderTaskRow } from '../tasks/BackupReminderTaskRow';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { ActionNotice } from '../ActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
@@ -94,6 +95,7 @@ export function renderTasksBlock(
     onDismissSyncConflict,
     onExportTaskToCalendar,
     onResolveSyncConflict,
+    onOpenImportExportHub,
     openTasksCount,
     quickBirthDateIso,
     setQuickBirthDateIso,
@@ -111,6 +113,7 @@ export function renderTasksBlock(
     settings,
     showNewTaskForm,
     setShowNewTaskForm,
+    snapshot,
     submitTask,
     syncConflicts,
     syncOperations,
@@ -135,99 +138,106 @@ export function renderTasksBlock(
               return (
                 <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
                   <HubCardHeader
+                    reorderControls={renderReorderControls()}
                     actions={
-                      <>
-                        {renderReorderControls()}
-                        <div
-                          role="group"
-                          aria-label="Task view mode"
-                          className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
-                        >
+                      <div className="w-full flex flex-col gap-1.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {taskViewMode === 'list' && (
+                            <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                              <button
+                                type="button"
+                                aria-pressed={taskFilter === 'open'}
+                                onClick={() => setTaskFilter('open')}
+                                className={`min-h-8 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                                  taskFilter === 'open'
+                                    ? SHARED_CLASS_4
+                                    : 'text-[var(--workspace-muted)]'
+                                }`}
+                              >
+                                Open ({openTasksCount})
+                              </button>
+                              <button
+                                type="button"
+                                aria-pressed={taskFilter === 'completed'}
+                                onClick={() => setTaskFilter('completed')}
+                                className={`min-h-8 px-2 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap ${
+                                  taskFilter === 'completed'
+                                    ? SHARED_CLASS_4
+                                    : 'text-[var(--workspace-muted)]'
+                                }`}
+                              >
+                                Done ({tasks.length - openTasksCount})
+                              </button>
+                            </div>
+                          )}
                           <button
                             type="button"
-                            onClick={() => setTaskViewMode('list')}
-                            aria-pressed={taskViewMode === 'list'}
-                            title="Compact Task Checklist"
-                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                              taskViewMode === 'list'
-                                ? SHARED_CLASS_3
-                                : SHARED_CLASS_5
-                            }`}
+                            aria-expanded={showNewTaskForm}
+                            onClick={() => setShowNewTaskForm((v) => !v)}
+                            className="min-h-8 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                           >
-                            <List className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>List</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setTaskViewMode('gantt')}
-                            aria-pressed={taskViewMode === 'gantt'}
-                            title={
-                              isAppRouteEnabled('p2p-sync')
-                                ? 'Interactive Scheduler Gantt & LAN P2P Sync'
-                                : 'Interactive Scheduler Gantt'
-                            }
-                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                              taskViewMode === 'gantt'
-                                ? SHARED_CLASS_3
-                                : SHARED_CLASS_5
-                            }`}
-                          >
-                            <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Gantt</span>
+                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                            Add Task
                           </button>
                         </div>
-                        <SpeciesTaskListPrintButton
-                          tasks={tasks}
-                          speciesProfile={speciesProfile}
-                          settings={settings}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setClearOutdatedConfirmOpen(true)}
-                          disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
-                          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
-                        >
-                          Clear outdated and overdue tasks
-                        </button>
-                        {taskViewMode === 'list' && (
-                          <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <div
+                            role="group"
+                            aria-label="Task view mode"
+                            className="inline-flex gap-0.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+                          >
                             <button
                               type="button"
-                              aria-pressed={taskFilter === 'open'}
-                              onClick={() => setTaskFilter('open')}
-                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                                taskFilter === 'open'
-                                  ? SHARED_CLASS_4
-                                  : 'text-[var(--workspace-muted)]'
+                              onClick={() => setTaskViewMode('list')}
+                              aria-pressed={taskViewMode === 'list'}
+                              title="Compact Task Checklist"
+                              className={`min-h-8 px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                                taskViewMode === 'list'
+                                  ? SHARED_CLASS_3
+                                  : SHARED_CLASS_5
                               }`}
                             >
-                              Open ({openTasksCount})
+                              <List className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>List</span>
                             </button>
                             <button
                               type="button"
-                              aria-pressed={taskFilter === 'completed'}
-                              onClick={() => setTaskFilter('completed')}
-                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                                taskFilter === 'completed'
-                                  ? SHARED_CLASS_4
-                                  : 'text-[var(--workspace-muted)]'
+                              onClick={() => setTaskViewMode('gantt')}
+                              aria-pressed={taskViewMode === 'gantt'}
+                              title={
+                                isAppRouteEnabled('p2p-sync')
+                                  ? 'Interactive Scheduler Gantt & LAN P2P Sync'
+                                  : 'Interactive Scheduler Gantt'
+                              }
+                              className={`min-h-8 px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
+                                taskViewMode === 'gantt'
+                                  ? SHARED_CLASS_3
+                                  : SHARED_CLASS_5
                               }`}
                             >
-                              Done ({tasks.length - openTasksCount})
+                              <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Gantt</span>
                             </button>
                           </div>
-                        )}
-
-                        <button
-                          type="button"
-                          aria-expanded={showNewTaskForm}
-                          onClick={() => setShowNewTaskForm((v) => !v)}
-                          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-                        >
-                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                          Add Task
-                        </button>
-                      </>
+                          <SpeciesTaskListPrintButton
+                            tasks={tasks}
+                            speciesProfile={speciesProfile}
+                            settings={settings}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setClearOutdatedConfirmOpen(true)}
+                            disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
+                            aria-label="Clear outdated and overdue tasks"
+                            title="Clear outdated and overdue tasks"
+                            className="min-h-8 px-2 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
+                          >
+                            {outdatedTasks.length > 0
+                              ? `Clear overdue (${outdatedTasks.length})`
+                              : 'Clear overdue'}
+                          </button>
+                        </div>
+                      </div>
                     }
                   >
                     <div className="flex items-center gap-1.5">
@@ -335,14 +345,27 @@ export function renderTasksBlock(
                         />
                       </Suspense>
                     </RouteErrorBoundary>
-                  ) : displayTasks.length === 0 ? (
-                    <p className="text-sm text-[var(--workspace-muted)] py-3">
-                      {taskFilter === 'open'
-                        ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up. Press Add Task above to add one.`
-                        : 'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'}
-                    </p>
                   ) : (
-                    <div className="divide-y divide-[var(--workspace-border)]">
+                    <>
+                      {taskFilter === 'open' && snapshot && (
+                        <BackupReminderTaskRow
+                          compact
+                          snapshot={snapshot}
+                          backupStatus={store.backupStatus}
+                          hydrateSnapshotForExport={store.hydrateSnapshotForExport}
+                          recordBackupExport={store.recordBackupExport}
+                          onSnoozeBackupReminder={store.snoozeBackupReminder}
+                          onOpenImportExportHub={onOpenImportExportHub}
+                        />
+                      )}
+                      {displayTasks.length === 0 ? (
+                        <p className="text-sm text-[var(--workspace-muted)] py-3">
+                          {taskFilter === 'open'
+                            ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up. Press Add Task above to add one.`
+                            : 'No completed tasks yet. Add a task above and tick it off when it is done, and it will show here.'}
+                        </p>
+                      ) : (
+                        <div className="divide-y divide-[var(--workspace-border)]">
                       {displayTasks.map((baseTask) => {
                         const t = heldDoneTasks[baseTask.id] ?? baseTask;
                         const isOverdue = !t.completed && t.dueDateIso && t.dueDateIso < today;
@@ -382,13 +405,13 @@ export function renderTasksBlock(
                           <div
                             key={t.id}
                             id={`pedigree-task-${t.id}`}
-                            className={`py-3 first:pt-1 last:pb-1 space-y-2 transition-colors ${
+                            className={`py-2.5 first:pt-1 last:pb-1 space-y-1.5 transition-colors ${
                               isHighlighted
                                 ? 'rounded-xl px-2.5 -mx-2.5 bg-[var(--workspace-sage)]/10 ring-2 ring-[var(--workspace-sage)]'
                                 : ''
                             }`}
                           >
-                            <div className="hub-task-row flex flex-col sm:flex-row items-stretch sm:items-start justify-between gap-2 sm:gap-3">
+                            <div className="hub-task-row flex flex-row items-center justify-between gap-2 min-w-0">
                               <TaskRowHeader
                                 task={t}
                                 displayTitle={displayTitle}
@@ -680,6 +703,8 @@ export function renderTasksBlock(
                         );
                       })}
                     </div>
+                      )}
+                    </>
                   )}
                   <SaveFailureNotice scope="tasks" />
                 </section>

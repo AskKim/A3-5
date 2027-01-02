@@ -246,96 +246,90 @@ export function HomeSpeciesCardAlerts(
 
                   {/* Due / Overdue Tasks Alert (only shown when non-ignored tasks are due/overdue) */}
                   {showDueTaskAlert && (
-                    <div className={ALERT_BOX}>
-                      <div className="flex items-start gap-2">
-                        <AlertTriangle
-                          className={ALERT_ICON}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2 min-w-0">
-                            <div className={`${ALERT_TITLE} min-w-0 truncate`}>
+                    <div className={`hs-box ${ALERT_BOX}`}>
+                      <div className="hs-alert flex items-start justify-between gap-2">
+                        <div className={ALERT_ROW}>
+                          <AlertTriangle
+                            className={ALERT_ICON}
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
+                            <div className={ALERT_TITLE}>
                               {dueTasks.length} Due / Overdue Task
                               {dueTasks.length === 1 ? '' : 's'}
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => onOpenSpecies(sp.name, 'tasks')}
-                              aria-label={`Go to ${sp.name} tasks`}
-                              className="min-h-[28px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-bold whitespace-nowrap shrink-0"
-                            >
-                              Tasks →
-                            </button>
-                          </div>
-                          {/* One line per task on mobile: the animal matters most, so it leads
-                              and never truncates first; the (possibly keeper-written, wildly
-                              long) task title takes the ellipsis. Animal shows by ear number
-                              when the keeper's calendar setting says so, else by name. */}
-                          <div className="mt-1 space-y-0.5 border-l-2 border-[var(--workspace-terracotta)]/70 pl-2 text-[11px] text-[var(--workspace-muted)]">
-                            {dueTasks.slice(0, 2).map((t) => {
-                              const linkedAnimal = t.linkedAnimalId
-                                ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
-                                : undefined;
-                              const status = linkedAnimalStatusLabel(linkedAnimal);
-                              const label = formatSystemTaskTitle(
-                                t,
-                                snapshot.settings.calendarSync,
-                                {
-                                  animals: snapshot.animals,
-                                  breedings: snapshot.breedings,
-                                  speciesProfiles: snapshot.speciesProfiles,
+                            <ul className="mt-1 space-y-0.5 border-l-2 border-[var(--workspace-terracotta)]/70 pl-2 text-[11px] text-[var(--workspace-muted)]">
+                              {dueTasks.slice(0, 2).map((t) => {
+                                const linkedAnimal = t.linkedAnimalId
+                                  ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
+                                  : undefined;
+                                const status = linkedAnimalStatusLabel(linkedAnimal);
+                                const label = formatSystemTaskTitle(
+                                  t,
+                                  snapshot.settings.calendarSync,
+                                  {
+                                    animals: snapshot.animals,
+                                    breedings: snapshot.breedings,
+                                    speciesProfiles: snapshot.speciesProfiles,
+                                  }
+                                );
+                                const cal = snapshot.settings.calendarSync;
+                                const ear = (linkedAnimal?.tattoo || '').trim();
+                                let animalToken =
+                                  cal?.includeAnimalName === false && ear
+                                    ? ear
+                                    : (linkedAnimal?.name || t.linkedAnimalName || '').trim();
+                                const prefix = (sp.defaultAnimalPrefix || '').trim();
+                                if (
+                                  animalToken &&
+                                  cal?.includeAnimalPrefix === false &&
+                                  prefix &&
+                                  animalToken.toLowerCase().startsWith(prefix.toLowerCase())
+                                ) {
+                                  animalToken = animalToken.slice(prefix.length).trim();
                                 }
-                              );
-                              const cal = snapshot.settings.calendarSync;
-                              const ear = (linkedAnimal?.tattoo || '').trim();
-                              let animalToken =
-                                cal?.includeAnimalName === false && ear
-                                  ? ear
-                                  : (linkedAnimal?.name || t.linkedAnimalName || '').trim();
-                              const prefix = (sp.defaultAnimalPrefix || '').trim();
-                              if (
-                                animalToken &&
-                                cal?.includeAnimalPrefix === false &&
-                                prefix &&
-                                animalToken.toLowerCase().startsWith(prefix.toLowerCase())
-                              ) {
-                                animalToken = animalToken.slice(prefix.length).trim();
-                              }
-                              let shortTitle = label;
-                              for (const raw of [linkedAnimal?.name, t.linkedAnimalName, ear]) {
-                                if (raw?.trim()) {
-                                  shortTitle = shortTitle.split(raw.trim()).join(' ');
+                                let shortTitle = label;
+                                for (const raw of [linkedAnimal?.name, t.linkedAnimalName, ear]) {
+                                  if (raw?.trim()) {
+                                    shortTitle = shortTitle.split(raw.trim()).join(' ');
+                                  }
                                 }
-                              }
-                              shortTitle = shortTitle
-                                .replace(/\s+/g, ' ')
-                                .replace(/^[\s:·—-]+|[\s:·—-]+$/g, '')
-                                .trim();
-                              const full = status ? `${label} (${status})` : label;
-                              return (
-                                <div
-                                  key={t.id}
-                                  title={full}
-                                  className="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap overflow-hidden"
-                                >
-                                  {animalToken && (
-                                    <span className="font-semibold text-[var(--workspace-ink)] shrink-0 max-w-[60%] min-w-0 truncate">
-                                      {animalToken}
-                                      {status ? ` (${status})` : ''}
-                                    </span>
-                                  )}
-                                  <span className="min-w-0 flex-1 truncate">
-                                    {animalToken && shortTitle ? '— ' : ''}
+                                shortTitle = shortTitle
+                                  .replace(/\s+/g, ' ')
+                                  .replace(/^[\s:·—-]+|[\s:·—-]+$/g, '')
+                                  .trim();
+                                const full = status ? `${label} (${status})` : label;
+                                return (
+                                  <li
+                                    key={t.id}
+                                    title={full}
+                                    className="break-words"
+                                  >
+                                    {animalToken && (
+                                      <span className="font-semibold text-[var(--workspace-ink)]">
+                                        {animalToken}
+                                        {status ? ` (${status})` : ''}
+                                      </span>
+                                    )}
+                                    {animalToken && shortTitle ? ' — ' : ''}
                                     {shortTitle || (!animalToken ? label : '')}
-                                  </span>
-                                </div>
-                              );
-                            })}
-                            {dueTasks.length > 2 ? (
-                              <div>+{dueTasks.length - 2} more</div>
-                            ) : null}
+                                  </li>
+                                );
+                              })}
+                              {dueTasks.length > 2 ? (
+                                <li>+{dueTasks.length - 2} more</li>
+                              ) : null}
+                            </ul>
                           </div>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(sp.name, 'tasks')}
+                          aria-label={`Go to ${sp.name} tasks`}
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
+                        >
+                          Tasks →
+                        </button>
                       </div>
                     </div>
                   )}

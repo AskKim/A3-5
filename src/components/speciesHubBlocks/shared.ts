@@ -116,6 +116,7 @@ export interface SpeciesHubBlockDeps {
   onMoveHubBlock: ReturnType<typeof bindSpeciesDashboardActions>['onMoveHubBlock'];
   onNavigate: SpeciesDashboardStoreProps['onNavigate'];
   onOpenAnimal: SpeciesDashboardStoreProps['onOpenAnimal'];
+  onOpenImportExportHub?: SpeciesDashboardStoreProps['onOpenImportExportHub'];
   /** `undefined` when the `shows` module is hidden: the block then keeps its counts, not its door. */
   onOpenShows?: () => void;
   onResolveSyncConflict: () => Promise<void>;
@@ -156,6 +157,7 @@ export interface SpeciesHubBlockDeps {
   showNewTaskForm: boolean;
   setShowNewTaskForm: React.Dispatch<React.SetStateAction<boolean>>;
   shows: SpeciesDashboardStoreProps['activeData']['shows'];
+  snapshot?: SpeciesDashboardStoreProps['snapshot'];
   speciesProfile: SpeciesDashboardStoreProps['activeData']['speciesProfile'];
   stalePostBirthByBreedingId: Map<string, number>;
   store: SpeciesDashboardStoreProps['store'];

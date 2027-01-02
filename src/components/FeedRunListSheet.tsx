@@ -7,7 +7,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * WO-119 lazy sheet. Loaded through dynamic `import()` from `FeedLedgerScreen` and
- * `SpeciesMemoScreen`, folded into the excluded `DailyBarnWrapUpSheet` lazy chunk in
+ * `SpeciesMemoScreen`, kept in the excluded `FeedRunListSheet` lazy chunk in
  * `vite.config.ts`, so it never enters the service-worker precache. It reads data only: it never
  * clears the memo, never unpins a Memo item, writes no storage and makes no network call.
  */

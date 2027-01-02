@@ -42,9 +42,13 @@ import {
 
 import { isModulePanelOn } from '../../app/moduleHiderIds';
 
-import { AnimalEditorModal } from './../AnimalEditorModal';
+import { type ComponentProps, Suspense } from 'react';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
+import { LazyPrintPreviewModal } from './../LazyPrintPreviewModal';
 
-import { PrintPreviewModal } from './../PrintPreviewModal';
+const AnimalEditorModal = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./../AnimalEditorModal')['AnimalEditorModal']>
+>(() => import('./../AnimalEditorModal'), 'AnimalEditorModal', 'Animal editor');
 import { DialogShell } from './../DialogShell';
 import { SampleParentWarning } from './../SampleParentWarning';
 import { useTodayDateIso } from '../../hooks/useTodayDateIso';
@@ -227,29 +231,33 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
       )}
 
       {creatingParentSlot && (
-        <AnimalEditorModal
-          initialAnimal={null}
-          speciesProfile={speciesProfile}
-          speciesAnimals={animals}
-          speciesCages={cages}
-          preferredUnit={resolveSpeciesWeightUnit(speciesProfile, settings)}
-          currencyCode={settings.currencyCode}
-          optimizationPresetId={settings.imageOptimizationPreset}
-          defaultBreederName={settings.breederName}
-          defaultOwnerName={cleanWorkspacePersonName(settings.workspaceName)}
-          forcedSex={creatingParentSlot.expectedSex}
-          onSave={(draft, pendingPhotos) =>
-            onSaveAnimal(
-              draft,
-              {
-                childId: creatingParentSlot.childAnimalId,
-                asSire: creatingParentSlot.expectedSex === 'Male',
-              },
-              pendingPhotos
-            )
-          }
-          onClose={() => setCreatingParentSlot(null)}
-        />
+        <InlineChunkBoundary label="the animal editor">
+          <Suspense fallback={null}>
+            <AnimalEditorModal
+              initialAnimal={null}
+              speciesProfile={speciesProfile}
+              speciesAnimals={animals}
+              speciesCages={cages}
+              preferredUnit={resolveSpeciesWeightUnit(speciesProfile, settings)}
+              currencyCode={settings.currencyCode}
+              optimizationPresetId={settings.imageOptimizationPreset}
+              defaultBreederName={settings.breederName}
+              defaultOwnerName={cleanWorkspacePersonName(settings.workspaceName)}
+              forcedSex={creatingParentSlot.expectedSex}
+              onSave={(draft, pendingPhotos) =>
+                onSaveAnimal(
+                  draft,
+                  {
+                    childId: creatingParentSlot.childAnimalId,
+                    asSire: creatingParentSlot.expectedSex === 'Male',
+                  },
+                  pendingPhotos
+                )
+              }
+              onClose={() => setCreatingParentSlot(null)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
 
       {showPrintModal && (() => {
@@ -281,7 +289,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
           familyPortraitPhotosByAnimalId
         );
         return (
-          <PrintPreviewModal
+          <LazyPrintPreviewModal
             title={
               isShareableCard
                 ? `Shareable Pedigree Card — ${subject.name}`

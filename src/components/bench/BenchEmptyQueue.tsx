@@ -49,8 +49,8 @@ export function renderBenchEmptyQueue([
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
       <h2 className="font-display text-lg font-semibold">
         {benchFiltersActive
-          ? `No ${speciesProfile.name} Animals Match This Bench Filter`
-          : `No ${speciesProfile.name.toLowerCase()} records are ready for Bench yet`}
+          ? `No ${speciesProfile.name} Animals Match This Clipboard Filter`
+          : `No ${speciesProfile.name.toLowerCase()} records are ready for Clipboard yet`}
       </h2>
       <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
         {benchFiltersActive
@@ -81,7 +81,7 @@ export function renderBenchEmptyQueue([
             }}
             className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
           >
-            Reset Bench Filters
+            Reset Clipboard Filters
           </button>
         )}
       </div>

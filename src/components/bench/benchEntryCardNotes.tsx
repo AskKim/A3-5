@@ -39,7 +39,7 @@ export function renderBenchEntryCardNotes(ctx: BenchEntryCardContext) {
               htmlFor={`${baseId}-notes`}
               className="block text-xs font-medium text-[var(--workspace-muted)]"
             >
-              Quick Bench Note (optional — saves to this animal&apos;s Care Log)
+              Quick Clipboard Note (optional — saves to this animal&apos;s Care Log)
             </label>
             {lastEntryTemplate && currentInputsBlank && (
               <button

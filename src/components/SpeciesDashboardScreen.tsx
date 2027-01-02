@@ -24,7 +24,6 @@ import {
 } from './speciesDashboard/SpeciesDashboardHubView';
 import { SpeciesDashboardEmptyState } from './speciesDashboard/SpeciesDashboardEmptyState';
 import { BackupDrillReminderStrip } from './speciesDashboard/BackupDrillReminderStrip';
-import { TodaysWrapUpLauncher } from './speciesDashboard/TodaysWrapUpLauncher';
 import {
   SpeciesDashboardSettingsSection,
 } from './speciesDashboard/SpeciesDashboardOverlays';
@@ -76,7 +75,6 @@ export function SpeciesDashboardScreen({
   if (state.hubIsEmpty) {
     return (
       <div className="space-y-6">
-        <TodaysWrapUpLauncher state={state} />
         <SpeciesDashboardEmptyState
           speciesProfile={state.speciesProfile}
           activeData={activeData}
@@ -92,6 +90,7 @@ export function SpeciesDashboardScreen({
   const hubBlockDeps = buildSpeciesDashboardHubBlockDeps(state, form, handlers, {
     onNavigate,
     onOpenAnimal,
+    onOpenImportExportHub,
   });
 
   const backupDrillReminder = (
@@ -106,7 +105,6 @@ export function SpeciesDashboardScreen({
 
   return (
     <div className="space-y-6">
-      <TodaysWrapUpLauncher state={state} />
       <SpeciesDashboardHubView
         state={state}
         form={form}

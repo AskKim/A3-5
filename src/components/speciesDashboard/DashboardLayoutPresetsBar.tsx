@@ -50,62 +50,64 @@ export function DashboardLayoutPresetsBar({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex flex-wrap items-center gap-2">
-        <div
-          role="group"
-          aria-label="Dashboard layout presets"
-          className="flex flex-wrap items-center gap-2"
-        >
-          {DASHBOARD_PRESETS.map((preset) => {
-            const isActive = activePreset === preset.id;
-            const caption = formatDashboardPresetCaption(preset.id, enabledBlockIds);
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => handleSelectPreset(preset.id, preset.label)}
-                className={`inline-flex min-h-11 min-w-11 flex-col items-start justify-center rounded-xl border px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
-                  isActive
-                    ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
-                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] hover:border-[var(--workspace-sage)]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-1.5 text-xs font-semibold leading-tight">
-                  {isActive && (
-                    <Check
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--workspace-sage)]"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{preset.label}</span>
-                </span>
-                <span className="text-xs leading-tight text-[var(--workspace-muted)]">
-                  {caption}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {activePreset === 'custom' && (
-          <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 text-xs font-semibold text-[var(--workspace-muted)]">
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Custom</span>
-          </span>
-        )}
-
-        {hiddenEnabledCount > 0 && (
-          <button
-            type="button"
-            onClick={handleShowAll}
-            className="inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--workspace-sage)] underline-offset-2 hover:bg-[var(--workspace-subtle)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
-          >
-            <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>Show all</span>
-          </button>
-        )}
+      <div
+        role="group"
+        aria-label="Dashboard layout presets"
+        className="flex flex-nowrap items-stretch gap-1.5 sm:gap-2 w-full"
+      >
+        {DASHBOARD_PRESETS.map((preset) => {
+          const isActive = activePreset === preset.id;
+          const caption = formatDashboardPresetCaption(preset.id, enabledBlockIds);
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => handleSelectPreset(preset.id, preset.label)}
+              className={`flex-1 min-w-0 min-h-11 flex flex-col items-start justify-center rounded-xl border-2 px-2 sm:px-3 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                isActive
+                  ? 'border-[var(--workspace-sage)] bg-[var(--workspace-subtle)] text-[var(--workspace-ink)]'
+                  : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] hover:border-[var(--workspace-sage)]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-1 text-xs font-semibold leading-tight max-w-full">
+                {isActive && (
+                  <Check
+                    className="h-3 w-3 shrink-0 text-[var(--workspace-sage)]"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="break-words">{preset.label}</span>
+              </span>
+              <span className="text-[11px] sm:text-xs leading-tight text-[var(--workspace-muted)] break-words max-w-full">
+                {caption}
+              </span>
+            </button>
+          );
+        })}
       </div>
+
+      {(activePreset === 'custom' || hiddenEnabledCount > 0) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {activePreset === 'custom' && (
+            <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 text-xs font-semibold text-[var(--workspace-muted)]">
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Custom</span>
+            </span>
+          )}
+
+          {hiddenEnabledCount > 0 && (
+            <button
+              type="button"
+              onClick={handleShowAll}
+              className="inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--workspace-sage)] underline-offset-2 hover:bg-[var(--workspace-subtle)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+            >
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Show all</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {statusMessage && (
         <p role="status" aria-live="polite" className="sr-only">

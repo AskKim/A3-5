@@ -10,6 +10,7 @@
 
 import { CalendarDays, X } from 'lucide-react';
 import { useId } from 'react';
+import { createPortal } from 'react-dom';
 import { useAccessibleDialog } from '@utils/useAccessibleDialog';
 import { BreedingCalendarPanel, type BreedingCalendarPanelProps } from '../BreedingCalendarPanel';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
@@ -43,15 +44,15 @@ export function BreedingCalendarModal({
 
   if (!isOpen) return null;
 
-  return (
+  const modal = (
     <DialogShell
       dialogRef={dialogRef}
       ariaLabelledBy={titleId}
       onBackdropDismiss={onClose}
-      className="fixed inset-0 kb-overlay z-(--z-modal) flex items-center justify-center bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 m-0 kb-overlay z-(--z-modal) flex items-center justify-center bg-black/50 backdrop-blur-sm"
     >
       <div className="w-full max-w-5xl kb-sheet-90vh flex flex-col rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)]">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)]">
           <div className="flex items-center gap-2 min-w-0">
             <CalendarDays
               className="w-5 h-5 text-[var(--workspace-terracotta)] shrink-0"
@@ -68,9 +69,10 @@ export function BreedingCalendarModal({
             type="button"
             onClick={onClose}
             aria-label="Close breeding calendar"
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors shrink-0"
+            className="min-h-[44px] min-w-[44px] px-3 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors shrink-0"
           >
-            <X className="w-5 h-5" aria-hidden="true" />
+            <X className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Close</span>
           </button>
         </div>
 
@@ -89,4 +91,6 @@ export function BreedingCalendarModal({
       </div>
     </DialogShell>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modal, document.body) : modal;
 }

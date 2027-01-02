@@ -10,7 +10,7 @@
 import { useEffect, useState } from 'react';
 import { SLUG_NON_ALNUM_PATTERN } from '../domain/inputSanitization';
 import { loadFavoriteTrips, favoriteTripToMileageDraft, type FavoriteTrip } from '../domain/favoriteTrips';
-import { PrintPreviewModal } from './PrintPreviewModal';
+import { LazyPrintPreviewModal } from './LazyPrintPreviewModal';
 import { useMileageTaxPanel } from './mileageTax/useMileageTaxPanel';
 import { MileageToolbar } from './mileageTax/MileageToolbar';
 import { MileageKpiCards } from './mileageTax/MileageKpiCards';
@@ -85,7 +85,7 @@ export function MileageTaxPanel(props: MileageTaxPanelProps) {
       <MileageTripList ctx={ctx} />
       {ctx.modalOpen && <MileageEntryModal ctx={ctx} />}
       {ctx.printOpen && (
-        <PrintPreviewModal
+        <LazyPrintPreviewModal
           title={`${ctx.speciesProfile.name} Annual Mileage & Tax Report (${
             ctx.yearFilter === 'all' ? 'All Years' : ctx.yearFilter
           })`}

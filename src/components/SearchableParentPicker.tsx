@@ -12,7 +12,7 @@
  * so mobile/constrained devices never mount thousands of option nodes at once.
  */
 
-import { Check, Search, X } from 'lucide-react';
+import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Animal,
@@ -47,6 +47,8 @@ interface SearchableParentPickerProps {
   showBlankTattooParens?: boolean;
   /** Sentence that follows the no-match line when the search finds nothing. */
   emptySearchHint?: string;
+  /** Optional handler to promote a non-matching typed name into quick-add mode. */
+  onUseUnlistedName?: (name: string) => void;
   placeholder?: string;
   isConstrained?: boolean;
   onChange: (animalId: string) => void;
@@ -85,6 +87,8 @@ interface ParentPickerProps {
   showBlankTattooParens?: boolean;
   /** Sentence that follows the no-match line when the search finds nothing. */
   emptySearchHint?: string;
+  /** Optional handler to promote a non-matching typed name into quick-add mode. */
+  onUseUnlistedName?: (name: string) => void;
   onChange: (animalId: string) => void;
 }
 
@@ -106,6 +110,7 @@ export function ParentPicker({
   missingIdLabel,
   showBlankTattooParens = false,
   emptySearchHint,
+  onUseUnlistedName,
   onChange,
 }: ParentPickerProps) {
   return (
@@ -121,6 +126,7 @@ export function ParentPicker({
       missingIdLabel={missingIdLabel}
       showBlankTattooParens={showBlankTattooParens}
       emptySearchHint={emptySearchHint}
+      onUseUnlistedName={onUseUnlistedName}
       placeholder={placeholder}
       onChange={onChange}
     />
@@ -141,11 +147,13 @@ export function SearchableParentPicker({
   missingIdLabel,
   showBlankTattooParens = false,
   emptySearchHint,
+  onUseUnlistedName,
   placeholder,
   isConstrained = false,
   onChange,
 }: SearchableParentPickerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const listboxRef = useRef<HTMLDivElement | null>(null);
   const listboxId = useId();
   const selectionDescriptionId = useId();
@@ -182,10 +190,15 @@ export function SearchableParentPicker({
       }.`
     : '';
 
+  const totalCandidateCount = useMemo(
+    () => (groups ? groups.reduce((sum, group) => sum + group.candidates.length, 0) : candidates.length),
+    [candidates.length, groups]
+  );
   const sampleManagedIds = useMemo(
     () => collectSampleManagedAnimalIds(groups ? groups.flatMap((g) => g.candidates) : candidates),
     [candidates, groups]
   );
+  const isFiltering = deferredQuery.trim() !== '';
   const filteredCandidates = useMemo(() => {
     const q = foldSearchText(deferredQuery);
     const filterList = (list: Animal[]) =>
@@ -193,6 +206,9 @@ export function SearchableParentPicker({
     if (groups) return groups.flatMap((group) => filterList(group.candidates));
     return filterList(candidates);
   }, [candidates, groups, deferredQuery]);
+  const countLabel = isFiltering
+    ? `${filteredCandidates.length} of ${totalCandidateCount} available`
+    : `${totalCandidateCount} available`;
 
   const filteredGroups = useMemo(() => {
     if (!groups) return null;
@@ -333,6 +349,7 @@ export function SearchableParentPicker({
           aria-hidden="true"
         />
         <input
+          ref={inputRef}
           id={id}
           type="search"
           role="combobox"
@@ -403,27 +420,32 @@ export function SearchableParentPicker({
         )}
       </div>
 
-      {/* Currently Selected Summary Chip */}
-      <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs min-w-0">
-        {selectedAnimal ? (
-          <>
-            <span className="inline-flex flex-wrap items-center gap-1.5 min-w-0">
-              <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span className="font-medium text-[var(--workspace-ink)] break-words whitespace-normal min-w-0">
-                {selectedAnimal.name}
-                {selectedAnimal.tattoo ? ` (${selectedAnimal.tattoo})` : ''}
-              </span>
-              {isAnimalArchived(selectedAnimal) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] shrink-0">
-                  Archived
-                </span>
-              )}
-              {doesAnimalNeedAttention(selectedAnimal) && (
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] shrink-0">
-                  Needs Attention
-                </span>
-              )}
+      {/* Currently Selected Summary / Picker Toggle Chip */}
+      {selectedAnimal ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs min-w-0">
+          <span className="inline-flex flex-wrap items-center gap-1.5 min-w-0">
+            <Check className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <span className="font-medium text-[var(--workspace-ink)] break-words whitespace-normal min-w-0">
+              {selectedAnimal.name}
+              {selectedAnimal.tattoo ? ` (${selectedAnimal.tattoo})` : ''}
             </span>
+            {isAnimalArchived(selectedAnimal) && (
+              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)] shrink-0">
+                Archived
+              </span>
+            )}
+            {doesAnimalNeedAttention(selectedAnimal) && (
+              <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] shrink-0">
+                Needs Attention
+              </span>
+            )}
+          </span>
+          <span className="inline-flex items-center gap-2 shrink-0">
+            {(isOpen || isFiltering) && (
+              <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
+                {countLabel}
+              </span>
+            )}
             {clearOptionLabel && (
               <button
                 type="button"
@@ -434,8 +456,10 @@ export function SearchableParentPicker({
                 Clear
               </button>
             )}
-          </>
-        ) : value ? (
+          </span>
+        </div>
+      ) : value ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] text-xs min-w-0">
           <span className="text-[var(--workspace-muted)] break-words whitespace-normal min-w-0">
             {showSexMismatch && currentParent
               ? `[Sex Mismatch: ${currentParent.name} (${currentParent.sex}) — unlink or change parent sex]`
@@ -443,12 +467,38 @@ export function SearchableParentPicker({
                 ? `[Unlisted / Missing ${missingIdLabel} ID: ${Array.from(value).slice(0, 8).join('')} — select Unknown to unlink]`
                 : `Unlisted ID: ${Array.from(value).slice(0, 8).join('')} — search above to change`}
           </span>
-        ) : (
-          <span className="text-[var(--workspace-muted)] truncate">
-            {unknownLabel || `None selected (${candidates.length} available)`}
+          <span className="text-[11px] text-[var(--workspace-muted)] tabular-nums shrink-0">
+            {countLabel}
           </span>
-        )}
-      </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            if (isOpen) {
+              closeList();
+              setActiveIndex(-1);
+            } else {
+              openList();
+              inputRef.current?.focus();
+            }
+          }}
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? listboxId : undefined}
+          className="w-full min-h-[44px] flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] text-xs text-left min-w-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          <span className="text-[var(--workspace-muted)] truncate tabular-nums">
+            {unknownLabel ? `${unknownLabel} (${countLabel})` : `None selected (${countLabel})`}
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 text-[var(--workspace-muted)] shrink-0 transition-transform ${
+              isOpen ? 'rotate-180' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+      )}
 
       <span id={selectionDescriptionId} className="sr-only">
         {selectedDescription}
@@ -467,8 +517,14 @@ export function SearchableParentPicker({
           role="listbox"
           tabIndex={-1}
           aria-label={`${label} search results`}
-          className="absolute left-0 right-0 z-(--z-chrome) mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
+          className="max-sm:relative sm:absolute sm:left-0 sm:right-0 z-(--z-chrome) mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
         >
+          <div
+            role="presentation"
+            className="sticky top-0 z-10 px-3 py-1.5 text-[11px] font-medium text-[var(--workspace-muted)] bg-[var(--workspace-subtle)] border-b border-[var(--workspace-border)] tabular-nums"
+          >
+            Showing {filteredCandidates.length} of {totalCandidateCount} available
+          </div>
           {virtualWindow.windowRange.paddingTop > 0 && (
             <div style={{ height: virtualWindow.windowRange.paddingTop }} aria-hidden="true" />
           )}
@@ -483,7 +539,7 @@ export function SearchableParentPicker({
                   key={`group-${idx}`}
                   id={optionId}
                   role="presentation"
-                  className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] bg-[var(--workspace-subtle)] border-b border-[var(--workspace-border)]"
+                  className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] bg-[var(--workspace-subtle)] border-b border-[var(--workspace-border)]"
                 >
                   {item.label}
                 </div>
@@ -552,17 +608,17 @@ export function SearchableParentPicker({
                 </span>
                 <span className="inline-flex items-center gap-1 shrink-0">
                   {sampleManagedIds.has(cand.id) && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
+                    <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
                       Sample
                     </span>
                   )}
                   {archived && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
                       Archived
                     </span>
                   )}
                   {needsAttn && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]">
+                    <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]">
                       Needs Attention
                     </span>
                   )}
@@ -579,9 +635,27 @@ export function SearchableParentPicker({
           )}
 
           {filteredCandidates.length === 0 && (
-            <div className="px-3 py-3 text-xs text-[var(--workspace-muted)]">
-              No matching {label.toLowerCase()} found for &ldquo;{query.trim()}&rdquo;.
-              {emptySearchHint ? ` ${emptySearchHint}` : ''}
+            <div className="px-3 py-3 text-xs text-[var(--workspace-muted)] space-y-2">
+              <p>
+                No matching {label.toLowerCase()} found for &ldquo;{query.trim()}&rdquo;.
+                {emptySearchHint ? ` ${emptySearchHint}` : ''}
+              </p>
+              {onUseUnlistedName && query.trim() !== '' && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    const trimmed = query.trim();
+                    setQuery('');
+                    closeList();
+                    setActiveIndex(-1);
+                    onUseUnlistedName(trimmed);
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] text-xs font-medium hover:opacity-90 text-left"
+                >
+                  Use &ldquo;{query.trim()}&rdquo; as a new {label}
+                </button>
+              )}
             </div>
           )}
         </div>

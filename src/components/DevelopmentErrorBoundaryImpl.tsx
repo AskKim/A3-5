@@ -209,7 +209,7 @@ export class Impl extends React.Component<
             className={CB0}
           >
             <Home className="w-4 h-4" aria-hidden="true" />
-            All Species Home
+            Home
           </button>
 
           <button

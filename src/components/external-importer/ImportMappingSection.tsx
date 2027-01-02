@@ -44,7 +44,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
             <div
               role="region"
               aria-label="Unresolved Sire and Dam Links"
-              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)] space-y-3 text-base"
+              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)]/60 border border-[var(--workspace-terracotta)] space-y-3 text-xs"
             >
               <div className="flex items-start gap-2.5">
                 <AlertTriangle
@@ -63,7 +63,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 </div>
               </div>
 
-              <label className={`flex items-start gap-2 cursor-pointer select-none text-base ${CLASSES.R} bg-[var(--workspace-surface)]/80 px-3 py-2 rounded-lg ${CLASSES.a}`}>
+              <label className={`flex items-start gap-2 cursor-pointer select-none text-xs ${CLASSES.R} bg-[var(--workspace-surface)]/80 px-3 py-2 rounded-lg ${CLASSES.a}`}>
                 <input
                   type="checkbox"
                   checked={createPlaceholdersForUnlinked}
@@ -85,7 +85,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                 {preview.unresolvedParentLinks.map((link, idx) => (
                   <div
                     key={`${link.entryPath}-${link.rowNumber}-${link.role}-${idx}`}
-                    className={`px-3 py-2 ${CLASSES.s} text-base`}
+                    className={`px-3 py-2 ${CLASSES.s} text-sm`}
                   >
                     <div className="min-w-0">
                       <span className={`${CLASSES.I} mr-1.5`}>
@@ -107,7 +107,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
                         {link.rawReference}
                       </span>
                     </div>
-                    <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] ${CLASSES.a} text-[10px] ${CLASSES.M} shrink-0`}>
+                    <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] ${CLASSES.a} text-[11px] ${CLASSES.M} shrink-0`}>
                       {link.placeholderCreated ? 'Placeholder Ancestor' : 'Left Unlinked'}
                     </span>
                   </div>
@@ -119,7 +119,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
           {previewDataIntegritySummary && (
             <div
               role="status"
-              className={`p-3 rounded-xl ${CLASSES.c} text-base flex items-start gap-2.5`}
+              className={`p-3 rounded-xl ${CLASSES.c} text-sm flex items-start gap-2.5`}
             >
               <AlertTriangle
                 className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -174,7 +174,7 @@ export function ImportMappingSection(props: ImportMappingSectionProps) {
               return (
                 <div
                   role="note"
-                  className={`p-3.5 rounded-xl ${CLASSES.c} text-base flex items-start gap-2.5`}
+                  className={`p-3.5 rounded-xl ${CLASSES.c} text-sm flex items-start gap-2.5`}
                 >
                   <AlertTriangle
                     className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"

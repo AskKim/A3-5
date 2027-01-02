@@ -161,7 +161,7 @@ export function renderBenchHeaderSection([
             className="font-display text-xl sm:text-2xl font-semibold flex items-center gap-2"
           >
             <ClipboardCheck className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" {...ICON_PROPS} />
-            <span>Bench · {speciesProfile.name}</span>
+            <span>Clipboard · {speciesProfile.name}</span>
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
             {cagesEnabled
@@ -403,7 +403,7 @@ export function renderBenchHeaderSection([
               Not a herd boundary: every animal stays in this {speciesProfile.name} herd.
             </span>
           </div>
-          <div role="group" aria-label="Bench breed filter" className={CLASSES.u}>
+          <div role="group" aria-label="Clipboard breed filter" className={CLASSES.u}>
             <button
               {...BUTTON_PROPS}
               aria-pressed={breedFilter === ''}
@@ -499,7 +499,7 @@ export function renderBenchHeaderSection([
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px] text-[var(--workspace-muted)]">
           <span>
-            Bench Queue: <strong className="text-[var(--workspace-ink)] tabular-nums">{queue.length}</strong>{' '}
+            Clipboard Queue: <strong className="text-[var(--workspace-ink)] tabular-nums">{queue.length}</strong>{' '}
             animal{queue.length === 1 ? '' : 's'}
           </span>
           <span className="tabular-nums font-medium">
@@ -511,7 +511,7 @@ export function renderBenchHeaderSection([
           aria-valuenow={progressPercent}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Bench session completion"
+          aria-label="Clipboard session completion"
           className="h-2 w-full rounded-full bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] overflow-hidden"
         >
           <div

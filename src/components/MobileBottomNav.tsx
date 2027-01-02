@@ -9,7 +9,7 @@ import { Suspense, lazy } from 'react';
  * MobileBottomNav — the phone bar. The enabled list is filtered once and the track count comes from it, so a hidden module leaves no empty column; zero entries render no bar. A nested route lights its parent. Safe-area and 44px targets come from the shell CSS.
  */
 
-import { CalendarCheck, FileBarChart2, GitFork, Home, ListFilter, Sparkles } from 'lucide-react';
+import { CalendarCheck, FileBarChart2, GitFork, Home, PawPrint, Sparkles } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { resolveActiveNavRoute } from '../app/activeNavParent';
 import { ROUTES } from './routes';
@@ -17,9 +17,9 @@ import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
 const MobileBottomNavEnhanced = lazy(() => import('./MobileBottomNavEnhanced'));
 
 const MOBILE_NAV_ITEMS = [
-  [ROUTES.home, 'All Species', Home],
+  [ROUTES.home, 'Home', Home],
   [ROUTES.dashboard, 'Dashboard', CalendarCheck],
-  [ROUTES.herd, 'Herd', ListFilter],
+  [ROUTES.herd, 'Herd', PawPrint],
   [ROUTES.breeding, 'Breeding', Sparkles],
   [ROUTES.pedigree, 'Pedigree', GitFork],
   [ROUTES.reports, 'Reports', FileBarChart2],
@@ -73,7 +73,7 @@ function MobileBottomNavFallback({
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
             </span>
-            {/* No `truncate`: "All Species" needs two lines at 320px. */}
+            {/* No `truncate`: keep nav labels readable on narrow phones. */}
             <span className="max-w-full text-center leading-[1.15]">{label}</span>
           </button>
         );

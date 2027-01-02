@@ -23,12 +23,12 @@ export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
   return (
     <>
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <div className="inline-flex items-center gap-2">
-            <h2 className="font-display text-xl font-semibold">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h2 className="font-display text-xl font-semibold leading-tight">
               {isOwnExport ? 'Herd Review' : 'Import from a file'}
             </h2>
-            <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold">
+            <span className="px-2 py-0.5 rounded-md bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-[11px] font-semibold whitespace-nowrap">
               {isOwnExport ? "This app's own CSV" : importer.badge}
             </span>
           </div>
@@ -38,7 +38,7 @@ export function ExternalImporterHeader(props: ExternalImporterHeaderProps) {
             </p>
           )}
         </div>
-        <FolderUp className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
+        <FolderUp className={`w-5 h-5 mt-1 ${CLASSES.n}`} aria-hidden="true" />
       </div>
     </>
   );

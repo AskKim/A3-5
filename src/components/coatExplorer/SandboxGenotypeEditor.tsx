@@ -312,14 +312,14 @@ export function SandboxGenotypeEditor({
 
         {evaluation.recessiveCarriers.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span className="text-[10px] font-medium text-[var(--workspace-muted)]">
+            <span className="text-[11px] font-medium text-[var(--workspace-muted)]">
               Hidden / Heterozygous Carriers:
             </span>
             {evaluation.recessiveCarriers.map((c) => (
               <span
                 key={`${c.locus}-${c.allele}`}
                 title={`${c.locusName} (${c.pair}): ${c.description}`}
-                className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 font-mono text-[10px] text-[var(--workspace-ink)]"
+                className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 font-mono text-[11px] text-[var(--workspace-ink)]"
               >
                 {c.locus}: carries {c.allele} ({c.pair})
               </span>
@@ -353,7 +353,7 @@ export function SandboxGenotypeEditor({
                   )}
                   <span>{alert.title}</span>
                 </div>
-                <p className="text-[10px] text-[var(--workspace-muted)] mt-0.5">{alert.detail}</p>
+                <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">{alert.detail}</p>
               </div>
             ))}
           </div>

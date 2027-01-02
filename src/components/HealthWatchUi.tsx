@@ -223,6 +223,8 @@ interface HealthWatchCardProps {
   animals: readonly HealthWatchAnimal[];
   todayIso: string;
   onOpenAnimal: (animalId: string) => void;
+  onClose?: () => void;
+  onPinsChange?: (count: number) => void;
 }
 
 export function HealthWatchCard({
@@ -230,20 +232,49 @@ export function HealthWatchCard({
   animals,
   todayIso,
   onOpenAnimal,
+  onClose,
+  onPinsChange,
 }: HealthWatchCardProps) {
   const [pins, setPins] = useState<HealthWatchPin[]>(() => loadHealthWatchPins(species));
   const [announcement, setAnnouncement] = useState('');
 
   if (pins.length === 0) {
-    if (!announcement) return null;
     return (
-      <p
-        role="status"
-        aria-live="polite"
-        className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 text-xs text-[var(--workspace-muted)]"
+      <section
+        aria-label={`Health Watch for ${species}`}
+        className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5 space-y-2.5"
       >
-        {announcement}
-      </p>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <HeartPulse
+              className="w-5 h-5 text-[var(--workspace-sage)] mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5 min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">Health Watch</h2>
+              <p className="text-xs text-[var(--workspace-muted)]">
+                No {species.toLowerCase()} animals are being watched closely right now. Open an
+                animal&apos;s page and tap <strong className="font-semibold text-[var(--workspace-ink)]">Watch Closely</strong>{' '}
+                to pin it here for a 3- or 7-day daily check-in.
+              </p>
+            </div>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] shrink-0"
+            >
+              Hide
+            </button>
+          )}
+        </div>
+        {announcement && (
+          <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
+            {announcement}
+          </p>
+        )}
+      </section>
     );
   }
 
@@ -255,6 +286,7 @@ export function HealthWatchCard({
   const handleBetter = (pin: HealthWatchPin) => {
     const result = removeHealthWatchPin(species, pin.animalId);
     setPins(result.pins);
+    onPinsChange?.(result.pins.length);
     const name = animalName(pin.animalId);
     setAnnouncement(
       result.saved
@@ -280,18 +312,29 @@ export function HealthWatchCard({
       aria-label={`Health Watch for ${species}`}
       className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5 space-y-3"
     >
-      <div className="flex items-start gap-2.5 min-w-0">
-        <HeartPulse
-          className="w-5 h-5 text-[var(--workspace-sage)] mt-0.5 shrink-0"
-          aria-hidden="true"
-        />
-        <div className="space-y-0.5 min-w-0">
-          <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">Health Watch</h2>
-          <p className="text-xs text-[var(--workspace-muted)]">
-            {pins.length} {pins.length === 1 ? 'animal' : 'animals'} watched closely for a short daily
-            check-in.
-          </p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <HeartPulse
+            className="w-5 h-5 text-[var(--workspace-sage)] mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          <div className="space-y-0.5 min-w-0">
+            <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">Health Watch</h2>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              {pins.length} {pins.length === 1 ? 'animal' : 'animals'} watched closely for a short daily
+              check-in.
+            </p>
+          </div>
         </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] shrink-0"
+          >
+            Hide
+          </button>
+        )}
       </div>
 
       {announcement && (

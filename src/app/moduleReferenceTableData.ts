@@ -298,14 +298,14 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
   },
   bench: {
     id: 'bench',
-    title: 'Bench',
+    title: 'Clipboard',
     summary:
-      'Bench: fast weights, BCS, trims and notes in a queue with quick-add, auto-advance, Cards/Table view.',
+      'Clipboard: fast weights, BCS, trims and notes in a queue with quick-add, auto-advance, Cards/Table view.',
     suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
     evidence: 'untested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hides Bench, nav/More entries, Dashboard quick action and Bench Mode tile, Herd Bench button, K shortcut; records stay. /bench/ goes Home with no notice. The change lands next build.',
+      'Route id — hides Clipboard, nav/More entries, Dashboard quick action and Clipboard tile, Herd Clipboard button, K shortcut; records stay. /bench/ goes Home with no notice. The change lands next build.',
   },
   breeding: {
     id: 'breeding',
@@ -338,7 +338,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hides screen, nav, P shortcut, quick action, Herd Pedigree button; links go Home. Bench Pedigree / Print stays (defect); Herd formal print stays.',
+      'Route id — hides screen, nav, P shortcut, quick action, Herd Pedigree button; links go Home. Clipboard Pedigree / Print stays (defect); Herd formal print stays.',
     checks: [
       {
         by: 'ai',
@@ -499,7 +499,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden because the printable binder is not part of this release. No route: hiding it removes the Printable Binder pulse card (Printable Binder / Print, PDF or .HTM book), the hub header button Printable Rabbit Binder, and changes the hub backup button from Backup Rabbit (.ZIP + Binder) to Backup Rabbit (.ZIP); closes the Rabbit Binder modal and its options with no opener left; the binder option bar leaves through the build stubs, so Ink-Saver (Black & White) leaves shared print previews such as Pedigree Export .HTM / Print PDF; in Import/Export the Complete Backup + Binders (.ZIP) button becomes Complete Backup (.ZIP), the Export Rabbit Printable Binder (.HTM) exporter and the Include archived / sold in Binder label leave, and the Include printable Binder pages in the complete backup checkbox stays visible as it is. The print modal and the binder generator are shared with screens that stay, as MODULE_SHARED_CODE records; nothing else is removed.',
+      'Hidden because the printable binder is not part of this release. No route: hiding it removes the Printable Binder pulse card (Printable Binder / Print, PDF or .HTM book), the hub header button Printable Rabbit Binder, and changes the hub backup button from Backup Rabbit (.ZIP + Binder) to Backup Rabbit (.ZIP); closes the Rabbit Binder modal and its options with no opener left; the binder option bar leaves through the build stubs, so Ink-Saver (Black & White) leaves shared print previews such as Pedigree Export .HTM / Print PDF; in Import/Export the Complete Backup + Binders (.ZIP) button becomes Complete Backup (.ZIP), and the Export Rabbit Printable Binder (.HTM) exporter, the Include archived / sold in Binder label, and the Include printable Binder pages in the complete backup checkbox leave with it. The print modal and the binder generator are shared with screens that stay, as MODULE_SHARED_CODE records; nothing else is removed.',
   },
   'qr-codes': {
     id: 'qr-codes',
@@ -510,7 +510,7 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'No route: QR buttons leave species hub, facility board — hub QR Cards, herd toolbar and Bench header Scan Card, facility Print All QR Cards, Print Row QR Cards (N). Cages subtitle Visual hutch-row board & QR cage cards → Visual hutch-row board. Batch print loses QR Cards (8-Up) layout and QR Profile Codes checkbox; QR Cage Cards — Rabbit Facility (11) preview and phone-scan note leave; single cage card preview loses QR Profile Code checkbox and QR Barn Card label preset; printed cage card has no QR block. Cards, QR codec, deep-link payload stay. OPEN: share card QR decodes to local address, no pedigree, opens nothing on buyer’s phone (card words fixed 7c470ae21); qr-codes not in V3 tag. 3 questions for Kim next worked: keep share card QR; apply/retire PEDIGREE_QR_GENERATIONS = 3; is pedigree QR reachable in keeper build?',
+      'No route: QR buttons leave species hub, facility board — hub QR Cards, herd toolbar and Clipboard header Scan Card, facility Print All QR Cards, Print Row QR Cards (N). Cages subtitle Visual hutch-row board & QR cage cards → Visual hutch-row board. Batch print loses QR Cards (8-Up) layout and QR Profile Codes checkbox; QR Cage Cards — Rabbit Facility (11) preview and phone-scan note leave; single cage card preview loses QR Profile Code checkbox and QR Barn Card label preset; printed cage card has no QR block. Cards, QR codec, deep-link payload stay. OPEN: share card QR decodes to local address, no pedigree, opens nothing on buyer’s phone (card words fixed 7c470ae21); qr-codes not in V3 tag. 3 questions for Kim next worked: keep share card QR; apply/retire PEDIGREE_QR_GENERATIONS = 3; is pedigree QR reachable in keeper build?',
   },
   'youth-4h-books': {
     id: 'youth-4h-books',
@@ -538,12 +538,12 @@ export const ADMIN_MODULE_REFERENCE_TABLE: ModuleReferenceTable = {
     id: 'cages',
     title: 'Cages, pens & the facility board',
     summary:
-      'Housing locations with capacity, species hub Cages & Pens block, full-screen facility pen board, cage assignment fields on animal profile/editor, and Bench cage walkthrough.',
+      'Housing locations with capacity, species hub Cages & Pens block, full-screen facility pen board, cage assignment fields on animal profile/editor, and Clipboard cage walkthrough.',
     suite: 'src/components/__tests__/cagesHiddenModule.render.test.tsx',
     evidence: 'untested',
     hideEffect: 'launcher',
     hideNote:
-      'Hidden by Kim’s HIDE-CAGES-1 ruling (2026-12-15) for V3. No route. Hidden: hub cage block, its over-capacity alert, full-screen Rabbit Facility Pen & Hutch-Row Board and animal profile/list/editor cage fields leave; Bench loses Cage Move, row filter and cage walkthrough, runs its animal walkthrough lane over stored cage assignments; stored cages and assignments, backups, CSV import/export and restores stay. Daily Chores and Bench Mode slot: Tasks + Breedings + Cages → Tasks + Breedings; Tap any checkbox cage-side to mark completed → Tap any checkbox to mark completed. Bench description changes; Cage Walkthrough Queue (11) → Animal Walkthrough Queue (11); Save & Next Cage → Save & Next Animal; working line loses Hutch cage suffix. Shortcuts Help Bench words change; herd search name loses or cage.',
+      'Hidden by Kim’s HIDE-CAGES-1 ruling (2026-12-15) for V3. No route. Hidden: hub cage block, its over-capacity alert, full-screen Rabbit Facility Pen & Hutch-Row Board and animal profile/list/editor cage fields leave; Clipboard loses Cage Move, row filter and cage walkthrough, runs its animal walkthrough lane over stored cage assignments; stored cages and assignments, backups, CSV import/export and restores stay. Daily Chores and Clipboard slot: Tasks + Breedings + Cages → Tasks + Breedings; Tap any checkbox cage-side to mark completed → Tap any checkbox to mark completed. Clipboard description changes; Cage Walkthrough Queue (11) → Animal Walkthrough Queue (11); Save & Next Cage → Save & Next Animal; working line loses Hutch cage suffix. Shortcuts Help Clipboard words change; herd search name loses or cage.',
   },
   wool: {
     id: 'wool',

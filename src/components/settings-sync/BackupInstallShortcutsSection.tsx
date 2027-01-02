@@ -53,7 +53,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
   const desktopTauriShell = isDesktopTauriShell();
   const [tapLine, setTapLine] = useState<string | null>(null);
   const shortcutEntries: ReadonlyArray<{ key: string; label: string; route?: string }> = [
-    { key: 'H', label: 'All Species Home', route: 'home' },
+    { key: 'H', label: 'Home', route: 'home' },
     { key: 'D', label: 'Species Dashboard', route: 'dashboard' },
     { key: 'R', label: 'Herd Registry', route: 'herd' },
     { key: 'B', label: 'Breeding Record', route: 'breeding' },
@@ -146,7 +146,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                           <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                           <span>Peer Sync &amp; Cloud Folders (Preview)</span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
                           Experimental
                         </span>
                       </div>
@@ -302,7 +302,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                           <span className="text-[11px] text-[var(--workspace-ink)] font-medium truncate">
                             {item.label}
                           </span>
-                          <kbd className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[10px] font-semibold shrink-0`}>
+                          <kbd className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[11px] font-semibold shrink-0`}>
                             {item.key}
                           </kbd>
                         </div>

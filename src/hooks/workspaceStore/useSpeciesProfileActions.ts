@@ -239,7 +239,23 @@ export async function saveSpeciesProfileAction(
           createdAt: profile.createdAt || ts,
           updatedAt: ts,
         };
-        await deps.getAdapter().saveSpeciesProfile(cleanNew);
+        const hadPinnedLanding = Boolean(
+          currentSnapshot?.settings.pinnedLandingSpecies?.trim()
+        );
+        if (currentSnapshot && hadPinnedLanding) {
+          const nextSnapshot: WorkspaceSnapshot = {
+            ...currentSnapshot,
+            settings: {
+              ...currentSnapshot.settings,
+              pinnedLandingSpecies: '',
+              updatedAt: ts,
+            },
+            speciesProfiles: [...currentSnapshot.speciesProfiles, cleanNew],
+          };
+          await deps.getAdapter().replaceSnapshot(nextSnapshot);
+        } else {
+          await deps.getAdapter().saveSpeciesProfile(cleanNew);
+        }
         await deps.recordOutboxOps(
           diffEntityFieldsToOperations({
             entityType: 'species',
@@ -252,7 +268,13 @@ export async function saveSpeciesProfileAction(
           })
         );
         await deps.reloadFromAdapter();
-        deps.notify(localSaveNotice(`${cleanNew.name} added to your workspace.`));
+        deps.notify(
+          localSaveNotice(
+            hadPinnedLanding
+              ? `${cleanNew.name} added to your workspace. Startup landing reset to Home.`
+              : `${cleanNew.name} added to your workspace.`
+          )
+        );
       }
       return true;
     } catch (err) {

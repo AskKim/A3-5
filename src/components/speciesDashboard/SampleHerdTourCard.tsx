@@ -45,9 +45,9 @@ const ALL_SAMPLE_TOUR_STEPS: readonly SampleTourStep[] = [
   },
   {
     id: 'bench',
-    title: 'Walk the barn with Bench',
-    body: 'Bench lets you log weights, nail trims, and quick notes down a row.',
-    actionLabel: 'Try Bench',
+    title: 'Walk the barn with Clipboard',
+    body: 'Clipboard lets you log weights, nail trims, and quick notes down a row.',
+    actionLabel: 'Try Clipboard',
     route: 'bench',
   },
   {

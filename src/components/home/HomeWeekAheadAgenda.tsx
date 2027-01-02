@@ -15,6 +15,7 @@ import { buildMultiSpeciesAgenda } from '@askkim/pedigree-calendar/calendarExpor
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { WorkspaceStore } from '../../hooks/workspaceStore/storeFacades';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
+import { BackupReminderTaskRow } from '../tasks/BackupReminderTaskRow';
 import { AGENDA_SAGE, AGENDA_SURFACE, ICON_MUTED, ICON_SAGE, ROW_GAP } from './homeClasses';
 
 const AGENDA_EXPORT_BUTTON_CLASS =
@@ -35,6 +36,9 @@ type HomeWeekAheadAgendaProps = readonly [
   onOpenSpecies: HomeSpeciesScreenProps['onOpenSpecies'],
   onToggleTaskCompleted: HomeSpeciesScreenProps['onToggleTaskCompleted'] | undefined,
   onExportTasksToCalendar: HomeSpeciesScreenProps['onExportTasksToCalendar'] | undefined,
+  backupStatus?: HomeSpeciesScreenProps['backupStatus'],
+  onSnoozeBackupReminder?: HomeSpeciesScreenProps['onSnoozeBackupReminder'],
+  onOpenImportExportHub?: HomeSpeciesScreenProps['onOpenImportExportHub'],
 ];
 
 export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): React.ReactElement {
@@ -51,8 +55,17 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
     agendaSpeciesFilter,
     setAgendaSpeciesFilter,
     onOpenSpecies,
-    onToggleTaskCompleted, onExportTasksToCalendar,
+    onToggleTaskCompleted,
+    onExportTasksToCalendar,
+    backupStatus,
+    onSnoozeBackupReminder,
+    onOpenImportExportHub,
   ] = v;
+  const resolvedBackupStatus = backupStatus ?? store?.backupStatus ?? null;
+  const backupSnoozed = (snapshot.settings?.backupReminderSnoozedUntilMs ?? 0) > Date.now();
+  const backupReminderDue = Boolean(
+    resolvedBackupStatus?.hasRealData && resolvedBackupStatus.needsReminder && !backupSnoozed
+  );
   const agendaTasks = useMemo(
     () =>
       breedingEnabled
@@ -97,9 +110,11 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
   return (
         <section
           aria-label="Week Ahead — Next 7 Days"
-          className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
+          className={`w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] overflow-hidden ${
+            agendaOpen ? 'rounded-2xl' : 'rounded-xl'
+          }`}
         >
-          <div className="px-4 py-2.5">
+          <div className={agendaOpen ? 'px-4 py-2.5' : 'px-2.5 sm:px-3 py-1'}>
             <button
               type="button"
               onClick={() => setAgendaOpen((prev) => !prev)}
@@ -107,26 +122,41 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
               aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
               className="w-full flex items-center gap-2 text-left min-w-0 min-h-11"
             >
-              <CalendarDays className={ICON_SAGE} aria-hidden="true" />
-              <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
-                  Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
-                </span>
-                <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)]">
-                  {agenda.items.length === 0
-                    ? 'Clear'
-                    : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming`}
-                </span>
-                {!agendaOpen && agenda.items.length === 0 && (
-                  <span className="basis-full text-[11px] leading-snug text-[var(--workspace-muted)]">
-                    Nothing in the next 7 days. Expand for Next 14 Days.
+              <CalendarDays
+                className={agendaOpen ? ICON_SAGE : 'w-4 h-4 text-[var(--workspace-sage)] shrink-0'}
+                aria-hidden="true"
+              />
+              {agendaOpen ? (
+                <span className="flex flex-1 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] whitespace-nowrap">
+                    Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
                   </span>
-                )}
-              </span>
+                  <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-ink)]">
+                    {agenda.items.length === 0
+                      ? backupReminderDue
+                        ? 'Backup due'
+                        : 'Clear'
+                      : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming${backupReminderDue ? ' · backup due' : ''}`}
+                  </span>
+                </span>
+              ) : (
+                <span className="flex flex-1 min-w-0 items-center justify-between gap-2">
+                  <span className="text-[11px] sm:text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap shrink-0">
+                    Week Ahead<span className="hidden sm:inline"> &mdash; Next {agendaHorizonDays} Days</span>
+                  </span>
+                  <span className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] truncate min-w-0">
+                    {agenda.items.length === 0
+                      ? backupReminderDue
+                        ? 'Backup due'
+                        : 'Clear'
+                      : `${agenda.overdueCount > 0 ? `${agenda.overdueCount} overdue · ` : ''}${agenda.todayCount} today · ${agenda.upcomingCount} upcoming${backupReminderDue ? ' · backup due' : ''}`}
+                  </span>
+                </span>
+              )}
               {agendaOpen ? (
                 <ChevronUp className={ICON_MUTED} aria-hidden="true" />
               ) : (
-                <ChevronDown className={ICON_MUTED} aria-hidden="true" />
+                <ChevronDown className="w-4 h-4 text-[var(--workspace-muted)] shrink-0" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -220,20 +250,36 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                 )}
               </div>
 
-              {agenda.items.length === 0 ? (
-                <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
-                  {agendaHorizonDays === 31
-                    ? 'No tasks or expected births scheduled within the next 31 days. Add a task in Tasks to see it here.'
-                    : `No tasks or expected births scheduled within the next ${agendaHorizonDays} days. Switch to a longer horizon above, or add a task in Tasks.`}
-                </div>
-              ) : (
-                <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
-                  {agenda.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="px-3 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
+              <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden divide-y divide-[var(--workspace-border)]/70">
+                <BackupReminderTaskRow
+                  snapshot={snapshot}
+                  backupStatus={resolvedBackupStatus}
+                  hydrateSnapshotForExport={store?.hydrateSnapshotForExport}
+                  recordBackupExport={store?.recordBackupExport}
+                  onSnoozeBackupReminder={onSnoozeBackupReminder}
+                  dense
+                  hideOpenBackupsButton
+                />
+                {agenda.items.length === 0 ? (
+                  <div className="px-3 py-4 text-center text-xs text-[var(--workspace-muted)]">
+                    {agendaHorizonDays === 31
+                      ? 'No other tasks or expected births scheduled within the next 31 days. Add a task in Tasks to see it here.'
+                      : `No other tasks or expected births scheduled within the next ${agendaHorizonDays} days. Switch to a longer horizon above, or add a task in Tasks.`}
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-[var(--workspace-border)]/70">
+                  {agenda.items.map((item) => {
+                    const targetRoute =
+                      item.kind === 'birth'
+                        ? 'breeding'
+                        : dashboardEnabled
+                          ? 'dashboard'
+                          : 'tasks';
+                    return (
+                      <li
+                        key={item.id}
+                        className="px-2 py-1.5 flex items-start gap-1 text-xs"
+                      >
                         {item.kind === 'task' && item.task && onToggleTaskCompleted ? (
                           <button
                             type="button"
@@ -242,15 +288,27 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                             }}
                             aria-label={`Complete task ${item.title}`}
                             title="Mark task completed"
-                            className="w-6 h-6 mt-0.5 rounded border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] flex items-center justify-center shrink-0"
-                          />
+                            className="min-h-11 min-w-11 -ml-1 flex items-center justify-center shrink-0 rounded-lg hover:bg-[var(--workspace-subtle)]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="w-5 h-5 rounded border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] block"
+                            />
+                          </button>
                         ) : (
-                          <Baby
-                            className={ICON_SAGE}
-                            aria-hidden="true"
-                          />
+                          <span className="min-h-11 min-w-11 -ml-1 flex items-center justify-center shrink-0">
+                            <Baby
+                              className={ICON_SAGE}
+                              aria-hidden="true"
+                            />
+                          </span>
                         )}
-                        <div className="min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(item.species, targetRoute)}
+                          aria-label={`Open ${item.species}: ${item.title}`}
+                          className="flex-1 min-w-0 py-1.5 pr-1 text-left rounded-lg hover:bg-[var(--workspace-subtle)]/60 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)]"
+                        >
                           <div className="font-semibold text-[var(--workspace-ink)] break-words whitespace-normal">
                             {item.title}
                           </div>
@@ -273,29 +331,13 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                             </span>
                             {' '}&middot; {item.subtitle}
                           </div>
-                        </div>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onOpenSpecies(
-                            item.species,
-                            item.kind === 'birth'
-                              ? 'breeding'
-                              : dashboardEnabled
-                                ? 'dashboard'
-                                : 'tasks'
-                          )
-                        }
-                        className="self-start sm:self-center min-h-[28px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap shrink-0"
-                      >
-                        Open {item.species}
-                      </button>
-                    </li>
-                  ))}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
-              )}
+                )}
+              </div>
             </div>
           )}
         </section>

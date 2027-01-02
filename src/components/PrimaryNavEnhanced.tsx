@@ -19,10 +19,10 @@ import { ROUTES } from './routes';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/workspaceRoutes';
 
 const PRIMARY_NAV_ITEMS = [
-  [ROUTES.home, 'All Species', 'h'],
+  [ROUTES.home, 'Home', 'h'],
   [ROUTES.dashboard, 'Dashboard', 'd'],
   [ROUTES.herd, 'Herd', 'r'],
-  [ROUTES.bench, 'Bench', 'k'],
+  [ROUTES.bench, 'Clipboard', 'k'],
   [ROUTES.breeding, 'Breeding Record', 'b'],
   [ROUTES.growth, 'Growth', null],
   [ROUTES.pedigree, 'Pedigree', 'p'],

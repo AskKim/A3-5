@@ -15,6 +15,7 @@ interface HubCardHeaderProps {
   children: ReactNode;
   actions: ReactNode;
   actionsGap?: 2 | 1.5;
+  reorderControls?: ReactNode;
 }
 
 const ACTIONS_CLASS = {
@@ -22,7 +23,37 @@ const ACTIONS_CLASS = {
   1.5: 'flex flex-wrap items-center gap-1.5 max-w-full',
 } as const;
 
-export function HubCardHeader({ children, actions, actionsGap = 2 }: HubCardHeaderProps) {
+export function HubCardHeader({
+  children,
+  actions,
+  actionsGap = 2,
+  reorderControls,
+}: HubCardHeaderProps) {
+  const titleWithHandle = (
+    <div className="flex items-start gap-1.5 flex-1 min-w-0">
+      <span
+        title="Drag block to reorder"
+        className="text-[var(--workspace-muted)] cursor-grab active:cursor-grabbing hidden sm:inline-flex mt-1 shrink-0"
+        aria-hidden="true"
+      >
+        <GripVertical className="w-4 h-4" />
+      </span>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+
+  if (reorderControls) {
+    return (
+      <div className="space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          {titleWithHandle}
+          <div className="shrink-0">{reorderControls}</div>
+        </div>
+        {actions ? <div className={ACTIONS_CLASS[actionsGap]}>{actions}</div> : null}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div className="flex items-start gap-1.5 min-w-0">

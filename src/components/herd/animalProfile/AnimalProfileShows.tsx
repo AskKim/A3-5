@@ -93,25 +93,25 @@ export function renderAnimalProfileShows(
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {entry.result?.classPlacement && (
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[10.5px]">
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-medium text-[11px]">
                           {entry.result.classPlacement}
                         </span>
                       )}
                       {entry.result?.awards.map((code) => (
                         <span
                           key={code}
-                          className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[10px]"
+                          className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] font-mono font-semibold text-[11px]"
                         >
                           {code}
                         </span>
                       ))}
                       {(entry.result?.legsEarned ?? 0) > 0 && (
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[10px]">
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-mono font-semibold text-[11px]">
                           +{formatLegCount(entry.result?.legsEarned ?? 0)}
                         </span>
                       )}
                       {(entry.result?.pointsEarned ?? 0) > 0 && (
-                        <span className="font-mono text-[10.5px] text-[var(--workspace-muted)]">
+                        <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                           {entry.result?.pointsEarned ?? 0} pts
                         </span>
                       )}
@@ -173,7 +173,7 @@ export function renderAnimalProfileShows(
                       alt={att.caption || att.fileName}
                       className="w-full h-16 object-cover"
                     />
-                    <div className="px-1.5 py-1 text-[10px] truncate text-[var(--workspace-muted)]">
+                    <div className="px-1.5 py-1 text-[11px] truncate text-[var(--workspace-muted)]">
                       {att.caption || att.showName}
                     </div>
                   </button>

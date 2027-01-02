@@ -62,7 +62,7 @@ const IDENTITY_LABEL_CLASS =
   'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
 const IDENTITY_TOP_LABEL_CLASS = `block text-xs ${CLASSES.c} mb-1`;
 const IDENTITY_TOP_INPUT_CLASS =
-  `privacy-sensitive w-full min-h-[44px] px-3.5 py-2 ${CLASSES.n} ${CLASSES.a} text-sm focus:border-[var(--workspace-sage)] transition-colors`;
+  `privacy-sensitive w-full min-h-[44px] px-3.5 py-2 ${CLASSES.n} ${CLASSES.a} text-xs focus:border-[var(--workspace-sage)] transition-colors`;
 
 function IdentityField({
   baseId,

@@ -15,7 +15,7 @@ export const ALERT_ICON =
 export const ALERT_BOX =
   'p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-2 text-xs';
 export const ALERT_TITLE =
-  'font-bold uppercase tracking-normal [word-spacing:0.22em] text-[12px] text-[var(--workspace-ink)] font-mono tabular-nums border-b border-[var(--workspace-terracotta)]/50 pb-0.5';
+  'font-bold uppercase tracking-normal [word-spacing:0.22em] text-[12px] text-[var(--workspace-ink)] tabular-nums border-b border-[var(--workspace-terracotta)]/50 pb-0.5';
 export const ALERT_ROW = 'flex items-start gap-2 min-w-0';
 export const AGENDA_SAGE =
   'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-[var(--workspace-sage)]';

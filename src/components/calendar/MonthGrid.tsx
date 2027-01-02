@@ -133,7 +133,7 @@ export function MonthGrid({
 }: MonthGridProps) {
   return (
     <div className="min-[40rem]:max-xl:min-w-0 min-w-[760px] max-[24rem]:min-w-[2200px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
-      <div className="grid grid-cols-7 gap-1 sm:gap-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
         {WEEKDAY_HEADERS.map((d) => (
           <div key={d} className="px-1 py-2 text-center">
             {d}
@@ -166,7 +166,7 @@ export function MonthGrid({
                 >
                   <div className="flex items-start justify-between gap-0.5 sm:gap-1">
                     <span
-                      className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-base font-mono tabular-nums ${
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono tabular-nums ${
                         cell.isToday
                           ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-bold'
                           : 'font-semibold text-[var(--workspace-ink)]'
@@ -174,14 +174,14 @@ export function MonthGrid({
                     >
                       {cell.dayOfMonth}
                     </span>
-                    <div className="flex items-center gap-0.5 sm:gap-1 text-base">
+                    <div className="flex items-center gap-0.5 sm:gap-1 text-sm">
                       {cell.weather && (
                         <span
                           title={`${cell.weather.label}: ${formatTemperatureForUnit(
                             cell.weather.tempMaxC,
                             temperatureUnit
                           )}`}
-                          className="font-mono text-base text-[var(--workspace-muted)]"
+                          className="font-mono text-xs text-[var(--workspace-muted)]"
                         >
                           {cell.weather.iconEmoji}
                         </span>
@@ -208,7 +208,7 @@ export function MonthGrid({
                         <div
                           key={h.id}
                           title={h.name}
-                          className="px-1 py-0.5 rounded text-base font-medium leading-snug break-words bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
+                          className="px-1 py-0.5 rounded text-xs font-medium leading-snug break-words bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-muted)]"
                         >
                           {h.shortLabel}
                         </div>
@@ -218,7 +218,7 @@ export function MonthGrid({
                       <div
                         key={ev.id}
                         title={`${ev.title} — ${ev.subtitle}`}
-                        className={`px-1 py-0.5 rounded border text-base font-medium leading-snug break-words ${getEventToneClasses(
+                        className={`px-1 py-0.5 rounded border text-sm font-medium leading-snug break-words ${getEventToneClasses(
                           ev.tone,
                           ev.completed
                         )}`}
@@ -227,7 +227,7 @@ export function MonthGrid({
                       </div>
                     ))}
                     {cell.events.length > 2 && (
-                      <div className="text-base font-mono text-[var(--workspace-muted)] pl-0.5">
+                      <div className="text-xs font-mono text-[var(--workspace-muted)] pl-0.5">
                         +{cell.events.length - 2} more
                       </div>
                     )}

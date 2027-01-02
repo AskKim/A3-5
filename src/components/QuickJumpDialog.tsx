@@ -178,7 +178,7 @@ export function QuickJumpDialog({
             className="min-h-11 min-w-11 rounded-lg hover:bg-(--workspace-subtle) flex items-center justify-center text-(--workspace-muted) hover:text-(--workspace-ink) shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--workspace-sage)"
           >
             <span className="sr-only">Close</span>
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-canvas) font-mono text-[10px] font-semibold text-(--workspace-muted)">
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-canvas) font-mono text-[11px] font-semibold text-(--workspace-muted)">
               Esc
             </kbd>
             <X className="w-4 h-4 sm:hidden" aria-hidden="true" />
@@ -219,19 +219,19 @@ export function QuickJumpDialog({
         <div className="hidden sm:flex items-center justify-between gap-3 px-3.5 py-2 border-t border-(--workspace-border) bg-(--workspace-canvas) text-[11px] text-(--workspace-muted)">
           <span className="flex items-center gap-2">
             <span>
-              <kbd className="px-1 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-surface) font-mono text-[10px]">
+              <kbd className="px-1 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-surface) font-mono text-[11px]">
                 ↑↓
               </kbd>{' '}
               move
             </span>
             <span>
-              <kbd className="px-1 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-surface) font-mono text-[10px]">
+              <kbd className="px-1 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-surface) font-mono text-[11px]">
                 Enter
               </kbd>{' '}
               open
             </span>
             <span>
-              <kbd className="px-1 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-surface) font-mono text-[10px]">
+              <kbd className="px-1 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-surface) font-mono text-[11px]">
                 Esc
               </kbd>{' '}
               close

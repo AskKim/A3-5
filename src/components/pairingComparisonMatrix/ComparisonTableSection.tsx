@@ -156,12 +156,12 @@ export function ComparisonTableSection({
                           <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-1.5">
                             <span>{row.candidate.name}</span>
                             {row.isRecommendedLowestRisk && (
-                              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
+                              <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]">
                                 Lowest Risk
                               </span>
                             )}
                             {isCurrentlyLoaded && (
-                              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded border border-[var(--workspace-slate)] text-[var(--workspace-slate)]">
+                              <span className="text-[11px] font-medium px-1.5 py-0.5 rounded border border-[var(--workspace-slate)] text-[var(--workspace-slate)]">
                                 In Logger
                               </span>
                             )}
@@ -170,7 +170,7 @@ export function ComparisonTableSection({
                             {row.candidate.tattoo || 'No ID'}
                             {row.candidate.breed ? ` · ${row.candidate.breed}` : ''}
                           </div>
-                          <div className="flex flex-wrap items-center gap-1 text-[10px] text-[var(--workspace-muted)]">
+                          <div className="flex flex-wrap items-center gap-1 text-[11px] text-[var(--workspace-muted)]">
                             {row.candidate.variety && <span>{row.candidate.variety}</span>}
                             {row.sameBreed && (
                               <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-[var(--workspace-ink)]">
@@ -192,22 +192,22 @@ export function ComparisonTableSection({
                               {row.coiPercent.toFixed(2)}%
                             </span>
                             <span
-                              className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${renderCoiBadgeClass(
+                              className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${renderCoiBadgeClass(
                                 row
                               )}`}
                             >
                               {row.coiRisk.label}
                             </span>
                           </div>
-                          <div className="font-mono text-[10px] text-[var(--workspace-muted)] tabular-nums">
+                          <div className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
                             3-Gen: {row.completeness.known3Gen}/{row.completeness.max3Gen} (
                             {row.completeness.percent3Gen}%)
                           </div>
-                          <div className="text-[10px] text-[var(--workspace-muted)]">
+                          <div className="text-[11px] text-[var(--workspace-muted)]">
                             Diversity: {diversityLabels.get(row.pairKey) ?? 'no founder data'}
                           </div>
                           {row.completeness.isIncompleteZeroOutcross && (
-                            <div className="text-[10px] text-[var(--workspace-terracotta)] whitespace-normal max-w-[160px] leading-snug">
+                            <div className="text-[11px] text-[var(--workspace-terracotta)] whitespace-normal max-w-[160px] leading-snug">
                               Incomplete lineage — 0% reflects unrecorded ancestors
                             </div>
                           )}
@@ -229,11 +229,11 @@ export function ComparisonTableSection({
                                   <span className="truncate text-[var(--workspace-ink)]" title={`${bn.name} (${bn.tattoo})`}>
                                     <span className="font-medium">{bn.name}</span>
                                     {bn.tattoo ? (
-                                      <>{' '}<span className="font-mono text-[10px] text-[var(--workspace-muted)]">
+                                      <>{' '}<span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                                         ({bn.tattoo})
                                       </span></>
                                     ) : null}{' '}
-                                    <span className="text-[10px] text-[var(--workspace-muted)]">
+                                    <span className="text-[11px] text-[var(--workspace-muted)]">
                                       {bn.sireAppearances}S/{bn.damAppearances}D
                                     </span>
                                   </span>
@@ -243,7 +243,7 @@ export function ComparisonTableSection({
                                 </div>
                               ))}
                               {row.totalSharedAncestorCount > row.topBottlenecks.length && (
-                                <div className="text-[10px] text-[var(--workspace-muted)]">
+                                <div className="text-[11px] text-[var(--workspace-muted)]">
                                   +{row.totalSharedAncestorCount - row.topBottlenecks.length} more
                                   shared ancestor
                                   {row.totalSharedAncestorCount - row.topBottlenecks.length === 1
@@ -298,13 +298,13 @@ export function ComparisonTableSection({
                                   }`}
                                 >
                                   <span>{risk.trait}</span>{' '}
-                                  <span className="font-mono text-[10px] opacity-80">
+                                  <span className="font-mono text-[11px] opacity-80">
                                     ({risk.severity === 'danger' ? 'Both Confirmed' : risk.severity === 'warning' ? 'Shared' : '1-Side'})
                                   </span>
                                 </div>
                               ))}
                               {row.riskSummary.carrierRisks.length > 3 && (
-                                <div className="text-[10px] text-[var(--workspace-muted)]">
+                                <div className="text-[11px] text-[var(--workspace-muted)]">
                                   +{row.riskSummary.carrierRisks.length - 3} more carrier flag
                                   {row.riskSummary.carrierRisks.length - 3 === 1 ? '' : 's'}
                                 </div>
@@ -318,7 +318,7 @@ export function ComparisonTableSection({
                           {row.genetics.isCustomSpeciesFallback ? (
                             <div className="text-[11px] text-[var(--workspace-muted)] space-y-0.5">
                               <div>Custom species DNA notes:</div>
-                              <div className="font-mono text-[10px] text-[var(--workspace-ink)] truncate">
+                              <div className="font-mono text-[11px] text-[var(--workspace-ink)] truncate">
                                 {row.candidate.genotypeRaw || 'Not recorded'}
                               </div>
                             </div>
@@ -344,13 +344,13 @@ export function ComparisonTableSection({
                                 </div>
                               ))}
                               {row.genetics.predictedPhenotypes.length > row.topVarieties.length && (
-                                <div className="text-[10px] text-[var(--workspace-muted)]">
+                                <div className="text-[11px] text-[var(--workspace-muted)]">
                                   +{row.genetics.predictedPhenotypes.length - row.topVarieties.length}{' '}
                                   more varieties
                                 </div>
                               )}
                               {row.genetics.hasUnknownAlleles && (
-                                <div className="text-[10px] text-[var(--workspace-terracotta)]">
+                                <div className="text-[11px] text-[var(--workspace-terracotta)]">
                                   * Provisional (&lsquo;_&rsquo; loci)
                                 </div>
                               )}
@@ -452,7 +452,7 @@ export function ComparisonTableSection({
                                   >
                                     <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[var(--workspace-ink)]">
                                       <span>{risk.trait}</span>
-                                      <span className="font-mono text-[10px] font-normal text-[var(--workspace-muted)]">
+                                      <span className="font-mono text-[11px] font-normal text-[var(--workspace-muted)]">
                                         {risk.sireStatus} × {risk.damStatus}
                                       </span>
                                     </div>

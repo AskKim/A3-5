@@ -275,9 +275,25 @@ export function HomeSpeciesScreen({
       {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
       <section className="space-y-3.5">
         <div className="space-y-1.5 max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance break-words pt-1">
+          <h2 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-balance break-words pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
+          {(showOnboarding || snapshot.animals.length === 0) && (
+            <div className="space-y-1">
+              <div className="space-y-0.5">
+                <p className={MUTED_XS}>
+                  The Free Pedigree Project &mdash; Multi-Species Management System
+                </p>
+                <p className={MUTED_XS}>
+                  100% local app ownership — offline-first with zero cloud lock-in.
+                </p>
+              </div>
+              <p className="text-sm text-[var(--workspace-muted)]">
+                Choose a livestock species to open its isolated workspace hub, manage records, or
+                reorder cards to match your daily task route.
+              </p>
+            </div>
+          )}
           {/* Early-testing warning: always on home, daily use included — never gated
               to first run. Plain keeper language, strongly worded. */}
           <div
@@ -285,17 +301,46 @@ export function HomeSpeciesScreen({
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-[13px] leading-snug text-[var(--workspace-ink)]"
           >
             <AlertTriangle
-              className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
+              className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
               aria-hidden="true"
             />
             <span>
-              <strong>Early testing version</strong> — use with extreme caution. Testing changes
-              can still change or lose records, so download a Complete Backup (.ZIP) of anything
-              you cannot lose.
+              <strong>Early testing version</strong> — use with extreme caution.
             </span>
           </div>
         </div>
       </section>
+
+      {/*
+        EMPTY-HOME-CTA-1: on an empty herd, place the single-line action directly beneath the
+        early-testing warning so it stays immediately visible above the fold.
+      */}
+      {snapshot.animals.length === 0 &&
+        snapshot.speciesProfiles.length > 0 &&
+        isAppRouteEnabled('herd') && (
+        <section
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2"
+        >
+          <h2 className="font-display text-base sm:text-lg font-semibold leading-tight min-w-0 truncate">
+            Start your herd
+          </h2>
+          <button
+            type="button"
+            onClick={() => {
+              const speciesName = snapshot.speciesProfiles[0].name;
+              try {
+                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
+              } catch {
+                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
+              }
+              onOpenSpecies(speciesName, 'herd');
+            }}
+            className="min-h-[44px] px-3.5 sm:px-5 py-2 shrink-0 whitespace-nowrap rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
+          >
+            Add your first animal
+          </button>
+        </section>
+      )}
 
       {/* Four-item strip back fairly high: Species / Gestations / Open Tasks / Startup. */}
       {snapshot.speciesProfiles.length > 0 && (
@@ -318,7 +363,11 @@ export function HomeSpeciesScreen({
             agendaSpeciesFilter,
             setAgendaSpeciesFilter,
             onOpenSpecies,
-            onToggleTaskCompleted, onExportTasksToCalendar,
+            onToggleTaskCompleted,
+            onExportTasksToCalendar,
+            backupStatus,
+            onSnoozeBackupReminder,
+            onOpenImportExportHub,
           ]} />
       )}
 
@@ -333,7 +382,7 @@ export function HomeSpeciesScreen({
               Welcome — Name Your Farm
             </h2>
             <p className={MUTED_XS}>
-              This name appears on the All Species Home screen and printed pedigrees. You can change it
+              This name appears on the Home screen and printed pedigrees. You can change it
               anytime in Settings.
             </p>
           </div>
@@ -371,35 +420,7 @@ export function HomeSpeciesScreen({
       )}
 
 
-      {/*
-        EMPTY-HOME-CTA-1: on an empty herd, raise the one action above the notices so the
-        "Register your first animal" button is visible without scrolling at 390 x 844. The intro
-        and summary stay above it and still leave the button on the first screen.
-      */}
-      {snapshot.animals.length === 0 &&
-        snapshot.speciesProfiles.length > 0 &&
-        isAppRouteEnabled('herd') && (
-        <section
-          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-3 sm:p-4 space-y-2"
-        >
-          <h2 className={HEADING}>Start your herd</h2>
-          <button
-            type="button"
-            onClick={() => {
-              const speciesName = snapshot.speciesProfiles[0].name;
-              try {
-                getSafeSessionStorage()?.setItem(FIRST_ANIMAL_DOOR_KEY, speciesName);
-              } catch {
-                // Blocked storage: the herd keeps its own Register button, so nothing is lost.
-              }
-              onOpenSpecies(speciesName, 'herd');
-            }}
-            className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
-          >
-            Register your first animal
-          </button>
-        </section>
-      )}
+
 
       {/* Reorderable Species Hub Cards Grid. It sits below the title, intro and summary, start-herd
           card, notices and first-run doors, with Add Species and Import/Export below the cards at
@@ -462,26 +483,7 @@ export function HomeSpeciesScreen({
 
         </div>
       </section>
-      {/* Secondary workspace intro and summary. It sits directly after the title header and
-          pre-alpha notice, above the start-herd card, notices and species cards, so
-          "Choose a livestock species below..." reads true and Tab moves down the page in order. */}
-      <section className="space-y-3.5">
-        <div className="space-y-1.5 max-w-2xl">
-          {(showOnboarding || snapshot.animals.length === 0) && (<>
-          <div className="space-y-0.5">
-            <p className={MUTED_XS}>
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className={MUTED_XS}>
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
-          <p className="text-sm text-[var(--workspace-muted)]">
-            Choose a livestock species to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily task route.
-          </p></>)}
-        </div>
-      </section>
+
 
       <section aria-label="Home notices" className="flex flex-col gap-2">
         {showHomeBackupNotice && backupStatus && (
@@ -509,7 +511,7 @@ export function HomeSpeciesScreen({
                   disabled={backupSaving}
                   aria-busy={backupSaving}
                   onClick={handleSaveVaultBackup}
-                  className="min-h-[48px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                  className="min-h-8 px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                 >
                   {backupSaving ? 'Saving...' : 'Save a backup'}
                 </button>
@@ -518,7 +520,7 @@ export function HomeSpeciesScreen({
                 <button
                   type="button"
                   onClick={() => onOpenImportExportHub('backup')}
-                  className="min-h-[48px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                  className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
                 >
                   Open Backups
                 </button>
@@ -527,9 +529,11 @@ export function HomeSpeciesScreen({
                 <button
                   type="button"
                   onClick={() => void onSnoozeBackupReminder(24)}
-                  className="min-h-[48px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
+                  aria-label="Remind me in 24 hours"
+                  title="Remind me in 24 hours"
+                  className="min-h-8 px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                 >
-                  Remind me in 24 hours
+                  Remind in 24h
                 </button>
               )}
             </div>

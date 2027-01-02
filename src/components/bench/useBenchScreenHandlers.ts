@@ -161,7 +161,7 @@ export function useBenchScreenHandlers(s: BenchScreenState, props: BenchScreenPr
             });
           }
         }
-        s.actionNotice.showSuccess(`Undid Bench save for ${currentAnimalName}.`);
+        s.actionNotice.showSuccess(`Undid Clipboard save for ${currentAnimalName}.`);
       });
     }
     const savedNotice = localSaveNotice(`Saved ${currentAnimalName}.`);

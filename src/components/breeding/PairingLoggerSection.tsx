@@ -9,19 +9,23 @@
  * stays in the screen's bindings hook, and this panel takes a `Pick<BreedingBindings, …>` slice.
  */
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { CheckCircle2, Clock, Loader2, UserPlus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { CheckCircle2, ChevronDown, Clock, Loader2, UserPlus } from 'lucide-react';
 import { ActionNotice } from '../ActionNotice';
 import { useActionNotice } from '@utils/useActionNotice';
 import { localSaveNotice } from '../../app/localSaveNotice';
+import { foldSearchText } from '../../domain/inputSanitization';
 import {
   addDaysIso,
+  Animal,
   BreedingRecord,
   BreedingStatus,
+  doesAnimalNeedAttention,
   formatBreedingStatusForSpecies,
   formatReadableDate,
   collectSampleManagedAnimalIds,
   getSpeciesParentLabels,
+  isAnimalArchived,
   moneyInputError,
   ServiceFeeDirection,
   todayDateIso,
@@ -126,6 +130,214 @@ function quickParentInputClass(isBlank: boolean): string {
 /** Helper line under a quick-typed parent, in the same two states as its input. */
 function quickParentHelperClass(isBlank: boolean): string {
   return `text-[11px] ${isBlank ? 'text-[var(--workspace-muted)]' : 'text-[var(--workspace-terracotta)]'}`;
+}
+
+function matchesQuickParentQuery(candidate: Animal, foldedQuery: string): boolean {
+  return foldSearchText(
+    [
+      candidate.name,
+      candidate.tattoo,
+      candidate.breed,
+      candidate.variety,
+      candidate.registrationNumber,
+    ].join(' ')
+  ).includes(foldedQuery);
+}
+
+const MAX_QUICK_SUGGESTIONS = 15;
+
+interface QuickParentInputWithSuggestionsProps {
+  id: string;
+  value: string;
+  isBlank: boolean;
+  candidates: Animal[];
+  speciesName: string;
+  sexLabel: string;
+  parentLabel: string;
+  sampleManagedIds: ReadonlySet<string>;
+  onChange: (value: string) => void;
+  onPickExisting: (animalId: string) => void;
+  onSwitchToPicker: () => void;
+}
+
+/**
+ * Quick-add parent input that still shows how many existing active parents are available
+ * and lets the keeper tap a matching active animal directly instead of creating a duplicate.
+ */
+function QuickParentInputWithSuggestions({
+  id,
+  value,
+  isBlank,
+  candidates,
+  speciesName,
+  sexLabel,
+  parentLabel,
+  sampleManagedIds,
+  onChange,
+  onPickExisting,
+  onSwitchToPicker,
+}: QuickParentInputWithSuggestionsProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [showList, setShowList] = useState(false);
+  const foldedQuery = foldSearchText(value);
+  const matching = useMemo(
+    () => (foldedQuery ? candidates.filter((c) => matchesQuickParentQuery(c, foldedQuery)) : candidates),
+    [candidates, foldedQuery]
+  );
+  const visibleMatches = matching.slice(0, MAX_QUICK_SUGGESTIONS);
+  const hasMoreMatches = matching.length > MAX_QUICK_SUGGESTIONS;
+  const hasCandidates = candidates.length > 0;
+  const countLabel = isBlank
+    ? `${candidates.length} available`
+    : `${matching.length} of ${candidates.length} available`;
+  const listOpen = hasCandidates && showList;
+
+  return (
+    <div
+      ref={wrapperRef}
+      onBlur={(e) => {
+        if (!wrapperRef.current?.contains(e.relatedTarget as Node | null)) {
+          setShowList(false);
+        }
+      }}
+      className="space-y-1.5"
+    >
+      <input
+        ref={inputRef}
+        id={id}
+        type="text"
+        required
+        placeholder={`Type unlisted ${sexLabel} name...`}
+        value={value}
+        onFocus={() => {
+          if (hasCandidates) setShowList(true);
+        }}
+        onChange={(e) => {
+          onChange(e.target.value);
+          if (hasCandidates && !showList) setShowList(true);
+        }}
+        className={quickParentInputClass(isBlank)}
+      />
+      {hasCandidates && (
+        <button
+          type="button"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            if (showList) {
+              setShowList(false);
+            } else {
+              setShowList(true);
+              inputRef.current?.focus();
+            }
+          }}
+          aria-expanded={listOpen}
+          className="w-full min-h-[44px] flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[var(--workspace-canvas)]/70 border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] text-xs text-left min-w-0 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+        >
+          <span className="text-[var(--workspace-muted)] truncate tabular-nums">
+            {isBlank
+              ? `Pick existing ${sexLabel} (${countLabel})`
+              : `${matching.length > 0 ? 'Matching active' : 'No matching'} ${sexLabel}s (${countLabel})`}
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 text-[var(--workspace-muted)] shrink-0 transition-transform ${
+              listOpen ? 'rotate-180' : ''
+            }`}
+            aria-hidden="true"
+          />
+        </button>
+      )}
+      {listOpen && (
+        <div
+          role="listbox"
+          aria-label={`Existing ${parentLabel} options`}
+          className="max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
+        >
+          <div
+            role="presentation"
+            className="sticky top-0 z-10 px-3 py-1.5 text-[11px] font-medium text-[var(--workspace-muted)] bg-[var(--workspace-subtle)] border-b border-[var(--workspace-border)] tabular-nums"
+          >
+            Showing {visibleMatches.length} of {matching.length} matching ({candidates.length} total available)
+          </div>
+          {visibleMatches.length > 0 ? (
+            <>
+              {visibleMatches.map((cand) => {
+                const archived = isAnimalArchived(cand);
+                const needsAttn = doesAnimalNeedAttention(cand);
+                return (
+                  <button
+                    key={cand.id}
+                    type="button"
+                    role="option"
+                    aria-selected={false}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => {
+                      setShowList(false);
+                      onPickExisting(cand.id);
+                    }}
+                    className="w-full text-left min-h-[44px] px-3 py-2 text-xs border-b border-[var(--workspace-border)] last:border-b-0 hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2"
+                  >
+                    <span className="min-w-0 truncate">
+                      <span className="text-[var(--workspace-ink)]">{cand.name}</span>
+                      {' '}
+                      <span className="font-mono text-[var(--workspace-muted)]">
+                        ({cand.tattoo})
+                      </span>
+                      {cand.breed && (
+                        <>
+                          {' '}
+                          <span className="text-[11px] text-[var(--workspace-muted)]">
+                            · {cand.breed}
+                          </span>
+                        </>
+                      )}
+                    </span>
+                    <span className="inline-flex items-center gap-1 shrink-0">
+                      {sampleManagedIds.has(cand.id) && (
+                        <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
+                          Sample
+                        </span>
+                      )}
+                      {archived && (
+                        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-subtle)] text-[var(--workspace-muted)]">
+                          Archived
+                        </span>
+                      )}
+                      {needsAttn && (
+                        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)]">
+                          Needs Attention
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+              {hasMoreMatches && (
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setShowList(false);
+                    onSwitchToPicker();
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 text-xs font-medium text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] border-t border-[var(--workspace-border)] text-left"
+                >
+                  View all {matching.length} {sexLabel}s in herd picker
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="px-3 py-2.5 text-xs text-[var(--workspace-muted)]">
+              No matching {sexLabel.toLowerCase()} for &ldquo;{value.trim()}&rdquo; — saving will add it as a new {sexLabel}.
+            </div>
+          )}
+        </div>
+      )}
+      <p className={quickParentHelperClass(isBlank)}>
+        Auto-adds to {speciesName} Herd as {sexLabel} (Needs Attention)
+      </p>
+    </div>
+  );
 }
 
 /**
@@ -392,21 +604,23 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               </div>
 
               {usingQuickSire ? (
-                <div className="space-y-1">
-                  <input
-                    id={`${baseId}-sire`}
-                    type="text"
-                    required
-                    placeholder={`Type unlisted ${speciesProfile.maleLabel} name...`}
-                    value={quickSireName}
-                    onChange={(e) => setQuickSireName(e.target.value)}
-                    className={quickParentInputClass(quickSireBlank)}
-                  />
-                  <p className={quickParentHelperClass(quickSireBlank)}>
-                    Auto-adds to {speciesProfile.name} Herd as {speciesProfile.maleLabel} (Needs
-                    Attention)
-                  </p>
-                </div>
+                <QuickParentInputWithSuggestions
+                  id={`${baseId}-sire`}
+                  value={quickSireName}
+                  isBlank={quickSireBlank}
+                  candidates={males}
+                  speciesName={speciesProfile.name}
+                  sexLabel={speciesProfile.maleLabel}
+                  parentLabel={parentLabels.sire}
+                  sampleManagedIds={sampleManagedIds}
+                  onChange={setQuickSireName}
+                  onPickExisting={(id) => {
+                    setQuickAddSire(false);
+                    setQuickSireName('');
+                    setSireId(id);
+                  }}
+                  onSwitchToPicker={() => setQuickAddSire(false)}
+                />
               ) : (
                 <ParentPicker
                   id={`${baseId}-sire`}
@@ -421,6 +635,11 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   missingIdLabel="Sire"
                   showBlankTattooParens
                   emptySearchHint={NO_MATCH_HINT}
+                  onUseUnlistedName={(name) => {
+                    setSireId('');
+                    setQuickSireName(name);
+                    setQuickAddSire(true);
+                  }}
                   onChange={(id) => setSireId(id)}
                 />
               )}
@@ -448,21 +667,23 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               </div>
 
               {usingQuickDam ? (
-                <div className="space-y-1">
-                  <input
-                    id={`${baseId}-dam`}
-                    type="text"
-                    required
-                    placeholder={`Type unlisted ${speciesProfile.femaleLabel} name...`}
-                    value={quickDamName}
-                    onChange={(e) => setQuickDamName(e.target.value)}
-                    className={quickParentInputClass(quickDamBlank)}
-                  />
-                  <p className={quickParentHelperClass(quickDamBlank)}>
-                    Auto-adds to {speciesProfile.name} Herd as {speciesProfile.femaleLabel}{' '}
-                    (Needs Attention)
-                  </p>
-                </div>
+                <QuickParentInputWithSuggestions
+                  id={`${baseId}-dam`}
+                  value={quickDamName}
+                  isBlank={quickDamBlank}
+                  candidates={females}
+                  speciesName={speciesProfile.name}
+                  sexLabel={speciesProfile.femaleLabel}
+                  parentLabel={parentLabels.dam}
+                  sampleManagedIds={sampleManagedIds}
+                  onChange={setQuickDamName}
+                  onPickExisting={(id) => {
+                    setQuickAddDam(false);
+                    setQuickDamName('');
+                    setDamId(id);
+                  }}
+                  onSwitchToPicker={() => setQuickAddDam(false)}
+                />
               ) : (
                 <ParentPicker
                   id={`${baseId}-dam`}
@@ -477,6 +698,11 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   missingIdLabel="Dam"
                   showBlankTattooParens
                   emptySearchHint={NO_MATCH_HINT}
+                  onUseUnlistedName={(name) => {
+                    setDamId('');
+                    setQuickDamName(name);
+                    setQuickAddDam(true);
+                  }}
                   onChange={(id) => setDamId(id)}
                 />
               )}

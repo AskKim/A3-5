@@ -203,14 +203,25 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   // Keep the form's unsaved edits when another tab changes settings, and tell the user to reload.
   const prevSettingsRef = useRef(settings);
+  const prevSpeciesCountRef = useRef(speciesProfiles.length);
   useEffect(() => {
     const prevSettings = prevSettingsRef.current;
+    const prevSpeciesCount = prevSpeciesCountRef.current;
     prevSettingsRef.current = settings;
+    prevSpeciesCountRef.current = speciesProfiles.length;
     if (prevSettings !== settings && !savedNotice) {
+      const speciesAddedAndPinCleared =
+        speciesProfiles.length > prevSpeciesCount &&
+        Boolean(prevSettings.pinnedLandingSpecies?.trim()) &&
+        !settings.pinnedLandingSpecies?.trim();
+      if (speciesAddedAndPinCleared) {
+        setPinnedLandingSpecies('');
+        return;
+      }
       setSavedNotice(null);
       setSavedError('Settings changed in another tab. Reload to see the latest values.');
     }
-  }, [settings]);
+  }, [settings, speciesProfiles.length, savedNotice, setPinnedLandingSpecies]);
 
   useEffect(() => {
     return () => {

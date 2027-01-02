@@ -146,7 +146,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       <CalendarPlus className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
                       <span>Calendar Integration &amp; Task Alarms</span>
                     </h2>
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-md bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]">
                       Two-way
                     </span>
                     <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">

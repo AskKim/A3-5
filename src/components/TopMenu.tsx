@@ -18,7 +18,6 @@ import {
   ArrowLeftRight,
   BookOpen,
   RefreshCw,
-  Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
@@ -55,15 +54,21 @@ export function TopMenu({
   onDocumentation,
 }: TopMenuProps) {
   const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') onClose();
-    else if (event.key === 'Tab') {
-      const items = event.currentTarget.children;
-      const last = items[documentationEnabled ? items.length - 1 : items.length - 3] as HTMLElement;
-      const first = items[0] as HTMLElement;
-      if (document.activeElement !== (event.shiftKey ? first : last)) return;
-      event.preventDefault();
-      (event.shiftKey ? last : first).focus();
+    if (event.key === 'Escape') {
+      onClose();
+      return;
     }
+    if (event.key !== 'Tab') return;
+    const enabled = Array.from(event.currentTarget.children).filter(
+      (el): el is HTMLElement =>
+        el instanceof HTMLElement && !el.hasAttribute('disabled') && el.offsetParent !== null
+    );
+    if (enabled.length === 0) return;
+    const first = enabled[0];
+    const last = enabled[enabled.length - 1];
+    if (document.activeElement !== (event.shiftKey ? first : last)) return;
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
   };
 
   const go = (action: () => void) => () => {
@@ -76,15 +81,18 @@ export function TopMenu({
     icon: typeof Settings;
     action?: () => void;
     disabled?: boolean;
-    dashed?: boolean;
+    desktopOnly?: boolean;
   }> = [
     { label: 'Settings', icon: Settings, action: onSettings },
-    { label: 'Developer', icon: ShieldAlert, action: onDeveloper },
     { label: 'Import / Export', icon: ArrowLeftRight, action: onImportExport },
+    { label: 'Developer', icon: ShieldAlert, action: onDeveloper },
     ...(adminEnabled ? [{ label: 'Admin', icon: ShieldCheck, action: onAdmin }] : []),
-    ...(memoEnabled ? [{ label: 'Memo Pad', icon: StickyNote, action: onMemoPad }] : []),
+    // On phones Memo lives in the bottom More sheet (and can be pinned to the bottom bar).
+    // Tablets (768–1279px) hide both the bottom bar and the xl-only top link, so keep it here on md+.
+    ...(memoEnabled
+      ? [{ label: 'Memo Pad', icon: StickyNote, action: onMemoPad, desktopOnly: true }]
+      : []),
     { label: 'Refresh app', icon: RefreshCw, action: () => window.location.reload() },
-    { label: 'Search (coming soon)', icon: Search, disabled: true, dashed: true },
     documentationEnabled
       ? { label: 'Documentation', icon: BookOpen, action: onDocumentation }
       : { label: 'Documentation (coming soon)', icon: BookOpen, disabled: true },
@@ -103,19 +111,25 @@ export function TopMenu({
         onKeyDown={handleMenuKeyDown}
         className="fixed right-2 top-16 z-(--z-chrome) w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
       >
-        {items.map(({ label, icon: Icon, action, disabled, dashed }, index) => (
-          <button
-            key={label}
-            type="button"
-            role="menuitem"
-            disabled={disabled}
-            autoFocus={index === 0}
-            onClick={action ? go(action) : undefined}
-            className={disabled ? (dashed ? `${MENU_ITEM_DISABLED} border-dashed` : MENU_ITEM_DISABLED) : MENU_ITEM}
-          >
-            <Icon className={MENU_ICON} aria-hidden="true" />{label}
-          </button>
-        ))}
+        {items.map(({ label, icon: Icon, action, disabled, desktopOnly }, index) => {
+          const baseClass = disabled ? MENU_ITEM_DISABLED : MENU_ITEM;
+          const itemClass = desktopOnly
+            ? baseClass.replace(' flex ', ' hidden md:flex ')
+            : baseClass;
+          return (
+            <button
+              key={label}
+              type="button"
+              role="menuitem"
+              disabled={disabled}
+              autoFocus={index === 0}
+              onClick={action ? go(action) : undefined}
+              className={itemClass}
+            >
+              <Icon className={MENU_ICON} aria-hidden="true" />{label}
+            </button>
+          );
+        })}
       </div>
     </>
   );

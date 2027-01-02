@@ -60,10 +60,10 @@ export const NON_SPECIES_ROUTES = new Set<WorkspaceRoute>([
  * Kept next to the vocabulary itself so a new route cannot be added without a name.
  */
 export const ROUTE_TITLES: Readonly<Record<WorkspaceRoute, string>> = {
-  home: 'All Species',
+  home: 'Home',
   dashboard: 'Species Hub',
   herd: 'Herd',
-  bench: 'Bench Mode',
+  bench: 'Clipboard',
   breeding: 'Breeding Record',
   growth: 'Growth & Survival Lab',
   genetics: 'Genetics Lab',

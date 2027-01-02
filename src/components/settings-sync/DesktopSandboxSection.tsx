@@ -285,9 +285,9 @@ export function DesktopSandboxSection() {
                 ) : (
                   <>
                     <div className={CLASSES.c}>
-                      {entry.name} {isActive && <span className="text-[10px]">(Active)</span>}
+                      {entry.name} {isActive && <span className="text-[11px]">(Active)</span>}
                     </div>
-                    <div className="text-[10px] text-[var(--workspace-muted)]">
+                    <div className="text-[11px] text-[var(--workspace-muted)]">
                       Folder: {entry.id}
                     </div>
                   </>

@@ -8,7 +8,7 @@
 import { CLASSES } from './hubClasses';
 
 export const HUB_CLASS_1 =
-  `${CLASSES.H} border ${CLASSES.g} text-base ${CLASSES.P} disabled:opacity-55 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`;
+  `${CLASSES.H} border ${CLASSES.g} text-xs ${CLASSES.P} disabled:opacity-55 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`;
 export const M = 'text-[var(--workspace-muted)]';
 export const I = 'text-[var(--workspace-ink)]';
 export const HUB_CLASS_2 = `font-mono font-semibold tabular-nums ${I}`;
@@ -18,6 +18,6 @@ export const HUB_CLASS_7 =
   'text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]';
 export const HUB_CLASS_8 = I;
 export const HUB_CLASS_9 = 'flex flex-wrap items-center gap-2';
-export const HUB_CLASS_10 = `text-base ${CLASSES.N}`;
-export const HUB_CLASS_11 = 'font-display text-lg font-semibold';
+export const HUB_CLASS_10 = `text-xs ${CLASSES.N}`;
+export const HUB_CLASS_11 = 'font-display text-sm sm:text-base font-semibold';
 export const STAT_CARD_CLASS = `p-2.5 ${CLASSES.A} ${CLASSES.a}`;

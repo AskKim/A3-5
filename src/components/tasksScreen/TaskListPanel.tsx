@@ -14,7 +14,10 @@ import type { useVirtualWindow } from '@utils/useVirtualWindow';
 import { ActionNotice } from '../ActionNotice';
 import { canSnoozeTask } from '../../domain/taskSnooze';
 import { normalizeTaskZone } from '../../domain/taskZoneFilter';
-import type { WorkspaceTask } from '../../domain/models';
+import type { BackupStatusEvaluation } from '../../domain/backupStatus';
+import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
+import type { ImportExportHubSection } from '../ImportExportHubScreen';
+import { BackupReminderTaskRow } from '../tasks/BackupReminderTaskRow';
 import { dueLabel, dueTone, statusWordFor, type TaskFilter } from './shared';
 
 // WO-83: the repeat badge is lazy-loaded so its UI stays off the service-worker precache.
@@ -25,6 +28,15 @@ interface TaskListPanelProps {
   taskListRef: RefObject<HTMLElement | null>;
   visible: WorkspaceTask[];
   filter: TaskFilter;
+  snapshot?: WorkspaceSnapshot;
+  backupStatus?: BackupStatusEvaluation | null;
+  hydrateSnapshotForExport?: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
+  recordBackupExport?: (
+    format: 'zip' | 'sqlite' | 'json',
+    fileName?: string
+  ) => Promise<void> | void;
+  onSnoozeBackupReminder?: (hours?: number) => Promise<unknown> | void;
+  onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   tasksVirtual: ReturnType<typeof useVirtualWindow>;
   windowedTasks: WorkspaceTask[];
   heldDoneTasks: Record<string, WorkspaceTask>;
@@ -55,6 +67,12 @@ export function TaskListPanel({
   taskListRef,
   visible,
   filter,
+  snapshot,
+  backupStatus,
+  hydrateSnapshotForExport,
+  recordBackupExport,
+  onSnoozeBackupReminder,
+  onOpenImportExportHub,
   tasksVirtual,
   windowedTasks,
   heldDoneTasks,
@@ -90,11 +108,23 @@ export function TaskListPanel({
       // with room to tap; md and up hide the bar, so the space goes back to zero there.
       className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)] pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0"
     >
+      {filter !== 'done' && snapshot && (
+        <BackupReminderTaskRow
+          snapshot={snapshot}
+          backupStatus={backupStatus}
+          hydrateSnapshotForExport={hydrateSnapshotForExport}
+          recordBackupExport={recordBackupExport}
+          onSnoozeBackupReminder={onSnoozeBackupReminder}
+          onOpenImportExportHub={onOpenImportExportHub}
+        />
+      )}
       {visible.length === 0 ? (
         <p className="p-5 text-sm text-[var(--workspace-muted)]">
           {filter === 'done'
             ? 'No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.'
-            : 'No tasks yet — press Add Task above to add one.'}
+            : snapshot
+              ? 'No other tasks yet — press Add Task above to add one.'
+              : 'No tasks yet — press Add Task above to add one.'}
         </p>
       ) : (
         <div

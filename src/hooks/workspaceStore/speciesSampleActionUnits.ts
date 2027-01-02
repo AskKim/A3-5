@@ -12,6 +12,7 @@
  */
 import { requireAdapter } from '../../domain/models/helpers';
 import {
+  isSameSpecies,
   isSampleTestingId,
   PREDEFINED_SPECIES_PRESETS,
   type WorkspaceSettings,
@@ -47,8 +48,15 @@ function sampleLoadSettings(
     ? {}
     : { ...(current.settings.dismissedTaskGroupKeys || {}) };
   for (const bundle of bundles) delete dismissed[bundle.speciesProfile.name.trim().toLowerCase()];
+  const addsNewSpecies = bundles.some(
+    (bundle) =>
+      !current.speciesProfiles.some((sp) =>
+        isSameSpecies(sp.name, bundle.speciesProfile.name)
+      )
+  );
   return {
     ...current.settings,
+    ...(addsNewSpecies ? { pinnedLandingSpecies: '' } : {}),
     ignoredTaskIds: (current.settings.ignoredTaskIds || []).filter((id) =>
       allSpecies ? !isSampleTestingId(id) : !seedTaskIds.has(id)
     ),

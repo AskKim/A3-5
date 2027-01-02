@@ -192,14 +192,14 @@ export function ShowsScreen({
           <h1 id="page-title" className="font-display text-lg font-semibold">
             Shows &amp; Events
           </h1>
-          <p className="text-base text-[var(--workspace-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Show strings, entries, placements, awards and E-Legs for {speciesProfile.name}
           </p>
         </div>
         <button
           type="button"
           onClick={onBackToHub}
-          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+          className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           Back to {speciesProfile.name} Hub
@@ -222,14 +222,14 @@ export function ShowsScreen({
       >
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <h2 className="font-display text-base font-semibold">Entry preflight check</h2>
-          <span className="text-base text-[var(--workspace-muted)]">
+          <span className="text-xs text-[var(--workspace-muted)]">
             {state.showEntryPreflightBlockerCount === 0
               ? 'No blockers'
               : `${state.showEntryPreflightBlockerCount} blocker${state.showEntryPreflightBlockerCount === 1 ? '' : 's'}`}
           </span>
         </div>
         {state.showEntryPreflightBlockerCount === 0 ? (
-          <p className="text-base text-[var(--workspace-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Every entered animal passes the ear #, variety, sex, recent weight and withdrawal checks.
           </p>
         ) : (
@@ -240,7 +240,7 @@ export function ShowsScreen({
                 : result.blockers.map((blocker, idx) => (
                     <li
                       key={`${show.id}-${blocker.animalId}-${blocker.reason}-${idx}`}
-                      className="text-base text-[var(--workspace-danger)]"
+                      className="text-sm text-[var(--workspace-danger)]"
                     >
                       <span className="font-semibold">{show.name}:</span> {blocker.message}
                     </li>
@@ -253,7 +253,7 @@ export function ShowsScreen({
       <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-3">
         <div className="space-y-1">
           <h2 className="font-display text-base font-semibold">Show hold</h2>
-          <p className="text-base text-[var(--workspace-muted)]">
+          <p className="text-xs text-[var(--workspace-muted)]">
             Flag an animal entered in a show. The Pairing Logger shows a gentle warning until the
             show date has passed.
           </p>
@@ -405,7 +405,7 @@ export function ShowsScreen({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-2 min-w-0">
             <h2 className="font-display text-base font-semibold">Show-Table Mode</h2>
-            <p className="text-base text-[var(--workspace-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Big-text cards for every entered animal. One tap records a placement, BOB or leg.
             </p>
             <div className="flex flex-col gap-1 min-w-0">
@@ -416,7 +416,7 @@ export function ShowsScreen({
                 id="show-table-show-select"
                 value={showTableShow?.id ?? ''}
                 onChange={(e) => setShowTableShowId(e.target.value)}
-                className="min-h-11 px-3 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base min-w-0"
+                className="min-h-11 px-3 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs min-w-0"
               >
                 <option value="">Select a show</option>
                 {shows.map((s) => (
@@ -432,21 +432,21 @@ export function ShowsScreen({
             type="button"
             aria-pressed={showTableMode}
             onClick={() => setShowTableMode((on) => !on)}
-            className="min-h-11 px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-base font-semibold hover:bg-[var(--workspace-subtle)]"
+            className="min-h-11 px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)]"
           >
             {showTableMode ? '✓ Show-Table Mode on' : 'Show-Table Mode'}
           </button>
         </div>
-        <p role="status" aria-live="polite" className="text-base text-[var(--workspace-muted)]">
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-muted)]">
           {showTableStatus || (showTableMode ? 'Show-Table Mode is on.' : 'Show-Table Mode is off.')}
         </p>
         {showTableMode && (
           <div className="space-y-4">
             {!showTableShow && (
-              <p className="text-base text-[var(--workspace-muted)]">Choose a show to see its entered animals.</p>
+              <p className="text-xs text-[var(--workspace-muted)]">Choose a show to see its entered animals.</p>
             )}
             {showTableShow && showTableEnteredIds.length === 0 && (
-              <p className="text-base text-[var(--workspace-muted)]">
+              <p className="text-xs text-[var(--workspace-muted)]">
                 No animals are entered in {showTableShow.name} yet.
               </p>
             )}
@@ -490,27 +490,27 @@ export function ShowsScreen({
                       </h3>
                       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xl">
                         <div>
-                          <dt className="text-base text-[var(--workspace-muted)]">Ear #</dt>
+                          <dt className="text-xs text-[var(--workspace-muted)]">Ear #</dt>
                           <dd className="text-3xl font-semibold break-words">{card.earNumber || 'Not recorded'}</dd>
                         </div>
                         <div>
-                          <dt className="text-base text-[var(--workspace-muted)]">Class</dt>
+                          <dt className="text-xs text-[var(--workspace-muted)]">Class</dt>
                           <dd className="text-2xl break-words">{card.className || 'Not recorded'}</dd>
                         </div>
                         <div>
-                          <dt className="text-base text-[var(--workspace-muted)]">Variety</dt>
+                          <dt className="text-xs text-[var(--workspace-muted)]">Variety</dt>
                           <dd className="text-2xl break-words">{card.variety || 'Not recorded'}</dd>
                         </div>
                         <div>
-                          <dt className="text-base text-[var(--workspace-muted)]">Sex</dt>
+                          <dt className="text-xs text-[var(--workspace-muted)]">Sex</dt>
                           <dd className="text-2xl break-words">{card.sex || 'Not recorded'}</dd>
                         </div>
                         <div>
-                          <dt className="text-base text-[var(--workspace-muted)]">Weight</dt>
+                          <dt className="text-xs text-[var(--workspace-muted)]">Weight</dt>
                           <dd className="text-2xl break-words">{card.weightText || 'Not recorded'}</dd>
                         </div>
                         <div>
-                          <dt className="text-base text-[var(--workspace-muted)]">Placement</dt>
+                          <dt className="text-xs text-[var(--workspace-muted)]">Placement</dt>
                           <dd className="text-2xl font-semibold break-words">
                             {card.placementSymbol} {card.placementLabel}
                           </dd>

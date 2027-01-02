@@ -7,10 +7,15 @@
  * with the app's `PrintPreviewModal` and `DialogShell` injected.
  */
 
+import { ComponentProps, Suspense } from 'react';
 import { FacilityPenBoard as PluginFacilityPenBoard } from '@askkim/cages/FacilityPenBoard';
+import { InlineChunkBoundary, retryableLazyNamedRoute } from '@utils/lazyRoute';
 import { DialogShell } from './DialogShell';
-import { PrintPreviewModal } from './PrintPreviewModal';
 import type { FacilityPenBoardProps } from './FacilityPenBoardPluginProps';
+
+const PrintPreviewModal = retryableLazyNamedRoute<
+  ComponentProps<typeof import('./PrintPreviewModal')['PrintPreviewModal']>
+>(() => import('./PrintPreviewModal'), 'PrintPreviewModal', 'Cage card print preview');
 
 export type { FacilityPenBoardProps } from './FacilityPenBoardPluginProps';
 
@@ -19,12 +24,16 @@ export function FacilityPenBoard(props: FacilityPenBoardProps) {
     <PluginFacilityPenBoard
       {...props}
       renderPrintPreview={(preview) => (
-        <PrintPreviewModal
-          title={preview.title}
-          filename={preview.filename}
-          htmlContent={preview.htmlContent}
-          onClose={preview.onClose}
-        />
+        <InlineChunkBoundary label="the print preview">
+          <Suspense fallback={null}>
+            <PrintPreviewModal
+              title={preview.title}
+              filename={preview.filename}
+              htmlContent={preview.htmlContent}
+              onClose={preview.onClose}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
       renderDialogShell={(shell) => (
         <DialogShell

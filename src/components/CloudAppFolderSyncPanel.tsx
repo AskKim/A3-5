@@ -312,7 +312,7 @@ export function CloudAppFolderSyncPanel({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-[var(--workspace-ink)]">{desc.label}</span>
-                    <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
+                    <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
                       {connected ? 'Token Active' : desc.folderName}
                     </span>
                   </div>
@@ -481,7 +481,7 @@ export function CloudAppFolderSyncPanel({
                 <option value={85}>85% storage used</option>
                 <option value={90}>90% storage used</option>
               </select>
-              <p className="text-[10px] text-[var(--workspace-muted)]">
+              <p className="text-[11px] text-[var(--workspace-muted)]">
                 {isTightMode
                   ? `Tight mode active (${TIGHT_STORAGE_DELTA_CHUNK_MAX_OPS} ops / 48 KiB chunks)`
                   : `Normal mode (${NORMAL_DELTA_CHUNK_MAX_OPS} ops / 256 KiB chunks)`}
@@ -509,7 +509,7 @@ export function CloudAppFolderSyncPanel({
                 <option value={5}>Keep newest 5 Backup Copies</option>
                 <option value={10}>Keep newest 10 Backup Copies</option>
               </select>
-              <p className="text-[10px] text-[var(--workspace-muted)]">
+              <p className="text-[11px] text-[var(--workspace-muted)]">
                 Older rolling cloud backups are pruned automatically.
               </p>
             </div>

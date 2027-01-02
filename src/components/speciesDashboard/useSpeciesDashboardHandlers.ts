@@ -10,17 +10,11 @@
  * guards, locks and dependencies.
  */
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { SLUG_NON_ALNUM_PATTERN } from '../../domain/inputSanitization';
 import { evaluateCageAssignmentCapacityWarning } from '../../domain/alerts';
-import {
-  buildBatchPrintFileName,
-  buildDefaultBatchPrintOptions,
-  generateBatchPrintHtml,
-} from '../../domain/batchPrint';
 import { isTaskOpen, type Animal, type CageLocation, type SpeciesHubBlockId } from '../../domain/models';
-import { generateThermalCageCardHtml } from '../../domain/syncAndExports';
 import type { SpeciesDashboardFormState } from './useSpeciesDashboardFormState';
 import type { SpeciesDashboardState } from './useSpeciesDashboardState';
 
@@ -124,12 +118,23 @@ export function useSpeciesDashboardHandlers(
     // request wins over the default, but a hidden QR module always prints without codes.
     const withQr = (options.qr ?? true) && isAppRouteEnabled('qr-codes');
     setIncludeSingleCardQr(withQr);
+    const inheritedGen =
+      settings.defaultGenerations === 4 ||
+      settings.defaultGenerations === 5 ||
+      settings.defaultGenerations === 6
+        ? settings.defaultGenerations
+        : 3;
     setCageBatchPrintOptions({
-      ...buildDefaultBatchPrintOptions(settings),
-      // The QR sheet is its own layout, so the picker never has to fall back to a cage-cards layout
-      // that `cage-cards` would hide.
       layout: withQr ? 'qr_cards' : 'cage_cards',
+      generations: inheritedGen,
+      includePhotos: true,
+      showWeights: true,
+      showGenotypes: false,
+      showBreederFooter: true,
+      breederContactLine: '',
+      includeCutLines: true,
       includeQrCodes: withQr,
+      photoCardPaperMode: 'letter_2up',
     });
     setCageCardPrintState({ animals: targetAnimals, titleContext, withQr });
   };
@@ -146,50 +151,79 @@ export function useSpeciesDashboardHandlers(
     return map;
   }, [snapshot.animalPhotos]);
 
-  const cageCardPreviewDoc = useMemo(() => {
-    if (!cageCardPrintState || cageCardPrintState.animals.length === 0) return null;
+  const [cageCardPreviewDoc, setCageCardPreviewDoc] = useState<{
+    mode: 'single' | 'batch';
+    withQr: boolean;
+    title: string;
+    filename: string;
+    html: string;
+    batchPageCount?: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!cageCardPrintState || cageCardPrintState.animals.length === 0) {
+      setCageCardPreviewDoc(null);
+      return;
+    }
+    let cancelled = false;
     if (cageCardPrintState.animals.length === 1) {
       const single = cageCardPrintState.animals[0];
       const safeName = (single.tattoo || single.name || 'animal')
         .toLowerCase()
         .replace(SLUG_NON_ALNUM_PATTERN, '-');
-      return {
-        mode: 'single' as const,
-        withQr: cageCardPrintState.withQr,
-        title: `${cageCardPrintState.withQr ? 'QR Cage Card' : 'Cage Card'} — ${single.name}`,
-        filename: `${safeName}-${cageCardPrintState.withQr ? 'qr-' : ''}cage-card.html`,
-        html: generateThermalCageCardHtml(
-          single,
-          animals,
-          snapshot.speciesProfiles,
-          settings,
-          {
-            includeQrCode: includeSingleCardQr,
-            appBaseUrl,
-          }
-        ),
+      void import('../../domain/syncAndExports').then((mod) => {
+        if (cancelled) return;
+        setCageCardPreviewDoc({
+          mode: 'single',
+          withQr: cageCardPrintState.withQr,
+          title: `${cageCardPrintState.withQr ? 'QR Cage Card' : 'Cage Card'} — ${single.name}`,
+          filename: `${safeName}-${cageCardPrintState.withQr ? 'qr-' : ''}cage-card.html`,
+          html: mod.generateThermalCageCardHtml(
+            single,
+            animals,
+            snapshot.speciesProfiles,
+            settings,
+            {
+              includeQrCode: includeSingleCardQr,
+              appBaseUrl,
+            }
+          ),
+        });
+      });
+      return () => {
+        cancelled = true;
       };
     }
-    return {
-      mode: 'batch' as const,
-      withQr: cageCardPrintState.withQr,
-      title: `${cageCardPrintState.withQr ? 'QR Cage Cards' : 'Cage Cards'} — ${cageCardPrintState.titleContext} (${cageCardPrintState.animals.length})`,
-      filename: buildBatchPrintFileName(
-        settings.workspaceName,
-        speciesProfile.name,
-        cageBatchPrintOptions.layout,
-        cageCardPrintState.animals.length
-      ),
-      html: generateBatchPrintHtml({
-        subjects: cageCardPrintState.animals,
-        allAnimals: animals,
-        speciesProfiles: snapshot.speciesProfiles,
-        settings,
-        speciesName: speciesProfile.name,
-        options: cageBatchPrintOptions,
-        photoDataUrlByAnimalId,
-        appBaseUrl,
-      }),
+    void import('../../domain/batchPrint').then((mod) => {
+      if (cancelled) return;
+      setCageCardPreviewDoc({
+        mode: 'batch',
+        withQr: cageCardPrintState.withQr,
+        title: `${cageCardPrintState.withQr ? 'QR Cage Cards' : 'Cage Cards'} — ${cageCardPrintState.titleContext} (${cageCardPrintState.animals.length})`,
+        filename: mod.buildBatchPrintFileName(
+          settings.workspaceName,
+          speciesProfile.name,
+          cageBatchPrintOptions.layout,
+          cageCardPrintState.animals.length
+        ),
+        html: mod.generateBatchPrintHtml({
+          subjects: cageCardPrintState.animals,
+          allAnimals: animals,
+          speciesProfiles: snapshot.speciesProfiles,
+          settings,
+          speciesName: speciesProfile.name,
+          options: cageBatchPrintOptions,
+          photoDataUrlByAnimalId,
+          appBaseUrl,
+        }),
+        batchPageCount: mod.computeBatchPrintPageCount(
+          cageCardPrintState.animals.length,
+          cageBatchPrintOptions
+        ),
+      });
+    });
+    return () => {
+      cancelled = true;
     };
   }, [
     cageCardPrintState,

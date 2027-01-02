@@ -294,7 +294,7 @@ export function ColdStoreModal({
               <Archive className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span>Offloaded animals</span>
             </h2>
-            <p className="text-base text-[var(--workspace-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               Offloaded animals are kept in this browser, not in your active herd. Their photos
               and care logs stay with them. Press Restore to Active to bring one back. Clearing
               this browser's site data removes them.
@@ -311,7 +311,7 @@ export function ColdStoreModal({
         </div>
 
         <DialogScrollBody className="p-6" contentClassName="space-y-4">
-          <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base cursor-pointer">
+          <label className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs cursor-pointer">
             <input
               type="checkbox"
               checked={autoOffloadEnabled}
@@ -323,7 +323,7 @@ export function ColdStoreModal({
               <strong className="text-[var(--workspace-ink)]">
                 Automatically offload Sold &amp; Deceased animals when saved
               </strong>
-              <span className="block text-base text-[var(--workspace-muted)] mt-0.5">
+              <span className="block text-xs text-[var(--workspace-muted)] mt-0.5">
                 Moves their photos and care logs out of your active herd in this browser. Restore
                 them from here at any time.
               </span>
@@ -343,7 +343,7 @@ export function ColdStoreModal({
                   placeholder="Search by animal name, ID, breed, buyer, or status..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+                  className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                 />
               </div>
 
@@ -351,7 +351,7 @@ export function ColdStoreModal({
                 aria-label="Filter offloaded animals by species"
                 value={speciesFilter}
                 onChange={(e) => setSpeciesFilter(e.target.value)}
-                className="min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base font-medium"
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
               >
                 <option value="all">All Species ({coldBundles.length})</option>
                 {availableSpecies.map((sp) => (
@@ -366,18 +366,18 @@ export function ColdStoreModal({
           {actionError && (
             <div
               role="alert"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base text-[var(--workspace-ink)]"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
             >
               {actionError}
             </div>
           )}
 
           {!opfsSupported ? (
-            <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base text-[var(--workspace-muted)]">
+            <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
               This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser.
             </div>
           ) : filteredArchives.length === 0 ? (
-            <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-base text-[var(--workspace-muted)] space-y-3">
+            <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)] space-y-3">
               {coldBundles.length === 0 ? (
                 'No animals are offloaded yet. Open an animal, change its Herd Status to Sold or Deceased, and save; the app will offer to offload its photos and care logs.'
               ) : (
@@ -392,7 +392,7 @@ export function ColdStoreModal({
                       setQuery('');
                       setSpeciesFilter('all');
                     }}
-                    className="min-h-[44px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-base font-medium"
+                    className="min-h-[44px] px-4 py-1.5 rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium"
                   >
                     Reset Offloaded Filter
                   </button>
@@ -410,7 +410,7 @@ export function ColdStoreModal({
                 const tagInputId = `${baseId}-tag-${bundle.coldKey}`;
 
                 return (
-                  <div key={bundle.coldKey} className="p-4 space-y-2.5 text-base">
+                  <div key={bundle.coldKey} className="p-4 space-y-2.5 text-sm">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                       <div className="space-y-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-2 font-semibold text-[var(--workspace-ink)]">
@@ -425,7 +425,7 @@ export function ColdStoreModal({
                             </span>
                           )}
                         </div>
-                        <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
+                        <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                           Offloaded {new Date(bundle.createdAtIso).toLocaleString('en-US')} ·{' '}
                           {bundle.photoCount} photo{bundle.photoCount === 1 ? '' : 's'} ·{' '}
                           {bundle.careLogCount} care log{bundle.careLogCount === 1 ? '' : 's'} ·{' '}
@@ -495,7 +495,7 @@ export function ColdStoreModal({
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleRestore(bundle.coldKey, true)}
-                              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap disabled:opacity-50"
                             >
                               <ArchiveRestore className="w-3.5 h-3.5" aria-hidden="true" />
                               {isBusy ? 'Restoring...' : 'Restore to Active'}
@@ -504,7 +504,7 @@ export function ColdStoreModal({
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleRestore(bundle.coldKey, false)}
-                              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap disabled:opacity-50"
+                              className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap disabled:opacity-50"
                             >
                               Restore as Archived
                             </button>
@@ -520,7 +520,7 @@ export function ColdStoreModal({
                                 }}
                                 onClick={() => void handleOpenPeek(bundle.coldKey)}
                                 aria-label={`Peek inside ${bundle.fileName}`}
-                                className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
+                                className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
                               >
                                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Peek</span>
@@ -533,7 +533,7 @@ export function ColdStoreModal({
                                 setTagDraft(savedTag);
                               }}
                               aria-label={savedTag ? `Edit tag for ${bundle.fileName}` : `Add tag for ${bundle.fileName}`}
-                              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
+                              className="min-h-11 min-w-11 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1"
                             >
                               <Tag className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>{savedTag ? 'Edit tag' : 'Tag'}</span>
@@ -567,7 +567,7 @@ export function ColdStoreModal({
                       {bundle.animals.map((a) => (
                         <div
                           key={a.id}
-                          className="text-base text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-1.5"
+                          className="text-xs text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-1.5"
                         >
                           <strong className="text-[var(--workspace-ink)] font-medium">{a.name}</strong>
                           <span className="font-mono">({a.tattoo || 'No ID'})</span>

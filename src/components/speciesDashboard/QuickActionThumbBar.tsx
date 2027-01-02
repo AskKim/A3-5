@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Four large, thumb-friendly shortcut buttons near the top of the species
+ * PART 1 — FOR HUMANS: Six compact, thumb-friendly shortcut buttons near the top of the species
  * hub so your everyday screens are one tap away. Tap "Customize" to pick which shortcuts sit here.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Customizable 4-slot thumb bar for WO-26 (`src/components/speciesDashboard/QuickActionThumbBar.tsx`).
- * Filters all actions strictly via `isAppRouteEnabled` and reuses parent `onNavigate` exclusively
- * (no invented or dead callbacks).
+ * Customizable 6-slot thumb bar for WO-26 (`src/components/speciesDashboard/QuickActionThumbBar.tsx`).
+ * Filters all actions strictly via `isAppRouteEnabled` and reuses parent `onNavigate` (plus the
+ * optional `onToggleHealthWatch` in-page action).
  */
 import {
   BarChart3,
@@ -17,6 +17,7 @@ import {
   ClipboardCheck,
   GitFork,
   Heart,
+  HeartPulse,
   RotateCcw,
   SlidersHorizontal,
   StickyNote,
@@ -47,20 +48,30 @@ const ACTION_ICONS: Readonly<Record<DashboardQuickActionId, LucideIcon>> = {
   memo: StickyNote,
   reports: BarChart3,
   calendar: Calendar,
+  healthWatch: HeartPulse,
 };
 
 interface QuickActionThumbBarProps {
   onNavigate: (route: WorkspaceRoute) => void;
+  onToggleHealthWatch?: () => void;
+  healthWatchOpen?: boolean;
 }
 
-export function QuickActionThumbBar({ onNavigate }: QuickActionThumbBarProps) {
+export function QuickActionThumbBar({
+  onNavigate,
+  onToggleHealthWatch,
+  healthWatchOpen = false,
+}: QuickActionThumbBarProps) {
   const baseId = useId();
   const customizeBtnRef = useRef<HTMLButtonElement | null>(null);
   const cancelBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const enabledActions = useMemo(
-    () => ALL_DASHBOARD_QUICK_ACTIONS.filter((action) => isAppRouteEnabled(action.routeId)),
-    []
+    () =>
+      ALL_DASHBOARD_QUICK_ACTIONS.filter((action) =>
+        action.routeId ? isAppRouteEnabled(action.routeId) : Boolean(onToggleHealthWatch)
+      ),
+    [onToggleHealthWatch]
   );
   const enabledIds = useMemo(
     () => enabledActions.map((action) => action.id),
@@ -163,18 +174,35 @@ export function QuickActionThumbBar({ onNavigate }: QuickActionThumbBarProps) {
               ? 'grid-cols-2'
               : activeIds.length === 3
                 ? 'grid-cols-2 sm:grid-cols-3'
-                : 'grid-cols-2 sm:grid-cols-4'
+                : activeIds.length === 4
+                  ? 'grid-cols-2 sm:grid-cols-4'
+                  : activeIds.length === 5
+                    ? 'grid-cols-2 sm:grid-cols-5'
+                    : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'
         }`}
       >
         {activeIds.map((actionId) => {
           const def = getDashboardQuickActionDef(actionId);
           const Icon = ACTION_ICONS[actionId];
+          const isHealthWatch = actionId === 'healthWatch';
+          const isPressed = isHealthWatch && healthWatchOpen;
           return (
             <button
               key={actionId}
               type="button"
-              onClick={() => onNavigate(def.routeId)}
-              className="inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-3 py-2 text-sm font-semibold text-[var(--workspace-ink)] transition-colors hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+              aria-pressed={isHealthWatch ? isPressed : undefined}
+              onClick={() => {
+                if (isHealthWatch) {
+                  onToggleHealthWatch?.();
+                } else if (def.routeId) {
+                  onNavigate(def.routeId);
+                }
+              }}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] transition-colors hover:border-[var(--workspace-sage)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] ${
+                isPressed
+                  ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)]'
+                  : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
+              }`}
             >
               <Icon className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span className="truncate">{def.label}</span>
@@ -185,7 +213,7 @@ export function QuickActionThumbBar({ onNavigate }: QuickActionThumbBarProps) {
 
       {customizing && (
         <div className="space-y-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3.5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {draftIds.map((selectedId, slotIndex) => {
               const selectId = `${baseId}-slot-${slotIndex}`;
               return (

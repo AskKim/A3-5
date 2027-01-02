@@ -41,10 +41,10 @@ import { describeDatabaseLaneForDevice } from '../app/ports/databaseLane';
 
 const SHARED_CLASS_1 = 'min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap';
 const SHARED_CLASS_2 = 'min-h-[44px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap';
-const SHARED_CLASS_3 = 'text-[10px] text-[var(--workspace-muted)] leading-snug';
-const SHARED_CLASS_4 = 'text-[10px] font-mono text-[var(--workspace-muted)] leading-snug';
+const SHARED_CLASS_3 = 'text-[11px] text-[var(--workspace-muted)] leading-snug';
+const SHARED_CLASS_4 = 'text-[11px] font-mono text-[var(--workspace-muted)] leading-snug';
 const SHARED_CLASS_5 = 'font-semibold text-[var(--workspace-ink)]';
-const SHARED_CLASS_6 = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]';
+const SHARED_CLASS_6 = 'font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]';
 const SHARED_CLASS_7 = 'p-3 rounded-xl bg-[var(--workspace-surface)]/90 border border-[var(--workspace-border)] space-y-2 text-[11px]';
 const SHARED_CLASS_8 = 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]';
 const SHARED_CLASS_9 = 'p-3 rounded-xl bg-[var(--workspace-surface)]/85 border border-[var(--workspace-border)] space-y-1';
@@ -284,7 +284,7 @@ export function DeviceCapabilityCard({
     >
       {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
       {isHome && !showHomeDetails && (
-        <div className="dc-row flex items-center gap-2 p-3">
+        <div className="dc-row flex items-center gap-2 px-3 py-2 sm:p-3">
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] leading-tight">
@@ -362,7 +362,7 @@ export function DeviceCapabilityCard({
               Close
             </button>
           ) : (
-            <span className="text-[10px] font-mono font-medium px-2 py-1 rounded-lg bg-[var(--workspace-surface)]/80 border border-[var(--workspace-border)] text-[var(--workspace-muted)] whitespace-nowrap">
+            <span className="text-[11px] font-mono font-medium px-2 py-1 rounded-lg bg-[var(--workspace-surface)]/80 border border-[var(--workspace-border)] text-[var(--workspace-muted)] whitespace-nowrap">
               {tier === 1 ? 'Required Notice' : 'Persistent in Settings'}
             </span>
           )}
@@ -418,7 +418,7 @@ export function DeviceCapabilityCard({
           </p>
           {/* The measured facts the plain summary above leaves out, kept in one line for whoever
               needs them and never printed first. */}
-          <p className="text-[10px] font-mono text-[var(--workspace-muted)]">
+          <p className="text-[11px] font-mono text-[var(--workspace-muted)]">
             {measuredLine}
           </p>
         </div>
@@ -431,7 +431,7 @@ export function DeviceCapabilityCard({
           more animals are added until the app cracks.
         </p>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Measured ladder table">
-          <table aria-label="Measured ladder" className="w-full text-left border-collapse text-[10px]">
+          <table aria-label="Measured ladder" className="w-full text-left border-collapse text-[11px]">
             <thead>
               <tr className="text-[var(--workspace-muted)]">
                 <th scope="col" className="py-1 pr-2 font-semibold">Device tier</th>
@@ -464,7 +464,7 @@ export function DeviceCapabilityCard({
             <span className="truncate">Browser: {browserReport.identity.signalSummary}</span>
           </div>
           <span
-            className={`font-mono text-[10px] px-1.5 py-0.5 rounded border whitespace-nowrap ${
+            className={`font-mono text-[11px] px-1.5 py-0.5 rounded border whitespace-nowrap ${
               browserReport.status === 'ready'
                 ? SHARED_CLASS_11
                 : browserReport.status === 'workable'
@@ -580,7 +580,7 @@ export function DeviceCapabilityCard({
                         </span>
                       )}
                       <span
-                        className={`font-mono text-[10px] px-1.5 py-0.5 rounded border ${
+                        className={`font-mono text-[11px] px-1.5 py-0.5 rounded border ${
                           option.support === 'best' || option.support === 'good'
                             ? SHARED_CLASS_11
                             : option.support === 'limited'
@@ -621,7 +621,7 @@ export function DeviceCapabilityCard({
                 : 'Browser Feature Fallbacks Active'}
             </span>
             {browserCompatibility.wasmFallbackActive && (
-              <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]">
+              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)]">
                 IndexedDB JSON Mode (No WASM)
               </span>
             )}
@@ -733,7 +733,7 @@ export function DeviceCapabilityCard({
                           {boundaryTier ? 'Best guess' : 'This Device'}
                         </span>
                       )}
-                      <span className="font-mono text-[10px] text-[var(--workspace-muted)]">
+                      <span className="font-mono text-[11px] text-[var(--workspace-muted)]">
                         {item.maxRecommendedRecords
                           ? `Up to about ${item.maxRecommendedRecords.toLocaleString('en-US')} records`
                           : 'No set record limit'}

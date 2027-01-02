@@ -16,6 +16,7 @@ import { countLabel } from './HubHeader';
 import { HubCalendarImportSection } from './HubCalendarImportSection';
 import { HubExternalImportsSection } from './HubExternalImportsSection';
 import { HubImportsHeader } from './HubImportsHeader';
+import { HubLitterCsvImportSection } from './HubLitterCsvImportSection';
 import type { HubImportsPanelProps } from './hubImportsTypes';
 import { HubNativeRestoreSection } from './HubNativeRestoreSection';
 
@@ -62,6 +63,7 @@ export function HubImportsPanel({
   onOpenCalendarImport,
   onOpenBackupSection,
   onRollbackImportBatch,
+  onSaveImportedBreedings,
   snapshot,
   activeDeviceTier,
   activeTierPolicy,
@@ -270,6 +272,16 @@ export function HubImportsPanel({
 
     {/* Part 2C: Calendar File Import */}
     <HubCalendarImportSection onOpenCalendarImport={onOpenCalendarImport} />
+
+    {/* Part 2D: Litter Records Spreadsheet (CSV) Import */}
+    {onSaveImportedBreedings && (
+      <HubLitterCsvImportSection
+        animals={snapshot.animals}
+        breedings={snapshot.breedings}
+        onSaveImportedBreedings={onSaveImportedBreedings}
+        onOpenBackupSection={onOpenBackupSection}
+      />
+    )}
   </section>
 )}
 

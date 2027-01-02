@@ -83,12 +83,12 @@ export function QuickJumpResults({
                   {item.title}
                 </span>
                 {entry?.isSample && (
-                  <span className="shrink-0 px-1.5 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-canvas) text-[10px] font-semibold text-(--workspace-muted)">
+                  <span className="shrink-0 px-1.5 py-0.5 rounded border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold text-(--workspace-muted)">
                     Sample
                   </span>
                 )}
                 {entry?.switchSpeciesLabel && (
-                  <span className="shrink-0 px-1.5 py-0.5 rounded border border-(--workspace-sage)/50 bg-(--workspace-sage-tint) text-[10px] font-semibold text-(--workspace-ink)">
+                  <span className="shrink-0 px-1.5 py-0.5 rounded border border-(--workspace-sage)/50 bg-(--workspace-sage-tint) text-[11px] font-semibold text-(--workspace-ink)">
                     {entry.switchSpeciesLabel}
                   </span>
                 )}
@@ -99,7 +99,7 @@ export function QuickJumpResults({
                 </div>
               )}
             </div>
-            <span className="shrink-0 px-2 py-0.5 rounded-md border border-(--workspace-border) bg-(--workspace-canvas) text-[10px] font-semibold uppercase tracking-wide text-(--workspace-muted)">
+            <span className="shrink-0 px-2 py-0.5 rounded-md border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold uppercase tracking-wide text-(--workspace-muted)">
               {GROUP_LABELS[item.group]}
             </span>
             {isSelected && (

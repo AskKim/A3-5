@@ -53,6 +53,12 @@ interface ActiveSpeciesSwitcherProps {
   readonly dueCountsBySpecies?: Readonly<Record<string, SpeciesDueSummary>>;
   readonly onSelectSpecies: (speciesName: string) => void;
   readonly onSwitchSpeciesHome: () => void;
+  /** Render even on a route normally excluded from the shell bar (e.g. Memo Pad owning its own scope). */
+  readonly forceShow?: boolean;
+  /** True when the screen is currently showing the shared All Species scope. */
+  readonly isAllSpecies?: boolean;
+  /** Override the label of the final all-species option (defaults to "Home — all species…"). */
+  readonly allSpeciesOptionLabel?: string;
 }
 
 /** The select's last entry: it opens the species hub instead of choosing a species in place. */
@@ -84,6 +90,9 @@ export function ActiveSpeciesSwitcher({
   dueCountsBySpecies,
   onSelectSpecies,
   onSwitchSpeciesHome,
+  forceShow = false,
+  isAllSpecies = false,
+  allSpeciesOptionLabel = 'Home — all species…',
 }: ActiveSpeciesSwitcherProps) {
   const liveDueCounts = useSyncExternalStore(
     subscribeSpeciesDueCounts,
@@ -91,28 +100,33 @@ export function ActiveSpeciesSwitcher({
     getSpeciesDueCounts
   );
 
-  if (!showsSpeciesSwitcher(route)) return null;
+  if (!forceShow && !showsSpeciesSwitcher(route)) return null;
 
   const resolvedDueCounts = dueCountsBySpecies ?? liveDueCounts;
-  const otherSpeciesNote = formatOtherSpeciesAttentionNote(
-    speciesProfiles,
-    activeSpeciesName,
-    resolvedDueCounts
-  );
+  const otherSpeciesNote = isAllSpecies
+    ? ''
+    : formatOtherSpeciesAttentionNote(
+        speciesProfiles,
+        activeSpeciesName,
+        resolvedDueCounts
+      );
 
   return (
     <div
-      className={`bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl px-4 py-0 sm:py-2.5 flex items-center justify-between gap-3 ass${
+      className={`bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl px-3 sm:px-4 py-0 sm:py-2.5 flex flex-nowrap items-center justify-between gap-2 sm:gap-3 min-w-0 ass${
         route === 'herd' ? ' max-sm:-mt-[18px] max-sm:py-0.5' : ''
       }`}
     >
-      <div className="flex flex-nowrap items-center gap-3 min-w-0">
-        <label htmlFor="active-species-switcher" className="text-xs text-(--workspace-muted)">
+      <div className="flex flex-nowrap items-center gap-2 sm:gap-3 min-w-0 flex-1">
+        <label
+          htmlFor="active-species-switcher"
+          className="text-xs text-(--workspace-muted) shrink-0 whitespace-nowrap"
+        >
           Species:
         </label>
         <select
           id="active-species-switcher"
-          value={activeSpeciesName}
+          value={isAllSpecies ? ALL_SPECIES_OPTION : activeSpeciesName}
           onChange={(e) => {
             // One switcher: the hub is the last choice in this list, not a second control beside it.
             // A phone hides the header "All Species" link, so this option is its way out.
@@ -122,33 +136,36 @@ export function ActiveSpeciesSwitcher({
             }
             onSelectSpecies(e.target.value);
           }}
-          className="min-h-11 min-w-0 px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold"
+          className="min-h-11 min-w-0 max-w-full flex-1 sm:flex-none sm:max-w-[20rem] px-3 py-1.5 rounded-lg bg-(--workspace-canvas) border border-(--workspace-border) text-xs font-semibold truncate"
         >
           {speciesProfiles.map((sp) => (
             <option key={sp.id} value={sp.name}>
               {formatSwitcherOptionText(sp.name, lookupSpeciesDueSummary(sp, resolvedDueCounts))}
             </option>
           ))}
-          <option value={ALL_SPECIES_OPTION}>All Species — choose another…</option>
+          <option value={ALL_SPECIES_OPTION}>{allSpeciesOptionLabel}</option>
         </select>
 
-        <span className="text-xs text-(--workspace-muted) hidden md:inline">
-          <span aria-hidden="true">
-            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
-            {profile.gestationDays}d gestation
+        {!isAllSpecies && (
+          <span className="text-xs text-(--workspace-muted) hidden md:inline whitespace-nowrap truncate min-w-0">
+            <span aria-hidden="true">
+              {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+              {profile.gestationDays}d gestation
+            </span>
+            <span className="sr-only">
+              {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
+              {profile.gestationDays} days gestation
+            </span>
           </span>
-          <span className="sr-only">
-            {profile.maleLabel} / {profile.femaleLabel} / {profile.offspringLabel} ·{' '}
-            {profile.gestationDays} days gestation
-          </span>
-        </span>
+        )}
       </div>
 
       {otherSpeciesNote && (
         <p
           role="status"
           aria-live="polite"
-          className="text-xs text-(--workspace-ink) min-w-0 max-w-full sm:whitespace-nowrap tabular-nums"
+          title={otherSpeciesNote}
+          className="text-xs text-(--workspace-ink) min-w-0 max-w-[42%] sm:max-w-none shrink whitespace-nowrap truncate tabular-nums"
         >
           {otherSpeciesNote}
         </p>

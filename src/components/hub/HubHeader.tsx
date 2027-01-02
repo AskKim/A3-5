@@ -23,7 +23,7 @@ import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
 const HUB_CLASS_1 =
   `p-3 ${CLASSES.m} ${CLASSES.a}`;
 const HUB_CLASS_2 =
-  `text-base ${CLASSES.I} mt-0.5 break-words`;
+  `text-xs ${CLASSES.I} mt-0.5 break-words`;
 export const HUB_MUTED_TEXT_CLASS = CLASSES.b;
 export const HUB_SAGE_ICON_CLASS = `w-4 h-4 ${CLASSES.n}`;
 export const HUB_SHRINK_ICON_CLASS = 'w-4 h-4 shrink-0';
@@ -125,11 +125,11 @@ export function HubHeader({
       </p>
       <h1
         id="page-title"
-        className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
+        className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-balance"
       >
         Import/<wbr />Export
       </h1>
-      <p className={`text-base sm:text-base ${CLASSES.N}`}>
+      <p className={`text-sm sm:text-sm ${CLASSES.N}`}>
         Collaborate across multiple devices with zero-cloud sync, safeguard your records with
         redundant system backups, restore or import pedigree files, and export open formats.
       </p>
@@ -147,14 +147,14 @@ export function HubHeader({
   </div>
 
   {/* Live Telemetry Summary Strip */}
-  <div className="hub-telemetry grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-base">
+  <div className="hub-telemetry grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-sm">
     <div className={HUB_CLASS_1}>
       <div className={HUB_MUTED_TEXT_CLASS}>All Records</div>
       <div className={HUB_CLASS_4}>
         {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}
       </div>
-      <div className="text-base font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 break-words">
+      <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 break-words">
         {countLabel(snapshot.speciesProfiles.length, 'species', 'species')} ·{' '}
         {countLabel(snapshot.tasks.length, 'task')}
         {coldStoreAnimalCount > 0
@@ -239,7 +239,7 @@ export function HubHeader({
         >
           <div className={`${CLASSES.o} break-words`}>{tab.label}</div>
           <div
-            className={`text-base break-words ${
+            className={`text-sm break-words ${
               active ? 'opacity-90' : 'text-[var(--workspace-muted)]'
             }`}
           >

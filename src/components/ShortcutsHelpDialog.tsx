@@ -53,10 +53,10 @@ const SHORTCUT_HELP_ENTRIES: ReadonlyArray<{
   desc: string;
   route?: string;
 }> = [
-  { key: 'H', label: 'All Species Home', desc: 'View workspace summary & species hub list', route: 'home' },
+  { key: 'H', label: 'Home', desc: 'View workspace summary & species hub list', route: 'home' },
   { key: 'D', label: 'Species Dashboard', desc: 'Open active species overview & tasks', route: 'dashboard' },
   { key: 'R', label: 'Herd Registry', desc: 'Open Herd (or Select Livestock Herd from Home)', route: 'herd' },
-  { key: 'K', label: 'Bench', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: 'bench' },
+  { key: 'K', label: 'Clipboard', desc: 'Fast sequential cage-row entry for weights, BCS, trims & moves', route: 'bench' },
   { key: 'B', label: 'Breeding Record', desc: 'COI pairing check, Punnett predictions & births', route: 'breeding' },
   { key: 'P', label: 'Pedigree Explorer', desc: 'Interactive 3–8 generation ancestry tree', route: 'pedigree' },
   { key: 'F', label: 'Feed & Lot Ledger', desc: 'Feed purchases, tag OCR lot indexing & biosecurity purge', route: 'feed' },

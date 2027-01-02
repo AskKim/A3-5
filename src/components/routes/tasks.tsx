@@ -23,10 +23,16 @@ const TasksScreen = lazyNamedRoute<
 export const tasksRoute = {
   id: 'tasks',
   label: 'Tasks',
-  render: ({ store, snapshot, activeSpeciesData, navigate }: RouteRenderContext) => (
+  render: ({ store, snapshot, activeSpeciesData, navigate, openHubDoor }: RouteRenderContext) => (
     <TasksScreen
       activeData={activeSpeciesData}
       settings={snapshot.settings}
+      snapshot={snapshot}
+      backupStatus={store.backupStatus}
+      hydrateSnapshotForExport={store.hydrateSnapshotForExport}
+      recordBackupExport={store.recordBackupExport}
+      onSnoozeBackupReminder={store.snoozeBackupReminder}
+      onOpenImportExportHub={openHubDoor}
       onBackToHub={() => navigate('dashboard')}
       onOpenAnimal={(animalId) => {
         store.setSelectedAnimalId(animalId);

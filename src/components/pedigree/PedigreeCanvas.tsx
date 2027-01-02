@@ -244,7 +244,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
             <>
               <div className="ped-top flex items-center justify-between gap-1 min-w-0">
                 {!compact && relationLabel && (
-                  <span className={`ped-rel shrink-0 text-[9.5px] font-semibold ${relationClass}`}>
+                  <span className={`ped-rel shrink-0 text-[11px] font-semibold ${relationClass}`}>
                     {relationLabel}
                   </span>
                 )}
@@ -262,7 +262,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     })
                   }
                   className={`ped-name font-semibold text-left hover:underline rounded inline-flex items-center min-w-0 flex-1 min-h-[24px] leading-tight whitespace-normal break-words focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
-                    compact ? 'text-[10.5px] leading-tight' : 'text-xs'
+                    compact ? 'text-[11px] leading-tight' : 'text-xs'
                   }`}
                   title={nameTitle}
                 >
@@ -272,7 +272,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   {hasRegBlocker && regStatus && (
                     <span
                       title={regStatus.summaryText}
-                      className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-[var(--workspace-danger)]"
+                      className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--workspace-danger)]"
                     >
                       <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" />
                       {!compact ? 'ARBA' : 'Reg!'}
@@ -281,14 +281,14 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   {nodeConflict?.hasAnyConflict && (
                     <span
                       title={nodeConflict.headlineReasons.join('; ')}
-                      className="inline-flex items-center gap-0.5 text-[9px] font-semibold text-[var(--workspace-terracotta)]"
+                      className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[var(--workspace-terracotta)]"
                     >
                       <AlertTriangle className="w-2.5 h-2.5" aria-hidden="true" />
                       {!compact && (hasUrgentConflict ? 'Conflict' : 'Soft Warn')}
                     </span>
                   )}
                   {isLinebred && (
-                    <span className="font-mono text-[9.5px] font-semibold text-[var(--workspace-sage)]">
+                    <span className="font-mono text-[11px] font-semibold text-[var(--workspace-sage)]">
                       {slot.occurrenceCount}×
                     </span>
                   )}
@@ -304,7 +304,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   {hasRegBlocker && regStatus && (
                     <div
                       title={regStatus.summaryText}
-                      className="text-[9.5px] font-semibold text-[var(--workspace-danger)] whitespace-normal break-words leading-tight"
+                      className="text-[11px] font-semibold text-[var(--workspace-danger)] whitespace-normal break-words leading-tight"
                     >
                       {regShortList}
                     </div>
@@ -313,13 +313,13 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   {cardCarrier && !hasRegBlocker && (
                     <div
                       title={fullCarrier}
-                      className="text-[10px] font-medium text-[var(--workspace-terracotta)] whitespace-normal break-words leading-tight"
+                      className="text-[11px] font-medium text-[var(--workspace-terracotta)] whitespace-normal break-words leading-tight"
                     >
                       {cardCarrier}
                     </div>
                   )}
 
-                  <div className="ped-bottom flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[10px] text-[var(--workspace-muted)]">
+                  <div className="ped-bottom flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[11px] text-[var(--workspace-muted)]">
                     <span
                       className={
                         a.sex === 'Male'
@@ -351,14 +351,14 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 <>
                   <div
                     title={compactDetailText}
-                    className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight"
+                    className="ped-id text-[11px] text-[var(--workspace-muted)] font-mono truncate leading-tight"
                   >
                     {compactDetailText}
                   </div>
                   {hasRegBlocker && regStatus ? (
                     <div
                       title={regStatus.summaryText}
-                      className="text-[8.5px] font-semibold text-[var(--workspace-danger)] truncate leading-none"
+                      className="text-[11px] font-semibold text-[var(--workspace-danger)] truncate leading-none"
                     >
                       {regShortList}
                     </div>
@@ -366,7 +366,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                     cardCarrier && (
                       <div
                         title={fullCarrier}
-                        className="text-[8.5px] font-medium text-[var(--workspace-terracotta)] truncate leading-none"
+                        className="text-[11px] font-medium text-[var(--workspace-terracotta)] truncate leading-none"
                       >
                         {cardCarrier}
                       </div>
@@ -383,11 +383,11 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               hasRegBlocker
                 ? 'text-[var(--workspace-danger)]'
                 : 'text-[var(--workspace-muted)] dark:text-[var(--workspace-ink)]/85'
-            } ${compact ? 'text-[10px]' : 'text-xs'}`}
+            } ${compact ? 'text-[11px]' : 'text-xs'}`}
           >
             <div className="min-w-0">
               {!compact && relationLabel && (
-                <div className={`text-[9.5px] font-semibold ${relationClass}`}>
+                <div className={`text-[11px] font-semibold ${relationClass}`}>
                   {relationLabel}
                 </div>
               )}
@@ -397,7 +397,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   : `Unknown ${isMaleSlot ? speciesProfile.maleLabel : speciesProfile.femaleLabel}`}
               </div>
               {!compact && hasRegBlocker && (
-                <div className="text-[9.5px] font-semibold text-[var(--workspace-danger)] whitespace-normal break-words">
+                <div className="text-[11px] font-semibold text-[var(--workspace-danger)] whitespace-normal break-words">
                   Needed for 3-gen ARBA reg
                 </div>
               )}
@@ -420,7 +420,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   isMaleSlot ? speciesProfile.maleLabel : speciesProfile.femaleLabel
                 } for slot ${slot.generation}-${slot.slotIndex + 1}`}
                 className={`rounded-md border border-[var(--workspace-border)] dark:border-[var(--workspace-muted)]/60 bg-[var(--workspace-surface)] dark:bg-[var(--workspace-canvas)] font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] inline-flex items-center gap-0.5 shrink-0 ${
-                  compact ? 'px-1.5 py-0.5 text-[9.5px]' : 'min-h-[30px] px-2 py-1 text-[11px]'
+                  compact ? 'px-1.5 py-0.5 text-[11px]' : 'min-h-[30px] px-2 py-1 text-[11px]'
                 }`}
               >
                 <Plus className="w-2.5 h-2.5" aria-hidden="true" />
@@ -462,7 +462,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         style={style}
         className={`${
           style ? 'absolute' : 'relative self-start'
-        } h-[28px] px-2 rounded-lg border text-[10px] font-semibold font-mono whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
+        } h-[28px] px-2 rounded-lg border text-[11px] font-semibold font-mono whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
           summary.isExpanded
             ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
             : summary.hasKnownAncestors
@@ -639,7 +639,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         <div
           role="note"
           aria-label="Pedigree card legend"
-          className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[10.5px] leading-snug text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-1"
+          className="px-3 sm:px-4 py-1.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/35 text-[11px] leading-snug text-[var(--workspace-muted)] flex flex-wrap items-center gap-x-3 gap-y-1"
         >
           <span className="font-semibold text-[var(--workspace-ink)]">Card legend</span>
           <span className={SHARED_CLASS_5}>
@@ -728,7 +728,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   <h2
                     key={gen}
                     style={{ left: x, top: 2, width: cardWidth }}
-                    className="absolute text-[10px] font-semibold uppercase text-[var(--workspace-muted)] truncate pointer-events-none"
+                    className="absolute text-[11px] font-semibold uppercase text-[var(--workspace-muted)] truncate pointer-events-none"
                   >
                     {pedigreeGenerationLabel(gen)}
                   </h2>

@@ -194,7 +194,7 @@ export function HubNativeRestoreSection({
                   setPendingLargeRestore(null);
                   onDiscardRestoreDraft?.();
                 }}
-                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-base`}
+                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-xs`}
               >
                 Cancel
               </button>
@@ -228,7 +228,7 @@ export function HubNativeRestoreSection({
                 <button
                   type="button"
                   onClick={onDiscardRestoreDraft}
-                  className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-base`}
+                  className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-xs`}
                 >
                   Cancel restore draft
                 </button>
@@ -430,7 +430,7 @@ export function HubNativeRestoreSection({
                   setPendingRestorePassphrasePrompt(null);
                   onDiscardRestoreDraft?.();
                 }}
-                className={`${CLASSES.J} border ${CLASSES.d} text-base`}
+                className={`${CLASSES.J} border ${CLASSES.d} text-xs`}
               >
                 Cancel
               </button>

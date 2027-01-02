@@ -143,6 +143,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     focusHeading('pl');
   };
   const [editingPairingId, setEditingPairingId] = useState<string | null>(null);
+  const [highlightedBreedingId, setHighlightedBreedingId] = useState<string | null>(null);
   const editingPairingBaseRevRef = useRef<number | null>(null);
   const editingPairing = useMemo(
     () => (editingPairingId ? breedings.find((b) => b.id === editingPairingId) ?? null : null),
@@ -346,10 +347,31 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     if (!targetId) return;
     const target = breedings.find((b) => b.id === targetId);
     if (!target) return;
-    loadPairingIntoLogger(target);
-    scrollLoggerIntoView();
-    focusHeading('pl');
-  }, [breedings, loadPairingIntoLogger]);
+    setLedgerQuery('');
+    setLedgerStatusFilter('all');
+    setHighlightedBreedingId(target.id);
+    focusHeading('bl');
+    requestAnimationFrame(() => {
+      const rowEl = document.getElementById(`breeding-record-${target.id}`);
+      if (rowEl && typeof rowEl.scrollIntoView === 'function') {
+        const reduced =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        rowEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+      }
+    });
+  }, [breedings]);
+
+  const editBreedingPairing = useCallback(
+    (breeding: BreedingRecord) => {
+      setHighlightedBreedingId(null);
+      loadPairingIntoLogger(breeding);
+      scrollLoggerIntoView();
+      focusHeading('pl');
+    },
+    [loadPairingIntoLogger]
+  );
 
   useEffect(() => {
     if (editingPairingId && !breedings.some((b) => b.id === editingPairingId)) {
@@ -613,6 +635,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     damId,
     damProvenance,
     cancelEditPairing,
+    editBreedingPairing,
     editingPairing,
     editingRecord,
     effectiveWeightUnit,
@@ -625,6 +648,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     handleLogSubmit,
     hasLitterTattooConflict,
     herdById,
+    highlightedBreedingId,
     idLabels,
     includeArchivedParents,
     kindlingKitsResultByBreedingId,

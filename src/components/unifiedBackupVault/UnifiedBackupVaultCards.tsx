@@ -217,7 +217,7 @@ export function UnifiedBackupVaultCards(m: UnifiedBackupVaultModel, badge: React
       <BackupSafetyCheckCard vaultLastIso={latestVaultVerifiedIso} />
 
       {drillStatusNotice && (
-        <div role="status" aria-live="polite" className={`p-3 ${RXL} bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm text-[var(--workspace-ink)]`}>
+        <div role="status" aria-live="polite" className={`p-3 ${RXL} bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)]`}>
           {drillStatusNotice}
         </div>
       )}

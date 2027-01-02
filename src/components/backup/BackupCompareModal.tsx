@@ -60,16 +60,16 @@ function AnimalDiffList({
       }`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">{heading}</h3>
+        <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">{heading}</h3>
         <span className="text-xs font-mono tabular-nums text-[var(--workspace-ink)]">
           {tone === 'remove' ? '-' : '+'}
           {items.length} {actionWord}
         </span>
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-[var(--workspace-muted)]">None.</p>
+        <p className="text-xs text-[var(--workspace-muted)]">None.</p>
       ) : (
-        <ul className="space-y-1 text-sm text-[var(--workspace-ink)]">
+        <ul className="space-y-1 text-xs text-[var(--workspace-ink)]">
           {shown.map((animal) => (
             <li
               key={animal.id}
@@ -142,7 +142,7 @@ export function BackupCompareModal({
       >
         <div className="p-4 border-b border-[var(--workspace-border)] flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <h2 id={titleId} className="font-display text-lg font-semibold flex items-center gap-2">
+            <h2 id={titleId} className="font-display text-base font-semibold flex items-center gap-2">
               <ArrowLeftRight
                 className="w-5 h-5 text-[var(--workspace-sage)] shrink-0"
                 aria-hidden="true"
@@ -165,7 +165,7 @@ export function BackupCompareModal({
         </div>
 
         <div className="p-4 overflow-y-auto space-y-4">
-          <div className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-sm flex items-start gap-2">
+          <div className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs flex items-start gap-2">
             <Info
               className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
               aria-hidden="true"
@@ -181,7 +181,7 @@ export function BackupCompareModal({
             <div
               role={drillSummary.status === 'mismatch' ? 'alert' : 'status'}
               aria-live="polite"
-              className={`p-3 rounded-xl border text-sm space-y-1 ${
+              className={`p-3 rounded-xl border text-xs space-y-1 ${
                 drillSummary.status === 'verified'
                   ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
                   : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
@@ -213,7 +213,7 @@ export function BackupCompareModal({
           {diff.unreadableWarning ? (
             <div
               role="alert"
-              className="p-3.5 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-sm flex items-start gap-2"
+              className="p-3.5 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs flex items-start gap-2"
             >
               <AlertTriangle
                 className="w-5 h-5 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
@@ -224,12 +224,12 @@ export function BackupCompareModal({
           ) : (
             <>
               <div className="p-3.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] space-y-2">
-                <p className="text-base font-semibold tabular-nums">
+                <p className="text-sm font-semibold tabular-nums">
                   Live: {diff.liveAnimalCount} animal{diff.liveAnimalCount === 1 ? '' : 's'} ·
                   Backup: {diff.backupAnimalCount} animal
                   {diff.backupAnimalCount === 1 ? '' : 's'} ({signedDeltaText})
                 </p>
-                <p className="text-sm text-[var(--workspace-muted)]">
+                <p className="text-xs text-[var(--workspace-muted)]">
                   Net change: {formatSignedAnimalDelta(diff.deltaCount)}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs text-[var(--workspace-muted)]">
@@ -254,7 +254,7 @@ export function BackupCompareModal({
 
               {diff.speciesDeltas.length > 0 && (
                 <section className="space-y-2">
-                  <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
+                  <h3 className="text-xs font-semibold text-[var(--workspace-ink)]">
                     By species
                   </h3>
                   <ul className="divide-y divide-[var(--workspace-border)] rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]">
@@ -263,7 +263,7 @@ export function BackupCompareModal({
                       return (
                         <li
                           key={row.species}
-                          className="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-sm"
+                          className="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs"
                         >
                           <span className="font-medium">{row.species}</span>
                           <span className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
@@ -298,7 +298,7 @@ export function BackupCompareModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 min-w-11 px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-sm font-semibold"
+            className="min-h-11 min-w-11 px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
           >
             Close
           </button>
@@ -306,7 +306,7 @@ export function BackupCompareModal({
             <button
               type="button"
               onClick={onProceedToRestore}
-              className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-sm font-semibold"
+              className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold"
             >
               Proceed to Restore confirm
             </button>

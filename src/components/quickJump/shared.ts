@@ -17,7 +17,7 @@ export const ACTIVE_SCREEN_KEYWORDS: Readonly<Partial<Record<WorkspaceRoute, str
   home: 'home workspace hub all species',
   dashboard: 'dashboard species hub overview pulse',
   herd: 'herd animals roster registry list',
-  bench: 'bench mode fast entry weights bcs trims',
+  bench: 'clipboard fast entry weights bcs trims',
   breeding: 'breeding record pairings litters births due dates',
   growth: 'growth survival lab weights curves',
   tasks: 'tasks chores todo reminders due',

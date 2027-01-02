@@ -21,7 +21,7 @@ import {
   getBatchPrintLayoutSpec,
 } from '../../domain/batchPrint';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import { PrintPreviewModal } from '../PrintPreviewModal';
+import { LazyPrintPreviewModal } from '../LazyPrintPreviewModal';
 import { HerdModalSuspenseBoundary } from './HerdModalSuspenseBoundary';
 import { Tabs } from '../print-preview/BinderOptionsPanel';
 
@@ -114,7 +114,7 @@ export function HerdBatchPrintPreview({
       label="Batch Print Preview"
       onClose={onClose}
     >
-      <PrintPreviewModal
+      <LazyPrintPreviewModal
         title={`Batch Print — ${getBatchPrintLayoutSpec(batchPrintOptions.layout).label} (${batchPrintSubjects.length} ${speciesProfile.name})`}
         filename={buildBatchPrintFileName(
           settings.workspaceName,

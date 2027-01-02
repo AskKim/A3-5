@@ -18,7 +18,7 @@ import {
   buildDescendantTree,
 } from '@askkim/pedigree-charts/descendantTree';
 import type { Animal, SpeciesProfile } from '../domain/models';
-import { PrintPreviewModal } from './PrintPreviewModal';
+import { LazyPrintPreviewModal } from './LazyPrintPreviewModal';
 
 interface DescendantsProps {
   readonly subject: Animal | null;
@@ -92,7 +92,7 @@ export function Descendants(props: DescendantsProps) {
         Active only
       </label>
       {document && (
-        <PrintPreviewModal
+        <LazyPrintPreviewModal
           title={document.title}
           filename={document.filename}
           htmlContent={document.html}
