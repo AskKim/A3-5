@@ -397,7 +397,7 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 145,113 | grep the file path you care about |
+| `EXTRACTION_INVENTORY.md` | 144,449 | grep the file path you care about |
 | `MODULES.md` | 186,470 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
@@ -440,7 +440,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,203 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
-| `docs/agent/rules/AGENT_READING_MAP.md` | 6,395 |
+| `docs/agent/rules/AGENT_READING_MAP.md` | 6,551 |
 | `docs/agent/rules/AI_STUDIO_FAST_BOOT.md` | 3,969 |
 | `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,455 |
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
@@ -456,7 +456,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/HIDE_MODULE.md` | 6,879 |
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,110 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,182 |
-| `docs/agent/rules/MEASURING.md` | 23,327 |
+| `docs/agent/rules/MEASURING.md` | 23,314 |
 | `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,857 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,555 |
 | `docs/agent/rules/NIGHTLY_UPKEEP.md` | 3,016 |
