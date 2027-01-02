@@ -430,20 +430,26 @@ describe('SpeciesEditorModal calendar code', () => {
     await vi.waitFor(() => expect(onSaveCalendarCode).toHaveBeenCalledWith('Horse', 'HOR'));
   });
 
-  it('names the species that already owns a code and refuses to steal it', async () => {
+  it('names the species that already owns a code, blocks Save and keeps the form open', async () => {
     const onSaveCalendarCode = vi.fn();
+    const onSave = vi.fn(async () => true);
     renderModal({
       initialProfile: horseProfile(),
       existingNames: ['Horse', 'Rabbit'],
       initialCalendarCode: 'HRS',
       calendarCodeOwner: codeOwner,
       onSaveCalendarCode,
+      onSave,
     });
-    fireEvent.change(field(/Calendar code/), { target: { value: 'shp' } });
+    const code = field(/Calendar code/);
+    fireEvent.change(code, { target: { value: 'shp' } });
     expect(screen.getByText('Used by Sheep')).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save Livestock Schedule' }));
-    await vi.waitFor(() => expect(onSaveCalendarCode).not.toHaveBeenCalled());
+    const save = screen.getByRole('button', { name: 'Save Livestock Schedule' }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    fireEvent.click(save);
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(onSaveCalendarCode).not.toHaveBeenCalled();
   });
 
   it('offers no code editor when the host has no settings writer', () => {
