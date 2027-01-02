@@ -109,30 +109,30 @@ export function ExportersSection({
         aria-labelledby={`${baseId}-exporters-heading`}
         className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}
       >
-        <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
-          <div className="space-y-1">
+        <div className="flex items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+          <div className="min-w-0 flex-1 space-y-1">
             <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
               Section 03 · Open &amp; Extensible Output Registry
             </div>
-            <h2 id={`${baseId}-exporters-heading`} className="font-display text-xl sm:text-2xl font-semibold">
+            <h2 id={`${baseId}-exporters-heading`} className="font-display text-xl sm:text-2xl font-semibold leading-tight">
               Exporters (Non-Native Formats)
             </h2>
-            <p className={CLASSES.b}>
+            <p className={`${CLASSES.b} leading-relaxed`}>
               Generate the open formats below; each card names the file it writes, and a
               switched-off module leaves this list. A spreadsheet is not a backup: photos and
               archived records travel only in Complete Backup (.ZIP) or the raw .SQLITE backup.
               For a full copy with photos, use Complete Backup (.ZIP) in Backup.
             </p>
           </div>
-          <FileSpreadsheet className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
+          <FileSpreadsheet className={`w-5 h-5 mt-1 ${CLASSES.n}`} aria-hidden="true" />
         </div>
 
         {/* Scope Bar */}
-        <div className={`p-3.5 ${CLASSES.m} ${CLASSES.a} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-base`}>
+        <div className={`p-3.5 ${CLASSES.m} ${CLASSES.a} grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs`}>
           <div>
             <label
               htmlFor={`${baseId}-exporter-species-scope`}
-              className={`block text-base ${CLASSES.M} mb-1`}
+              className={`block text-xs ${CLASSES.M} mb-1`}
             >
               Export Species Scope
             </label>
@@ -158,7 +158,7 @@ export function ExportersSection({
             <div>
               <label
                 htmlFor={`${baseId}-exporter-pedigree-depth`}
-                className={`block text-base ${CLASSES.M} mb-1`}
+                className={`block text-xs ${CLASSES.M} mb-1`}
               >
                 Pedigree Depth{hasBinder ? ' (Formal Pedigree & Binder)' : ''}
               </label>
@@ -182,7 +182,7 @@ export function ExportersSection({
 
           {hasBinder && (
             <div className="flex items-end">
-              <label className={`w-full min-h-[44px] px-3 py-1.5 ${CLASSES.A} ${CLASSES.a} flex items-center gap-2 cursor-pointer text-base`}>
+              <label className={`w-full min-h-[44px] px-3 py-1.5 ${CLASSES.A} ${CLASSES.a} flex items-center gap-2 cursor-pointer text-xs`}>
                 <input
                   type="checkbox"
                   checked={binderIncludeArchived}
@@ -208,7 +208,7 @@ export function ExportersSection({
           <div
             role="status"
             aria-live="polite"
-            className={`p-3 rounded-xl ${CLASSES.k} text-base space-y-1`}
+            className={`p-3 rounded-xl ${CLASSES.k} text-xs space-y-1`}
           >
             <div>{exporterFeedback.message}</div>
             {exporterFeedback.warnings.map((w) => (
@@ -246,7 +246,7 @@ export function ExportersSection({
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <h3 className={`text-base ${CLASSES.h}`}>
+                        <h3 className={`text-sm ${CLASSES.h}`}>
                           {exp.name}
                         </h3>
                         <p className={CLASSES.b}>
@@ -259,16 +259,16 @@ export function ExportersSection({
                     </span>
                   </div>
 
-                  <p className={`text-base ${CLASSES.N}`}>
+                  <p className={`text-xs ${CLASSES.N}`}>
                     {exp.description}
                   </p>
 
-                  <p className={`text-base ${CLASSES.N}`}>
+                  <p className={`text-xs ${CLASSES.N}`}>
                     {exp.compatibilityNote}
                   </p>
 
                   {exp.schemaFields && exp.schemaFields.length > 0 && (
-                    <div className={`text-[10px] ${CLASSES.I} pt-0.5`}>
+                    <div className={`text-[11px] ${CLASSES.I} pt-0.5`}>
                       Schema: {exp.schemaFields.join(' · ')}
                     </div>
                   )}
@@ -277,7 +277,7 @@ export function ExportersSection({
                     <div className="pt-1">
                       <label
                         htmlFor={subjectAnimalSelectId}
-                        className={`block text-base ${CLASSES.M} mb-1`}
+                        className={`block text-xs ${CLASSES.M} mb-1`}
                       >
                         Subject Animal
                       </label>
@@ -316,7 +316,7 @@ export function ExportersSection({
                     disabled={isBusy || Boolean(disabledReason)}
                     aria-busy={isBusy}
                     onClick={() => void handleRunExporter(exp)}
-                    className={`w-full min-h-[44px] px-3.5 py-2 ${CLASSES.O} ${CLASSES.a} hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-base ${CLASSES.h} ${CLASSES.p} gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
+                    className={`w-full min-h-[44px] px-3.5 py-2 ${CLASSES.O} ${CLASSES.a} hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-xs ${CLASSES.h} ${CLASSES.p} gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed transition-colors`}
                   >
                     {isBusy ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--workspace-sage)]" aria-hidden="true" />

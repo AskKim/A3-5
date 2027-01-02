@@ -37,21 +37,6 @@ type SpeciesStandardsSectionProps = Pick<
 
 export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
   const { baseId, currencyCode, defaultGenerations, defaultSpecies, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, speciesProfiles, subunitOpen, toggleSubunit } = props;
-  const weightButton = (option: (typeof WEIGHT_UNIT_OPTIONS)[number]) => (
-    <button
-      key={option.value}
-      type="button"
-      aria-pressed={preferredUnit === option.value}
-      onClick={() => setPreferredUnit(option.value)}
-      className={`${CLASSES.F} ${CLASSES.h} border ${
-        preferredUnit === option.value
-          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
-          : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
-      }`}
-    >
-      {option.label}
-    </button>
-  );
 
   return (
     <>
@@ -90,7 +75,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
             id={`${baseId}-defaultSpecies`}
             value={defaultSpecies}
             onChange={(e) => setDefaultSpecies(e.target.value)}
-            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-sm font-medium`}
+            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-xs font-medium`}
           >
             {speciesProfiles.map((sp) => (
               <option key={sp.id} value={sp.name}>
@@ -111,10 +96,10 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
             id={`${baseId}-pinnedLandingSpecies`}
             value={pinnedLandingSpecies}
             onChange={(e) => setPinnedLandingSpecies(e.target.value)}
-            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-sm font-medium`}
+            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-xs font-medium`}
           >
-            <option value="" title="All-Species Home Page (Summary Cards)">
-              All-Species Home Page
+            <option value="" title="Home (All-Species Summary Cards)">
+              Home
             </option>
             {speciesProfiles.map((sp) => (
               <option key={sp.id} value={sp.name}>
@@ -150,18 +135,37 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
       </h3>
 
       {/* Default Weight Unit */}
-      <div className="space-y-2">
-        <span className={`block text-xs ${CLASSES.c}`}>
-          Default Weight Display Unit. A species can set its own unit.
-        </span>
-        <div className="grid grid-cols-3 gap-2">
-          <span className={`col-span-3 ${CLASSES.h}`}>Imperial</span>
-          {WEIGHT_UNIT_OPTIONS.slice(0, 3).map(weightButton)}
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <span className={`col-span-2 ${CLASSES.h}`}>Metric</span>
-          {WEIGHT_UNIT_OPTIONS.slice(3).map(weightButton)}
-        </div>
+      <div>
+        <label
+          htmlFor={`${baseId}-preferredUnit`}
+          className={`block text-xs ${CLASSES.c} mb-1`}
+        >
+          Default Weight Display Unit
+        </label>
+        <select
+          id={`${baseId}-preferredUnit`}
+          value={preferredUnit}
+          onChange={(e) => setPreferredUnit(e.target.value as (typeof WEIGHT_UNIT_OPTIONS)[number]['value'])}
+          className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-xs font-medium`}
+        >
+          <optgroup label="Imperial">
+            {WEIGHT_UNIT_OPTIONS.slice(0, 3).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Metric">
+            {WEIGHT_UNIT_OPTIONS.slice(3).map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+        <p className={`${CLASSES.b} mt-1`}>
+          A species can set its own unit.
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -177,7 +181,7 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
             id={`${baseId}-currencyCode`}
             value={currencyCode}
             onChange={(e) => setCurrencyCode(e.target.value)}
-            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-sm font-mono`}
+            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-xs font-mono`}
           >
             <option value="USD">USD ($)</option>
             <option value="CAD">CAD (CA$)</option>
@@ -190,26 +194,24 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
 
         {/* Pedigree Depth */}
         <div>
-          <span className={`block text-xs ${CLASSES.c} mb-1`}>
+          <label
+            htmlFor={`${baseId}-defaultGenerations`}
+            className={`block text-xs ${CLASSES.c} mb-1`}
+          >
             Default Pedigree Depth
-          </span>
-          <div className="grid grid-cols-4 gap-1.5">
-            {([5, 6] as const).map((g) => (
-              <button
-                key={g}
-                type="button"
-                aria-pressed={defaultGenerations === g}
-                onClick={() => setDefaultGenerations(g)}
-                className={`min-h-[44px] px-2 py-2 rounded-xl ${CLASSES.h} border transition-colors whitespace-nowrap ${
-                  defaultGenerations === g
-                    ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
-                    : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                }`}
-              >
-                {g} Gen
-              </button>
+          </label>
+          <select
+            id={`${baseId}-defaultGenerations`}
+            value={defaultGenerations}
+            onChange={(e) => setDefaultGenerations(Number(e.target.value) as 3 | 4 | 5 | 6)}
+            className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-xs font-medium`}
+          >
+            {([3, 4, 5, 6] as const).map((g) => (
+              <option key={g} value={g}>
+                {g} Gen{g === 3 ? ' (Default)' : ''}
+              </option>
             ))}
-          </div>
+          </select>
         </div>
       </div>
 

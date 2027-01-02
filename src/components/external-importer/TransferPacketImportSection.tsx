@@ -150,9 +150,9 @@ export function TransferPacketImportSection({
   return (
     <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <FileJson2 className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-          <h3 className="text-sm font-semibold text-[var(--workspace-ink)]">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2 min-w-0">
+          <FileJson2 className="w-4 h-4 mt-0.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+          <h3 className="text-sm font-semibold text-[var(--workspace-ink)] leading-snug">
             Single-Animal Transfer Packet ({TRANSFER_PACKET_EXTENSION})
           </h3>
         </div>
@@ -170,7 +170,8 @@ export function TransferPacketImportSection({
       </div>
 
       <p className="text-sm text-[var(--workspace-muted)]">
-        Import one animal and its 3–4 generation pedigree sent offline from another device.
+        Import one animal and its 3–4 generation pedigree sent from another device (for example,
+        by email or message).
         Files over 2 MB, unsafe properties, loops, or wrong species are blocked automatically.
       </p>
 
@@ -281,7 +282,7 @@ export function TransferPacketImportSection({
               className="w-5 h-5 mt-0.5 accent-[var(--workspace-sage)] shrink-0"
             />
             <span>
-              I reviewed this offline transfer packet from another device. Add these records as
+              I reviewed this transfer packet from another device. Add these records as
               fresh copies without deleting or overwriting my existing animals.
             </span>
           </label>

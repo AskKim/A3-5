@@ -38,7 +38,7 @@ export function nextQuickStartStep(step: QuickStartStep): QuickStartStep | null 
 }
 /** Sentence under the step 1 heading: asks for the farm name and says where it appears. */
 export const STEP_ONE_EXPLANATION =
-  'Name your farm so it appears on the All Species Home screen and printed pedigrees, and you can change it any time in Settings.';
+  'Name your farm so it appears on the Home screen and printed pedigrees, and you can change it any time in Settings.';
 /** Sentence used when browser storage cannot hold the setup write. */
 export const FIRST_RUN_STORAGE_FULL_SENTENCE =
   'Could not save your workspace to browser storage — storage is full. Free some space, or export a backup, then try again.';

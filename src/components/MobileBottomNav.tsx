@@ -93,7 +93,7 @@ function MobileBottomNavFallback({
             >
               {Icon ? <Icon className="w-4 h-4" aria-hidden="true" /> : null}
             </span>
-            {/* No `truncate`: "All Species" needs two lines at 320px. */}
+            {/* No `truncate`: keep nav labels readable on narrow phones. */}
             <span className="max-w-full text-center leading-[1.15]">{label}</span>
           </button>
         );

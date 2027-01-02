@@ -22,7 +22,7 @@ import {
 } from '../../domain/syncAndExports';
 
 
-import { PrintPreviewModal } from './../PrintPreviewModal';
+import { LazyPrintPreviewModal } from './../LazyPrintPreviewModal';
 
 import type { PedigreeScreenModel } from './pedigreeTypes';
 
@@ -66,7 +66,7 @@ export function BlankTemplatePrintPreview(props: BlankTemplatePrintPreviewProps)
       speciesProfile.name
     );
     return (
-      <PrintPreviewModal
+      <LazyPrintPreviewModal
         title={`Blank ${blankTemplateOptions.generations}-Generation Pedigree Template — ${speciesProfile.name}`}
         filename={blankFilename}
         htmlContent={generateBlankPedigreeHtml(settings, blankOptionsPayload, speciesProfile)}

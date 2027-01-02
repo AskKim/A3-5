@@ -40,6 +40,7 @@ export function useAnimalPhotoGalleryState(props: AnimalPhotoGalleryProps) {
   } = props;
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const uploadLock = useAsyncSubmitLock();
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const [isOptimizing, setIsOptimizing] = useState<boolean>(false);
@@ -200,6 +201,7 @@ export function useAnimalPhotoGalleryState(props: AnimalPhotoGalleryProps) {
 
   return {
     fileInputRef,
+    cameraInputRef,
     uploadLock,
     selectedPhotoId,
     setSelectedPhotoId,

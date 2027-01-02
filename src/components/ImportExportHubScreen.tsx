@@ -33,6 +33,7 @@ import type {
 } from '../domain/importers/importerTypes';
 import {
   AnimalPhoto,
+  BreedingRecord,
   WorkspaceSnapshot,
   WorkspaceSettings,
 } from '../domain/models';
@@ -200,6 +201,8 @@ interface ImportExportHubScreenProps {
   saveTask?: WorkspaceStore['saveTask'] | undefined;
   /** The store's batch task delete, for the Tidy step's old finished chores. */
   deleteTasks?: WorkspaceStore['deleteTasks'] | undefined;
+  /** Saves imported breeding/litter rows from the Litter Records CSV card. */
+  onSaveImportedBreedings?: ((records: BreedingRecord[]) => Promise<void>) | undefined;
 }
 
 export function ImportExportHubScreen({
@@ -237,6 +240,7 @@ export function ImportExportHubScreen({
   deleteCalendarTasks,
   saveTask,
   deleteTasks,
+  onSaveImportedBreedings,
 }: ImportExportHubScreenProps) {
   const platformBridge = usePlatformBridge();
   const baseId = useId();
@@ -632,6 +636,7 @@ export function ImportExportHubScreen({
           deviceCapability,
           onApplyPlatformImport,
           onRollbackImportBatch,
+          onSaveImportedBreedings,
           snapshot,
         }}
       />

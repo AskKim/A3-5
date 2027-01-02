@@ -77,7 +77,7 @@ export function GeneticsLocusBuilderPart(props: AnimalEditorGeneticsSectionProps
                   <span className="font-mono">{locusDef.locus}</span> · {locusDef.name}
                 </span>
                 {modeNote && (
-                  <span className="text-[10px] text-[var(--workspace-muted)] shrink-0">
+                  <span className="text-[11px] text-[var(--workspace-muted)] shrink-0">
                     {modeNote}
                   </span>
                 )}
@@ -128,7 +128,7 @@ export function GeneticsLocusBuilderPart(props: AnimalEditorGeneticsSectionProps
                   </select>
                 )}
               </div>
-              <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
+              <p className="text-[11px] text-[var(--workspace-muted)] leading-snug">
                 {locusDef.description}
               </p>
             </div>

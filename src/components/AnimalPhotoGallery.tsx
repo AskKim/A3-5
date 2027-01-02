@@ -56,24 +56,40 @@ export function AnimalPhotoGallery(props: AnimalPhotoGalleryProps) {
       }`}
     >
       {!s.photoOffNotice && (
-        <input
-          ref={s.fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            if (e.target.files?.length) {
-              void h.processFiles(e.target.files);
-            }
-            e.target.value = '';
-          }}
-        />
+        <>
+          <input
+            ref={s.fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files?.length) {
+                void h.processFiles(e.target.files);
+              }
+              e.target.value = '';
+            }}
+          />
+          <input
+            ref={s.cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files?.length) {
+                void h.processFiles(e.target.files);
+              }
+              e.target.value = '';
+            }}
+          />
+        </>
       )}
 
       <AnimalPhotoUploadHeader
         addPhotosButtonRef={s.addPhotosButtonRef}
         fileInputRef={s.fileInputRef}
+        cameraInputRef={s.cameraInputRef}
         isOptimizing={s.isOptimizing}
         optimizeStatus={s.optimizeStatus}
         preset={s.preset}

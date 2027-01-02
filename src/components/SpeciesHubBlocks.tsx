@@ -17,7 +17,7 @@ import { useActionNotice } from '@utils/useActionNotice';
 import { renderTasksBlock } from './speciesHubBlocks/tasksBlock';
 import { renderOtherBlock } from './speciesHubBlocks/otherBlocks';
 
-const SHARED_CLASS_1 = 'min-h-[44px] min-w-[44px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
+const SHARED_CLASS_1 = 'h-6 min-h-6 w-6 min-w-6 p-0 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors';
 
 export type { SpeciesHubBlockDeps };
 
@@ -160,7 +160,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
               <div
                 role="group"
                 aria-label={`Reorder ${blockLabelMap[blockId]} block`}
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5 shrink-0"
+                className="hs-reorder inline-flex flex-col items-center self-center h-fit rounded-md border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0 shrink-0 overflow-hidden"
               >
                 {index > 1 && (
                   <button
@@ -170,7 +170,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                     aria-label={`Move ${blockLabelMap[blockId]} to top`}
                     className={SHARED_CLASS_1}
                   >
-                    <ArrowUpToLine className="w-3.5 h-3.5" />
+                    <ArrowUpToLine className="w-3 h-3" />
                   </button>
                 )}
                 <button
@@ -181,7 +181,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   aria-label={`Move ${blockLabelMap[blockId]} up`}
                   className={SHARED_CLASS_1}
                 >
-                  <ArrowUp className="w-3.5 h-3.5" />
+                  <ArrowUp className="w-3 h-3" />
                 </button>
                 <button
                   type="button"
@@ -191,7 +191,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   aria-label={`Move ${blockLabelMap[blockId]} down`}
                   className={SHARED_CLASS_1}
                 >
-                  <ArrowDown className="w-3.5 h-3.5" />
+                  <ArrowDown className="w-3 h-3" />
                 </button>
               </div>
             );
@@ -223,7 +223,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
               },
             };
 
-            const cardClass = `bg-[var(--workspace-surface)] border rounded-2xl p-5 space-y-4 transition-colors ${
+            const cardClass = `bg-[var(--workspace-surface)] border rounded-2xl p-3.5 sm:p-5 space-y-3 sm:space-y-4 transition-colors ${
               isDragTarget
                 ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
                 : 'border-[var(--workspace-border)]'

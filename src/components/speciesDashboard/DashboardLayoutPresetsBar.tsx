@@ -136,6 +136,28 @@ export function DashboardLayoutPresetsBar({
         )}
       </div>
 
+      {(activePreset === 'custom' || hiddenEnabledCount > 0) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {activePreset === 'custom' && (
+            <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 text-xs font-semibold text-[var(--workspace-muted)]">
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Custom</span>
+            </span>
+          )}
+
+          {hiddenEnabledCount > 0 && (
+            <button
+              type="button"
+              onClick={handleShowAll}
+              className="inline-flex min-h-11 min-w-11 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-[var(--workspace-sage)] underline-offset-2 hover:bg-[var(--workspace-subtle)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)]"
+            >
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Show all</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {statusMessage && (
         <p role="status" aria-live="polite" className="sr-only">
           {statusMessage}

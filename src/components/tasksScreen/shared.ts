@@ -8,9 +8,11 @@
  * `TasksScreenProps`, `TaskFilter`, `FILTERS`, `TIDY_REMINDER_TITLE`, `isTidyReminderTask`, `addFourCalendarMonths`, `dueTone`, `dueLabel`, `statusWordFor` and `bringSavedTaskBannerIntoView`; split out with the Tasks screen parts.
  */
 
+import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import type { WorkspaceSettings, WorkspaceTask, TaskCategory, TaskPriority } from '../../domain/models';
+import type { WorkspaceSettings, WorkspaceSnapshot, WorkspaceTask, TaskCategory, TaskPriority } from '../../domain/models';
 import { formatReadableDate } from '../../domain/models';
+import type { ImportExportHubSection } from '../ImportExportHubScreen';
 
 export type TaskFilter = 'open' | 'done' | 'all';
 
@@ -18,6 +20,15 @@ export interface TasksScreenProps {
   activeData: ActiveSpeciesData;
   /** The workspace settings: the print sheet header reads the keeper's workspace name. */
   settings: WorkspaceSettings;
+  snapshot?: WorkspaceSnapshot;
+  backupStatus?: BackupStatusEvaluation | null;
+  hydrateSnapshotForExport?: (snapshot: WorkspaceSnapshot) => Promise<WorkspaceSnapshot>;
+  recordBackupExport?: (
+    format: 'zip' | 'sqlite' | 'json',
+    fileName?: string
+  ) => Promise<void> | void;
+  onSnoozeBackupReminder?: (hours?: number) => Promise<unknown> | void;
+  onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
   onBackToHub: () => void;
   onOpenAnimal: (animalId: string) => void;
   onSaveTask: (

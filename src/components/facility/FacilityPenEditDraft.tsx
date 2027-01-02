@@ -85,7 +85,7 @@ export function FacilityPenEditDraft({
           <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2.5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Label *</span>
+                <span className="text-[11px] text-[var(--workspace-muted)]">Label *</span>
                 <input
                   type="text"
                   value={editDraft.label}
@@ -95,7 +95,7 @@ export function FacilityPenEditDraft({
                 />
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Facility Section / Row</span>
+                <span className="text-[11px] text-[var(--workspace-muted)]">Facility Section / Row</span>
                 <input
                   type="text"
                   value={editDraft.section}
@@ -105,7 +105,7 @@ export function FacilityPenEditDraft({
                 />
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Housing Type</span>
+                <span className="text-[11px] text-[var(--workspace-muted)]">Housing Type</span>
                 <select
                   value={editDraft.unitType}
                   onChange={(e) =>
@@ -125,7 +125,7 @@ export function FacilityPenEditDraft({
                 </select>
               </label>
               <label className="space-y-0.5">
-                <span className="text-[10.5px] text-[var(--workspace-muted)]">Capacity</span>
+                <span className="text-[11px] text-[var(--workspace-muted)]">Capacity</span>
                 <input
                   type="number"
                   min={1}

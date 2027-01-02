@@ -27,7 +27,7 @@ export function ReportTable({ state }: { state: ReportsState }) {
         <table
           aria-label="Report results"
           aria-rowcount={state.displayedRows.length + 1}
-          className="w-full border-collapse text-base"
+          className="w-full border-collapse text-xs"
         >
           <thead className="sticky top-0 z-(--z-raised) bg-[var(--workspace-surface)] shadow-[0_1px_0_var(--workspace-border)]">
             <tr className="border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/90">
@@ -142,7 +142,7 @@ export function ReportTable({ state }: { state: ReportsState }) {
           </tbody>
         </table>
       </div>
-      <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-base">
+      <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-[var(--workspace-muted)]">
           Viewing{' '}
           <span className="font-mono tabular-nums font-medium">

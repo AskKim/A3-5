@@ -38,18 +38,16 @@ export function SpeciesFeedBlock({
     <>
                 <HubCardHeader
                   actionsGap={1.5}
+                  reorderControls={reorderControls}
                   actions={
-                    <>
-                      {reorderControls}
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('feed')}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                      >
-                        <Package className="w-3.5 h-3.5" aria-hidden="true" />
-                        Open Feed Ledger
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('feed')}
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <Package className="w-3.5 h-3.5" aria-hidden="true" />
+                      Open Feed Ledger
+                    </button>
                   }
                 >
                   <div className="flex items-center gap-1.5">
@@ -82,7 +80,7 @@ export function SpeciesFeedBlock({
 
                 <div className="grid grid-cols-3 gap-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] p-3 text-xs">
                   <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Active Stock</div>
+                    <div className="text-[11px] text-[var(--workspace-muted)]">Active Stock</div>
                     <div className="font-mono font-semibold tabular-nums truncate">
                       {feedSummary.totalsByUnit.length > 0
                         ? feedSummary.totalsByUnit.map((t) => `${t.remaining} ${t.unit}`).join(' · ')
@@ -90,13 +88,13 @@ export function SpeciesFeedBlock({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Indexed Lots</div>
+                    <div className="text-[11px] text-[var(--workspace-muted)]">Indexed Lots</div>
                     <div className="font-mono font-semibold tabular-nums">
                       {feedSummary.lotsIndexedCount} / {feedSummary.totalBatches}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10.5px] text-[var(--workspace-muted)]">Tag Photos</div>
+                    <div className="text-[11px] text-[var(--workspace-muted)]">Tag Photos</div>
                     <div className="font-mono font-semibold tabular-nums inline-flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                       {feedSummary.retainedTagPhotosCount} kept

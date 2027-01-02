@@ -101,16 +101,16 @@ export function MileageTripList({ ctx }: { ctx: MileageTaxPanelHandle }) {
                     <span className="text-xs font-bold text-[var(--workspace-ink)]">
                       {log.origin ? `${log.origin} → ${log.destination}` : log.destination}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)]">
                       {log.purpose}
                     </span>
                     {log.roundTrip && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)]">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)]">
                         Round Trip
                       </span>
                     )}
                     {!log.taxDeductible && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-medium">
+                      <span className="px-1.5 py-0.5 rounded text-[11px] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] font-medium">
                         Non-Deductible
                       </span>
                     )}

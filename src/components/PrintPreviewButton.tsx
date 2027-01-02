@@ -13,7 +13,7 @@
  */
 import { Printer } from 'lucide-react';
 import { useState } from 'react';
-import { PrintPreviewModal } from './PrintPreviewModal';
+import { LazyPrintPreviewModal } from './LazyPrintPreviewModal';
 
 /** The printable document shape a sheet builder returns: title, filename and HTML. */
 interface PrintPreviewDocument {
@@ -58,7 +58,7 @@ export function PrintPreviewButton({
         <span>{label}</span>
       </button>
       {previewOpen && document && (
-        <PrintPreviewModal
+        <LazyPrintPreviewModal
           title={document.title}
           filename={document.filename}
           htmlContent={document.html}

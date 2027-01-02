@@ -89,7 +89,7 @@ export function SpeciesDashboardEmptyState({
           {speciesProfile.name} Hub is Ready
         </h2>
         <p className="text-sm text-[var(--workspace-muted)] max-w-lg mx-auto">
-          No {speciesProfile.name.toLowerCase()} records are logged yet. Register your first{' '}
+          No {speciesProfile.name.toLowerCase()} records are logged yet. Add your first{' '}
           {speciesProfile.maleLabel.toLowerCase()} or{' '}
           {speciesProfile.femaleLabel.toLowerCase()} to start your own herd, or load a sample herd
           to look around.

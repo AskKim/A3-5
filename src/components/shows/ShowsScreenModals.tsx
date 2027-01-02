@@ -6,7 +6,7 @@
  * lightbox.
  * PART 2 — FOR AI / DEVELOPERS: Extracted from `ShowsScreen.tsx` so the host stays small.
  */
-import { PrintPreviewModal } from '../PrintPreviewModal';
+import { LazyPrintPreviewModal } from '../LazyPrintPreviewModal';
 import { CertificateLightbox } from '../speciesDashboard/CertificateLightbox';
 import { SHOW_FIELD_LABEL_CLASS, SHOW_INPUT_44_CLASS } from './showsShared';
 import type { ShowsScreenState } from './showsScreenState';
@@ -25,7 +25,7 @@ export function ShowsScreenModals({ state }: { state: ShowsScreenState }) {
   return (
     <>
       {showDocPreview && renderedShowDocument && (
-        <PrintPreviewModal
+        <LazyPrintPreviewModal
           title={renderedShowDocument.title}
           filename={renderedShowDocument.filename}
           htmlContent={renderedShowDocument.html}

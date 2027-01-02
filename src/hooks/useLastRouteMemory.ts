@@ -49,14 +49,13 @@ interface RouteRestoreContext {
 /**
  * Whether this launch may resume the remembered screen.
  *
- * A refresh, a Back/Forward return and an installed app's cold start resume where the keeper was —
- * that is the reason the memory exists. A plain navigation is a deliberate arrival at the site from
- * a link, a message or a bookmark, and opening on a screen left behind earlier reads as the app
- * loading wrong instead of helpfully, so those launches start on the landing screen.
+ * Only Back/Forward restores the remembered screen at the root URL. Fresh launches (including
+ * installed-app cold starts) and reloads of `/` honor the configured landing screen — Home by
+ * default, or the keeper's pinned startup species — while explicit paths (`/herd/`, `/dashboard/`)
+ * and deep links continue to open their own screens.
  */
 export function restoreRememberedRouteFor(context: RouteRestoreContext): boolean {
-  if (context.standalone) return true;
-  return context.navigationType === 'reload' || context.navigationType === 'back_forward';
+  return context.navigationType === 'back_forward';
 }
 
 function readLaunchContext(): RouteRestoreContext {

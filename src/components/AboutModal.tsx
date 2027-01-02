@@ -39,7 +39,7 @@ const SHARED_CLASS_5 = 'text-xs text-[var(--workspace-muted)] group-hover:text-[
 const SHARED_CLASS_6 = 'flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]';
 const SHARED_CLASS_7 = 'text-[11px] text-[var(--workspace-muted)] leading-relaxed';
 const SHARED_CLASS_8 = 'font-semibold text-[var(--workspace-ink)] truncate';
-const SHARED_CLASS_9 = 'text-[10px] text-[var(--workspace-muted)] truncate';
+const SHARED_CLASS_9 = 'text-[11px] text-[var(--workspace-muted)] truncate';
 const SHARED_CLASS_10 = 'text-[var(--workspace-ink)]';
 const SHARED_CLASS_11 = 'flex items-center gap-2.5 min-w-0';
 
@@ -105,7 +105,7 @@ export function AboutModal({
                 <h2 id="about-modal-title" className="font-display text-xl sm:text-2xl font-bold text-[var(--workspace-ink)]">
                   The Free Pedigree Project
                 </h2>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
                   v{CURRENT_APP_VERSION}
                 </span>
               </div>

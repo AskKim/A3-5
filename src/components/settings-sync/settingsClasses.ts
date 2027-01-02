@@ -34,7 +34,7 @@ export const CLASSES = {
   v: 'items-center gap-1.5',
   w: 'text-xs font-semibold',
   x: 'hover:bg-[var(--workspace-subtle)] text-xs',
-  y: 'font-display text-lg font-bold text-[var(--workspace-ink)] flex items-center gap-2',
+  y: 'font-display text-sm sm:text-base font-bold text-[var(--workspace-ink)] flex items-center gap-2',
   z: 'border-[var(--workspace-border)] text-xs',
   A: 'flex items-center gap-2 text-xs text-[var(--workspace-ink)] cursor-pointer',
   B: 'text-[var(--workspace-muted)] block',

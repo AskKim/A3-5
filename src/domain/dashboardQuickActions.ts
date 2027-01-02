@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Pure settings and slot-swapping logic for the 4-button quick-action thumb
+ * PART 1 — FOR HUMANS: Pure settings and slot-swapping logic for the 6-button quick-action thumb
  * bar on the species dashboard.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -23,7 +23,7 @@ type DashboardQuickActionRouteId =
   | 'calendar';
 
 export const DASHBOARD_QUICK_ACTIONS_STORAGE_KEY = 'pedigree.dashboardQuickActions.v1';
-const MAX_QUICK_ACTIONS = 4;
+const MAX_QUICK_ACTIONS = 6;
 
 export type DashboardQuickActionId =
   | 'bench'
@@ -33,12 +33,13 @@ export type DashboardQuickActionId =
   | 'tasks'
   | 'memo'
   | 'reports'
-  | 'calendar';
+  | 'calendar'
+  | 'healthWatch';
 
 interface DashboardQuickActionDef {
   id: DashboardQuickActionId;
   label: string;
-  routeId: DashboardQuickActionRouteId;
+  routeId?: DashboardQuickActionRouteId;
 }
 
 export const ALL_DASHBOARD_QUICK_ACTIONS: readonly DashboardQuickActionDef[] = [
@@ -50,6 +51,7 @@ export const ALL_DASHBOARD_QUICK_ACTIONS: readonly DashboardQuickActionDef[] = [
   { id: 'memo', label: 'Memo', routeId: 'memo' },
   { id: 'reports', label: 'Reports', routeId: 'reports' },
   { id: 'calendar', label: 'Calendar', routeId: 'calendar' },
+  { id: 'healthWatch', label: 'Health Watch' },
 ];
 
 export const DEFAULT_QUICK_ACTION_IDS: readonly DashboardQuickActionId[] = [
@@ -57,6 +59,8 @@ export const DEFAULT_QUICK_ACTION_IDS: readonly DashboardQuickActionId[] = [
   'herd',
   'breeding',
   'tasks',
+  'memo',
+  'healthWatch',
 ];
 
 const QUICK_ACTION_DEF_MAP: Readonly<Record<DashboardQuickActionId, DashboardQuickActionDef>> = {
@@ -68,6 +72,7 @@ const QUICK_ACTION_DEF_MAP: Readonly<Record<DashboardQuickActionId, DashboardQui
   memo: ALL_DASHBOARD_QUICK_ACTIONS[5],
   reports: ALL_DASHBOARD_QUICK_ACTIONS[6],
   calendar: ALL_DASHBOARD_QUICK_ACTIONS[7],
+  healthWatch: ALL_DASHBOARD_QUICK_ACTIONS[8],
 };
 
 const VALID_QUICK_ACTION_IDS: ReadonlySet<string> = new Set<string>(
@@ -88,7 +93,7 @@ function isValidQuickActionId(value: unknown): value is DashboardQuickActionId {
 }
 
 /**
- * Resolves up to `MAX_QUICK_ACTIONS` (4) unique, enabled quick-action IDs.
+ * Resolves up to `MAX_QUICK_ACTIONS` (6) unique, enabled quick-action IDs.
  * - Non-array or corrupt `savedIds` is treated as `[]`.
  * - Keeps valid saved IDs that exist in `enabledIds`, deduped in order.
  * - Backfills remaining slots from `DEFAULT_QUICK_ACTION_IDS`, then `enabledIds` order.

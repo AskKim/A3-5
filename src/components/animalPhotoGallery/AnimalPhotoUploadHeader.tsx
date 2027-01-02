@@ -6,7 +6,7 @@
  * PART 2 — FOR AI / DEVELOPERS: Extracted verbatim from AnimalPhotoGallery.tsx (spaghetti audit HIGH).
  * Props keep the host's local names so the element tree is unchanged.
  */
-import { Camera } from 'lucide-react';
+import { Camera, Upload } from 'lucide-react';
 import type { RefObject } from 'react';
 import type { AnimalPhoto } from '../../domain/models';
 import { formatByteSizePure, type resolveImageOptimizationPreset } from '../../domain/imageOptimizationSpec';
@@ -15,6 +15,7 @@ import { SaveFailureNotice } from '../SaveFailureNotice';
 export interface AnimalPhotoUploadHeaderProps {
   addPhotosButtonRef: RefObject<HTMLButtonElement | null>;
   fileInputRef: RefObject<HTMLInputElement | null>;
+  cameraInputRef: RefObject<HTMLInputElement | null>;
   isOptimizing: boolean;
   optimizeStatus: string;
   preset: ReturnType<typeof resolveImageOptimizationPreset>;
@@ -30,6 +31,7 @@ export interface AnimalPhotoUploadHeaderProps {
 export function AnimalPhotoUploadHeader({
   addPhotosButtonRef,
   fileInputRef,
+  cameraInputRef,
   isOptimizing,
   optimizeStatus,
   preset,
@@ -65,16 +67,27 @@ export function AnimalPhotoUploadHeader({
         </div>
 
         {!photoOffNotice && (
-          <button
-            ref={addPhotosButtonRef}
-            type="button"
-            disabled={isOptimizing}
-            onClick={() => fileInputRef.current?.click()}
-            className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-            {isOptimizing ? optimizeStatus || 'Optimizing...' : '+ Add Photos'}
-          </button>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={isOptimizing}
+              onClick={() => cameraInputRef.current?.click()}
+              className="min-h-9 px-2.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+              {isOptimizing ? optimizeStatus || 'Optimizing...' : 'Snap Photo'}
+            </button>
+            <button
+              ref={addPhotosButtonRef}
+              type="button"
+              disabled={isOptimizing}
+              onClick={() => fileInputRef.current?.click()}
+              className="min-h-9 px-2.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+              {isOptimizing ? optimizeStatus || 'Optimizing...' : 'Upload Photos'}
+            </button>
+          </div>
         )}
       </div>
 
@@ -98,7 +111,7 @@ export function AnimalPhotoUploadHeader({
 
       {photos.length === 0 && !photoOffNotice && (
         <p className="text-xs text-[var(--workspace-muted)]">
-          No photos yet. Press + Add Photos above to add photos of {animalName}.
+          No photos yet. Press Snap Photo or Upload Photos above to add photos of {animalName}.
         </p>
       )}
     </>

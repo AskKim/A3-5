@@ -14,7 +14,7 @@ import type {
   PlatformImportApplySummary,
   PlatformImportPreview,
 } from '../../domain/importers/importerTypes';
-import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
+import type { AnimalPhoto, BreedingRecord, WorkspaceSnapshot } from '../../domain/models';
 import type { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import type { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '@engine/primitives/deviceCapabilityProfile';
@@ -99,4 +99,6 @@ export interface HubImportsPanelProps {
   onOpenCalendarImport: () => void;
   /** Opens the Recovery & Backups section from a full-storage refusal. */
   onOpenBackupSection?: () => void;
+  /** Saves imported breeding/litter rows from the Litter Records CSV card. */
+  onSaveImportedBreedings?: (records: BreedingRecord[]) => Promise<void>;
 }

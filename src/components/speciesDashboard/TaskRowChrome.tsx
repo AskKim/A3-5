@@ -14,7 +14,7 @@ import { CalendarPlus, CheckSquare, Link2, Square, Trash2 } from 'lucide-react';
 import { formatReadableDate, type WorkspaceTask } from '../../domain/models';
 
 const QUIET_ICON_BUTTON_CLASS =
-  'min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center';
+  'h-7 w-7 sm:h-8 sm:w-8 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0';
 
 interface TaskRowHeaderProps {
   task: WorkspaceTask;
@@ -43,7 +43,7 @@ export function TaskRowHeader({
   checkoff,
 }: TaskRowHeaderProps) {
   return (
-                                    <div className="flex items-start gap-2.5 min-w-0">
+                                    <div className="flex items-start gap-2 min-w-0 flex-1">
                                       <button
                                         type="button"
                                         disabled={isRowBusy}
@@ -54,7 +54,7 @@ export function TaskRowHeader({
                                             : `Complete ${displayTitle}`
                                         }
                                         aria-pressed={task.completed}
-                                        className="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
+                                        className="h-8 w-8 -ml-1 rounded-lg flex items-center justify-center text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] shrink-0 disabled:opacity-60"
                                       >
                                         {task.completed ? (
                                           <CheckSquare className="w-5 h-5" />
@@ -62,15 +62,15 @@ export function TaskRowHeader({
                                           <Square className="w-5 h-5" />
                                         )}
                                       </button>
-                                      <div className="min-w-0 pt-1">
+                                      <div className="min-w-0 flex-1 pt-0.5">
                                         <div
-                                          className={`text-sm font-medium break-words ${
+                                          className={`text-sm font-medium leading-snug break-words ${
                                             task.completed ? 'line-through text-[var(--workspace-muted)]' : ''
                                           }`}
                                         >
                                           {displayTitle}
                                         </div>
-                                        <div className="text-xs text-[var(--workspace-muted)] mt-0.5 flex flex-wrap items-center gap-1.5">
+                                        <div className="text-xs text-[var(--workspace-muted)] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                                           <span>{task.category}</span>
                                           <span aria-hidden="true">·</span>
                                           <span
@@ -100,7 +100,7 @@ export function TaskRowHeader({
                                               <button
                                                 type="button"
                                                 onClick={() => onOpenAnimal(task.linkedAnimalId)}
-                                                className="inline-block align-middle min-h-[44px] max-w-full text-left break-words underline hover:text-[var(--workspace-ink)]"
+                                                className="inline max-w-full text-left break-words underline hover:text-[var(--workspace-ink)]"
                                               >
                                                 {task.linkedAnimalName || 'View animal'}
                                               </button>
@@ -175,7 +175,7 @@ export function TaskRowActions({
   deleteDisabled = false,
 }: TaskRowActionsProps) {
   return (
-                                    <div className="hub-task-actions flex items-center gap-2 shrink-0">
+                                    <div className="hub-task-actions flex items-center gap-0.5 shrink-0">
                                       {onExport && (
                                         <button
                                           type="button"
@@ -202,7 +202,7 @@ export function TaskRowActions({
                                         aria-busy={deleteDisabled}
                                         onClick={onDelete}
                                         aria-label={`Delete task ${displayTitle}`}
-                                        className="min-h-[44px] min-w-[44px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center disabled:opacity-55"
+                                        className="h-7 w-7 sm:h-8 sm:w-8 rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0 disabled:opacity-55"
                                       >
                                         <Trash2 className="w-4 h-4" />
                                       </button>

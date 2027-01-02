@@ -73,7 +73,7 @@ export function renderAnimalProfileHeader(
             ? ` · ${activeAnimal.cageLocation}`
             : ''}
         </div>
-        <h2 ref={detailHeadingRef} tabIndex={-1} className="font-display text-2xl sm:text-3xl font-semibold focus:outline-none break-words">
+        <h2 ref={detailHeadingRef} tabIndex={-1} className="font-display text-xl sm:text-2xl font-semibold focus:outline-none break-words">
           {activeAnimal.name}
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">

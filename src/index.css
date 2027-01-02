@@ -502,6 +502,13 @@ body:has([data-g]) [aria-label='Settings'] {
   display: none;
 }
 
+@media (max-width: 47.99rem) {
+  body:has([data-g]) #main-content {
+    padding-top: 0.75rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (forced-colors: active) {
   :focus-visible {
     outline: 2px solid Highlight;
@@ -581,17 +588,20 @@ body:has([data-g]) [aria-label='Settings'] {
    */
   @media (max-width: 47.9375rem) {
     /*
+     * Scoped to iOS WebKit (-webkit-touch-callout) so Android Chrome honors compact input sizes.
      * Two spellings on purpose. The `[class]` forms out-specify the `text-xs` most tags carry, which
      * is what a bare element selector loses to; the bare forms still catch a control with no class
      * that inherits a small size from the card around it.
      */
-    input[class]:not([type='checkbox']):not([type='radio']):not([type='range']),
-    select[class],
-    textarea[class],
-    input:not([type='checkbox']):not([type='radio']):not([type='range']),
-    select,
-    textarea {
-      font-size: max(16px, 1em);
+    @supports (-webkit-touch-callout: none) {
+      input[class]:not([type='checkbox']):not([type='radio']):not([type='range']),
+      select[class],
+      textarea[class],
+      input:not([type='checkbox']):not([type='radio']):not([type='range']),
+      select,
+      textarea {
+        font-size: max(16px, 1em);
+      }
     }
   }
 
@@ -801,6 +811,29 @@ body:has([data-g]) [aria-label='Settings'] {
   html[data-kb-open='true'] .kb-overlay .kb-h-92 {
     height: 100%;
     max-height: 100%;
+  }
+
+  /*
+   * Hide the phone bottom navigation bar whenever the on-screen keyboard is open or a text field
+   * has focus. The bar never accepts text input, and with `interactive-widget=resizes-content` on
+   * Android Chrome it otherwise sits directly on top of the keyboard and crowds open dropdowns.
+   */
+  html[data-kb-open='true'] nav.safe-area-nav,
+  html[data-text-field-focused='true'] nav.safe-area-nav,
+  body:has(
+    input:not([type]):not([readonly]):not([disabled]):focus,
+    input[type='text']:not([readonly]):not([disabled]):focus,
+    input[type='search']:not([readonly]):not([disabled]):focus,
+    input[type='email']:not([readonly]):not([disabled]):focus,
+    input[type='number']:not([readonly]):not([disabled]):focus,
+    input[type='password']:not([readonly]):not([disabled]):focus,
+    input[type='tel']:not([readonly]):not([disabled]):focus,
+    input[type='url']:not([readonly]):not([disabled]):focus,
+    textarea:not([readonly]):not([disabled]):focus,
+    [contenteditable='true']:focus,
+    [contenteditable='']:focus
+  ) nav.safe-area-nav {
+    display: none;
   }
 
   /* Prevent 1fr CSS Grid tracks from expanding past narrow viewports or card bounds */
@@ -1019,13 +1052,13 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .ped-card .ped-id {
-    font-size: 9.5px;
-    line-height: 1.15;
+    font-size: 11px;
+    line-height: 1.2;
   }
 
   .ped-bottom {
-    font-size: 9.5px;
-    line-height: 1.15;
+    font-size: 11px;
+    line-height: 1.2;
   }
 }
 
@@ -1042,15 +1075,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
 .pedigree-pinch-viewport .ped-card.ped-compact .ped-name {
   display: block;
-}
-
-/* Species hub task rows at 200% zoom (195 px page): shrink the row text so long task titles take
-   fewer lines and the Tasks card is shorter. */
-@media (max-width: 24rem) {
-  .hub-task-row * {
-    font-size: 10px;
-    line-height: 1.3;
-  }
 }
 
 /* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
@@ -1081,10 +1105,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .shw-r,
   .safe-area-header,
-  .ass > div,
-  .hub-task-row,
-  .hub-task-row > div:first-child,
-  .hub-task-actions,
   .aad-p .aad-h {
     flex-wrap: wrap;
   }
@@ -1099,29 +1119,22 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .ass {
-    padding: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    flex-wrap: nowrap;
+  }
+
+  .ass > div {
+    flex-wrap: nowrap;
   }
 
   .ass select {
-    flex: 1 1 100%;
-    padding-inline: 0.25rem;
-    min-height: 44px;
-    font-size: 10px !important;
-  }
-
-  /* Species hub task row at high zoom: the row wraps its own parts instead of leaving the
-     copy-link and delete buttons off the page, and each action keeps a 44 px target. */
-  .hub-task-row > div:first-child > div,
-  .hub-task-actions {
-    flex: 1 1 100%;
+    flex: 1 1 auto;
     min-width: 0;
-    max-width: 100%;
-  }
-
-  .hub-task-actions button {
-    min-width: 44px;
+    padding-inline: 0.35rem;
     min-height: 44px;
   }
+
+  /* Keep compact task rows side-by-side on phones instead of stacking into three slabs. */
 
   .hub-tasks-card,
   .rpt-p,
@@ -1191,11 +1204,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .pp-tb h2 {
     flex: 1 1 100%;
-    font-size: 10px;
-  }
-
-  .cert-lb .text-sm {
-    font-size: 10px;
   }
 
   .print-preview-panel label {
@@ -1228,7 +1236,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .aad-p textarea {
     max-width: 100%;
     overflow-wrap: anywhere;
-    font-size: 11px;
   }
 
   /*
@@ -1318,14 +1325,10 @@ body:has([data-g]) [aria-label='Settings'] {
   font-size: 18px;
 }
 
-/* Home hub card header: let the action cluster wrap below a name that would otherwise be
-   squeezed until a word such as "Rabbit" breaks across two lines on narrow cards. */
+/* Home hub card header: keep Open Hub, Memo and reorder arrows anchored in the top-right corner
+   at normal phone, tablet and desktop widths. Only true high zoom (max-width: 13rem below) wraps. */
 .hs-head {
-  flex-wrap: wrap;
-}
-
-.hs-head > div:first-child {
-  min-width: min(8rem, 100%);
+  flex-wrap: nowrap;
 }
 
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and
@@ -1370,22 +1373,8 @@ body:has([data-g]) [aria-label='Settings'] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  input,
-  select {
-    font-size: 7px !important;
-  }
-
-  input[type='search'] {
-    padding-left: 1.75rem !important;
-    padding-right: 1.25rem !important;
-  }
-
   .truncate {
     white-space: normal;
-  }
-
-  .ped-name {
-    font-size: 10px;
   }
 }
 
@@ -2245,7 +2234,6 @@ html.pedigree-low-power [class*='backdrop-blur'] {
 
 @media (max-width: 24rem) {
   .bsm-heading {
-    font-size: 11px;
     line-height: 1.2;
     white-space: normal;
     overflow: visible;
@@ -2376,5 +2364,3 @@ html.pedigree-low-power [class*='backdrop-blur'] {
     box-shadow: none !important;
   }
 }
-
-[data-privacy-blur=true] .privacy-sensitive{filter:blur(.45em)}

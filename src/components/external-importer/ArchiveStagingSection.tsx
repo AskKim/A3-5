@@ -36,7 +36,7 @@ function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTemplateB
       onClick={onDownload}
       className={
         className ??
-        `min-h-[44px] px-3.5 py-2 rounded-xl border ${CLASSES.g} text-base ${CLASSES.h} ${CLASSES.y} gap-1.5 whitespace-nowrap`
+        `min-h-[44px] px-3.5 py-2 rounded-xl border ${CLASSES.g} text-xs ${CLASSES.h} ${CLASSES.y} gap-1.5 whitespace-nowrap`
       }
     >
       <Download className={`w-4 h-4 ${CLASSES.n}`} aria-hidden="true" />
@@ -102,7 +102,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         <div className={`rounded-xl border ${CLASSES.g} p-3 space-y-2.5`}>
           <div>
             <h3 className={`text-base ${CLASSES.h}`}>Date window</h3>
-            <p className="text-base leading-relaxed text-[var(--workspace-muted)]">
+            <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
               {csvDateWindow
                 ? `Only rows with a birth date from ${csvDateWindow.fromIso || 'the first date'} to ${
                     csvDateWindow.toIso || 'the last date'
@@ -148,12 +148,12 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
             </div>
           )}
           {preview && (preview.csvTables?.length ?? 0) > 0 && (
-            <p className={`text-base ${CLASSES.h}`}>
+            <p className={`text-sm ${CLASSES.h}`}>
               {dateWindowLeftOutMessage}
             </p>
           )}
           {csvDateWindow && preview && preview.animals.length === 0 && dateWindowLeftOutCount > 0 && (
-            <p className={`text-base ${CLASSES.h}`}>
+            <p className={`text-sm ${CLASSES.h}`}>
               No rows in this file are inside the date window. Widen the dates to review them.
             </p>
           )}
@@ -202,7 +202,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         </div>
 
         {stagedArchives.length === 0 && externalOcrPreview && (
-          <div className={`p-3 rounded-xl ${CLASSES.k} text-base ${CLASSES.s}`}>
+          <div className={`p-3 rounded-xl ${CLASSES.k} text-sm ${CLASSES.s}`}>
             <div>
               <strong className="text-[var(--workspace-ink)]">Staged from Paper / PDF OCR Scanner:</strong>{' '}
               <span className="font-mono">{externalOcrPreview.preview.archiveNames.join(', ')}</span>
@@ -217,7 +217,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
           <div
             role="status"
             aria-live="polite"
-            className={`p-3 ${CLASSES.u} border-[var(--workspace-sage)]/60 text-base ${CLASSES.s}`}
+            className={`p-3 ${CLASSES.u} border-[var(--workspace-sage)]/60 text-sm ${CLASSES.s}`}
           >
             <span className="text-[var(--workspace-ink)]">{templateNotice}</span>
             {activePlatformId !== 'universal-pedigree' &&
@@ -239,14 +239,14 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         {/* Staged ZIP Tray */}
         {stagedArchives.length > 0 && (
           <div className="space-y-1.5">
-            <div className={`text-base ${CLASSES.M}`}>
+            <div className={`text-sm ${CLASSES.M}`}>
               {importer.id === 'herdboss' ? 'Staged Export Archives' : 'Files to import'} ({stagedArchives.length}):
             </div>
             <div className={`divide-y divide-[var(--workspace-border)] ${CLASSES.a} ${CLASSES.m}`}>
               {stagedArchives.map((arch, idx) => (
                 <div
                   key={arch.fileName}
-                  className="flex items-center justify-between gap-2 px-3 py-2 text-base max-[24rem]:flex-wrap"
+                  className="flex items-center justify-between gap-2 px-3 py-2 text-sm max-[24rem]:flex-wrap"
                 >
                   <div className="flex items-center gap-2 min-w-0 max-[24rem]:w-full max-[24rem]:[display:grid] max-[24rem]:[grid-template-columns:auto_auto_minmax(0,1fr)] max-[24rem]:items-center max-[24rem]:gap-y-1">
                     <FileArchive
@@ -290,7 +290,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         <div
           role="status"
           aria-live="polite"
-          className={`p-3 ${CLASSES.u} border-[var(--workspace-sage)]/60 text-base ${CLASSES.R}`}
+          className={`p-3 ${CLASSES.u} border-[var(--workspace-sage)]/60 text-sm ${CLASSES.R}`}
         >
           {emptyFilesNotice}
         </div>

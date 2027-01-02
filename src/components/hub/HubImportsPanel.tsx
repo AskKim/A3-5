@@ -63,6 +63,7 @@ export function HubImportsPanel({
   onOpenCalendarImport,
   onOpenBackupSection,
   onRollbackImportBatch,
+  onSaveImportedBreedings,
   snapshot,
   activeDeviceTier,
   activeTierPolicy,

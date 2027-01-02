@@ -18,8 +18,8 @@ export function HubCalendarImportSection({ onOpenCalendarImport }: HubCalendarIm
   return (
     <>
     {/* Part 2C: Calendar File Import */}
-    <div className="space-y-3">
-      <div className="px-1 space-y-0.5">
+    <div className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-3`}>
+      <div className="space-y-1">
         <div className={HUB_CLASS_7}>
           2C · Calendar File Import
         </div>

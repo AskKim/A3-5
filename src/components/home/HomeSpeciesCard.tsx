@@ -77,7 +77,7 @@ export function HomeSpeciesCard(
                 onDragEnd={() => {
                   onDragEndCard();
                 }}
-                className={`hs-card bg-[var(--workspace-surface)] border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-colors ${
+                className={`hs-card bg-[var(--workspace-surface)] border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors ${
                   isDragTarget
                     ? 'border-[var(--workspace-sage)] ring-2 ring-[var(--workspace-sage)]/40'
                     : 'border-[var(--workspace-border)]'
@@ -85,7 +85,7 @@ export function HomeSpeciesCard(
               >
                 <div className="space-y-3">
                   {/* Card Header: Drag Grip + Invisibly Linked Name + Open Hub + Reorder Arrows */}
-                  <div className="hs-head flex items-center justify-between gap-2">
+                  <div className="hs-head flex items-start justify-between gap-2">
                     <div className="flex items-start gap-1.5 min-w-0 flex-1">
                       <span
                         title="Drag card to reorder"
@@ -118,7 +118,7 @@ export function HomeSpeciesCard(
                         <button
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-bold shadow-sm hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="min-h-11 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-bold shadow-sm hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           Open Hub
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

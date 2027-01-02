@@ -85,7 +85,7 @@ export function HubRestoreInspectionPanel({
           <div
             role="region"
             aria-label="Backup check"
-            className={`p-4 ${CLASSES.m} border-2 border-[var(--workspace-sage)] text-base space-y-3`}
+            className={`p-4 ${CLASSES.m} border-2 border-[var(--workspace-sage)] text-sm space-y-3`}
           >
             <div className={`${CLASSES.L} gap-2`}>
               <div>
@@ -97,11 +97,11 @@ export function HubRestoreInspectionPanel({
                   <span>
                     Backup check: {sanitizeFileName(restoreInspection.fileName)}
                   </span>
-                  <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[10px] uppercase`}>
+                  <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[11px] uppercase`}>
                     {restoreInspection.sourceFormat}
                   </span>
                   {restoreInspection.encrypted && (
-                    <span className={`px-1.5 py-0.5 rounded ${CLASSES.k} font-mono text-[10px]`}>
+                    <span className={`px-1.5 py-0.5 rounded ${CLASSES.k} font-mono text-[11px]`}>
                       Encrypted
                     </span>
                   )}
@@ -140,7 +140,7 @@ export function HubRestoreInspectionPanel({
             )}
 
             {restoreInspection.preBirthDateWarnings.length > 0 && (
-              <div className={`p-2.5 rounded-lg ${CLASSES.c} text-base space-y-1`}>
+              <div className={`p-2.5 rounded-lg ${CLASSES.c} text-xs space-y-1`}>
                 <div className={HUB_CLASS_6}>
                   Dates before birth in this backup
                 </div>
@@ -190,13 +190,13 @@ export function HubRestoreInspectionPanel({
                 type="button"
                 disabled={restoreCommitLock.isSubmitting}
                 onClick={cancelInspection}
-                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-base`}
+                className={`min-h-[44px] sm:min-h-[44px] px-3 py-1.5 rounded-lg border ${CLASSES.d} text-xs`}
               >
                 Cancel
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-base">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Animals</div>
                 <div className={HUB_CLASS_2}>
@@ -255,7 +255,7 @@ export function HubRestoreInspectionPanel({
               restoreInspection.ledgerEntryCount > 0 ||
               restoreInspection.processingLogCount > 0 ||
               (youthBooksEnabled && restoreInspection.youthProjectBookCount > 0)) && (
-              <div className={`${STAT_CARD_CLASS} text-base font-mono tabular-nums ${M} flex flex-wrap gap-x-4 gap-y-1`}>
+              <div className={`${STAT_CARD_CLASS} text-xs font-mono tabular-nums ${M} flex flex-wrap gap-x-4 gap-y-1`}>
                 <span>Feed Lots: {restoreInspection.feedBatchCount}</span>
                 <span>Feed Logs: {restoreInspection.feedAllocationCount}</span>
                 <span>Ledger: {restoreInspection.ledgerEntryCount}</span>
@@ -269,7 +269,7 @@ export function HubRestoreInspectionPanel({
             )}
 
             {restoreInspection.speciesBreakdown.length > 0 && (
-              <div className={`${STAT_CARD_CLASS} space-y-1 text-base`}>
+              <div className={`${STAT_CARD_CLASS} space-y-1 text-sm`}>
                 <div className={`font-semibold ${M}`}>
                   Species in this backup file
                 </div>
@@ -346,7 +346,7 @@ export function HubRestoreInspectionPanel({
               )}
 
             {pendingRestoreInspection.mode === 'merge' && mergeImpact && (
-                <div className={`p-2.5 rounded-lg ${CLASSES.k} text-base space-y-0.5`}>
+                <div className={`p-2.5 rounded-lg ${CLASSES.k} text-xs space-y-0.5`}>
                   <div className={HUB_CLASS_6}>
                     What adding will change
                   </div>

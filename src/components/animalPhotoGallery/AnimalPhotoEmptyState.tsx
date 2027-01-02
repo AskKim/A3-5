@@ -5,7 +5,7 @@
  * PART 1 — FOR HUMANS: The empty photo drop zone, or the photos-off notice on a low-memory device.
  * PART 2 — FOR AI / DEVELOPERS: Extracted verbatim from AnimalPhotoGallery.tsx (spaghetti audit HIGH).
  */
-import { Camera, Sparkles } from 'lucide-react';
+import { Sparkles, Upload } from 'lucide-react';
 import type { RefObject } from 'react';
 import type { Animal } from '../../domain/models';
 import type { resolveImageOptimizationPreset } from '../../domain/imageOptimizationSpec';
@@ -36,11 +36,11 @@ export function AnimalPhotoEmptyState({
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] flex items-center justify-center shrink-0">
-              <Camera className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
+              <Upload className="w-4 h-4 text-[var(--workspace-muted)]" aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <div className="text-xs font-medium text-[var(--workspace-ink)] break-words">
-                Add 1 or multiple photos for {animal.name}
+                Upload 1 or multiple photos for {animal.name}
               </div>
               <div className="text-[11px] text-[var(--workspace-muted)] break-words whitespace-normal">
                 Drop images or tap to browse · Resized &amp; compressed ({preset.typicalSizeHint})

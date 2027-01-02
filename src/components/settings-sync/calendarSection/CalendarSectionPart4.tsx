@@ -90,7 +90,7 @@ export function CalendarSectionPart4(props: CalendarSectionProps & H) {
                 reminderTimeLocal: e.target.value || '08:00',
               })
             }
-            className={`w-full ${CLASSES.I} border ${CLASSES.k} text-sm font-mono disabled:opacity-55`}
+            className={`w-full ${CLASSES.I} border ${CLASSES.k} text-xs font-mono disabled:opacity-55`}
           />
           <p className={CLASSES.b}>
             {isAllDayReminder
@@ -199,7 +199,7 @@ export function CalendarSectionPart4(props: CalendarSectionProps & H) {
                     updateQuietHours({ quietStartLocal: e.target.value });
                   }
                 }}
-                className={`w-full min-h-11 ${CLASSES.I} border ${CLASSES.k} text-sm font-mono disabled:opacity-55`}
+                className={`w-full min-h-11 ${CLASSES.I} border ${CLASSES.k} text-xs font-mono disabled:opacity-55`}
               />
             </div>
             <div className="space-y-1">
@@ -216,7 +216,7 @@ export function CalendarSectionPart4(props: CalendarSectionProps & H) {
                     updateQuietHours({ quietEndLocal: e.target.value });
                   }
                 }}
-                className={`w-full min-h-11 ${CLASSES.I} border ${CLASSES.k} text-sm font-mono disabled:opacity-55`}
+                className={`w-full min-h-11 ${CLASSES.I} border ${CLASSES.k} text-xs font-mono disabled:opacity-55`}
               />
             </div>
           </div>
@@ -257,7 +257,7 @@ export function CalendarSectionPart4(props: CalendarSectionProps & H) {
             </button>
           </div>
 
-          <p className="text-sm font-medium text-[var(--workspace-ink)]">
+          <p className="text-xs font-medium text-[var(--workspace-ink)]">
             {quietPreviewText}
           </p>
         </div>

@@ -15,7 +15,7 @@ import type { ReportsState } from './useReportsScreen';
 
 export function NoSpeciesReports() {
   return (
-    <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 text-center text-base text-[var(--workspace-muted)]">
+    <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 text-center text-xs text-[var(--workspace-muted)]">
       No species have been added yet. Add a species in Settings to view and export its
       per-species reports.
     </section>
@@ -26,7 +26,7 @@ export function EmptyReportRows({ state }: { state: ReportsState }) {
 
   return (
     <div className="p-8 text-center space-y-3">
-      <p className="text-base text-[var(--workspace-muted)]">
+      <p className="text-xs text-[var(--workspace-muted)]">
         {state.tableSearch.trim()
           ? 'No rows' + ` in ${state.activeReport?.title} matched "${state.tableSearch}".`
           : state.activeReport?.emptyMessage}

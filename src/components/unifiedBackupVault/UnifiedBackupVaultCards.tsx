@@ -221,7 +221,7 @@ Clearing browser data can remove them. Keep a file off-device.
       <BackupSafetyCheckCard vaultLastIso={latestVaultVerifiedIso} downloadedLastIso={downloadedLastIso} />
 
       {drillStatusNotice && (
-        <div role="status" aria-live="polite" className={`p-3 ${RXL} bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm text-[var(--workspace-ink)]`}>
+        <div role="status" aria-live="polite" className={`p-3 ${RXL} bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)]`}>
           {drillStatusNotice}
         </div>
       )}

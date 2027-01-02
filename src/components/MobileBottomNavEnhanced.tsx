@@ -71,6 +71,52 @@ export function MobileBottomNavEnhanced({
     setCustomizing(false);
   }, [route]);
 
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    const root = document.documentElement;
+    const TEXT_INPUT_TYPE = /^(text|search|email|number|password|tel|url)$/;
+    const isTextField = (element: Element | null): boolean => {
+      if (!(element instanceof HTMLElement)) return false;
+      if (element.isContentEditable) return true;
+      if (element instanceof HTMLTextAreaElement) return !element.readOnly && !element.disabled;
+      if (element instanceof HTMLInputElement) {
+        return !element.readOnly && !element.disabled && TEXT_INPUT_TYPE.test(element.type);
+      }
+      return false;
+    };
+    let blurTimer: number | null = null;
+    const syncTextFieldFocus = () => {
+      if (isTextField(document.activeElement)) {
+        root.dataset.textFieldFocused = 'true';
+      } else {
+        delete root.dataset.textFieldFocused;
+      }
+    };
+    const handleFocusIn = () => {
+      if (blurTimer !== null) {
+        window.clearTimeout(blurTimer);
+        blurTimer = null;
+      }
+      syncTextFieldFocus();
+    };
+    const handleFocusOut = () => {
+      if (blurTimer !== null) window.clearTimeout(blurTimer);
+      blurTimer = window.setTimeout(() => {
+        blurTimer = null;
+        syncTextFieldFocus();
+      }, 0);
+    };
+    syncTextFieldFocus();
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
+    return () => {
+      if (blurTimer !== null) window.clearTimeout(blurTimer);
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+      delete root.dataset.textFieldFocused;
+    };
+  }, []);
+
   const enabledEntries = useMemo(
     () =>
       MOBILE_NAV_DESTINATIONS.filter((entry) =>
