@@ -452,7 +452,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/ENGINE_DIGEST.md` | 1,971 |
 | `docs/agent/rules/ENGINE_REPO_SETUP.md` | 6,646 |
 | `docs/agent/rules/FRIEND_TEST_KIT.md` | 12,940 |
-| `docs/agent/rules/GUARDRAILS.md` | 3,286 |
+| `docs/agent/rules/GUARDRAILS.md` | 3,332 |
 | `docs/agent/rules/HIDE_MODULE.md` | 6,879 |
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,110 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,182 |
