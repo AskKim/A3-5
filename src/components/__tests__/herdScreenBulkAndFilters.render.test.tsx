@@ -15,6 +15,7 @@
  * the conflict/show blocks, asserting the rows and sentences a breeder reads rather than internals.
  */
 
+import type { ComponentType, ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
@@ -30,6 +31,152 @@ import {
   setSandboxModuleOverride,
 } from '../../app/moduleHiderIds';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+
+// This suite reads only activeDataFrom from the shared fixture. Its unused prop builders import
+// the settings-sync tree, which none of these herd cases touch.
+vi.mock('../settings-sync/useSettingsSyncBindings', () => ({
+  useSettingsSyncBindings: () => ({}),
+}));
+
+// The connectivity port is read by the today-date hook for clock-skew updates only.
+vi.mock('../../app/ports/storageProtection', () => ({
+  useConnectivityStatus: () => ({ clockSkewMs: 0 }),
+}));
+
+// Print previews and their HTML builders own other suites. Keep the live show-summary helper;
+// the remaining exports are only reached by print and export button handlers this file never clicks.
+vi.mock('../herd/herdScreenViewPrintImports', async () => {
+  const { computeAnimalShowSummary } = await import('@askkim/pedigree-shows/showResults');
+  return {
+    buildPetBirthCertificateFileName: () => '',
+    generatePetBirthCertificateHtml: () => '',
+    buildBreederShowcaseFileName: () => '',
+    generateBreederShowcaseHtml: () => '',
+    buildShareablePedigreeCardFileName: () => '',
+    generateShareablePedigreeCardHtml: () => '',
+    buildDefaultBreederContactLine: () => '',
+    generateFormalPedigreeHtml: () => '',
+    generateThermalCageCardHtml: () => '',
+    resolveBatchPrintAnimals: () => [],
+    buildStockSheetPrintHtml: () => '',
+    computeAnimalShowSummary,
+    NEW_BODY_CONDITION_SCALE: 9,
+  };
+});
+
+// Same hook state and defaults as the print-state hook, without importing the print, binder and
+// backup generator graph. No case here opens a print, certificate or showcase preview.
+vi.mock('../herd/useHerdPrintState', async () => {
+  const { useState } = await import('react');
+  return {
+    useHerdPrintState: (settings: { includePhotoOnPedigree?: boolean }) => {
+      const [pedigreeDocMode, setPedigreeDocMode] = useState('formal_certificate');
+      const [pedigreePrintOptions, setPedigreePrintOptions] = useState({
+        orientation: 'landscape',
+        showWeights: true,
+        arbaLbsOzDotNotation: false,
+        showGenotypes: false,
+        showBreederFooter: true,
+        breederContactLine: '',
+        showBreederLogo: true,
+        colorPreset: 'classic_sage',
+        borderStyle: 'classic_rule',
+        layoutPreset: 'classic_standard',
+      });
+      const [previewDoc, setPreviewDoc] = useState(null);
+      const [showcaseOptions, setShowcaseOptions] = useState({
+        scopeAllSpecies: false,
+        includePhotos: true,
+        includeGenotypes: false,
+        layoutMode: 'showcase_and_sheet',
+      });
+      const [showcaseHydratedPhotos, setShowcaseHydratedPhotos] = useState({});
+      const [birthCertOptions, setBirthCertOptions] = useState({
+        companionFamilyName: '',
+        keepsakeMessage: '',
+        includePrimaryPhoto: true,
+      });
+      const [familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId] = useState({});
+      const [includeThermalCageCardQr, setIncludeThermalCageCardQr] = useState(true);
+      const [pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride] = useState(
+        Boolean(settings.includePhotoOnPedigree)
+      );
+      const [hydratedPedigreePhoto, setHydratedPedigreePhoto] = useState(null);
+      const [batchPrintSubjects, setBatchPrintSubjects] = useState(null);
+      const [batchPrintOptions, setBatchPrintOptions] = useState({
+        layout: 'cage_cards',
+        generations: 3,
+        includePhotos: true,
+        showWeights: true,
+        showGenotypes: false,
+        showBreederFooter: true,
+        breederContactLine: '',
+        includeCutLines: true,
+        includeQrCodes: true,
+        photoCardPaperMode: 'letter_2up',
+      });
+      const [batchHydratedPhotos, setBatchHydratedPhotos] = useState({});
+      const [batchPhotoHydrating, setBatchPhotoHydrating] = useState(false);
+      return [
+        pedigreeDocMode, setPedigreeDocMode,
+        pedigreePrintOptions, setPedigreePrintOptions,
+        previewDoc, setPreviewDoc,
+        showcaseOptions, setShowcaseOptions,
+        showcaseHydratedPhotos, setShowcaseHydratedPhotos,
+        birthCertOptions, setBirthCertOptions,
+        familyPortraitPhotosByAnimalId, setFamilyPortraitPhotosByAnimalId,
+        includeThermalCageCardQr, setIncludeThermalCageCardQr,
+        pedigreeIncludePhotoOverride, setPedigreeIncludePhotoOverride,
+        hydratedPedigreePhoto, setHydratedPedigreePhoto,
+        batchPrintSubjects, setBatchPrintSubjects,
+        batchPrintOptions, setBatchPrintOptions,
+        batchHydratedPhotos, setBatchHydratedPhotos,
+        batchPhotoHydrating, setBatchPhotoHydrating,
+      ];
+    },
+  };
+});
+
+// These panels own their own suites; this file uses the list arm, warnings, shows and genetics.
+vi.mock('../herd/HerdPrintPreviewOverlay', () => ({ HerdPrintPreviewOverlay: () => null }));
+vi.mock('../herd/HerdBatchPrintPreview', () => ({ HerdBatchPrintPreview: () => null }));
+vi.mock('../herd/HerdCareJournal', () => ({ HerdCareJournal: () => null }));
+vi.mock('../herd/animalProfile/AnimalProfileGallery', () => ({ renderAnimalProfileGallery: () => null }));
+vi.mock('../herd/animalProfile/AnimalProfileBreeding', () => ({ renderAnimalProfileBreeding: () => null }));
+vi.mock('../herd/animalProfile/AnimalProfileMemorial', () => ({ AnimalProfileMemorial: () => null }));
+vi.mock('../herd/animalProfile/AnimalExitDialog', () => ({ AnimalExitDialog: () => null }));
+vi.mock('../herd/ParentScorecardCard', () => ({ ParentScorecardCard: () => null }));
+vi.mock('../AnimalSubsetExportPanel', () => ({ AnimalSubsetExportPanel: () => null }));
+
+// Export buttons read only the sale-sheet limits; the showcase and pedigree builders own other suites.
+vi.mock('../../domain/breederShowcase', () => ({
+  SALE_SHEET_MIN_ANIMALS: 2,
+  SALE_SHEET_MAX_ANIMALS: 8,
+  buildBreederShowcaseFileName: () => '',
+  generateBreederShowcaseHtml: () => '',
+}));
+
+// Batch-photo hydration only needs the layout preference flag; print HTML builders own other suites.
+vi.mock('../../domain/batchPrint', () => ({
+  getBatchPrintLayoutSpec: () => ({ prefersFullResPhotos: false }),
+}));
+
+// Same lazy loader contract as the route helper, without the chunk-reload watchdog graph.
+vi.mock('@utils/lazyRoute', async () => {
+  const { lazy } = await import('react');
+  const toLazy = (loader: () => Promise<Record<string, unknown>>, name: string) =>
+    lazy(async () => {
+      const mod = await loader();
+      return { default: mod[name] as ComponentType };
+    });
+  return {
+    lazyNamedRoute: toLazy,
+    retryableLazyNamedRoute: toLazy,
+    InlineChunkBoundary: ({ children }: { children?: ReactNode }) => children ?? null,
+    RouteErrorBoundary: ({ children }: { children?: ReactNode }) => children ?? null,
+    RouteLoadingFallback: () => null,
+  };
+});
 
 // Every icon in the herd screen is decorative; the cases assert text, roles and labels, never the
 // SVG artwork. A null component keeps the same DOM hooks without building icon trees on each render.

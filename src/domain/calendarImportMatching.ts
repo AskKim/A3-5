@@ -602,9 +602,18 @@ export function matchCalendarEvents(params: {
       return;
     }
 
+    // T2-04a: a trailing `[Species]` tag (the app's own export writes `… [Rabbit]`) names the
+    // species in a multi-species workspace, and is stripped before the pairing title is read.
+    const bracketTag = /\s*\[([^[\]]+)\]\s*$/.exec(event.summary);
+    const bracketName = bracketTag?.[1].trim().toLowerCase() ?? '';
+    const bracketSpecies = bracketName
+      ? [...speciesNames, ...herdSpecies].find((name) => name.toLowerCase() === bracketName) ?? ''
+      : '';
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
     // calendar reads. A recognized code, when the title has one, still decides the species.
-    const parts = parseCalendarEventTitle(event.summary);
+    const parts = parseCalendarEventTitle(
+      bracketSpecies && bracketTag ? event.summary.slice(0, bracketTag.index) : event.summary
+    );
     if (!parts) {
       rows.push({
         ...base,
@@ -624,7 +633,10 @@ export function matchCalendarEvents(params: {
       // exactly as before.
       const codedSpecies =
         speciesNames.find((name) => speciesCodeFor(settings, name) === parts.code) || '';
-      speciesName = codedSpecies || fallbackSpecies;
+      // Strict order (T2-04a): assigned leading code first, then a trailing `[Species]` tag. A
+      // wrong code keeps its code-unassigned skip unless the keeper turned the no-code pick on.
+      speciesName =
+        codedSpecies || bracketSpecies || (settings.titlesHaveNoSpeciesCode ? fallbackSpecies : '');
       if (!speciesName) {
         rows.push({
           ...base,
@@ -637,6 +649,9 @@ export function matchCalendarEvents(params: {
         });
         return;
       }
+    } else if (bracketSpecies) {
+      // T2-04a: a trailing `[Species]` tag settles the species before the herd animals are tried.
+      speciesName = bracketSpecies;
     } else {
       // CAL-UNPREFIXED-1: with no prefix, settle the species from the animals themselves. When one
       // name matches the herd and the other is missing, the matched side still settles the species

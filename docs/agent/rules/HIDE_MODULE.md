@@ -17,7 +17,7 @@ It has two distinct halves so hiding Admin never disables the hider itself:
 **Read this before claiming "hiding a module only hides UI."** The runtime switch and the build-time omission plugins work together across four parts:
 
 1. **Switch List & Runtime Surface Filter** — `src/app/moduleHiderIds.ts` + `src/app/ModuleHider.ts`
-   - `MODULE_STATUS` (`'active' | 'hidden'`) is the single source of truth; `moduleHiderIds.ts` has zero imports so Node/Vite build plugins can load it without `@engine/*` aliases.
+   - `MODULE_STATUS` (`'active' | 'hidden'`) is the single source of truth; `moduleHiderIds.ts` uses only relative imports (through `./contentPluginManifest`), so Node/Vite build plugins can load it without `@engine/*` aliases.
    - `isAppRouteEnabled` / `isRouteVisibleIn` gate routes, navigation, keyboard shortcuts, dashboard cards, launchers, and `?route=` deep links.
    - `MODULE_OWNERS` ties `prompts`, `suggestions`, `hider-helper`, and `workflows` to `admin`. `hide-module` has no owner and `hideEffect: 'none'` (permanent infrastructure).
 2. **Build-Time Screen & Panel Stubber** — `scripts/vite-plugin-omit-hidden-screens.ts` + `scripts/hidden-omission-plan.ts`
@@ -26,7 +26,7 @@ It has two distinct halves so hiding Admin never disables the hider itself:
 3. **Build-Time `public/` Payload Pruner** — `scripts/vite-plugin-omit-hidden-payloads.ts`
    - Runs in `closeBundle` during `vite build` and deletes `dist/`-relative folders/files declared in `MODULE_BUILD_PAYLOADS` (e.g. `ocr-parser` → `ocr/`) so Vite-copied static assets do not ship or precache.
 4. **Release-Note Synchronizer** — `scripts/changelog-modules.ts` + `src/app/moduleChangelog.ts`
-   - `npm run changelog:modules -- --write` strips feature bullets for hidden modules, manages `"Not in this release"` notes in `CHANGELOG.md` only, and strips matching lines from the newest file in `fastlane/metadata/android/en-US/changelogs/`.
+   - `A35_BASELINE_WRITE=1 npm run changelog:modules` strips feature bullets for hidden modules, manages `"Not in this release"` notes in `CHANGELOG.md` only, and strips matching lines from the newest file in `fastlane/metadata/android/en-US/changelogs/`.
 
 ### Five Ways a Module Declares How It Leaves the Build
 
@@ -51,13 +51,12 @@ owner and the chunk's size.
 Three answers, in order: load it at the click (a dynamic `import()` in the handler that opens it),
 stop re-exporting it from a module on the boot path, or take its files out of the boot chunk group.
 When the code genuinely must boot — a shared primitive many staying screens read — the answer is an
-exemption, the boot half of `MODULE_SHARED_CODE`. A hidden-boot exemption, when one is ever needed, is
-a named entry with a reason in `scripts/hidden-boot-allowlist.json`; that file does not exist today,
-and `verify:hidden-boot` reads an absent allowlist as no exemptions. A stale or reasonless entry fails.
+exemption, the boot half of `MODULE_SHARED_CODE`. A hidden-boot exemption is a named entry with a reason in `scripts/hidden-boot-allowlist.json`; the file holds one entry today
+(`wool` in `woolFiber`), and `verify:hidden-boot` reads an absent allowlist as no exemptions. A stale or reasonless entry fails.
 
 ### Verification Gates
 
-- Static: `npm run verify:module-hidability`, `npm run verify:changelog-modules` (both inside `npm run verify:gates`).
+- Static: `npm run verify:module-hidability` (inside `npm run verify:gates`), and the changelog check in `scripts/changelog-modules.ts` (run without `--write`; there is no `verify:changelog-modules` npm script today, so it is not in `verify:gates`).
 - Post-build: `npm run build && npm run verify:chunks && npm run verify:hidden-boot && npm run verify:hidden-omission` (verifies `dist/hidden-omitted.json`, asset/precache omission, chunk budgets, and that no hidden module costs boot).
 - Hidden builds: the keeper build (`npm run build`) already hides modules, and CI's `build-size` job runs `npm run verify:hidden-boot` on it. `npm run verify:hidden-builds` makes extra hidden-build flips (`live-screens`, `all-content`, `stub-shapes`) and runs `verify:hidden-boot` on each; the all-modules audit build (`build:audit`) hides nothing and its budget gate does not run boot. `src/domain/__tests__/verifyHiddenBoot.test.ts` re-tests the rule on `scripts/fixtures/hidden-boot-eager/` without a production build.
 - Stored user records in IndexedDB/OPFS/SQLite are never deleted when a module is hidden.

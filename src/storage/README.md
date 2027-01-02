@@ -135,6 +135,7 @@ evictable IndexedDB.
 | `photoHydration.ts` | Bounded LRU full-resolution photo cache; snapshot state keeps thumbnails only. |
 | `pedigreeOcrScanner.ts` | Offline paper-pedigree OCR and scanned-PDF pipeline. |
 | `feedTagOcr.ts` | Pre-compression feed-tag/receipt OCR capture. |
+| `readAloud.ts` | Thin wrapper around the device's own speech engine: reads visible text aloud, makes no network call, writes nothing and does nothing when the host has no speech engine. |
 
 ## Ideas and passphrases
 

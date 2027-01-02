@@ -411,12 +411,12 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/team/wire/jamie.md` | 710 | read the newest lines only (`tail -n 40 docs/agent/team/wire/jamie.md`), never the whole author file |
 | `docs/agent/team/wire/nora.md` | 10,768 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
 | `docs/agent/team/wire/terry.md` | 710 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
-| `docs/agent/rules/COVERAGE.md` | 176,348 | `rg` it for one test or area — never read the whole page |
-| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
-| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 126,150 | `rg` it for the component name |
-| `src/domain/README.md` | 53,417 | `rg` it for the module name |
-| `scripts/README.md` | 53,229 | `rg` it for the script or npm name |
+| `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,361 | `rg` it for one platform or finding |
+| `src/components/README.md` | 131,992 | `rg` it for the component name |
+| `src/domain/README.md` | 53,945 | `rg` it for the module name |
+| `scripts/README.md` | 53,370 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
@@ -440,42 +440,42 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/08-history-and-hard-lessons.md` | 14,203 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
-| `docs/agent/rules/AGENT_READING_MAP.md` | 6,269 |
+| `docs/agent/rules/AGENT_READING_MAP.md` | 6,551 |
 | `docs/agent/rules/AI_STUDIO_FAST_BOOT.md` | 3,969 |
-| `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,364 |
+| `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` | 7,455 |
 | `docs/agent/rules/ARCHITECTURE_PASS.md` | 33,554 |
-| `docs/agent/rules/ASSISTANT_ROUND.md` | 3,824 |
-| `docs/agent/rules/BROWSER_EVIDENCE.md` | 24,932 |
-| `docs/agent/rules/COVERAGE.md` | 176,348 |
-| `docs/agent/rules/DOC_CLAIMS.md` | 5,839 |
-| `docs/agent/rules/DOC_INDEX_ROWS.md` | 4,580 |
+| `docs/agent/rules/ASSISTANT_ROUND.md` | 3,953 |
+| `docs/agent/rules/BROWSER_EVIDENCE.md` | 25,419 |
+| `docs/agent/rules/COVERAGE.md` | 178,296 |
+| `docs/agent/rules/DOC_CLAIMS.md` | 6,510 |
+| `docs/agent/rules/DOC_INDEX_ROWS.md` | 3,690 |
 | `docs/agent/rules/ENGINE_DIGEST.md` | 1,971 |
-| `docs/agent/rules/ENGINE_REPO_SETUP.md` | 6,257 |
-| `docs/agent/rules/FRIEND_TEST_KIT.md` | 12,699 |
-| `docs/agent/rules/GUARDRAILS.md` | 3,286 |
-| `docs/agent/rules/HIDE_MODULE.md` | 6,693 |
-| `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,099 |
-| `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,068 |
-| `docs/agent/rules/MEASURING.md` | 24,169 |
-| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,549 |
-| `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
-| `docs/agent/rules/NIGHTLY_UPKEEP.md` | 2,423 |
-| `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,717 |
-| `docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md` | 16,443 |
-| `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md` | 3,598 |
-| `docs/agent/rules/OWNER_QUEUE_DIGEST.md` | 3,969 |
+| `docs/agent/rules/ENGINE_REPO_SETUP.md` | 6,646 |
+| `docs/agent/rules/FRIEND_TEST_KIT.md` | 12,940 |
+| `docs/agent/rules/GUARDRAILS.md` | 3,332 |
+| `docs/agent/rules/HIDE_MODULE.md` | 6,879 |
+| `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,110 |
+| `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,182 |
+| `docs/agent/rules/MEASURING.md` | 23,314 |
+| `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,857 |
+| `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,555 |
+| `docs/agent/rules/NIGHTLY_UPKEEP.md` | 3,016 |
+| `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,692 |
+| `docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md` | 16,909 |
+| `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md` | 3,560 |
+| `docs/agent/rules/OWNER_QUEUE_DIGEST.md` | 3,943 |
 | `docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md` | 3,068 |
-| `docs/agent/rules/PEDIGREE_FROM_BACKUP.md` | 2,741 |
-| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 |
-| `docs/agent/rules/PLATFORM_SHELLS.md` | 3,189 |
-| `docs/agent/rules/POLL_LIST.md` | 1,907 |
-| `docs/agent/rules/READING_CYCLE.md` | 6,342 |
-| `docs/agent/rules/RULE_DETAILS.md` | 10,683 |
-| `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,837 |
-| `docs/agent/rules/SILENT_CATCH_REASONS.md` | 12,050 |
-| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 |
-| `docs/agent/rules/WEEKLY_DOC_SWEEP.md` | 2,742 |
-| `docs/agent/rules/WORKER_UPDATE.md` | 3,744 |
+| `docs/agent/rules/PEDIGREE_FROM_BACKUP.md` | 2,893 |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,361 |
+| `docs/agent/rules/PLATFORM_SHELLS.md` | 3,513 |
+| `docs/agent/rules/POLL_LIST.md` | 1,935 |
+| `docs/agent/rules/READING_CYCLE.md` | 6,970 |
+| `docs/agent/rules/RULE_DETAILS.md` | 10,908 |
+| `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,976 |
+| `docs/agent/rules/SILENT_CATCH_REASONS.md` | 11,405 |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 |
+| `docs/agent/rules/WEEKLY_DOC_SWEEP.md` | 2,817 |
+| `docs/agent/rules/WORKER_UPDATE.md` | 4,163 |
 
 <!-- /KB:GENERATED:FILE_SIZES -->
 

@@ -395,6 +395,7 @@ These are re-exported from the module they came out of, so no call site moved.
 
 | File | Owns |
 | --- | --- |
+| `barnClimate.ts` | Pure barn-climate helpers: normalizes temperature logs, converts units and checks readings against the keeper's own thresholds, with no default limits of its own. |
 | `breederShowcaseContent.ts` | HTML builders for the breeder showcase. |
 | `downsizePreview.ts` | Read-only downsize preview. |
 | `favoriteTrips.ts` | Saved favorite trips. |
@@ -402,6 +403,8 @@ These are re-exported from the module they came out of, so no call site moved.
 | `gcApplicationPacket.ts` | Grand champion application packet. |
 | `gcLegProgress.ts` | Grand champion leg progress. |
 | `litterGrowthRace.ts` | Litter growth race helper. |
+| `models/barnClimate.ts` | Record types for optional barn temperature logs and the keeper's own alert thresholds. UI-free, with no species limits defined here. |
+| `morningBarnBriefing.ts` | Builds the Morning Barn Briefing text from existing selectors: due tasks, expected litters, active medication holds and the age of the last backup. |
 | `ocrDraftSwap.ts` | OCR draft swap helper. |
 | `penMoveActions.ts` | Pen move actions. |
 | `projectReadiness.ts` | Project readiness helper. |

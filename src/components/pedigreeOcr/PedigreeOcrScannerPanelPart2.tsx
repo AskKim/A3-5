@@ -181,7 +181,7 @@ export function PedigreeOcrScannerPanelPart2(props: PedigreeOcrScannerPanelProps
                 list={`${baseId}-species-datalist`}
                 value={targetSpecies}
                 onChange={(e) => setTargetSpecies(e.target.value)}
-                placeholder="e.g. Rabbit, Goat, Sheep..."
+                placeholder="e.g. Goat, Sheep, Horse..."
                 className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-semibold"
               />
               <datalist id={`${baseId}-species-datalist`}>

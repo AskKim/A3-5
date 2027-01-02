@@ -10,7 +10,7 @@ Binding on every agent on every platform. Loaded by `npm run rules:load`.
 - Never delete, move or edit `AGENTS.md`, `prompts/master_system_prompt.md` or a GitHub deploy file without Kim's explicit permission for that edit.
 - `/pedigree` (`AskKim/Pedigree`, the live repo): off limits to every agent unless the request names it.
 - `/aistudio` (`AskKim/aistudio`): AI Studio agents only. Other agents need Kim's explicit permission.
-- Both AI Studio workflows: off limits to every agent. The lean build removes them.
+- AI Studio workflows (`.github/workflows/ai-studio-*.yml`, three today): off limits to every agent. The lean build removes them.
 - Never touch another chat's plan, claim or branch.
 - Boot-locked files `src/main.tsx`, `src/App.tsx`, `index.html`: Kim's explicit permission in that request.
 

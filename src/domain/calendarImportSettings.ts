@@ -146,14 +146,16 @@ export function normalizeCalendarImportSettings(raw?: unknown): CalendarImportSe
 }
 
 /**
- * The species a title with no code belongs to: the one the keeper picked, or the only species in the
- * herd (which is why a one-species workspace needs no pick), or `''` when the setting is off or the
- * pick names a species the workspace no longer has.
+ * The species a title with no code belongs to. A workspace with exactly one species needs no code
+ * and no toggle: an unprefixed title belongs to that species. In a multi-species workspace the
+ * answer is the species the keeper picked, only while `titlesHaveNoSpeciesCode` is on, or `''`
+ * when the setting is off or the pick names a species the workspace no longer has.
  */
 export function calendarImportFallbackSpecies(
   settings: CalendarImportSettings,
   speciesNames: string[]
 ): string {
+  if (speciesNames.length === 1) return speciesNames[0];
   if (!settings.titlesHaveNoSpeciesCode) return '';
   const wanted = settings.defaultSpeciesName.toLowerCase();
   if (wanted) {
@@ -162,7 +164,7 @@ export function calendarImportFallbackSpecies(
     );
     if (picked) return picked;
   }
-  return speciesNames.length === 1 ? speciesNames[0] : '';
+  return '';
 }
 
 /**

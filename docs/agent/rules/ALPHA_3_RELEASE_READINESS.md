@@ -20,16 +20,16 @@ the tag was cut and published on 2026-12-21.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Measured on `main` at `fa6d51ea8`, 2026-12-17.
+Measured on `main` at `02ce943ad`, 2027-01-02.
 
 ### Passes today
 
 - `npm run verify` **exit 0** on the last full run: `verify:gates` PASS, coverage floor green; today's
-  tree has **796 of 796 test files**.
+  tree has **1,160 test files**.
 - `npm run build` exit 0; `verify:chunks` PASS, every bundle budget held. Ceiling **4488** in
-  `scripts/chunk-budget.json`, not moved.
-- `verify:versions` PASS (**12 checks**: `0.1.0-alpha.3`, schema 6, versionCode 2, changelog, desktop
-  `Cargo.toml`, WiX).
+  `scripts/chunk-budget.json` (keeper precache ceiling, 4726 KiB).
+-   `verify:versions` PASS (**12 checks**: `0.1.0-alpha.4`, schema 6, versionCode 3, `changelogs/3.txt`
+  release notes, desktop `Cargo.toml`, WiX).
 - `preflight:lint` OK; `audit:docs` 0 findings.
 - CI runs on `fa6d51ea8` were queued when this was read (Preflight CI #3758, Repo Guardrails #4025,
   CI #3947).
@@ -78,12 +78,13 @@ the write in `upsertSpeciesRow` (`src/storage/sqliteRowWriters.ts`), the read in
 Also still open, and still yours: the two OAuth device proofs (`account-oauth-two-device-proofs`) — a real
 account pushing a delta from one device and reading it on another — and the leaked Google API key row
 (`settings-rotate-leaked-key`), deferred to its 2027-01-09 recheck. The full open list is the human
-queue (`src/domain/humanAttentionRegister.ts`): **55 open items, 11 hard**; the release section has 7
+queue (`src/domain/humanAttentionRegister.ts`): **142 open items, 11 hard**; the release section has 8
 rows (`release-human-testing`, `release-post-merge-smoke`, `release-offline-reload`,
-`release-recovery-accepted`, `release-final-go-no-go`, `release-dispatch`, `release-branch`), and other
+`release-recovery-accepted`, `release-final-go-no-go`, `release-dispatch`, `release-branch`,
+`hold-release-time-checks`), and other
 hard rows include `account-android-signing` and `account-verification-strings`.
 
-Not yours, still open: **143 functions over 250 lines**, the 1,630-line store, and one file over 2,000
+Not yours, still open: **131 functions over 250 lines**, the 964-line store, and no file over 2,000
 lines. Cut 1 (backup, restore and wipe wiring) and the `pdfExporter.ts` split are done. The sweep stays
 stale (17 steps, a day); stamping it without running it would be a lie.
 
@@ -102,10 +103,10 @@ None of them can break the release if left alone: she ships a data registry, and
 ugly, not lethal. Details are in
 `AskKim/buffy` `agent/archive/state/REFACTOR_PLAN_WORKSPACE_STORE.md`, which records **Cut 1 done**
 (backup, restore and wipe wiring) and the `pdfExporter.ts` split done (now a 56-line entry). The store
-file is 1,630 lines and its hook spans lines 174–1627 (**1,454 lines**); **no block in it is over 80
-lines**, because `storeSliceBoundary` passes (max 68). The "13 files over 2,000 lines" list is stale —
-the named files are now 25–897 lines, leaving one file over the line
-(`componentsBindingBacklogResiduals.test.tsx`, 2,113).
+file is 964 lines and its hook spans lines 93–960 (**868 lines**); **no block in it is over 80
+lines**, because `storeSliceBoundary` passes (max 24). The "13 files over 2,000 lines" list is stale —
+the named files are now 25–897 lines, leaving no file over the line (the largest is
+`src/hooks/__tests__/utilsFeaturesAppResiduals.test.tsx`, 1,945).
 
 ### Her order
 

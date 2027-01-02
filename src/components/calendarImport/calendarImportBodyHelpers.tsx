@@ -23,7 +23,7 @@ import { ModuleBadge } from '@/src/components/ModuleBadgeInspectorHost';
 import { MAX_ICS_EVENTS, MAX_ICS_LINES, type CalendarImportApplyRow, type CalendarImportPlan, type CalendarImportSkippedRow, type EmptyCalendarKind, type ManualPick } from './shared';
 
 export function icsRefusal(fileName: string, problem: string): string {
-  return `“${fileName}” ${problem} Pick a smaller .ics file.`;
+  return `“${fileName}” ${problem} Pick a smaller .ics/.cal file.`;
 }
 
 export function icsTextCapRefusal(text: string, fileName: string): string | null {
@@ -193,7 +193,7 @@ export default (
     }
     if (counts.speciesNotSettled > 0) {
       noPairingSummaryLines.push(
-        `${counts.speciesNotSettled} pairing ${counts.speciesNotSettled === 1 ? 'title names' : 'titles name'} an animal that is not in your herd, so the species could not be read from the title; ${counts.speciesNotSettled === 1 ? 'it stays' : 'they stay'} skipped. Tick “My calendar titles have no species code” in Settings to import these under one species.`
+        `${counts.speciesNotSettled} pairing ${counts.speciesNotSettled === 1 ? 'title names' : 'titles name'} an animal that is not in your herd, so ${counts.speciesNotSettled === 1 ? 'it stays' : 'they stay'} skipped. Tick “My calendar titles have no species code” in Settings.`
       );
     }
     if (counts.twoSpecies > 0) {
@@ -244,13 +244,12 @@ export default (
               Import from a calendar file
             </h2>
             <p className={`${T11} ${WM} mt-1 leading-relaxed`}>
-              Only pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
+              Only pairing titles — like <code>ABC - bred Sire x Dam</code>,{' '}
               <code>Bred - Dam x Sire</code>, <code>Due - Dam x Sire</code> or{' '}
-              <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
-              tasks such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —
-              stay unread for now and are not imported as tasks. Missing animals can be added when
-              you choose Create. Nothing is written to your records here until you press Create
-              or Clear.
+              <code>T033 - Due (Jake)</code> — become breeding records. Other dated titles, such as{' '}
+              <code>Palpation Check: …</code>, vet visits, shows and kindled notes, stay unread and
+              are not imported as tasks. Create can add missing animals. Nothing is saved until you
+              press Create or Clear.
             </p>
           </div>
           <button
@@ -403,13 +402,13 @@ export default (
 
         <div className={`flex flex-wrap ${IC} gap-2`}>
           <label htmlFor="calendar-import-file" className="sr-only">
-            Calendar file (.ics)
+            Calendar file (.ics/.cal)
           </label>
           <input
             ref={fileInputRef}
             id="calendar-import-file"
             type="file"
-            accept=".ics,text/calendar"
+            accept=".ics,.cal,text/calendar"
             tabIndex={-1}
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -427,7 +426,7 @@ export default (
             Choose calendar file
           </button>
           <span className={MUTED_11}>
-            Pick a .ics export from your calendar app.
+            Pick a .ics/.cal export from your calendar app.
           </span>
         </div>
 
@@ -448,7 +447,7 @@ export default (
         {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length === 0 && rows.length === 0 && (
           <p role="status" className={SEMIBOLD_11}>
             {emptyCalendarKind === 'not-calendar'
-              ? `“${fileName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`
+              ? `“${fileName}” is not a calendar export. Pick a .ics/.cal file.`
               : `“${fileName}” is a calendar file with no events, so pick a calendar file that has events.`}
           </p>
         )}
@@ -491,8 +490,8 @@ export default (
                     Names not in your herd ({unknownAnimalNames.length})
                   </summary>
                   <p className="mt-1">
-                    These names appear in pairing titles but are not in your herd yet. Add them to
-                    the herd, or choose “Create the animals the title names” on a row.
+                    These names are in titles but not in your herd yet. Add them, or choose
+                    “Create the animals the title names”.
                   </p>
                   <ul className="mt-1 flex flex-wrap gap-1.5">
                     {unknownAnimalNames.map((name) => (

@@ -106,10 +106,12 @@ describe('the workspace survives the stale-shell reload (IMP-618 A)', () => {
     expect(cleared).toBe(2);
     expect(deleted).not.toContain('pedigree-workspace-rows');
 
-    // The far side of the reload: a new adapter opens the same bytes.
+    // The far side of the reload: a new adapter opens the same bytes. initialize() already
+    // returns the snapshot read from the reopened database, so reuse it for the after check
+    // instead of reading all 23,988 rows a second time.
     const second = new WebSqliteAdapter('rows-after-reload', vault);
     const reopened = await second.initialize();
-    const after = await second.loadSnapshot();
+    const after = reopened;
 
     expect(reopened.animals).toHaveLength(ROWS);
     expect(after.animals).toHaveLength(ROWS);

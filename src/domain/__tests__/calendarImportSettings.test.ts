@@ -82,8 +82,14 @@ describe('normalizeCalendarImportSettings', () => {
 describe('calendarImportFallbackSpecies', () => {
   const on = normalizeCalendarImportSettings({ titlesHaveNoSpeciesCode: true });
 
-  it('answers nothing while the setting is off', () => {
-    expect(calendarImportFallbackSpecies(normalizeCalendarImportSettings({}), ['Rabbit'])).toBe('');
+  it('uses the only species even while the setting is off (T2-04a)', () => {
+    expect(calendarImportFallbackSpecies(normalizeCalendarImportSettings({}), ['Rabbit'])).toBe('Rabbit');
+  });
+
+  it('answers nothing in a multi-species workspace while the setting is off', () => {
+    expect(
+      calendarImportFallbackSpecies(normalizeCalendarImportSettings({}), ['Rabbit', 'Goat'])
+    ).toBe('');
   });
 
   it('uses the species the keeper picked, whatever its case', () => {

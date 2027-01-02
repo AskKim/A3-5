@@ -478,7 +478,10 @@ export function buildBuiltinExporterExternalSchemas(
         speciesName?.trim() ||
         snapshot.settings.defaultSpecies ||
         snapshot.speciesProfiles[0]?.name ||
-        'Rabbit';
+        '';
+      if (!targetSpecies) {
+        throw new Error('Choose a species before exporting Evans XML. This workspace has no species yet.');
+      }
       const scopedAnimals = snapshot.animals.filter(
         (a) => !a.deletedAtIso && isSameSpecies(a.species, targetSpecies)
       );

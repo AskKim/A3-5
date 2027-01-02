@@ -1,23 +1,25 @@
 # How to Update the `release` Branch From `main` (and Redeploy GitHub Pages)
 
 In this repository:
-- **`main`** is where new features, fixes, and workflows live. A push to `main` publishes nothing in this tree or in `AskKim/Pedigree`'s `main` copy. On `AskKim/Pedigree`'s `release` copy, a push to `main` also starts the live deploy. AI Studio can only write code there, so `main` is always mid-change.
+- **`main`** is where new features, fixes, and workflows live. A push to `main` publishes nothing in this tree or in `AskKim/Pedigree`'s `main` and `release` copies: the live copies have no `push` trigger and only a manual **Run workflow** press starts them. AI Studio can only write code there, so `main` is always mid-change.
 - **`release`** is the stable production branch. The three copies of `deploy-pages.yml` behave differently:
   - **This tree (`AskKim/A3-5`):** its `main` copy has no `push` trigger. A Merge Train drain or a **Run workflow** press publishes the preview, and a push to `release` here publishes nothing until **Run workflow** is pressed.
-  - **`AskKim/Pedigree`, `main`:** only a **Run workflow** press publishes the live site.
-  - **`AskKim/Pedigree`, `release`:** a push to `main` or `release` publishes the live site with no press, and a **Run workflow** press also starts it. Promoting to `release` here is what publishes.
-  All three copies: [what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md).
+  - **`AskKim/Pedigree`, `main`:** only a **Run workflow** press publishes the live site; its guard script fails other events.
+  - **`AskKim/Pedigree`, `release`:** only a **Run workflow** press publishes the live site; its guard script fails other events, and the old push path is gone. Promoting to `release` then pressing **Run workflow** publishes. Live `release` is at `a06c63c7`, tagged `v0.1.0-alpha.3`; the last live deploy run is **51605526484** (2026-12-24).
+  All three copies share the CI wait step and are described in [what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md).
 
 > **Do This First If Needed:** If your current `release` branch holds an older milestone you want to preserve (like Alpha.1), follow `AskKim/buffy` `HOW_TO_CREATE_A_RELEASE.md` (**Path 1**) *before* updating `release` from `main`. That saves a permanent snapshot first.
 
 ## PART 1 — FOR HUMANS
 
 This page walks you through copying the finished work on `main` onto the stable `release` branch and
-then publishing it to the live site. On `AskKim/Pedigree`'s `release` copy, merging or pushing to
-`release` starts the publish with no press. In this tree's (`AskKim/A3-5`) copy, a push publishes
-nothing; you must press **Run workflow** (Method 2). The live repo keeps `main` and `release`
-Kim-only, which is why its push copy stays a person's step
-([what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md)). The steps below need no terminal.
+then publishing it to the live site. In this tree's (`AskKim/A3-5`) copy and in both live copies,
+a push publishes nothing; after promotion you must press **Run workflow** (Method 2). In
+`AskKim/Pedigree` only a manual `workflow_dispatch` press is allowed; the guard script fails other
+events, and the live copies share the CI wait step, so a deploy run waits for CI on the exact commit
+and fails if CI is red or missing. The live repo keeps `main` and `release` Kim-only, which is why
+its deploy stays a person's step ([what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md)). The steps
+below need no terminal.
 
 ---
 
@@ -33,19 +35,19 @@ Kim-only, which is why its push copy stays a person's step
    - If it says **`Able to merge`** (green): click **Create pull request**.
    - Give it a simple title like `Update release from main`, then click **Create pull request**.
 5. Scroll down and click **Merge pull request** → **Confirm merge**.
-6. **Publish it and wait for the run** (on `AskKim/Pedigree`'s `release` copy, the merge is a push to `release` and starts the deploy by itself):
-   - Click the **Actions** tab and open the **Deploy to GitHub Pages** (`deploy-pages.yml`) run that the merge started.
-   - Wait until the run turns green, then open it to see the live `github.io` website link.
-   - If no run started, or you are publishing from this tree's copy where a push publishes nothing, choose **Deploy to GitHub Pages** in the left sidebar, click **Run workflow** on the right, pick the `release` branch, and press the green **Run workflow** button.
+6. **Publish it and wait for the run** (a merge to `release` is a push, and the live repo's `release` copy has no `push` trigger and carries the guard script, so the merge starts no deploy):
+   - Click the **Actions** tab, choose **Deploy to GitHub Pages** in the left sidebar, click **Run workflow** on the right, pick the `release` branch, and press the green **Run workflow** button.
+   - The run first waits for CI on the exact commit. Wait until the run turns green, then open it to see the live `github.io` website link.
+   - If the run is red, read which step failed: a red or missing CI run fails the deploy, and any event other than a manual **Run workflow** press fails the guard.
    - If you forget to check, the merge is done and the live site simply serves the previous build — no error, no red run, just an older site.
 
 ---
 
 ## Method 2: Publish GitHub Pages by hand
 
-Use this when you publish from this tree's copy, or when you need to start a deploy by hand on
-`AskKim/Pedigree`'s `main` or `release` copy. A push to `release` in `AskKim/Pedigree` already
-publishes by itself, so no press is needed there:
+Use this to publish from this tree's copy, or after promotion in `AskKim/Pedigree`: both live copies
+have no `push` trigger and only a manual **Run workflow** press is allowed there; other events fail
+the guard script.
 1. Go to **Actions** → **Deploy to GitHub Pages**.
 2. Click **Run workflow** on the right.
 3. Choose `release` and click **Run workflow**. Don't pick `main` in `AskKim/Pedigree`: it publishes whatever development state AI Studio last left there to the live URL.
@@ -72,12 +74,12 @@ git checkout release
 git reset --hard origin/main
 git push --force-with-lease origin release
 ```
-In this tree's copy, pushing `release` publishes nothing by itself — press **Run workflow** afterwards (Method 2). In `AskKim/Pedigree`'s `release` copy, that push starts the deploy by itself; wait for the run.
+In this tree's copy and in `AskKim/Pedigree`'s `release` copy, pushing `release` publishes nothing by itself — press **Run workflow** afterwards (Method 2).
 
 ---
 
 ## Verifying Your Live PWA Updated
-1. Make sure a run started and wait until it shows a green checkmark. In `AskKim/Pedigree`, a push to `release` starts it; in this tree's copy, press **Actions → Deploy to GitHub Pages → Run workflow** (a push starts no run of this tree's copy).
+1. Press **Actions → Deploy to GitHub Pages → Run workflow** in this tree's copy or in `AskKim/Pedigree` (the live copies have no `push` trigger, so a push starts no run in either copy), then wait until the run shows a green checkmark. The run first waits for CI on the exact commit and fails if CI is red or missing.
 2. Open your GitHub Pages URL.
 3. Because this app is an offline-first PWA, your browser may show the previous cached version for a moment until the Service Worker updates — accept the in-app update prompt or do a hard refresh (`Ctrl+Shift+R` / `Cmd+Shift+R`).
 
@@ -85,11 +87,13 @@ In this tree's copy, pushing `release` publishes nothing by itself — press **R
 
 - This tree's `deploy-pages.yml` is `workflow_dispatch`-only (plus the one `workflow_call` from the
   Merge Train) and Bun-only; `npm run verify:pages-publication` fails if a push trigger or another
-  toolchain returns here. It reads this copy only, and the live repo's `release` copy also runs on a
-  push — [what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md).
-- Pages serves the `release` branch. In this tree's copy, promoting `main` changes nothing until
-  **Run workflow** is pressed. In `AskKim/Pedigree`'s `release` copy, a push to `release` starts
-  the deploy by itself.
+  toolchain returns here. It reads this copy only. The live repo's `main` and `release` copies also
+  have no push trigger and carry the guard script, which allows only a manual `workflow_dispatch`
+  press there and fails other events; all three copies share the CI wait step —
+  [what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md).
+- Pages serves the `release` branch. In this tree's copy and in both live copies, promoting `main`
+  changes nothing until **Run workflow** is pressed. Live `release` is at `a06c63c7`, tagged
+  `v0.1.0-alpha.3`; the last live deploy run is 51605526484 (2026-12-24).
 - The subpath build must pass `npm run verify:site-identity -- --base="/<repo-name>/"`; the same gate
   runs inside the workflow under Bun.
 - `npm run verify:versions` is the cross-file version check; it must be green before the tag exists.

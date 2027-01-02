@@ -58,7 +58,7 @@ Those three lines sit at three different heights. That is the first gap.
    the whole system, so an 8 GB Mac is as tight as a phone. Safari and every iOS browser report
    neither memory signal: `navigator.deviceMemory` and `performance.memory` are absent there. A Mac
    running Chrome or Edge exposes them, and the detector uses whichever is present. With no memory
-   figure, desktop goes straight to tier 5 (`packages/engine/src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
+   figure, desktop goes straight to tier 5 (`packages/engine/src/engine/primitives/deviceCapabilityTiers.ts:426-436`),
    which means the **biggest** photo cache, 24 photos and 16 MB; tablet and phone fall back to the
    iOS/Android version instead. The biggest cache is handed out exactly where nothing was measured.
    Severity: **Medium**, and the fix is small: unknown should mean a middle tier, with a keeper
@@ -66,7 +66,7 @@ Those three lines sit at three different heights. That is the first gap.
 
 **One new check.** We already test for the locks API, the idle callback and the random UUID by hand,
 each time an agent remembers. A static check makes it a rule instead: fail the gate when code calls a
-web API that did not exist in Chrome 68 without a feature test in front of it. This is item 5 below.
+web API that did not exist in Chrome 68 without a feature test in front of it. This is section 6 below.
 It costs no runtime, and it protects every future feature.
 
 **What waits on you.**
@@ -84,7 +84,7 @@ It costs no runtime, and it protects every future feature.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-17. Read this before you claim the app "supports old browsers", and before
+**Last-Edited:** 2027-01-02. Read this before you claim the app "supports old browsers", and before
 you add a web API call anywhere in `src/`.
 
 ### 1. The three floors, as measured
@@ -125,27 +125,30 @@ shared harness `scripts/browser-harness.ts`, which launches Playwright's Chromiu
 host installed. That proves today's Chrome, and nothing about the floor.
 
 Runtime APIs are the real floor risk, because `build.target` downlevels syntax only and never touches
-an API. The current state, checked on 2026-12-17:
+an API. The current state, checked on 2027-01-02:
 
 - `src/utils/es2018Shims.ts` is imported first in `src/main.tsx` and covers `globalThis`,
   `Promise.allSettled`, `Object.fromEntries`, `Array.prototype.flat`/`flatMap`, `Array.prototype.at`,
   `String.prototype.at` and `String.prototype.replaceAll`. That is the ES-method floor.
-- `structuredClone` appears in tests and in `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`
-  only, never in shipped code. Do not introduce it without a fallback; it is Chrome 98 / Safari 15.4.
+- `structuredClone` is used in shipped code only at `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyBase.ts:50-52`,
+  behind a `typeof structuredClone === 'function'` test with a JSON fallback; elsewhere it appears in tests
+  and in `src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`. Do not add it without a fallback; it is Chrome 98 / Safari 15.4.
 - `navigator.locks` (Chrome 69, Safari 15.4) is used in `packages/engine/src/engine/storage/crossTabSync.ts` behind a
   probe with a timeout and a fallback path.
-- `requestIdleCallback` (absent in Safari entirely) has a 3.5 s timer fallback, covered by
+- `requestIdleCallback` (absent in shipping Safari) has a 3.5 s timer fallback in
+  `src/hooks/workspaceStore/useIdleMaintenance.ts`, covered by
   `src/hooks/__tests__/idleMaintenanceEffect.test.tsx`.
-- `crypto.randomUUID` has a pure-JS v4 fallback (`generateUuid`) in `src/domain/models/helpers.ts`,
-  and the engine callers guard the API. But `src/components/breeding/KindlingCsvImportCard.tsx:55`
-  calls `crypto.randomUUID()` directly with no feature test; it must use `generateUuid()` or a
-  feature test. Chrome 68, Safari 12 and Firefox 63 on the syntax floor have no
-  `crypto.randomUUID` (Chrome 92 / Safari 15.4).
-- `ResizeObserver` (Chrome 64, Safari 13.1) is guarded by an existence test at
-  `src/utils/useVirtualWindow.ts:223`; the painter simply does not observe on an older engine.
-- `showOpenFilePicker` (Chrome 86) is capability-tested in
-  `packages/engine/src/engine/bridge/platformBridge.ts:211` before use. `showSaveFilePicker` is only named in the
-  interface comment at `packages/engine/src/engine/bridge/platformBridge.interface.ts:53` and is not used.
+- `crypto.randomUUID` (Chrome 92 / Safari 15.4) has a pure-JS v4 fallback (`generateUuid`) in
+  `src/domain/models/helpers/clockAndIds.ts` (re-exported by `src/domain/models/helpers.ts`). The
+  direct callers feature-test it (`src/domain/savedViews.ts:72`, `src/hooks/workspaceStore/pendingKeeperAction.ts:120`),
+  and so do the engine callers (`packages/engine/src/engine/primitives/genericSync.ts:41`,
+  `packages/engine/src/engine/storage/crossTabSync.ts:111`, `packages/engine/src/engine/storage/opfsStream.ts:140`).
+  `src/components/breeding/KindlingCsvImportCard.tsx` now gets IDs through `generateUuid()` (`newId`, line 127).
+- `ResizeObserver` (Chrome 64, Safari 13.1) is guarded by existence tests, for example at
+  `packages/engine/src/utils/useVirtualWindow.ts:255`; the painter simply does not observe on an older engine.
+- `showOpenFilePicker` (Chrome 86) is capability-probed in
+  `packages/engine/src/engine/bridge/platformBridge.ts:213`; no shipped code calls it. `showSaveFilePicker` is only named in the
+  interface comment at `packages/engine/src/engine/bridge/platformBridge.interface.ts:53` and is not used either.
 
 So the discipline is real, and it is a habit, not a gate. That is the hole.
 
@@ -198,7 +201,7 @@ holding a large allocation.
 across the whole system, so an 8 GB Mac is as tight as a phone. Worse, Safari and every iOS browser
 report neither memory signal: `navigator.deviceMemory` and `performance.memory` are absent there. A
 Mac running Chrome or Edge exposes them, and the detector uses whichever is present. With no memory
-figure, desktop goes straight to tier 5 (`packages/engine/src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
+figure, desktop goes straight to tier 5 (`packages/engine/src/engine/primitives/deviceCapabilityTiers.ts:426-436`),
 which `getPhotoCacheBudgetForTier` (`src/hooks/workspaceStore/photoCacheBudget.ts`) maps to the
 **largest** cache: 24 photos, 16 MiB; tablet and phone fall back to the iOS/Android version instead.
 Its own comment admits it: a non-finite probe "falls through to the largest budget". So the biggest
@@ -209,7 +212,7 @@ browser, never the
 same. Before anyone claims the floor is supported, measure that case, or say plainly that a large
 herd needs a newer browser.
 
-### 6. Item 5 — the API-floor gate (new work, not yet built)
+### 6. The API-floor gate (new work, not yet built)
 
 Shape, so a work order can be written from it:
 

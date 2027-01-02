@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Orphan docs and retired wake cards: the weekly reachability report
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2027-01-02
 
 ## PART 1 — FOR HUMANS
 
@@ -35,9 +35,9 @@ the retired card on a branch, and land through the Merge Train. The weekly full 
   text without changing the rolling issue.
 - Orphan rule: a tracked `docs/**/*.md` page is an orphan when no other tracked Markdown file has
   a non-image inline link that resolves to it and `docs/README.md` or `docs/agent/README.md` does
-  not link or name it with a path-like `.md` token. Fenced code
-  and inline code spans are skipped for links, matching `scripts/verify-agent-doc-links.ts` and
-  `AskKim/buffy` `agent/archive/findings/DOC_REACHABILITY_2026-12-16.md`.
+  not link or name it with a path-like `.md` token.   Fenced code
+  and inline code spans are skipped for links, matching `AskKim/buffy`
+  `agent/archive/findings/DOC_REACHABILITY_2026-12-16.md`.
 - Retired-card rule: a card in `docs/agent/team/wake/` (not `README.md` or `TEMPLATE.md`) is
   retired when its heading label, or the file stem when the heading is missing, is not a live chat
   label. Live labels are derived from both the `(chat: ...)` heading labels and `- Chat:` labels in

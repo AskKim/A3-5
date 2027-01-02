@@ -106,12 +106,16 @@ describe('BenchScreen header actions', () => {
     expect(onOpenPedigree).toHaveBeenCalledWith('a1');
 
     fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
+    await screen.findByText(/Move Maple to Archived\?/);
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
     await waitFor(() => expect(onArchiveAnimal).toHaveBeenCalledWith('a1'));
     await waitFor(() => expect(screen.getByRole('region', { name: 'Entry for Juniper' })).toBeTruthy());
   });
 
   it('keeps the single remaining animal active after archiving it', async () => {
     const { onArchiveAnimal } = renderBench();
+    fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
+    await screen.findByText(/Move Maple to Archived\?/);
     fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
     await waitFor(() => expect(onArchiveAnimal).toHaveBeenCalledWith('a1'));
     expect(screen.getByRole('region', { name: 'Entry for Maple' })).toBeTruthy();

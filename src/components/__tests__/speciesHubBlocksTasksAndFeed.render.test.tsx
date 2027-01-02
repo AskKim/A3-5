@@ -290,6 +290,12 @@ describe('SpeciesHubBlockMap views, reorder and empty states', () => {
     expect(onNavigate).toHaveBeenCalledWith('feed');
 
     cleanup();
+    ENABLED.delete('feed');
+    const hiddenFeed = renderTasks({ orderedBlockIds: ['feed'], onNavigate }, ['feed']);
+    expect(hiddenFeed.container.querySelectorAll('section')).toHaveLength(0);
+    ENABLED.add('feed');
+
+    cleanup();
     ENABLED.delete('cages');
     ENABLED.delete('shows');
     const { container } = renderTasks(

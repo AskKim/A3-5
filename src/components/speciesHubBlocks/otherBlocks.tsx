@@ -287,6 +287,9 @@ export function renderOtherBlock(
   }
 
   if (blockId === 'feed') {
+            // The hub card is feed content: its counts, its stock figures and its ledger door belong
+            // to the `feed` module, so the card leaves with it when the module is hidden.
+            if (!isAppRouteEnabled('feed')) return null;
             return (
               <section key={blockId} {...dragProps} className={cardClass}>
                 <SpeciesFeedBlock

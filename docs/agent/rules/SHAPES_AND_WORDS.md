@@ -53,7 +53,7 @@ Both carry dates, and that hides a real difference. A task is an item: a state a
 
 The calendar shows both, and that is deliberate. The calendar module exists to gather anything useful to the owner: tasks, shows, show dates, breedings. The breeding page keeps its own list because that is a working list, not a diary.
 
-So the calendar needs one small contract every module can emit: a date, a title, what it points at, and which module it came from. Each module writes in, the calendar owns nothing.
+So the calendar needs one small contract every module can emit: a date, a title, what it points at, and which module it came from. Under that contract each module writes in, and the calendar owns nothing. That contract is not built yet: today the calendar reads the other modules' records, and no module writes into it.
 
 ## Files are two kinds
 

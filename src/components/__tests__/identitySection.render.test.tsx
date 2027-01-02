@@ -85,7 +85,7 @@ describe('IdentitySection', () => {
     });
 
     expect(screen.getByRole('heading', { level: 2, name: 'Contacts & Sharing' })).toBeTruthy();
-    expect(screen.getByText('e.g. Willow Creek Rabbitry')).toBeTruthy();
+    expect(screen.getByText('e.g. Willow Creek Farm')).toBeTruthy();
     expect(
       screen.getByText(
         'Farm name, breeder contacts, care contacts, and sharing details'
@@ -119,7 +119,7 @@ describe('IdentitySection', () => {
       screen.getByText('Your name or kennel name, as it should print on the certificate.')
     ).toBeTruthy();
 
-    const input = screen.getByLabelText('Upload farm or rabbitry logo') as HTMLInputElement;
+    const input = screen.getByLabelText('Upload farm logo') as HTMLInputElement;
     const clickSpy = vi.spyOn(input, 'click').mockImplementation(() => {});
     fireEvent.click(screen.getByRole('button', { name: 'Change Logo' }));
     expect(clickSpy).toHaveBeenCalledTimes(1);
@@ -134,7 +134,7 @@ describe('IdentitySection', () => {
     });
 
     expect(screen.getByAltText('Farm logo')).toBeTruthy();
-    expect(screen.getByText('e.g. Willow Creek Rabbitry · Logo set')).toBeTruthy();
+    expect(screen.getByText('e.g. Willow Creek Farm · Logo set')).toBeTruthy();
   });
 
   it('writes every identity and contact field to its own setter and names the privacy sentence', () => {

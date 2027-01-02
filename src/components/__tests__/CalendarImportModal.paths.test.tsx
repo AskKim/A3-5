@@ -133,11 +133,44 @@ describe('CalendarImportModal remaining paths', () => {
 
     fireEvent.change(input, { target: { files: [new File([''], 'empty.ics', { type: 'text/calendar' })] } });
     expect(
-      await screen.findByText('“empty.ics” is not a calendar export, so pick a .ics calendar file from your calendar app.')
+      await screen.findByText('“empty.ics” is not a calendar export. Pick a .ics/.cal file.')
     ).toBeTruthy();
 
     fireEvent.change(input, { target: { files: [] } });
-    expect(screen.getByText(/Pick a .ics export/)).toBeTruthy();
+    expect(screen.getByText(/Pick a \.ics\/\.cal export/)).toBeTruthy();
+  });
+
+  it('opens a .cal file and a renamed file with VCALENDAR text, and refuses a non-calendar file (T2-04a)', async () => {
+    const { container } = render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+      />
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.accept).toContain('.cal');
+
+    fireEvent.change(input, {
+      target: { files: [new File([ICS], 'phone.cal', { type: '' })] },
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('2 entries in phone.cal'));
+
+    fireEvent.change(input, {
+      target: { files: [new File([ICS], 'renamed-download.txt', { type: 'text/plain' })] },
+    });
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('2 entries in renamed-download.txt')
+    );
+
+    fireEvent.change(input, {
+      target: { files: [new File(['plain notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+    expect(
+      await screen.findByText('“notes.txt” is not a calendar export. Pick a .ics/.cal file.')
+    ).toBeTruthy();
   });
 
   it('reports a file read rejection and a read timeout, and ignores stale reads', async () => {
@@ -156,7 +189,7 @@ describe('CalendarImportModal remaining paths', () => {
     Object.defineProperty(rejects, 'text', { value: () => Promise.reject(new Error('read failed')) });
     fireEvent.change(input, { target: { files: [rejects] } });
     expect(
-      await screen.findByText('Could not read “bad.ics”. Choose another calendar file, or check that this one is a .ics export.')
+      await screen.findByText('Could not read “bad.ics”. Choose another calendar file, or check that it is a .ics/.cal export.')
     ).toBeTruthy();
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });

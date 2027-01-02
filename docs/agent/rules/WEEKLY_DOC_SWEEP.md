@@ -1,20 +1,21 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Weekly doc sweep: the full doc-claims and dead-link check on a schedule
+# Weekly doc sweep: the full audit:docs check on a schedule
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2027-01-02
 
 ## PART 1 — FOR HUMANS
 
-`.github/workflows/weekly-doc-sweep.yml` runs every Sunday at 02:23 UTC. It runs the three full
-documentation checks over the whole tree — `npm run check:doc-claims`, `npm run
-verify:agent-doc-links` and `npm run audit:docs -- --check` — so a stale claim or dead link does not
-wait up to 28 days for Nightly Upkeep's one-in-28 slice.
+`.github/workflows/weekly-doc-sweep.yml` runs every Sunday at 02:23 UTC. It runs `npm run audit:docs
+-- --check` over the whole tree, so doc drift does not wait up to 28 days for Nightly Upkeep's
+one-in-28 slice. The doc-claims check (`npm run check:doc-claims`), its runner and its test were
+removed in `78c9839bf`, and this sweep does not run it.
 
 It reports to one rolling GitHub issue labeled `weekly-doc-sweep`. Findings keep the file path at
-the start where the tool prints one; an `audit:docs` missing-script line starts with `npm run`, and
-a tool-error line has no file path. When all three checks pass, it updates the same issue with a
+the start where the tool prints one; an `audit:docs` line about a script missing from
+`scripts/README.md` starts with `npm run`, and a tool-error line has no file path. When the check
+passes, it updates the same issue with a
 short clean result. It never edits a repository file, never pushes to `main` and never opens a pull
 request.
 
@@ -30,10 +31,10 @@ Merge Train. The nightly slice and its separate issue are described in
   `security-audit.yml` (Monday 06:00) or `codeql.yml` (Monday 05:00).
 - Script: `scripts/weekly-doc-sweep.ts`; `--dry-run` runs every check and prints the issue text
   without changing the rolling issue.
-- Checks called as they are: `npm run check:doc-claims`, `npm run verify:agent-doc-links` and
-  `npm run audit:docs -- --check`. The parsers keep the file path at the start where the tool
-  prints one; an `audit:docs` missing-script line starts with `npm run`, and a tool-error line has
-  no file path.
+- Check called as it is: `npm run audit:docs -- --check`. `npm run check:doc-claims` was removed
+  in `78c9839bf` and this sweep does not run it. The parser keeps the file path at the start where
+  the tool prints one; an `audit:docs` line about a script missing from `scripts/README.md` starts
+  with `npm run`, and a tool-error line has no file path.
 - Permissions: top-level `contents: read`; the job adds `issues: write`. It uses only the default
   `GITHUB_TOKEN`; no secrets. `main` is never pushed to, no branch is written and no pull request
   is opened.

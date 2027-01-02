@@ -26,6 +26,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routeViews/PromptsRouteView.tsx` | The Prompts Directory with its host services, loaded lazily by `routes/prompts.tsx`. |
 | `routeViews/SuggestionsRouteView.tsx` | The Suggestions Backlog with its host services, loaded lazily by `routes/suggestions.tsx`. |
 | `routeViews/WorkflowsRouteView.tsx` | The Workflows screen with its host data, loaded lazily by `routes/workflows.tsx`. |
+| `routeViews/README.md` | The lazy route views: Admin, Development, Hide Module Helper, Prompts Directory, Settings, Suggestions Backlog and Workflows, their data owner, their module id and their import rules. |
 | `routes/admin.tsx` | The Admin route: module ownership, prompts and backlog entry points. |
 | `routes/bench.tsx` | The Bench route: fast sequential weights, BCS, trims and moves. |
 | `routes/breeding.tsx` | The Breeding Lab route: COI checks, Punnett predictions and births. |
@@ -51,6 +52,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
 | `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. Loads `routeViews/SettingsRouteView` lazily, so the props builder stays out of the boot chunk. |
 | `routes/suggestions.tsx` | The Suggestions Backlog route, reached from Admin. |
+| `routes/README.md` | The route table: one module per route, its labels, its props and its read-only contract, its data owner, its module id and its import rules. |
 | `DailyBarnWrapUpSheet.tsx` | The calm "Today's Wrap-Up" sheet: what was logged today, what slipped to tomorrow, and one Back Up Now button. Opening it changes nothing. |
 
 ## Shell, onboarding and recovery
@@ -123,10 +125,12 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `QuickJumpDialog.tsx` | The Quick-Jump Finder (`/` or `Ctrl/Cmd+K`, or the Find button): type a screen name, animal name, ear # or tattoo, open task or memo pad to jump there offline; the index is built lazily only while the dialog is open. |
 | `QuickJumpHost.tsx` | Lazy Quick-Jump host: owns the global `/` and `Ctrl/Cmd+K` triggers and renders the lazy finder. |
 | `quickJump/useQuickJumpIndex.ts` | Builds the active-only Quick-Jump index (enabled screens, live animals, open tasks, memo pads) and ranks up to 25 matches for the typed query. |
+| `quickJump/README.md` | The Quick-Jump parts: the results list, shared data and types, and the index builder, its data owner, its module id and its import rules. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
 | `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `wipedStorageRecovery/useWipedStorageRecovery.ts` | The recovery dialog's state and handlers: restore the latest local backup, a Backup Copy, offloaded animals or an uploaded backup, confirm an unsealed older backup, and reset to sample or empty data. |
+| `wipedStorageRecovery/README.md` | The wiped storage recovery parts: the three visual sections, the shared pieces and the recovery controller hook, its data owner, its module id and its import rules. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
 | `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content on screen. Its module data holds the drafted keeper docs (`KEEPER_HELP_DOCS`: Active, Archived, and Retired; Backups, Restore and Backup Copies; Weights and Weigh-ins; Breeding and Kindling; Litters and Kits; Tasks and the Master Task List; Care Journal Entries), not displayed yet. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
 | `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
@@ -246,6 +250,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `speciesMigration/MigrationPreview.tsx` | Shows what the species migration will move before the keeper confirms it, in configure and confirm steps. |
 | `speciesMigration/TargetSpeciesPicker.tsx` | Lets the keeper pick a predefined species or type a custom one to migrate into. |
 | `speciesMigration/useSpeciesMigration.ts` | The migration form state and rules: movable animals, connected pedigree family, target options, validation and confirm write. |
+| `speciesMigration/README.md` | The species migration dialog parts: the target species picker, migration preview, footer actions, shared styles and types, and the form state and rules hook, its data owner, its module id and its import rules. |
 | `ColdStoreModal.tsx` | Retired herds packed into archive files, with restore. |
 
 ## Breeding, genetics and analytics
@@ -259,6 +264,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `breedingCalendar/BreedingCalendarPanelPart3.tsx` | The optional online 7-day weather forecast drawer for the breeding calendar. |
 | `breedingCalendar/BreedingCalendarPanelPart4.tsx` | The breeding calendar month grid and selected-day details panel. |
 | `breedingCalendar/useBreedingCalendarPanel.ts` | The breeding calendar state hook: month, selected day, moon phases, holidays, weather cache and events. |
+| `breedingCalendar/README.md` | The breeding calendar split parts: header, summary strip, weather drawer, month grid, shared props and state hook, their data owner, their module flag and their import rules. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
 | `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `calendarImport/CalendarImportSections.tsx` | Thin entry for the calendar import dialog: re-exports the dialog body and its helpers from `CalendarImportSectionsBody.tsx`. |
@@ -275,6 +281,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `pairingComparisonMatrix/ComparisonTableSection.tsx` | The compared-pairings table: expandable rows, filters and the action that loads a pairing in the logger. |
 | `pairingComparisonMatrix/GoalFinderPanel.tsx` | The goal finder panel: target variety, COI limit, carrier-free filter and ranked best pairs for the goal. |
 | `pairingComparisonMatrix/PairingComparisonMatrixHeader.tsx` | The matrix header with the anchor role toggle and the Compare / Goal Finder mode switch. |
+| `pairingComparisonMatrix/README.md` | The pairing comparison matrix parts: the header, controls, candidate picker, summary, table, goal finder, host, shared types and index, its data owner, its module id and its import rules. |
 | `FounderAndHeritabilityPanel.tsx` | Founder contribution and trait heritability readouts. |
 | `GrowthAndSurvivalLab.tsx` | Weight-gain and litter-survival charts. |
 | `GrowthAndSurvivalScreen.tsx` | Dedicated page wrapper for `GrowthAndSurvivalLab` with back-to-breeding navigation and page heading. |
@@ -299,6 +306,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `printPreview/usePrintPreviewLogoSummary.ts` | The print-preview logo and summary hook: loads, optimizes and remembers the breeder logo. |
 | `printPreview/usePrintPreviewPrintStage.ts` | The print-preview print-stage hook: builds the scoped print document and triggers printing. |
 | `printPreview/usePrintPreviewZoom.ts` | The print-preview zoom hook: fit zoom, pinch and wheel zoom, and document sizing. |
+| `printPreview/README.md` | The print preview split parts: the footer action row, header badge, PDF warning banner, stage block, file-action guards, shared types and the file-action, logo, print-stage and zoom hooks, its data owner, its module id and its import rules. |
 | `Watermark.tsx` | Optional watermark panel in the print preview: enable, custom label, year and position controls for shared cards, with saved preferences; hidden when the `pedigree-cards` module is off. |
 | `PrintPreviewButton.tsx` | The Print button and the print preview it opens, shared by the Breeding Tick Sheet and task-list print buttons; each caller builds its document and keeps its own filter state. |
 | `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
@@ -320,6 +328,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `unifiedBackupVault/UnifiedBackupVaultCompareModal.tsx` | The compare and backup-check modal wiring for the Local Backups panel; lazily loads the dialog and diff. |
 | `unifiedBackupVault/UnifiedBackupVaultList.tsx` | The Local Backups list: Backup Copies and rolling fallback rows with restore, delete and check confirmations. |
 | `unifiedBackupVault/useUnifiedBackupVaultController.ts` | State and actions for the Local Backups panel. |
+| `unifiedBackupVault/README.md` | The Local Backups (vault) parts: the header, warning and action cards, the vault list, the compare modal, the shared constants and helpers, and the controller hook, its data owner, its module id and its import rules. |
 | `backup/BackupCompareModal.tsx` | Read-only preview dialog comparing a saved backup with the live herd before a restore; Escape closes, focus moves into Close on open and returns to the trigger on close. |
 | `backup/BackupSafetyCheckCard.tsx` | Plain-English 3-2-1 backup safety check card with the real vault check date, an honest Downloads reminder, the keeper-logged USB/SD copy date and short Android/computer copy steps; never invents unverified dates. |
 | `CloudAppFolderSyncPanel.tsx` | The optional cloud app-folder sync panel with a stop switch. |
@@ -344,6 +353,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `schedulerGantt/ganttPrintLazy.ts` | Lazy loader for the Print Timeline button, hosted in the excluded `PrintUi` chunk so the Tasks Gantt chunk stays small. |
 | `schedulerGantt/SchedulerGanttChart.tsx` | The scheduler gantt chart render — the day grid, task lane rows and drag/resize bars; state and handlers stay in `SchedulerGanttImplementation`. |
 | `schedulerGantt/SchedulerGanttP2pDrawer.tsx` | The collapsible Local P2P / LAN outbox reconciliation drawer — pairing tokens, status, sync conflicts and manual reconcile controls; state and handlers stay in `SchedulerGanttImplementation`. |
+| `schedulerGantt/README.md` | The scheduler Gantt parts: the implementation, chart, P2P drawer, print sheet button, lazy loader and shared drag state, its data owner, its module id and its import rules. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `journal/JournalEditorActions.tsx` | The Journal editor Cancel and Save/Create action buttons, moved from `JournalScreen`. |
 | `journal/JournalEditorAttachments.tsx` | The Journal editor's tags input with preview chips and linked-animal checkboxes, moved from `JournalScreen`. |
@@ -370,6 +380,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `facility/FacilityPenCard.tsx` | One pen card on the board: label, capacity, occupants, feed and maintenance strips, edit and assign mounts. |
 | `facility/FacilityPenEditDraft.tsx` | The inline pen editor and `buildEditDraftFromCage`, moved out of the board verbatim. |
 | `facility/FacilityPenAssignment.tsx` | The + Assign menu and the soft over-capacity confirmation it raises. |
+| `facility/README.md` | The facility pen editor parts: the inline pen editor, its draft state and save flow, its data owner, its module id and its import rules. |
 | `ReportsScreen.tsx` | The species reports built from stored records. |
 | `reportsScreen/EmptyStates.tsx` | The empty states for ReportsScreen: no species added, and a report with no rows. |
 | `reportsScreen/ReportTable.tsx` | The virtualised results table and footer for ReportsScreen. |
@@ -388,6 +399,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `feed-ledger/FeedLedgerBurnRateCard.tsx` | The feed burn-rate card: estimates how long feed batches last and the run-out forecast from allocations and animal count. |
 | `journal/JournalEntryPhotoControl.tsx` | Add, view and remove one optional photo on a journal entry. If photo storage is blocked or full, a plain notice says so and the entry text stays untouched. |
 | `journal/JournalOnThisDayCard.tsx` | A small card above the journal timeline that shows entries from this same calendar day in earlier years. It hides itself when no earlier year matches today. |
+| `journal/README.md` | The Journal split parts: the editor, timeline, search and filter, summary stats and On This Day card, its data owner, its module id and its import rules. |
 | `speciesDashboard/dashboardClasses.ts` | Shared class strings for the species dashboard cards and buttons, kept in one place for the precached dashboard chunk. |
 | `speciesDashboard/TodaysWrapUpLauncher.tsx` | The calm "Today's Wrap-Up" button on the species dashboard. It opens the summary sheet only when the keeper presses it; nothing opens by itself. |
 
@@ -414,6 +426,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `mileageTax/useMileageTaxPanel.ts` | The Mileage & Tax panel's combined state and action hook. |
 | `mileageTax/useMileageTaxPanelActions.ts` | Save, delete, filter and print actions for the Mileage & Tax panel. |
 | `mileageTax/useMileageTaxPanelState.ts` | The Mileage & Tax panel's state: form, filters, summary, filtered trips and report HTML. |
+| `mileageTax/README.md` | The Mileage & Tax panel parts: the toolbar, KPI cards, purpose breakdown, trip ledger, entry modal, shared props, state and action hooks, its data owner, its module id and its import rules. |
 | `JudgeNotebookScreen.tsx` | The optional show-judge workspace with printable contracts. |
 | `SuggestionsBacklogScreen.tsx` | Offline idea capture and review. |
 | `client-crm/BuyerMessagesPanel.tsx` | One-tap buyer messages. Pick a buyer record and a template, edit the wording if needed, then Copy the text or open an SMS or email draft. Nothing sends by itself. |
@@ -462,6 +475,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `diagnostics/useDiagnosticsSupportBundle.ts` | The support bundle builder — include options, heavy-bundle and quota warnings, the built bundle share or download, and the mailto link to attach it. |
 | `diagnostics/useDiagnosticsSupportLogActions.ts` | The support text and log helpers — retry and retention settings, the support email field, downloading or copying the log text and JSON, and the copied notice timer. |
 | `diagnostics/HerdTidyWizardModal.tsx` | Calm step-by-step "Clean Up My Herd" card for fixing missing birth dates, ear tags and sex without hunting through profiles; species-isolated with inline validation and concurrent-edit re-checks. |
+| `diagnostics/README.md` | The crash-log and support panel parts: the binding hook, the nine cards, the support bundle and log transfer hooks, the types, the scoped cache reset and the herd tidy wizard. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `LostAndFoundPage.tsx` | The owner's pre-release look at the screens, dialogs and error states nobody sees for months: one row each, a link or a Show me panel that renders the real component, a Mark as seen control, and a 30-day summary. Drawn inside the Admin chunk; the seen log is the browser's own copy plus `src/domain/adminSeenLog.json`. |
@@ -532,6 +546,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `home/HomeSpeciesCardAlerts.tsx` | The species card's six alert boxes — withdrawal holds, babies due soon, records needing attention, over-capacity cages, due tasks and the memo reminder — cut out of the card unchanged. |
 | `home/homeScreenProps.ts` | `HomeSpeciesScreenProps`, the input list shared by the screen and its sibling extracts, in a leaf module so the imports do not cycle. |
 | `home/homeClasses.ts` | Shared Home class strings used by the screen and its sibling extracts to stay under the bundle ceilings; values match the original literals. |
+| `home/README.md` | The Home landing screen parts: the summary strip, the Week Ahead agenda, the species cards and their alert boxes, the shared props type and class strings, its data owner, its module id and its import rules. |
 | `speciesDashboard/CageOccupantChips.tsx` | The animal chips inside a cage row of the Cages & Pens list — the name opens the animal, the × removes it; presentational, with the unassign lock and store call kept by the screen. |
 | `speciesDashboard/SpeciesCagesHeader.tsx` | The "Cages & Pens" header row — drag handle, title with over-capacity/maintenance/low-feed flags, Board/List switch, Expand, QR cards and Add Location; presentational, with the view mode, form flag and QR print kept by the screen. |
 | `speciesDashboard/SpeciesBreedingsBlock.tsx` | The "Upcoming Kindlings & Active Pairings" card — pairings, their dates and COI, the Breeding Lab button and each pairing's post-birth shift button; presentational, with the reorder controls, recalc lock and store call kept by the screen. |
@@ -542,6 +557,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `WithdrawalPoster.tsx` | The hidden withdrawal strip and Print Hold Board button mounted by the species dashboard; it owns the poster preview state and loads the print modal lazily. |
 | `WithdrawalPosterPluginProps.ts` | Standalone prop contract for the `withdrawal-poster` plugin package: the inputs the withdrawal hold strip takes from the species dashboard, with only types crossing the boundary. |
 | `tasks/TasksPrintButton.tsx` | The "Print task list" button on the Tasks screen — opens the print preview of the rows the screen is showing right now, with the same filter and order; it owns the preview's open state and imports the shared preview modal statically, as the Breeding Tick Sheet button does. |
+| `tasks/README.md` | The Tasks parts: the CSV import card and the print button, its data owner, its module id and its import rules. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, route cards and links. |
 | `speciesDashboard/BackupDrillReminderStrip.tsx` | A calm, dismissible monthly strip that reminds you to run the read-only "Test My Latest Backup" check when the last verified check is older than 30 days or never run. |
 | `speciesDashboard/QuickSnapPhotoButton.tsx` | One button on the species dashboard that opens the camera, then asks which animal the photo is for before saving it. |
@@ -549,6 +565,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
 | `calendar/MonthGrid.tsx` | The shared month grid — seven weekdays, moon and holiday markers, event chips and the selected day — used by both the breeding calendar and the Calendar screen; one grid, one set of markers. |
+| `calendar/README.md` | The shared month grid module: its purpose, the day cells and markers it renders, its data owner, its module id and its import rules. |
 | `herd/HerdCareJournal.tsx` | The herd screen's care/show-leg log form, entry history and weight sparkline. |
 | `herd/HerdBatchPrintPreview.tsx` | The batch print preview and its HTML, page-count and file-name memos. |
 | `herd/WeightTrendSvg.tsx` | The weight sparkline SVG and its ARIA labeling. |
@@ -635,6 +652,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/useSettingsInstallEnvironment.ts` | Install probes, the platform bridge and the Android APK releases link for Settings. |
 | `settings-sync/useSettingsSaveFeedback.ts` | The Settings screen's save feedback and preference savers: the saved notice, the failed message and each preference setter. |
 | `settings-sync/useSettingsStorageSummary.ts` | The Settings storage summary and the sanitised breeder logo for the view. |
+| `settings-sync/README.md` | The Settings & Sync parts: the overview panel, the identity, species standards, storage and memory, appearance, calendar, backup/install/shortcuts and desktop sandbox sections, the shared frame, types, classes and hooks, and the calendar sub-parts, its data owner, its module id and its import rules. |
 | `settings-sync/HealthReferenceCards.tsx` | The health reference wiki cards section (condition cards, treatment protocols, and species-specific health guidance) extracted from `HealthReferencePanel`. |
 | `feed-ledger/FeedLedgerHeader.tsx` | The feed ledger header: back-to-hub link, title block, export and recall actions, the biosecurity recall banner, the KPI strip and the three section tabs. |
 | `feed-ledger/FeedRecallExposureModal.tsx` | Printable and copyable exposure impact modal for recall-flagged feed batches; joins by feed batch id even when the lot number is blank and never auto-emails buyers. |
@@ -645,6 +663,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `feed-ledger/FeedLedgerTagPhotoLightbox.tsx` | The full tag-photo lightbox dialog. |
 | `feed-ledger/feedLedgerTypes.ts` | The feed ledger's props interface, tab and filter unions, the batch draft type and its pure builders. |
 | `feed-ledger/useFeedLedgerBindings.tsx` | Every hook, derived summary, handler, lock and reset gate behind the feed ledger, returned as typed bindings the panels take a slice of. |
+| `feed-ledger/README.md` | The feed ledger re-export shim: the types and bindings re-exported from `@askkim/pedigree-feed`, its data owner, its module id and its import rules. |
 | `pedigree/pedigreeTypes.ts` | The pedigree screen's props interface, the 20%–200% tree-zoom band and `clampTreeZoom`, shared by the panels and the bindings hook. |
 | `pedigree/usePedigreeScreenBindings.tsx` | Every hook, handler, memo, probe, ref and lock behind the pedigree explorer, returned as typed bindings the panels take a slice of. |
 | `pedigree/pedigreeScreenHelpers.ts` | The pedigree screen's props type and its pure zoom and drawing-depth helpers. |
@@ -710,6 +729,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `hub/hubBackupMessages.ts` | Plain sentences and byte sniffing shared by the hub backup and restore action units. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `importExport/useImportExportHub.ts` | The Import/Export hub's five data and action hooks behind one call: sync conflict, vault, sync state, backup actions and import actions, in that order. |
+| `importExport/README.md` | The Import/Export Hub split parts: the screen state, the five data and action hooks, the Exporters section, its data owner, its module id and its import rules. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |
 | `economics/LedgerTab.tsx` | The expenses, receipts and P&L section: KPI cards, category breakdown, filter bar, ledger table with its two-step delete, and the per-animal/litter margins. |
@@ -739,7 +759,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `storageStress/outsideTools.ts` | The outside storage tools row type and the parser that shows no rows for a broken content file; moved out of `StorageStressPage`. |
 | `storageStress/stressRows.ts` | Gather and merge the Storage Stress rows from the snapshot, the last fixed run and every growth batch; moved out of `StorageStressPage`. |
 | `storageStress/useStorageStressRun.ts` | The Storage Stress run hook — state, the fixed-size write and growing edge run loops, Clear, Export, timer and run record; moved out of `StorageStressPage`. |
+| `storageStress/README.md` | The Storage Stress parts: the panels, shared types, classes, formatting helpers, stress rows, last-run record, outside tools and the run hook, its data owner, its module id and its import rules. |
 | `coatExplorer/SandboxGenotypeEditor.tsx` | The single-genotype editor for the Coat Explorer Sandbox: seed from the herd, load a variety preset, see the live coat prediction and pick locus alleles. |
+| `coatExplorer/README.md` | The Coat Explorer Sandbox split parts: the single-genotype editor, its preset, locus and helper-dialog state, its data owner, its module id and its import rules. |
 | `eLegs/ELegsLedgerAndVault.tsx` | The E-Legs ledger filters, rows, certificate upload panel and certificate lightbox, moved from ELegsScreen.tsx. |
 | `eLegs/ELegsLegRow.tsx` | One animal row in the E-Legs ledger, with leg counts and certificate actions; moved from ELegsScreen.tsx. |
 | `eLegs/eLegsRows.ts` | Certificate helpers and the E-Legs row builder, moved from ELegsScreen.tsx. |
@@ -748,6 +770,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `gettingStarted/gettingStartedShared.ts` | Shared Getting Started class strings, choice and estimate types, step labels and first-run messages. |
 | `gettingStarted/GettingStartedSteps.tsx` | The three Getting Started steps: workspace name, species selection and start mode, including the install banner and finish controls. The accept-default button is owned by `@askkim/pedigree-admin` (`AcceptDefaultButton`). |
 | `gettingStarted/useGettingStartedScreen.ts` | Getting Started screen state, sample-size estimate loading, species selection and finish handlers. |
+| `gettingStarted/README.md` | The Getting Started split parts: the three steps, the start-mode form, the shared types and class strings, the screen hook, its data owner, its module id and its import rules. |
 | `judgeNotebook/JudgeNotebookDisabledGate.tsx` | The gate shown when the Judge Notebook is disabled for a species, with Back to Hub and Enable actions. |
 | `judgeNotebook/judgeNotebookFormAdapters.ts` | Form adapters for Judge Notebook assignments, clubs and expenses: defaults, cents and number parsing, and form to record conversions. |
 | `judgeNotebook/useJudgeNotebookPanels.tsx` | State hooks for the Judge Notebook assignment, club and expense panels, including their form drafts and save actions. |
@@ -758,6 +781,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `pedigreeOcr/PedigreeOcrScannerPanelPart3.tsx` | The Pedigree OCR scanner panel's third part: generation groups, parent slot editor and parsed value controls. |
 | `pedigreeOcr/PedigreeOcrScannerPanelPart4.tsx` | The Pedigree OCR scanner panel's fourth part: slot confirmation, unknown-value and review controls. |
 | `pedigreeOcr/usePedigreeOcrScanner.ts` | Pedigree OCR scanner state and handlers: scan session, page navigation, slot drafts and import preview. |
+| `pedigreeOcr/README.md` | The Pedigree OCR scanner panel parts: the four parts, shared props and the state hook, its data owner, its module id and its import rules. |
 | `speciesMemo/inlineTokens.tsx` | Renders inline memo tokens such as species names, links and checkboxes for the memo preview. |
 | `speciesMemo/SpeciesMemoEditor.tsx` | The Species Memo editor: formatting toolbar, inline token preview, checklist blocks and save and pin controls. |
 | `speciesMemo/SpeciesMemoList.tsx` | The Species Memo list and preview: checklist blocks and inline token rendering. |
@@ -774,6 +798,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | File | Owns |
 | --- | --- |
 | `PedigreeHostUiBridge.tsx` | Bridge between the PWA host and the pedigree shell. |
+| `HelpAFriendCard.tsx` | One-page card that tells a friend how to get the app and start; the newest-build check loads only when the keeper presses Check. |
+| `MorningBarnBriefingCard.tsx` | The Morning Barn Briefing card: the full readable text always, with Read Aloud below it when the host has a speech engine. |
+| `ReadAloudControl.tsx` | Reusable Play, Pause and Stop control that reads the visible text aloud, hides itself with no speech engine and stops when the text changes. |
 | `animalPhotoGallery/animalPhotoGalleryTypes.ts` | Shared types for the animal photo gallery. |
 | `animalPhotoGallery/useAnimalPhotoGalleryHandlers.ts` | Handlers for the animal photo gallery. |
 | `animalPhotoGallery/useAnimalPhotoGalleryHydration.ts` | Photo hydration effects for the gallery. |
@@ -831,11 +858,13 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `src/components/external-importer/importReview/StagedPhotosSection.tsx` | StagedPhotosSection.tsx |
 | `src/components/founderAndHeritability/FounderCohortChart.tsx` | FounderCohortChart.tsx |
 | `src/components/founderAndHeritability/FounderPedigreeSection.tsx` | FounderPedigreeSection.tsx |
+| `src/components/founderAndHeritability/README.md` | The founder and heritability panel parts: the cohort chart and the pedigree founder section, its data owner, its module id and its import rules. |
 | `src/components/herd/HerdCareJournalContent.tsx` | HerdCareJournalContent.tsx |
 | `src/components/herd/HerdOverlaysContent.tsx` | HerdOverlaysContent.tsx |
 | `src/components/herd/herdScreenView/ResumePositionRibbon.tsx` | ResumePositionRibbon.tsx |
 | `src/components/incoming/IncomingFileTriageDialog.tsx` | IncomingFileTriageDialog.tsx |
 | `src/components/incoming/QuickFileConverterPanel.tsx` | QuickFileConverterPanel.tsx |
+| `src/components/incoming/README.md` | The incoming file triage and converter parts: the triage drawer and the quick file converter panel, its data owner, its module id and its import rules. |
 | `src/components/settings-sync/CareContactsBlock.tsx` | CareContactsBlock.tsx |
 | `src/components/tasksScreen/taskFormActions.ts` | taskFormActions.ts |
 | `src/components/tasksScreen/taskToggle.ts` | taskToggle.ts |
