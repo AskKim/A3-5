@@ -9,7 +9,10 @@ its source page word for word when merged, with its headings moved two levels do
 commands as written. The sources moved to `AskKim/buffy` under `archive/agent/` and are archived,
 not deleted. **Fresh-eyes fixes (2026-12-17):** ten breaks from the 2026-12-16 fresh-eyes read are
 corrected in place below; the archive keeps the original wording, and script gaps are marked where
-wording alone cannot fix the behavior.
+wording alone cannot fix the behavior. **Fresh-eyes fixes (2027-01-02):** the hidden-id count, the
+deep-linkable hidden names, the hidden `cages`/`shows` status path, the row's accessible name, the
+banner list, the empty-workspace wording and the `screens:walk` empty-match note are corrected in
+place below.
 
 ## PART 1 — FOR HUMANS
 
@@ -125,9 +128,8 @@ rendered measurements`, and that build made no retry. The widths are 320x512 @2x
 narrowest width of the 360px–639px phone band), 640x512 @2x, and 390x844 @2x for the screens a link
 cannot open. That was the 2026-12-12 reading: three deep-linkable names were hidden modules that build
 did not ship (`economics`, `reports`, `journal`) and five more screens stayed unmeasured for the same
-reason (`feed`, `crm`, `judge`, `calendar`, `genetics`). Today `MODULE_STATUS` in
-`src/app/moduleHiderIds.ts` has 28 hidden ids; six deep-linkable names are hidden
-(`growth`, `shows`, `e-legs`, `economics`, `reports`, `journal`), other in-app screens whose module is
+reason (`feed`, `crm`, `judge`, `calendar`, `genetics`). Today `MODULE_STATUS` in `src/app/moduleHiderIds.ts` has 36 hidden ids; seven deep-linkable names are hidden
+(`growth`, `shows`, `e-legs`, `calendar`, `economics`, `reports`, `journal`), other in-app screens whose module is
 hidden or limited stay unmeasured for the same reason, and the current gate retries a failed link route
 or in-app door once. The pass line names each one. That is the module switch working, not a missing
 door.
@@ -272,16 +274,15 @@ and compare again before you measure.
 ##### 6. Click the real control, never a coordinate
 
 - Rows are `button` elements inside the region `Rabbit herd list`, named
-  `"<Name> <EarTattoo> Sample <Sex> · <Breed> · <Status> …"`. Select
+  `"Open <Name>, ear number <EarTattoo>, <Sex> · <Breed> · <Status> …"`. Select
   `page.getByRole('button', { name: /Copper Creek Firestorm/ })`, not `tbody tr`.
 - On a phone width the row is below the fold: `isVisible()` is false until the click scrolls to it.
   Scroll first, then click, then read `isVisible()` again.
-- Two fixed banners sit over the page bottom and eat the click: the dev build's `Reload app preview`,
-  and the shipped build's install offer, dismissed by `Dismiss install offer`. Dismiss by role, only
-  when present.
+- A fixed banner sits over the page bottom and eats the click: the shipped build's install offer,
+  dismissed by `Dismiss install offer`. Dismiss by role, only when present.
 - After a rebuild the app can open **"Browser Storage Cleared — Restore Your Herd?"** over everything.
   It blocks every click until it is answered. Press **"Confirm Reload Sample Data"** (or "Start Over
-  with an Empty Workspace") before measuring.
+  with an Empty App") before measuring.
 - A dialog can refuse to save and say why in its own text. Read the dialog body before calling it a
   hang: "Update Kindling" needs `Actual Kindling Date` (`input[id$="-out-birth"]`); without it
   `Save Outcome` keeps the dialog open and shows `Pick the actual kindling date before saving.`
@@ -290,8 +291,9 @@ and compare again before you measure.
   `More details (optional)` summary that holds the field first, then fill the field inside (for example
   `input[id$="-owner"]` or `input[id$="-reg"]`); the Animal Name field `input[id$="-name"]` stays open.
   The cage field `input[id$="-cage"]` is hidden with Cages and `input[id$="-gc"]` is hidden with Shows
-  in the current build (`cages: 'hidden'`, `shows: 'hidden'` in `src/app/moduleHiderIds.ts`), so neither
-  exists on the shipping build; they appear only when those modules are on.
+  in the current build (`cages: 'hidden'`, `shows: 'hidden'` in `src/app/contentPluginManifest.ts`,
+  spread into `MODULE_STATUS` in `src/app/moduleHiderIds.ts`), so neither exists on the shipping build;
+  they appear only when those modules are on.
 - The dialog's own controls: `Save Rabbit`, `Cancel`, `Close modal`.
 
 ##### 7. The working end-to-end check
@@ -322,15 +324,17 @@ the shipping build; the script needs a field that still ships before `herd-edit`
 `dist/`, checks the bundle hash, clears the worker and its caches, dismisses the two offers, then prints
 `PASS` or `FAIL` with the words it saw. The eight check flags are `herd-edit`, `kindling`,
 `second-litter`, `certificate`, `setup-empty`, `setup-sample`, `setup-import` and `wiped-recovery`; the
-printed records are `herd-edit`, `kindling-save`, `second-litter`, `certificate-download`,
+printed records for those checks are `herd-edit`, `kindling-save`, `second-litter`, `certificate-download`,
 `setup-empty`, `setup-sample`, `setup-import` and `wiped-recovery`, plus `bundle-hash`. Pass flags, not
 printed record names: `--checks kindling-save` matches no check, and a run that matches no check can end
-with `PASS — every screen check ran` with zero results (**script gap**). Default `all` runs every check.
+with `PASS — every screen check ran` with no screen check result, only the `bundle-hash` record
+(**script gap**). Default `all` runs every check.
 The `herd-edit` record still times out on the shipping build (**script gap** above).
 It needs `npm run build`, Playwright's Chromium (`npx playwright install chromium`, then
-`sh scripts/setup-browser-libs.sh` on a rootless host) and a free port; it drives `127.0.0.1:<port>`
-itself, so the tunnel and its ticket are not in the path. It is not a gate, and it does not cover a
-hidden module, a print layout or every screen.
+`sh scripts/setup-browser-libs.sh` on a rootless host) and a free port; by default it drives
+`127.0.0.1:<port>` itself, so the tunnel and its ticket are not in the path (`--origin` points it at
+the preview hostname instead). It is not a gate, and it does not cover a hidden module, a print layout
+or every screen.
 
 ##### 7b. A printed document
 
@@ -394,9 +398,10 @@ OK [verify:click-through] journeys=3 failed=0 passed=first-run,add-record,edit-r
      and an edit survived a reload, in headless Chromium against dist/
 ```
 
-Exit code `0`. The first-run journey walks Getting Started's documented defaults to Home (All Species); the
-add-record journey creates a rabbit and reloads to prove the save reached storage; the edit-record
-journey renames that record and reloads to prove the edit did too.
+Exit code `0`. The first-run journey finishes Getting Started (choosing the empty workspace on purpose)
+and lands on Home (All Species); the add-record journey creates a rabbit and reloads to prove the save
+reached storage; the edit-record journey adds its own seed record, renames it and reloads to prove the
+edit did too.
 
 #### How the browser was obtained here
 
