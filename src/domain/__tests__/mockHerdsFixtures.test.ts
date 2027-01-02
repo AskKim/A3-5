@@ -16,7 +16,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   generateMockHerdFiles,
   MOCK_HERD_SPECS,
-  type MockHerdFile,
 } from '../../../scripts/generate-mock-herds';
 import { installImportedSnapshot } from '../../hooks/workspaceStore/backupImportController';
 import { inspectParsedArchiveBeforeRestorePure } from '../archiveInspector';
@@ -105,10 +104,33 @@ function makePorts(landed: { snapshot: WorkspaceSnapshot | null }) {
   };
 }
 
-let generated: MockHerdFile[] = [];
+type ParsedFixture = ReturnType<typeof parseBackupArchiveInput>;
+type FixtureFile = {
+  spec: (typeof MOCK_HERD_SPECS)[number];
+  json: string;
+  snapshot: WorkspaceSnapshot;
+};
+
+let generated: FixtureFile[] = [];
+const parsedByKey = new Map<string, ParsedFixture>();
 
 beforeAll(() => {
-  generated = generateMockHerdFiles();
+  // Read the committed fixtures once and share the parsed snapshot with both tests for that herd.
+  // The regeneration test still builds one fresh set and compares its JSON byte-for-byte.
+  generated = MOCK_HERD_SPECS.map((spec) => {
+    const committed = fs.readFileSync(path.join(FIXTURE_DIR, spec.fileName), 'utf8');
+    const parsed = parseBackupArchiveInput(
+      new Uint8Array(Buffer.from(committed, 'utf8')),
+      spec.fileName,
+      makeSettings()
+    );
+    parsedByKey.set(spec.key, parsed);
+    return {
+      spec,
+      json: committed,
+      snapshot: parsed.kind === 'full_snapshot' ? parsed.snapshot : makeEmptySnapshot(),
+    };
+  });
 });
 
 describe('mock herd fixture regeneration', () => {
@@ -143,8 +165,9 @@ for (const spec of MOCK_HERD_SPECS) {
       expect(expected).toBeDefined();
       if (!expected) return;
 
-      const bytes = new Uint8Array(fs.readFileSync(path.join(FIXTURE_DIR, spec.fileName)));
-      const parsed = parseBackupArchiveInput(bytes, spec.fileName, makeSettings());
+      const parsed = parsedByKey.get(spec.key);
+      expect(parsed).toBeDefined();
+      if (!parsed) return;
       expect(parsed.kind).toBe('full_snapshot');
       if (parsed.kind !== 'full_snapshot') return;
       expect(parsed.sourceFormat).toBe('json');
