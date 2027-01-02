@@ -23,7 +23,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
   const {
     activeSpeciesName, calendarImport, calendarImportEvents, calendarImportNotice,
     calendarImportOpen, calendarImportSample, calendarSync, deleteCalendarTask,
-    deleteCalendarTasks, onCreateCalendarBreedings, onExportTasksToCalendar, openCalendarImport,
+    deleteCalendarTasks, onCreateCalendarBreedings, onCreateCalendarTasks, onExportTasksToCalendar, openCalendarImport,
     openDatedTasks, setCalendarImportEvents, setCalendarImportOpen, setCalendarImportSample,
     snapshot, speciesProfiles, startSampleCalendarImport, updateCalendarImport, updateCalendarSync,
     tasksEnabled, speciesChoices,
@@ -169,6 +169,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
           initialIcsText={calendarImportSample}
           initialEvents={calendarImportEvents}
           onCreateBreedings={onCreateCalendarBreedings}
+          onCreateTasks={onCreateCalendarTasks}
           tasks={snapshot.tasks}
           breedings={snapshot.breedings}
           onDeleteTask={deleteCalendarTask}

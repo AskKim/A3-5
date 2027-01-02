@@ -22,7 +22,7 @@ import {
   type GoogleCalendarEventRecord,
   type GoogleCalendarEventSummary,
 } from '@app/pedigreeCalendarClient';
-import { buildCalendarImportBreedingWriter } from '../calendarImportWrite';
+import { buildCalendarImportBreedingWriter, buildCalendarImportTaskWriter } from '../calendarImportWrite';
 import { normalizeCalendarImportSettings } from '../../domain/calendarImportSettings';
 import {
   buildCalendarImportSample,
@@ -63,6 +63,7 @@ export function useSettingsCalendarIntegration({
   onUpdateSettings,
   saveCalendarAnimal,
   writeCalendarBreeding,
+  saveCalendarTask,
   onConnectGoogleCalendar,
 }: SettingsCalendarIntegrationInput) {
   const { settings, speciesProfiles } = snapshot;
@@ -82,6 +83,9 @@ export function useSettingsCalendarIntegration({
     saveAnimal: saveCalendarAnimal,
     logBreedingWithCascade: writeCalendarBreeding,
   });
+  // The same review also writes the dated chores the keeper confirmed, through the store's own task
+  // door, so a task saved here is the same record the Tasks page shows.
+  const createCalendarTasks = buildCalendarImportTaskWriter({ saveTask: saveCalendarTask });
   const cloudFoldersEnabled = isAppRouteEnabled('cloud-sync');
   const peerSyncModuleEnabled = isAppRouteEnabled('p2p-sync');
   const selectedAlarmOffsets = normalizeCalendarAlarmList(
@@ -269,6 +273,7 @@ export function useSettingsCalendarIntegration({
     calendarImport,
     updateCalendarImport,
     createCalendarBreedings,
+    createCalendarTasks,
     openCalendarImport,
     startSampleCalendarImport,
     toggleAlarmOffset,

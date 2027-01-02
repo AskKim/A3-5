@@ -38,6 +38,7 @@ export type CalendarSectionProps = Pick<
   | 'importGoogleCalendarEvents'
   | 'onDisconnectGoogleCalendar'
   | 'onCreateCalendarBreedings'
+  | 'onCreateCalendarTasks'
   | 'onExportTasksToCalendar'
   | 'onRefreshGoogleCalendars'
   | 'onUpdateSettings'

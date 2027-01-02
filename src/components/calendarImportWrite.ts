@@ -22,12 +22,14 @@
  * A row counts only when the store accepted the breeding; a refused write is reported by the store
  * and simply is not counted.
  */
-import type { Animal } from '../domain/models';
+import type { Animal, WorkspaceTask } from '../domain/models';
 import { createEmptyAnimal, generateUuid } from '../domain/models';
 import { normalizeAnimalQueryKey } from '../domain/calendarImportMatching';
 import type { AnimalSaveDraft } from '../domain/animalConflicts';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import type { CalendarImportApplyRow } from './CalendarImportModal';
+import type { CalendarImportTaskApplyRow } from './calendarImport/shared';
+export type { CalendarImportTaskApplyRow };
 
 interface CalendarImportWritePorts {
   saveAnimal?: WorkspaceStore['saveAnimal'] | undefined;
@@ -53,6 +55,60 @@ async function saveNamedAnimal(
   const id = await saveAnimal(draft);
   if (!id) return null;
   return createEmptyAnimal({ id, name: cleanName, species, sex });
+}
+
+type CalendarImportTaskWriter = (rows: CalendarImportTaskApplyRow[]) => Promise<number>;
+
+interface CalendarImportTaskWritePorts {
+  saveTask?: WorkspaceStore['saveTask'] | undefined;
+}
+
+/**
+ * Builds the task writer, or `undefined` when the store has no task door — the review then offers
+ * no Create task button rather than one that cannot write.
+ *
+ * A task is written as the keeper's own: species, title, due date and the linked animal, with no
+ * breeding link, because a dated chore is not a cascade of a pairing. Two rows that would make the
+ * same task (same day, species and title) write once, and a row the review already found saved is
+ * refused here too, so a repeat import never doubles a chore.
+ */
+export function buildCalendarImportTaskWriter(
+  ports: CalendarImportTaskWritePorts
+): CalendarImportTaskWriter | undefined {
+  const { saveTask } = ports;
+  if (!saveTask) return undefined;
+
+  return async (rows) => {
+    const now = new Date().toISOString();
+    const seen = new Set<string>();
+    let created = 0;
+    for (const row of rows) {
+      if (row.existingTaskId) continue;
+      const title = row.title.trim();
+      if (!title || !row.dueDateIso || !row.speciesName) continue;
+      const key = `${row.dueDateIso}|${row.speciesName.trim().toLowerCase()}|${normalizeAnimalQueryKey(title)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const task: WorkspaceTask = {
+        id: generateUuid(),
+        species: row.speciesName,
+        title,
+        category: row.category ?? 'Care',
+        priority: 'Normal',
+        startDateIso: '',
+        dueDateIso: row.dueDateIso,
+        linkedAnimalId: row.linkedAnimalId,
+        linkedAnimalName: row.linkedAnimalName,
+        linkedBreedingId: '',
+        completed: false,
+        createdAt: now,
+        updatedAt: now,
+      };
+      await saveTask(task);
+      created += 1;
+    }
+    return created;
+  };
 }
 
 /**

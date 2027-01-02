@@ -230,6 +230,11 @@ export interface SettingsAndSyncScreenProps {
    * is off, and the review is then read-only.
    */
   saveCalendarAnimal?: WorkspaceStore['saveAnimal'];
+  /**
+   * Saves one dated chore the calendar review confirmed. Absent when `ics-calendar` is off, and the
+   * review's task list is then read-only.
+   */
+  saveCalendarTask?: WorkspaceStore['saveTask'];
   /** Deletes one task from the calendar review's Clear outdated tasks button. */
   deleteCalendarTask?: WorkspaceStore['deleteTask'];
   /** Deletes the review's outdated tasks in one store write. */

@@ -223,7 +223,7 @@ describe('CalendarImportModal review refusals', () => {
 
     expect(screen.getByText('Skipped — counted at the end, never dropped.')).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: 'Create 0 pairings' }).hasAttribute('disabled')
+      screen.getByRole('button', { name: 'Create' }).hasAttribute('disabled')
     ).toBe(true);
     expect(onCreateBreedings).not.toHaveBeenCalled();
   });

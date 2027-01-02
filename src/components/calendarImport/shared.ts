@@ -9,7 +9,7 @@
  *
  * Moved verbatim from `src/components/CalendarImportModal.tsx`.
  */
-import type { Animal, BreedingStatus } from '../../domain/models';
+import type { Animal, BreedingStatus, TaskCategory } from '../../domain/models';
 
 /** A calendar entry from a fetched account, shaped like one VEVENT so both paths match alike. */
 export interface CalendarImportSourceEvent {
@@ -34,6 +34,22 @@ export interface CalendarImportApplyRow {
   bredDateIso: string;
   /** `Bred` when the title says bred; `Planned` when it names a pairing without saying it happened. */
   status: BreedingStatus;
+}
+
+/**
+ * One dated chore the keeper confirmed in the review, ready for the task writer. It carries the
+ * species and the animal the title named, so the task lands on the same animal the row showed.
+ */
+export interface CalendarImportTaskApplyRow {
+  eventId: string;
+  title: string;
+  speciesName: string;
+  dueDateIso: string;
+  category?: TaskCategory;
+  linkedAnimalId: string;
+  linkedAnimalName: string;
+  /** A saved task on the same day and title; the row starts on Skip, and the writer refuses it. */
+  existingTaskId: string;
 }
 
 export const ICS_READ_TIMEOUT_MS = 30_000;
