@@ -964,3 +964,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/__tests__/settingsAndSyncScreenFlows.render.helper.tsx` — `pedigree-domain` — Shared mocks, fixtures, calendar snapshot helper and render helpers split from `settingsAndSyncScreenFlows.render.test.tsx`.
 - `src/components/__tests__/settingsAndSyncScreenFlows.render.backupLaunchers.test.tsx` — `pedigree-domain` — Backup, install, launcher and logo flows split from `settingsAndSyncScreenFlows.render.test.tsx`.
 - `src/components/__tests__/settingsAndSyncScreenFlows.render.calendar.test.tsx` — `pedigree-domain` — Calendar connection flows split from `settingsAndSyncScreenFlows.render.test.tsx`.
+- `src/components/__tests__/herdRegistry.render.helper.tsx` — `pedigree-domain` — Shared mocks, fixtures, cached default workspace and render helpers split from `herdRegistry.render.test.tsx`.
+- `src/components/__tests__/herdRegistry.render.care.test.tsx` — `pedigree-domain` — Animal page care log, weight and sample-data flows split from `herdRegistry.render.test.tsx`.
