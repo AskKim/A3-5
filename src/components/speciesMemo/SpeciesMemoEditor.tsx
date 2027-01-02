@@ -6,15 +6,18 @@
  *
  * Presentational component module; state and handlers stay in its host or hook.
  */
+import { lazy, Suspense } from 'react';
 import { Bold, Italic, Heading2, List, CheckSquare, Calendar, Smile, FilePlus2, Pin, Trash2 } from 'lucide-react';
+import type { FeedBatch } from '../../domain/models';
 import { formatReadableDate, localDayIso, todayDateIso } from '../../domain/models';
 import { MEMO_STARTER_TEMPLATES } from '../../domain/memoTemplates';
 import { MAX_SPECIES_MEMO_CHARS, MEMO_EMOJI_PALETTE } from '../../domain/speciesMemo';
 import { CLASSES, fieldLengthHint } from './shared';
 import { SpeciesMemoList } from './SpeciesMemoList';
 import type { SpeciesMemoScreenState } from './useSpeciesMemoScreen';
-export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
-  const [speciesProfile, isAllSpecies, targetName, , draft, viewMode, , , setRunListOpen, pinToDashboard, , , flushSaveNow, persistedUpdatedAt, showEmojiBar, setShowEmojiBar, confirmClear, setConfirmClear, templateMenuOpen, setTemplateMenuOpen, templateNotice, setTemplateNotice, textareaRef, templateButtonRef, templateMenuWrapRef, wasConfirmClearRef, handleDraftChange, handleFormat, handleMemoKeyDown, handleTogglePreviewChecklist, handleInsertTemplate, handleTogglePin, handleClearMemo] = state;
+const MemoLazy = lazy(() => import('../../app/ports/voiceInput'));
+export function SpeciesMemoEditor(state: SpeciesMemoScreenState, feedBatches?: readonly FeedBatch[]) {
+  const [speciesProfile, isAllSpecies, targetName, , draft, viewMode, , runListOpen, setRunListOpen, pinToDashboard, , , flushSaveNow, persistedUpdatedAt, showEmojiBar, setShowEmojiBar, confirmClear, setConfirmClear, templateMenuOpen, setTemplateMenuOpen, templateNotice, setTemplateNotice, textareaRef, templateButtonRef, templateMenuWrapRef, wasConfirmClearRef, handleDraftChange, handleFormat, handleMemoKeyDown, handleTogglePreviewChecklist, handleInsertTemplate, handleTogglePin, handleClearMemo] = state;
   const todayLabel = formatReadableDate(todayDateIso());
   return (
     <section className={`${CLASSES.b} ${CLASSES.a} rounded-2xl overflow-hidden`}>
@@ -269,9 +272,12 @@ export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
             onBlur={() => void flushSaveNow(true)}
             rows={14}
             maxLength={MAX_SPECIES_MEMO_CHARS}
-            placeholder={`Write ${isAllSpecies ? 'all-species notes' : `${speciesProfile.name.toLowerCase()} notes`}...\n\nTips:\n## Heading\n**Bold** or *italic*\n- Bullet\n- [ ] Checklist\nEmoji: keyboard or bar above.`}
+            placeholder={`Write ${isAllSpecies ? 'all-species notes' : `${speciesProfile.name.toLowerCase()} notes`}...\n\nUse the toolbar above.`}
             className={`w-full min-h-[320px] p-3.5 rounded-xl ${CLASSES.c} ${CLASSES.a} focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y`}
           />
+          <Suspense fallback={null}>
+            <MemoLazy inputRef={textareaRef} />
+          </Suspense>
           <p className="text-[11px] text-[var(--workspace-muted)] tabular-nums">
             {fieldLengthHint(draft, MAX_SPECIES_MEMO_CHARS)}
           </p>
@@ -294,6 +300,17 @@ export function SpeciesMemoEditor(state: SpeciesMemoScreenState) {
             : 'Stored locally on device'}
         </span>
       </div>
+      {runListOpen && (
+        <Suspense fallback={null}>
+          <MemoLazy
+            speciesName={targetName}
+            feedBatches={feedBatches}
+            memoText={draft}
+            memoPinned={!isAllSpecies && pinToDashboard}
+            onClose={() => setRunListOpen(false)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

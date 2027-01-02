@@ -566,6 +566,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ports/cloudAppFolderSync.ts` — `pedigree-domain` — Pass-through port exposing the cloud app-folder sync capability to the app layer (IMP-457).
 - `src/app/ports/deviceCapabilityDetector.ts` — `pedigree-domain` — Device capability detection capability port for the developer console, import hub and diagnostics panel (IMP-156).
 - `src/app/ports/readAloud.ts` — `pedigree-domain` — Offline Read Aloud capability port: owns the `src/storage/readAloud` edge for the Memo Pad preview control.
+- `src/app/ports/voiceInput.tsx` — `pedigree-domain` — Optional browser speech-recognition port for the Memo Pad Dictate button: feature-detects the host API, guards start with `try`, appends spoken text through the textarea, and hides itself when unsupported; it rides the existing excluded lazy chunk and adds no cloud call or bundled model.
 - `src/app/ports/databaseLane.ts` — `pedigree-domain` — Database lane capability port for the device capability card, keeping its `databaseStore` edge out of the components.
 - `src/app/ports/backgroundFreezeCoordinator.ts` — `pedigree-domain` — Background job freeze/resume capability port for the developer console and import hub (IMP-156).
 - `src/app/ports/pwaUpdateManager.ts` — `pedigree-domain` — PWA update lifecycle capability port for the developer console (IMP-156).

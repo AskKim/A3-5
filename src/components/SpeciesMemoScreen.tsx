@@ -7,17 +7,15 @@
  * Presentational component module; state and handlers stay in its host or hook.
  */
 import { Check, BookOpen, Eye, Pencil, Save } from 'lucide-react';
-import { lazy, Suspense } from 'react';
 import { BackControl } from './BackControl';
 import { SpeciesMemoEditor } from './speciesMemo/SpeciesMemoEditor';
 import { CLASSES, type SpeciesMemoScreenFields } from './speciesMemo/shared';
 import { useSpeciesMemoScreen } from './speciesMemo/useSpeciesMemoScreen';
 export { renderInlineTokens } from './speciesMemo/inlineTokens';
-const FeedRunListSheet = lazy(() => import('@askkim/pedigree-feed/FeedRunListSheet'));
 interface SpeciesMemoScreenProps extends SpeciesMemoScreenFields {}
 export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
   const state = useSpeciesMemoScreen(props);
-  const [speciesProfile, isAllSpecies, targetName, scopeOptions, draft, viewMode, setViewMode, runListOpen, setRunListOpen, pinToDashboard, saveError, hasUnsavedChanges, flushSaveNow] = state;
+  const [speciesProfile, isAllSpecies, targetName, scopeOptions, draft, viewMode, setViewMode, , , pinToDashboard, saveError, hasUnsavedChanges, flushSaveNow] = state;
   return (
     <div className="space-y-4">
       {/* Page Header & Back Link */}
@@ -136,18 +134,7 @@ export function SpeciesMemoScreen(props: SpeciesMemoScreenProps) {
           {saveError}
         </p>
       )}
-      {SpeciesMemoEditor(state)}
-      {runListOpen && (
-        <Suspense fallback={null}>
-          <FeedRunListSheet
-            speciesName={targetName}
-            feedBatches={props.feedBatches}
-            memoText={draft}
-            memoPinned={!isAllSpecies && pinToDashboard}
-            onClose={() => setRunListOpen(false)}
-          />
-        </Suspense>
-      )}
+      {SpeciesMemoEditor(state, props.feedBatches)}
     </div>
   );
 }
