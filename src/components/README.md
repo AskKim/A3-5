@@ -417,6 +417,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `mileageTax/useMileageTaxPanel.ts` | The Mileage & Tax panel's combined state and action hook. |
 | `mileageTax/useMileageTaxPanelActions.ts` | Save, delete, filter and print actions for the Mileage & Tax panel. |
 | `mileageTax/useMileageTaxPanelState.ts` | The Mileage & Tax panel's state: form, filters, summary, filtered trips and report HTML. |
+| `mileageTax/README.md` | The Mileage & Tax panel parts: the toolbar, KPI cards, purpose breakdown, trip ledger, entry modal, shared props, state and action hooks, its data owner, its module id and its import rules. |
 | `JudgeNotebookScreen.tsx` | The optional show-judge workspace with printable contracts. |
 | `SuggestionsBacklogScreen.tsx` | Offline idea capture and review. |
 | `client-crm/BuyerMessagesPanel.tsx` | One-tap buyer messages. Pick a buyer record and a template, edit the wording if needed, then Copy the text or open an SMS or email draft. Nothing sends by itself. |
