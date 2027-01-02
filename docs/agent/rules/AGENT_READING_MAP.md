@@ -52,7 +52,7 @@ larger than every source file in the project:
 | `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,361 | `rg` it for one platform or finding |
-| `src/components/README.md` | 131,534 | `rg` it for the component name |
+| `src/components/README.md` | 131,788 | `rg` it for the component name |
 | `src/domain/README.md` | 53,945 | `rg` it for the module name |
 | `scripts/README.md` | 53,370 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
