@@ -276,6 +276,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `pairingComparisonMatrix/ComparisonTableSection.tsx` | The compared-pairings table: expandable rows, filters and the action that loads a pairing in the logger. |
 | `pairingComparisonMatrix/GoalFinderPanel.tsx` | The goal finder panel: target variety, COI limit, carrier-free filter and ranked best pairs for the goal. |
 | `pairingComparisonMatrix/PairingComparisonMatrixHeader.tsx` | The matrix header with the anchor role toggle and the Compare / Goal Finder mode switch. |
+| `pairingComparisonMatrix/README.md` | The pairing comparison matrix parts: the header, controls, candidate picker, summary, table, goal finder, host, shared types and index, its data owner, its module id and its import rules. |
 | `FounderAndHeritabilityPanel.tsx` | Founder contribution and trait heritability readouts. |
 | `GrowthAndSurvivalLab.tsx` | Weight-gain and litter-survival charts. |
 | `GrowthAndSurvivalScreen.tsx` | Dedicated page wrapper for `GrowthAndSurvivalLab` with back-to-breeding navigation and page heading. |
