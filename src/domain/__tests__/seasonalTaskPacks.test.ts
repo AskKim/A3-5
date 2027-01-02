@@ -80,7 +80,7 @@ describe('seasonalTaskPacks (WO-31)', () => {
   it('computes dueDateIso across year/month boundaries with strict Date.UTC math', () => {
     const plan = planSeasonalPackTasks('winter-freeze', [], 'Rabbit', '2026-12-30');
     const byOffset2 = plan.toCreate.find((t) => t.title === 'Stock extra dry straw bedding');
-    const byOffset5 = plan.toCreate.find((t) => t.title === 'Review winter kindling nestbox liners');
+    const byOffset5 = plan.toCreate.find((t) => t.title === 'Review winter birthing nestbox liners');
     expect(byOffset2?.dueDateIso).toBe('2027-01-01');
     expect(byOffset5?.dueDateIso).toBe('2027-01-04');
   });

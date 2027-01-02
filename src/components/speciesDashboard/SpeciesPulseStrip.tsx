@@ -137,8 +137,6 @@ export function SpeciesPulseStrip({
 
       {healthWatchPanel}
 
-          </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 lg:flex-1 lg:min-w-0 max-w-full">
             {isAppRouteEnabled('bench') && (
             <button

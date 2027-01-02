@@ -314,6 +314,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/milestones.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/animalEditorGuards.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
+- `src/domain/models/barnClimate.ts` — `pedigree-domain` — UI-free barn temperature log and user-set alert threshold record types.
 - `src/domain/models/breedingDateRules.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/breedingOutcomePatch.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/models/clientRecords.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
@@ -883,7 +884,8 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/domain/transferPacket.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/qrCardDeepLink.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/compareTwoAnimals.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
-- `src/domain/seasonalTaskPacks.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
+- `src/domain/seasonalTaskPacks.ts` — `pedigree-domain` — Optional species-neutral seasonal checklist packs with editable items and duplicate-aware task planning.
+- `src/domain/barnClimate.ts` — `pedigree-domain` — Pure barn temperature log normalization and user-set high/low alert evaluator with no built-in thresholds.
 - `src/domain/calendarFilters.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/feedRecallImpact.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.
 - `src/domain/benchSession.ts` — `pedigree-domain` — Pedigree domain module added by the AI Studio sync.

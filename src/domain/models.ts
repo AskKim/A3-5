@@ -26,6 +26,11 @@ export * from './models/ledgerAndModules';
 export * from './models/speciesPresets';
 export * from './models/speciesAgeBounds';
 export * from './models/helpers';
+export type {
+  BarnTemperatureAlertThresholds,
+  BarnTemperatureLog,
+  BarnTemperatureUnit,
+} from './models/barnClimate';
 export * from './barnSitterSheet';
 export * from './fullBinderPack';
 

@@ -331,8 +331,7 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                             </span>
                             {' '}&middot; {item.subtitle}
                           </div>
-                        </div>
-                      </div>
+                        </button>
 
                       <button
                         type="button"
@@ -351,7 +350,8 @@ export function HomeWeekAheadAgenda({ v }: { v: HomeWeekAheadAgendaProps }): Rea
                         Open {item.species}
                       </button>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
                 )}
               </div>

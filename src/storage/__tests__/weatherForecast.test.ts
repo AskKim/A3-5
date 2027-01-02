@@ -320,6 +320,32 @@ describe('fetchWeeklyWeatherForecast', () => {
     expect(result.message).toMatch(/Pause App Updates is on/);
   });
 
+  it('makes zero network calls while offline or while Pause App Updates is on', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    setNavigatorOnline(false);
+    await searchWeatherLocations('Willow');
+    await fetchWeeklyWeatherForecast({
+      latitude: 44.5,
+      longitude: -72.9,
+      locationLabel: 'Copper Creek',
+      forceRefresh: true,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    setNavigatorOnline(true);
+    setManualOfflineMode(true);
+    await searchWeatherLocations('Willow');
+    await fetchWeeklyWeatherForecast({
+      latitude: 44.5,
+      longitude: -72.9,
+      locationLabel: 'Copper Creek',
+      forceRefresh: true,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('parses a live payload, clamps precipitation and caches the result', async () => {
     vi.stubGlobal(
       'fetch',

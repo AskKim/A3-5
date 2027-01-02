@@ -424,7 +424,7 @@ Choices about the counts, controls and doors on the Dashboard hub.
 - **done when:** The Dashboard Kindlings count and the Breeding ledger agree in the way you chose.
 - **note:** Raised by the 2026-12-22 Dashboard hub keeper walk (WALK-DASHBOARD-1).
 - **evidence:**
-  - `src/components/speciesDashboard/SpeciesPulseStrip.tsx` :: {activeGestations.length} active
+  - `src/components/speciesDashboard/SpeciesPulseStrip.tsx` :: {activeGestations.length}
 
 ### Decide whether the Dashboard remembers the Tasks Open / Done choice
 
