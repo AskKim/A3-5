@@ -148,4 +148,9 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   cages: ['dashboard', 'herd', 'bench', 'breeding'],
   // The Scoped Cache Reset panel is mounted inside the Developer page's cache recovery card.
   'scoped-cache-reset': ['development'],
+  // The buyer showcase reads for-sale herd stock, the species hub's breed and variety names and
+  // the animal photos; the show-day booth reads show records, the hang-tags read cages and feed,
+  // and the pedigree preview, welcome booklet and reserve handoff read pedigree, economics and
+  // the CRM buyer records.
+  'for-sale': ['herd', 'pedigree', 'crm', 'shows', 'bench', 'qr-codes', 'feed', 'economics'],
 });

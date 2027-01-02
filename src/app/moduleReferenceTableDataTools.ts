@@ -157,4 +157,15 @@ export const ADMIN_MODULE_REFERENCE_TOOLS_ROWS = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `vet-visit-packet` ACTIVE in src/app/moduleHiderIds.ts. While hidden the animal profile omits the Vet Visit Packet button; Pedigree, Print or save PDF, Birth Certificate, Edit and the Weights & Care Journal stay, and the button module is stubbed out of the keeper build.',
   },
+  'for-sale': {
+    id: 'for-sale',
+    title: 'For Sale Showcase',
+    summary:
+      'A buyer-facing booth and its printables: the read-only Buyer Showcase View opened from for-sale herd stock or a show day, the offline Showcase (.html) twin, the 4-Up and 6-Up cutout hang-tags and the two-page New-Owner Welcome Booklet. Asking price, coat genotypes and the 3-generation pedigree preview are each off until the keeper turns them on.',
+    suite: null,
+    evidence: 'untested',
+    hideEffect: 'launcher',
+    hideNote:
+      'No route yet; registered with defaultStatus hidden (T4-02). While hidden Herd and Shows keep their own actions but lose Open Buyer Showcase View, the batch print panel loses the hang-tag layouts, and the animal profile, herd sale actions and the complete-sale dialog lose Print New-Owner Welcome Booklet; the showcase, hang-tag and booklet modules are stubbed out of the keeper build. Nothing private is ever printed: purchase cost, cull remarks, health notes, buyer records and non-sale animals stay out of every buyer page.',
+  },
 } as const satisfies Readonly<Record<string, ModuleReference>>;
