@@ -87,13 +87,20 @@ export function useReportsScreen({
 
   const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
+  // T3-08a: report cards leave with the module that owns them.
+  const economicsEnabled = isAppRouteEnabled('economics');
+  const crmEnabled = isAppRouteEnabled('crm');
+  const cagesEnabled = isAppRouteEnabled('cages');
+  const binderEnabled = isAppRouteEnabled('binder');
   const catalogEntries = useMemo(() => {
     if (!selectedSpeciesProfile) return [];
     return buildReportCatalogForSpecies(selectedSpeciesProfile, {
       youth4hBooksEnabled,
       youthFfaBooksEnabled,
+      economicsEnabled,
+      crmEnabled,
     });
-  }, [selectedSpeciesProfile, youth4hBooksEnabled, youthFfaBooksEnabled]);
+  }, [selectedSpeciesProfile, youth4hBooksEnabled, youthFfaBooksEnabled, economicsEnabled, crmEnabled]);
 
   const categories = useMemo(() => collectReportCategories(catalogEntries), [catalogEntries]);
   const filteredCatalogEntries = useMemo(
@@ -277,6 +284,8 @@ export function useReportsScreen({
     onOpenAnimal,
     isInvertedDateRange,
     hasActiveFilters,
+    cagesEnabled,
+    binderEnabled,
     weightUnitShortLabel,
     exportScopeNote,
     handleSelectSpecies,

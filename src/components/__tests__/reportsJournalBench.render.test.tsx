@@ -62,13 +62,31 @@ describe('ReportsScreen', () => {
       />
     );
 
-    expect(document.body.textContent).toMatch(/27 reports · Unit: Pounds & Oz/);
+    // `economics` and `crm` are hidden by default, so their report cards stay out of the catalog.
+    expect(document.body.textContent).toMatch(/24 reports · Unit: Pounds & Oz/);
+    expect(document.body.textContent).not.toMatch(/Economics & P&L|Buyer Waitlist/i);
     expect(document.body.textContent).not.toMatch(/4-H|FFA/i);
     expect(document.body.textContent).not.toContain('lbs_oz');
     expect(screen.getAllByText('Rabbit Roster Report').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Goat' }));
     expect(document.body.textContent).toMatch(/Goat Only/);
+  });
+
+  it('shows the economics and CRM report cards when their modules are active', () => {
+    setSandboxModuleOverride('economics', 'active');
+    setSandboxModuleOverride('crm', 'active');
+    render(
+      <ReportsScreen
+        snapshot={snapshot}
+        activeSpeciesName={speciesName}
+        speciesProfiles={snapshot.speciesProfiles}
+      />
+    );
+
+    expect(document.body.textContent).toMatch(/27 reports · Unit: Pounds & Oz/);
+    expect(document.body.textContent).toMatch(/Economics & P&L/);
+    expect(document.body.textContent).toMatch(/Buyer Waitlist/);
   });
 
   it.each([195, 98])(
@@ -89,7 +107,7 @@ describe('ReportsScreen', () => {
 
         const directory = screen.getByRole('region', { name: `${speciesName} Reports Directory` });
         const rows = within(directory).getAllByRole('button');
-        expect(rows.length).toBe(27);
+        expect(rows.length).toBe(24);
         for (const row of rows) {
           // The row wraps its icon, text and chevron; the text column can wrap below the icon.
           expect(row.className).toContain('flex-wrap');
