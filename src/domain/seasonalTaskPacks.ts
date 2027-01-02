@@ -156,6 +156,42 @@ export function editSeasonalPackItem(
   };
 }
 
+/** User-edited item titles per pack, by index into the pack's items. Absent means the default titles. */
+export type SeasonalPackEdits = Partial<Record<SeasonalPackId, string[]>>;
+
+/** Keeps only known pack ids, valid titles and real changes; anything else is dropped. */
+export function normalizeSeasonalPackEdits(raw: unknown): SeasonalPackEdits {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const source = raw as Record<string, unknown>;
+  const out: SeasonalPackEdits = {};
+  for (const pack of SEASONAL_TASK_PACKS) {
+    const list = source[pack.id];
+    if (!Array.isArray(list)) continue;
+    const titles = pack.items.map((item, index) => {
+      const value = list[index];
+      const clean = typeof value === 'string' ? value.replace(/[\r\n]+/g, ' ').slice(0, 120).trim() : '';
+      return clean || item.title;
+    });
+    if (titles.some((title, index) => title !== pack.items[index].title)) out[pack.id] = titles;
+  }
+  return out;
+}
+
+/** Returns the pack with the user's saved title edits applied. */
+export function applySeasonalPackEdits(
+  pack: SeasonalPackDef,
+  edits?: SeasonalPackEdits
+): SeasonalPackDef {
+  const titles = edits?.[pack.id];
+  if (!titles) return pack;
+  return {
+    ...pack,
+    items: pack.items.map((item, index) =>
+      titles[index] ? { ...item, title: titles[index] } : item
+    ),
+  };
+}
+
 export function planSeasonalPackTasks(
   packId: SeasonalPackId,
   existingTasks: ReadonlyArray<Pick<WorkspaceTask, 'title' | 'species' | 'completed'>>,
