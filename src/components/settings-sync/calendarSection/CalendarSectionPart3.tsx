@@ -85,6 +85,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
             </label>
             <label className="flex items-start gap-2 text-xs text-[var(--workspace-ink)] sm:col-span-2">
               <input
+                id="calendar-import-no-code-toggle"
                 type="checkbox"
                 checked={calendarImport.titlesHaveNoSpeciesCode}
                 onChange={(e) =>
@@ -123,7 +124,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
           </div>
           <div className="pt-1 space-y-1.5">
             <div className={`text-xs ${CLASSES.c}`}>
-              Use a calendar file (.ics)
+              Use a calendar file (.ics or .cal)
             </div>
             <p className={`text-xs ${CLASSES.r}`}>
               To get a file out of Google Calendar: open Google Calendar settings → Export and
@@ -135,7 +136,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
             onClick={() => openCalendarImport()}
             className={`${CLASSES.g} ${CLASSES.F} border ${CLASSES.z} font-semibold`}
           >
-            Review a calendar file (.ics)…
+            Review a calendar file (.ics or .cal)…
           </button>
 
           <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
@@ -173,6 +174,16 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
           breedings={snapshot.breedings}
           onDeleteTask={deleteCalendarTask}
           onDeleteTasks={deleteCalendarTasks}
+          onOpenCalendarSettings={() => {
+            setCalendarImportOpen(false);
+            setCalendarImportSample(undefined);
+            setCalendarImportEvents(undefined);
+            window.setTimeout(() => {
+              const toggle = document.getElementById('calendar-import-no-code-toggle');
+              toggle?.scrollIntoView?.({ block: 'center' });
+              toggle?.focus();
+            }, 0);
+          }}
         />
 
       </div>

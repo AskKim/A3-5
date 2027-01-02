@@ -189,6 +189,8 @@ const PAIRING_VERBS = /\b(?:bred|breed|bread|mated|covered|served|servicing)\b/i
 const PAIR_SEPARATOR = /\s+(?:x|×|cross|to|with)\s+/i;
 /** Without a species code only a standalone x between two names counts (CAL-UNPREFIXED-1). */
 const UNPREFIXED_PAIR_SEPARATOR = /\s+[x×]\s+/i;
+/** A trailing `[Species]` tag, as the app's own calendar export writes it (`… [Rabbit]`). */
+const TRAILING_SPECIES_BRACKET = /\s*\[([^[\]]+)\]\s*$/;
 const CODE_PREFIX = /^\s*([A-Za-z0-9]{2,3})\s*[-–—:.)]*\s+(.*)$/;
 /**
  * A title that opens with the verb instead of a species code: `Bred - Daisy x Buck`, `bred A x B`,
@@ -602,9 +604,22 @@ export function matchCalendarEvents(params: {
       return;
     }
 
+    // T2-04a: a trailing `[Species]` tag (the app's own export writes `… [Rabbit]`) names the
+    // species in a multi-species workspace, and is stripped before the pairing title is read.
+    const bracketMatch = TRAILING_SPECIES_BRACKET.exec(event.summary);
+    const bracketName = bracketMatch ? bracketMatch[1].trim().toLowerCase() : '';
+    const bracketSpecies = bracketName
+      ? (speciesNames.find((name) => name.toLowerCase() === bracketName) ??
+        herdSpecies.find((name) => name.toLowerCase() === bracketName) ??
+        '')
+      : '';
+    const titleForParse =
+      bracketSpecies && bracketMatch
+        ? event.summary.slice(0, event.summary.length - bracketMatch[0].length)
+        : event.summary;
     // The first word may be the verb rather than a code — `Bred - Daisy x Buck` is how a keeper's own
     // calendar reads. A recognized code, when the title has one, still decides the species.
-    const parts = parseCalendarEventTitle(event.summary);
+    const parts = parseCalendarEventTitle(titleForParse);
     if (!parts) {
       rows.push({
         ...base,
@@ -624,7 +639,10 @@ export function matchCalendarEvents(params: {
       // exactly as before.
       const codedSpecies =
         speciesNames.find((name) => speciesCodeFor(settings, name) === parts.code) || '';
-      speciesName = codedSpecies || fallbackSpecies;
+      // Strict order (T2-04a): assigned leading code first, then a trailing `[Species]` tag. A
+      // wrong code keeps its code-unassigned skip unless the keeper turned the no-code pick on.
+      speciesName =
+        codedSpecies || bracketSpecies || (settings.titlesHaveNoSpeciesCode ? fallbackSpecies : '');
       if (!speciesName) {
         rows.push({
           ...base,
@@ -637,6 +655,9 @@ export function matchCalendarEvents(params: {
         });
         return;
       }
+    } else if (bracketSpecies) {
+      // T2-04a: a trailing `[Species]` tag settles the species before the herd animals are tried.
+      speciesName = bracketSpecies;
     } else {
       // CAL-UNPREFIXED-1: with no prefix, settle the species from the animals themselves. When one
       // name matches the herd and the other is missing, the matched side still settles the species

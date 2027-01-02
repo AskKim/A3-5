@@ -172,6 +172,9 @@ export function SpeciesEditorFormFields({
                 value={calendarCode}
                 onChange={(e) => setCalendarCode(e.target.value.toUpperCase())}
                 placeholder="ABC"
+                autoCorrect="off"
+                autoCapitalize="characters"
+                spellCheck={false}
                 className="w-24 min-h-[38px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono uppercase"
               />
               <p className={`text-[11px] ${MUTED_TEXT_CLASS} leading-relaxed`}>

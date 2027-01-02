@@ -133,11 +133,61 @@ describe('CalendarImportModal remaining paths', () => {
 
     fireEvent.change(input, { target: { files: [new File([''], 'empty.ics', { type: 'text/calendar' })] } });
     expect(
-      await screen.findByText('“empty.ics” is not a calendar export, so pick a .ics calendar file from your calendar app.')
+      await screen.findByText('“empty.ics” is not a calendar export, so pick a .ics or .cal calendar file from your calendar app.')
     ).toBeTruthy();
 
     fireEvent.change(input, { target: { files: [] } });
-    expect(screen.getByText(/Pick a .ics export/)).toBeTruthy();
+    expect(screen.getByText(/Pick a .ics or .cal export/)).toBeTruthy();
+  });
+
+  it('opens a .cal file and a renamed file with VCALENDAR text, and refuses a non-calendar file (T2-04a)', async () => {
+    const { container } = render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+      />
+    );
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input.accept).toContain('.cal');
+
+    fireEvent.change(input, {
+      target: { files: [new File([ICS], 'phone.cal', { type: '' })] },
+    });
+    await waitFor(() => expect(document.body.textContent).toContain('2 entries in phone.cal'));
+
+    fireEvent.change(input, {
+      target: { files: [new File([ICS], 'renamed-download.txt', { type: 'text/plain' })] },
+    });
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('2 entries in renamed-download.txt')
+    );
+
+    fireEvent.change(input, {
+      target: { files: [new File(['plain notes'], 'notes.txt', { type: 'text/plain' })] },
+    });
+    expect(
+      await screen.findByText('“notes.txt” is not a calendar export, so pick a .ics or .cal calendar file from your calendar app.')
+    ).toBeTruthy();
+  });
+
+  it('offers a Settings link when no-code pairing titles cannot settle their species (T2-04a)', async () => {
+    const onOpenCalendarSettings = vi.fn();
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialEvents={[{ id: 'u1', summary: 'Bred - New Buck x New Dam', dateIso: '2026-12-01' }]}
+        onOpenCalendarSettings={onOpenCalendarSettings}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Open Calendar import settings' }));
+    expect(onOpenCalendarSettings).toHaveBeenCalledTimes(1);
   });
 
   it('reports a file read rejection and a read timeout, and ignores stale reads', async () => {
@@ -156,7 +206,7 @@ describe('CalendarImportModal remaining paths', () => {
     Object.defineProperty(rejects, 'text', { value: () => Promise.reject(new Error('read failed')) });
     fireEvent.change(input, { target: { files: [rejects] } });
     expect(
-      await screen.findByText('Could not read “bad.ics”. Choose another calendar file, or check that this one is a .ics export.')
+      await screen.findByText('Could not read “bad.ics”. Choose another calendar file, or check that this one is a .ics or .cal export.')
     ).toBeTruthy();
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });

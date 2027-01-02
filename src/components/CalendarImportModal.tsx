@@ -82,6 +82,8 @@ interface CalendarImportModalProps {
   onDeleteTask?: (taskId: string) => Promise<void> | void;
   /** Deletes the outdated tasks in one store write; when absent the review deletes them one by one. */
   onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
+  /** Jumps to the Settings species-code option from the skipped-titles summary (T2-04a). */
+  onOpenCalendarSettings?: () => void;
   /**
    * A sentence to show at the top when there is nothing to review yet — the Settings sample in a
    * workspace that cannot match anything names the missing species code and where to set it.
@@ -103,6 +105,7 @@ export function CalendarImportModal({
   todayIso,
   onDeleteTask,
   onDeleteTasks,
+  onOpenCalendarSettings,
   notice,
 }: CalendarImportModalProps) {
   const today = todayIso ?? todayDateIso();
@@ -387,11 +390,6 @@ export function CalendarImportModal({
     setClearMessage('');
     setEmptyCalendarKind(null);
     setSourceEvents([]);
-    if (!/\.ics$/i.test(file.name) && !/^text\/calendar$/i.test(file.type.trim())) {
-      setReadBusy(null);
-      setReadError(`“${safeName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`);
-      return;
-    }
     if (file.size > MAX_ICS_FILE_BYTES) {
       setReadBusy(null);
       setReadError(icsRefusal(safeName, 'is over the 2 MB calendar file limit.'));
@@ -431,7 +429,7 @@ export function CalendarImportModal({
       setReadError(
         timedOut
           ? `“${safeName}” took too long to read. Choose the calendar file again.`
-          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is a .ics export.`
+          : `Could not read “${safeName}”. Choose another calendar file, or check that this one is a .ics or .cal export.`
       );
     } finally {
       if (timer !== undefined) clearTimeout(timer);
@@ -442,6 +440,6 @@ export function CalendarImportModal({
   if (!open) return null;
 
   return renderCalendarImportDialog(
-    dialogRef, onClose, notice, dateWindow, setDateWindow, recentWindow, widerWindow, sourceEvents, leftOutMessage, leftOutEvents, outdatedTasks, onDeleteTask, onDeleteTasks, clearBusy, clearConfirmOpen, setClearConfirmOpen, setClearBusy, setClearMessage, clearMessage, fileInputRef, readBusy, readFile, readError, fileName, applyMessage, emptyCalendarKind, rows, pendingRows, skippedRows, showAll, setShowAll, unknownAnimalNames, animals, animalsById, picks, savedMatchByEvent, choices, setChoices, setPicks, taskPlans, onCreateBreedings, applyBusy, applyConfirmed
+    dialogRef, onClose, onOpenCalendarSettings, notice, dateWindow, setDateWindow, recentWindow, widerWindow, sourceEvents, leftOutMessage, leftOutEvents, outdatedTasks, onDeleteTask, onDeleteTasks, clearBusy, clearConfirmOpen, setClearConfirmOpen, setClearBusy, setClearMessage, clearMessage, fileInputRef, readBusy, readFile, readError, fileName, applyMessage, emptyCalendarKind, rows, pendingRows, skippedRows, showAll, setShowAll, unknownAnimalNames, animals, animalsById, picks, savedMatchByEvent, choices, setChoices, setPicks, taskPlans, onCreateBreedings, applyBusy, applyConfirmed
   );
 }

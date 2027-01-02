@@ -722,6 +722,10 @@ export function ImportExportHubScreen({
         breedings={snapshot.breedings}
         onDeleteTask={deleteCalendarTask}
         onDeleteTasks={deleteCalendarTasks}
+        onOpenCalendarSettings={() => {
+          stateProps.c.onClose();
+          onOpenSettings();
+        }}
       />
     </div>
   );

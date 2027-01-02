@@ -73,7 +73,7 @@ function openDialog() {
 }
 
 function pickFile(file: File) {
-  const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+  const input = screen.getByLabelText(/Calendar file \(\.ics, \.cal\)/) as HTMLInputElement;
   fireEvent.change(input, { target: { files: [file] } });
   return input;
 }
@@ -113,7 +113,7 @@ describe('CalendarImportModal seed limits', () => {
       />
     );
     expect(screen.getByRole('alert').textContent).toContain(
-      '“Sample calendar” is over the 2 MB calendar file limit. Pick a smaller .ics file.'
+      '“Sample calendar” is over the 2 MB calendar file limit. Pick a smaller .ics or .cal file.'
     );
   });
 
@@ -197,7 +197,7 @@ describe('CalendarImportModal file reads', () => {
     });
     pickFile(big);
     expect(
-      await screen.findByText('“big.ics” is over the 2 MB calendar file limit. Pick a smaller .ics file.')
+      await screen.findByText('“big.ics” is over the 2 MB calendar file limit. Pick a smaller .ics or .cal file.')
     ).toBeTruthy();
 
     const broken = new File([''], 'broken.ics', { type: 'text/calendar' });
@@ -207,7 +207,7 @@ describe('CalendarImportModal file reads', () => {
     pickFile(broken);
     expect(
       await screen.findByText(
-        'Could not read “broken.ics”. Choose another calendar file, or check that this one is a .ics export.'
+        'Could not read “broken.ics”. Choose another calendar file, or check that this one is a .ics or .cal export.'
       )
     ).toBeTruthy();
   });
@@ -280,7 +280,7 @@ describe('CalendarImportModal file reads', () => {
   it('does nothing when the picker change carries no file', async () => {
     render(<Harness />);
     await openDialog();
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics, \.cal\)/) as HTMLInputElement;
     fireEvent.change(input, { target: { files: [] } });
     expect(screen.queryByText(/Reading /)).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();

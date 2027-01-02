@@ -23,7 +23,7 @@ import { ModuleBadge } from '@/src/components/ModuleBadgeInspectorHost';
 import { MAX_ICS_EVENTS, MAX_ICS_LINES, type CalendarImportApplyRow, type CalendarImportPlan, type CalendarImportSkippedRow, type EmptyCalendarKind, type ManualPick } from './shared';
 
 export function icsRefusal(fileName: string, problem: string): string {
-  return `“${fileName}” ${problem} Pick a smaller .ics file.`;
+  return `“${fileName}” ${problem} Pick a smaller .ics or .cal file.`;
 }
 
 export function icsTextCapRefusal(text: string, fileName: string): string | null {
@@ -74,6 +74,7 @@ const ROW_BETWEEN = `flex flex-wrap ${IC} justify-between gap-2`;
 export default (
   dialogRef: RefObject<HTMLDivElement | null>,
   onClose: () => void,
+  onOpenCalendarSettings: (() => void) | undefined,
   notice: string | undefined,
   dateWindow: CalendarImportDateWindow,
   setDateWindow: Dispatch<SetStateAction<CalendarImportDateWindow>>,
@@ -145,6 +146,13 @@ export default (
   // With no pairing rows the old "0 matched · 0 ready · N skipped" line read like the app had
   // failed. Say what was read and why each kind of title stayed behind instead (CAL-UNPREFIXED-1).
   const noPairingSummaryLines: string[] = [];
+  const hasSpeciesNotSettled = rows.some(
+    (row) =>
+      row.status === 'species-unknown' &&
+      row.skipKind !== 'two-species' &&
+      row.skipKind !== 'code-unassigned' &&
+      !row.speciesCode
+  );
   if (pendingRows.length === 0 && rows.length > 0) {
     const counts = {
       missingTitle: 0,
@@ -403,13 +411,13 @@ export default (
 
         <div className={`flex flex-wrap ${IC} gap-2`}>
           <label htmlFor="calendar-import-file" className="sr-only">
-            Calendar file (.ics)
+            Calendar file (.ics, .cal)
           </label>
           <input
             ref={fileInputRef}
             id="calendar-import-file"
             type="file"
-            accept=".ics,text/calendar"
+            accept=".ics,.cal,text/calendar"
             tabIndex={-1}
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -427,7 +435,7 @@ export default (
             Choose calendar file
           </button>
           <span className={MUTED_11}>
-            Pick a .ics export from your calendar app.
+            Pick a .ics or .cal export from your calendar app.
           </span>
         </div>
 
@@ -448,7 +456,7 @@ export default (
         {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length === 0 && rows.length === 0 && (
           <p role="status" className={SEMIBOLD_11}>
             {emptyCalendarKind === 'not-calendar'
-              ? `“${fileName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`
+              ? `“${fileName}” is not a calendar export, so pick a .ics or .cal calendar file from your calendar app.`
               : `“${fileName}” is a calendar file with no events, so pick a calendar file that has events.`}
           </p>
         )}
@@ -483,6 +491,15 @@ export default (
                   {noPairingSummaryLines.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
+                  {hasSpeciesNotSettled && onOpenCalendarSettings && (
+                    <button
+                      type="button"
+                      onClick={onOpenCalendarSettings}
+                      className={`mt-1 min-h-11 px-3 rounded-lg border ${WB} text-xs ${FS}`}
+                    >
+                      Open Calendar import settings
+                    </button>
+                  )}
                 </div>
               )}
               {unknownAnimalNames.length > 0 && (

@@ -455,6 +455,15 @@ export function useSpeciesEditorForm({
       return;
     }
 
+    // T2-04a: a code another species already owns blocks Save with an inline message, instead of
+    // closing the form and quietly dropping the keeper's code.
+    if (showCalendarCode && cleanedCalendarCode.length >= 2 && heldCodeOwner) {
+      setErrorMsg(
+        `Calendar code ${cleanedCalendarCode} is already used by ${heldCodeOwner}. Pick a different code.`
+      );
+      return;
+    }
+
     if (customFields.length > 0) {
       const nextErrors: Record<string, string> = {};
       for (const field of customFields) {

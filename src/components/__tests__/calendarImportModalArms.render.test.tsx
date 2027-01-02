@@ -145,7 +145,7 @@ describe('CalendarImportModal file refusals', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
-      'Could not read “broken.ics”. Choose another calendar file, or check that this one is a .ics export.'
+      'Could not read “broken.ics”. Choose another calendar file, or check that this one is a .ics or .cal export.'
     );
   });
 
@@ -165,7 +165,7 @@ describe('CalendarImportModal file refusals', () => {
 
     fireEvent.change(input, { target: { files: [oversized] } });
     expect((await screen.findByRole('alert')).textContent).toBe(
-      '“huge.ics” is over the 2 MB calendar file limit. Pick a smaller .ics file.'
+      '“huge.ics” is over the 2 MB calendar file limit. Pick a smaller .ics or .cal file.'
     );
     expect(oversizedText).not.toHaveBeenCalled();
     expect(screen.queryByRole('button', { name: /Create \d+ pairing/ })).toBeNull();
@@ -186,7 +186,7 @@ describe('CalendarImportModal file refusals', () => {
     fireEvent.change(input, { target: { files: [heavy] } });
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        '“heavy.ics” has over 1,000 events, so it was not opened. Pick a smaller .ics file.'
+        '“heavy.ics” has over 1,000 events, so it was not opened. Pick a smaller .ics or .cal file.'
       )
     );
     expect(screen.queryByRole('button', { name: /Create \d+ pairing/ })).toBeNull();

@@ -87,7 +87,7 @@ function Harness({ sampleSeed }: { sampleSeed?: string }) {
           setOpen(true);
         }}
       >
-        Review a calendar file (.ics)…
+        Review a calendar file (.ics or .cal)…
       </button>
       <button
         type="button"
@@ -114,7 +114,7 @@ function Harness({ sampleSeed }: { sampleSeed?: string }) {
 }
 
 function openFromTheButton() {
-  const opener = screen.getByRole('button', { name: 'Review a calendar file (.ics)…' });
+  const opener = screen.getByRole('button', { name: 'Review a calendar file (.ics or .cal)…' });
   opener.focus();
   fireEvent.click(opener);
   return opener;
@@ -389,7 +389,7 @@ describe('CalendarImportModal', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-    fireEvent.click(screen.getByRole('button', { name: 'Review a calendar file (.ics)…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Review a calendar file (.ics or .cal)…' }));
     await screen.findByRole('dialog');
     expect(screen.queryByText(/3 entries/)).toBeNull();
     expect(document.body.textContent).not.toContain('Sample calendar');
@@ -491,8 +491,11 @@ describe('CalendarImportModal', () => {
       <CalendarImportModal
         open
         onClose={vi.fn()}
-        speciesProfiles={profiles}
-        animals={animals}
+        speciesProfiles={[...profiles, makeSpeciesProfile('Goat')]}
+        animals={[
+          ...animals,
+          createEmptyAnimal({ id: 'g-doe', name: 'Willow', species: 'Goat', sex: 'Female' }),
+        ]}
         settings={settings}
         todayIso="2026-12-16"
         onCreateBreedings={onCreateBreedings}
@@ -527,8 +530,11 @@ describe('CalendarImportModal', () => {
       <CalendarImportModal
         open
         onClose={vi.fn()}
-        speciesProfiles={profiles}
-        animals={animals}
+        speciesProfiles={[...profiles, makeSpeciesProfile('Goat')]}
+        animals={[
+          ...animals,
+          createEmptyAnimal({ id: 'g-doe', name: 'Willow', species: 'Goat', sex: 'Female' }),
+        ]}
         settings={settings}
         initialEvents={[
           { id: 'k-skip', summary: 'Bred - Copper Creek Buck x Dasey', dateIso: '2026-12-05' },
@@ -686,7 +692,7 @@ describe('CalendarImportModal', () => {
           resolveText = resolve;
         }),
     });
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics, \.cal\)/) as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file] } });
     expect(screen.getByText(/Reading long-export\.ics/)).toBeTruthy();
     expect(screen.queryByText(/is not a calendar export|is a calendar file with no events/)).toBeNull();
@@ -697,27 +703,32 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
   });
 
-  it('refuses a non-.ics pick before reading and sanitizes its name', async () => {
+  it('sniffs a renamed calendar file by its VCALENDAR text and refuses a non-calendar pick, sanitizing its name', async () => {
     render(<Harness />);
     openFromTheButton();
     await screen.findByRole('dialog');
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
-    const file = new File([ICS], 'C:\\secret\\notes.txt', { type: 'text/plain' });
-    const read = vi.spyOn(file, 'text');
-    fireEvent.change(input, { target: { files: [file] } });
+    const input = screen.getByLabelText(/Calendar file \(\.ics, \.cal\)/) as HTMLInputElement;
+
+    const plain = new File(['this file is not a calendar at all'], 'C:\\secret\\notes.txt', { type: 'text/plain' });
+    const read = vi.spyOn(plain, 'text');
+    fireEvent.change(input, { target: { files: [plain] } });
     expect(
       await screen.findByText(
-        '“C:secretnotes.txt” is not a calendar export, so pick a .ics calendar file from your calendar app.'
+        '“C:secretnotes.txt” is not a calendar export, so pick a .ics or .cal calendar file from your calendar app.'
       )
     ).toBeTruthy();
-    expect(read).not.toHaveBeenCalled();
+    expect(read).toHaveBeenCalled();
+
+    const renamed = new File([ICS], 'phone-export.txt', { type: 'text/plain' });
+    fireEvent.change(input, { target: { files: [renamed] } });
+    await waitFor(() => expect(document.body.textContent).toContain('3 entries'));
   });
 
   it('says a file that is not a calendar export, instead of going blank', async () => {
     render(<Harness />);
     openFromTheButton();
     await screen.findByRole('dialog');
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics, \.cal\)/) as HTMLInputElement;
     fireEvent.change(input, {
       target: {
         files: [new File(['this file is not a calendar at all'], 'notes-renamed.ics', { type: 'text/calendar' })],
@@ -725,7 +736,7 @@ describe('CalendarImportModal', () => {
     });
     await waitFor(() => expect(document.body.textContent).toContain('notes-renamed.ics'));
     expect(document.body.textContent).toContain(
-      '“notes-renamed.ics” is not a calendar export, so pick a .ics calendar file from your calendar app.'
+      '“notes-renamed.ics” is not a calendar export, so pick a .ics or .cal calendar file from your calendar app.'
     );
   });
 
@@ -751,7 +762,7 @@ describe('CalendarImportModal', () => {
         onCreateBreedings={onCreateBreedings}
       />
     );
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics, \.cal\)/) as HTMLInputElement;
     fireEvent.change(input, {
       target: {
         files: [new File([icsText], 'calendar-defects.ics', { type: 'text/calendar' })],
@@ -795,7 +806,7 @@ describe('CalendarImportModal', () => {
         onCreateBreedings={vi.fn(async () => 3)}
       />
     );
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics, \.cal\)/) as HTMLInputElement;
     fireEvent.change(input, {
       target: {
         files: [new File([icsText], 'calendar-defects.ics', { type: 'text/calendar' })],
