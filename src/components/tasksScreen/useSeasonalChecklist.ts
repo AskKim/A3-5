@@ -15,9 +15,12 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   SEASONAL_TASK_PACKS,
+  applySeasonalPackEdits,
   editSeasonalPackItem,
+  normalizeSeasonalPackEdits,
   planSeasonalPackTasks,
   type SeasonalPackDef,
+  type SeasonalPackEdits,
   type SeasonalPackId,
 } from '../../domain/seasonalTaskPacks';
 import type { useActionNotice } from '@utils/useActionNotice';
@@ -29,10 +32,14 @@ export function useSeasonalChecklist(
   todayIso: string,
   onSaveTask: TasksScreenProps['onSaveTask'],
   actionNotice: ReturnType<typeof useActionNotice>,
+  savedEdits?: SeasonalPackEdits,
+  onSaveEdits?: (edits: SeasonalPackEdits) => void | Promise<unknown>,
 ) {
   const [seasonalMenuOpen, setSeasonalMenuOpen] = useState(false);
   const [selectedPackId, setSelectedPackId] = useState<SeasonalPackId | null>(null);
-  const [editedPack, setEditedPack] = useState<SeasonalPackDef | null>(null);
+  const [packEdits, setPackEdits] = useState<SeasonalPackEdits>(() =>
+    normalizeSeasonalPackEdits(savedEdits)
+  );
   const [seasonalBusy, setSeasonalBusy] = useState(false);
   const [seasonalMessage, setSeasonalMessage] = useState('');
   const seasonalBusyRef = useRef(false);
@@ -46,11 +53,17 @@ export function useSeasonalChecklist(
   );
   const selectedSeasonalPack = useMemo(() => {
     const base = visibleSeasonalPacks.find((pack) => pack.id === selectedPackId) ?? null;
-    return base && editedPack?.id === base.id ? editedPack : base;
-  }, [visibleSeasonalPacks, selectedPackId, editedPack]);
+    return base ? applySeasonalPackEdits(base, packEdits) : null;
+  }, [visibleSeasonalPacks, selectedPackId, packEdits]);
   const updateSeasonalPackItem = (index: number, title: string) => {
     if (!selectedSeasonalPack) return;
-    setEditedPack(editSeasonalPackItem(selectedSeasonalPack, index, title));
+    const edited = editSeasonalPackItem(selectedSeasonalPack, index, title);
+    const next = normalizeSeasonalPackEdits({
+      ...packEdits,
+      [edited.id]: edited.items.map((item) => item.title),
+    });
+    setPackEdits(next);
+    void onSaveEdits?.(next);
   };
   const seasonalPlan = useMemo(() => {
     if (!selectedSeasonalPack) return null;

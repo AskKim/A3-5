@@ -10,6 +10,7 @@
 
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { WorkspaceSettings, WorkspaceTask, TaskCategory, TaskPriority } from '../../domain/models';
+import type { SeasonalPackEdits } from '../../domain/seasonalTaskPacks';
 import { formatReadableDate } from '../../domain/models';
 
 export type TaskFilter = 'open' | 'done' | 'all';
@@ -27,6 +28,8 @@ export interface TasksScreenProps {
   ) => Promise<boolean>;
   onToggleTaskCompleted: (task: WorkspaceTask) => Promise<boolean> | boolean | void;
   onDeleteTask: (taskId: string) => Promise<void> | void;
+  /** Saves the user's seasonal pack title edits into workspace settings; when absent the edits live only until reload. */
+  onSaveSeasonalPackEdits?: (edits: SeasonalPackEdits) => void | Promise<unknown>;
   /** Deletes many chores in one store write; when absent the screen deletes them one by one. */
   onDeleteTasks?: (taskIds: string[]) => Promise<boolean | void> | void;
 }
