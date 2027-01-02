@@ -54,7 +54,7 @@ export function renderBenchQueueList([
           {hasCagesInUse ? 'Cage Walkthrough Queue' : 'Animal Walkthrough Queue'} ({queue.length})
         </h2>
         <span className={CLASSES.n}>
-          Tap a rabbit to jump to its entry above.
+          Tap an animal to jump to its entry above.
         </span>
       </div>
 

@@ -213,7 +213,7 @@ export function HubBackupPanel({
           .SQLITE can be restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
           Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
           not a backup and cannot be restored. In the Herd (.CSV) file, Tattoo_ID is the Ear Number
-          for rabbits; the column names stay the same so saved spreadsheets keep working.
+          column; the column names stay the same so saved spreadsheets keep working.
         </p>
         <p className={HUB_CLASS_4}>
           Species Memo Pad notes are automatically included whenever you create a backup in .ZIP,

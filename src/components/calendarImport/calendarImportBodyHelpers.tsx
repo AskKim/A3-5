@@ -244,7 +244,7 @@ export default (
               Import from a calendar file
             </h2>
             <p className={`${T11} ${WM} mt-1 leading-relaxed`}>
-              Only pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
+              Only pairing titles — like <code>ABC - bred Sire x Dam</code>,{' '}
               <code>Bred - Dam x Sire</code>, <code>Due - Dam x Sire</code> or{' '}
               <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
               tasks such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —

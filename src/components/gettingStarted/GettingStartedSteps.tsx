@@ -104,7 +104,7 @@ const state = entryStep === step ? 'current' : index < position - 1 ? 'done' : '
             <label htmlFor={nameInputId} className="block text-xs font-semibold">
               Name
             </label>
-            <input id={nameInputId} type="text" value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} placeholder="e.g. Willow Creek Rabbitry" autoComplete="organization" className="gs-name-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm" />
+            <input id={nameInputId} type="text" value={workspaceName} onChange={(event) => setWorkspaceName(event.target.value)} placeholder="e.g. Willow Creek Farm" autoComplete="organization" className="gs-name-input w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm" />
             <p className={CLASSES.d}>
               Leave this blank to keep <span className="font-semibold">{DEFAULT_WORKSPACE_NAME}</span>.
             </p>

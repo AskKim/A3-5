@@ -116,7 +116,7 @@ function IdentityField({
 
 export function IdentitySection(props: IdentitySectionProps) {
   const { baseId, breederAddress, breederCountry, breederEmail, breederLocation, breederLogoDataUrl, breederName, breederPhone, breederWebsite, breederZip, handleClearBreederLogo, handleUploadBreederLogo, logoClearing = false, logoError, logoInputRef, logoUploading, careContacts, safeBreederLogoDataUrl, saveCareContacts, saveIdentityPreferences, setBreederAddress, setBreederCountry, setBreederEmail, setBreederLocation, setBreederName, setBreederPhone, setBreederWebsite, setBreederZip, setShowcaseTagline, setWorkspaceName, showcaseTagline, subunitOpen, toggleSubunit, workspaceName } = props;
-  const identitySummary = `${workspaceName || 'e.g. Willow Creek Rabbitry'}${breederName ? ` · ${breederName}` : ''}${breederLogoDataUrl ? ' · Logo set' : ''}`;
+  const identitySummary = `${workspaceName || 'e.g. Willow Creek Farm'}${breederName ? ` · ${breederName}` : ''}${breederLogoDataUrl ? ' · Logo set' : ''}`;
 
   return (
     <>
@@ -174,7 +174,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       value={workspaceName}
                       onChange={setWorkspaceName}
                       onBlur={saveIdentityPreferences}
-                      placeholder="e.g. Copper Creek Rabbitry"
+                      placeholder="e.g. Copper Creek Farm"
                       labelClass={IDENTITY_TOP_LABEL_CLASS}
                       inputClass={IDENTITY_TOP_INPUT_CLASS}
                     />
@@ -225,7 +225,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                           onChange={handleUploadBreederLogo}
                           className="sr-only"
                           tabIndex={-1}
-                          aria-label="Upload farm or rabbitry logo"
+                          aria-label="Upload farm logo"
                         />
                         <button
                           type="button"
@@ -348,7 +348,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                         value={breederWebsite}
                         onChange={setBreederWebsite}
                         onBlur={saveIdentityPreferences}
-                        placeholder="https://myrabbitry.github.io"
+                        placeholder="https://yourfarm.github.io"
                         span="md:col-span-2"
                       />
                       {isAppRouteEnabled('pedigree-cards') && (

@@ -362,7 +362,7 @@ describe('PedigreeOcrScannerPanel — slot editing and staging', () => {
     chooseFile();
     await screen.findByText('Scanned Pedigree Photo');
 
-    const speciesInput = screen.getByPlaceholderText('e.g. Rabbit, Goat, Sheep...');
+    const speciesInput = screen.getByPlaceholderText('e.g. Goat, Sheep, Horse...');
     fireEvent.change(speciesInput, { target: { value: 'Goat' } });
 
     const attach = screen.getByRole('checkbox', {
