@@ -66,6 +66,7 @@ export interface ShowsScreenProps {
   onOpenELegs?: () => void;
   onSaveShow: SpeciesDashboardStore['saveShow'];
   onDeleteShow: SpeciesDashboardStore['deleteShow'];
+  onUpdateSettings?: SpeciesDashboardStore['updateSettings'];
 }
 
 export function ShowsScreen({
@@ -81,6 +82,7 @@ export function ShowsScreen({
   onOpenELegs,
   onSaveShow,
   onDeleteShow,
+  onUpdateSettings,
 }: ShowsScreenProps) {
   const state = useShowsScreen(
     shows,
@@ -93,7 +95,8 @@ export function ShowsScreen({
     onBackToHub,
     onOpenAnimal,
     onSaveShow,
-    onDeleteShow
+    onDeleteShow,
+    onUpdateSettings
   );
 
   const [selectedShowId, setSelectedShowId] = useState<string>(shows[0]?.id ?? '');
