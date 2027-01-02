@@ -986,3 +986,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/storage/__tests__/sqliteRowWritersCoverage.part2.test.ts` — `pedigree-domain` — SQLite row writer coverage part 2 split from `sqliteRowWritersCoverage.test.ts`.
 - `src/components/__tests__/printPreviewModes.render.helper.ts` — `pedigree-domain` — Shared mocks, fixture constants, document strings and ports split from `printPreviewModes.render.test.tsx`; no jsdom directive or render setup.
 - `src/components/__tests__/printPreviewModes.render.part2.test.tsx` — `pedigree-domain` — Copy summary, printed stage, option rails, guards and cleanup tests split from `printPreviewModes.render.test.tsx`.
+- `src/storage/__tests__/sqliteRowMappersCoverage.helper.ts` — `pedigree-domain` — Shared mapper imports, photo constant and parse harness split from `sqliteRowMappersCoverage.test.ts`; no jsdom directive or render setup.
+- `src/storage/__tests__/sqliteRowMappersCoverage.part2.test.ts` — `pedigree-domain` — Feed, ledger, youth, waitlist, wool, journal and judge row mapper tests split from `sqliteRowMappersCoverage.test.ts`.
