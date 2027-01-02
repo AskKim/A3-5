@@ -301,6 +301,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `printPreview/usePrintPreviewLogoSummary.ts` | The print-preview logo and summary hook: loads, optimizes and remembers the breeder logo. |
 | `printPreview/usePrintPreviewPrintStage.ts` | The print-preview print-stage hook: builds the scoped print document and triggers printing. |
 | `printPreview/usePrintPreviewZoom.ts` | The print-preview zoom hook: fit zoom, pinch and wheel zoom, and document sizing. |
+| `printPreview/README.md` | The print preview split parts: the footer action row, header badge, PDF warning banner, stage block, file-action guards, shared types and the file-action, logo, print-stage and zoom hooks, its data owner, its module id and its import rules. |
 | `Watermark.tsx` | Optional watermark panel in the print preview: enable, custom label, year and position controls for shared cards, with saved preferences; hidden when the `pedigree-cards` module is off. |
 | `PrintPreviewButton.tsx` | The Print button and the print preview it opens, shared by the Breeding Tick Sheet and task-list print buttons; each caller builds its document and keeps its own filter state. |
 | `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
