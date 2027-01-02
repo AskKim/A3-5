@@ -149,7 +149,7 @@ describe('UnifiedBackupVaultPanel save and restore failures', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Confirm Restore' })[0]);
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toContain(
-        'it was written by an older version (schema v3)'
+        'it was written by an older version of this app'
       )
     );
   });
@@ -271,7 +271,7 @@ describe('UnifiedBackupVaultPanel downloaded Backup Copy file', () => {
     );
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not open this Backup Copy from this device.');
-    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(alert.textContent).toContain('Nothing in your records was changed.');
     expect(screen.queryByRole('button', { name: 'Confirm Restore' })).toBeNull();
   });
 
