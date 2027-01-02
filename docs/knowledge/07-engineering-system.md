@@ -414,9 +414,9 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 128,388 | `rg` it for the component name |
+| `src/components/README.md` | 128,579 | `rg` it for the component name |
 | `src/domain/README.md` | 53,945 | `rg` it for the module name |
-| `scripts/README.md` | 53,229 | `rg` it for the script or npm name |
+| `scripts/README.md` | 53,370 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
 
@@ -471,7 +471,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/POLL_LIST.md` | 1,907 |
 | `docs/agent/rules/READING_CYCLE.md` | 6,342 |
 | `docs/agent/rules/RULE_DETAILS.md` | 10,683 |
-| `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,837 |
+| `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,976 |
 | `docs/agent/rules/SILENT_CATCH_REASONS.md` | 11,405 |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 |
 | `docs/agent/rules/WEEKLY_DOC_SWEEP.md` | 2,742 |
