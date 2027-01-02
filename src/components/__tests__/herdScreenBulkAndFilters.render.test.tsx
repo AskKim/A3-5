@@ -21,6 +21,27 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  TS,
+  PIXEL,
+  willow,
+  cedar,
+  pip,
+  hazel,
+  sage,
+  clover,
+  roster,
+  baseLogs,
+  showEvent,
+  settings,
+  speciesProfile,
+  activeDataFor,
+  defaultSnapshot,
+  defaultActiveData,
+  ignoredWillow,
+  ignoredSage,
+  type HarnessOptions,
+} from './support/herdScreenBulkMocks';
 import { analyzeWorkspaceAnimalConflicts } from '../../domain/animalConflicts';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, CareLog, ShowEvent, WorkspaceSnapshot } from '../../domain/models';
@@ -179,203 +200,29 @@ vi.mock('@utils/lazyRoute', async () => {
 });
 
 // Every icon in the herd screen is decorative; the cases assert text, roles and labels, never the
-// SVG artwork. A null component keeps the same DOM hooks without building icon trees on each render.
-vi.mock('lucide-react', () => {
-  const Icon = () => null;
-  const names = [
-    'Activity', 'AlertCircle', 'AlertTriangle', 'Archive', 'ArchiveRestore', 'ArrowDown',
-    'ArrowDownUp', 'ArrowLeft', 'ArrowLeftRight', 'ArrowRight', 'ArrowRightLeft', 'ArrowUp',
-    'ArrowUpRight', 'ArrowUpToLine', 'Award', 'Baby', 'BarChart3', 'Bell', 'BellRing', 'Bold',
-    'BookOpen', 'Bug', 'Building2', 'Calculator', 'Calendar', 'CalendarCheck', 'CalendarClock',
-    'CalendarDays', 'CalendarPlus', 'Camera', 'Car', 'Check', 'CheckCircle2', 'CheckSquare',
-    'ChevronDown', 'ChevronLeft', 'ChevronRight', 'ChevronUp', 'Circle', 'ClipboardCheck',
-    'ClipboardList', 'Clock', 'Cloud', 'CloudOff', 'CloudSun', 'Code2', 'Columns2', 'Compass',
-    'Copy', 'CornerDownLeft', 'Cpu', 'Database', 'Dna', 'DollarSign', 'Download', 'Edit3',
-    'ExternalLink', 'Eye', 'EyeOff', 'FileArchive', 'FileBarChart2', 'FileCode2', 'FileDown',
-    'FileJson2', 'FilePlus2', 'FileSpreadsheet', 'FileText', 'FileUp', 'Flag', 'FolderInput',
-    'FolderOpen', 'FolderSearch', 'FolderSync', 'FolderUp', 'GanttChart', 'Gavel', 'GitBranch',
-    'GitFork', 'Globe', 'GraduationCap', 'GripVertical', 'HardDrive', 'Hash', 'Heading2', 'Heart',
-    'HeartPulse', 'HelpCircle', 'Home', 'Image', 'ImageOff', 'Images', 'Info', 'Italic',
-    'KeyRound', 'Keyboard', 'Layers', 'LayoutGrid', 'Lightbulb', 'Link2', 'List', 'ListChecks',
-    'ListFilter', 'ListOrdered', 'Loader2', 'Lock', 'LogOut', 'Mail', 'MapPin', 'Maximize2',
-    'Menu', 'Monitor', 'Moon', 'Package', 'Palette', 'PawPrint', 'Pencil', 'Phone', 'Pin', 'Plus',
-    'Printer', 'QrCode', 'Radio', 'Receipt', 'RefreshCw', 'RotateCcw', 'Save', 'Scale', 'ScanText',
-    'Scissors', 'Search', 'Send', 'Settings', 'Share2', 'ShieldAlert', 'ShieldBan', 'ShieldCheck',
-    'SkipForward', 'Sliders', 'SlidersHorizontal', 'Smartphone', 'Smile', 'Sparkles', 'Sprout',
-    'Square', 'Star', 'Stethoscope', 'StickyNote', 'Sun', 'Tablet', 'Tag', 'Terminal', 'Trash2',
-    'TrendingDown', 'TrendingUp', 'Trophy', 'Undo2', 'Unlock', 'Upload', 'UserPlus', 'Users',
-    'Wifi', 'WifiOff', 'Wrench', 'X', 'Zap', 'ZoomIn', 'ZoomOut',
-  ];
-  return Object.fromEntries(names.map((name) => [name, Icon]));
+// SVG artwork. The shared null component keeps the same DOM hooks without building icon trees.
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
 });
 
-const TS = '2026-01-15T12:00:00.000Z';
-const PIXEL =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
-
-const willow = makeAnimal('a-doe', {
-  name: 'Willow',
-  sex: 'Female',
-  status: 'Active',
-  tattoo: 'A-9',
-  breed: 'New Zealand',
-  variety: 'Red',
-  cageLocation: 'R-1',
-  registrationNumber: 'REG-77',
-  grandChampionNumber: 'GC-4',
-  birthDateIso: '2025-03-01',
-  forSale: true,
-  askingPriceCents: 4500,
-});
-const cedar = makeAnimal('a-buck', {
-  name: 'Cedar',
-  sex: 'Male',
-  status: 'Active',
-  tattoo: 'C-2',
-  cageLocation: 'R-2',
-  birthDateIso: '2024-06-01',
-  needsAttention: true,
-});
-const pip = makeAnimal('a-junior', {
-  name: 'Pip',
-  sex: 'Female',
-  status: 'Junior',
-  tattoo: 'P-3',
-  variety: 'Blue',
-  cageLocation: 'R-3',
-  birthDateIso: '2026-01-05',
-});
-const hazel = makeAnimal('a-arch', {
-  name: 'Hazel',
-  sex: 'Female',
-  status: 'Archived',
-  tattoo: 'H-4',
-  birthDateIso: '2023-04-01',
-});
-/** Shares Willow's tattoo, so the conflict engine flags both sides of the duplicate. */
-const sage = makeAnimal('a-sage', {
-  name: 'Sage',
-  sex: 'Female',
-  status: 'Active',
-  tattoo: 'A-9',
-  birthDateIso: '2025-05-01',
-});
-/** Willow's recorded offspring. */
-const clover = makeAnimal('a-clover', {
-  name: 'Clover',
-  sex: 'Female',
-  status: 'Junior',
-  tattoo: 'K-8',
-  damId: 'a-doe',
-  birthDateIso: '2026-02-01',
-});
-
-const roster: Animal[] = [willow, cedar, pip, hazel, sage, clover];
-
-const baseLogs: CareLog[] = [
-  {
-    id: 'log-vet',
-    species: 'Rabbit',
-    animalId: 'a-buck',
-    dateIso: todayDateIso(),
-    type: 'Health / Vet',
-    title: 'Deworming',
-    weightGrams: 0,
-    showLegEarned: false,
-    medicationName: 'Ivermectin',
-    withdrawalDays: 3,
-    withdrawalClearDateIso: addDaysIso(todayDateIso(), 3),
-    notes: '',
-    createdAt: TS,
-    updatedAt: TS,
-  },
-];
-
-function showEvent(overrides: Partial<ShowEvent> = {}): ShowEvent {
-  return {
-    id: 'show-1',
-    species: 'Rabbit',
-    name: 'Spring Classic',
-    location: 'Hall B',
-    sanctioningBody: 'ARBA',
-    eventDateIso: '2026-04-11',
-    entryDeadlineIso: '',
-    enteredAnimalIds: ['a-doe'],
-    results: [
-      {
-        animalId: 'a-doe',
-        classPlacement: '1st of 6',
-        awards: ['BOB'],
-        judgeName: 'M. Okafor',
-        judgeNotes: 'Best coat density in the class.',
-        legsEarned: 2,
-        pointsEarned: 12,
-        legCertificateNumber: 'LC-0912',
-        eLegAttachments: [
-          {
-            id: 'eleg-1',
-            fileName: 'leg-0912.png',
-            mimeType: 'image/png',
-            width: 1,
-            height: 1,
-            storedBytes: 68,
-            thumbnailDataUrl: PIXEL,
-            dataUrl: PIXEL,
-            caption: 'Leg 2 of 3',
-            addedAtIso: TS,
-          },
-        ],
-      },
-    ],
-    notes: '',
-    createdAt: TS,
-    updatedAt: TS,
-    ...overrides,
-  };
-}
-
-interface HarnessOptions {
-  selectedAnimalId?: string | null;
-  animals?: Animal[];
-  logs?: CareLog[];
-  shows?: ShowEvent[];
-  settings?: WorkspaceSnapshot['settings'];
-}
-
-const settings = makeSettings({ preferredUnit: 'grams' });
-const speciesProfile = makeSpeciesProfile('Rabbit');
-
-function activeDataFor(snapshot: WorkspaceSnapshot, animals: Animal[]): ActiveSpeciesData {
-  const conflictsByAnimalId = analyzeWorkspaceAnimalConflicts(animals);
-  let conflicted = 0;
-  let activeConflicts = 0;
-  for (const summary of conflictsByAnimalId.values()) {
-    if (summary.hasAnyConflict) conflicted++;
-    if (summary.hasActiveConflict) activeConflicts++;
-  }
-  return activeDataFrom(snapshot, 'Rabbit', {
-    animals,
-    activeAnimals: animals.filter((animal) => animal.status !== 'Archived'),
-    archivedAnimals: animals.filter((animal) => animal.status === 'Archived'),
-    herdById: new Map(animals.map((animal) => [animal.id, animal])),
-    conflictsByAnimalId,
-    conflictedAnimalCount: conflicted,
-    activeConflictAnimalCount: activeConflicts,
-  });
-}
-
-// The default roster, snapshot and active data are read-only inputs; build them once for the file.
-const defaultSnapshot: WorkspaceSnapshot = makeEmptySnapshot({
-  settings,
-  speciesProfiles: [speciesProfile],
-  animals: roster,
-  careLogs: baseLogs,
-  shows: [],
-});
-const defaultActiveData: ActiveSpeciesData = activeDataFor(defaultSnapshot, roster);
-
-const ignoredWillow: Animal = { ...willow, ignoredConflicts: ['duplicate_tattoo'] };
-const ignoredSage: Animal = { ...sage, ignoredConflicts: ['duplicate_tattoo'] };
+// Binder, backup status, photo hydration and saved-view controls are outside this suite's
+// assertions; keep their light contracts so the screen's real list and warning arms stay real.
+vi.mock('../../domain/fullBinderPack', () => ({}));
+vi.mock('../../domain/barnSitterSheet', () => ({}));
+vi.mock('../../domain/backupStatus', () =>
+  import('./support/herdScreenBulkMocks').then((m) => m.backupStatus())
+);
+vi.mock('../herd/useHerdPhotoHydration', () => ({
+  useHerdPhotoHydration: () => undefined,
+}));
+vi.mock('../herd/HerdSavedViewsBar', () => ({ HerdSavedViewsBar: () => null }));
+vi.mock('../../domain/savedViews', () =>
+  import('./support/herdScreenBulkMocks').then((m) => m.savedViews())
+);
+vi.mock('../ModuleOwned', () =>
+  import('./support/herdScreenBulkMocks').then((m) => m.moduleOwned())
+);
 
 function renderHerd(options: HarnessOptions = {}) {
   const animals = options.animals ?? roster;
