@@ -44,6 +44,7 @@ export function TasksScreen({
   onToggleTaskCompleted,
   onDeleteTask,
   onDeleteTasks,
+  onSaveSeasonalPackEdits,
 }: TasksScreenProps) {
   const [
     speciesProfile, tasks, activeAnimals, breedings,
@@ -75,6 +76,8 @@ export function TasksScreen({
   ] = useSeasonalChecklist(
     tasks, speciesProfile, todayIso, onSaveTask,
     actionNotice,
+    settings.seasonalTaskPackEdits,
+    onSaveSeasonalPackEdits,
   );
 
   const [
