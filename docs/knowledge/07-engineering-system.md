@@ -412,9 +412,9 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/team/wire/nora.md` | 10,768 | read the newest lines only (`tail -n 40 docs/agent/team/wire/nora.md`), never the whole author file |
 | `docs/agent/team/wire/terry.md` | 710 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
 | `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
-| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 131,172 | `rg` it for the component name |
+| `src/components/README.md` | 131,399 | `rg` it for the component name |
 | `src/domain/README.md` | 53,945 | `rg` it for the module name |
 | `scripts/README.md` | 53,370 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
@@ -473,7 +473,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/RULE_DETAILS.md` | 10,908 |
 | `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,976 |
 | `docs/agent/rules/SILENT_CATCH_REASONS.md` | 11,405 |
-| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 |
 | `docs/agent/rules/WEEKLY_DOC_SWEEP.md` | 2,817 |
 | `docs/agent/rules/WORKER_UPDATE.md` | 4,163 |
 
