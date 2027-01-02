@@ -47,6 +47,7 @@ export function HelpAFriendCard({ onBack }: { onBack: () => void }) {
         );
       }
     } catch {
+      // Offline or a failed chunk load keeps the card readable with this plain note.
       setStatus('Could not check now. The card still works offline.');
     } finally {
       setBusy(false);
