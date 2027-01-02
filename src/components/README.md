@@ -840,6 +840,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `src/components/external-importer/importReview/StagedPhotosSection.tsx` | StagedPhotosSection.tsx |
 | `src/components/founderAndHeritability/FounderCohortChart.tsx` | FounderCohortChart.tsx |
 | `src/components/founderAndHeritability/FounderPedigreeSection.tsx` | FounderPedigreeSection.tsx |
+| `src/components/founderAndHeritability/README.md` | The founder and heritability panel parts: the cohort chart and the pedigree founder section, its data owner, its module id and its import rules. |
 | `src/components/herd/HerdCareJournalContent.tsx` | HerdCareJournalContent.tsx |
 | `src/components/herd/HerdOverlaysContent.tsx` | HerdOverlaysContent.tsx |
 | `src/components/herd/herdScreenView/ResumePositionRibbon.tsx` | ResumePositionRibbon.tsx |
