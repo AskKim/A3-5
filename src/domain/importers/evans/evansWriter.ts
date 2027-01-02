@@ -104,7 +104,10 @@ export function buildEvansXml(
     options.speciesName?.trim() ||
     snapshot.settings.defaultSpecies ||
     snapshot.speciesProfiles[0]?.name ||
-    'Rabbit';
+    '';
+  if (!targetSpecies) {
+    throw new Error('Choose a species before exporting Evans XML. This workspace has no species yet.');
+  }
   const animals = snapshot.animals
     .filter((animal) => !animal.deletedAtIso && isSameSpecies(animal.species, targetSpecies))
     .slice()
