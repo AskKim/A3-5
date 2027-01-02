@@ -413,8 +413,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/team/wire/terry.md` | 710 | read the newest lines only (`tail -n 40 docs/agent/team/wire/terry.md`), never the whole author file |
 | `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 | `rg` it for the finding or surface you care about |
-| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 131,399 | `rg` it for the component name |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,361 | `rg` it for one platform or finding |
+| `src/components/README.md` | 131,788 | `rg` it for the component name |
 | `src/domain/README.md` | 53,945 | `rg` it for the module name |
 | `scripts/README.md` | 53,370 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
@@ -466,7 +466,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/OWNER_QUEUE_DIGEST.md` | 3,937 |
 | `docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md` | 3,068 |
 | `docs/agent/rules/PEDIGREE_FROM_BACKUP.md` | 2,893 |
-| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,361 |
 | `docs/agent/rules/PLATFORM_SHELLS.md` | 3,513 |
 | `docs/agent/rules/POLL_LIST.md` | 1,935 |
 | `docs/agent/rules/READING_CYCLE.md` | 6,970 |

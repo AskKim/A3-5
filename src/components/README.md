@@ -327,6 +327,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `unifiedBackupVault/UnifiedBackupVaultCompareModal.tsx` | The compare and backup-check modal wiring for the Local Backups panel; lazily loads the dialog and diff. |
 | `unifiedBackupVault/UnifiedBackupVaultList.tsx` | The Local Backups list: Backup Copies and rolling fallback rows with restore, delete and check confirmations. |
 | `unifiedBackupVault/useUnifiedBackupVaultController.ts` | State and actions for the Local Backups panel. |
+| `unifiedBackupVault/README.md` | The Local Backups (vault) parts: the header, warning and action cards, the vault list, the compare modal, the shared constants and helpers, and the controller hook, its data owner, its module id and its import rules. |
 | `backup/BackupCompareModal.tsx` | Read-only preview dialog comparing a saved backup with the live herd before a restore; Escape closes, focus moves into Close on open and returns to the trigger on close. |
 | `backup/BackupSafetyCheckCard.tsx` | Plain-English 3-2-1 backup safety check card with the real vault check date, an honest Downloads reminder, the keeper-logged USB/SD copy date and short Android/computer copy steps; never invents unverified dates. |
 | `CloudAppFolderSyncPanel.tsx` | The optional cloud app-folder sync panel with a stop switch. |
@@ -555,6 +556,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `WithdrawalPoster.tsx` | The hidden withdrawal strip and Print Hold Board button mounted by the species dashboard; it owns the poster preview state and loads the print modal lazily. |
 | `WithdrawalPosterPluginProps.ts` | Standalone prop contract for the `withdrawal-poster` plugin package: the inputs the withdrawal hold strip takes from the species dashboard, with only types crossing the boundary. |
 | `tasks/TasksPrintButton.tsx` | The "Print task list" button on the Tasks screen — opens the print preview of the rows the screen is showing right now, with the same filter and order; it owns the preview's open state and imports the shared preview modal statically, as the Breeding Tick Sheet button does. |
+| `tasks/README.md` | The Tasks parts: the CSV import card and the print button, its data owner, its module id and its import rules. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, route cards and links. |
 | `speciesDashboard/BackupDrillReminderStrip.tsx` | A calm, dismissible monthly strip that reminds you to run the read-only "Test My Latest Backup" check when the last verified check is older than 30 days or never run. |
 | `speciesDashboard/QuickSnapPhotoButton.tsx` | One button on the species dashboard that opens the camera, then asks which animal the photo is for before saving it. |

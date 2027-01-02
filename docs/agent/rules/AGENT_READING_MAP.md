@@ -35,7 +35,7 @@ larger than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 143,972 | grep the file path you care about |
+| `EXTRACTION_INVENTORY.md` | 144,449 | grep the file path you care about |
 | `MODULES.md` | 186,470 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 1,366 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
@@ -50,9 +50,9 @@ larger than every source file in the project:
 | `docs/agent/team/wire/nora.md` | 10,768 | read the newest lines only (`head -n 40 docs/agent/team/wire/nora.md`, newest first), never the whole author file |
 | `docs/agent/team/wire/terry.md` | 710 | read the newest lines only (`head -n 40 docs/agent/team/wire/terry.md`, newest first), never the whole author file |
 | `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
-| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
-| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 131,172 | `rg` it for the component name |
+| `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 | `rg` it for the finding or surface you care about |
+| `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,361 | `rg` it for one platform or finding |
+| `src/components/README.md` | 131,534 | `rg` it for the component name |
 | `src/domain/README.md` | 53,945 | `rg` it for the module name |
 | `scripts/README.md` | 53,370 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
