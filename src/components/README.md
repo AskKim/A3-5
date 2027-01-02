@@ -52,6 +52,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
 | `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. Loads `routeViews/SettingsRouteView` lazily, so the props builder stays out of the boot chunk. |
 | `routes/suggestions.tsx` | The Suggestions Backlog route, reached from Admin. |
+| `routes/README.md` | The route table: one module per route, its labels, its props and its read-only contract, its data owner, its module id and its import rules. |
 | `DailyBarnWrapUpSheet.tsx` | The calm "Today's Wrap-Up" sheet: what was logged today, what slipped to tomorrow, and one Back Up Now button. Opening it changes nothing. |
 
 ## Shell, onboarding and recovery
