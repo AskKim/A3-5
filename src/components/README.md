@@ -259,6 +259,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `breedingCalendar/BreedingCalendarPanelPart3.tsx` | The optional online 7-day weather forecast drawer for the breeding calendar. |
 | `breedingCalendar/BreedingCalendarPanelPart4.tsx` | The breeding calendar month grid and selected-day details panel. |
 | `breedingCalendar/useBreedingCalendarPanel.ts` | The breeding calendar state hook: month, selected day, moon phases, holidays, weather cache and events. |
+| `breedingCalendar/README.md` | The breeding calendar split parts: header, summary strip, weather drawer, month grid, shared props and state hook, their data owner, their module flag and their import rules. |
 | `CalendarIntegrationModals.tsx` | Google Calendar dispatch dialogs and their offline fallback. |
 | `CalendarImportModal.tsx` | Calendar-import review: matched rows from an `.ics` file or from entries a caller already fetched (`initialEvents`, same matcher), every entry behind one checkbox, three answers per row (use a herd animal, create the animal the title names, or skip), a named count of the rows that stay behind, and an injected `onCreateBreedings` write path that creates breedings only for confirmed rows (read-only when the host supplies none). |
 | `calendarImport/CalendarImportSections.tsx` | Thin entry for the calendar import dialog: re-exports the dialog body and its helpers from `CalendarImportSectionsBody.tsx`. |
@@ -370,6 +371,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `facility/FacilityPenCard.tsx` | One pen card on the board: label, capacity, occupants, feed and maintenance strips, edit and assign mounts. |
 | `facility/FacilityPenEditDraft.tsx` | The inline pen editor and `buildEditDraftFromCage`, moved out of the board verbatim. |
 | `facility/FacilityPenAssignment.tsx` | The + Assign menu and the soft over-capacity confirmation it raises. |
+| `facility/README.md` | The facility pen editor parts: the inline pen editor, its draft state and save flow, its data owner, its module id and its import rules. |
 | `ReportsScreen.tsx` | The species reports built from stored records. |
 | `reportsScreen/EmptyStates.tsx` | The empty states for ReportsScreen: no species added, and a report with no rows. |
 | `reportsScreen/ReportTable.tsx` | The virtualised results table and footer for ReportsScreen. |
@@ -462,6 +464,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `diagnostics/useDiagnosticsSupportBundle.ts` | The support bundle builder — include options, heavy-bundle and quota warnings, the built bundle share or download, and the mailto link to attach it. |
 | `diagnostics/useDiagnosticsSupportLogActions.ts` | The support text and log helpers — retry and retention settings, the support email field, downloading or copying the log text and JSON, and the copied notice timer. |
 | `diagnostics/HerdTidyWizardModal.tsx` | Calm step-by-step "Clean Up My Herd" card for fixing missing birth dates, ear tags and sex without hunting through profiles; species-isolated with inline validation and concurrent-edit re-checks. |
+| `diagnostics/README.md` | The crash-log and support panel parts: the binding hook, the nine cards, the support bundle and log transfer hooks, the types, the scoped cache reset and the herd tidy wizard. |
 | `PromptsDirectoryScreen.tsx` | The prompt inventory and what each prompt is for. |
 | `AdminBuildStamp.tsx` | The admin-owned stamp at the top of Settings: the version, the running build's reference and, when `/build.json` names a different entry chunk, an "Outdated copy" line with a Reload. Hidden with the `admin` module. |
 | `LostAndFoundPage.tsx` | The owner's pre-release look at the screens, dialogs and error states nobody sees for months: one row each, a link or a Show me panel that renders the real component, a Mark as seen control, and a 30-day summary. Drawn inside the Admin chunk; the seen log is the browser's own copy plus `src/domain/adminSeenLog.json`. |
@@ -549,6 +552,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
 | `calendar/MonthGrid.tsx` | The shared month grid — seven weekdays, moon and holiday markers, event chips and the selected day — used by both the breeding calendar and the Calendar screen; one grid, one set of markers. |
+| `calendar/README.md` | The shared month grid module: its purpose, the day cells and markers it renders, its data owner, its module id and its import rules. |
 | `herd/HerdCareJournal.tsx` | The herd screen's care/show-leg log form, entry history and weight sparkline. |
 | `herd/HerdBatchPrintPreview.tsx` | The batch print preview and its HTML, page-count and file-name memos. |
 | `herd/WeightTrendSvg.tsx` | The weight sparkline SVG and its ARIA labeling. |
@@ -645,6 +649,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `feed-ledger/FeedLedgerTagPhotoLightbox.tsx` | The full tag-photo lightbox dialog. |
 | `feed-ledger/feedLedgerTypes.ts` | The feed ledger's props interface, tab and filter unions, the batch draft type and its pure builders. |
 | `feed-ledger/useFeedLedgerBindings.tsx` | Every hook, derived summary, handler, lock and reset gate behind the feed ledger, returned as typed bindings the panels take a slice of. |
+| `feed-ledger/README.md` | The feed ledger re-export shim: the types and bindings re-exported from `@askkim/pedigree-feed`, its data owner, its module id and its import rules. |
 | `pedigree/pedigreeTypes.ts` | The pedigree screen's props interface, the 20%–200% tree-zoom band and `clampTreeZoom`, shared by the panels and the bindings hook. |
 | `pedigree/usePedigreeScreenBindings.tsx` | Every hook, handler, memo, probe, ref and lock behind the pedigree explorer, returned as typed bindings the panels take a slice of. |
 | `pedigree/pedigreeScreenHelpers.ts` | The pedigree screen's props type and its pure zoom and drawing-depth helpers. |
@@ -740,6 +745,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `storageStress/stressRows.ts` | Gather and merge the Storage Stress rows from the snapshot, the last fixed run and every growth batch; moved out of `StorageStressPage`. |
 | `storageStress/useStorageStressRun.ts` | The Storage Stress run hook — state, the fixed-size write and growing edge run loops, Clear, Export, timer and run record; moved out of `StorageStressPage`. |
 | `coatExplorer/SandboxGenotypeEditor.tsx` | The single-genotype editor for the Coat Explorer Sandbox: seed from the herd, load a variety preset, see the live coat prediction and pick locus alleles. |
+| `coatExplorer/README.md` | The Coat Explorer Sandbox split parts: the single-genotype editor, its preset, locus and helper-dialog state, its data owner, its module id and its import rules. |
 | `eLegs/ELegsLedgerAndVault.tsx` | The E-Legs ledger filters, rows, certificate upload panel and certificate lightbox, moved from ELegsScreen.tsx. |
 | `eLegs/ELegsLegRow.tsx` | One animal row in the E-Legs ledger, with leg counts and certificate actions; moved from ELegsScreen.tsx. |
 | `eLegs/eLegsRows.ts` | Certificate helpers and the E-Legs row builder, moved from ELegsScreen.tsx. |
@@ -774,6 +780,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | File | Owns |
 | --- | --- |
 | `PedigreeHostUiBridge.tsx` | Bridge between the PWA host and the pedigree shell. |
+| `HelpAFriendCard.tsx` | One-page card that tells a friend how to get the app and start; the newest-build check loads only when the keeper presses Check. |
+| `MorningBarnBriefingCard.tsx` | The Morning Barn Briefing card: the full readable text always, with Read Aloud below it when the host has a speech engine. |
+| `ReadAloudControl.tsx` | Reusable Play, Pause and Stop control that reads the visible text aloud, hides itself with no speech engine and stops when the text changes. |
 | `animalPhotoGallery/animalPhotoGalleryTypes.ts` | Shared types for the animal photo gallery. |
 | `animalPhotoGallery/useAnimalPhotoGalleryHandlers.ts` | Handlers for the animal photo gallery. |
 | `animalPhotoGallery/useAnimalPhotoGalleryHydration.ts` | Photo hydration effects for the gallery. |
@@ -831,6 +840,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `src/components/external-importer/importReview/StagedPhotosSection.tsx` | StagedPhotosSection.tsx |
 | `src/components/founderAndHeritability/FounderCohortChart.tsx` | FounderCohortChart.tsx |
 | `src/components/founderAndHeritability/FounderPedigreeSection.tsx` | FounderPedigreeSection.tsx |
+| `src/components/founderAndHeritability/README.md` | The founder and heritability panel parts: the cohort chart and the pedigree founder section, its data owner, its module id and its import rules. |
 | `src/components/herd/HerdCareJournalContent.tsx` | HerdCareJournalContent.tsx |
 | `src/components/herd/HerdOverlaysContent.tsx` | HerdOverlaysContent.tsx |
 | `src/components/herd/herdScreenView/ResumePositionRibbon.tsx` | ResumePositionRibbon.tsx |

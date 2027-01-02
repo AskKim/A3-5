@@ -10,7 +10,8 @@ import { describe, expect, it } from 'vitest';
 import { runExternalExporter } from '../exporters/registry';
 import { getPlatformImporterById } from '../importers/registry';
 import { parseEvansXml } from '../importers/evans/evansReader';
-import { makeAnimal, makeEmptySnapshot } from './testFixtures';
+import { buildEvansXml } from '../importers/evans/evansWriter';
+import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 function familySnapshot() {
   const sire = makeAnimal('a-sire', {
@@ -138,6 +139,19 @@ describe('Evans XML export writer', () => {
     expect(kit?.soldDateIso).toBeUndefined();
     expect(kit?.sireKey).toBe(sire?.key);
     expect(kit?.damKey).toBe(dam?.key);
+  });
+
+  it('refuses to export when no species is configured instead of inventing Rabbit', () => {
+    const snapshot = makeEmptySnapshot({
+      settings: makeSettings({ defaultSpecies: '' }),
+      speciesProfiles: [],
+    });
+    expect(() => runExternalExporter('evans-xml', { snapshot })).toThrow(
+      'Choose a species before exporting Evans XML. This workspace has no species yet.'
+    );
+    expect(() => buildEvansXml(snapshot)).toThrow(
+      'Choose a species before exporting Evans XML. This workspace has no species yet.'
+    );
   });
 
   it('does not write empty fields for an animal that has none', () => {

@@ -762,7 +762,7 @@ describe('GettingStartedScreen', () => {
     ).toBeTruthy();
   });
 
-  it('runs the calm quick start as Species, Start, Farm with the Willow Creek Rabbitry placeholder', () => {
+  it('runs the calm quick start as Species, Start, Farm with the Willow Creek Farm placeholder', () => {
     renderScreen();
     expect(screen.getByText('Getting Started · Step 1 of 3')).toBeTruthy();
     expect(screen.queryByText(/Rabbitry/i)).toBeNull();
@@ -777,7 +777,7 @@ describe('GettingStartedScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     expect(screen.getByText('Getting Started · Step 3 of 3')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Name your farm' })).toBeTruthy();
-    expect(screen.getByPlaceholderText('e.g. Willow Creek Rabbitry')).toBeTruthy();
+    expect(screen.getByPlaceholderText('e.g. Willow Creek Farm')).toBeTruthy();
     expect(screen.queryByText(/Rabbitry Farm/i)).toBeNull();
   });
 });
@@ -787,7 +787,7 @@ describe('GettingStartedScreen zoom reflow at 390 px', () => {
     renderScreen();
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Continue$/ }));
-    const input = screen.getByPlaceholderText(/Willow Creek Rabbitry/);
+    const input = screen.getByPlaceholderText(/Willow Creek Farm/);
     expect(input.className).toContain('gs-name-input');
     const css = fs.readFileSync('src/index.css', 'utf8');
     expect(css).toMatch(/@media \(max-width: 15rem\)\s*\{[\s\S]*?\.gs-name-input::placeholder\s*\{[^}]*font-size:\s*4\.5px/);

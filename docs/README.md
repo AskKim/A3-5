@@ -293,6 +293,12 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/app/ports/README.md`](../src/app/ports/README.md) — the capability ports screens are allowed to use.
 - [`../src/components/README.md`](../src/components/README.md) — screens and shared UI pieces.
 - [`../src/components/breeding/README.md`](../src/components/breeding/README.md) — the breeding module: screens, pairings and calendar parts.
+- [`../src/components/coatExplorer/README.md`](../src/components/coatExplorer/README.md) — the Coat Explorer Sandbox split parts: the single-genotype editor, its data owner, its module id and its import rules.
+- [`../src/components/diagnostics/README.md`](../src/components/diagnostics/README.md) — the crash-log and support panel parts: the binding hook, the nine cards, the support bundle and log transfer hooks, the types, the scoped cache reset and the herd tidy wizard.
+- [`../src/components/facility/README.md`](../src/components/facility/README.md) — the facility pen editor parts: the inline pen editor, its draft state and save flow, its data owner, its module id and its import rules.
+- [`../src/components/feed-ledger/README.md`](../src/components/feed-ledger/README.md) — the feed ledger re-export shim: the types and bindings re-exported from `@askkim/pedigree-feed`, its data owner, its module id and its import rules.
+- [`../src/components/founderAndHeritability/README.md`](../src/components/founderAndHeritability/README.md) — the founder and heritability panel parts: the cohort chart and the pedigree founder section, its data owner, its module id and its import rules.
+- [`../src/components/calendar/README.md`](../src/components/calendar/README.md) — the shared month grid: weekday header, day cells, moon and holiday markers, event chips and selected day, its data owner, its module id and its import rules.
 - [`../src/components/development/README.md`](../src/components/development/README.md) — the developer console parts.
 - [`../src/components/herd/README.md`](../src/components/herd/README.md) — the herd screen and animal profile parts.
 - [`../src/components/speciesHubBlocks/README.md`](../src/components/speciesHubBlocks/README.md) — the species hub blocks.
@@ -314,6 +320,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/judge/README.md`](../src/components/judge/README.md) — the Judge Notebook assignment modal, shows tab, notes field and shared types, their data owner, their module flag and their import rules.
 - [`../src/components/suggestions/README.md`](../src/components/suggestions/README.md) — the Suggestions Backlog sections view, idea capture composer, shared classes and state hook, their data owner, their module flag and their import rules.
 - [`../src/components/economics/README.md`](../src/components/economics/README.md) — the Economics & Yields ledger header bar, modals and form-draft helpers, their data owner, their module flag and their import rules.
+- [`../src/components/breedingCalendar/README.md`](../src/components/breedingCalendar/README.md) — the Breeding Calendar split parts: header, summary strip, weather drawer, month grid, shared props and state hook, their data owner, their module flag and their import rules.
 - [`../src/domain/README.md`](../src/domain/README.md) — the livestock and pedigree domain.
 - [`../src/domain/importers/README.md`](../src/domain/importers/README.md) — import formats and their registry.
 - [`../src/domain/importers/evans/README.md`](../src/domain/importers/evans/README.md) — the Evans XML reader: header, animals, links, counts, problems and the sparse import mapping.

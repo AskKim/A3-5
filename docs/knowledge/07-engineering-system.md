@@ -397,7 +397,7 @@ These files are large or generated. Read the smallest part you need, with the co
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 137,537 | grep the file path you care about |
+| `EXTRACTION_INVENTORY.md` | 138,172 | grep the file path you care about |
 | `MODULES.md` | 186,470 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 | `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
@@ -414,8 +414,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `docs/agent/rules/COVERAGE.md` | 178,296 | `rg` it for one test or area — never read the whole page |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 | `rg` it for the finding or surface you care about |
 | `docs/agent/rules/PLATFORM_RULES_FINDINGS.md` | 30,132 | `rg` it for one platform or finding |
-| `src/components/README.md` | 126,150 | `rg` it for the component name |
-| `src/domain/README.md` | 53,417 | `rg` it for the module name |
+| `src/components/README.md` | 127,949 | `rg` it for the component name |
+| `src/domain/README.md` | 53,945 | `rg` it for the module name |
 | `scripts/README.md` | 53,229 | `rg` it for the script or npm name |
 | `scripts/SCRIPT_GATE_MAP.md` | 37,371 | `rg` it for the gate name |
 | `src/app/adminDocs/team/LANDED.md` | 203,362 | `rg` it for the landing or topic you need |
@@ -459,7 +459,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/MEASURING.md` | 24,169 |
 | `docs/agent/rules/MODULES_AND_OVERLAPS.md` | 14,549 |
 | `docs/agent/rules/MODULE_FIELD_HOMES.md` | 6,666 |
-| `docs/agent/rules/NIGHTLY_UPKEEP.md` | 2,423 |
+| `docs/agent/rules/NIGHTLY_UPKEEP.md` | 3,016 |
 | `docs/agent/rules/OFFLINE_DEEP_LINKS.md` | 3,717 |
 | `docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md` | 16,443 |
 | `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md` | 3,598 |

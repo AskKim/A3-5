@@ -13,7 +13,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   collectKeeperCssExclusions,
   keeperCssSourceNotLines,
@@ -21,6 +21,25 @@ import {
   moduleSpecifiers,
 } from '../../keeper-css-sources';
 import { keeperCssSourcesPlugin } from '../../vite-plugin-keeper-css-sources';
+
+// Both real-repo walks parse the same source files. Cache each successful parseAst result by
+// language and source text so the second walk reuses the first walk's AST for every file.
+vi.mock('vite', async (importOriginal) => {
+  const actual = (await importOriginal()) as typeof import('vite');
+  const cache = new Map<string, ReturnType<typeof actual.parseAst>>();
+  return {
+    ...actual,
+    parseAst(...args: Parameters<typeof actual.parseAst>) {
+      const [code, options] = args;
+      const key = `${options?.lang ?? ''}\0${code}`;
+      const hit = cache.get(key);
+      if (hit !== undefined) return hit;
+      const ast = actual.parseAst(...args);
+      cache.set(key, ast);
+      return ast;
+    },
+  };
+});
 
 const root = process.cwd();
 const EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs'];
@@ -35,8 +54,12 @@ const ALIASES: readonly [RegExp, string][] = [
   [/^@\/(.*)$/, path.join(root, '$1')],
 ];
 
+const resolvedCache = new Map<string, string | null>();
+
 /** Resolves an import the way the repo's aliases do; package imports return null. */
 function resolveLocal(specifier: string, importer: string): string | null {
+  const key = `${importer}\0${specifier}`;
+  if (resolvedCache.has(key)) return resolvedCache.get(key) ?? null;
   const clean = specifier.split('?')[0].split('#')[0];
   let base: string | null = null;
   if (clean.startsWith('.')) {
@@ -50,7 +73,10 @@ function resolveLocal(specifier: string, importer: string): string | null {
       }
     }
   }
-  if (base === null) return null;
+  if (base === null) {
+    resolvedCache.set(key, null);
+    return null;
+  }
   const candidates = [
     base,
     ...EXTENSIONS.map((extension) => `${base}${extension}`),
@@ -58,11 +84,15 @@ function resolveLocal(specifier: string, importer: string): string | null {
   ];
   for (const candidate of candidates) {
     try {
-      if (fs.statSync(candidate).isFile()) return candidate;
+      if (fs.statSync(candidate).isFile()) {
+        resolvedCache.set(key, candidate);
+        return candidate;
+      }
     } catch {
       // Try the next candidate.
     }
   }
+  resolvedCache.set(key, null);
   return null;
 }
 
