@@ -157,3 +157,4 @@ This is a hand-kept index of `decisions.json` for reading.
 - 2026-12-26-home-up-down-arrows-stay-small : Homepage up-down arrows stay small; the owner chose to keep them over removing them.
 - 2026-12-27-never-drop-the-ball-tell-them-first : We never drop the ball on the keeper: tell them first and enable an informed decision; a silent risk or quiet fallback is a bug.
 - 2026-12-29-leaked-google-key-accepted-for-deletion : The leaked Google API key stays; it ends when the marked Google Cloud project is deleted.
+- 2027-01-02-fit-the-current-budget-first-then-ask : The budget number is the limit, not a target; a feature that does not fit does not land as it is.

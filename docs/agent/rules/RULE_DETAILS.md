@@ -38,6 +38,7 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
   run `git worktree add /tmp/baseline-<sha> <sha>` and build there. Never `git stash -u`: it can
   sweep the owner's untracked work out of the tree, and the harness refuses it for exactly that
   reason, so a stash-based comparison is a dead end rather than a plan.
+- **The number is the limit, not a target (owner rule, 2027-01-02):** a feature that does not fit the current ceiling or budget number does not land as it is. To make it fit, try in order: load it only when its screen opens, split it into a smaller chunk, move shared code out of the first load, or cut the same number of bytes somewhere else in the same change. Bring a ceiling to Kim only when those steps are done and the overage is measured; the ask names the overage in bytes and KiB, each option tried and its measured saving, and the smallest raise that would work. A raise is its own request, never part of a feature landing.
 - **A budget a merge raised is re-recorded, not blamed on the local fix:** `verify:chunks` fails when
   merged work grew a code chunk or the precache; prompt prose is a derived data chunk with its own
   source-derived ceiling and does not raise the record. Re-record with
