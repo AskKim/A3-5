@@ -10,7 +10,7 @@
  * Markup moved verbatim from `src/components/BenchScreen.tsx`; state stays in the host.
  */
 
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { useState, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import { ClipboardCheck, Plus, QrCode, RotateCcw, Search } from 'lucide-react';
 import { useUndoToast } from '../../hooks/useUndoToast';
 import {
@@ -28,6 +28,8 @@ import {
   type BenchStatusFilter,
 } from '../../domain/bench';
 import {
+  formatCountNoun,
+  formatReadableDate,
   getSpeciesIdentifierLabels,
   resolveSpeciesHerdView,
   todayDateIso,
@@ -38,6 +40,15 @@ import { listHerdBreeds } from '../herd/herdSelectors';
 import { useActionNotice } from '@utils/useActionNotice';
 import { FOCUS_MODES, ICON_PROPS, BUTTON_PROPS } from './benchHelpers';
 import { CLASSES } from './benchClasses';
+
+/** The one confirm box both Clipboard confirmations use, so the shared class text is written once. */
+const CONFIRM_BOX =
+  'p-3 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm';
+const CONFIRM_ACTIONS = 'flex flex-wrap items-center gap-2 shrink-0';
+const CONFIRM_CANCEL =
+  'min-h-11 min-w-11 px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold';
+const CONFIRM_GO =
+  'min-h-11 min-w-11 px-3.5 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold';
 
 
 
@@ -94,6 +105,61 @@ type BenchHeaderSectionArgs = readonly [
   typeof clearBenchSession,
 ];
 
+/**
+ * The Clipboard entry card's archive action. It sits on its own row, away from the two read
+ * actions, and asks before it moves an animal, with Cancel focused so a stray tap does nothing.
+ */
+export function BenchArchiveButton({
+  animalName,
+  disabled,
+  onArchive,
+}: {
+  animalName: string;
+  disabled: boolean;
+  onArchive: () => void;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <button
+        {...BUTTON_PROPS}
+        disabled={disabled}
+        onClick={() => setConfirming(true)}
+        className={CLASSES.b}
+      >
+        Move to Archived
+      </button>
+    );
+  }
+  return (
+    <div
+      role="status"
+      className={CONFIRM_BOX}
+    >
+      <span>Move {animalName} to Archived?</span>
+      <div className={CONFIRM_ACTIONS}>
+        <button
+          {...BUTTON_PROPS}
+          autoFocus
+          onClick={() => setConfirming(false)}
+          className={CONFIRM_CANCEL}
+        >
+          Cancel
+        </button>
+        <button
+          {...BUTTON_PROPS}
+          onClick={() => {
+            setConfirming(false);
+            onArchive();
+          }}
+          className={CONFIRM_GO}
+        >
+          Move to Archived
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function renderBenchHeaderSection([
   speciesProfile,
@@ -165,8 +231,8 @@ export function renderBenchHeaderSection([
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
             {cagesEnabled
-              ? 'Log weights, BCS, trims or cage moves per row.'
-              : 'Log weights, BCS and trims per animal.'}
+              ? 'Log weights, body condition, nail trims or cage moves per row.'
+              : 'Log weights, body condition and nail trims per animal.'}
           </p>
         </div>
 
@@ -201,19 +267,15 @@ export function renderBenchHeaderSection([
           <input
             id={`${baseId}-entry-date`}
             type="date"
-            min={activeRow?.animal.birthDateIso}
             value={entryDateIso ?? todayDateIso()}
             onChange={(e) => setEntryDateIso(e.target.value)}
-            className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+            className="min-h-[44px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
           />
           {Object.keys(loggedSessionMap).length > 0 && (
             <button
               {...BUTTON_PROPS}
               onClick={() => {
-                setLoggedSessionMap({});
-                actionNotice.dismiss();
-                undoToast.dismiss();
-                clearBenchSessionFn(speciesProfile.name);
+                setConfirmClearSession(true);
               }}
               title="Clear checkmarks (saved records stay)"
               className="min-h-11 min-w-11 px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
@@ -232,10 +294,10 @@ export function renderBenchHeaderSection([
           className="p-3 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
         >
           <span>
-            Resume checks ({pendingPriorDaySession.dateKey},{' '}
+            Resume checks ({formatReadableDate(pendingPriorDaySession.dateKey)},{' '}
             {Object.keys(pendingPriorDaySession.loggedMap).length} logged) or Start fresh?
           </span>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className={CONFIRM_ACTIONS}>
             <button
               type="button"
               onClick={() => {
@@ -271,7 +333,7 @@ export function renderBenchHeaderSection([
                   });
                 }
               }}
-              className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+              className={CONFIRM_CANCEL}
             >
               Start fresh
             </button>
@@ -283,15 +345,15 @@ export function renderBenchHeaderSection([
         <div
           role="status"
           aria-live="polite"
-          className="p-3 rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm"
+          className={CONFIRM_BOX}
         >
           <span>Clear checkmarks for {speciesProfile.name}? Saved records stay.</span>
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className={CONFIRM_ACTIONS}>
             <button
               ref={cancelClearSessionRef}
               type="button"
               onClick={() => setConfirmClearSession(false)}
-              className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+              className={CONFIRM_CANCEL}
             >
               Cancel
             </button>
@@ -313,7 +375,7 @@ export function renderBenchHeaderSection([
                 undoToast.dismiss();
                 actionNotice.dismiss();
               }}
-              className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold"
+              className={CONFIRM_GO}
             >
               Clear checkmarks
             </button>
@@ -389,7 +451,10 @@ export function renderBenchHeaderSection([
                   ? `Search cage, name or ${idLabels.shortLabel.toLowerCase()}...`
                   : `Search name or ${idLabels.shortLabel.toLowerCase()}...`
               }
-              className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+              className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
             />
           </div>
         </div>
@@ -450,7 +515,7 @@ export function renderBenchHeaderSection([
                 {...BUTTON_PROPS}
                 aria-pressed={active}
                 onClick={() => setFocusMode(mode.id)}
-                className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                   active
                     ? CLASSES.i
                     : CLASSES.e
@@ -469,7 +534,7 @@ export function renderBenchHeaderSection([
                   prev === BENCH_SECTION_UNASSIGNED ? BENCH_SECTION_ALL : BENCH_SECTION_UNASSIGNED
                 )
               }
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+              className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
                 sectionFilter === BENCH_SECTION_UNASSIGNED
                   ? CLASSES.h
                   : CLASSES.e
@@ -480,7 +545,7 @@ export function renderBenchHeaderSection([
           )}
         </div>
 
-        <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+        <label className="inline-flex items-center gap-2 min-h-[44px] text-xs font-medium cursor-pointer select-none">
           <input
             type="checkbox"
             checked={autoAdvance}
@@ -495,8 +560,10 @@ export function renderBenchHeaderSection([
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[11px] text-[var(--workspace-muted)]">
           <span>
-            Clipboard Queue: <strong className="text-[var(--workspace-ink)] tabular-nums">{queue.length}</strong>{' '}
-            animal{queue.length === 1 ? '' : 's'}
+            Clipboard Queue:{' '}
+            <strong className="text-[var(--workspace-ink)] tabular-nums">
+              {formatCountNoun(queue.length, 'animal')}
+            </strong>
           </span>
           <span className="tabular-nums font-medium">
             <strong className="text-[var(--workspace-sage)]">{loggedInQueueCount}</strong> / {queue.length} logged ({progressPercent}%)

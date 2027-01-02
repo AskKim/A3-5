@@ -327,6 +327,8 @@ describe('BenchScreen entry drafts', () => {
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: /Reset Sheet/ }));
+    await screen.findByText(/Clear checkmarks for .*\? Saved records stay\./);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear checkmarks' }));
     expect(screen.queryByRole('status')).toBeNull();
     expect(document.body.textContent).toMatch(/0 \/ 3 logged/);
   });
@@ -578,12 +580,10 @@ describe('BenchScreen navigation and failures', () => {
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
   });
 
-  it('sets the Entry date minimum to the active animal birth date (PRE-BIRTH-DATE-CARE-1)', () => {
+  it('keeps one sheet-wide Entry date, with no per-animal minimum (PRE-BIRTH-DATE-CARE-1)', () => {
     renderBench(undefined, birthDateAnimal, singleCage);
 
-    expect((screen.getByLabelText('Entry date') as HTMLInputElement).getAttribute('min')).toBe(
-      '2026-06-01'
-    );
+    expect((screen.getByLabelText('Entry date') as HTMLInputElement).getAttribute('min')).toBeNull();
   });
 
   it('shows the store date refusal beside Save Entry and keeps the weight and Entry date (PRE-BIRTH-DATE-CARE-1)', async () => {
