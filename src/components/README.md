@@ -648,6 +648,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/useSettingsInstallEnvironment.ts` | Install probes, the platform bridge and the Android APK releases link for Settings. |
 | `settings-sync/useSettingsSaveFeedback.ts` | The Settings screen's save feedback and preference savers: the saved notice, the failed message and each preference setter. |
 | `settings-sync/useSettingsStorageSummary.ts` | The Settings storage summary and the sanitised breeder logo for the view. |
+| `settings-sync/README.md` | The Settings & Sync parts: the overview panel, the identity, species standards, storage and memory, appearance, calendar, backup/install/shortcuts and desktop sandbox sections, the shared frame, types, classes and hooks, and the calendar sub-parts, its data owner, its module id and its import rules. |
 | `settings-sync/HealthReferenceCards.tsx` | The health reference wiki cards section (condition cards, treatment protocols, and species-specific health guidance) extracted from `HealthReferencePanel`. |
 | `feed-ledger/FeedLedgerHeader.tsx` | The feed ledger header: back-to-hub link, title block, export and recall actions, the biosecurity recall banner, the KPI strip and the three section tabs. |
 | `feed-ledger/FeedRecallExposureModal.tsx` | Printable and copyable exposure impact modal for recall-flagged feed batches; joins by feed batch id even when the lot number is blank and never auto-emails buyers. |
