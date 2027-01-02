@@ -19,8 +19,8 @@ pages, and no script checks that the list lost no read or that its A3-5 paths st
 At every poll or wake, read:
 
 1. `docs/agent/team/wire/INDEX.md`, the newest lines of your own wire file
-   `docs/agent/team/wire/<author>.md` only (`tail -n 40`), never the whole author file, and the
-   newest lines of `docs/agent/team/wire/chats.md` only (`tail -n 40`).
+   `docs/agent/team/wire/<author>.md` only (`head -n 40`, newest first), never the whole author
+   file, and the newest lines of `docs/agent/team/wire/chats.md` only (`head -n 40`, newest first).
 2. `docs/agent/team/ask/INDEX.md`.
 3. All four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder:
    `memory.md`, `tasks.md`, `scratch.md`, `self.md`.

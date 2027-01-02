@@ -7,15 +7,8 @@
  * and the judge notebook — plus the CRM reminder task. Every one of them travels through the same
  * write path, so this suite checks the part each action actually owns: how the draft is cleaned up
  * before it reaches the database, what the toast says, and which tombstone the other devices see.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * `useCollectionActions` (src/hooks/workspaceStore/useCollectionActions.ts).
- *
- * The queue, revision allocation and outbox diff live in `entityCrudController` and are covered
- * there. Here the adapters are stubs and the real controller runs, so a test fails when a builder
- * drops a default, a describe string stops naming the record, or a delete stops sending
- * `__delete__`. The reservation save is the one action with a cascade: it advances the linked
- * waitlist entry, and a cancelled reservation must leave that entry alone.
+ * PART 2 — FOR AI / DEVELOPERS: Hook: `src/hooks/workspaceStore/useCollectionActions.ts`.
+ * Adapters are stubs and the real controller runs; a cancelled reservation leaves waitlist alone.
  */
 
 import { renderHook } from '@testing-library/react';
@@ -25,55 +18,30 @@ import { parseWorkspaceBackupJsonWithStamp } from '../../domain/syncAndExports';
 import { installImportedSnapshot } from '../workspaceStore/backupImportController';
 import { describe, expect, it, vi } from 'vitest';
 import type { CrmFollowUpReminder } from '@askkim/pedigree-crm/clientCrm';
-import type {
-  AnimalReservation,
-  ClientContact,
-  JournalEntry,
-  JudgeAssignment,
-  JudgeClubContact,
-  JudgeExpense,
-  LedgerEntry,
-  MileageLog,
-  ProcessingLog,
-  WaitlistEntry,
-  WoolHarvest,
-  WorkspaceSnapshot,
-  YouthProjectBook,
-} from '../../domain/models';
+import type { AnimalReservation, ClientContact, JournalEntry, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, ProcessingLog, WaitlistEntry, WoolHarvest, WorkspaceSnapshot, YouthProjectBook } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
 import type { EntityCrudPorts } from '../workspaceStore/entityCrudController';
-import {
-  useCollectionActions,
-  type CollectionActionsDeps,
-} from '../workspaceStore/useCollectionActions';
+import { useCollectionActions, type CollectionActionsDeps } from '../workspaceStore/useCollectionActions';
 
-// The backup importers are the one family whose heavy work lives behind dynamic imports; mocking the
-// three modules keeps this suite on the hook's own branches (which notify message, which early return,
-// which rethrow) instead of re-testing the parsers and the controller they already own.
-vi.mock('../../domain/syncAndExports', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../domain/syncAndExports')>()),
-  parseWorkspaceBackupJsonWithStamp: vi.fn(),
-}));
-vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../storage/offThreadWorkerClient')>()),
-  parseBackupArchiveOffThread: vi.fn(),
-}));
-vi.mock('../../domain/backupArchive', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../../domain/backupArchive')>()),
-  mergePhotosOnlyIntoSnapshot: vi.fn(),
-}));
-vi.mock('../workspaceStore/backupImportController', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('../workspaceStore/backupImportController')>()),
-  installImportedSnapshot: vi.fn(),
-}));
+vi.mock('../../domain/syncAndExports', () => import('./support/collectionActionsMocks').then((m) => m.s()));
+vi.mock('../../storage/offThreadWorkerClient', () => import('./support/collectionActionsMocks').then((m) => m.o()));
+vi.mock('../../domain/backupArchive', () => import('./support/collectionActionsMocks').then((m) => m.a()));
+vi.mock('../workspaceStore/backupImportController', () => import('./support/collectionActionsMocks').then((m) => m.i()));
+vi.mock('../../storage/opfsStorage', () => import('./support/collectionActionsMocks').then((m) => m.op()));
+vi.mock('../../storage/photoHydration', () => import('./support/collectionActionsMocks').then((m) => m.ph()));
+vi.mock('../../storage/deviceCapabilityDetector', () => import('./support/collectionActionsMocks').then((m) => m.dc()));
+vi.mock('../../storage/crashLogger', () => import('./support/collectionActionsMocks').then((m) => m.cl()));
+vi.mock('../../storage/storageProtection', () => import('./support/collectionActionsMocks').then((m) => m.sp()));
+vi.mock('../../storage/localSyncChannels', () => import('./support/collectionActionsMocks').then((m) => m.ls()));
+vi.mock('../../app/ModuleHider', () => import('./support/collectionActionsMocks').then((m) => m.mh()));
+vi.mock('../../domain/fullBinderPack', () => import('./support/collectionActionsMocks').then((m) => m.fb()));
+vi.mock('../../domain/barnSitterSheet', () => import('./support/collectionActionsMocks').then((m) => m.bs()));
 
 /** The adapter surface the hook expects; the port itself is module-private now. */
-type CollectionActionsAdapterPort = NonNullable<
-  Parameters<typeof useCollectionActions>[0]['adapterRef']['current']
->;
+type CollectionActionsAdapterPort = NonNullable<Parameters<typeof useCollectionActions>[0]['adapterRef']['current']>;
 
 const TS = '2026-03-01T12:00:00.000Z';
 const TODAY = todayDateIso();

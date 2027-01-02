@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The work `.github/workflows/weekly-doc-sweep.yml` does each Sunday on fresh
- * `main`. It runs the full doc checks — `npm run check:doc-claims`, `npm run
- * verify:agent-doc-links` and `npm run audit:docs -- --check` — over the whole tree instead of
+ * `main`. It runs `npm run audit:docs -- --check` over the whole tree instead of
  * Nightly Upkeep's one slice in 28 per night, and writes the findings with their file paths to one
- * rolling GitHub issue labeled `weekly-doc-sweep`. When all three checks pass, it updates the
- * same issue with a short clean result. It never edits a repository file, never pushes to `main`
+ * rolling GitHub issue labeled `weekly-doc-sweep`. When the check passes, it updates the
+ * same issue with a short clean result. The doc-claims check (`npm run check:doc-claims`), its
+ * runner and its test were removed in `78c9839bf`, and this sweep does not run it. It never edits a repository file, never pushes to `main`
  * and never opens a pull request.
  *
  * Run it by hand with `npx tsx scripts/weekly-doc-sweep.ts --dry-run` to run every check and print
@@ -16,8 +16,8 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Orchestrator for the Weekly Doc Sweep workflow. No new check is invented: the three existing npm
- * scripts run as they are, and their output is parsed so every finding keeps the file path it
+ * Orchestrator for the Weekly Doc Sweep workflow. No new check is invented: the existing npm
+ * script runs as it is, and its output is parsed so every finding keeps the file path it
  * names. A check failure is a finding in the issue, never a red scheduled run on `main`; the exit
  * code stays 0 after a normal or failed check run. Only a crash before the top-level catch can
  * fail the step, and the catch still reports the crash to the same rolling issue.
@@ -244,7 +244,7 @@ export function formatWeeklyDocSweepReport(summary: WeeklyDocSweepSummary): stri
   ];
   if (summary.clean) {
     lines.push(
-      'Clean result: all three checks passed — no stale doc claims, no dead links and no doc drift.'
+      'Clean result: audit:docs passed — no doc drift.'
     );
   } else {
     const failedChecks = summary.checks.filter((check) => !check.ok).length;
@@ -389,7 +389,7 @@ function publishRollingIssueBody(body: string): void {
         '--color',
         '0e8a16',
         '--description',
-        'Weekly full doc-claims, dead-link and doc-drift sweep report',
+        'Weekly doc-drift sweep report',
         '--force',
       ],
       process.cwd(),
@@ -414,7 +414,7 @@ function defaultPublishReport(summary: WeeklyDocSweepSummary): void {
   publishRollingIssueBody(formatWeeklyDocSweepReport(summary));
 }
 
-/** Run the three checks, read every finding, and update the rolling issue unless it is a dry run. */
+/** Run the check, read every finding, and update the rolling issue unless it is a dry run. */
 export async function weeklyDocSweep(
   options: WeeklyDocSweepOptions
 ): Promise<WeeklyDocSweepSummary> {

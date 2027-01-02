@@ -224,7 +224,9 @@ export interface AnimalCsvConfigOptions {
 export function createAnimalCsvSchemaConfig(
   options: AnimalCsvConfigOptions = {}
 ): CsvSchemaConfig<Animal, AnimalCsvFieldKey> {
-  const fallbackSpecies = (options.fallbackSpecies || '').trim() || 'Rabbit';
+  // No species is invented here. A row with no species column takes the keeper's own species
+  // when the caller passes one; without one the row is refused with "requires a species".
+  const fallbackSpecies = (options.fallbackSpecies || '').trim();
 
   return {
     schemaId: 'pedigree-animal-profile-v1',

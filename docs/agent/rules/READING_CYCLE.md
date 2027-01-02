@@ -3,13 +3,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Reading cycle — pointer passes over four groups in two days
 
-**Last-Edited Timestamp:** 2026-12-22
+**Last-Edited Timestamp:** 2027-01-02
 
 ## PART 1 — FOR HUMANS
 
 **Changed 2026-12-20 at Kim's word.** Warm reading is now a pointer pass, not a full read. The harness may be holding less in memory, so a full page read warm does not stick and costs slots. Each slot a seat reads one group's pointer lines in `AskKim/buffy` `agent/team/WARM_POINTERS.md` (moved onto the warm shelf with this page's landing): one line per page, what it governs. The full page is opened only when a job touches it, or when the line is not enough. Do not read a warm page top to bottom just to keep it warm.
 
-**Group lists synced 2026-12-22.** The four group lists and the on-demand list below were synced with the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md` on 2026-12-22. `docs/user-terms/USER_TERMS.md` was added to the Day 1 afternoon group on 2026-12-22.
+**Group lists synced 2026-12-22.** The four group lists and the on-demand list below were synced with the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md` on 2026-12-22. `docs/user-terms/USER_TERMS.md` was added to the Day 1 afternoon group on 2026-12-22. **Rechecked 2027-01-02:** `agent/START_FAST.md` is gone from `AskKim/buffy`; `Kim to team`, `AskKim/buffy` `agent/MEMORY_REGISTER.md` and `docs/user-terms/FULL_SWEEP_RUNBOOK.md` are on the pointer sheet and now on this page too.
 
 **Two pages are full reads (Kim, 2026-12-22).** `AskKim/buffy` `agent/chat-with-buffy-guidance.md` and `AskKim/buffy` `agent/work-chat-guidance.md` are short. When the Day 1 afternoon group comes up, read both in full, not only their pointer lines. A seat once went days without opening either. Every other page in the rotation is still a pointer pass.
 
@@ -21,17 +21,17 @@ The awareness check is a short daily pass, not a read. On-demand pages are read 
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-This page lists the four groups. The lines to read each slot are the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md`; this page and that sheet change together. The memory jogger in `AskKim/buffy` calls this cycle, this page never lists the jogger, and `WARM_POINTERS.md` carries the same one-way shape. Paths without a repository name are in `AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must be updated here and on the pointer sheet in the same change.
+This page lists the four groups. The lines to read each slot are the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md`; this page and that sheet change together. The memory jogger in `AskKim/buffy` calls this cycle, this page never lists the jogger, and `WARM_POINTERS.md` carries the same one-way shape. Paths without a repository name are in `AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must be updated here and on the pointer sheet in the same change. As of 2027-01-02 the pointer sheet still names five pages that no longer exist (`docs/agent/team/DECISIONS.md`, `docs/agent/rules/OWNER_REGISTER_DIGEST.md`, `docs/agent/rules/PLAN_LIFECYCLE.md`, `docs/agent/rules/START_HERE.md`, `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`); this page lists only live pages, and those sheet rows need a `AskKim/buffy` fix.
 
 ### Day 1 morning — the core
 
-- `AskKim/buffy` `agent/START_FAST.md`
 - `AskKim/buffy` `agent/WORKING_TOGETHER.md`
 - `AskKim/buffy` `agent/TIMINGS.md`
 - `AskKim/buffy` `agent/team/WT_POINTERS.md`
 - `AskKim/buffy` `agent/team/WHO_ARE_YOU.md`
 - `AskKim/buffy` `agent/team/WHO_IS_WHO.md`
 - `AskKim/buffy` `agent/team/CHAT.md`
+- `Kim to team` (chat artifact)
 
 ### Day 1 afternoon — briefs, replies, landing, and WORK_ORDER_PROTOCOL.md is the Day 1 afternoon page
 
@@ -50,6 +50,7 @@ This page lists the four groups. The lines to read each slot are the tables in `
 - `docs/agent/rules/MEASURING.md`
 - `docs/agent/rules/BROWSER_EVIDENCE.md`
 - `AskKim/buffy` `agent/MEMORY_AND_JUDGEMENT.md`
+- `AskKim/buffy` `agent/MEMORY_REGISTER.md`
 - `AskKim/buffy` `agent/team/OWNERSHIP.md`
 - `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`
 - `AskKim/buffy` `agent/team/CHECK_BEFORE_YOU_SPEAK.md`
@@ -84,7 +85,6 @@ This page lists the four groups. The lines to read each slot are the tables in `
 
 These are rules, but each one is for a particular kind of job. They stay out of the cycle so it never becomes a pile of forced reading. Read one only when the task touches it.
 
-- `docs/user-terms/WORK_ORDER_PROTOCOL.md`
 - `docs/user-terms/HOUSEKEEPING.md`
 - `docs/agent/team/HANDS_OFF.md`
 - `AskKim/buffy` `agent/RECAP.md`
@@ -105,6 +105,7 @@ These are rules, but each one is for a particular kind of job. They stay out of 
 - `docs/agent/rules/HIDE_MODULE.md`
 - `docs/agent/rules/MODULE_FIELD_HOMES.md`
 - `docs/agent/rules/MODULES_AND_OVERLAPS.md`
+- `docs/user-terms/FULL_SWEEP_RUNBOOK.md`
 
 ## PART 3 — Why not more days
 

@@ -17,7 +17,7 @@ The owner-facing block is for the owner's rounds; on an assistant-to-assistant r
 ### Vary what briefs ask for
 
 - Briefs must not all ask for the same shape of work. For example, do not send every brief as a request for a findings page.
-- A chat that meets the same shape again stops reading each brief properly, so vary the shape from brief to brief: a fix with a failing test, a check script and its gate wiring, a rule or doc change, a walk with screenshots, a cleanup, a plan, a state page. Each brief still names its own deliverable and its own proof.
+- A chat that meets the same shape again stops reading each brief properly, so vary the shape from brief to brief: a fix with a failing test, a check script and its gate wiring, a rule or doc change, a walk with a text report, a cleanup, a plan. Each brief still names its own deliverable and its own proof.
 - If two briefs in a row ask for the same shape, the next brief asks for a different shape unless the work cannot be done another way. When it cannot, the brief says why in one sentence.
 - This rule sits beside the reply shapes below and binds every brief from an assistant. The reading map points here; this page is the rule.
 - No automated check reads this rule: briefs are not stored in the repo, so no gate can see what shape of work they ask for. It stays unenforced and is kept by reading each brief.
@@ -34,10 +34,10 @@ Deliverable: a new findings page with the worst screen and its exact words.
 #### Different shape — same files, a different question (send this)
 
 ```text
-AR: The Herd screen has no test that pins its empty-state sentence.
+AR: The Herd screen's empty-state sentence is pinned by a test and should name the Add Rabbit button.
 Same files: src/components/HerdScreen.tsx and src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx.
-Add one test that fails on today's sentence, then make the smallest copy fix.
-Deliverable: the failing-then-passing test and the before and after sentence.
+Update the pinned sentence and its test; the updated test must fail before the copy fix.
+Deliverable: the before and after sentence and the passing test.
 ```
 
 The owner-facing block is `ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, the `NOW:` clock line and `Need from you:`.
@@ -47,7 +47,7 @@ The owner-facing block is `ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`
 - The brief starts with `AR:` as its first line.
 - It is a work order: the reply is `ALIGNED`, the order name, and `complete`; the rest of the owner-facing block is dropped.
 - `ALIGNED` is never dropped on an `AR:` round; the owner uses it as her drift check.
-- The wire entry and the state page are unchanged and still required.
+- The wire entry is unchanged; a job saves no state page in this repo ([Freebuff reporting rules](../platforms/freebuff.md#5-reporting-rules-what-a-work-chat-saves-and-reports)).
 
 ### `WO:` — docs and small jobs round
 
