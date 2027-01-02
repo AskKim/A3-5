@@ -52,7 +52,7 @@ describe('HelpAFriendCard', () => {
 
     render(<HelpAFriendCard onBack={onBack} />);
 
-    expect(screen.getByText('Help a Friend Get Started')).toBeTruthy();
+    expect(screen.getByText(/Open this address/)).toBeTruthy();
     expect(screen.getByText(/Add to Home Screen/)).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
 
@@ -65,7 +65,7 @@ describe('HelpAFriendCard', () => {
     ).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Welcome back' }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 });

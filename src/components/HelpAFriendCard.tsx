@@ -57,7 +57,6 @@ export function HelpAFriendCard({ onBack }: { onBack: () => void }) {
   return (
     <div className="space-y-3">
       <div className="space-y-2">
-        <p className="text-sm font-semibold">Help a Friend Get Started</p>
         <ol className="list-decimal pl-5 space-y-1 text-xs leading-relaxed">
           <li>
             Open this address on the friend&apos;s phone or computer:{' '}
@@ -89,7 +88,7 @@ export function HelpAFriendCard({ onBack }: { onBack: () => void }) {
           {busy ? 'Checking…' : 'Check newest builds'}
         </button>
         <button type="button" onClick={onBack} className={`min-h-[44px] ${CARD_BUTTON}`}>
-          Back
+          Back to Welcome back
         </button>
       </div>
       {status && (
