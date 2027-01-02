@@ -351,6 +351,8 @@ export interface WorkspaceSettings extends CareContactsSettings {
   barnTemperatureLogs?: import('./barnClimate').BarnTemperatureLog[];
   /** User-editable high/low alert levels; absent means no alert. */
   barnTemperatureAlertThresholds?: import('./barnClimate').BarnTemperatureAlertThresholds;
+  /** User-edited seasonal chore pack titles, by pack id and item index; absent means defaults. */
+  seasonalTaskPackEdits?: import('../seasonalTaskPacks').SeasonalPackEdits;
   autoOffloadRetiredToOpfs?: boolean;
   feedTagPurgeWindowDays?: FeedPurgeWindowDays;
   enableJudgeNotebook?: boolean;
