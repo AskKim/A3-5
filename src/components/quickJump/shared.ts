@@ -56,12 +56,12 @@ export const SETTINGS_SECTION_ENTRIES: readonly {
   readonly title: string;
   readonly keywords: string;
 }[] = Object.freeze([
-  { id: 'identity', title: 'Farm & Breeder Identity', keywords: 'settings identity farm breeder name logo contact address privacy' },
-  { id: 'species_standards', title: 'Species & Pedigree Standards', keywords: 'settings species pedigree standards breed unit currency generations' },
-  { id: 'appearance', title: 'Appearance & Custom Color Studio', keywords: 'settings appearance theme color dark light contrast font text size' },
-  { id: 'calendar', title: 'Calendar Integration & Task Alarms', keywords: 'settings calendar ics reminder alarm schedule sync' },
-  { id: 'storage_memory', title: 'Device Storage, Photos & Memory', keywords: 'settings storage photos memory cache quota compress database' },
-  { id: 'backup_install_shortcuts', title: 'Backup, Install & Shortcuts', keywords: 'settings backup restore export import zip shortcuts keyboard install offline' },
+  { id: 'identity', title: 'Contacts & Sharing', keywords: 'settings identity farm breeder name logo contact address privacy' },
+  { id: 'species_standards', title: 'Species & Defaults', keywords: 'settings species pedigree standards breed unit currency generations' },
+  { id: 'appearance', title: 'Look & Reading Comfort', keywords: 'settings appearance theme color dark light contrast font text size' },
+  { id: 'calendar', title: 'Calendar', keywords: 'settings calendar ics reminder alarm schedule sync' },
+  { id: 'storage_memory', title: 'Backups & Storage', keywords: 'settings storage photos memory cache quota compress database' },
+  { id: 'backup_install_shortcuts', title: 'App Info', keywords: 'settings backup restore export import zip shortcuts keyboard install offline' },
 ]);
 
 export const QUICK_JUMP_TOP_MATCHES = 5;

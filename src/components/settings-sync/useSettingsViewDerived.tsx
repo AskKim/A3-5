@@ -17,9 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { calculateSavingsPercent } from '../../domain/imageOptimizationSpec';
-import { isAppRouteEnabled } from '@app/ModuleHider';
 import {
-  buildBackupInstallShortcutsLabels,
   type SettingsAndSyncScreenProps,
   type SettingsSectionId,
 } from './settingsSyncTypes';
@@ -81,43 +79,35 @@ export function useSettingsViewDerived(
     setShowPromptsModal(true);
   };
 
-  // Each jump label is the exact heading the link opens. The backup heading is built from the
-  // same module flags its section uses, so the label matches in keeper and dev-preview builds.
-  const backupSectionHeading = buildBackupInstallShortcutsLabels({
-    hasBackupHub: Boolean(onOpenImportExportHub),
-    hasSync: peerSyncModuleEnabled || cloudFoldersEnabled,
-    hasInstall: smartInstallEnv.kind !== 'hidden' && !isDesktopTauriShell(),
-    hasShortcuts: true,
-    hasHealth: isAppRouteEnabled('healthReference') && Boolean(onOpenHealthReference),
-  }).heading;
+  // Each jump label is the exact heading the link opens.
   const jumpIcon = (Icon: typeof CalendarPlus) => (
     <Icon className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
   );
   const sectionJumpItems = ([
-    { id: 'identity', label: 'Farm & Breeder Identity', icon: jumpIcon(Sliders) },
+    { id: 'identity', label: 'Contacts & Sharing', icon: jumpIcon(Sliders) },
     {
       id: 'species_standards',
-      label: 'Species & Pedigree Standards',
+      label: 'Species & Defaults',
       icon: jumpIcon(Sparkles),
     },
     {
       id: 'appearance',
-      label: 'Appearance & Custom Color Studio',
+      label: 'Look & Reading Comfort',
       icon: jumpIcon(Palette),
     },
     {
       id: 'calendar',
-      label: 'Calendar Integration & Task Alarms',
+      label: 'Calendar',
       icon: jumpIcon(CalendarPlus),
     },
     {
       id: 'storage_memory',
-      label: 'Device Storage, Photos & Memory',
+      label: 'Backups & Storage',
       icon: jumpIcon(HardDrive),
     },
     {
       id: 'backup_install_shortcuts',
-      label: backupSectionHeading,
+      label: 'App Info',
       icon: jumpIcon(FolderSync),
     },
   ] as Array<{ id: SettingsSectionId; label: string; icon: React.ReactNode }>).filter(

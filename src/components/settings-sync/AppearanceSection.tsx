@@ -7,7 +7,7 @@
  */
 
 import { CLASSES } from './settingsClasses';
-import { Check, Palette, RotateCcw } from 'lucide-react';
+import { Check, Moon, Palette, RotateCcw, Sun } from 'lucide-react';
 
 import {
   TEXT_SCALE_PRESETS,
@@ -15,6 +15,7 @@ import {
   type TextScalePreset,
 } from '../../domain/displayPrefs';
 import { lowContrastThemePairs, WARM_THEME_PRESETS } from '../../domain/themePalette';
+import { applyPrivacyBlurToDocument } from '../../domain/displayPrefs';
 import {
   DISPLAY_PREFS_CHANGE_EVENT,
   getScopedDisplayPrefsStorageKey,
@@ -22,7 +23,7 @@ import {
   updateDisplayPrefs,
 } from '../../app/displayPrefsPort';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { SettingsSectionFrame } from './SettingsSectionFrame';
 
@@ -49,17 +50,28 @@ export function AppearanceSection(props: AppearanceSectionProps) {
   const [displayPrefs, setDisplayPrefs] = useState<DisplayAccessibilityPrefs>(() => readDisplayPrefs());
   const [displayAnnouncement, setDisplayAnnouncement] = useState('');
   const [blockedThemeKey, setBlockedThemeKey] = useState<string | null>(null);
+  const privacySwitchId = baseId + '-pb';
+  const [privacyBlur, setPrivacyBlur] = useState(() => readDisplayPrefs().privacyBlur);
   const lastThemeActionRef = useRef<{ key: string; at: number } | null>(null);
   const themeBlockTimerRef = useRef<number | null>(null);
-  const textSizeSelectId = `${baseId}-text-size-select`;
-  const displayModeSelectId = `${baseId}-display-mode-select`;
+  const scaleRadioRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const sunlightToggleId = `${baseId}-barn-sunlight-toggle`;
   const calmToggleId = `${baseId}-calm-interface-toggle`;
+
+  useEffect(() => {
+    applyPrivacyBlurToDocument(privacyBlur);
+  }, [privacyBlur]);
+
+  const handleTogglePrivacyBlur = () => {
+    const next = updateDisplayPrefs({ privacyBlur: !privacyBlur });
+    setPrivacyBlur(next.privacyBlur);
+  };
 
   useEffect(() => {
     const syncFromStorage = () => {
       const prefs = readDisplayPrefs();
       setDisplayPrefs(prefs);
+      setPrivacyBlur(prefs.privacyBlur);
     };
     const prefsKey = getScopedDisplayPrefsStorageKey();
     const handleStorage = (event: StorageEvent) => {
@@ -102,6 +114,24 @@ export function AppearanceSection(props: AppearanceSectionProps) {
     });
   };
 
+  const handleTextScaleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (index + 1) % TEXT_SCALE_PRESETS.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (index - 1 + TEXT_SCALE_PRESETS.length) % TEXT_SCALE_PRESETS.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = TEXT_SCALE_PRESETS.length - 1;
+    }
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const nextPreset = TEXT_SCALE_PRESETS[nextIndex];
+    handleTextScaleSelect(nextPreset);
+    scaleRadioRefs.current[nextIndex]?.focus();
+  };
+
   const handleToggleBarnSunlight = () => {
     runThemeAction('barnSunlight', () => {
       const nextValue = !displayPrefs.barnSunlight;
@@ -134,7 +164,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               baseId={baseId}
               id="appearance"
               icon={Palette}
-              title="Appearance & Custom Color Studio"
+              title="Look & Reading Comfort"
               meta={`${displayPrefs.barnSunlight ? 'Barn Sunlight' : isDark ? 'Dark' : 'Light'}${displayPrefs.calmInterface ? ' · Calm' : ''}`}
               description="Light & dark display modes, text size, Barn Sunlight high contrast, theme palette presets, and custom color pickers"
               open={subunitOpen.appearance}
@@ -149,25 +179,42 @@ export function AppearanceSection(props: AppearanceSectionProps) {
     {/* Text Size & Outdoor High Contrast */}
     <div className="space-y-4">
       <div>
-        <label
-          htmlFor={textSizeSelectId}
-          className={`block text-xs ${CLASSES.c} mb-1`}
-        >
+        <span className={`block text-xs ${CLASSES.c} mb-1.5`}>
           Text Size
-        </label>
-        <select
-          id={textSizeSelectId}
-          value={displayPrefs.textScale}
-          disabled={blockedThemeKey !== null && blockedThemeKey.startsWith('textScale:')}
-          onChange={(e) => handleTextScaleSelect(e.target.value as TextScalePreset)}
-          className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-xs font-medium disabled:opacity-55`}
+        </span>
+        <div
+          role="radiogroup"
+          aria-label="Text size"
+          className={`grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}
         >
-          {TEXT_SCALE_PRESETS.map((preset) => (
-            <option key={preset} value={preset}>
-              {preset}%{preset === '100' ? ' (Default)' : ''}
-            </option>
-          ))}
-        </select>
+          {TEXT_SCALE_PRESETS.map((preset) => {
+            const isSelected = displayPrefs.textScale === preset;
+            return (
+              <button
+                key={preset}
+                ref={(el) => {
+                  scaleRadioRefs.current[TEXT_SCALE_PRESETS.indexOf(preset)] = el;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                tabIndex={isSelected ? 0 : -1}
+                aria-disabled={blockedThemeKey === `textScale:${preset}`}
+                aria-busy={blockedThemeKey === `textScale:${preset}`}
+                onKeyDown={(event) => handleTextScaleKeyDown(event, TEXT_SCALE_PRESETS.indexOf(preset))}
+                onClick={() => handleTextScaleSelect(preset)}
+                className={`min-h-11 min-w-11 px-3 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] aria-disabled:opacity-55 ${
+                  isSelected
+                    ? 'border-2 border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] underline underline-offset-4'
+                    : 'border border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                }`}
+              >
+                {isSelected && <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />}
+                <span>{preset}%</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className={`p-3.5 ${CLASSES.j} ${CLASSES.a} space-y-2`}>
@@ -204,7 +251,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           </button>
         </div>
         {displayPrefs.barnSunlight && (
-          <p className="text-[11px] font-medium text-[var(--workspace-muted)]">
+          <p className="text-xs font-medium text-[var(--workspace-muted)]">
             {isDark
               ? 'Dark mode and custom theme colors are paused while Barn Sunlight is on. Your saved choices are kept.'
               : 'Custom theme colors are paused while Barn Sunlight is on. Your saved colors are kept.'}
@@ -248,23 +295,40 @@ export function AppearanceSection(props: AppearanceSectionProps) {
       </div>
     </div>
 
-    {/* Theme Mode Select */}
+    {/* Theme Mode Toggle */}
     <div className={`${CLASSES.f} pt-4`}>
-      <label
-        htmlFor={displayModeSelectId}
-        className={`block text-xs ${CLASSES.c} mb-1`}
-      >
+      <span className={`block text-xs ${CLASSES.c} mb-1.5`}>
         Display Mode
-      </label>
-      <select
-        id={displayModeSelectId}
-        value={isDark ? 'dark' : 'light'}
-        onChange={(e) => onUpdateSettings({ themeMode: e.target.value as 'light' | 'dark' })}
-        className={`w-full min-h-[44px] px-3 py-2 ${CLASSES.n} ${CLASSES.a} text-xs font-medium`}
-      >
-        <option value="light">Warm Parchment Light</option>
-        <option value="dark">Original Woodland Dark</option>
-      </select>
+      </span>
+      <div className={`grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 ${CLASSES.j} ${CLASSES.a}`}>
+        <button
+          type="button"
+          aria-pressed={!isDark}
+          onClick={() => onUpdateSettings({ themeMode: 'light' })}
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl ${CLASSES.h} transition-colors ${CLASSES.g} justify-center gap-2 ${
+            !isDark
+              ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] shadow-2xs'
+              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+          }`}
+        >
+          <Sun className="w-4 h-4" aria-hidden="true" />
+          <span>Warm Parchment Light</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={isDark}
+          onClick={() => onUpdateSettings({ themeMode: 'dark' })}
+          className={`min-h-[44px] px-3.5 py-2 rounded-xl ${CLASSES.h} transition-colors ${CLASSES.g} justify-center gap-2 ${
+            isDark
+              ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] shadow-2xs'
+              : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+          }`}
+        >
+          <Moon className="w-4 h-4" aria-hidden="true" />
+          <span>Original Woodland Dark</span>
+        </button>
+      </div>
     </div>
 
     {/* Palette Presets */}
@@ -340,12 +404,35 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           onChange={(e) => setShowShowBreederTerms(e.target.checked)}
         />
         <span className="text-[var(--workspace-ink)]">
-          Show show-breeder terms
+          Show show-breeder terms (ARBA)
         </span>
       </label>
       <p className={CLASSES.b}>
         Off hides inbreeding percentage, band and blocker banner.
       </p>
+
+      <label htmlFor={privacySwitchId} className={CLASSES.c}>
+        Privacy Blur
+      </label>
+      <button
+        id={privacySwitchId}
+        type="button"
+        role="switch"
+        aria-checked={privacyBlur}
+        onClick={handleTogglePrivacyBlur}
+        className="min-h-11 rounded-xl border px-3 text-xs font-semibold"
+      >
+        {privacyBlur ? 'On' : 'Off'}
+      </button>
+      {privacyBlur && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={`${CLASSES.n} ${CLASSES.a} inline-block p-1 text-xs`}
+        >
+          Privacy Blur is on
+        </p>
+      )}
     </div>
 
     {/* Fine-Grained Custom Colors */}
@@ -373,18 +460,18 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               <div className="min-w-0 flex-1">
                 <div className={`flex flex-wrap ${CLASSES.m} gap-x-1 gap-y-0.5`}>
                   <span className="text-xs font-medium truncate min-w-0">{label}</span>
-                  <span className="text-[11px] font-mono text-[var(--workspace-muted)] shrink-0">
+                  <span className="text-xs font-mono text-[var(--workspace-muted)] shrink-0">
                     {val}
                   </span>
                 </div>
-                <div className="text-[11px] text-[var(--workspace-muted)] truncate">{hint}</div>
+                <div className="text-xs text-[var(--workspace-muted)] truncate">{hint}</div>
               </div>
             </label>
           );
         })}
       </div>
       {lowContrastThemePairs(customColors).length > 0 && (
-        <p role="status" className="text-[11px] font-medium text-[var(--workspace-terracotta)]">
+        <p role="status" className="text-xs font-medium text-[var(--workspace-terracotta)]">
           Hard to read with these colours: {lowContrastThemePairs(customColors).join(', ')}.
           Darken the text colour or lighten the background until this note goes away.
         </p>

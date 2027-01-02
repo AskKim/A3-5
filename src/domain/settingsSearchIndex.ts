@@ -32,7 +32,7 @@ interface SettingsSearchEntry {
 export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   {
     sectionId: 'identity',
-    title: 'Farm & Breeder Identity',
+    title: 'Contacts & Sharing',
     keywords: [
       'farm name',
       'farm',
@@ -53,7 +53,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   },
   {
     sectionId: 'species',
-    title: 'Species & Pedigree Standards',
+    title: 'Species & Defaults',
     keywords: [
       'species',
       'rabbit',
@@ -90,7 +90,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   },
   {
     sectionId: 'storage',
-    title: 'Device Storage, Photos & Memory',
+    title: 'Backups & Storage',
     keywords: [
       'storage',
       'memory',
@@ -119,9 +119,10 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   },
   {
     sectionId: 'appearance',
-    title: 'Appearance & Custom Color Studio',
+    title: 'Look & Reading Comfort',
     keywords: [
       'color',
+      'custom',
       'colour',
       'theme',
       'dark',
@@ -149,7 +150,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   },
   {
     sectionId: 'calendar',
-    title: 'Calendar Integration & Task Alarms',
+    title: 'Calendar',
     keywords: [
       'calendar',
       'ics',
@@ -170,7 +171,7 @@ export const SETTINGS_SEARCH_INDEX: readonly SettingsSearchEntry[] = [
   },
   {
     sectionId: 'backup',
-    title: 'Backup, Install & Shortcuts',
+    title: 'App Info',
     keywords: [
       'backup',
       'restore',

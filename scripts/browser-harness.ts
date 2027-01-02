@@ -189,7 +189,6 @@ export const installPageIdentityHelper = async (page: Page): Promise<void> => {
  * `docs/decisions/decisions.json`), and the gates measure an empty workspace rather than a sample herd
  * the gate never asked for. The click is deliberate, never a default the screen happens to carry.
  */
-const SETUP_CONTINUE_STEPS = [1, 2] as const;
 
 /**
  * Finish Getting Started when this fresh profile is showing it; false when the route is already up.
@@ -207,19 +206,23 @@ export const finishGettingStarted = async (page: Page): Promise<boolean> => {
     .then(() => true)
     .catch(() => false);
   if (!shown) return false;
-  for (const step of SETUP_CONTINUE_STEPS) {
-    await page
-      .getByRole('button', { name: /^Continue$/ })
-      .click({ timeout: 15_000 })
-      .catch((error: unknown) => {
-        throw new Error(`could not leave Getting Started step ${step}: ${firstReadableLine(error)}`);
-      });
-  }
+  await page
+    .getByRole('button', { name: /^Continue$/ })
+    .click({ timeout: 15_000 })
+    .catch((error: unknown) => {
+      throw new Error(`could not leave Getting Started step 1: ${firstReadableLine(error)}`);
+    });
   await page
     .locator('input[name="getting-started-mode"][value="empty"]')
     .check({ timeout: 15_000 })
     .catch((error: unknown) => {
       throw new Error(`could not choose the empty workspace on step 3: ${firstReadableLine(error)}`);
+    });
+  await page
+    .getByRole('button', { name: /^Continue$/ })
+    .click({ timeout: 15_000 })
+    .catch((error: unknown) => {
+      throw new Error(`could not leave Getting Started step 2: ${firstReadableLine(error)}`);
     });
   await page
     .getByRole('button', { name: /^Finish setup$/ })

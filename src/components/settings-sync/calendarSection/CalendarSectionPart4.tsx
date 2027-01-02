@@ -120,7 +120,7 @@ export function CalendarSectionPart4(props: CalendarSectionProps & H) {
               return (
                 <label
                   key={opt.minutes}
-                  className={`flex ${CLASSES.v} px-2.5 ${CLASSES.G} text-[11px] transition-colors ${
+                  className={`flex ${CLASSES.v} px-2.5 ${CLASSES.G} text-xs transition-colors ${
                     !calendarSync.alarmEnabled
                       ? 'opacity-50 cursor-not-allowed bg-[var(--workspace-surface)] border-[var(--workspace-border)]'
                       : checked

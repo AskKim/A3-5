@@ -61,9 +61,9 @@ describe('install prompts inside the desktop-tauri shell', () => {
   it('hides the settings install card and keeps the backup section', () => {
     setTauriShell(true);
     render(<BackupInstallShortcutsSection {...settingsProps()} />);
-    expect(screen.getByRole('heading', { name: 'Backup & Shortcuts' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'App Info' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Backup' })).toBeTruthy();
-    expect(screen.queryByText(/Backup, Install & Shortcuts/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'App Info' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Open Import\/Export/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Install app' })).toBeNull();
     expect(screen.queryByText(/Install available/i)).toBeNull();
@@ -79,7 +79,7 @@ describe('install prompts inside the desktop-tauri shell', () => {
     cleanup();
 
     render(<BackupInstallShortcutsSection {...settingsProps()} />);
-    expect(screen.getByRole('heading', { name: 'Backup, Install & Shortcuts' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'App Info' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Install app' })).toBeTruthy();
   });
 

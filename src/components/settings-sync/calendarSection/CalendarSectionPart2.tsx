@@ -38,22 +38,22 @@ export function CalendarSectionPart2(props: CalendarSectionProps & H) {
           </div>
           {!googleAuthConnected ? (
             <div className="space-y-2.5">
-              <p className={`text-[11px] ${CLASSES.r}`}>
+              <p className={`text-xs ${CLASSES.r}`}>
                 Connect your Google account; nothing leaves this device until you press a button.
               </p>
-              <p className={`text-[11px] ${CLASSES.r}`}>
+              <p className={`text-xs ${CLASSES.r}`}>
                 Google sees task titles, dates, reminders and your calendar list only when you send or fetch. The token stays in this tab.
               </p>
               {!shippedGoogleClientId && <GoogleSignInNotice />}
               {shippedGoogleClientId ? (
-                <p className={`text-[11px] ${CLASSES.c}`}>
+                <p className={`text-xs ${CLASSES.c}`}>
                   This build ships its own Google client — press Connect.
                 </p>
               ) : (
                 <>
                   <label
                     htmlFor="google-oauth-client-id"
-                    className={`text-[11px] ${CLASSES.c} block`}
+                    className={`text-xs ${CLASSES.c} block`}
                   >
                     Google OAuth Client ID (Web application)
                   </label>
@@ -90,7 +90,7 @@ export function CalendarSectionPart2(props: CalendarSectionProps & H) {
                 Connect Google Calendar
               </button>
               <details className={`pt-1 ${CLASSES.f}`}>
-                <summary className={`min-h-[44px] text-[11px] ${CLASSES.c} cursor-pointer`}>
+                <summary className={`min-h-[44px] text-xs ${CLASSES.c} cursor-pointer`}>
                   Advanced: paste a short-lived access token
                 </summary>
                 <div className="mt-1.5 space-y-1.5">
@@ -117,7 +117,7 @@ export function CalendarSectionPart2(props: CalendarSectionProps & H) {
                 </div>
               </details>
               {googleEventsError && (
-                <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                <p className="text-xs text-[var(--workspace-terracotta)]">
                   {googleEventsError}
                 </p>
               )}
@@ -161,7 +161,7 @@ export function CalendarSectionPart2(props: CalendarSectionProps & H) {
                 <div className="space-y-1">
                   <label
                     htmlFor="google-target-calendar"
-                    className={`text-[11px] ${CLASSES.c} block`}
+                    className={`text-xs ${CLASSES.c} block`}
                   >
                     Target Google Calendar
                   </label>
@@ -188,10 +188,10 @@ export function CalendarSectionPart2(props: CalendarSectionProps & H) {
               )}
 
               <div className={`p-3 rounded-xl border ${CLASSES.k} space-y-2`}>
-                <div className="font-semibold text-[11px] text-[var(--workspace-ink)]">
+                <div className="font-semibold text-xs text-[var(--workspace-ink)]">
                   Get your Google Calendar out
                 </div>
-                <p className={`text-[11px] ${CLASSES.r}`}>
+                <p className={`text-xs ${CLASSES.r}`}>
                   Reads every calendar and event in this account and builds one .ics file on this device.
                 </p>
                 <div className={`flex ${CLASSES.C}`}>
@@ -216,7 +216,7 @@ export function CalendarSectionPart2(props: CalendarSectionProps & H) {
                   </button>
                 </div>
                 {googleCalendarNotice && (
-                  <p className="text-[11px] text-[var(--workspace-sage)]">
+                  <p className="text-xs text-[var(--workspace-sage)]">
                     {googleCalendarNotice}
                   </p>
                 )}
@@ -233,7 +233,7 @@ export function CalendarSectionPart2(props: CalendarSectionProps & H) {
                   {googleEventsBusy ? 'Reading Google Calendar…' : 'Fetch next 14 days'}
                 </button>
                 {googleEventsError && (
-                  <p className="text-[11px] text-[var(--workspace-terracotta)]">
+                  <p className="text-xs text-[var(--workspace-terracotta)]">
                     {googleEventsError}
                   </p>
                 )}

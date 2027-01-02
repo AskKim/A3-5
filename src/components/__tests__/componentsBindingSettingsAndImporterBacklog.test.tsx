@@ -132,7 +132,7 @@ describe('CalendarSection backlog arms', () => {
 
   it('toggles the calendar panel through its heading', () => {
     const { result } = mountSection();
-    const heading = screen.getByRole('button', { name: /Calendar Integration & Task Alarms/ });
+    const heading = screen.getByRole('button', { name: /^Calendar/ });
     expect(heading.getAttribute('aria-expanded')).toBe('true');
     const before = result.current.subunitOpen.calendar;
     act(() => {

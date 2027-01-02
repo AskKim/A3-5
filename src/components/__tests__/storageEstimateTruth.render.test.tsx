@@ -87,7 +87,7 @@ describe('storage estimate truth on Settings', () => {
 
   it('says the storage figure is the browser estimate for the whole site', () => {
     renderSettings(lowEstimate);
-    const heading = screen.getByRole('heading', { name: 'Device Storage, Photos & Memory' });
+    const heading = screen.getByRole('heading', { name: 'Backups & Storage' });
     const toggle = heading.closest('button');
     if (!toggle) throw new Error('storage section toggle not found');
     fireEvent.click(toggle);

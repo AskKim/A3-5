@@ -62,7 +62,7 @@ export type IdentitySectionProps = Pick<
 const IDENTITY_INPUT_CLASS =
   `privacy-sensitive w-full ${CLASSES.I} ${CLASSES.t} ${CLASSES.z}`;
 const IDENTITY_LABEL_CLASS =
-  'block text-[11px] font-medium text-[var(--workspace-muted)] mb-1';
+  'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 const IDENTITY_TOP_LABEL_CLASS = `block text-xs ${CLASSES.c} mb-1`;
 const IDENTITY_TOP_INPUT_CLASS =
   `privacy-sensitive w-full min-h-[44px] px-3.5 py-2 ${CLASSES.n} ${CLASSES.a} text-xs focus:border-[var(--workspace-sage)] transition-colors`;
@@ -139,7 +139,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       className={CLASSES.y}
                     >
                       <Sliders className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
-                      <span>Farm &amp; Breeder Identity</span>
+                      <span>Contacts &amp; Sharing</span>
                     </h2>
                     <span
                       className={`font-mono ${CLASSES.b} truncate privacy-sensitive`}
@@ -149,7 +149,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                     </span>
                   </div>
                   <p className={`${CLASSES.E} mt-0.5`}>
-                    Farm name, breeder identity, printed pedigree logo, and local contact details
+                    Farm name, breeder contacts, care contacts, and sharing details
                   </p>
                 </div>
                 <span className={`inline-flex ${CLASSES.u}`}>
@@ -252,7 +252,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       </div>
                     </div>
                     {logoError && (
-                      <p role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+                      <p role="alert" className="text-xs text-[var(--workspace-danger)]">
                         {logoError}
                       </p>
                     )}
@@ -270,7 +270,7 @@ export function IdentitySection(props: IdentitySectionProps) {
                       </p>
                     </div>
 
-                    <div className="p-2.5 rounded-xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)]/45 flex items-start gap-2.5 text-[11px] text-[var(--workspace-ink)]">
+                    <div className="p-2.5 rounded-xl border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)]/45 flex items-start gap-2.5 text-xs text-[var(--workspace-ink)]">
                       <ShieldCheck
                         className={`w-4 h-4 ${CLASSES.q} mt-0.5`}
                         aria-hidden="true"

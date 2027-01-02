@@ -53,19 +53,19 @@ export const SETTINGS_SECTION_IDS: readonly SettingsSectionId[] = [
   'backup_install_shortcuts',
 ];
 
+/** Owner has not settled default-open yet (hq-p-settings-default-open); edit this map to change the defaults. */
+const DEFAULT_SETTINGS_SECTION_OPEN_MAP: Record<SettingsSubunitId, boolean> = {
+  top_overview: true,
+  identity: false,
+  species_standards: false,
+  appearance: true,
+  calendar: false,
+  storage_memory: false,
+  backup_install_shortcuts: false,
+};
+
 export function createDefaultSettingsSectionOpenMap(): Record<SettingsSubunitId, boolean> {
-  return {
-    top_overview: true,
-    identity: false,
-    // Keep open by default so the Startup Landing Page selector is easy to find without hunting.
-    species_standards: true,
-    // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: Appearance open by default
-    // so the five color pickers are visible on Settings without an extra tap.
-    appearance: true,
-    calendar: false,
-    storage_memory: false,
-    backup_install_shortcuts: false,
-  };
+  return { ...DEFAULT_SETTINGS_SECTION_OPEN_MAP };
 }
 
 interface BackupInstallShortcutsLabelFlags {
@@ -96,12 +96,6 @@ function joinAnd(parts: string[]): string {
 export function buildBackupInstallShortcutsLabels(
   flags: BackupInstallShortcutsLabelFlags
 ): { heading: string; subtitle: string; libraryHeading: string } {
-  const headingParts = [
-    flags.hasBackupHub ? 'Backup' : '',
-    flags.hasSync ? 'Sync' : '',
-    flags.hasInstall ? 'Install' : '',
-    flags.hasShortcuts ? 'Shortcuts' : '',
-  ].filter(Boolean);
   const libraryParts = [
     flags.hasBackupHub ? 'Backup' : '',
     flags.hasSync ? 'Sync' : '',
@@ -115,7 +109,7 @@ export function buildBackupInstallShortcutsLabels(
   ].filter(Boolean);
 
   return {
-    heading: joinAmpersand(headingParts),
+    heading: 'App Info',
     subtitle: joinAnd(subtitleParts),
     libraryHeading: joinAmpersand(libraryParts),
   };

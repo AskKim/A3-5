@@ -366,7 +366,7 @@ export function generateBreedingCertificateHtml(
   const breederNameWarning =
     (!isDeletedAnimalStub(sire) && !cleanCertificateName(sire?.breederName)) ||
     (!isDeletedAnimalStub(dam) && !cleanCertificateName(dam?.breederName))
-      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Farm &amp; Breeder Identity → Breeder Name so it prints on this certificate.</div>`
+      ? `<div class="cert-warning">Breeder name is not set. Add it in Settings → Contacts &amp; Sharing → Breeder Name so it prints on this certificate.</div>`
       : '';
 
   return renderHtmlDocument({

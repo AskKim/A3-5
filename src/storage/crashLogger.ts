@@ -389,7 +389,7 @@ export function handleUnhandledRejectionReason(reason: unknown): void {
     emitAsyncErrorToast({
       title: 'Low Memory During Background Action',
       detail:
-        'Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.',
+        'Close tabs, or use Settings -> Backups & Storage -> Compact View · 960px.',
       severity: 'error',
       sticky: true,
       category: 'memory',

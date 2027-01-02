@@ -59,11 +59,11 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
               baseId={baseId}
               id="storage_memory"
               icon={HardDrive}
-              title="Device Storage, Photos & Memory"
+              title="Backups & Storage"
               meta={`${storageQuotaSummary} · ${allPhotos.length} photo${allPhotos.length === 1 ? '' : 's'} · ${IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].shortBadge}`}
               metaClass="tabular-nums"
               note={storageFullKnown ? STORAGE_FULL_SETTINGS_NOTE : undefined}
-              description="Storage quotas, photo presets, offloaded animals and device tier"
+              description="Storage quotas, photo presets, backups and device details"
               open={subunitOpen.storage_memory}
               onToggle={() => toggleSubunit('storage_memory')}
             >

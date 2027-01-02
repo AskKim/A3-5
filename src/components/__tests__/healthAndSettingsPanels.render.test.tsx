@@ -188,7 +188,7 @@ describe('SettingsAndSyncScreen', () => {
     });
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /App Info/i }));
 
       const apk = screen.getByRole('button', { name: /Android APK — not ready/ }) as HTMLButtonElement;
       expect(apk.disabled).toBe(true);
@@ -213,7 +213,7 @@ describe('SettingsAndSyncScreen', () => {
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /App Info/i }));
       fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
 
       expect(openExternalUrl).toHaveBeenCalledWith(
@@ -239,7 +239,7 @@ describe('SettingsAndSyncScreen', () => {
     const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
     try {
       renderSettings({ onOpenImportExportHub: vi.fn() });
-      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Backup, Install/i }));
+      fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /App Info/i }));
       fireEvent.click(screen.getByRole('button', { name: /See release builds/ }));
 
       expect(openExternalUrl).not.toHaveBeenCalled();
@@ -266,7 +266,7 @@ describe('SettingsAndSyncScreen', () => {
     const { onUpdateSettings } = renderSettings();
 
     expect(screen.queryByRole('button', { name: 'Farm & Identity' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Jump to Farm & Breeder Identity' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to Contacts & Sharing' }));
     const nameInput = screen.getByLabelText('Farm / Rabbitry Name');
     fireEvent.change(nameInput, { target: { value: 'Willow Bend Workspace' } });
     fireEvent.blur(nameInput);
@@ -285,7 +285,7 @@ describe('SettingsAndSyncScreen', () => {
   it('expands the storage section from the section jump list', () => {
     renderSettings();
 
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Storage, Photos & Memory/i }));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Settings section navigation' })).getByRole('button', { name: /Backups & Storage/i }));
     expect(screen.getByText(/SQLite \+ IndexedDB/)).toBeTruthy();
   });
 });
