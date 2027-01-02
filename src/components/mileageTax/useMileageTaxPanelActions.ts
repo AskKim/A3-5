@@ -137,16 +137,24 @@ export function useMileageTaxPanelActions(
       onSaveMileageLog,
     ]
   );
-  const downloadMileageTaxCsv = useCallback(async () => {
-    const csv = exportMileageTaxCsv({
-      logs: filteredLogs,
-      shows,
-      clients: clientContacts,
-      currencyCode,
-    });
-    const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
-    const yr = yearFilter === 'all' ? 'all-years' : yearFilter;
-    await downloadTextFile(`${slug}-mileage-tax-${yr}.csv`, csv, 'text/csv;charset=utf-8');
+  // Resolves to a plain sentence when the file could not be saved, so the toolbar can show it
+  // next to the button instead of letting the failure reach the global error toast.
+  const downloadMileageTaxCsv = useCallback(async (): Promise<string | null> => {
+    try {
+      const csv = exportMileageTaxCsv({
+        logs: filteredLogs,
+        shows,
+        clients: clientContacts,
+        currencyCode,
+      });
+      const slug = speciesProfile.name.toLowerCase().replace(SLUG_NON_ALNUM_PATTERN, '-');
+      const yr = yearFilter === 'all' ? 'all-years' : yearFilter;
+      await downloadTextFile(`${slug}-mileage-tax-${yr}.csv`, csv, 'text/csv;charset=utf-8');
+      return null;
+    } catch {
+      // Shown by the toolbar under the button; nothing else is logged here.
+      return 'Could not save the mileage CSV file. Free some device storage, then try again.';
+    }
   }, [filteredLogs, shows, clientContacts, currencyCode, speciesProfile.name, yearFilter]);
   return { submitMileageEntry, downloadMileageTaxCsv };
 }

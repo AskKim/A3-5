@@ -7,11 +7,14 @@
  *
  * Renders the filters and actions from the mileage panel hook.
  */
+import { useState } from 'react';
 import { Download, Plus, Printer } from 'lucide-react';
 import { makeEmptyForm } from './shared';
 import type { MileageTaxPanelHandle } from './useMileageTaxPanel';
 import { MileageTripPurpose } from '../../domain/models';
 export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
+  // The export's own failure, shown beside the button that failed.
+  const [exportError, setExportError] = useState<string | null>(null);
   return (
     <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -48,8 +51,10 @@ export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => void ctx.downloadMileageTaxCsv()}
-          className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
+          onClick={() => {
+            void ctx.downloadMileageTaxCsv().then((problem) => setExportError(problem));
+          }}
+          className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
           Export Tax CSV
@@ -75,6 +80,11 @@ export function MileageToolbar({ ctx }: { ctx: MileageTaxPanelHandle }) {
           Log Business Trip
         </button>
       </div>
+      {exportError && (
+        <p role="alert" className="text-xs text-[var(--workspace-danger)] md:basis-full">
+          {exportError}
+        </p>
+      )}
     </section>
   );
 }
