@@ -27,6 +27,7 @@ interface KindlingImportResult {
   existing: number;
   skipped: KindlingImportSkip[];
   sampleParentRecords?: number;
+  placeholderParents?: number;
   error?: string;
   errorIsStorageFull?: boolean;
 }
@@ -39,10 +40,16 @@ export function describeKindlingImport(result: KindlingImportResult): string {
     sampleParents > 0
       ? ` ${formatCountNoun(sampleParents, 'imported litter')} had a sample parent — offspring will be sample data too.`
       : '';
+  const placeholderParents = result.placeholderParents ?? 0;
+  const placeholderNote =
+    placeholderParents > 0
+      ? ` ${formatCountNoun(placeholderParents, 'placeholder parent')} added for parents not in the herd; review them in the herd.`
+      : '';
   if (imported > 0 && existing > 0) {
-    return `Imported ${formatCountNoun(imported, 'row')}. ${existing} already here.${sampleNote}`;
+    return `Imported ${formatCountNoun(imported, 'row')}. ${existing} already here.${sampleNote}${placeholderNote}`;
   }
-  if (imported > 0) return `Imported ${formatCountNoun(imported, 'row')}.${sampleNote}`;
+  if (imported > 0)
+    return `Imported ${formatCountNoun(imported, 'row')}.${sampleNote}${placeholderNote}`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
   if (result.skipped.length > 0) {
     return `No rows imported. ${formatCountNoun(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
@@ -50,15 +57,63 @@ export function describeKindlingImport(result: KindlingImportResult): string {
   return 'No rows in that file. Pick a file with birth records.';
 }
 
+/**
+ * The buttons the preview offers. The keeper makes one choice, so a file with both a missing
+ * parent and a sample parent offers the pairings it can act on instead of two separate questions.
+ */
+export function computeImportChoices(
+  plan: ReturnType<typeof planKindlingImport>,
+  savePlan: (
+    plan: ReturnType<typeof planKindlingImport>,
+    skipSampleParentRows: boolean,
+    skipPlaceholderRows?: boolean
+  ) => unknown,
+  cancel: () => unknown
+): ReadonlyArray<readonly [string, () => unknown]> {
+  const missingParent = plan.placeholderParentCount > 0;
+  const sampleParent = plan.sampleParentRecords > 0;
+  const choices: Array<[string, () => unknown]> = [];
+  if (missingParent && sampleParent) {
+    choices.push(
+      [
+        'Create the placeholder parents, skip the sample-parent rows',
+        () => savePlan(plan, true, false),
+      ],
+      [
+        'Create the placeholder parents, import them as sample data',
+        () => savePlan(plan, false, false),
+      ],
+      ['Skip the rows with a missing parent', () => savePlan(plan, true, true)]
+    );
+  } else if (missingParent) {
+    choices.push(
+      ['Create the placeholder parents and import', () => savePlan(plan, false, false)],
+      ['Skip the rows with a missing parent', () => savePlan(plan, false, true)]
+    );
+  } else if (sampleParent) {
+    choices.push(
+      ['Skip the sample-parent rows', () => savePlan(plan, true, false)],
+      ['Import them as sample data', () => savePlan(plan, false, false)]
+    );
+  } else {
+    choices.push(['Import these rows', () => savePlan(plan, false, false)]);
+  }
+  choices.push(['Cancel — save nothing', cancel]);
+  return choices;
+}
+
 export function KindlingCsvImportCard({
   animals,
   breedings,
   onSave,
+  onSavePlaceholders,
   onOpenRecoveryBackups,
 }: {
   animals: Animal[];
   breedings: BreedingRecord[];
   onSave: (records: BreedingRecord[]) => Promise<void>;
+  /** Writes the placeholder parents a missing-parent row needs; without it those rows can only be skipped. */
+  onSavePlaceholders?: (animals: Animal[]) => Promise<void>;
   onOpenRecoveryBackups?: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -85,14 +140,31 @@ export function KindlingCsvImportCard({
 
   const savePlan = async (
     plan: ReturnType<typeof planKindlingImport>,
-    skipSampleParentRows: boolean
+    skipSampleParentRows: boolean,
+    skipPlaceholderRows = false
   ) => {
-    const sampleIds = new Set(plan.sampleParentRecordIds);
-    const records = skipSampleParentRows
-      ? plan.records.filter((record) => !sampleIds.has(record.id))
+    const skipIds = new Set<string>([
+      ...(skipSampleParentRows ? plan.sampleParentRecordIds : []),
+      ...(skipPlaceholderRows ? plan.placeholderParentRecordIds : []),
+    ]);
+    const records = skipIds.size
+      ? plan.records.filter((record) => !skipIds.has(record.id))
       : plan.records;
+    const placeholderParents = skipPlaceholderRows ? [] : plan.placeholderParents;
+    if (placeholderParents.length > 0 && !onSavePlaceholders) {
+      failKindlingImport(
+        new Error(
+          'Placeholder parents cannot be saved from here, so the rows with a missing parent were not imported.'
+        )
+      );
+      return;
+    }
     await saveSubmitLock.runLocked(async () => {
       try {
+        // The parents go in first: a litter never points at a parent that was not saved.
+        if (placeholderParents.length > 0 && onSavePlaceholders) {
+          await onSavePlaceholders(placeholderParents);
+        }
         await onSave(records);
       } catch (err) {
         // Shown to the keeper by failKindlingImport(); nothing else is logged here.
@@ -104,6 +176,7 @@ export function KindlingCsvImportCard({
         existing: plan.existing,
         skipped: plan.skipped,
         sampleParentRecords: skipSampleParentRows ? 0 : plan.sampleParentRecords,
+        placeholderParents: placeholderParents.length,
       });
       setPendingPlan(null);
     });
@@ -150,7 +223,7 @@ export function KindlingCsvImportCard({
       </summary>
       <div className="space-y-2 pt-2">
         <p className="text-[11px] text-[var(--workspace-muted)]">
-          Load the Litter Records Spreadsheet from Exporters. Both parents must already be in the herd.
+          Load the Litter Records Spreadsheet from Exporters. If a parent is not in the herd yet, a placeholder parent is made for you to review.
         </p>
         <button
           type="button"
@@ -201,18 +274,17 @@ export function KindlingCsvImportCard({
               parent — offspring will be sample data too.
             </p>
           )}
+          {pendingPlan.placeholderParentCount > 0 && (
+            <p>
+              <strong>Missing parent:</strong>{' '}
+              {formatCountNoun(pendingPlan.placeholderParentCount, 'parent')} in this file{' '}
+              {pendingPlan.placeholderParentCount === 1 ? 'is' : 'are'} not in the herd. A placeholder
+              parent is made for each one, marked as needing attention, so you can add the real
+              details later.
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ...(pendingPlan.sampleParentRecords > 0
-                  ? ([
-                      ['Skip the sample-parent rows', () => void savePlan(pendingPlan, true)],
-                      ['Import them as sample data', () => void savePlan(pendingPlan, false)],
-                    ] as const)
-                  : ([['Import these rows', () => void savePlan(pendingPlan, false)]] as const)),
-                ['Cancel — save nothing', () => setPendingPlan(null)],
-              ] as const
-            ).map(([label, onClick]) => (
+            {(computeImportChoices(pendingPlan, savePlan, () => setPendingPlan(null)) as readonly [string, () => void][]).map(([label, onClick]) => (
               <button
                 key={label}
                 type="button"
@@ -236,7 +308,7 @@ export function KindlingCsvImportCard({
             <button
               type="button"
               onClick={onOpenRecoveryBackups}
-              className="min-h-11 sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+              className="min-h-[44px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
             >
               Rescue Toolbox
             </button>

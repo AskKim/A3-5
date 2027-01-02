@@ -22,6 +22,7 @@ import type {
   WorkspaceTask,
   BreedingRecord,
   PalpationResult,
+  Animal,
 } from '../../domain/models';
 import type { BreedingOutcomePatch, BreedingTaskOutcomeUndo } from '../../domain/models/breedingOutcomePatch';
 import {
@@ -726,6 +727,7 @@ export interface Breeding {
     patch: BreedingOutcomePatch
   ) => Promise<boolean>;
   saveImportedBreedings: (records: BreedingRecord[]) => Promise<void>;
+  saveImportedAnimals: (animals: Animal[]) => Promise<void>;
   recalculateBreedingPostBirthTasks: (breedingId: string) => Promise<boolean>;
   completeBreedingTaskWithOutcome: (
     task: WorkspaceTask,
@@ -806,6 +808,25 @@ export function useBreeding(deps: BreedingDeps): Breeding {
           } else {
             for (const record of records) await deps.adapter.saveBreeding(record);
           }
+          void deps.reloadFromAdapter();
+        } finally {
+          if (pending) await pending.c();
+        }
+      });
+    },
+    // The Breeding route reads the file; this only writes the placeholder parents it made.
+    saveImportedAnimals: async (animals: Animal[]) => {
+      if (!animals.length) return;
+      await runMutation(deps, async () => {
+        const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
+        let pending: Awaited<ReturnType<typeof loadPendingKeeperAction>> | null = null;
+        try {
+          if (currentSnapshot) {
+            pending = await loadPendingKeeperAction();
+            await pending.b('save', currentSnapshot);
+          }
+          // One batch write keeps a failed import from leaving the first parents committed.
+          await deps.adapter.saveAnimalsBatch(animals);
           void deps.reloadFromAdapter();
         } finally {
           if (pending) await pending.c();

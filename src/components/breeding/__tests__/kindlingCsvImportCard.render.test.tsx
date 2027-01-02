@@ -40,7 +40,7 @@ describe('KindlingCsvImportCard', () => {
     const csv = [
       HEADER,
       'Rabbit,Doe,Buck,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
-      'Rabbit,Doe,Rocket,2025-10-01,2025-11-01,,Bred,0,0,0,0,',
+      'Rabbit,Doe,Doe,2025-10-01,2025-11-01,,Bred,0,0,0,0,',
     ].join('\r\n');
 
     render(
@@ -59,7 +59,70 @@ describe('KindlingCsvImportCard', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Imported 1 row.'));
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0]).toHaveLength(1);
-    expect(screen.getByRole('status').textContent).toContain('Row 3: sire "Rocket" is not in the herd.');
+    expect(screen.getByRole('status').textContent).toContain(
+      'Row 3: sire "Doe" is recorded as Female, not Male.'
+    );
+  });
+
+  it('offers placeholder parents for a row whose sire is not in the herd', async () => {
+    const animals = [
+      makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
+    ];
+    const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
+    const onSavePlaceholders = vi.fn(async (_animals: unknown[]) => {});
+    const csv = [
+      HEADER,
+      'Rabbit,Doe,Rocket,2025-10-01,2025-11-01,,Bred,0,0,0,0,',
+    ].join('\r\n');
+
+    render(
+      <KindlingCsvImportCard
+        animals={animals}
+        breedings={[]}
+        onSave={onSave}
+        onSavePlaceholders={onSavePlaceholders}
+      />
+    );
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+
+    await waitFor(() => expect(screen.getByText(/Preview:/)).toBeTruthy());
+    expect(screen.getByText(/Missing parent:/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Create the placeholder parents and import' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSavePlaceholders).toHaveBeenCalledTimes(1);
+    expect(onSavePlaceholders.mock.calls[0][0]).toHaveLength(1);
+    expect(screen.getByRole('status').textContent).toContain('Imported 1 row.');
+    expect(screen.getByRole('status').textContent).toContain('1 placeholder parent added');
+  });
+
+  it('skips the rows with a missing parent when the keeper asks', async () => {
+    const animals = [makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' })];
+    const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
+    const onSavePlaceholders = vi.fn(async (_animals: unknown[]) => {});
+    const csv = [
+      HEADER,
+      'Rabbit,Doe,Rocket,2025-10-01,2025-11-01,,Bred,0,0,0,0,',
+    ].join('\r\n');
+
+    render(
+      <KindlingCsvImportCard
+        animals={animals}
+        breedings={[]}
+        onSave={onSave}
+        onSavePlaceholders={onSavePlaceholders}
+      />
+    );
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
+      target: { files: [fileWithText(csv)] },
+    });
+
+    await waitFor(() => expect(screen.getByText(/Preview:/)).toBeTruthy());
+    fireEvent.click(screen.getByRole('button', { name: 'Skip the rows with a missing parent' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSavePlaceholders).not.toHaveBeenCalled();
+    expect(onSave.mock.calls[0][0]).toHaveLength(0);
   });
 
   it('saves one batch when Import these rows is pressed twice before the first save finishes', async () => {
