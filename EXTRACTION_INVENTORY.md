@@ -982,3 +982,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/storage/__tests__/storageBacklogResiduals.part2.test.ts` — `pedigree-domain` — Fallback worker, IndexedDB, folder sync and outbox tests split from `storageBacklogResiduals.test.ts`.
 - `src/hooks/__tests__/breeding.helper.ts` — `pedigree-domain` — Shared fixtures, dependency builder and storage module re-exports split from `breeding.test.ts`; no jsdom directive or render setup.
 - `src/hooks/__tests__/breeding.part2.test.ts` — `pedigree-domain` — Complete-task, optional outcome, kindling CSV and pre-birth kindling tests split from `breeding.test.ts`.
+- `src/storage/__tests__/sqliteRowWritersCoverage.helper.ts` — `pedigree-domain` — Shared sql.js setup, schema seed template, row reader and module re-exports split from `sqliteRowWritersCoverage.test.ts`; no jsdom directive or render setup.
+- `src/storage/__tests__/sqliteRowWritersCoverage.part2.test.ts` — `pedigree-domain` — SQLite row writer coverage part 2 split from `sqliteRowWritersCoverage.test.ts`.
