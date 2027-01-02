@@ -12,6 +12,10 @@ import type { WorkspaceSettings } from '../../domain/models';
 import type { BenchBatchEntryDraft } from '../../domain/bench';
 import type { BenchCommitUndoToken, BenchRevertResult } from '../../hooks/workspaceStore/useCareLogActions';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
+import type {
+  BarnTemperatureAlertThresholds,
+  BarnTemperatureLog,
+} from '../../domain/models/barnClimate';
 
 export interface BenchScreenProps {
   activeData: ActiveSpeciesData;
@@ -31,4 +35,10 @@ export interface BenchScreenProps {
   onQuickAddAnimal?: (draft: AnimalSaveDraft) => Promise<string | null>;
   onArchiveAnimal?: (animalId: string) => Promise<void>;
   onBackToHub: () => void;
+  /** Saves the Clipboard barn temperature log; provided by the route. */
+  onSaveBarnTemperatureLogs?: (logs: BarnTemperatureLog[]) => void | Promise<unknown>;
+  /** Saves or clears the user-set barn temperature alert levels; provided by the route. */
+  onSaveBarnTemperatureThresholds?: (
+    thresholds: BarnTemperatureAlertThresholds | undefined
+  ) => void | Promise<unknown>;
 }
