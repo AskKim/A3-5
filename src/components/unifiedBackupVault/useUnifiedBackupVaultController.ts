@@ -87,7 +87,7 @@ export function useUnifiedBackupVaultController({
       const head = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
       if (!safeName.toLowerCase().endsWith('.zip') || !hasZipMagic(head)) {
         setVaultError(
-          `File "${safeName}" is not a valid Backup Copy .ZIP file. Pick another Backup Copy .ZIP file with Open Backup Copy from Device. Nothing in your records were changed.`
+          `File "${safeName}" is not a valid Backup Copy .ZIP file. Pick another Backup Copy .ZIP file with Open Backup Copy from Device. Nothing in your records was changed.`
         );
         return;
       }
@@ -123,7 +123,7 @@ export function useUnifiedBackupVaultController({
       const rawDetail =
         err instanceof Error && err.message
           ? err.message
-          : 'Could not open this Backup Copy from this device. Nothing in your records were changed.';
+          : 'Could not open this Backup Copy from this device. Nothing in your records was changed.';
       const detail = safeName === file.name ? rawDetail : rawDetail.split(file.name).join(safeName);
       setVaultError(`${detail} Pick another Backup Copy, or try that file again.`);
     } finally {
@@ -154,7 +154,7 @@ export function useUnifiedBackupVaultController({
       const newer = /newer version/i.test(rawErr);
       const damaged = /could not open zip archive|vault-backup\.json|checksum|sha-256|truncat|corrupt|damaged|malformed|json|notreadable|invalid state|could not be read|unable to read|read error/i.test(rawErr);
       return v
-        ? `Could not restore this Backup Copy: it was written by an older version (schema v${v[1]}). If it holds an animal list, Import from a file in 2B can read it. Nothing was saved.`
+        ? `Could not restore this Backup Copy: it was written by an older version of this app. If it holds an animal list, open it from Import / Export. Nothing was saved.`
         : newer
         ? 'Could not restore this Backup Copy: it was made by a newer version of the app. Update the app first. Nothing was saved.'
         : damaged
