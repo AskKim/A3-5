@@ -472,7 +472,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/READING_CYCLE.md` | 6,342 |
 | `docs/agent/rules/RULE_DETAILS.md` | 10,683 |
 | `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,837 |
-| `docs/agent/rules/SILENT_CATCH_REASONS.md` | 12,050 |
+| `docs/agent/rules/SILENT_CATCH_REASONS.md` | 11,405 |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,040 |
 | `docs/agent/rules/WEEKLY_DOC_SWEEP.md` | 2,742 |
 | `docs/agent/rules/WORKER_UPDATE.md` | 3,744 |
