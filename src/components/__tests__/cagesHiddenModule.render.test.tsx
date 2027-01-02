@@ -434,7 +434,7 @@ describe('HIDE-CAGES-1: Bench non-cage lane while cages are hidden', () => {
     expect(screen.getByLabelText('Row / Section')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Cage Move/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Save & Next Cage/ })).toBeTruthy();
-    expect(document.body.textContent).toMatch(/Log weights, BCS, trims or cage moves/);
+    expect(document.body.textContent).toMatch(/Log weights, body condition, nail trims or cage moves/);
     expect(document.body.textContent).toMatch(/Hutch R-07/);
   });
 });

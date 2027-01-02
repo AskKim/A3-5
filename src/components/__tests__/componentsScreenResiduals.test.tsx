@@ -364,6 +364,9 @@ describe('BenchScreen residuals', () => {
     const workingOn = screen.getByTestId('bench-working-on').textContent;
     expect(screen.queryByRole('button', { name: 'Archive' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Move to Archived' }));
+    // The first tap only opens the confirm; the second tap runs the archive.
+    const archiveConfirm = screen.getAllByRole('button', { name: 'Move to Archived' });
+    fireEvent.click(archiveConfirm[archiveConfirm.length - 1]);
     // The archive port's resolved promise is the write signal; the next row is read after it.
     await waitFor(() => expect(onArchiveAnimal).toHaveBeenCalledTimes(1));
     const archivePortAnswer = onArchiveAnimal.mock.results[0]?.value;
