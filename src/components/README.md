@@ -742,6 +742,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `storageStress/stressRows.ts` | Gather and merge the Storage Stress rows from the snapshot, the last fixed run and every growth batch; moved out of `StorageStressPage`. |
 | `storageStress/useStorageStressRun.ts` | The Storage Stress run hook — state, the fixed-size write and growing edge run loops, Clear, Export, timer and run record; moved out of `StorageStressPage`. |
 | `coatExplorer/SandboxGenotypeEditor.tsx` | The single-genotype editor for the Coat Explorer Sandbox: seed from the herd, load a variety preset, see the live coat prediction and pick locus alleles. |
+| `coatExplorer/README.md` | The Coat Explorer Sandbox split parts: the single-genotype editor, its preset, locus and helper-dialog state, its data owner, its module id and its import rules. |
 | `eLegs/ELegsLedgerAndVault.tsx` | The E-Legs ledger filters, rows, certificate upload panel and certificate lightbox, moved from ELegsScreen.tsx. |
 | `eLegs/ELegsLegRow.tsx` | One animal row in the E-Legs ledger, with leg counts and certificate actions; moved from ELegsScreen.tsx. |
 | `eLegs/eLegsRows.ts` | Certificate helpers and the E-Legs row builder, moved from ELegsScreen.tsx. |
