@@ -13,7 +13,7 @@
 import { Suspense, useRef, useState } from 'react';
 import type React from 'react';
 import type { ComponentProps } from 'react';
-import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, Download, FileText, Printer, Trash2, TrendingUp } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowRightLeft, Columns2, Download, FileText, Printer, Store, Trash2, TrendingUp } from 'lucide-react';
 import { AnimalSubsetExportPanel } from '../AnimalSubsetExportPanel';
 import { SALE_SHEET_MAX_ANIMALS, SALE_SHEET_MIN_ANIMALS } from '../../domain/breederShowcase';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -21,6 +21,8 @@ import type { Animal, AnimalPhoto, WeightUnit } from '../../domain/models';
 import type { BulkHerdUpdateResult } from '../../domain/bulkHerdUpdates';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
+import { isModulePanelOn } from '../../app/moduleHiderIds';
+import { BuyerShowcaseView, type BuyerShowcaseAnimal } from '../for-sale/BuyerShowcaseView';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { useUndoToast } from '../../hooks/useUndoToast';
 import { UndoToastBanner } from '../common/UndoToastBanner';
@@ -39,6 +41,8 @@ const BulkLogGroupCareDialog = retryableLazyNamedRoute<
 
 const SHARED_CLASS_1 = 'min-h-11 px-3 py-1.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap';
 const SALE_SHEET_BUTTON_CLASS = `${SHARED_CLASS_1} disabled:opacity-50 disabled:cursor-not-allowed`;
+/** The booth stays usable on a tablet with a big tick set, and never on a whole-herd tick. */
+const BUYER_SHOWCASE_MAX_ANIMALS = 20;
 
 interface HerdBulkActionBarProps {
   checkedIds: string[];
@@ -116,6 +120,26 @@ export function HerdBulkActionBar({
   const saleSheetReady =
     checkedIds.length >= SALE_SHEET_MIN_ANIMALS && !saleSheetTooMany;
   const [activeDialog, setActiveDialog] = useState<'cage' | 'status' | 'care' | null>(null);
+  const [showcaseOpen, setShowcaseOpen] = useState(false);
+  const showcaseAnimals: BuyerShowcaseAnimal[] = animals
+    .filter((animal) => checkedIds.includes(animal.id))
+    .map((animal) => {
+      const photo = animalPhotos.find((candidate) => candidate.animalId === animal.id);
+      return {
+        id: animal.id,
+        name: animal.name,
+        tag: animal.tattoo || undefined,
+        sex: animal.sex,
+        species: animal.species,
+        breed: animal.breed,
+        variety: animal.variety,
+        ageLabel: animal.birthDateIso || undefined,
+        photoUrl: photo ? photo.thumbnailDataUrl || photo.dataUrl : undefined,
+        askingPrice: animal.askingPriceCents
+          ? `$${(animal.askingPriceCents / 100).toFixed(2)}`
+          : undefined,
+      };
+    });
   const [confirmation, setConfirmation] = useState<BulkConfirmation | null>(null);
 
   const applyAnimalBulk = async (
@@ -318,6 +342,20 @@ export function HerdBulkActionBar({
             <FileText className="w-3.5 h-3.5" aria-hidden="true" />
             Sale Sheet
           </button>
+
+          {isModulePanelOn('for-sale') &&
+            checkedIds.length > 0 &&
+            checkedIds.length <= BUYER_SHOWCASE_MAX_ANIMALS && (
+              <button
+                type="button"
+                onClick={() => setShowcaseOpen(true)}
+                title={`Open a read-only booth for ${checkedIds.length} selected animals`}
+                className={SHARED_CLASS_1}
+              >
+                <Store className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+                Buyer Showcase
+              </button>
+            )}
 
           {isAppRouteEnabled('growth') && store.openGrowthCompareForAnimals && (
             <button
@@ -537,6 +575,9 @@ export function HerdBulkActionBar({
           </button>
         )}
       </div>
+    )}
+    {showcaseOpen && (
+      <BuyerShowcaseView animals={showcaseAnimals} onClose={() => setShowcaseOpen(false)} />
     )}
     <SaveFailureNotice scope="herd" />
     <UndoToastBanner

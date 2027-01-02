@@ -91,6 +91,17 @@ export const ADMIN_MODULE_REFERENCE_TOOLS_ROWS = {
     hideNote:
       'Hidden by Kim’s 2026-12-27 rule for a new feature beyond small quality-of-life work. No route: when hidden, Developer omits the Rescue Bundle card; Backup Copies omits the quiet link; both exports are stubbed out of keeper build. Home footer stays. Assembly is read-only and never writes or deletes stored data.',
   },
+  'for-sale': {
+    id: 'for-sale',
+    title: 'For Sale booth',
+    summary:
+      'Read-only buyer booth opened from the herd bulk action bar for up to 20 ticked animals: one page a buyer can read with the sale sheet, no records changed.',
+    suite: 'src/domain/__tests__/breederShowcase.test.ts',
+    evidence: 'untested',
+    hideEffect: 'controls',
+    hideNote:
+      'Hidden while the for-sale pack is off. No route: when hidden the Buyer booth button leaves the herd bulk action bar and the booth is stubbed out of the keeper build.',
+  },
   'withdrawal-poster': {
     id: 'withdrawal-poster',
     title: 'Withdrawal Hold Board',

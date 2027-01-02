@@ -235,6 +235,13 @@ export const MODULE_BUILD_STUBS: Readonly<
 export const MODULE_MOUNTED_PANELS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
 > = Object.freeze({
+  'for-sale': [
+    // The buyer booth mounted inside the herd bulk action bar.
+    {
+      modulePath: 'src/components/for-sale/BuyerShowcaseView',
+      exportName: 'BuyerShowcaseView',
+    },
+  ],
   // The lazy Admin screen is omitted separately; only its mounted panels are listed here.
   admin: [
     // Admin Quick Add host is stubbed while admin is hidden.

@@ -67,6 +67,7 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - Ownership is not in this build (`ownership` is switched off for now).
 - Descendant Poster is not in this build (`descendant-poster` is switched off for now).
 - Descendants is not in this build (`descendants` is switched off for now).
+- For Sale booth and sale sheets is not in this build (`for-sale` is switched off for now).
 
 ## v0.1.0-alpha.3 - 2026-11-28
 

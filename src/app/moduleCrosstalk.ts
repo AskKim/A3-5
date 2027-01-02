@@ -134,6 +134,8 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   'rescue-bundle': ['development', 'importExport'],
   // The Withdrawal Hold wall poster strip is mounted on the species dashboard and reads its care logs.
   'withdrawal-poster': ['dashboard'],
+  // The buyer showcase booth is mounted in the herd bulk action bar and reads the ticked animals.
+  'for-sale': ['herd'],
   // The Veterinary Visit Packet button is mounted on the animal profile and reads its care logs.
   'vet-visit-packet': ['herd'],
   // The Linebreeding Map layer is mounted on the Pedigree canvas and reads its tree slots.

@@ -167,6 +167,10 @@ export const MODULE_CHANGELOG_COPY: Readonly<
     label: 'Scoped Cache Reset',
     terms: ['Scoped Cache Reset', 'Clear App Shell Cache', 'scoped cache reset'],
   },
+  'for-sale': {
+    label: 'For Sale booth and sale sheets',
+    terms: ['Buyer booth', 'Sale Sheet', 'For Sale'],
+  },
   'vet-visit-packet': {
     label: 'Veterinary Visit Packet',
     terms: ['Vet Visit Packet', 'veterinary visit packet', 'vet visit packet'],
