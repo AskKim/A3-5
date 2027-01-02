@@ -10,7 +10,7 @@
  * scripts, writes the session receipts under a temp `PF_RULES_RECEIPT_DIR`, and runs `--dry-run`
  * with `CI=1` before and after each load. No remote push happens.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -62,6 +62,10 @@ beforeAll(() => {
   fs.writeFileSync(shimPath, shim, 'utf8');
   fs.chmodSync(shimPath, 0o755);
   process.env.PATH = `${shimDir}${path.delimiter}${savedPath ?? ''}`;
+  // Build both fixture shapes once here so the three tests can run at the same time without
+  // racing to create a template or paying the git setup inside a test.
+  fixtureTemplate(true);
+  fixtureTemplate(false);
 });
 afterAll(() => {
   if (savedPath === undefined) delete process.env.PATH;
@@ -145,71 +149,80 @@ function runTsx(
   receiptDir: string,
   script: string,
   args: string[]
-): { status: number | null; stdout: string; stderr: string } {
-  const run = spawnSync(TSX, [script, ...args], {
-    cwd: repo,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      CI: '1',
-      VITEST: 'true',
-      PF_RULES_RECEIPT_DIR: receiptDir,
-    },
+): Promise<{ status: number | null; stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(TSX, [script, ...args], {
+      cwd: repo,
+      env: {
+        ...process.env,
+        CI: '1',
+        VITEST: 'true',
+        PF_RULES_RECEIPT_DIR: receiptDir,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (chunk: string) => { stdout += chunk; });
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, stdout, stderr }));
   });
-  return { status: run.status, stdout: run.stdout ?? '', stderr: run.stderr ?? '' };
 }
 
 describe('npm run land rules receipt gate', () => {
-  it('refuses a land without receipts even when CI is set, and passes only after startup and landing loads', () => {
+  it.concurrent('refuses a land without receipts even when CI is set, and passes only after startup and landing loads', async () => {
     const { repo, receiptDir } = buildCheckout();
     const landArgs = ['--dry-run', '--repo', 'AskKim/A3-5'];
 
-    const before = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
+    const before = await runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
     expect(before.status).toBe(1);
     expect(`${before.stdout}\n${before.stderr}`).toContain('npm run rules:load');
 
-    const startup = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']);
+    const startup = await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']);
     expect(startup.status).toBe(0);
 
-    const afterStartup = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
+    const afterStartup = await runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
     expect(afterStartup.status).toBe(1);
     expect(`${afterStartup.stdout}\n${afterStartup.stderr}`).toContain('rules:load -- --landing');
 
-    const landing = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']);
+    const landing = await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']);
     expect(landing.status).toBe(0);
 
-    const afterBoth = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
+    const afterBoth = await runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
     expect(afterBoth.status).toBe(0);
     expect(afterBoth.stdout).toContain('dry run');
   }, 120_000);
 
-  it('refuses a stale landing receipt while the startup receipt stays valid', () => {
+  it.concurrent('refuses a stale landing receipt while the startup receipt stays valid', async () => {
     const { repo, receiptDir } = buildCheckout();
     const landArgs = ['--dry-run', '--repo', 'AskKim/A3-5'];
-    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']).status).toBe(0);
-    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']).status).toBe(0);
-    expect(runTsx(repo, receiptDir, 'scripts/land.ts', landArgs).status).toBe(0);
+    expect((await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load'])).status).toBe(0);
+    expect((await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing'])).status).toBe(0);
+    expect((await runTsx(repo, receiptDir, 'scripts/land.ts', landArgs)).status).toBe(0);
 
     fs.appendFileSync(path.join(repo, 'docs/user-terms/LANDING.md'), '\nchanged after load\n');
     git(repo, ['add', 'docs/user-terms/LANDING.md']);
     git(repo, ['commit', '-qm', 'change landing rule']);
-    const stale = runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
+    const stale = await runTsx(repo, receiptDir, 'scripts/land.ts', landArgs);
     expect(stale.status).toBe(1);
     expect(`${stale.stdout}\n${stale.stderr}`).toContain('docs/user-terms/LANDING.md — changed after this session loaded the rules');
-    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--check', '--require']).status).toBe(0);
+    expect((await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--check', '--require'])).status).toBe(0);
   }, 120_000);
 
-  it('lets a chat load startup rules without LANDING.md in the tree', () => {
+  it.concurrent('lets a chat load startup rules without LANDING.md in the tree', async () => {
     const { repo, receiptDir } = buildCheckout(false);
-    const startup = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']);
+    const startup = await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load']);
     expect(startup.status).toBe(0);
-    expect(runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--check', '--require']).status).toBe(0);
+    expect((await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--check', '--require'])).status).toBe(0);
 
-    const landing = runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']);
+    const landing = await runTsx(repo, receiptDir, 'scripts/agent-rules.ts', ['--load', '--landing']);
     expect(landing.status).toBe(1);
     expect(`${landing.stdout}\n${landing.stderr}`).toContain('docs/user-terms/LANDING.md is missing');
 
-    const land = runTsx(repo, receiptDir, 'scripts/land.ts', ['--dry-run', '--repo', 'AskKim/A3-5']);
+    const land = await runTsx(repo, receiptDir, 'scripts/land.ts', ['--dry-run', '--repo', 'AskKim/A3-5']);
     expect(land.status).toBe(1);
     expect(`${land.stdout}\n${land.stderr}`).toContain('no landing receipt');
   }, 120_000);
