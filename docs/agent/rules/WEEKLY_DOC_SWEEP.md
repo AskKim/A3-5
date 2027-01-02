@@ -13,8 +13,9 @@ one-in-28 slice. The doc-claims check (`npm run check:doc-claims`), its runner a
 removed in `78c9839bf`, and this sweep does not run it.
 
 It reports to one rolling GitHub issue labeled `weekly-doc-sweep`. Findings keep the file path at
-the start where the tool prints one; an `audit:docs` missing-script line starts with `npm run`, and
-a tool-error line has no file path. When the check passes, it updates the same issue with a
+the start where the tool prints one; an `audit:docs` line about a script missing from
+`scripts/README.md` starts with `npm run`, and a tool-error line has no file path. When the check
+passes, it updates the same issue with a
 short clean result. It never edits a repository file, never pushes to `main` and never opens a pull
 request.
 
@@ -31,9 +32,9 @@ Merge Train. The nightly slice and its separate issue are described in
 - Script: `scripts/weekly-doc-sweep.ts`; `--dry-run` runs every check and prints the issue text
   without changing the rolling issue.
 - Check called as it is: `npm run audit:docs -- --check`. `npm run check:doc-claims` was removed
-  in `78c9839bf` and this sweep does not run it. The parser keeps the file path at the start where the tool
-  prints one; an `audit:docs` missing-script line starts with `npm run`, and a tool-error line has
-  no file path.
+  in `78c9839bf` and this sweep does not run it. The parser keeps the file path at the start where
+  the tool prints one; an `audit:docs` line about a script missing from `scripts/README.md` starts
+  with `npm run`, and a tool-error line has no file path.
 - Permissions: top-level `contents: read`; the job adds `issues: write`. It uses only the default
   `GITHUB_TOKEN`; no secrets. `main` is never pushed to, no branch is written and no pull request
   is opened.
