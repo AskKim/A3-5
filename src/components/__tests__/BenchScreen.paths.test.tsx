@@ -113,6 +113,8 @@ describe('BenchScreen additional paths', () => {
     const onArchiveAnimal = vi.fn(async () => undefined);
     renderBench({ onArchiveAnimal });
     fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
+    await screen.findByText(/Move Maple to Archived\? Saved records stay\./);
+    fireEvent.click(screen.getByRole('button', { name: /Move to Archived/ }));
     await waitFor(() => expect(onArchiveAnimal).toHaveBeenCalledWith('a1'));
     await waitFor(() =>
       expect(screen.getByTestId('bench-working-on').textContent).toContain('Juniper')
