@@ -327,6 +327,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `unifiedBackupVault/UnifiedBackupVaultCompareModal.tsx` | The compare and backup-check modal wiring for the Local Backups panel; lazily loads the dialog and diff. |
 | `unifiedBackupVault/UnifiedBackupVaultList.tsx` | The Local Backups list: Backup Copies and rolling fallback rows with restore, delete and check confirmations. |
 | `unifiedBackupVault/useUnifiedBackupVaultController.ts` | State and actions for the Local Backups panel. |
+| `unifiedBackupVault/README.md` | The Local Backups (vault) parts: the header, warning and action cards, the vault list, the compare modal, the shared constants and helpers, and the controller hook, its data owner, its module id and its import rules. |
 | `backup/BackupCompareModal.tsx` | Read-only preview dialog comparing a saved backup with the live herd before a restore; Escape closes, focus moves into Close on open and returns to the trigger on close. |
 | `backup/BackupSafetyCheckCard.tsx` | Plain-English 3-2-1 backup safety check card with the real vault check date, an honest Downloads reminder, the keeper-logged USB/SD copy date and short Android/computer copy steps; never invents unverified dates. |
 | `CloudAppFolderSyncPanel.tsx` | The optional cloud app-folder sync panel with a stop switch. |
