@@ -295,6 +295,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/components/breeding/README.md`](../src/components/breeding/README.md) — the breeding module: screens, pairings and calendar parts.
 - [`../src/components/coatExplorer/README.md`](../src/components/coatExplorer/README.md) — the Coat Explorer Sandbox split parts: the single-genotype editor, its data owner, its module id and its import rules.
 - [`../src/components/diagnostics/README.md`](../src/components/diagnostics/README.md) — the crash-log and support panel parts: the binding hook, the nine cards, the support bundle and log transfer hooks, the types, the scoped cache reset and the herd tidy wizard.
+- [`../src/components/facility/README.md`](../src/components/facility/README.md) — the facility pen editor parts: the inline pen editor, its draft state and save flow, its data owner, its module id and its import rules.
 - [`../src/components/calendar/README.md`](../src/components/calendar/README.md) — the shared month grid: weekday header, day cells, moon and holiday markers, event chips and selected day, its data owner, its module id and its import rules.
 - [`../src/components/development/README.md`](../src/components/development/README.md) — the developer console parts.
 - [`../src/components/herd/README.md`](../src/components/herd/README.md) — the herd screen and animal profile parts.

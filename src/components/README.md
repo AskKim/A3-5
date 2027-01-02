@@ -371,6 +371,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `facility/FacilityPenCard.tsx` | One pen card on the board: label, capacity, occupants, feed and maintenance strips, edit and assign mounts. |
 | `facility/FacilityPenEditDraft.tsx` | The inline pen editor and `buildEditDraftFromCage`, moved out of the board verbatim. |
 | `facility/FacilityPenAssignment.tsx` | The + Assign menu and the soft over-capacity confirmation it raises. |
+| `facility/README.md` | The facility pen editor parts: the inline pen editor, its draft state and save flow, its data owner, its module id and its import rules. |
 | `ReportsScreen.tsx` | The species reports built from stored records. |
 | `reportsScreen/EmptyStates.tsx` | The empty states for ReportsScreen: no species added, and a report with no rows. |
 | `reportsScreen/ReportTable.tsx` | The virtualised results table and footer for ReportsScreen. |
