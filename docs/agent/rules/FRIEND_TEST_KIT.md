@@ -15,7 +15,7 @@ write a few words at each step. There are no right answers and nothing you can b
   stays on your phone.
 - Please use made-up names for animals, not your own name, address or phone number.
 - The buttons you need sit in a bar at the **bottom** of the screen: `All Species`, `Dashboard`,
-  `Herd`, `Breeding Record`, `Pedigree`. Tap there to move around.
+  `Herd`, `Breeding Record` and `More`. `Pedigree` is inside `More`; tap there to move around.
 - A green strip on your phone may show a device note such as `Phone · up to about 3,000 records`. Ignore
   it; tap its ✕ to close it.
 - If a step goes wrong, write it down and carry on. A step that goes wrong is the most useful thing
@@ -57,7 +57,7 @@ Do the same again, and tap `Buck` instead of `Doe`. You need one of each for ste
 ## Step 3 — Record a weight
 
 Tap the name of your doe to open her page. This page is long: scroll down to the heading
-`Weights & Care Journal` and tap `Log weight or care`. In the weight box type `7 oz`. Take
+`Weights & Care Journal (0 entries)` and tap `Log weight or care`. In the weight box type `7 oz`. Take
 the date it offers.
 
 - If it worked: a line under the box reads `7 oz = 0 lb 7 oz`, the page header reads `0 lb 7 oz`
@@ -82,11 +82,11 @@ choose your doe. Keep the date it gives you.
 A breeding does not fill in parents. Parents are a separate thing you type on the animal itself, so
 this step has two lines.
 
-- First, set a parent. Tap `Herd`, tap your doe's name, tap `Edit`, then in the `Parents` section
+- First, set a parent. Tap `Herd`, tap your doe's name, tap `Edit`, then in the `Parents (Rabbit only)` section
   choose your buck in `Sire (Buck)`. Tap `Save Rabbit`. If it worked, `Parents and Offspring` now names
   him under `Sire (Buck)`.
-- Then look at the tree. Tap `Pedigree` in the bottom bar and, if the page is about another animal,
-  pick your doe in the list at the top of the page (it shows the animal the tree is about). If it
+- Then look at the tree. Tap `More` in the bottom bar, then `Pedigree`. If the page is about another animal,
+  pick your doe in the `Choose a rabbit` picker at the top of the page (it shows the animal the tree is about). If it
   worked: the top-left box above her reads
   your buck's name with his breed, and the line under the species reads `Known 3-Gen: 1/14 (7%)`.
   The other boxes still read `Unknown Doe` / `Unknown Buck`: those are her dam and the further
@@ -152,8 +152,9 @@ Thank you. Kim reads every answer.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Why this page exists and what it is not. Alpha 3 is gated on real keepers trying the app, not on a
-date, so the cheapest useful evidence is one non-technical person on a phone for fifteen minutes. The
+Why this page exists and what it is not. Alpha 3 shipped as `v0.1.0-alpha.3` on 2026-12-21
+(`ALPHA_3_RELEASE_READINESS.md`); this kit is still the cheapest useful evidence from one
+non-technical person on a phone for fifteen minutes. The
 seven steps are the smallest set that touches storage (1, 2), a measurement with a unit trap (3), the
 breeding cascade (4), the pedigree maths (5), and the backup round trip (6, 7).
 
@@ -173,6 +174,12 @@ on, from a fresh profile, using only this page's words. What the walk changed:
 | 5 | the red `ARBA Registration Blockers Detected (…)` heading | expected, not a fault: it means ARBA show registration needs three named generations, which a two-animal herd cannot have. The page says so, and the wording was set in `c493b5015`, because earlier it read as an error the keeper caused. |
 | 6 | "Import / Export … Complete Archive (.ZIP)" | the entry is `Import / Export` in the menu, or `Open Backups` in the backup reminder on `All Species`; the button is `Complete Backup (.ZIP)` in `System Backup` (Section 01). |
 | 7 | "use the button that replaces the workspace … agree to the warning" | the button is `Restore / Replace (.JSON / .ZIP)` in `Imports` (Section 02); choosing the file opens an inline `Backup check: <file name>` panel, and the confirming button `Confirm & Replace App Data` sits below the visible area, so the page now names the scroll. |
+
+Re-checked against the source on 2027-01-02: the phone bottom bar pins `All Species`, `Dashboard`,
+`Herd` and `Breeding Record`, with the other screens under `More`, so `Pedigree` is reached through
+`More`; the animal editor's parent section reads `Parents (Rabbit only)`; the pedigree subject
+picker reads `Choose a rabbit`; the journal heading shows its entry count. The other labels above
+still match the source.
 
 Proof of step 7 on that build: the archive downloaded as
 `pedigree-archive-2026-12-13-123202.zip`; a third animal was added after the backup; the replace
