@@ -133,7 +133,7 @@ vi.mock('../../hooks/useWorkspaceStore', async (importOriginal) => {
     youthProjectBooks: snapshot.youthProjectBooks ?? [],
     clientContacts: snapshot.clientContacts ?? [],
     waitlistEntries: snapshot.waitlistEntries ?? [],
-    animalReservations: snapshot.animalReservations ?? [],,
+    animalReservations: snapshot.animalReservations ?? [],
     woolHarvests: snapshot.woolHarvests ?? [],
     mileageLogs: snapshot.mileageLogs ?? [],
     journalEntries: snapshot.journalEntries ?? [],
