@@ -26,7 +26,7 @@ branch is **not** the deploy path:
 
 | Location | Role |
 | --- | --- |
-| `AskKim/Pedigree` → `release` | **Live presentation**: `https://askkim.github.io/Pedigree/`. Pages source is **GitHub Actions** (`build_type: workflow`), and the publish run is made from this branch; the live deploy is run **46235322201** on **`99766914`** (2026-11-29). |
+| `AskKim/Pedigree` → `release` | **Live presentation**: `https://askkim.github.io/Pedigree/`. Pages source is **GitHub Actions** (`build_type: workflow`), and the publish run is made from this branch; the latest live deploy is run **51605526484** on **`a06c63c7`** (2026-12-24). |
 | `AskKim/Pedigree` → `main` | Original development trunk; AI Studio can only write here. |
 | Temporary working copy → any branch | Staging area for overhaul work that is merged into `AskKim/Pedigree` before a release. A working copy may have no Pages site configured, or a branch Pages source; the workflow's `guard` job sets `deploy=false`, warns and skips the build and deploy cleanly: that is a hosting setting, not a code defect. |
 | Personal/test branch (planned) | A second branch holding a copy for the owner's own setup and hands-on testing. |
@@ -39,12 +39,13 @@ Consequences for a sweep:
 - A repository with no Pages site, or one whose Pages source is a branch, cannot be deployed by
   `actions/configure-pages` + `deploy-pages`. That is a configuration mismatch, not a code
   bug: report which hosting source is in use and what would change it. The home repo is not that
-  case: its Pages source is GitHub Actions; its `release` copy still starts on a push to `main` or
-  `release`, while this tree's copy and the live `main` copy need the `Run workflow` press in
-  [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](../../HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).
+  case: its Pages source is GitHub Actions; its live `release` and `main` copies both have no
+  `push` trigger and run on a manual `Run workflow` press (checked 2027-01-02), while this tree's
+  copy publishes itself through the Merge Train dispatch (a press also works). The press steps are
+  in [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](../../HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).
 - Compare the live branch with the working branch before claiming a fix is live: `release`
-  in `AskKim/Pedigree` carries the `v0.1.0-alpha.3` tag at `baadeb2`, cut and published on
-  2026-12-21, so commits on `main` — at `0.1.0-alpha.4` — are **not** published until the release
+  in `AskKim/Pedigree` is at `a06c63c7`, tagged `v0.1.0-alpha.3` and published on 2026-12-24, so
+  commits on this tree's `main` — at `0.1.0-alpha.4` — are **not** published until the release
   branch is promoted and Deploy Pages is pressed.
 - A planned personal/test branch inherits the workflow triggers of the branch it is cut
   from; say which workflows it will actually run, and that `deploy-pages.yml` and
@@ -70,15 +71,15 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   what serves the live site: the `deploy-pages.yml` workflow builds and publishes GitHub Pages from
   the `release` branch. This tree's copy has no push trigger: it runs on `workflow_dispatch` and
   `workflow_call`, and the Merge Train dispatches it once per drain so the dev preview publishes
-  itself. The live repo's `main` copy is `workflow_dispatch` only; its `release` copy also runs on a
-  push to `main` and `release`. The three copies side by side are
+  itself. The live repo's `main` and `release` copies both run on `workflow_dispatch` and
+  `workflow_call` with no `push` trigger (checked 2027-01-02). The three copies side by side are
   [what publishes what](../../DEPLOY_WHAT_PUBLISHES_WHAT.md). Do not add an automatic push
   trigger (never `main`, not `release` either) without a request that says so. `deploy-pages.yml` is
   deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run build`,
   `bun run verify:chunks`, `bun scripts/verify-site-identity.ts` — because switching that path to
-  npm/Node broke Pages builds before. The dev copy reuses CI's exact-commit result for the tests,
-  gate scripts, lint and typecheck, and fails closed when that CI run is not green; the live copy
-  keeps its own older Bun checks. Never remove, replace, downgrade or "modernise" Bun there, and never
+  npm/Node broke Pages builds before. The dev copy and the live copies reuse CI's exact-commit
+  result for the tests, gate scripts, lint and typecheck, and fail closed when that CI run is not
+  green (checked 2027-01-02). Never remove, replace, downgrade or "modernise" Bun there, and never
   delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
   where the workflow's guard skips cleanly.
 - **The dev repo publishes itself; the live repo's `main` copy does not (owner decision,
@@ -89,20 +90,19 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   `::error::` on the run and marked as a `merge-train-pages` error status on the landing commit — until
   2026-12-11 it was only a warning, so 31 landings published nothing on green runs. `land-queue.yml`
   has no publish job of its own, and `reusable-pages-deploy.yml` (a called copy of the deploy steps)
-  was removed on 2026-12-11 because it published the site a second time per landing. The live repo's
-  `release` copy still has the older push path on `main` and `release`, so a push there can publish
-  without a press. `verify:pages-publication` fails on a second publish path, on a missing dispatch,
-  and on a `push` trigger.
-- **The dev workflow refuses to run in the live repo (2026-12-11).** This tree's workflow `guard`
-  job checks out the repo and sets up Bun, then runs `bun scripts/assert-dev-pages-repo.ts` before
-  any build: `github.repository` equal to `AskKim/Pedigree` fails the run, and every other repo must
-  be named by `DEV_PAGES_REPO` or it fails too (an unproven repo fails, never skips). The live
-  repo's existing copies do not carry this guard. Set `DEV_PAGES_REPO` to `owner/repo` in the dev
-  repo's Settings → Secrets and variables → Actions → Variables, and only there.
-- **The live repo still carries an older automatic publish path.** Its `release` copy of
-  `deploy-pages.yml` runs on `push` to `main` and `release`, so a push there can still publish without
-  a press. That is Kim's decision to fix (found 2026-12-11), it is outside this tree, and no agent may
-  touch it — reading it is the only allowed action.
+  was removed on 2026-12-11 because it published the site a second time per landing. The live
+  repo's copies now have no `push` trigger either (checked 2027-01-02). `verify:pages-publication`
+  fails on a second publish path, on a missing dispatch, and on a `push` trigger.
+- **The dev workflow refuses automatic runs in the live repo (2026-12-11, updated 2027-01-02).**
+  This tree's workflow `guard` job checks out the repo and sets up Bun, then runs
+  `bun scripts/assert-dev-pages-repo.ts` before any build: in `AskKim/Pedigree` only a manual
+  `workflow_dispatch` press is allowed (`workflow_call`, `push` and other events fail the run), and
+  any other repo must be named by `DEV_PAGES_REPO` or it fails too (an unproven repo fails, never
+  skips). The live repo's `main` and `release` copies carry the same guard script now (checked
+  2027-01-02). The older `release` push path recorded here on 2026-12-11 is gone there. That repo is
+  outside this tree, and no agent may touch it — reading it is the only allowed action. Set
+  `DEV_PAGES_REPO` to `owner/repo` in the dev repo's Settings → Secrets and variables → Actions →
+  Variables, and only there.
 - **An explicit request is required.** Change any of the above only when the current request names it
   ("update release", "change the Pages source", "edit deploy-pages.yml"). Working in a dev copy is
   never permission to clean up the live path, and a failing live-side check is reported, not fixed
@@ -120,7 +120,8 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   should propose syncing it.
 
 When the owner says "update release", the usual route is `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`:
-promote the development branch to `release`, then let the site republish.
+promote the development branch to `release`, then press **Run workflow** on the live `release` copy
+— it has no `push` trigger (checked 2027-01-02).
 
 ## Blocked checks: name the change, not "unavailable"
 
