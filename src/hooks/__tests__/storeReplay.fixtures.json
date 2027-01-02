@@ -159,6 +159,7 @@
       "ignoredTaskIds": [],
       "dismissedTaskGroupKeys": {},
       "dismissedMemoAlertSignatures": {},
+      "recurringChoreDays": {},
       "allSpeciesMemoText": "",
       "speciesHubBlockOrder": {},
       "speciesHerdView": {},
