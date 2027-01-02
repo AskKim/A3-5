@@ -11,20 +11,20 @@
  */
 
 import { Sparkles } from 'lucide-react';
-import { type ComponentProps, type ReactNode, useMemo, useRef, useState } from 'react';
+import { type ComponentProps, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { isAppRouteEnabled, isModulePanelOn } from '@app/ModuleHider';
 import { lazyNamedRoute } from '@utils/lazyRoute';
 import { getSafeSessionStorage } from '../../app/ports/storageProbes';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import { analyzeWorkspaceDataHealth } from '../../domain/dataHealthCheck';
 import { buildTidyGroups, countTotalTidyItems } from '../../domain/dataHealthFixers';
+import { loadHealthWatchPins } from '../../domain/healthWatchPins';
 import { EDIT_PAIRING_SESSION_KEY, type WorkspaceSnapshot } from '../../domain/models';
+import { BREEDING_JUMP_SECTION_SESSION_KEY } from '../../app/breedingJumpKey';
 import { SpeciesHubBlockMap, type SpeciesHubBlockDeps } from '../SpeciesHubBlocks';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
-import { DashboardLayoutPresetsBar } from './DashboardLayoutPresetsBar';
 import { FirstRunBackupCard } from './FirstRunBackupCard';
 import { PinnedMemoCard } from './PinnedMemoCard';
-import { QuickActionThumbBar } from './QuickActionThumbBar';
 import { QuickSnapPhotoButton } from './QuickSnapPhotoButton';
 import { SpeciesAttentionAlerts } from './SpeciesAttentionAlerts';
 import { WithdrawalPoster } from '../WithdrawalPoster';
@@ -53,23 +53,46 @@ function HealthWatchCardOnPress(props: {
   animals: readonly { id: string; name?: string | undefined; tattoo?: string | undefined }[];
   todayIso: string;
   onOpenAnimal: (animalId: string) => void;
+  open: boolean;
+  onClose: () => void;
+  openRequest: number;
 }) {
+  const { open, onClose, openRequest, ...cardProps } = props;
   const [ui, setUi] = useState<typeof import('../HealthWatchUi') | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const Card = ui?.HealthWatchCard;
-  return Card ? (
-    <Card {...props} />
-  ) : (
-    <button
-      type="button"
-      onClick={() => {
-        void import('../HealthWatchUi')
-          .then((module) => setUi(() => module))
-          .catch(() => undefined);
-      }}
-      className="min-h-11 px-3 border rounded-xl text-xs font-semibold"
-    >
-      Show Health Watch
-    </button>
+  useEffect(() => {
+    if (!open) return;
+    if (!ui) {
+      setLoadError(null);
+      void import('../HealthWatchUi')
+        .then((module) => setUi(() => module))
+        .catch(() => setLoadError('Could not load Health Watch right now. Try again.'));
+    }
+    window.setTimeout(() => {
+      const el = document.getElementById('health-watch-section');
+      if (el && typeof el.scrollIntoView === 'function') {
+        const reduced =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      }
+    }, 0);
+  }, [open, openRequest, ui]);
+  if (!open) return null;
+  return (
+    <div id="health-watch-section" className="scroll-mt-20">
+      {Card ? (
+        <Card {...cardProps} onClose={onClose} />
+      ) : (
+        <section
+          aria-label={`Health Watch for ${cardProps.species}`}
+          className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 text-xs text-[var(--workspace-muted)]"
+        >
+          {loadError || 'Loading Health Watch…'}
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -147,6 +170,8 @@ export function SpeciesDashboardHubView({
   onSaveAnimalDraft,
 }: SpeciesDashboardHubViewProps) {
   const [tidyOpen, setTidyOpen] = useState(false);
+  const [healthWatchOpen, setHealthWatchOpen] = useState(false);
+  const [healthWatchOpenRequest, setHealthWatchOpenRequest] = useState(0);
   const tidyOpenerRef = useRef<HTMLButtonElement | null>(null);
   const { openBinder } = form;
   const {
@@ -167,11 +192,6 @@ export function SpeciesDashboardHubView({
     activeConflicted: activeConflictAnimalCount,
     locateConflicts: onLocateConflicts,
     orderedBlockIds,
-    visibleBlockIds,
-    hiddenEnabledCount,
-    activeDashboardPreset,
-    applyDashboardPreset,
-    showAllDashboardBlocks,
   } = state;
 
   const healthReport = useMemo(
@@ -190,6 +210,18 @@ export function SpeciesDashboardHubView({
     () => countTotalTidyItems(buildTidyGroups(healthReport, speciesProfile.name, snapshot)),
     [healthReport, speciesProfile.name, snapshot.animals, snapshot.speciesProfiles]
   );
+  const healthWatchCount = useMemo(
+    () => loadHealthWatchPins(speciesProfile.name).length,
+    [speciesProfile.name]
+  );
+  const handleOpenPregnancies = () => {
+    try {
+      getSafeSessionStorage()?.setItem(BREEDING_JUMP_SECTION_SESSION_KEY, 'ledger-active');
+    } catch {
+      // Blocked storage: fall back to opening the breeding page normally.
+    }
+    onNavigate('breeding');
+  };
 
   return (
     <div className="space-y-6">
@@ -218,10 +250,14 @@ export function SpeciesDashboardHubView({
         }}
       />
 
-      <QuickActionThumbBar onNavigate={onNavigate} />
-
       <SpeciesPulseStrip
         onNavigate={onNavigate}
+        onOpenPregnancies={handleOpenPregnancies}
+        onOpenHealthWatch={() => {
+          setHealthWatchOpen(true);
+          setHealthWatchOpenRequest((n) => n + 1);
+        }}
+        healthWatchCount={healthWatchCount}
         onOpenHealthReference={onOpenHealthReference}
         openBinder={openBinder}
         speciesProfile={speciesProfile}
@@ -255,6 +291,9 @@ export function SpeciesDashboardHubView({
         animals={animals}
         todayIso={state.today}
         onOpenAnimal={onOpenAnimal}
+        open={healthWatchOpen}
+        onClose={() => setHealthWatchOpen(false)}
+        openRequest={healthWatchOpenRequest}
       />
 
       {tidyCount > 0 && (
@@ -306,18 +345,10 @@ export function SpeciesDashboardHubView({
           </span>
         </div>
 
-        <DashboardLayoutPresetsBar
-          enabledBlockIds={orderedBlockIds}
-          activePreset={activeDashboardPreset}
-          hiddenEnabledCount={hiddenEnabledCount}
-          onApplyPreset={applyDashboardPreset}
-          onShowAll={showAllDashboardBlocks}
-        />
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <SpeciesHubBlockMap
-            deps={{ ...hubBlockDeps, orderedBlockIds: visibleBlockIds }}
-            blockIds={visibleBlockIds}
+            deps={{ ...hubBlockDeps, orderedBlockIds }}
+            blockIds={orderedBlockIds}
           />
         </div>
       </div>

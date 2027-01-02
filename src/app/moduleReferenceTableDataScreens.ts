@@ -39,14 +39,14 @@ export const ADMIN_MODULE_REFERENCE_SCREENS_ROWS = {
   },
   bench: {
     id: 'bench',
-    title: 'Bench',
+    title: 'Clipboard',
     summary:
-      'Bench: fast weights, BCS, trims and notes in a queue with quick-add, auto-advance, Cards/Table view.',
+      'Clipboard: fast weights, BCS, trims and notes in a queue with quick-add, auto-advance, Cards/Table view.',
     suite: 'src/components/__tests__/reportsJournalBench.render.test.tsx',
     evidence: 'untested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hides Bench, nav/More entries, Dashboard quick action and Bench Mode tile, Herd Bench button, K shortcut; records stay. /bench/ goes Home with the hidden-module notice. The change lands next build.',
+      'Route id — hides Clipboard, nav/More entries, Dashboard quick action and Clipboard tile, Herd Clipboard button, K shortcut; records stay. /bench/ goes Home with the hidden-module notice. The change lands next build.',
   },
   breeding: {
     id: 'breeding',
@@ -79,7 +79,7 @@ export const ADMIN_MODULE_REFERENCE_SCREENS_ROWS = {
     evidence: 'tested',
     hideEffect: 'screen',
     hideNote:
-      'Route id — hides screen, nav, P shortcut, quick action, Herd Pedigree button; links go Home. Bench Pedigree / Print stays (defect); Herd formal print stays.',
+      'Route id — hides screen, nav, P shortcut, quick action, Herd Pedigree button; links go Home. Clipboard Pedigree / Print stays (defect); Herd formal print stays.',
     checks: [
       {
         by: 'ai',

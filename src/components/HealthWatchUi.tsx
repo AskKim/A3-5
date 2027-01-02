@@ -11,7 +11,7 @@
  * does not import it and the install budget does not grow (OFFLINE-SURFACE-1, 2026-12-30).
  */
 import { useId, useState, type FormEvent } from 'react';
-import { HeartPulse } from 'lucide-react';
+import { HeartPulse, X } from 'lucide-react';
 import {
   extendHealthWatchPin,
   isWatchCheckInDue,
@@ -223,6 +223,7 @@ interface HealthWatchCardProps {
   animals: readonly HealthWatchAnimal[];
   todayIso: string;
   onOpenAnimal: (animalId: string) => void;
+  onClose?: () => void;
 }
 
 export function HealthWatchCard({
@@ -230,20 +231,43 @@ export function HealthWatchCard({
   animals,
   todayIso,
   onOpenAnimal,
+  onClose,
 }: HealthWatchCardProps) {
   const [pins, setPins] = useState<HealthWatchPin[]>(() => loadHealthWatchPins(species));
   const [announcement, setAnnouncement] = useState('');
 
   if (pins.length === 0) {
-    if (!announcement) return null;
     return (
-      <p
-        role="status"
-        aria-live="polite"
-        className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-3 text-xs text-[var(--workspace-muted)]"
+      <section
+        aria-label={`Health Watch for ${species}`}
+        className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5 space-y-2"
       >
-        {announcement}
-      </p>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <HeartPulse
+              className="w-5 h-5 text-[var(--workspace-sage)] mt-0.5 shrink-0"
+              aria-hidden="true"
+            />
+            <div className="space-y-0.5 min-w-0">
+              <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">Health Watch</h2>
+              <p className="text-xs text-[var(--workspace-muted)]">
+                {announcement ||
+                  `No ${species.toLowerCase()} animals are pinned for close monitoring right now. Open an animal profile and tap Watch Closely to add a 3- or 7-day check-in.`}
+              </p>
+            </div>
+          </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Hide Health Watch"
+              className="min-h-9 min-w-9 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center shrink-0"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </section>
     );
   }
 
@@ -280,18 +304,30 @@ export function HealthWatchCard({
       aria-label={`Health Watch for ${species}`}
       className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4 sm:p-5 space-y-3"
     >
-      <div className="flex items-start gap-2.5 min-w-0">
-        <HeartPulse
-          className="w-5 h-5 text-[var(--workspace-sage)] mt-0.5 shrink-0"
-          aria-hidden="true"
-        />
-        <div className="space-y-0.5 min-w-0">
-          <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">Health Watch</h2>
-          <p className="text-xs text-[var(--workspace-muted)]">
-            {pins.length} {pins.length === 1 ? 'animal' : 'animals'} watched closely for a short daily
-            check-in.
-          </p>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <HeartPulse
+            className="w-5 h-5 text-[var(--workspace-sage)] mt-0.5 shrink-0"
+            aria-hidden="true"
+          />
+          <div className="space-y-0.5 min-w-0">
+            <h2 className="text-sm font-semibold text-[var(--workspace-ink)]">Health Watch</h2>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              {pins.length} {pins.length === 1 ? 'animal' : 'animals'} watched closely for a short daily
+              check-in.
+            </p>
+          </div>
         </div>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Hide Health Watch"
+            className="min-h-9 min-w-9 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center shrink-0"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       {announcement && (

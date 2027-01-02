@@ -15,33 +15,30 @@
 import {
   ArrowRight,
   BookOpen,
-  ClipboardCheck,
   DollarSign,
   Gavel,
   HeartPulse,
   Package,
-  StickyNote,
   Users,
 } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import type {
-  Animal,
-  BreedingRecord,
-  CageLocation,
-  ShowEvent,
-  SpeciesProfile,
-  WorkspaceSettings,
+import {
+  ACTIVE_PREBIRTH_STATUSES,
+  type Animal,
+  type BreedingRecord,
+  type CageLocation,
+  type ShowEvent,
+  type SpeciesProfile,
+  type WorkspaceSettings,
 } from '../../domain/models';
 import type { ActiveSpeciesData, WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
 import type { evaluateCrmFollowUpReminders } from '@askkim/pedigree-crm/clientCrm';
 import type { evaluateFeedInventorySummary } from '@askkim/pedigree-feed/feedInventory';
 
-const SHARED_CLASS_1 = 'text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
-const SHARED_CLASS_2 = 'text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2';
-const SHARED_CLASS_3 = 'text-xs text-[var(--workspace-muted)] break-words leading-snug';
-const SHARED_CLASS_4 = 'font-mono text-xs font-semibold tabular-nums whitespace-nowrap';
-const SHARED_CLASS_5 = 'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
-const SHARED_CLASS_6 = 'font-mono text-xs font-semibold tabular-nums';
+const PULSE_CELL_CLASS =
+  'grow min-h-11 px-1.5 sm:px-2.5 py-0 rounded-lg flex items-center justify-between gap-1 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] shrink-0';
+const PULSE_LABEL_CLASS = 'text-[11px] text-[var(--workspace-muted)] whitespace-nowrap';
+const PULSE_VALUE_CLASS = 'font-mono text-xs font-semibold tabular-nums whitespace-nowrap';
 
 const SPECIES_PULSE_ACTION_CLASS =
   'bg-[var(--workspace-surface)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] rounded-xl px-4 py-2.5 min-h-[44px] text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors';
@@ -51,8 +48,6 @@ const SPECIES_PULSE_TITLE_CLASS =
   'block text-xs font-bold text-[var(--workspace-ink)] leading-tight';
 const SPECIES_PULSE_TEXT_GROUP_CLASS =
   'inline-flex items-center gap-2.5 min-w-0';
-const SPECIES_PULSE_SAGE_BADGE_CLASS =
-  'w-7 h-7 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] inline-flex items-center justify-center shrink-0';
 const SPECIES_PULSE_LABEL_CLASS =
   'block text-[11px] text-[var(--workspace-muted)] leading-tight';
 const SPECIES_PULSE_MONO_LABEL_CLASS =
@@ -62,6 +57,9 @@ const SPECIES_PULSE_ARROW_CLASS =
 
 interface SpeciesPulseStripProps {
   onNavigate: (route: WorkspaceRoute) => void;
+  onOpenPregnancies?: (() => void) | undefined;
+  onOpenHealthWatch?: (() => void) | undefined;
+  healthWatchCount?: number;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
   openBinder?: (() => void) | undefined;
   speciesProfile: SpeciesProfile;
@@ -79,11 +77,11 @@ interface SpeciesPulseStripProps {
 
 export function SpeciesPulseStrip({
   onNavigate,
+  onOpenPregnancies,
+  onOpenHealthWatch,
+  healthWatchCount = 0,
   onOpenHealthReference,
   openBinder,
-  speciesProfile,
-  animals,
-  activeHerdCount,
   activeGestations,
   openTasksCount,
   cages,
@@ -91,9 +89,11 @@ export function SpeciesPulseStrip({
   feedSummary,
   crmSummary,
   activeData,
-  settings,
 }: SpeciesPulseStripProps) {
   const cagesEnabled = isAppRouteEnabled('cages');
+  const activePregnanciesCount = activeGestations.filter((b) =>
+    ACTIVE_PREBIRTH_STATUSES.has(b.status)
+  ).length;
   const youth4hBooksEnabled = isAppRouteEnabled('youth-4h-books');
   const youthFfaBooksEnabled = isAppRouteEnabled('youth-ffa-books');
   const youthBooksEnabled = youth4hBooksEnabled || youthFfaBooksEnabled;
@@ -107,36 +107,25 @@ export function SpeciesPulseStrip({
   ).length;
   return (
     <>
-      {/* Compact 4-Metric Species Pulse Strip + Memo Pad Link */}
-        <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-stretch gap-2">
-          <div className="flex-1 min-w-0 lg:min-w-[20rem] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <section className="flex-1 min-w-0 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl p-1.5 grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(10.5rem,1fr))] gap-1">
-              {isAppRouteEnabled('herd') && (
-              <button
-                type="button"
-                onClick={() => onNavigate('herd')}
-                className={SHARED_CLASS_2}
-              >
-                <span className={SHARED_CLASS_3}>
-                  {speciesProfile.name} Herd
-                </span>
-                <span className={SHARED_CLASS_4}>
-                  {animals.length} ({activeHerdCount} active)
-                </span>
-              </button>
-              )}
-
+      {/* Single-row compact strip matching Home: Pregnancies / Open Tasks / Health Watch / Shows */}
+        <div className="space-y-2">
+          <div className="w-full max-w-2xl">
+            <section
+              aria-label="Species summary strip"
+              className="min-h-11 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-1.5 py-0 flex flex-wrap items-center gap-0.5 sm:gap-1"
+            >
               {isAppRouteEnabled('breeding') && (
               <button
                 type="button"
-                onClick={() => onNavigate('breeding')}
-                className={SHARED_CLASS_2}
+                onClick={() => (onOpenPregnancies ? onOpenPregnancies() : onNavigate('breeding'))}
+                aria-label={`Pregnancies: ${activePregnanciesCount}, open active pregnancies in Breeding Record`}
+                className={PULSE_CELL_CLASS}
               >
-                <span className={SHARED_CLASS_3}>
-                  {speciesProfile.birthEventLabel}s
+                <span className={PULSE_LABEL_CLASS}>
+                  Pregnancies
                 </span>
-                <span className={SHARED_CLASS_4}>
-                  {activeGestations.length} active
+                <span className={PULSE_VALUE_CLASS}>
+                  {activePregnanciesCount}
                 </span>
               </button>
               )}
@@ -145,80 +134,46 @@ export function SpeciesPulseStrip({
               <button
                 type="button"
                 onClick={() => onNavigate('tasks')}
-                className={SHARED_CLASS_1}
+                aria-label={`Open Tasks: ${openTasksCount}`}
+                className={PULSE_CELL_CLASS}
               >
-                <span className={SHARED_CLASS_3}>Open Tasks</span>
-                <span className={SHARED_CLASS_6}>
+                <span className={PULSE_LABEL_CLASS}>Open Tasks</span>
+                <span className={PULSE_VALUE_CLASS}>
                   {openTasksCount}
                 </span>
               </button>
               )}
 
+              <button
+                type="button"
+                onClick={() => onOpenHealthWatch?.()}
+                aria-label={`Health Watch: ${healthWatchCount}, open Health Watch card`}
+                className={PULSE_CELL_CLASS}
+              >
+                <span className={PULSE_LABEL_CLASS}>Health Watch</span>
+                <span className={PULSE_VALUE_CLASS}>
+                  {healthWatchCount}
+                </span>
+              </button>
+
               {isAppRouteEnabled('shows') && (
               <button
                 type="button"
                 onClick={() => onNavigate('shows')}
-                className={SHARED_CLASS_1}
+                className={PULSE_CELL_CLASS}
               >
-                <span className={SHARED_CLASS_3}>
+                <span className={PULSE_LABEL_CLASS}>
                   {cagesEnabled ? 'Cages / Shows' : 'Shows'}
                 </span>
-                <span className={SHARED_CLASS_6}>
-                  {cagesEnabled ? `${cages.length} / ${upcomingShows.length}` : upcomingShows.length}
+                <span className={PULSE_VALUE_CLASS}>
+                  {cagesEnabled ? `${cages.length}/${upcomingShows.length}` : upcomingShows.length}
                 </span>
               </button>
               )}
             </section>
-
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 lg:flex-1 lg:min-w-0 max-w-full">
-            {isAppRouteEnabled('bench') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('bench')}
-              className="bg-[var(--workspace-surface)] border-2 border-[var(--workspace-sage)] hover:bg-[var(--workspace-sage-tint)] rounded-xl px-4 py-2.5 min-h-[44px] text-left inline-flex items-center justify-between gap-3 max-w-full transition-colors shadow-sm"
-            >
-              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
-                <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
-                  <ClipboardCheck className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className={SPECIES_PULSE_TITLE_CLASS}>
-                    Clipboard
-                  </span>
-                  <span className={SPECIES_PULSE_LABEL_CLASS}>
-                    Fast row weights, body condition scores &amp; trims
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className={SHARED_CLASS_5} aria-hidden="true" />
-            </button>
-            )}
-
-            {isAppRouteEnabled('memo') && (
-            <button
-              type="button"
-              onClick={() => onNavigate('memo')}
-              className="bg-[var(--workspace-sage-tint)] border-2 border-[var(--workspace-sage)] hover:brightness-105 rounded-xl px-4 py-2.5 min-h-[44px] text-left inline-flex items-center justify-between gap-3 max-w-full transition-all shadow-sm"
-            >
-              <span className={SPECIES_PULSE_TEXT_GROUP_CLASS}>
-                <span className={SPECIES_PULSE_SAGE_BADGE_CLASS}>
-                  <StickyNote className="w-4 h-4" aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className={SPECIES_PULSE_TITLE_CLASS}>
-                    Memo Pad
-                  </span>
-                  <span className={SPECIES_PULSE_LABEL_CLASS}>
-                    Open the permanent Memo Pad
-                  </span>
-                </span>
-              </span>
-              <ArrowRight className={SHARED_CLASS_5} aria-hidden="true" />
-            </button>
-            )}
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-full">
             {isAppRouteEnabled('journal') && (
             <button
               type="button"

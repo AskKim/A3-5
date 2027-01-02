@@ -37,7 +37,7 @@ export function HubImportsHeader({
           <div className={HUB_CLASS_7}>
             Section 02 · Native First, Then External Formats
           </div>
-          <h2 id={`${baseId}-imports-heading`} className="font-display text-xl sm:text-2xl font-semibold">
+          <h2 id={`${baseId}-imports-heading`} className="font-display text-lg sm:text-xl font-semibold">
             Imports
           </h2>
           <p className={HUB_CLASS_10}>
@@ -62,7 +62,7 @@ export function HubImportsHeader({
             <button
               type="button"
               onClick={() => onOpenBackupSection?.()}
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg ${CLASSES.r} text-xs font-semibold hover:opacity-95`}
+              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg ${CLASSES.r} text-sm font-semibold hover:opacity-95`}
             >
               Rescue Toolbox
             </button>
@@ -74,7 +74,7 @@ export function HubImportsHeader({
         <div
           role="status"
           aria-live="polite"
-          className={`p-3 rounded-xl ${CLASSES.k} text-base whitespace-pre-line`}
+          className={`p-3 rounded-xl ${CLASSES.k} text-sm whitespace-pre-line`}
         >
           {importFeedback}
         </div>

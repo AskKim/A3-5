@@ -85,7 +85,7 @@ export function HomeSpeciesCard(
               >
                 <div className="space-y-3">
                   {/* Card Header: Drag Grip + Invisibly Linked Name + Open Hub + Reorder Arrows */}
-                  <div className="hs-head flex items-center justify-between gap-2">
+                  <div className="hs-head flex items-start justify-between gap-2">
                     <div className="flex items-start gap-1.5 min-w-0 flex-1">
                       <span
                         title="Drag card to reorder"
@@ -113,12 +113,12 @@ export function HomeSpeciesCard(
                       </div>
                     </div>
 
-                    <div className="hs-actions flex items-center gap-1.5 shrink-0">
+                    <div className="hs-actions flex items-center gap-1 sm:gap-1.5 shrink-0">
                       {dashboardEnabled && (
                         <button
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'dashboard')}
-                          className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-bold shadow-sm hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          className="min-h-11 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-bold shadow-sm hover:opacity-95 transition-opacity inline-flex items-center gap-1 whitespace-nowrap shrink-0"
                         >
                           Open Hub
                           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -130,7 +130,7 @@ export function HomeSpeciesCard(
                           type="button"
                           onClick={() => onOpenSpecies(sp.name, 'memo')}
                           aria-label={`Open ${sp.name} memo pad`}
-                          className="min-h-[36px] px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-terracotta)] hover:opacity-90 whitespace-nowrap shrink-0"
+                          className="min-h-[36px] px-2 sm:px-2.5 py-1.5 rounded-lg border border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-terracotta)] hover:opacity-90 whitespace-nowrap shrink-0"
                         >
                           Memo
                         </button>

@@ -38,18 +38,16 @@ export function SpeciesFeedBlock({
     <>
                 <HubCardHeader
                   actionsGap={1.5}
+                  reorderControls={reorderControls}
                   actions={
-                    <>
-                      {reorderControls}
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('feed')}
-                        className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
-                      >
-                        <Package className="w-3.5 h-3.5" aria-hidden="true" />
-                        Open Feed Ledger
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('feed')}
+                      className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
+                    >
+                      <Package className="w-3.5 h-3.5" aria-hidden="true" />
+                      Open Feed Ledger
+                    </button>
                   }
                 >
                   <div className="flex items-center gap-1.5">

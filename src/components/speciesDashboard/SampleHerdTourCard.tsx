@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: A calm, optional 4-step walkthrough shown when you are exploring the
- * sample herd, so you can try Herd, Bench, and Breeding in about a minute.
+ * sample herd, so you can try Herd, Clipboard, and Breeding in about a minute.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Inline dismissible guided tour for WO-14 (`src/components/speciesDashboard/SampleHerdTourCard.tsx`).

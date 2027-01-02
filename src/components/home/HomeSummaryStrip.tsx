@@ -16,9 +16,6 @@ import {
 } from '../../domain/models';
 import type { HomeSpeciesScreenProps } from './homeScreenProps';
 
-const HOME_SUMMARY_CELL_CLASS =
-  'grow min-h-11 px-1 sm:px-2.5 py-1 rounded-lg flex items-center justify-between gap-0.5 sm:gap-1.5 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)]';
-
 type HomeSummaryStripProps = readonly [
   snapshot: WorkspaceSnapshot,
   breedingEnabled: boolean,
@@ -161,9 +158,9 @@ export function HomeSummaryStrip({ v }: { v: HomeSummaryStripProps }): React.Rea
             screen or section where those records are seen. Flex-wrap, not a grid: the narrow-screen
             reflow rule turns every grid-cols track into one column, which stacked the four items as
             four rows on a 360 px phone. */}
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+        <div className="w-full max-w-2xl flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
             <div className="flex-1 min-w-0 space-y-1.5">
-              <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-0.5 py-1 flex flex-wrap items-stretch gap-0.5 sm:gap-1">
+              <div className="min-h-11 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-1.5 py-0 flex flex-wrap items-center gap-0.5 sm:gap-1">
                 {summaryItems.map((item) => (
                   <button
                     key={item.key}
@@ -171,7 +168,7 @@ export function HomeSummaryStrip({ v }: { v: HomeSummaryStripProps }): React.Rea
                     onClick={item.onClick}
                     aria-label={item.name}
                     aria-expanded={item.expanded}
-                    className={`${HOME_SUMMARY_CELL_CLASS} ${item.shrink ? 'shrink min-w-0' : 'shrink-0'}`}
+                    className={`grow min-h-11 px-1.5 sm:px-2.5 py-0 rounded-lg flex items-center justify-between gap-1 text-left hover:bg-[var(--workspace-subtle)] focus-visible:outline-2 focus-visible:outline-[var(--workspace-sage)] ${item.shrink ? 'shrink min-w-0' : 'shrink-0'}`}
                   >
                     <span className="text-[11px] text-[var(--workspace-muted)] whitespace-nowrap">
                       {item.label}

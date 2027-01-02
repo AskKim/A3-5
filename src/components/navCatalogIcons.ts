@@ -17,8 +17,8 @@ import {
   GitFork,
   Home,
   ListChecks,
-  ListFilter,
   Package,
+  PawPrint,
   Scale,
   Settings,
   Sparkles,
@@ -33,7 +33,7 @@ import type { NavIconKey } from '../app/activeNavParent';
 export const NAV_ICONS: Readonly<Record<NavIconKey, LucideIcon>> = {
   home: Home,
   calCheck: CalendarCheck,
-  filter: ListFilter,
+  filter: PawPrint,
   sparkles: Sparkles,
   fork: GitFork,
   chart: FileBarChart2,

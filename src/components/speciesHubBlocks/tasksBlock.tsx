@@ -8,17 +8,15 @@
  * Moved verbatim out of `src/components/SpeciesHubBlocks.tsx` (SWEEP-2026-12-27 R10(a)); SpeciesHubBlocks calls this renderer with the same values the inline map read. No hooks here.
  */
 
-import { Suspense } from 'react';
-import { RouteErrorBoundary, RouteLoadingFallback } from '@utils/lazyRoute';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import { HubCardHeader } from '../HubCardHeader';
 import { SpeciesTaskListPrintButton } from '../speciesDashboard/SpeciesTaskListPrintButton';
 import { NewTaskForm } from '../speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from '../SaveFailureNotice';
-import { GanttChart, List, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import type { SpeciesHubBlockId } from '../../domain/models';
 import type { SpeciesHubBlockDeps, HubDragProps, SpeciesHubTaskState } from './shared';
-import { SHARED_CLASS_2, SHARED_CLASS_3, SHARED_CLASS_4, SHARED_CLASS_5, SHARED_CLASS_7 } from './shared';
+import { SHARED_CLASS_2, SHARED_CLASS_4, SHARED_CLASS_7 } from './shared';
 import { renderTaskRows } from './tasksBlockContent';
 
 export function renderTasksBlock(
@@ -56,18 +54,11 @@ export function renderTasksBlock(
 ): React.ReactNode {
   const {
     activeData,
-    backupSyncStatus,
-    deviceId,
-    onDismissSyncConflict,
-    onResolveSyncConflict,
     openTasksCount,
-    SchedulerGantt,
     settings,
     showNewTaskForm,
     setShowNewTaskForm,
     submitTask,
-    syncConflicts,
-    syncOperations,
     taskAnimalId,
     setTaskAnimalId,
     taskCategory,
@@ -81,54 +72,14 @@ export function renderTasksBlock(
     taskSubmitLock,
     taskTitle,
     setTaskTitle,
-    taskViewMode,
-    setTaskViewMode,
   } = deps;
 
               return (
                 <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
                   <HubCardHeader
+                    reorderControls={renderReorderControls()}
                     actions={
                       <>
-                        {renderReorderControls()}
-                        <div
-                          role="group"
-                          aria-label="Task view mode"
-                          className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setTaskViewMode('list')}
-                            aria-pressed={taskViewMode === 'list'}
-                            title="Compact Task Checklist"
-                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                              taskViewMode === 'list'
-                                ? SHARED_CLASS_3
-                                : SHARED_CLASS_5
-                            }`}
-                          >
-                            <List className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>List</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setTaskViewMode('gantt')}
-                            aria-pressed={taskViewMode === 'gantt'}
-                            title={
-                              isAppRouteEnabled('p2p-sync')
-                                ? 'Interactive Scheduler Gantt & LAN P2P Sync'
-                                : 'Interactive Scheduler Gantt'
-                            }
-                            className={`min-h-[44px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
-                              taskViewMode === 'gantt'
-                                ? SHARED_CLASS_3
-                                : SHARED_CLASS_5
-                            }`}
-                          >
-                            <GanttChart className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Gantt</span>
-                          </button>
-                        </div>
                         <SpeciesTaskListPrintButton
                           tasks={tasks}
                           speciesProfile={speciesProfile}
@@ -142,34 +93,32 @@ export function renderTasksBlock(
                         >
                           Clear outdated and overdue tasks
                         </button>
-                        {taskViewMode === 'list' && (
-                          <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-                            <button
-                              type="button"
-                              aria-pressed={taskFilter === 'open'}
-                              onClick={() => setTaskFilter('open')}
-                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                                taskFilter === 'open'
-                                  ? SHARED_CLASS_4
-                                  : 'text-[var(--workspace-muted)]'
-                              }`}
-                            >
-                              Open ({openTasksCount})
-                            </button>
-                            <button
-                              type="button"
-                              aria-pressed={taskFilter === 'completed'}
-                              onClick={() => setTaskFilter('completed')}
-                              className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
-                                taskFilter === 'completed'
-                                  ? SHARED_CLASS_4
-                                  : 'text-[var(--workspace-muted)]'
-                              }`}
-                            >
-                              Done ({tasks.length - openTasksCount})
-                            </button>
-                          </div>
-                        )}
+                        <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                          <button
+                            type="button"
+                            aria-pressed={taskFilter === 'open'}
+                            onClick={() => setTaskFilter('open')}
+                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                              taskFilter === 'open'
+                                ? SHARED_CLASS_4
+                                : 'text-[var(--workspace-muted)]'
+                            }`}
+                          >
+                            Open ({openTasksCount})
+                          </button>
+                          <button
+                            type="button"
+                            aria-pressed={taskFilter === 'completed'}
+                            onClick={() => setTaskFilter('completed')}
+                            className={`min-h-[44px] px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
+                              taskFilter === 'completed'
+                                ? SHARED_CLASS_4
+                                : 'text-[var(--workspace-muted)]'
+                            }`}
+                          >
+                            Done ({tasks.length - openTasksCount})
+                          </button>
+                        </div>
 
                         <button
                           type="button"
@@ -254,41 +203,7 @@ export function renderTasksBlock(
                     />
                   )}
 
-                  {taskViewMode === 'gantt' ? (
-                    <RouteErrorBoundary
-                      routeKey={`tasks-gantt:${speciesProfile.name}`}
-                      routeLabel="Scheduler Gantt"
-                      onNavigateHome={() => onNavigate('home')}
-                    >
-                      <Suspense fallback={<RouteLoadingFallback label="Scheduler Gantt" />}>
-                        <SchedulerGantt
-                          speciesProfile={speciesProfile}
-                          animals={animals}
-                          tasks={tasks}
-                          p2pSyncEnabled={isAppRouteEnabled('p2p-sync')}
-                          breedings={breedings}
-                          settings={settings}
-                          deviceId={deviceId}
-                          syncOperations={syncOperations}
-                          syncConflicts={syncConflicts}
-                          backupSyncStatus={backupSyncStatus}
-                          onToggleTask={store.toggleTaskCompleted}
-                          onRescheduleTask={store.rescheduleTask}
-                          onApplySmartEscalations={store.applySmartTaskEscalations}
-                          onDeleteTask={store.deleteTask}
-                          onOpenAnimal={onOpenAnimal}
-                          onReconcileOutboxOps={store.reconcileP2pOutboxOps}
-                          onResolveSyncConflict={
-                            onResolveSyncConflict ?? (async () => {})
-                          }
-                          onDismissSyncConflict={
-                            onDismissSyncConflict ?? (async () => {})
-                          }
-                          onBuildLocalDeltaJson={store.buildLocalDeltaJsonPayload}
-                        />
-                      </Suspense>
-                    </RouteErrorBoundary>
-                  ) : displayTasks.length === 0 ? (
+                  {displayTasks.length === 0 ? (
                     <p className="text-sm text-[var(--workspace-muted)] py-3">
                       {taskFilter === 'open'
                         ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up. Press Add Task above to add one.`

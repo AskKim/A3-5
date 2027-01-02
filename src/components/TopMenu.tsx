@@ -18,11 +18,9 @@ import {
   ArrowLeftRight,
   BookOpen,
   RefreshCw,
-  Search,
   Settings,
   ShieldAlert,
   ShieldCheck,
-  StickyNote,
 } from 'lucide-react';
 
 interface TopMenuProps {
@@ -31,8 +29,8 @@ interface TopMenuProps {
   onDeveloper: () => void;
   onImportExport: () => void;
   onAdmin: () => void;
-  memoEnabled: boolean;
-  onMemoPad: () => void;
+  memoEnabled?: boolean;
+  onMemoPad?: () => void;
   documentationEnabled: boolean;
   onDocumentation: () => void;
 }
@@ -49,17 +47,18 @@ export function TopMenu({
   onDeveloper,
   onImportExport,
   onAdmin,
-  memoEnabled,
-  onMemoPad,
   documentationEnabled,
   onDocumentation,
 }: TopMenuProps) {
   const handleMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') onClose();
     else if (event.key === 'Tab') {
-      const items = event.currentTarget.children;
-      const last = items[documentationEnabled ? items.length - 1 : items.length - 3] as HTMLElement;
-      const first = items[0] as HTMLElement;
+      const enabledItems = Array.from(
+        event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')
+      );
+      if (enabledItems.length === 0) return;
+      const first = enabledItems[0];
+      const last = enabledItems[enabledItems.length - 1];
       if (document.activeElement !== (event.shiftKey ? first : last)) return;
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
@@ -77,15 +76,12 @@ export function TopMenu({
     icon: typeof Settings;
     action?: () => void;
     disabled?: boolean;
-    dashed?: boolean;
   }> = [
     { label: 'Settings', icon: Settings, action: onSettings },
     ...(developmentEnabled ? [{ label: 'Developer', icon: ShieldAlert, action: onDeveloper }] : []),
     { label: 'Import / Export', icon: ArrowLeftRight, action: onImportExport },
     ...(adminEnabled ? [{ label: 'Admin', icon: ShieldCheck, action: onAdmin }] : []),
-    ...(memoEnabled ? [{ label: 'Memo Pad', icon: StickyNote, action: onMemoPad }] : []),
     { label: 'Refresh app', icon: RefreshCw, action: () => window.location.reload() },
-    { label: 'Search (coming soon)', icon: Search, disabled: true, dashed: true },
     documentationEnabled
       ? { label: 'Documentation', icon: BookOpen, action: onDocumentation }
       : { label: 'Documentation (coming soon)', icon: BookOpen, disabled: true },
@@ -102,9 +98,9 @@ export function TopMenu({
       <div
         role="menu"
         onKeyDown={handleMenuKeyDown}
-        className="fixed right-2 top-16 z-(--z-chrome) w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
+        className="fixed right-2 top-12 z-(--z-chrome) w-64 max-w-[calc(100vw-1rem)] rounded-2xl border border-(--workspace-border) bg-(--workspace-surface) shadow-xl p-2 space-y-1"
       >
-        {items.map(({ label, icon: Icon, action, disabled, dashed }, index) => (
+        {items.map(({ label, icon: Icon, action, disabled }, index) => (
           <button
             key={label}
             type="button"
@@ -112,7 +108,7 @@ export function TopMenu({
             disabled={disabled}
             autoFocus={index === 0}
             onClick={action ? go(action) : undefined}
-            className={disabled ? (dashed ? `${MENU_ITEM_DISABLED} border-dashed` : MENU_ITEM_DISABLED) : MENU_ITEM}
+            className={disabled ? MENU_ITEM_DISABLED : MENU_ITEM}
           >
             <Icon className={MENU_ICON} aria-hidden="true" />{label}
           </button>

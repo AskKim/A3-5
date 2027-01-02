@@ -141,8 +141,8 @@ export function HubBackupSafeDrill({ snapshot }: HubBackupSafeDrillProps) {
   return (
     <div className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 space-y-2.5">
       <div className="space-y-1">
-        <h3 className="font-semibold text-[var(--workspace-ink)]">Test This Backup Safely</h3>
-        <p className="text-[var(--workspace-muted)]">
+        <h3 className="text-base font-semibold text-[var(--workspace-ink)]">Test This Backup Safely</h3>
+        <p className="text-sm text-[var(--workspace-muted)]">
           Pick a backup file you saved. The app opens it in memory, checks it and counts its records.
           It never changes your herd or replaces your data.
         </p>
@@ -153,7 +153,7 @@ export function HubBackupSafeDrill({ snapshot }: HubBackupSafeDrillProps) {
           disabled={busy}
           aria-busy={busy}
           onClick={() => inputRef.current?.click()}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] text-base font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)] text-sm font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
         >
           <span>{busy ? 'Testing Backup…' : 'Test This Backup Safely'}</span>
         </button>
@@ -176,7 +176,7 @@ export function HubBackupSafeDrill({ snapshot }: HubBackupSafeDrillProps) {
         <div
           role={receipt.tone === 'fail' ? 'alert' : 'status'}
           aria-live={receipt.tone === 'fail' ? 'assertive' : 'polite'}
-          className={`p-3 rounded-xl border text-base ${toneClasses}`}
+          className={`p-3 rounded-xl border text-sm ${toneClasses}`}
         >
           <div className="min-w-0 space-y-0.5">
             <div className="font-semibold text-[var(--workspace-ink)]">{receipt.title}</div>

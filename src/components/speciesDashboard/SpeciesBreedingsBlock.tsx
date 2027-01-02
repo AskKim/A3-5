@@ -59,17 +59,15 @@ export function SpeciesBreedingsBlock({
   return (
     <section key={blockKey} {...dragProps} className={cardClass}>
       <HubCardHeader
+        reorderControls={reorderControls}
         actions={
-          <>
-            {reorderControls}
-            <button
-              type="button"
-              onClick={onOpenBreedingLab}
-              className="min-h-[44px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
-            >
-              Open Breeding Record
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={onOpenBreedingLab}
+            className="min-h-[44px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+          >
+            Open Breeding Record
+          </button>
         }
       >
         <div className="flex items-center gap-1.5">

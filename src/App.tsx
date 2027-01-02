@@ -498,7 +498,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         h: { route: ROUTES.home, label: "All Species" },
         d: { route: ROUTES.dashboard, label: "Dashboard" },
         r: { route: ROUTES.herd, label: "Herd" },
-        k: { route: ROUTES.bench, label: "Bench" },
+        k: { route: ROUTES.bench, label: "Clipboard" },
         b: { route: ROUTES.breeding, label: "Breeding" },
         p: { route: ROUTES.pedigree, label: "Pedigree" },
         f: { route: ROUTES.feed, label: "Feed Ledger" },
@@ -711,7 +711,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     { route: ROUTES.home, key: "H", label: "Home" },
     { route: ROUTES.dashboard, key: "D", label: "Dashboard" },
     { route: ROUTES.herd, key: "R", label: "Herd" },
-    { route: ROUTES.bench, key: "K", label: "Bench" },
+    { route: ROUTES.bench, key: "K", label: "Clipboard" },
     { route: ROUTES.breeding, key: "B", label: "Breeding" },
     { route: ROUTES.pedigree, key: "P", label: "Pedigree" },
     { route: ROUTES.feed, key: "F", label: "Feed" },
@@ -765,7 +765,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           Skip to main content
         </a>
 
-        <header className="sticky top-0 z-(--z-chrome) min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
+        <header className="sticky top-0 z-(--z-chrome) min-h-11 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-5 overflow-x-clip">
           <a
             href={routeHrefFor("home", import.meta.env.BASE_URL)}
             onClick={(event) => {
@@ -782,14 +782,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               event.preventDefault();
               setRoute(ROUTES.home);
             }}
-            // A 44 px tap area on a phone, without a second line: the header is already 56 px tall,
-            // so the link fills its height and the wordmark still fits one line at 320 px.
-            className="inline-flex shrink-0 min-h-11 w-[7.75rem] sm:w-auto items-center justify-center font-display text-[15px] sm:text-base font-semibold tracking-tight leading-[1.05] text-center"
+            className="inline-flex shrink-0 min-h-11 items-center justify-start font-display text-sm sm:text-[15px] font-semibold tracking-tight leading-none text-left whitespace-nowrap"
           >
-            <span className="block w-full">
-              <span className="block w-full text-center">The Free Pedigree</span>
-              <span className="block w-full text-center">Project</span>
-            </span>
+            The Free Pedigree Project
           </a>
 
           <PrimaryNav route={route} onNavigate={handlePrimaryNavClick} />
@@ -838,14 +833,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               aria-haspopup="menu"
               title="Menu"
               aria-label="Menu"
-              className="min-h-11 min-w-11 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0"
+              className="min-h-10 min-w-10 rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) inline-flex items-center justify-center shrink-0"
             >
-              <Menu className="w-5 h-5" aria-hidden="true" />
+              <Menu className="w-4 h-4" aria-hidden="true" />
             </button>
             {showTopMenu && (
               <InlineChunkBoundary
                 label="the menu"
-                className="fixed right-2 top-16 z-(--z-chrome) w-64 shadow-xl"
+                className="fixed right-2 top-12 z-(--z-chrome) w-64 shadow-xl"
               >
                 <Suspense fallback={null}>
                   <TopMenu

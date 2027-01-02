@@ -165,7 +165,7 @@ export function HubSyncPanel({
         </p>
         <h2
           id={`${baseId}-sync-heading`}
-          className={`font-display text-xl sm:text-2xl font-semibold tracking-tight ${I} text-balance`}
+          className={`font-display text-lg sm:text-xl font-semibold tracking-tight ${I} text-balance`}
         >
           Sync / Multi-Device
         </h2>

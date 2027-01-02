@@ -603,14 +603,14 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /* The bar's own 3.5rem plus whatever the home indicator strip takes, so labels stay reachable. */
+  /* The bar's own 2.75rem (44px) matches the slimmer top header, plus home indicator inset. */
   .safe-area-nav {
-    height: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    height: calc(2.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   /* Keeps the last row of a screen clear of the bar, inset included. */
   .safe-area-content {
-    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
   }
 
   @media (min-width: 48rem) {
@@ -1318,14 +1318,15 @@ body:has([data-g]) [aria-label='Settings'] {
   font-size: 18px;
 }
 
-/* Home hub card header: let the action cluster wrap below a name that would otherwise be
-   squeezed until a word such as "Rabbit" breaks across two lines on narrow cards. */
+/* Home hub card header: keep Open Hub, Memo and reorder arrows anchored in the top-right corner
+   on standard phone and desktop widths; the 13rem high-zoom rule below still wraps when zoomed. */
 .hs-head {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: flex-start;
 }
 
 .hs-head > div:first-child {
-  min-width: min(8rem, 100%);
+  min-width: 0;
 }
 
 /* Home hub species cards at true high zoom (200% of a 390 px phone and narrower; 195 px and

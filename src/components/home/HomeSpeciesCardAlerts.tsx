@@ -135,15 +135,19 @@ export function HomeSpeciesCardAlerts(
                                 : pluralizeSpeciesLabel(damWord)}{' '}
                               Due Soon
                             </div>
-                            <ul className="mt-1 space-y-0.5 border-l-2 border-[var(--workspace-sage)]/60 pl-2 text-[11px] text-[var(--workspace-muted)]">
+                            <ul className="mt-1 space-y-1 border-l-2 border-[var(--workspace-sage)]/60 pl-2 text-[11px] text-[var(--workspace-muted)]">
                               {arrivingAlert.items.slice(0, 2).map((item) => (
                                 <li
                                   key={item.breeding.id}
-                                  className="truncate"
+                                  className="flex flex-col min-w-0"
                                   title={`${item.breeding.damName} — ${item.timingLabel}`}
                                 >
-                                  <span className="font-semibold text-[var(--workspace-ink)]">{item.breeding.damName}</span>
-                                  {' — '}{item.timingLabel}
+                                  <span className="font-semibold text-[var(--workspace-ink)] truncate">
+                                    {item.breeding.damName}
+                                  </span>
+                                  <span className="text-[var(--workspace-muted)] break-words">
+                                    {item.timingLabel}
+                                  </span>
                                 </li>
                               ))}
                               {arrivingAlert.items.length > 2 ? <li>+{arrivingAlert.items.length - 2} more</li> : null}
@@ -247,31 +251,22 @@ export function HomeSpeciesCardAlerts(
                   {/* Due / Overdue Tasks Alert (only shown when non-ignored tasks are due/overdue) */}
                   {showDueTaskAlert && (
                     <div className={ALERT_BOX}>
-                      <div className="flex items-start gap-2">
-                        <AlertTriangle
-                          className={ALERT_ICON}
-                          aria-hidden="true"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2 min-w-0">
+                      <div className="hs-alert flex items-start justify-between gap-2">
+                        <div className={ALERT_ROW}>
+                          <AlertTriangle
+                            className={ALERT_ICON}
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0">
                             <div className={`${ALERT_TITLE} min-w-0 truncate`}>
                               {dueTasks.length} Due / Overdue Task
                               {dueTasks.length === 1 ? '' : 's'}
                             </div>
-                            <button
-                              type="button"
-                              onClick={() => onOpenSpecies(sp.name, 'tasks')}
-                              aria-label={`Go to ${sp.name} tasks`}
-                              className="min-h-[28px] px-2.5 py-0.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-bold whitespace-nowrap shrink-0"
-                            >
-                              Tasks →
-                            </button>
-                          </div>
                           {/* One line per task on mobile: the animal matters most, so it leads
                               and never truncates first; the (possibly keeper-written, wildly
                               long) task title takes the ellipsis. Animal shows by ear number
                               when the keeper's calendar setting says so, else by name. */}
-                          <div className="mt-1 space-y-0.5 border-l-2 border-[var(--workspace-terracotta)]/70 pl-2 text-[11px] text-[var(--workspace-muted)]">
+                          <div className="mt-1 space-y-1.5 border-l-2 border-[var(--workspace-terracotta)]/70 pl-2 text-[11px] text-[var(--workspace-muted)]">
                             {dueTasks.slice(0, 2).map((t) => {
                               const linkedAnimal = t.linkedAnimalId
                                 ? snapshot.animals.find((a) => a.id === t.linkedAnimalId)
@@ -316,18 +311,25 @@ export function HomeSpeciesCardAlerts(
                                 <div
                                   key={t.id}
                                   title={full}
-                                  className="flex items-baseline gap-1.5 min-w-0 whitespace-nowrap overflow-hidden"
+                                  className="flex flex-col min-w-0"
                                 >
-                                  {animalToken && (
-                                    <span className="font-semibold text-[var(--workspace-ink)] shrink-0 max-w-[60%] min-w-0 truncate">
-                                      {animalToken}
-                                      {status ? ` (${status})` : ''}
+                                  {animalToken ? (
+                                    <>
+                                      <span className="font-semibold text-[var(--workspace-ink)] truncate">
+                                        {animalToken}
+                                        {status ? ` (${status})` : ''}
+                                      </span>
+                                      {shortTitle && (
+                                        <span className="text-[var(--workspace-muted)] break-words">
+                                          {shortTitle}
+                                        </span>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <span className="text-[var(--workspace-muted)] break-words">
+                                      {shortTitle || label}
                                     </span>
                                   )}
-                                  <span className="min-w-0 flex-1 truncate">
-                                    {animalToken && shortTitle ? '— ' : ''}
-                                    {shortTitle || (!animalToken ? label : '')}
-                                  </span>
                                 </div>
                               );
                             })}
@@ -335,7 +337,16 @@ export function HomeSpeciesCardAlerts(
                               <div>+{dueTasks.length - 2} more</div>
                             ) : null}
                           </div>
+                          </div>
                         </div>
+                        <button
+                          type="button"
+                          onClick={() => onOpenSpecies(sp.name, 'tasks')}
+                          aria-label={`Go to ${sp.name} tasks`}
+                          className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-bold whitespace-nowrap shrink-0"
+                        >
+                          Tasks →
+                        </button>
                       </div>
                     </div>
                   )}
