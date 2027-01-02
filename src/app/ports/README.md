@@ -31,6 +31,7 @@ fails when UI code reaches past a port into storage.
 | `pedigreeOcrScanner.ts` | Lets the app read a scanned paper pedigree into records, with the reading kept out of the screens. |
 | `photoHydration.ts` | Loads a photo at full size only when it is opened, instead of holding them all in memory. |
 | `pwaUpdateManager.ts` | Decides when a new version of the app is applied, and checks for one in the background. |
+| `readAloud.ts` | Lets a screen read its visible text aloud with the device's own speech engine, so the browser speech code stays in `src/storage/readAloud.ts` and a component never imports it. |
 | `reminders.tsx` | The single place the UI asks for reminders, and the only place the schedule and its delivery meet. |
 | `storageProbes.ts` | Checks how much space the browser really allows before the app relies on it. |
 | `factoryWipe.ts` | Gives the Settings page and the Storage Stress page the one factory wipe (`@storage/factoryWipe`) and the reload to the landing path, so a component never imports the storage layer and a later placement reuses the same action. |
@@ -38,6 +39,7 @@ fails when UI code reaches past a port into storage.
 | `adminQuickAddRun.ts` | The Admin Quick Add write path: saves generated `qadd-` animals before their photos and clears only the supplied `qadd-` photo and animal ids, through the Storage Stress adapter shape. |
 | `storageProtection.ts` | Asks the browser to keep the app data, notices when you go offline, and tracks whether the app is installed. |
 | `vetDocsFolder.ts` | Points the app at your folder of vet documents, and remembers those files are not in the backup. |
+| `voiceInput.tsx` | The optional Dictate button for the Memo Pad: uses the browser's own speech recognition, hides itself when the host has none, and carries the Feed Run List sheet so both share one existing lazy chunk. |
 | `weatherForecast.ts` | Fetches a short weather forecast only when you let it, and stays quiet while you are offline. |
 | `welcomeBackBackups.ts` | Names the backups this browser still holds for the welcome-back door, without importing the storage singleton or inventing a list. |
 | `webSqliteMaintenance.ts` | Runs upkeep on the local database, such as compacting it, from outside the screens. |

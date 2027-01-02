@@ -775,6 +775,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | File | Owns |
 | --- | --- |
 | `PedigreeHostUiBridge.tsx` | Bridge between the PWA host and the pedigree shell. |
+| `HelpAFriendCard.tsx` | One-page card that tells a friend how to get the app and start; the newest-build check loads only when the keeper presses Check. |
+| `MorningBarnBriefingCard.tsx` | The Morning Barn Briefing card: the full readable text always, with Read Aloud below it when the host has a speech engine. |
+| `ReadAloudControl.tsx` | Reusable Play, Pause and Stop control that reads the visible text aloud, hides itself with no speech engine and stops when the text changes. |
 | `animalPhotoGallery/animalPhotoGalleryTypes.ts` | Shared types for the animal photo gallery. |
 | `animalPhotoGallery/useAnimalPhotoGalleryHandlers.ts` | Handlers for the animal photo gallery. |
 | `animalPhotoGallery/useAnimalPhotoGalleryHydration.ts` | Photo hydration effects for the gallery. |
