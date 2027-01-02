@@ -14,7 +14,7 @@ file, the names and shapes live here.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-14 · **Canonical source:** [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells).
+**Last-Edited:** 2027-01-02 · **Canonical source:** [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells).
 
 The rule — capability sniffing in `@engine/bridge/*`, never a platform or user-agent check in
 feature code, and no shell-specific import in `@features/*` or `@domain/*` — is [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells). This page holds only what
@@ -31,9 +31,11 @@ each shell offers behind that one contract.
 
 ### 2. Android WebView hybrid shell (APK)
 
-- Detect the native bridge via `window.AndroidBridge` / `window.pedigreeNative`.
-- Native printing: forward styled HTML to `PrintBridge.kt` for high-resolution offscreen rendering and
-  system print spooling.
+- The shell exposes the native bridge as `window.pedigreeNative` (`MainActivity.kt` attaches the
+  origin-locked message listener; the name is set in `wrapper.properties`). `@engine/bridge/*`
+  accepts `window.AndroidBridge` or the app's configured `nativeBridgeKey` (`pedigreeNative`).
+- Native printing: forward styled HTML to `PrintBridge.kt` for offscreen rendering and system print
+  spooling.
 - Native backup vault: mirror unencrypted backup snapshots to native app storage
   (`NativeBackupVault.kt`), keeping the latest five.
 - Hardware back button: intercept Android system back navigation via `BackNavigationBridge.kt`.
@@ -42,8 +44,9 @@ each shell offers behind that one contract.
 
 - Provide standard bridge abstractions (`@engine/bridge/*`) that native containers implement without
   modifying core application code. The Windows Tauri shell in `desktop-wrapper/` implements the
-  desktop bridge (`exportBinary`, `printDocument`, native storage, external links, OAuth); Electron
-  remains a fallback contract.
+  desktop bridge (`exportBinary`, `printDocument`, external links, OAuth); its `bridge_storage_op`
+  is dormant and app data stays in SQLite WASM + OPFS in WebView2 (see
+  [`IOS_STORAGE_ROUTING.md`](./IOS_STORAGE_ROUTING.md)). Electron remains a fallback contract.
 - Adapt feature detection for desktop windowing, local filesystem permissions and native menus.
 
 ### 4. iOS storage is not a browser-storage problem
