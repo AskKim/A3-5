@@ -180,7 +180,7 @@ export const ADMIN_MODULE_REFERENCE_FRAMEWORK_ROWS = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Import/Export loses its Tasks & Breeding Calendar card; Settings loses Calendar Integration & Task Alarms and its jump link; Home, Week Ahead and task rows lose the .ICS hand-off buttons; Google Calendar modal is stubbed in the next build. .ics builder stays for the store; Calendar File Import stays visible.',
+      'Import/Export loses its Tasks & Breeding Calendar card; Settings loses Calendar and its jump link; Home, Week Ahead and task rows lose the .ICS hand-off buttons; Google Calendar modal is stubbed in the next build. .ics builder stays for the store; Calendar File Import stays visible.',
   },
   'ocr-parser': {
     id: 'ocr-parser',

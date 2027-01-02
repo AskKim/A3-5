@@ -37,16 +37,16 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
         <div className={CLASSES.c}>
           Calendar import &mdash; incoming
         </div>
-        <p className={`text-[11px] ${CLASSES.r}`}>
+        <p className={`text-xs ${CLASSES.r}`}>
           Reads pairings from Google Calendar or a file. Titles like{' '}
           <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
           <code>Due - Buck x Dam</code> become breeding records; other dated titles stay unread.
         </p>
         <div className="space-y-2">
-          <div className={`text-[11px] ${CLASSES.c}`}>
+          <div className={`text-xs ${CLASSES.c}`}>
             Matching
           </div>
-          <p className={`text-[11px] ${CLASSES.r}`}>
+          <p className={`text-xs ${CLASSES.r}`}>
             Species codes are set on each species page.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -83,7 +83,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
                 <option value="dam-first">Dam first</option>
               </select>
             </label>
-            <label className="flex items-start gap-2 text-[11px] text-[var(--workspace-ink)] sm:col-span-2">
+            <label className="flex items-start gap-2 text-xs text-[var(--workspace-ink)] sm:col-span-2">
               <input
                 type="checkbox"
                 checked={calendarImport.titlesHaveNoSpeciesCode}
@@ -122,10 +122,10 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
             )}
           </div>
           <div className="pt-1 space-y-1.5">
-            <div className={`text-[11px] ${CLASSES.c}`}>
+            <div className={`text-xs ${CLASSES.c}`}>
               Use a calendar file (.ics)
             </div>
-            <p className={`text-[11px] ${CLASSES.r}`}>
+            <p className={`text-xs ${CLASSES.r}`}>
               To get a file out of Google Calendar: open Google Calendar settings → Export and
               download the .ics zip. Google Tasks are not in that zip.
             </p>
@@ -139,10 +139,10 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
           </button>
 
           <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
-            <div className={`text-[11px] ${CLASSES.c}`}>
+            <div className={`text-xs ${CLASSES.c}`}>
               Test the import
             </div>
-            <p className={`text-[11px] ${CLASSES.r}`}>
+            <p className={`text-xs ${CLASSES.r}`}>
               Loads a small sample calendar from your herd to walk the review without a file. Nothing is saved.
             </p>
             <button

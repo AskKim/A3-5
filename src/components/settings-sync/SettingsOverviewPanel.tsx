@@ -94,7 +94,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
               <span aria-hidden="true">·</span>
               <span className={CLASSES.c}>v{PEDIGREE_APP_CONFIG.metadata.appVersion}</span>
               <span aria-hidden="true">·</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/35">
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/35">
                 100% Offline-First
               </span>
             </div>
@@ -169,7 +169,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
 
         {/* Section Jump Navigation Bar (auto-expands & scrolls to chosen subunit) */}
         <nav aria-label="Settings section navigation" className={`space-y-2 pt-3 ${CLASSES.f}`}>
-          <div className={`flex ${CLASSES.v} text-[11px] ${CLASSES.l}`}>
+          <div className={`flex ${CLASSES.v} text-xs ${CLASSES.l}`}>
             <Compass className={`${CLASSES.p} shrink-0`} aria-hidden="true" />
             <span>Jump to Settings Section</span>
           </div>
@@ -261,7 +261,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
               <p className="text-xs text-[var(--workspace-ink)]/90 leading-relaxed">
                 {backupStatus.detail}
               </p>
-              <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+              <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
                 Last backup: {backupStatus.lastExportLabel} · Latest change:{' '}
                 {backupStatus.latestChangeLabel} · {totalVaultCount} local Backup{' '}
                 {totalVaultCount === 1 ? 'Copy' : 'Copies'}
@@ -296,7 +296,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
     >
       {/* Unified Quick Launchers & System Tools (Single Source of Truth — no duplicates below) */}
       <div className="space-y-2">
-        <div className={`text-[11px] ${CLASSES.l}`}>
+        <div className={`text-xs ${CLASSES.l}`}>
           Quick Launchers &amp; System Tools
         </div>
         <div className={`flex ${CLASSES.C}`}>
@@ -352,7 +352,7 @@ export function SettingsOverviewTopPanel(props: SettingsOverviewPanelProps) {
       {(isAppRouteEnabled('development') && onOpenDevelopment) ||
       (isAppRouteEnabled('admin') && onOpenAdmin) ? (
         <div className="space-y-2 pt-3 border-t border-dashed border-[var(--workspace-border)]">
-          <div className={`text-[11px] ${CLASSES.l}`}>
+          <div className={`text-xs ${CLASSES.l}`}>
             Troubleshooting
           </div>
           <p className={`flex items-start gap-1.5 ${CLASSES.E}`}>

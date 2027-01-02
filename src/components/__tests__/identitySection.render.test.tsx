@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The Farm & Breeder Identity panel shows the saved workspace and breeder
+ * PART 1 — FOR HUMANS: The Contacts & Sharing panel shows the saved workspace and breeder
  * names in its header, falls back to "My Workspace" when the workspace name is blank, and lets the
  * owner edit every identity field and the logo.
  * PART 2 — FOR AI / DEVELOPERS:
@@ -84,16 +84,16 @@ describe('IdentitySection', () => {
       subunitOpen: { ...createDefaultSettingsSectionOpenMap(), identity: false },
     });
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Farm & Breeder Identity' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: 'Contacts & Sharing' })).toBeTruthy();
     expect(screen.getByText('e.g. Willow Creek Rabbitry')).toBeTruthy();
     expect(
       screen.getByText(
-        'Farm name, breeder identity, printed pedigree logo, and local contact details'
+        'Farm name, breeder contacts, care contacts, and sharing details'
       )
     ).toBeTruthy();
     expect(screen.queryByLabelText('Farm / Rabbitry Name')).toBeNull();
 
-    const toggle = screen.getByRole('button', { name: /Farm & Breeder Identity/ });
+    const toggle = screen.getByRole('button', { name: /Contacts & Sharing/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     expect(props.toggleSubunit).toHaveBeenCalledWith('identity');

@@ -92,7 +92,7 @@ describe('CalendarSection paths', () => {
     const props = baseProps({ googleTokenDraft: 'ya29.test' });
     render(<CalendarSection {...props} />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Calendar Integration & Task Alarms/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Calendar/ }));
     expect(props.toggleSubunit).toHaveBeenCalledWith('calendar');
 
     fireEvent.change(screen.getByLabelText('Google OAuth Client ID (Web application)'), {

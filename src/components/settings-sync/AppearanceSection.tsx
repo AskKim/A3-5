@@ -164,7 +164,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               baseId={baseId}
               id="appearance"
               icon={Palette}
-              title="Appearance & Custom Color Studio"
+              title="Look & Reading Comfort"
               meta={`${displayPrefs.barnSunlight ? 'Barn Sunlight' : isDark ? 'Dark' : 'Light'}${displayPrefs.calmInterface ? ' · Calm' : ''}`}
               description="Light & dark display modes, text size, Barn Sunlight high contrast, theme palette presets, and custom color pickers"
               open={subunitOpen.appearance}
@@ -251,7 +251,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
           </button>
         </div>
         {displayPrefs.barnSunlight && (
-          <p className="text-[11px] font-medium text-[var(--workspace-muted)]">
+          <p className="text-xs font-medium text-[var(--workspace-muted)]">
             {isDark
               ? 'Dark mode and custom theme colors are paused while Barn Sunlight is on. Your saved choices are kept.'
               : 'Custom theme colors are paused while Barn Sunlight is on. Your saved colors are kept.'}
@@ -428,7 +428,7 @@ export function AppearanceSection(props: AppearanceSectionProps) {
         <p
           role="status"
           aria-live="polite"
-          className={`${CLASSES.n} ${CLASSES.a} inline-block p-1 text-[11px]`}
+          className={`${CLASSES.n} ${CLASSES.a} inline-block p-1 text-xs`}
         >
           Privacy Blur is on
         </p>
@@ -460,18 +460,18 @@ export function AppearanceSection(props: AppearanceSectionProps) {
               <div className="min-w-0 flex-1">
                 <div className={`flex flex-wrap ${CLASSES.m} gap-x-1 gap-y-0.5`}>
                   <span className="text-xs font-medium truncate min-w-0">{label}</span>
-                  <span className="text-[11px] font-mono text-[var(--workspace-muted)] shrink-0">
+                  <span className="text-xs font-mono text-[var(--workspace-muted)] shrink-0">
                     {val}
                   </span>
                 </div>
-                <div className="text-[10px] text-[var(--workspace-muted)] truncate">{hint}</div>
+                <div className="text-xs text-[var(--workspace-muted)] truncate">{hint}</div>
               </div>
             </label>
           );
         })}
       </div>
       {lowContrastThemePairs(customColors).length > 0 && (
-        <p role="status" className="text-[11px] font-medium text-[var(--workspace-terracotta)]">
+        <p role="status" className="text-xs font-medium text-[var(--workspace-terracotta)]">
           Hard to read with these colours: {lowContrastThemePairs(customColors).join(', ')}.
           Darken the text colour or lighten the background until this note goes away.
         </p>

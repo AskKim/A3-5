@@ -11,12 +11,12 @@
  * - Top Unit (Open by default): Title, "Open All / Collapse All" control and the Jump-to-Section
  *   nav. The collapsible quick launchers, troubleshooting tools and live status strip render after
  *   the sections, below the fold.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
+ * 1. Contacts & Sharing (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
+ * 2. Species & Defaults (Merged Species Setup + Units, Currency & Pedigree)
+ * 3. Look & Reading Comfort (Theme mode, Warm presets, Custom color pickers)
+ * 4. Calendar (Destination modes, Google calendar, Automated dispatch, Alarms)
+ * 5. Backups & Storage (Storage meter, Compression presets, OPFS auto-offload, Device tier)
+ * 6. App Info (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -486,7 +486,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           <div className="font-semibold text-[var(--workspace-ink)]">
             Optional Cloud Sync Paused (HTTP {cloudSyncState.circuitBreaker.statusCode ?? '403/507'} Quota)
           </div>
-          <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
+          <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
             {cloudSyncState.circuitBreaker.reason} Local IndexedDB saves remain unaffected.
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -494,7 +494,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
               <button
                 type="button"
                 onClick={() => onOpenImportExportHub('sync')}
-                className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
+                className="min-h-[44px] px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold"
               >
                 Review Sync in Hub
               </button>
@@ -504,7 +504,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
                 type="button"
                 disabled={cloudSyncBusy}
                 onClick={() => void onResetAndRetryCloudSync()}
-                className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold disabled:opacity-55"
+                className="min-h-[44px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold disabled:opacity-55"
               >
                 Reset Breaker &amp; Retry
               </button>
@@ -519,49 +519,49 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* =========================================================================
                 LEFT COLUMN (6 Columns):
-                1. Farm & Breeder Details
-                2. Species & Pedigree Standards
-                5. Device Storage, Photos & Memory
+                1. Contacts & Sharing
+                2. Species & Defaults
+                5. Backups & Storage
                ========================================================================= */}
             <div className="lg:col-span-6 space-y-5">
               {/* -----------------------------------------------------------------------
-                  SUBUNIT 1: Farm & Breeder Details (Default: Collapsed)
+                  SUBUNIT 1: Contacts & Sharing (Default: Collapsed)
                  ----------------------------------------------------------------------- */}
               <IdentitySection {...sectionBindings} />
 
               {/* -----------------------------------------------------------------------
-                  SUBUNIT 2: Species & Pedigree Standards (Default: Collapsed)
+                  SUBUNIT 2: Species & Defaults (Default: Collapsed)
                   Merged: Species & Workspace Setup + Units, Currency & Pedigree Standards
                  ----------------------------------------------------------------------- */}
               <SpeciesStandardsSection {...sectionBindings} />
 
               {/* -----------------------------------------------------------------------
-                  SUBUNIT 5: Device Storage, Photos & Memory (Default: Collapsed)
+                  SUBUNIT 5: Backups & Storage (Default: Collapsed)
                  ----------------------------------------------------------------------- */}
               <StorageMemorySection {...sectionBindings} />
             </div>
 
             {/* =========================================================================
                 RIGHT COLUMN (6 Columns):
-                3. Appearance & Custom Color Studio
-                4. Calendar Integration & Task Alarms
-                6. Backup, Install & Shortcuts
+                3. Look & Reading Comfort
+                4. Calendar
+                6. App Info
                ========================================================================= */}
             <div className="lg:col-span-6 space-y-5">
               {/* -----------------------------------------------------------------------
-                  SUBUNIT 3: Appearance & Custom Color Studio (Default: Collapsed)
+                  SUBUNIT 3: Look & Reading Comfort (Default: Collapsed)
                  ----------------------------------------------------------------------- */}
               <AppearanceSection {...sectionBindings} />
 
               {/* -----------------------------------------------------------------------
-                  SUBUNIT 4: Calendar Integration & Task Alarms (Default: Collapsed)
+                  SUBUNIT 4: Calendar (Default: Collapsed)
                  ----------------------------------------------------------------------- */}
               {calendarModuleEnabled && (
                 <CalendarSection {...sectionBindings} />
               )}
 
               {/* -----------------------------------------------------------------------
-                  SUBUNIT 6: Backup, Install & Shortcuts (Default: Collapsed)
+                  SUBUNIT 6: App Info (Default: Collapsed)
                   Merged: Backup/Sync/Install + Keyboard Navigation Shortcuts
                   (Duplicate Prompts/About/Developer/Help cards removed — unified in Top Unit)
                  ----------------------------------------------------------------------- */}

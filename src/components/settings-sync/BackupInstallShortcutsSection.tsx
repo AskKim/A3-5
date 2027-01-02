@@ -103,7 +103,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       <FolderSync className={`w-4 h-4 ${CLASSES.q}`} aria-hidden="true" />
                       <span>{sectionLabels.heading}</span>
                     </h2>
-                    <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
+                    <span className="font-mono text-xs tabular-nums text-[var(--workspace-muted)]">
                       {totalVaultCount} Backup {totalVaultCount === 1 ? 'Copy' : 'Copies'}
                       {hasInstall ? ' · Install available' : ''} · {visibleShortcutEntries.length} shortcuts
                     </span>
@@ -146,11 +146,11 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                           <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-terracotta)]" aria-hidden="true" />
                           <span>Peer Sync &amp; Cloud Folders (Preview)</span>
                         </div>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
+                        <span className="px-2 py-0.5 rounded-full text-xs font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
                           Experimental
                         </span>
                       </div>
-                      <p className={`text-[11px] ${CLASSES.r}`}>
+                      <p className={`text-xs ${CLASSES.r}`}>
                         Peer sync and cloud previews are experimental; export a backup.
                       </p>
                     </div>
@@ -209,7 +209,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                         </div>
 
                         {smartInstallEnv.kind === 'chromium' && (
-                          <p className={`text-[11px] ${CLASSES.r}`}>
+                          <p className={`text-xs ${CLASSES.r}`}>
                             {canPromptInstall
                               ? ANDROID_INSTALL_PROMPT_LINE
                               : ANDROID_INSTALL_MENU_LINE}
@@ -264,13 +264,13 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                               <button
                                 type="button"
                                 onClick={openAndroidReleases}
-                                className="inline-flex min-h-[44px] items-center text-[11px] font-medium text-[var(--workspace-muted)] underline"
+                                className="inline-flex min-h-[44px] items-center text-xs font-medium text-[var(--workspace-muted)] underline"
                               >
                                 See release builds
                               </button>
                             </div>
                             {externalLinkNotice && (
-                              <p role="alert" className="w-full text-[11px] text-[var(--workspace-terracotta)]">
+                              <p role="alert" className="w-full text-xs text-[var(--workspace-terracotta)]">
                                 {externalLinkNotice}
                               </p>
                             )}
@@ -299,10 +299,10 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                           key={item.key}
                           className={`flex ${CLASSES.m} gap-1.5 px-2.5 py-1.5 ${CLASSES.n} ${CLASSES.a}`}
                         >
-                          <span className="text-[11px] text-[var(--workspace-ink)] font-medium truncate">
+                          <span className="text-xs text-[var(--workspace-ink)] font-medium truncate">
                             {item.label}
                           </span>
-                          <kbd className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-[10px] font-semibold shrink-0`}>
+                          <kbd className={`px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] ${CLASSES.a} font-mono text-xs font-semibold shrink-0`}>
                             {item.key}
                           </kbd>
                         </div>

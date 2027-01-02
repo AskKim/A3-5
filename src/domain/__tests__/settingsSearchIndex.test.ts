@@ -19,19 +19,19 @@ describe('matchSettingsSections', () => {
   });
 
   it('ranks title matches ahead of keyword-only matches', () => {
-    // "calendar" is in the title of `calendar`; "backup" is in the title of `backup`
-    expect(matchSettingsSections('backup')).toEqual(['backup']);
+    // "calendar" is the title of `calendar`; "backups" is in the title of `storage`
+    expect(matchSettingsSections('backup')).toEqual(['storage', 'backup']);
     expect(matchSettingsSections('calendar')).toEqual(['calendar']);
 
     // "storage" is in the title of `storage`
     expect(matchSettingsSections('storage')).toEqual(['storage']);
 
-    // "color" appears in `appearance` title ("Appearance & Custom Color Studio")
+    // "color" is a keyword of `appearance` ("Look & Reading Comfort")
     expect(matchSettingsSections('color')[0]).toBe('appearance');
     expect(matchSettingsSections('colour')).toContain('appearance');
 
-    // Later section title ("Appearance & Custom Color Studio") outranks earlier keyword ("custom species")
-    expect(matchSettingsSections('custom')).toEqual(['appearance', 'species']);
+    // "custom" is a keyword of both `species` and `appearance`, in index order
+    expect(matchSettingsSections('custom')).toEqual(['species', 'appearance']);
   });
 
   it('handles case-insensitive and diacritic-insensitive matching', () => {
@@ -92,7 +92,7 @@ describe('matchSettingsSections', () => {
     expect(matchSettingsSections('outdoor')).toEqual(['appearance']);
     expect(matchSettingsSections('quiet hours')).toEqual(['calendar']);
     expect(matchSettingsSections('morning digest')).toEqual(['calendar']);
-    expect(matchSettingsSections('backup?')).toEqual(['backup']);
+    expect(matchSettingsSections('backup?')).toEqual(['storage', 'backup']);
     expect(matchSettingsSections('error log.')).toEqual(['storage']);
     expect(matchesSettingsTroubleshootingTools('error log.')).toBe(true);
   });
