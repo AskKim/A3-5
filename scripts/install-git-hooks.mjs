@@ -41,9 +41,9 @@ if (!existsSync('.git')) {
   process.exit(0);
 }
 
-if (process.env.CI) {
-  log('CI run — skipped.');
-  process.exit(0);
+const isCI = !!process.env.CI;
+if (isCI) {
+  log('CI run — hooks skipped, but merge drivers still configured.');
 }
 
 const git = (...args) => execFileSync('git', args, { stdio: 'pipe' }).toString().trim();
