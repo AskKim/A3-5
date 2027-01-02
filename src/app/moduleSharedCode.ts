@@ -81,16 +81,6 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'src/domain/backupArchive.ts',
       ],
     },
-    'youth-4h-books': {
-      reason:
-        '4-H books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
-      keptBy: ['src/components/EconomicsLedgerScreen.tsx'],
-    },
-    'youth-ffa-books': {
-      reason:
-        'FFA books are a slice of the economics ledger, not a file: the tab, the cards, the create/edit modal and the completion report are drawn by the economics screen, which owns the one switch that leaves with its own route.',
-      keptBy: ['src/components/EconomicsLedgerScreen.tsx'],
-    },
     'csv-exporter': {
       reason:
         'Every export format is one descriptor in the shared exporters registry rendered by the hub’s exporter section.',
