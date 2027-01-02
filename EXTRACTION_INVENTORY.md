@@ -955,3 +955,9 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/pedigree/PedigreeCanvasCard.tsx` — `pedigree-domain` — Pedigree canvas node card, genotype and flag overlays, branch expander button and canvas props type split from `PedigreeCanvas.tsx`.
 - `src/components/pedigree/PedigreeCanvasView.tsx` — `pedigree-domain` — Pedigree canvas toolbar, legend, zoom and pan viewport, connector paths, generation labels and card layout moved from `PedigreeCanvas.tsx`, which keeps the export path.
 - `src/domain/transferPacketCodec.ts` — `pedigree-domain` — Transfer packet constants, types, byte and photo helpers, ancestor-cycle check and packet validation split from `transferPacket.ts`, which re-exports its public names.
+
+### 8.10 Read-cost test splits
+
+- `src/components/__tests__/externalImporterPanel.deep.render.helper.tsx` — `pedigree-domain` — Shared mocks, fixtures and render helpers split from `externalImporterPanel.deep.render.test.tsx`.
+- `src/components/__tests__/externalImporterPanel.deep.render.spreadsheet.test.tsx` — `pedigree-domain` — Spreadsheet review tests split from `externalImporterPanel.deep.render.test.tsx`.
+- `src/components/__tests__/externalImporterPanel.deep.render.commit.test.tsx` — `pedigree-domain` — Commit, diagnostics and review draft guard tests split from `externalImporterPanel.deep.render.test.tsx`.
