@@ -716,6 +716,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `hub/hubBackupMessages.ts` | Plain sentences and byte sniffing shared by the hub backup and restore action units. |
 | `importExport/ExportersSection.tsx` | Hub section 03: the exporter grid and its category icons. |
 | `importExport/useImportExportHub.ts` | The Import/Export hub's five data and action hooks behind one call: sync conflict, vault, sync state, backup actions and import actions, in that order. |
+| `importExport/README.md` | The Import/Export Hub split parts: the screen state, the five data and action hooks, the Exporters section, its data owner, its module id and its import rules. |
 | `economics/ledgerDrafts.ts` | The economics ledger's draft types and pure record/form conversions. |
 | `economics/EconomicsHeaderBar.tsx` | The economics header bar and its four section tabs, with the per-section action cluster and the dismissable action notice. |
 | `economics/LedgerTab.tsx` | The expenses, receipts and P&L section: KPI cards, category breakdown, filter bar, ledger table with its two-step delete, and the per-animal/litter margins. |
