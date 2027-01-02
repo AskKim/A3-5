@@ -594,6 +594,59 @@ describe('merge-train FIFO queue drainer', () => {
     expect(fx.statuses.find((s) => s.sha === goodSha)?.state).toBe('success');
     expect(fx.statuses.find((s) => s.sha === badSha)?.state).toBe('failure');
   });
+
+  it('names a test-baseline offender with the failing test files and lands the clean branches together', async () => {
+    const fx = setupBareFixture();
+    const initialMain = fx.baseSha;
+
+    git(fx.dev, ['checkout', '-q', '-b', 'good', initialMain]);
+    writeFile(fx.dev, 'src/good.ts', 'export const good = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'good branch']);
+    const goodSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${goodSha}:refs/heads/queue-1000-${goodSha.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'bad-test', initialMain]);
+    writeFile(fx.dev, 'src/bad.ts', 'export const bad = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'bad test branch']);
+    const badSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${badSha}:refs/heads/queue-2000-${badSha.slice(0, 7)}`]);
+
+    let buildCalls = 0;
+    const focusedCalls: string[][] = [];
+    const summary = await runDrain(fx, {
+      runBuildChecks: (cwd) => {
+        buildCalls += 1;
+        if (existsSync(join(cwd, 'src/bad.ts')) && existsSync(join(cwd, 'src/good.ts'))) {
+          return {
+            ok: false,
+            detail: 'verify:test-baseline: not on known-red list: src/bad.test.ts > bad breaks',
+            failedTestFiles: ['src/bad.test.ts'],
+          };
+        }
+        return { ok: true, detail: 'ok' };
+      },
+      runTestBaselineFiles: (_cwd, files) => {
+        focusedCalls.push([...files]);
+        return existsSync(join(fx.train, 'src/bad.ts'))
+          ? { ok: false, detail: 'bad breaks' }
+          : { ok: true, detail: 'ok' };
+      },
+    });
+
+    expect(summary.landed).toBe(1);
+    expect(summary.quarantined).toBe(1);
+    expect(buildCalls).toBe(2);
+    expect(focusedCalls.length).toBe(3);
+    expect(focusedCalls.every((files) => files.length === 1 && files[0] === 'src/bad.test.ts')).toBe(true);
+    expect(git(fx.bare, ['show', 'main:src/good.ts'])).toContain('good = 1');
+    expect(() => git(fx.bare, ['show', 'main:src/bad.ts'])).toThrow();
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', `failed-2000-${badSha.slice(0, 7)}`])).toContain(badSha);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+    expect(fx.statuses.find((s) => s.sha === goodSha)?.state).toBe('success');
+    expect(fx.statuses.find((s) => s.sha === badSha)?.state).toBe('failure');
+  });
 });
 
 describe('CI health helpers', () => {

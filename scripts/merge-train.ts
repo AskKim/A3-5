@@ -50,8 +50,10 @@ interface DrainOptions {
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
   /** Override the fast per-branch check commands after merge+commit. */
   runChecks?: (cwd: string, context?: { docsOnly?: boolean; skipExtraction?: boolean }) => { ok: boolean; detail: string };
-  /** Override the per-drain build check commands (audit-budget + bundle-budget). */
-  runBuildChecks?: (cwd: string) => { ok: boolean; detail: string };
+  /** Override the per-drain build check commands (audit-budget + bundle-budget + test-baseline). */
+  runBuildChecks?: (cwd: string) => { ok: boolean; detail: string; failedTestFiles?: string[] };
+  /** Override the focused test-file run used to name a test-baseline offender (used by tests). */
+  runTestBaselineFiles?: (cwd: string, files: readonly string[]) => { ok: boolean; detail: string };
   /** Skip `npm run prepare` / `npm ci` when testing in a synthetic repo without full npm setup. */
   skipNpmInstall?: boolean;
   /** Skip `npm run rules:load` in synthetic repos that do not carry the full rules chain. */
@@ -687,7 +689,24 @@ export function summariseTestBaselineFailure(combined: string): string {
   return first ?? 'verify:test-baseline failed without a message';
 }
 
-function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean; detail: string } {
+interface CheckResult {
+  ok: boolean;
+  detail: string;
+  /** Test files named by an unlisted `verify:test-baseline` failure, when there are any. */
+  failedTestFiles?: string[];
+}
+
+/** Test files named by the `  x <file> > <test>` lines of a failing `verify:test-baseline` run. */
+function failedTestFilesInBaselineOutput(combined: string): string[] {
+  const files = new Set<string>();
+  for (const line of combined.split('\n')) {
+    const match = line.trim().match(/^x\s+(.+?)\s+>\s+/);
+    if (match) files.add(match[1].trim());
+  }
+  return [...files];
+}
+
+function runCheckSteps(cwd: string, steps: readonly CheckStep[]): CheckResult {
   for (const step of steps) {
     const startedAt = Date.now();
     const res = runCmd(step.cmd, step.args, cwd, step.env);
@@ -704,9 +723,11 @@ function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean;
         return { ok: false, detail: summariseBudgetFailure(combined).slice(0, 140) };
       }
       if (step.label === 'verify:test-baseline') {
+        const failedTestFiles = failedTestFilesInBaselineOutput(combined);
         return {
           ok: false,
           detail: `verify:test-baseline: ${summariseTestBaselineFailure(combined)}`.slice(0, 140),
+          ...(failedTestFiles.length > 0 ? { failedTestFiles } : {}),
         };
       }
       const firstLine =
@@ -817,8 +838,24 @@ export function buildCheckSteps(): CheckStep[] {
   ];
 }
 
-function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
+function defaultRunBuildChecks(cwd: string): CheckResult {
   return runCheckSteps(cwd, buildCheckSteps());
+}
+
+/**
+ * Run only the test files a combined batch named, to tell which accepted branch caused the failure.
+ * Returns ok=false for any non-zero vitest exit, so a broken import or a red file counts as a hit.
+ */
+function defaultRunTestBaselineFiles(cwd: string, files: readonly string[]): { ok: boolean; detail: string } {
+  const res = runCmd('npx', ['vitest', 'run', '--reporter=dot', ...files], cwd);
+  if (res.status === 0) return { ok: true, detail: 'focused tests passed' };
+  const combined = `${res.stdout}\n${res.stderr}`;
+  const first =
+    combined
+      .split('\n')
+      .map((line) => line.trim())
+      .find((line) => /FAIL|Error:|×/.test(line)) ?? `vitest exited ${res.status}`;
+  return { ok: false, detail: first.slice(0, 140) };
 }
 
 /**
@@ -1111,6 +1148,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const runBuildChecks =
     options.runBuildChecks ??
     (options.runChecks ? () => ({ ok: true, detail: 'skipped (custom runChecks)' }) : defaultRunBuildChecks);
+  const runTestBaselineFiles = options.runTestBaselineFiles ?? defaultRunTestBaselineFiles;
   const processed: DrainItemResult[] = [];
   const seenBranches = new Set<string>();
   let prevLockHash = fileHash(path.join(cwd, 'package-lock.json'));
@@ -1126,6 +1164,14 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     | { kind: 'accepted'; item: AcceptedBranch; candidateSha: string }
     | { kind: 'done'; result: DrainItemResult }
     | { kind: 'gone' };
+
+  interface BatchOutcome {
+    needsFallback: boolean;
+    /** Test files named by a failed `verify:test-baseline` step, for focused offender isolation. */
+    testBaselineFiles?: string[];
+    /** The failure line shown to the operator and used as the quarantine reason. */
+    detail?: string;
+  }
 
   const resetTo = (sha: string): void => {
     gitOrThrow(cwd, ['reset', '--hard', sha]);
@@ -1367,21 +1413,26 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
    * Run post-merge render rebuilds, fast gates, and (unless strictly non-bundled docs-only)
    * build checks ONCE on the combined candidate `HEAD`, then fast-forward push `origin main`,
    * prove ancestry, post `success` status, and delete `queue-*` for every accepted branch.
-   * Returns `true` when a multi-branch batch fails any check and needs one-by-one fallback replay.
+   * Returns `needsFallback: true` when a multi-branch batch fails any check and needs one-by-one
+   * fallback replay; a failed `verify:test-baseline` also carries the test files it named.
    */
   const finalizeAcceptedBatch = async (
     accepted: readonly AcceptedBranch[],
     recordResult: (result: DrainItemResult) => void
-  ): Promise<boolean> => {
-    if (accepted.length === 0) return false;
+  ): Promise<BatchOutcome> => {
+    if (accepted.length === 0) return { needsFallback: false };
 
-    const failBatchOrFallback = async (reason: string): Promise<boolean> => {
+    const failBatchOrFallback = async (reason: string, failedTestFiles?: string[]): Promise<BatchOutcome> => {
       resetTo('origin/main');
       if (accepted.length > 1) {
         console.warn(
           `[merge-train] Combined batch check failed across ${accepted.length} branches (${reason}); falling back to one-by-one landing.`
         );
-        return true;
+        return {
+          needsFallback: true,
+          detail: reason,
+          ...(failedTestFiles && failedTestFiles.length > 0 ? { testBaselineFiles: failedTestFiles } : {}),
+        };
       }
       const sole = accepted[0];
       recordResult(
@@ -1394,7 +1445,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           originWritableVerified
         )
       );
-      return false;
+      return { needsFallback: false };
     };
 
     if (fs.existsSync(path.join(cwd, '.gitmodules'))) {
@@ -1450,7 +1501,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       return failBatchOrFallback(fastResult.detail);
     }
 
-    let buildResult: { ok: boolean; detail: string };
+    let buildResult: CheckResult;
     if (docsOnly) {
       console.log('[merge-train] Skipping build checks (docs-only diff)');
       buildResult = { ok: true, detail: 'docs-only diff' };
@@ -1459,7 +1510,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
 
     if (!buildResult.ok) {
-      return failBatchOrFallback(buildResult.detail);
+      return failBatchOrFallback(buildResult.detail, buildResult.failedTestFiles);
     }
 
     // Strict fast-forward push (never --force).
@@ -1473,7 +1524,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           await quarantineBranch(cwd, item.branch, item.incomingSha, reason, setStatus, originWritableVerified)
         );
       }
-      return false;
+      return { needsFallback: false };
     }
     // The dev Pages publish is the automatic deploy: a drain whose every landed change is docs-only
     // publishes nothing, the same path rule the CI heavy jobs use (`isNonBundlePath`). Any code,
@@ -1563,7 +1614,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       }
     }
 
-    return false;
+    return { needsFallback: false };
   };
 
   /**
@@ -1843,7 +1894,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
         if (subAccepted.length === 0) return;
 
-        const subNeedsFallback = await finalizeAcceptedBatch(subAccepted, recordPassResult);
+        const subNeedsFallback = (await finalizeAcceptedBatch(subAccepted, recordPassResult)).needsFallback;
         if (subNeedsFallback && subAccepted.length > 1) {
           const mid = Math.ceil(subAccepted.length / 2);
           console.warn(
@@ -1852,6 +1903,70 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           await drainSubBatch(subAccepted.slice(0, mid), prefetchedBranches);
           await drainSubBatch(subAccepted.slice(mid), prefetchedBranches);
         }
+      };
+
+      /**
+       * A combined batch failed `verify:test-baseline` and named the failing test files. Merge each
+       * accepted branch alone onto main and run only those files: a branch that fails them is the
+       * offender, so quarantine it and land the clean branches together with one full suite run
+       * instead of one full suite per bisect chunk (about five minutes each). Returns false when
+       * the evidence is not clear, and the caller keeps the existing bisect fallback.
+       */
+      const isolateTestBaselineOffenders = async (
+        accepted: readonly AcceptedBranch[],
+        baseSha: string,
+        files: readonly string[],
+        reason: string,
+        prefetchedBranches?: ReadonlySet<string>
+      ): Promise<boolean> => {
+        if (budgetExceeded()) return false;
+        const focused = (): { ok: boolean; detail: string } => runTestBaselineFiles(cwd, files);
+        resetTo(baseSha);
+        if (!focused().ok) {
+          console.warn(
+            '[merge-train] The named test files already fail on main; keeping the full fallback.'
+          );
+          resetTo(baseSha);
+          return false;
+        }
+        const offenders: AcceptedBranch[] = [];
+        for (const item of accepted) {
+          if (budgetExceeded()) {
+            resetTo(baseSha);
+            return false;
+          }
+          resetTo(baseSha);
+          const mergeRes = git(cwd, ['merge', '--no-ff', '--no-commit', `origin/${item.branch}`]);
+          if (mergeRes.status !== 0) {
+            git(cwd, ['merge', '--abort']);
+            resetTo(baseSha);
+            console.warn(
+              `[merge-train] Could not merge ${item.branch} alone to isolate the failing test files; keeping the full fallback.`
+            );
+            return false;
+          }
+          if (!focused().ok) offenders.push(item);
+        }
+        resetTo(baseSha);
+        if (offenders.length === 0 || offenders.length === accepted.length) {
+          console.warn(
+            `[merge-train] ${
+              offenders.length === 0 ? 'No single branch reproduces' : 'Every branch reproduces'
+            } the failing test files alone; keeping the full fallback.`
+          );
+          return false;
+        }
+        const remaining = accepted.filter((item) => !offenders.includes(item));
+        console.log(
+          `[merge-train] Isolated ${offenders.length} branch(es) by the failing test files alone; quarantining them and draining ${remaining.length} clean branch(es) together.`
+        );
+        for (const item of offenders) {
+          recordPassResult(
+            await quarantineBranch(cwd, item.branch, item.incomingSha, reason, setStatus, originWritableVerified)
+          );
+        }
+        await drainSubBatch(remaining, prefetchedBranches);
+        return true;
       };
 
       const getPreflightState = options.getPreflightState ?? defaultGetPreflightState;
@@ -1913,9 +2028,24 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         // together first; on failure (or >16), drain in chunks of 6 with bisect fallback.
         const TRY_COMBINED_MAX_BRANCHES = 16;
         const CHUNK_SIZE = 6;
-        let needsFallback = accepted.length > TRY_COMBINED_MAX_BRANCHES;
-        if (!needsFallback) {
-          needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
+        let batchOutcome: BatchOutcome = { needsFallback: accepted.length > TRY_COMBINED_MAX_BRANCHES };
+        if (!batchOutcome.needsFallback) {
+          batchOutcome = await finalizeAcceptedBatch(accepted, recordPassResult);
+        }
+        let needsFallback = batchOutcome.needsFallback;
+        if (
+          needsFallback &&
+          accepted.length > 1 &&
+          (batchOutcome.testBaselineFiles?.length ?? 0) > 0 &&
+          (await isolateTestBaselineOffenders(
+            accepted,
+            groupOriginMain,
+            batchOutcome.testBaselineFiles ?? [],
+            batchOutcome.detail ?? 'verify:test-baseline failed',
+            prefetchedBranches
+          ))
+        ) {
+          return;
         }
         if (needsFallback && accepted.length > CHUNK_SIZE) {
           console.warn(
