@@ -173,3 +173,5 @@ destructive-restore behavior; a change to the SQLite split should add or update 
 | File | Owns |
 | --- | --- |
 | `src/storage/webSqliteEntityWritesBody.ts` | webSqliteEntityWritesBody.ts |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyBase.ts` | webSqliteEntityWritesBodyBase.ts |
+| `src/storage/webSqliteAdapter/webSqliteEntityWritesBodyRecords.ts` | webSqliteEntityWritesBodyRecords.ts |

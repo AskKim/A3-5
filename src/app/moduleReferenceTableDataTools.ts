@@ -146,6 +146,17 @@ export const ADMIN_MODULE_REFERENCE_TOOLS_ROWS = {
     hideNote:
       'Hidden by Kim’s rule of 2026-12-27 for a new feature beyond a small quality-of-life item. No route. Set `ownership` ACTIVE in src/app/moduleHiderIds.ts. While hidden the animal editor omits the Co-Ownership / Lease (optional) fold; the Owner field, the More details (optional) folds and the rest of the editor stay. The keeper build stubs out the fold, its save helper and the Shareable Pedigree Card attribution line.',
   },
+  'barn-sitter': {
+    id: 'barn-sitter',
+    title: 'Barn Sitter Care Sheet',
+    summary:
+      'A hidden docked plugin for a printable barn-sitter care sheet and offline companion; reads reports, tasks, cages, feed and memo. No UI shipped yet in this slice.',
+    suite: 'src/domain/__tests__/barnSitter.test.ts',
+    evidence: 'untested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden by default (defaultStatus hidden). Set `barn-sitter` ACTIVE to enable. No route; no panels shipped yet in this slice.',
+  },
   'vet-visit-packet': {
     id: 'vet-visit-packet',
     title: 'Vet Visit Packet',

@@ -133,4 +133,9 @@ export const MODULE_SHARED_CODE: Readonly<Partial<Record<AppModuleId, SharedModu
         'src/app/pedigreeAppWiring.ts',
       ],
     },
+    'barn-sitter': {
+      reason:
+        'Registered in this slice only; no UI or code ships yet, so the manifest entry is the only artifact and it stays as boot infrastructure until T4-01b adds the panel.',
+      keptBy: ['src/app/contentPluginManifest.ts'],
+    },
   });

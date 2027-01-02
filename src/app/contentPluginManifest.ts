@@ -36,6 +36,7 @@ export const ROUTELESS_CONTENT_PLUGIN_IDS = [
   'rescue-bundle',
   'withdrawal-poster',
   'scoped-cache-reset',
+  'barn-sitter',
 ] as const;
 
 type RoutelessContentPluginId = (typeof ROUTELESS_CONTENT_PLUGIN_IDS)[number];
@@ -115,6 +116,7 @@ const RAW_CONTENT_PLUGIN_MANIFEST_ROWS: readonly ManifestRow[] = [
   ['rescue-bundle', 'panel', 'hidden', null, 'src/components/development/RescueBundlePanel', 'RescueBundlePanel'],
   ['withdrawal-poster', 'panel', 'hidden', null, 'src/components/WithdrawalPoster', 'WithdrawalPoster'],
   ['scoped-cache-reset', 'panel', 'hidden', null, 'src/components/diagnostics/ScopedCacheResetPanel', 'ScopedCacheResetPanel'],
+  ['barn-sitter', 'panel', 'hidden', null, null, null],
 ];
 
 export const CONTENT_PLUGIN_MANIFEST: readonly ContentPluginDescriptor[] = Object.freeze(

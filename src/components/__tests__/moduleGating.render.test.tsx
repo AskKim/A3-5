@@ -565,6 +565,7 @@ const NON_ROUTE_MODULE_IDS = [
   'rescue-bundle',
   'withdrawal-poster',
   'scoped-cache-reset',
+  'barn-sitter',
 ];
 
 function readWorkspaceRoutes(): string[] {

@@ -24,6 +24,7 @@ export names; callers do not change. Behaviour, wording, ids and test selectors 
 | `LitterOutcomeOffspringPanel.tsx` | Litter outcome offspring panel. |
 | `NestboxPlannerStrip.tsx` | The nestbox planner strip. |
 | `PairingLoggerSection.tsx` | The pairing logger section. |
+| `pairingLoggerSectionView.tsx` | The pairing logger view. |
 | `growthChartHits.ts` | Growth chart hit helpers. |
 | `shared.ts` | Shared breeding types and helpers. |
 | `useBreedingBindings.tsx` | Breeding store bindings. |
