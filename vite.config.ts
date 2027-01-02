@@ -776,6 +776,10 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,wasm,woff,woff2}', 'runtime-cache-names.json'],
           // Install-UI screenshots are shipped but never fetched by the app, so they are not precached.
           globIgnores: [
+            // Kim ruled on 2027-01-02 that the offline precache does not need the brand faces: they stay
+            // self-hosted in public/fonts/, the page loads them while online, and offline the browser
+            // falls back to its system fonts.
+            'fonts/**',
             'screenshots/**',
             'social-card.png',
             // The static privacy page is opened online from Settings and About; it is not a screen

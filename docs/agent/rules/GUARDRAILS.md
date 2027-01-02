@@ -10,7 +10,7 @@ Binding on every agent on every platform. Loaded by `npm run rules:load`.
 - Never delete, move or edit `AGENTS.md`, `prompts/master_system_prompt.md` or a GitHub deploy file without Kim's explicit permission for that edit.
 - `/pedigree` (`AskKim/Pedigree`, the live repo): off limits to every agent unless the request names it.
 - `/aistudio` (`AskKim/aistudio`): AI Studio agents only. Other agents need Kim's explicit permission.
-- Both AI Studio workflows: off limits to every agent. The lean build removes them.
+- AI Studio workflows (`.github/workflows/ai-studio-*.yml`, three today): off limits to every agent. The lean build removes them.
 - Never touch another chat's plan, claim or branch.
 - Boot-locked files `src/main.tsx`, `src/App.tsx`, `index.html`: Kim's explicit permission in that request.
 
@@ -29,7 +29,7 @@ Binding on every agent on every platform. Loaded by `npm run rules:load`.
 
 4. Gates, ceilings and budgets
 - Never raise a ceiling or budget cap (bundle size, precache, memory, limits, coverage or audit budgets) without Kim's explicit permission.
-- Ask only after you have done everything you can to fit inside it and can name the measured cost.
+- Every effort is made to fit inside the current number first. The number is the limit, not a target; a feature that does not fit does not land as it is. To make it fit, try in order: load it only when its screen opens, split it into a smaller chunk, move shared code out of the first load, or cut the same number of bytes somewhere else in the same change. Bring a ceiling or budget to Kim only when those steps are done and the overage is measured; the ask names the overage in bytes and KiB, each option tried and its measured saving, and the smallest raise that would work. A raise is its own request, never part of a feature landing.
 
 5. Git and live hosting
 - Land only through the Merge Train. Never push directly to `main`, force-push or rewrite another chat's commits.

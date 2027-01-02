@@ -2,13 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The rules that catch a document promising something the tree does not have.
- * A page can name a file, a command, a link address or a whole screen that nothing in the code
- * provides; a reader has no way to know until they look. This half only reads text and the list of
- * what exists, so a test can prove it catches a lie and leaves a true sentence alone.
+ * PART 1 — FOR HUMANS: The rules that caught a document promising something the tree does not
+ * have. A page can name a file, a command, a link address or a whole screen that nothing in the
+ * code provides; a reader has no way to know until they look. This half only reads text and the
+ * list of what exists. The npm script, its runner and its test were removed in `78c9839bf`; this
+ * module remains with no runner and no importer.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Pure half of `npm run check:doc-claims` (`scripts/check-doc-claims.ts` walks the tree).
+ * Remains from the removed `npm run check:doc-claims` check (its runner `scripts/check-doc-claims.ts`
+ * was removed in `78c9839bf`); nothing runs or imports this module today.
  *
  * Four claim shapes, each checked only when the text states the thing is there:
  *   - a file path (`docs/agent/X.md`, `scripts/x.ts`) — it must resolve from the file's folder, the

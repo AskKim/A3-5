@@ -41,9 +41,9 @@ The rule is [`AGENTS.md` §4.2](../../../AGENTS.md#42-ios-native-bridge--native-
   in `@engine/bridge/*`, so offline registries and records survive OS eviction policies permanently.
   The wrapper contracts live in `apple-wrapper/`; `ios-wrapper/` is a placeholder and its draft is
   superseded.
-- Desktop shells keep the same `IStorageAdapter` contract, but do not currently use the native
-  storage seam. The Windows Tauri shell keeps SQLite WASM + OPFS in WebView2 and exposes a dormant
-  `bridge_storage_op`; Electron remains a fallback contract.
+- Desktop shells keep the same `IStorageAdapter` contract, but their main storage does not use the
+  native storage seam. The Windows Tauri shell keeps SQLite WASM + OPFS in WebView2 and exposes a
+  dormant `bridge_storage_op`; Electron remains a fallback contract.
 
 When the native storage port is missing on an iOS shell, the wiring still starts the app on the
 browser store, records `IOS_STORAGE_BRIDGE_MISSING`, and shows the keeper the warning. It must

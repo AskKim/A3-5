@@ -43,6 +43,7 @@ export const showsRoute = {
       onOpenELegs={() => navigate('e-legs')}
       onSaveShow={store.saveShow}
       onDeleteShow={store.deleteShow}
+      onUpdateSettings={store.updateSettings}
     />
   ),
 } as const satisfies RouteView;

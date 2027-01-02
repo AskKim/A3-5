@@ -23,11 +23,8 @@ import type { AnimalProfileViewProps } from '../herd/animalProfile/types';
 import type { ComponentProps } from 'react';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
-import { lazyNamedRoute } from '@utils/lazyRoute';
+import { lazy } from 'react';
 import { computeAnimalShowSummary } from '@askkim/pedigree-shows/showResults';
-import {
-  inferHiddenAlleles,
-} from '../../domain/genetics/alleleInference';
 
 import type { AnimalCarrierLineageAnalysis } from '../../domain/carrierGenetics';
 import { getGeneticsSpecForSpecies } from '../../domain/geneticsEngine';
@@ -41,6 +38,12 @@ import {
   makeSpeciesProfile,
 } from '../../domain/__tests__/testFixtures';
 import { makeCareLog } from '../../storage/__tests__/support/collectionFixtures';
+
+// Icons are decorative; the cases assert text, roles and labels, never SVG artwork.
+vi.mock('lucide-react', async () => {
+  const { createDecorativeIconMock } = await import('./support/lucideIconMock');
+  return createDecorativeIconMock();
+});
 
 const TS = '2026-01-15T12:00:00.000Z';
 const THUMB =
@@ -205,15 +208,22 @@ const lineage: AnimalCarrierLineageAnalysis = {
   hasAnyLineagePotential: true,
 };
 
+// Presentational view fixture: the inference engine itself is covered by its domain tests.
+const inferredAlleleFixture = {
+  updatedPairs: [],
+  formatted: 'A-B-C-D-ee',
+  notes: [],
+  conflicts: ['Dam is recorded as a different species.'],
+};
+
 type WoolHarvestPanelProps = ComponentProps<
   typeof import('../WoolHarvestPanel')['WoolHarvestPanel']
 >;
 
-const WoolHarvestPanel = lazyNamedRoute<WoolHarvestPanelProps>(
-  () => import('../WoolHarvestPanel'),
-  'WoolHarvestPanel',
-  'Wool & Fiber Panel'
-);
+const WoolHarvestPanel = lazy(async () => {
+  const mod = await import('../WoolHarvestPanel');
+  return { default: mod.WoolHarvestPanel };
+});
 
 const noopLock = {
   lockedKeys: [] as string[],
@@ -1195,7 +1205,7 @@ describe('AnimalProfileView — genetics and notes', () => {
   });
 
   it('offers the inferred-allele save and lists its notes and conflicts', () => {
-    const inference = inferHiddenAlleles(willow, herdById, allAnimals, 'Rabbit');
+    const inference = inferredAlleleFixture;
     const props = renderView({
       alleleInference: inference,
       speciesGeneticsSpec: null,
