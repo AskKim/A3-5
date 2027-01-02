@@ -35,6 +35,13 @@ export interface BarnSitterMedication {
   readonly clearOnIso: string;
 }
 
+/** One dated care entry inside the sheet's date window. */
+export interface BarnSitterCareNote {
+  readonly dateIso: string;
+  readonly label: string;
+  readonly notes: string;
+}
+
 export interface BarnSitterSheetRow {
   readonly animalId: string;
   readonly name: string;
@@ -47,6 +54,26 @@ export interface BarnSitterSheetRow {
   readonly dietNotes: string;
   readonly notes: string;
   readonly medications: readonly BarnSitterMedication[];
+  /** Dated care entries inside the chosen window; empty when no window was asked for. */
+  readonly recentCare: readonly BarnSitterCareNote[];
+}
+
+/**
+ * The Vet / Emergency / Barn sitter contacts saved in Settings, in that order, ready for the care
+ * sheet. A saved contact with no name still prints under its plain label.
+ */
+export function buildCareSheetContacts(
+  settings: Partial<WorkspaceSettings> | null | undefined
+): BarnSitterEmergencyContact[] {
+  if (!settings) return [];
+  const contacts: BarnSitterEmergencyContact[] = [];
+  const vet = normalizeContact(settings.vetContact);
+  if (vet) contacts.push({ ...vet, name: vet.name || 'Vet' });
+  const emergency = normalizeContact(settings.emergencyContact);
+  if (emergency) contacts.push({ ...emergency, name: emergency.name || 'Emergency contact' });
+  const sitter = normalizeContact(settings.backupSitterContact);
+  if (sitter) contacts.push({ ...sitter, name: sitter.name || 'Barn sitter' });
+  return contacts;
 }
 
 export interface BarnSitterSheetInput {
@@ -69,6 +96,12 @@ export interface BarnSitterSheetInput {
   readonly emergencyContacts?: readonly BarnSitterEmergencyContact[] | readonly unknown[];
   readonly contacts?: readonly unknown[];
   readonly emergency?: readonly unknown[];
+  /** Days of care history to print, counting today. Omitted: no care-history section. */
+  readonly careWindowDays?: number;
+  /** Printed where the species name goes, e.g. `All active species`. */
+  readonly scopeLabel?: string;
+  /** Blank handwritten write-in lines for the sitter, headed “What happened while you were gone”. */
+  readonly sitterNoteLines?: number;
 }
 
 export interface BarnSitterSheetDocument {
@@ -80,9 +113,22 @@ export interface BarnSitterSheetDocument {
   readonly animalCount: number;
   readonly emergencyContacts: readonly BarnSitterEmergencyContact[];
   readonly empty: boolean;
+  readonly careWindowDays: number;
+  readonly sitterNoteLines: number;
 }
 
 const APP_NAME = 'The Free Pedigree Project';
+
+/**
+ * Printed when no Vet / Emergency / Sitter contact is saved: blank lines the keeper fills in by hand.
+ * The sheet never fills these in from the owner's own breeder details.
+ */
+const WRITE_IN_CONTACTS_HTML = ['Vet', 'Emergency contact', 'Barn sitter']
+  .map(
+    (label) =>
+      `<li><strong>${label}:</strong> <span class="care-writein">Phone / name</span></li>`
+  )
+  .join('');
 
 function trimmed(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
@@ -207,15 +253,11 @@ function normalizeInput(input: unknown, rest: unknown[]): BarnSitterSheetInput {
     merged.printedOnIso ?? merged.todayIso ?? merged.dateIso ?? strings[0];
   const printedOnIso = validYmd(printedOnIsoCandidate) || todayDateIso();
 
-  // Emergency contacts from settings if none supplied.
+  // Emergency contacts from the optional Settings contacts if none supplied (T4-00). The owner's
+  // own breeder details are never copied onto the sheet as an emergency vet.
   if (contacts.length === 0 && settings) {
-    const c = normalizeContact({
-      name: settings.breederName,
-      phone: settings.breederPhone,
-      email: settings.breederEmail,
-      address: settings.breederAddress,
-    });
-    if (c) contacts = [c];
+    const fromSettings = buildCareSheetContacts(settings);
+    if (fromSettings.length > 0) contacts = fromSettings;
   }
 
   return {
@@ -228,7 +270,51 @@ function normalizeInput(input: unknown, rest: unknown[]): BarnSitterSheetInput {
     printedOnIso,
     emergencyContacts: contacts,
     settings,
+    careWindowDays: wholeNumber(merged.careWindowDays),
+    scopeLabel: trimmed(merged.scopeLabel) || undefined,
+    sitterNoteLines: wholeNumber(merged.sitterNoteLines),
   };
+}
+
+/** A count of days or blank lines: a positive whole number, else 0. */
+function wholeNumber(raw: unknown): number {
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+  return Math.floor(value);
+}
+
+/** The first day inside the window, counting today, as YYYY-MM-DD (UTC date math). */
+function windowStartIso(days: number, todayIso: string): string {
+  const todayMs = parseIsoUtcMs(todayIso);
+  if (todayMs === null) return todayIso;
+  const startMs = todayMs - (days - 1) * 24 * 60 * 60 * 1000;
+  return new Date(startMs).toISOString().slice(0, 10);
+}
+
+/** Dated care entries for one animal inside the window, newest first. */
+function recentCareForAnimal(
+  logs: unknown[],
+  animalId: string,
+  windowDays: number,
+  windowStartDaysIso: string
+): BarnSitterCareNote[] {
+  if (windowDays <= 0) return [];
+  const out: BarnSitterCareNote[] = [];
+  for (const raw of logs) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as Record<string, unknown>;
+    if (trimmed(o.animalId) !== animalId) continue;
+    if (o.deletedAtIso) continue;
+    const dateIso = validYmd(o.dateIso);
+    if (!dateIso || dateIso < windowStartDaysIso) continue;
+    const notes = trimmed(o.notes);
+    const label = trimmed(o.title) || trimmed(o.type) || 'Care';
+    out.push({ dateIso, label, notes });
+  }
+  out.sort((a, b) =>
+    a.dateIso === b.dateIso ? a.label.localeCompare(b.label) : b.dateIso.localeCompare(a.dateIso)
+  );
+  return out;
 }
 
 function photoForAnimal(photos: unknown[], animalId: string): string {
@@ -324,6 +410,9 @@ function buildRows(normalized: BarnSitterSheetInput): BarnSitterSheetRow[] {
   const cages = asArray(normalized.cages);
   const photos = asArray(normalized.animalPhotos);
   const speciesName = trimmed(normalized.speciesName);
+  const windowDays = wholeNumber(normalized.careWindowDays);
+  const windowStart =
+    windowDays > 0 ? windowStartIso(windowDays, normalized.printedOnIso || todayDateIso()) : '';
 
   const scopedAnimals = speciesName
     ? animals.filter((a) => a && isSameSpecies((a as Animal).species, speciesName))
@@ -385,6 +474,7 @@ function buildRows(normalized: BarnSitterSheetInput): BarnSitterSheetRow[] {
         dietNotes,
         notes,
         medications: uniqueMeds,
+        recentCare: recentCareForAnimal(careLogs, animal.id, windowDays, windowStart),
       };
     });
 
@@ -419,6 +509,19 @@ function renderRow(row: BarnSitterSheetRow): string {
           .join('')
       : '<li>None recorded</li>';
 
+  const careHtml =
+    row.recentCare.length > 0
+      ? `<div class="care-recent">
+        <div class="care-meds-label">Recent care</div>
+        <ul>${row.recentCare
+          .map(
+            (n) =>
+              `<li>${escape(formatReadableDate(n.dateIso))} · ${escape(n.label)}${n.notes ? ` · ${escape(n.notes)}` : ''}</li>`
+          )
+          .join('')}</ul>
+      </div>`
+      : '';
+
   const photoHtml = row.photoDataUrl
     ? `<img src="${escape(row.photoDataUrl)}" alt="${escape(row.name)} photo" class="care-photo" />`
     : `<div class="care-photo care-photo-empty" aria-hidden="true">No photo</div>`;
@@ -438,13 +541,17 @@ function renderRow(row: BarnSitterSheetRow): string {
         <div class="care-meds-label">Active medications &amp; dosing times</div>
         <ul>${medsHtml}</ul>
       </div>
+      ${careHtml}
     </div>
   </article>`;
 }
 
 function buildDocument(normalized: BarnSitterSheetInput): BarnSitterSheetDocument {
   const printedOnIso = normalized.printedOnIso || todayDateIso();
-  const speciesName = trimmed(normalized.speciesName) || 'Species';
+  const speciesName =
+    trimmed(normalized.scopeLabel) || trimmed(normalized.speciesName) || 'Species';
+  const careWindowDays = wholeNumber(normalized.careWindowDays);
+  const sitterNoteLines = wholeNumber(normalized.sitterNoteLines);
   const workspaceName =
     trimmed(normalized.workspaceName) || trimmed(normalized.settings?.workspaceName) || APP_NAME;
   const appName = APP_NAME;
@@ -467,7 +574,15 @@ function buildDocument(normalized: BarnSitterSheetInput): BarnSitterSheetDocumen
           </li>`
           )
           .join('')
-      : '<li>None recorded</li>';
+      : WRITE_IN_CONTACTS_HTML;
+
+  const sitterNotesHtml =
+    sitterNoteLines > 0
+      ? `<section class="care-sitter-notes">
+      <h2>What happened while you were gone</h2>
+      ${Array.from({ length: sitterNoteLines }, () => '<div class="care-note-line"></div>').join('\n      ')}
+    </section>`
+      : '';
 
   const bodyCards =
     rows.length > 0
@@ -501,6 +616,11 @@ function buildDocument(normalized: BarnSitterSheetInput): BarnSitterSheetDocumen
   .care-contacts { border-top: 1px solid #000000; margin-top: 10px; padding-top: 6px; }
   .care-contacts h2 { font-size: 14px; margin: 0 0 4px; }
   .care-contacts ul { margin: 0; padding-left: 18px; font-size: 12px; }
+  .care-recent ul { margin: 0 0 4px 18px; padding: 0; font-size: 12px; }
+  .care-sitter-notes { border-top: 1px solid #000000; margin-top: 10px; padding-top: 6px; break-inside: avoid; page-break-inside: avoid; }
+  .care-sitter-notes h2 { font-size: 14px; margin: 0 0 6px; }
+  .care-note-line { border-bottom: 1px solid #000000; height: 18px; margin-bottom: 8px; }
+  .care-writein { display: inline-block; min-width: 190px; border-bottom: 1px solid #000000; height: 14px; }
   .care-empty { font-size: 14px; font-weight: bold; border: 2px solid #000000; padding: 12px; }
   .care-footer { border-top: 1px solid #000000; margin-top: 10px; padding-top: 4px; font-size: 9.5px; }
 `,
@@ -514,6 +634,7 @@ function buildDocument(normalized: BarnSitterSheetInput): BarnSitterSheetDocumen
       <p class="care-sub">${escape(speciesName)} · Printed ${escape(printedLabel)} · ${rows.length} animal${rows.length === 1 ? '' : 's'}</p>
     </header>
     ${bodyCards}
+    ${sitterNotesHtml}
     <section class="care-contacts">
       <h2>Emergency contacts</h2>
       <ul>${contactsHtml}</ul>
@@ -531,6 +652,8 @@ function buildDocument(normalized: BarnSitterSheetInput): BarnSitterSheetDocumen
     animalCount: rows.length,
     emergencyContacts: contacts,
     empty: rows.length === 0,
+    careWindowDays,
+    sitterNoteLines,
   };
 }
 
