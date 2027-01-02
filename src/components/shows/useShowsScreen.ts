@@ -58,7 +58,8 @@ export function useShowsScreen(
   onBackToHub: () => void,
   onOpenAnimal: (animalId: string) => void,
   onSaveShow: SpeciesDashboardStore['saveShow'],
-  onDeleteShow: SpeciesDashboardStore['deleteShow']
+  onDeleteShow: SpeciesDashboardStore['deleteShow'],
+  onUpdateSettings?: SpeciesDashboardStore['updateSettings']
 ): ShowsScreenState {
   const baseId = useId();
   const woolModuleVisible = isModulePanelOn('wool');
@@ -107,6 +108,7 @@ export function useShowsScreen(
   const [pendingShowWithdrawalWarning, setPendingShowWithdrawalWarning] =
     useState<any>(null);
   const [showDocPreview, setShowDocPreview] = useState<ShowsScreenStateDocPreview>(null);
+  const [showDocSyncBreeder, setShowDocSyncBreeder] = useState(false);
 
   const showDateWithdrawalByAnimalId = useMemo<Map<string, AnimalWithdrawalEvaluation>>(
     () =>
@@ -207,9 +209,54 @@ export function useShowsScreen(
     };
   }, [showDocPreview, animals, speciesProfile, settings, woolModuleVisible]);
 
+  const updateShowDocPreviewField = useCallback(
+    (
+      field:
+        | 'exhibitorName'
+        | 'exhibitorAddress'
+        | 'exhibitorPhone'
+        | 'exhibitorEmail'
+        | 'exhibitorArbaNumber',
+      value: string
+    ) => {
+      setShowDocPreview((prev) => (prev ? { ...prev, [field]: value } : prev));
+      if (!showDocSyncBreeder || !onUpdateSettings) return;
+      const patch: Partial<WorkspaceSettings> =
+        field === 'exhibitorName'
+          ? { breederName: value.trim() }
+          : field === 'exhibitorAddress'
+            ? { breederAddress: value.trim() }
+            : field === 'exhibitorPhone'
+              ? { breederPhone: value.trim() }
+              : field === 'exhibitorEmail'
+                ? { breederEmail: value.trim() }
+                : {};
+      if (Object.keys(patch).length > 0) void onUpdateSettings(patch, { silent: true });
+    },
+    [showDocSyncBreeder, onUpdateSettings]
+  );
+
+  const handleShowDocSyncBreeder = useCallback(
+    (checked: boolean) => {
+      setShowDocSyncBreeder(checked);
+      if (checked && onUpdateSettings && showDocPreview) {
+        void onUpdateSettings(
+          {
+            breederName: showDocPreview.exhibitorName.trim(),
+            breederAddress: showDocPreview.exhibitorAddress.trim(),
+            breederPhone: showDocPreview.exhibitorPhone.trim(),
+            breederEmail: showDocPreview.exhibitorEmail.trim(),
+          },
+          { silent: true }
+        );
+      }
+    },
+    [onUpdateSettings, showDocPreview]
+  );
+
   const ctx: ShowsScreenHandlerCtx = {
     shows, animals, careLogs, speciesProfile, settings, herdById, today,
-    onSaveShow, onDeleteShow,
+    onSaveShow, onDeleteShow, onUpdateSettings,
     showSubmitLock,
     showEditorOpen, editingShowId, editingShowRev,
     showName, showLocation, showSanction, showDateIso, showDeadlineIso, showNotes,
@@ -221,7 +268,7 @@ export function useShowsScreen(
     setShowName, setShowLocation, setShowSanction, setShowDateIso, setShowDeadlineIso, setShowNotes,
     setShowAnimalIds, setShowResultsByAnimalId, setShowIncludeArchivedEntries,
     setShowPhotoError, setShowFormError, setShowDateError,
-    setELegLightbox, setPendingShowWithdrawalWarning, setShowDocPreview,
+    setELegLightbox, setPendingShowWithdrawalWarning, setShowDocPreview, setShowDocSyncBreeder,
     addShowButtonRef,
     setShowPhotoBusyAnimalId,
   };
@@ -261,6 +308,9 @@ export function useShowsScreen(
     eLegLightbox,
     pendingShowWithdrawalWarning,
     showDocPreview,
+    showDocSyncBreeder,
+    updateShowDocPreviewField,
+    setShowDocSyncBreeder: handleShowDocSyncBreeder,
     showEditorDialogRef: handlers.showEditorDialogRef,
     eLegLightboxRef: handlers.eLegLightboxRef,
     showDateWithdrawalByAnimalId,
