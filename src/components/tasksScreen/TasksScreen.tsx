@@ -38,6 +38,12 @@ import { OverdueTasksPanel } from './OverdueTasksPanel';
 export function TasksScreen({
   activeData,
   settings,
+  snapshot,
+  backupStatus,
+  hydrateSnapshotForExport,
+  recordBackupExport,
+  onSnoozeBackupReminder,
+  onOpenImportExportHub,
   onBackToHub,
   onOpenAnimal,
   onSaveTask,
@@ -240,6 +246,12 @@ export function TasksScreen({
         taskListRef={taskListRef}
         visible={visible}
         filter={filter}
+        snapshot={snapshot}
+        backupStatus={backupStatus}
+        hydrateSnapshotForExport={hydrateSnapshotForExport}
+        recordBackupExport={recordBackupExport}
+        onSnoozeBackupReminder={onSnoozeBackupReminder}
+        onOpenImportExportHub={onOpenImportExportHub}
         tasksVirtual={tasksVirtual}
         windowedTasks={windowedTasks}
         heldDoneTasks={heldDoneTasks}

@@ -51,7 +51,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
         <div>
           <label
             htmlFor={`${baseId}-platform`}
-            className={`block text-base ${CLASSES.M} mb-1`}
+            className={`block text-sm ${CLASSES.M} mb-1`}
           >
             File type
           </label>
@@ -86,7 +86,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
         >
           <label
             htmlFor="importer-default-species-input"
-            className={`block text-base ${CLASSES.M} mb-1`}
+            className={`block text-sm ${CLASSES.M} mb-1`}
           >
             Default Species (Pick from list or type custom)
           </label>
@@ -218,7 +218,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                         setIsFilteringSpecies(false);
                         setSpeciesActiveIndex(-1);
                       }}
-                      className={`w-full min-h-[44px] text-left px-3 py-2.5 bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 text-base ${
+                      className={`w-full min-h-[44px] text-left px-3 py-2.5 bg-[var(--workspace-sage-tint)] hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2 text-sm ${
                         isHighlighted ? 'ring-2 ring-inset ring-[var(--workspace-sage)]' : ''
                       }`}
                     >
@@ -254,7 +254,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                       setIsFilteringSpecies(false);
                       setSpeciesActiveIndex(-1);
                     }}
-                    className={`w-full min-h-[44px] text-left px-3 py-2 flex items-center justify-between gap-2 text-base transition-colors ${
+                    className={`w-full min-h-[44px] text-left px-3 py-2 flex items-center justify-between gap-2 text-xs transition-colors ${
                       isSelected
                         ? 'bg-[var(--workspace-subtle)] font-semibold'
                         : 'hover:bg-[var(--workspace-subtle)]/70'
@@ -266,7 +266,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                       <div className="flex items-center gap-1.5">
                         <span className="truncate">{opt.name}</span>
                         {opt.isCustomConfigured && (
-                          <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] ${CLASSES.a} text-[10px] text-[var(--workspace-muted)]`}>
+                          <span className={`px-1.5 py-0.5 rounded bg-[var(--workspace-canvas)] ${CLASSES.a} text-[11px] text-[var(--workspace-muted)]`}>
                             Custom
                           </span>
                         )}
@@ -293,7 +293,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
 
       <div className={`${CLASSES.b} bg-[var(--workspace-canvas)] ${CLASSES.a} rounded-xl px-3.5 py-2.5 space-y-1`}>
         <p>{importer.instructions}</p>
-        <p className="text-base">
+        <p className="text-sm">
           <strong className="text-[var(--workspace-ink)]">What happens on import:</strong>{' '}
           New species get their own schedule. If an animal is already in this workspace, compare both
           records side by side and choose which fields to keep. Photos in the file are made smaller to

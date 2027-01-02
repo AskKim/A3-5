@@ -32,12 +32,12 @@ export function HubImportsHeader({
 }: HubImportsHeaderProps) {
   return (
     <div className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}>
-      <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
-        <div className="space-y-1">
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className={HUB_CLASS_7}>
             Section 02 · Native First, Then External Formats
           </div>
-          <h2 id={`${baseId}-imports-heading`} className="font-display text-xl sm:text-2xl font-semibold">
+          <h2 id={`${baseId}-imports-heading`} className="font-display text-xl sm:text-2xl font-semibold leading-tight">
             Imports
           </h2>
           <p className={HUB_CLASS_10}>
@@ -45,7 +45,7 @@ export function HubImportsHeader({
             from the external platforms below.
           </p>
         </div>
-        <Upload className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
+        <Upload className={`w-5 h-5 mt-1 ${CLASSES.n}`} aria-hidden="true" />
       </div>
 
       {importError && (
@@ -74,7 +74,7 @@ export function HubImportsHeader({
         <div
           role="status"
           aria-live="polite"
-          className={`p-3 rounded-xl ${CLASSES.k} text-base whitespace-pre-line`}
+          className={`p-3 rounded-xl ${CLASSES.k} text-xs whitespace-pre-line`}
         >
           {importFeedback}
         </div>

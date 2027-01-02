@@ -32,8 +32,8 @@ export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: Co
   const stepHeading = isFarmStep ? 'Name your farm' : step === 2 ? 'Choose your species' : 'Choose how to start';
   const iconProps = { className: 'w-4 h-4', 'aria-hidden': true };
   return (
-    <section ref={sectionRef} aria-labelledby="page-title" data-g="" className="max-w-3xl mx-auto space-y-5 pb-10 scroll-mt-5" >
-      <header className="space-y-2">
+    <section ref={sectionRef} aria-labelledby="page-title" data-g="" className="max-w-3xl mx-auto space-y-3 sm:space-y-5 pb-2 sm:pb-10 scroll-mt-5" >
+      <header className="space-y-1 sm:space-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
           Getting Started · Step {position} of 3
         </p>
@@ -49,7 +49,7 @@ export function GettingStartedSteps(m: GettingStartedModel, PwaInstallBanner: Co
         <p className="sr-only" aria-live="polite">
           {`Step ${position} of 3. ${position - 1} done.`}
         </p>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
           <ol aria-label="Steps" className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--workspace-muted)]" >
             {QUICK_START_STEPS.map((entryStep, index) => {
 const label = STEP_LABELS[entryStep - 1];

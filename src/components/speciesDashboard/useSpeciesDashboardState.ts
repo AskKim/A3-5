@@ -64,8 +64,14 @@ export function useSpeciesDashboardState(
   const settings = snapshot.settings;
   // The calendar codes the species modal edits live in this block, so the dashboard reads them the
   // same way Settings does.
-  const calendarImportSettings = normalizeCalendarImportSettings(settings.calendarImport);
-  const existingSpeciesNames = snapshot.speciesProfiles.map((sp) => sp.name);
+  const calendarImportSettings = useMemo(
+    () => normalizeCalendarImportSettings(settings.calendarImport),
+    [settings.calendarImport]
+  );
+  const existingSpeciesNames = useMemo(
+    () => snapshot.speciesProfiles.map((sp) => sp.name),
+    [snapshot.speciesProfiles]
+  );
   const { deviceId, syncOperations, highlightedTaskId, highlightedCageId, backupSyncStatus } = store;
   // No conflict review reaches the hub: the shell supplies no conflicts and no review handlers.
   const syncConflicts = EMPTY_SYNC_CONFLICTS;
@@ -117,7 +123,10 @@ export function useSpeciesDashboardState(
     ]
   );
 
-  const nonTestingCount = countSpeciesNonTestingRecords(snapshot, speciesProfile.name);
+  const nonTestingCount = useMemo(
+    () => countSpeciesNonTestingRecords(snapshot, speciesProfile.name),
+    [snapshot, speciesProfile.name]
+  );
   const canRemoveEmptySpecies = totalRecordCount === 0 && existingSpeciesNames.length > 1;
   const [draggedBlockId, setDraggedBlockId] = useState<SpeciesHubBlockId | null>(null);
   const [dragOverBlockId, setDragOverBlockId] = useState<SpeciesHubBlockId | null>(null);

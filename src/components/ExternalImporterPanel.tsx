@@ -115,7 +115,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
         <div
           role="status"
           aria-live="polite"
-          className="p-3 rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] text-base text-[var(--workspace-ink)]"
+          className="p-3 rounded-xl border border-[var(--workspace-sage)]/60 bg-[var(--workspace-sage-tint)] text-xs text-[var(--workspace-ink)]"
         >
           Draft restored — staged file names and review choices are back. Pick the files again to rebuild the preview.
         </div>
@@ -174,7 +174,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
           role="status"
           aria-live="polite"
           aria-label="Import receipt"
-          className="p-4 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-base space-y-2"
+          className="p-4 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-xs space-y-2"
         >
           <div className="font-semibold text-[var(--workspace-ink)]">
             Import receipt — {importReceipt.platformName}
@@ -243,7 +243,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
                     setUndoError(null);
                     setConfirmReceiptUndo(true);
                   }}
-                  className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] text-base font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)] inline-flex items-center gap-1.5 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1"
+                  className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-terracotta)] bg-[var(--workspace-surface)] text-xs font-medium text-[var(--workspace-terracotta)] hover:bg-[var(--workspace-terracotta-tint)] inline-flex items-center gap-1.5 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1"
                 >
                   <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Undo This Import</span>
@@ -252,7 +252,7 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
             <button
               type="button"
               onClick={dismissImportReceipt}
-              className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-base font-medium hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1"
+              className="min-h-11 min-w-11 px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--workspace-sage)] focus-visible:ring-offset-1"
             >
               Close receipt
             </button>

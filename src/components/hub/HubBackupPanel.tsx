@@ -12,6 +12,7 @@
 import { CLASSES } from './hubClasses';
 import { Archive, Database, Download, Eye, EyeOff, FileSpreadsheet, Images, Info, Loader2, Lock, ShieldCheck } from 'lucide-react';
 
+import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { BackupStatusEvaluation } from '../../domain/backupStatus';
 import {
   ColdStoreIndexEntry,
@@ -199,30 +200,30 @@ export function HubBackupPanel({
     aria-labelledby={`${baseId}-backup-heading`}
     className={`bg-[var(--workspace-surface)] ${CLASSES.a} rounded-2xl p-5 sm:p-6 space-y-5`}
   >
-    <div className={`${CLASSES.L} gap-3 border-b border-[var(--workspace-border)] pb-4`}>
-      <div className="space-y-1">
+    <div className="flex items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
+      <div className="min-w-0 flex-1 space-y-1">
         <div className={`text-[11px] font-mono font-semibold uppercase tracking-wider ${S}`}>
           Section 01 · Redundant Disaster Protection
         </div>
-        <h2 id={`${baseId}-backup-heading`} className="font-display text-xl sm:text-2xl font-semibold">
+        <h2 id={`${baseId}-backup-heading`} className="font-display text-xl sm:text-2xl font-semibold leading-tight">
           System Backup
         </h2>
-        <p className={HUB_CLASS_4}>
-          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local Backup Copies
-          across this browser and connected backup folders. Backup files in .JSON, .ZIP, or raw
-          .SQLITE can be restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
-          Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
-          not a backup and cannot be restored. In the Herd (.CSV) file, Tattoo_ID is the Ear Number
-          for rabbits; the column names stay the same so saved spreadsheets keep working.
+        <p className={`${HUB_CLASS_4} leading-relaxed`}>
+          Download a backup file to keep a safe copy off this device.
         </p>
-        <p className={HUB_CLASS_4}>
-          Species Memo Pad notes are automatically included whenever you create a backup in .ZIP,
-          .JSON, and .SQLITE formats. Because per-species scratch pads are specific to this app, most
-          other pedigree or livestock apps will not import or display these notes if you load a
-          backup into another program.
-        </p>
+        <details className="text-xs text-[var(--workspace-muted)] pt-0.5">
+          <summary className="cursor-pointer font-medium text-[var(--workspace-ink)] hover:underline w-fit">
+            Which file should I pick?
+          </summary>
+          <ul className="list-disc pl-4 mt-1.5 space-y-1 leading-snug">
+            <li><strong>Complete Backup (.ZIP)</strong> or <strong>Full Backup (.JSON)</strong> — best for restoring everything with photos.</li>
+            <li><strong>Raw .SQLITE</strong> — database backup (also restorable).</li>
+            <li><strong>Herd (.CSV)</strong> — spreadsheet only, not a backup (Ear Numbers are under <code>Tattoo_ID</code>).</li>
+            <li><strong>Memo Pad notes</strong> — included in .ZIP, .JSON, and .SQLITE (other apps may skip them).</li>
+          </ul>
+        </details>
       </div>
-      <ShieldCheck className={`w-5 h-5 ${CLASSES.n}`} aria-hidden="true" />
+      <ShieldCheck className={`w-5 h-5 mt-1 ${CLASSES.n}`} aria-hidden="true" />
     </div>
 
     {showDevPreviewDownloadNote && (
@@ -240,7 +241,7 @@ export function HubBackupPanel({
 
     {backupStatus && (
       <div
-        className={`p-3.5 rounded-xl border text-base space-y-1 ${
+        className={`p-3.5 rounded-xl border text-xs space-y-1 ${
           backupStatus.level === 'up_to_date'
             ? 'bg-[var(--workspace-sage-tint)] border-[var(--workspace-sage)]'
             : 'bg-[var(--workspace-terracotta-tint)] border-[var(--workspace-terracotta)]'
@@ -255,7 +256,7 @@ export function HubBackupPanel({
           )}
         </div>
         <p className={HUB_MUTED_TEXT_CLASS}>{backupStatus.detailOnHub}</p>
-        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-base ${CLASSES.I} pt-0.5`}>
+        <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${CLASSES.I} pt-0.5`}>
           <span>Last backup: {backupStatus.lastExportLabel}</span>
           <span>Latest change: {backupStatus.latestChangeLabel}</span>
         </div>
@@ -276,7 +277,7 @@ export function HubBackupPanel({
 
     {/* Optional Backup Encryption Toggle & Passphrase */}
     {cryptoSupported && (
-      <div className={`p-3.5 ${CLASSES.m} ${CLASSES.a} space-y-2 text-base`}>
+      <div className={`p-3.5 ${CLASSES.m} ${CLASSES.a} space-y-2 text-xs`}>
         <div className={CLASSES.s}>
           <label
             htmlFor={`${baseId}-backup-encrypt-toggle`}
@@ -291,7 +292,7 @@ export function HubBackupPanel({
             />
             <Lock className={`w-3.5 h-3.5 ${S}`} aria-hidden="true" />
             <span>Protect exported backups with a passphrase</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
               Not needed for most keepers
             </span>
           </label>
@@ -332,10 +333,7 @@ export function HubBackupPanel({
               </button>
             </div>
             <p className={HUB_MUTED_TEXT_CLASS}>
-              Write this passphrase down. It stays in memory only while this screen is open, and
-              it is never written into a backup file. The passphrase protects the .ZIP and .JSON
-              backup downloads only. Raw .SQLITE, CSV, and pre-upgrade downloads are never
-              encrypted. Leave unchecked for unencrypted exports.
+              Write this down — it is never saved. Encrypts .ZIP and .JSON only (not .SQLITE or .CSV).
             </p>
           </div>
         )}
@@ -357,12 +355,11 @@ export function HubBackupPanel({
           id={`${baseId}-download-destination`}
           className={HUB_MUTED_TEXT_CLASS}
         >
-          Each file goes to your browser&apos;s Downloads folder. On a phone, open Files → Downloads
-          to find it. Copy the file to another device or drive for a copy off this phone.
+          Saved to Files → Downloads. Copy it off this phone for safekeeping.
         </p>
         <label
           htmlFor={`${baseId}-backup-exclude-sample`}
-          className={`flex items-start gap-2 pt-1 text-base ${CLASSES.R} cursor-pointer`}
+          className={`flex items-start gap-2 pt-1 text-xs ${CLASSES.R} cursor-pointer`}
         >
           <input
             id={`${baseId}-backup-exclude-sample`}
@@ -373,15 +370,15 @@ export function HubBackupPanel({
           />
           <span>
             Leave sample animals and sample data out of backups
-            <span className={`block text-base font-normal ${M}`}>
-              Applies to .JSON, .ZIP and .CSV downloads. Sample animals and any animal with a
-              sample parent are left out. Raw .SQLITE keeps the full database.
+            <span className={`block text-xs font-normal ${M}`}>
+              Applies to .JSON, .ZIP, and .CSV. Raw .SQLITE keeps everything.
             </span>
           </span>
         </label>
+        {isAppRouteEnabled('binder') && (
         <label
           htmlFor={`${baseId}-backup-include-binders`}
-          className="flex items-start gap-2 pt-1 text-base font-medium text-[var(--workspace-ink)] cursor-pointer"
+          className="flex items-start gap-2 pt-1 text-xs font-medium text-[var(--workspace-ink)] cursor-pointer"
         >
           <input
             id={`${baseId}-backup-include-binders`}
@@ -392,12 +389,12 @@ export function HubBackupPanel({
           />
           <span>
             Include printable Binder pages in the complete backup
-            <span className={`block text-base font-normal ${M}`}>
-              A readable page per animal in the .ZIP. On a big herd this is the slow,
-              heavy part — uncheck for a faster backup; records and photos stay.
+            <span className={`block text-xs font-normal ${M}`}>
+              Uncheck for a faster backup — records and photos stay.
             </span>
           </span>
         </label>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -416,7 +413,7 @@ export function HubBackupPanel({
               ? 'Database JSON, records CSV, animal photos, and Binder .HTM per species'
               : 'Database JSON, records CSV, and animal photos'
           }
-          className="sticky bottom-20 md:static z-(--z-sticky) self-start min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-base font-semibold shadow-md disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+          className="sticky bottom-20 md:static z-(--z-sticky) self-start min-h-[48px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold shadow-md disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
         >
           <Archive className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
           <span>
@@ -489,7 +486,7 @@ export function HubBackupPanel({
               ? 'Add photos to any animal first'
               : 'Download animal images, including offloaded photos (.ZIP)'
           }
-          className={`${CLASSES.H} border ${CLASSES.g} text-base ${CLASSES.B} disabled:opacity-45 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`}
+          className={`${CLASSES.H} border ${CLASSES.g} text-xs ${CLASSES.B} disabled:opacity-45 disabled:cursor-not-allowed ${CLASSES.p} gap-1.5`}
         >
           <Images className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
           <span>
@@ -566,7 +563,7 @@ export function HubBackupPanel({
           ref={backupFeedbackRef}
           role="status"
           aria-live="polite"
-          className={`p-3 rounded-xl ${CLASSES.k} text-base`}
+          className={`p-3 rounded-xl ${CLASSES.k} text-xs`}
         >
           {backupFeedback}
         </div>
@@ -599,7 +596,7 @@ export function HubBackupPanel({
       {preUpgradeFeedback && (
         <p
           role="status"
-          className={`text-base ${S} ${CLASSES.k} rounded-xl px-3 py-2 font-medium`}
+          className={`text-xs ${S} ${CLASSES.k} rounded-xl px-3 py-2 font-medium`}
         >
           {preUpgradeFeedback}
         </p>
@@ -608,13 +605,13 @@ export function HubBackupPanel({
       {pendingHeavyZipExport && (
         <div
           role="alert"
-          className={`p-3.5 rounded-xl ${CLASSES.c} text-base space-y-2`}
+          className={`p-3.5 rounded-xl ${CLASSES.c} text-xs space-y-2`}
         >
           <div className={CLASSES.h}>{heavyZipGate.title}</div>
           <p className={`${CLASSES.x} leading-relaxed`}>
             {heavyZipGate.body}
           </p>
-          <p className={`text-base ${CLASSES.N}`}>
+          <p className={`text-xs ${CLASSES.N}`}>
             {heavyZipGate.advice}
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-0.5">
@@ -630,7 +627,7 @@ export function HubBackupPanel({
                   void handleDownloadPhotosOnlyZip(true);
                 }
               }}
-              className={`${CLASSES.J} bg-[var(--workspace-terracotta-button)] text-white text-base ${CLASSES.S}`}
+              className={`${CLASSES.J} bg-[var(--workspace-terracotta-button)] text-white text-xs ${CLASSES.S}`}
             >
               Try .ZIP Export Anyway
             </button>
@@ -641,7 +638,7 @@ export function HubBackupPanel({
                 setPendingHeavyZipExport(null);
                 void handleDownloadDatabaseOnlyBackup();
               }}
-              className={`${CLASSES.J} ${CLASSES.r} text-base ${CLASSES.S}`}
+              className={`${CLASSES.J} ${CLASSES.r} text-xs ${CLASSES.S}`}
             >
               Database Only (.JSON, Skip Photos)
             </button>
@@ -652,14 +649,14 @@ export function HubBackupPanel({
                 setPendingHeavyZipExport(null);
                 void handleDownloadTimestampedFullBackup();
               }}
-              className={`${CLASSES.J} border ${CLASSES.d} text-base ${CLASSES.S}`}
+              className={`${CLASSES.J} border ${CLASSES.d} text-xs ${CLASSES.S}`}
             >
               Full .JSON Backup (With Photos)
             </button>
             <button
               type="button"
               onClick={() => setPendingHeavyZipExport(null)}
-              className={`${CLASSES.J} border ${CLASSES.d} text-base`}
+              className={`${CLASSES.J} border ${CLASSES.d} text-xs`}
             >
               Cancel
             </button>

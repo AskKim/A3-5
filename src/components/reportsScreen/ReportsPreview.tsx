@@ -34,7 +34,7 @@ export function ReportsPreview({ state }: { state: ReportsState }) {
           <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           All {state.selectedSpeciesProfile?.name} Reports
         </button>
-        <span className="text-base font-mono tabular-nums text-[var(--workspace-muted)]">
+        <span className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
           {state.displayedRows.length} rows
         </span>
       </div>
@@ -42,7 +42,7 @@ export function ReportsPreview({ state }: { state: ReportsState }) {
       {/* Active Report Header + Export Controls */}
       <div className="rpt-p p-4 border-b border-[var(--workspace-border)] flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div className="min-w-0 space-y-1">
-          <div className="text-base text-[var(--workspace-muted)]">
+          <div className="text-xs text-[var(--workspace-muted)]">
             <span>{state.activeReport?.speciesName} Only</span>
             <span aria-hidden="true"> &middot; </span>
             <span>{state.activeReport?.category}</span>
@@ -62,7 +62,7 @@ export function ReportsPreview({ state }: { state: ReportsState }) {
           <h2 className="font-display text-lg sm:text-xl font-semibold text-[var(--workspace-ink)] text-balance">
             {state.activeReport?.title}
           </h2>
-          <p className="text-base text-[var(--workspace-muted)]">{state.activeReport?.description}</p>
+          <p className="text-xs text-[var(--workspace-muted)]">{state.activeReport?.description}</p>
         </div>
 
         <div className="rpt-x flex flex-wrap items-center gap-2 max-w-full">
@@ -119,11 +119,11 @@ export function ReportsPreview({ state }: { state: ReportsState }) {
         <div className="px-4 py-3 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/45 grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-x-6 gap-y-2">
           {state.activeReport.summaryMetrics.map((metric) => (
             <div key={metric.label} className="min-w-0">
-              <div className="text-base text-[var(--workspace-muted)]">
+              <div className="text-xs text-[var(--workspace-muted)]">
                 {metric.label}
               </div>
               <div
-                className={`text-base font-semibold font-mono tabular-nums ${
+                className={`text-xs font-semibold font-mono tabular-nums ${
                   metric.tone === 'danger'
                     ? 'text-red-700 dark:text-red-400'
                     : metric.tone === 'warning'
@@ -156,7 +156,7 @@ export function ReportsPreview({ state }: { state: ReportsState }) {
             <div className="rpt-g flex items-center gap-2 min-w-[220px] flex-1 max-w-sm">
               <label
                 htmlFor="breed-with-subject"
-                className="text-base text-[var(--workspace-muted)]"
+                className="text-xs text-[var(--workspace-muted)]"
               >
                 Focus Animal:
               </label>
@@ -176,7 +176,7 @@ export function ReportsPreview({ state }: { state: ReportsState }) {
               </select>
             </div>
           ) : (
-            <span className="text-base text-[var(--workspace-muted)]">
+            <span className="text-xs text-[var(--workspace-muted)]">
               Showing{' '}
               <span className="font-mono tabular-nums font-medium text-[var(--workspace-ink)]">
                 {state.displayedRows.length}

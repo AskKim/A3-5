@@ -85,7 +85,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
           TOP UNIT (Open by Default): Title, Open All Control, Section Jump Navigation
          ========================================================================= */}
       <header className={SETTINGS_CARD_CLASS}>
-        {onBackToWorkspace && <BackControl place="All Species" onBack={onBackToWorkspace} />}
+        {onBackToWorkspace && <BackControl place="Home" onBack={onBackToWorkspace} />}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5 min-w-0 max-w-2xl">
             <div className={`flex ${CLASSES.C} text-xs font-mono text-[var(--workspace-muted)]`}>
@@ -101,12 +101,12 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
 
             <h1
               id="page-title"
-              className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--workspace-ink)]"
+              className="font-display text-lg sm:text-xl font-bold tracking-tight text-[var(--workspace-ink)]"
             >
               Settings
             </h1>
 
-            <p className={`text-xs sm:text-sm ${CLASSES.r}`}>
+            <p className={`text-xs ${CLASSES.r}`}>
               Settings overview.
             </p>
           </div>
@@ -255,7 +255,7 @@ export function SettingsOverviewHeader(props: SettingsOverviewPanelProps) {
               aria-hidden="true"
             />
             <div className="space-y-1 min-w-0">
-              <div className="text-sm font-bold text-[var(--workspace-ink)]">
+              <div className="text-xs font-bold text-[var(--workspace-ink)]">
                 {backupStatus.headline}
               </div>
               <p className="text-xs text-[var(--workspace-ink)]/90 leading-relaxed">

@@ -442,9 +442,9 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
                   clearSearchAndFocus();
                 }
               }}
-              placeholder="Try: backup, color, photo, ARBA, unit"
+              placeholder="Try: backup, color, photo, unit"
               autoComplete="off"
-              className="w-full min-w-0 min-h-11 pl-9 pr-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-sm text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)]"
+              className="w-full min-w-0 min-h-11 pl-9 pr-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)]"
             />
           </div>
           {searchQuery !== '' && (
@@ -570,7 +570,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           </div>
         ) : !hasAnySearchMatch ? (
           <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-6 text-center space-y-3">
-            <p className="text-sm text-[var(--workspace-ink)]">
+            <p className="text-xs text-[var(--workspace-ink)]">
               No settings matched &lsquo;{trimmedSearch}&rsquo;. Try &lsquo;backup&rsquo;, &lsquo;theme&rsquo;, or &lsquo;unit&rsquo;.
             </p>
             <button
@@ -604,13 +604,13 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
       {/* Privacy Policy box — visible on mobile too; tidy into Settings cleanup later. */}
       {(!isSearching || matchedSubunitSet.has('identity')) && (
         <div className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-4">
-          <h3 className="text-sm font-bold text-[var(--workspace-ink)]">Privacy Policy</h3>
+          <h3 className="text-xs font-bold text-[var(--workspace-ink)]">Privacy Policy</h3>
           <p className="mt-1 text-xs text-[var(--workspace-muted)]">
             Your records stay on your device. What we do with data, in plain language.
           </p>
           <a
             href={privacyHref}
-            className="mt-2 inline-flex items-center min-h-[44px] text-sm font-semibold text-[var(--workspace-ink)] underline underline-offset-2"
+            className="mt-2 inline-flex items-center min-h-[44px] text-xs font-semibold text-[var(--workspace-ink)] underline underline-offset-2"
           >
             Read the Privacy Policy
           </a>

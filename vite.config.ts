@@ -361,7 +361,12 @@ function devLucideDirectImportPlugin(): Plugin {
     apply: 'serve',
     enforce: 'pre',
     async transform(code, id) {
-      if (id.includes('node_modules') || !code.includes('lucide-react')) {
+      const isWorkspacePlugin =
+        id.includes('node_modules/@askkim/') ||
+        id.includes('node_modules\\@askkim\\') ||
+        id.includes('node_modules/@pedigree/lean-internals/') ||
+        id.includes('node_modules\\@pedigree\\lean-internals\\');
+      if ((id.includes('node_modules') && !isWorkspacePlugin) || !code.includes('lucide-react')) {
         return null;
       }
       if (!/\.(?:[cm]?tsx?|[cm]?jsx?)(?:\?.*)?$/.test(id)) {
@@ -898,11 +903,9 @@ export default defineConfig(() => {
             // the precache and is cached on first online open via the on-demand-chunks route in sw.ts.
             'assets/StorageStressPage-*.js',
             // (re-land after merge-train false-positive skip)
-            // WO-84 Today's Wrap-Up summary sheet: loaded only through dynamic `import()` from the
-            // dashboard button, never on an offline boot, so this new chunk stays out of the
-            // precache and adds no precache entry. WO-119's FeedRunListSheet rides in this same lazy
-            // excluded chunk so it adds no chunk, no precache entry and no precache bytes.
-            'assets/DailyBarnWrapUpSheet-*.js',
+            // WO-119's FeedRunListSheet is loaded only through dynamic `import()` on demand, never
+            // on an offline boot, so it stays out of the service-worker precache.
+            'assets/FeedRunListSheet-*.js',
             // The PDF action loader is reached only through dynamic `import()` when a PDF export or Print Keepsake is pressed, so it stays out of the precache and is fetched on first use.
             'assets/pedigreePdfActions-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from

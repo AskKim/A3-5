@@ -158,7 +158,7 @@ export function MonthGrid({
                 >
                   <div className="flex items-start justify-between gap-0.5 sm:gap-1">
                     <span
-                      className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-base font-mono tabular-nums ${
+                      className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-mono tabular-nums ${
                         cell.isToday
                           ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-bold'
                           : 'font-semibold text-[var(--workspace-ink)]'
@@ -166,14 +166,14 @@ export function MonthGrid({
                     >
                       {cell.dayOfMonth}
                     </span>
-                    <div className="flex items-center gap-0.5 sm:gap-1 text-base">
+                    <div className="flex items-center gap-0.5 sm:gap-1 text-sm">
                       {cell.weather && (
                         <span
                           title={`${cell.weather.label}: ${formatTemperatureForUnit(
                             cell.weather.tempMaxC,
                             temperatureUnit
                           )}`}
-                          className="font-mono text-base text-[var(--workspace-muted)]"
+                          className="font-mono text-xs text-[var(--workspace-muted)]"
                         >
                           {cell.weather.iconEmoji}
                         </span>

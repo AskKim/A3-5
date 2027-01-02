@@ -124,7 +124,7 @@ export function BackupSafetyCheckCard({
       className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3.5 space-y-3"
     >
       <div className="space-y-1">
-        <h4 className="text-sm font-semibold text-[var(--workspace-ink)]">
+        <h4 className="text-xs font-semibold text-[var(--workspace-ink)]">
           3-2-1 Backup Safety Check
         </h4>
         <p className="text-sm text-[var(--workspace-muted)]">
@@ -136,13 +136,13 @@ export function BackupSafetyCheckCard({
         {rows.map((row) => (
           <li
             key={row.id}
-            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-sm"
+            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
           >
             <span className="inline-flex items-center gap-2 font-medium text-[var(--workspace-ink)] min-w-0">
               <FreshnessIcon freshness={row.freshness} />
               <span className="break-words">{row.label}</span>
             </span>
-            <span className={`text-sm ${statusTextClass(row.freshness)}`}>
+            <span className={`text-xs ${statusTextClass(row.freshness)}`}>
               {row.statusText}
             </span>
           </li>
@@ -153,7 +153,7 @@ export function BackupSafetyCheckCard({
         <button
           type="button"
           onClick={handleMarkCopiedToday}
-          className="min-h-11 min-w-11 px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-sm font-semibold hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          className="min-h-11 min-w-11 px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
         >
           I copied a backup today
         </button>
@@ -161,7 +161,7 @@ export function BackupSafetyCheckCard({
           <button
             type="button"
             onClick={handleClearDate}
-            className="min-h-11 min-w-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+            className="min-h-11 min-w-11 px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
           >
             Clear date
           </button>
@@ -169,7 +169,7 @@ export function BackupSafetyCheckCard({
       </div>
 
       {notice && (
-        <p role="status" aria-live="polite" className="text-sm text-[var(--workspace-ink)]">
+        <p role="status" aria-live="polite" className="text-xs text-[var(--workspace-ink)]">
           {notice}
         </p>
       )}
@@ -180,7 +180,7 @@ export function BackupSafetyCheckCard({
           aria-expanded={guideOpen}
           aria-controls={guideId}
           onClick={() => setGuideOpen((prev) => !prev)}
-          className="min-h-11 min-w-11 w-full sm:w-auto px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-between sm:justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
+          className="min-h-11 min-w-11 w-full sm:w-auto px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-between sm:justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--workspace-sage)]"
         >
           <span>How to copy a backup off this device</span>
           {guideOpen ? (
@@ -193,7 +193,7 @@ export function BackupSafetyCheckCard({
         {guideOpen && (
           <ol
             id={guideId}
-            className="mt-2.5 list-decimal list-inside space-y-1.5 text-sm text-[var(--workspace-ink)] bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-lg p-3"
+            className="mt-2.5 list-decimal list-inside space-y-1.5 text-xs text-[var(--workspace-ink)] bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-lg p-3"
           >
             <li>Download a Backup Copy (.zip).</li>
             <li>

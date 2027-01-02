@@ -32,7 +32,7 @@ export function BreedingCalendarPanelPart3({ state }: { state: BreedingCalendarP
                 <CloudSun className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Optional Online 7-Day Weather Strip (Open-Meteo)</span>
                 {!isOnline && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[10px] text-[var(--workspace-sage)]">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 text-[11px] text-[var(--workspace-sage)]">
                     <WifiOff className="w-3 h-3" aria-hidden="true" />
                     Offline
                   </span>
@@ -157,7 +157,7 @@ export function BreedingCalendarPanelPart3({ state }: { state: BreedingCalendarP
                       className="w-full px-3 py-2 text-left text-xs hover:bg-[var(--workspace-subtle)] flex items-center justify-between gap-2"
                     >
                       <span className="font-medium truncate">{item.label}</span>
-                      <span className="font-mono text-[10px] text-[var(--workspace-muted)] shrink-0">
+                      <span className="font-mono text-[11px] text-[var(--workspace-muted)] shrink-0">
                         {item.latitude.toFixed(2)}, {item.longitude.toFixed(2)}
                       </span>
                     </button>
@@ -227,7 +227,7 @@ export function BreedingCalendarPanelPart3({ state }: { state: BreedingCalendarP
                   {weatherBundle.locationLabel}
                 </span>
                 {weatherBundle.fetchedAtIso && (
-                  <span className="font-mono text-[10px]">
+                  <span className="font-mono text-[11px]">
                     Updated {weatherBundle.fetchedAtIso.slice(0, 16).replace('T', ' ')} UTC
                   </span>
                 )}
@@ -259,7 +259,7 @@ export function BreedingCalendarPanelPart3({ state }: { state: BreedingCalendarP
                           {formatTemperatureForUnit(day.tempMinC, weatherConfig.temperatureUnit)}
                         </span>
                       </div>
-                      <div className="text-[10px] text-[var(--workspace-muted)] truncate">
+                      <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                         {day.label}
                         {day.precipitationProbabilityMax !== null
                           ? ` · ${day.precipitationProbabilityMax}%`

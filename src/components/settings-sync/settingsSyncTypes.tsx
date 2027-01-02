@@ -57,7 +57,8 @@ export function createDefaultSettingsSectionOpenMap(): Record<SettingsSubunitId,
   return {
     top_overview: true,
     identity: false,
-    species_standards: false,
+    // Keep open by default so the Startup Landing Page selector is easy to find without hunting.
+    species_standards: true,
     // Decision 2026-12-24-restore-alpha-1-warm-palette-and-picker: Appearance open by default
     // so the five color pickers are visible on Settings without an extra tap.
     appearance: true,

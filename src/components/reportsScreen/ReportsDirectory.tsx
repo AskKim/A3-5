@@ -70,10 +70,10 @@ export function ReportsDirectory({ state }: { state: ReportsState }) {
                       <Icon className="w-4 h-4" />
                     </span>
                     <div className="rpt-w flex-1 min-w-[44px]">
-                      <div className="text-base font-semibold text-[var(--workspace-ink)]">
+                      <div className="text-sm font-semibold text-[var(--workspace-ink)]">
                         {entry.title}
                       </div>
-                      <div className="text-base text-[var(--workspace-muted)]">
+                      <div className="text-xs text-[var(--workspace-muted)]">
                         {entry.category} &middot; {entry.description}
                       </div>
                     </div>
@@ -90,7 +90,7 @@ export function ReportsDirectory({ state }: { state: ReportsState }) {
           })}
         </ul>
       ) : (
-        <div className="p-6 text-center text-base text-[var(--workspace-muted)] space-y-2">
+        <div className="p-6 text-center text-xs text-[var(--workspace-muted)] space-y-2">
           <p>No report templates matched &ldquo;{state.catalogSearch}&rdquo;.</p>
           <button
             type="button"

@@ -10,7 +10,7 @@
  */
 
 import { useRef } from 'react';
-import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
+import { FileText, Loader2, Pencil, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
 import { listBreedingLitterKits } from '../../domain/animalConflicts';
@@ -52,7 +52,9 @@ type BreedingLedgerSectionProps = Pick<
   | 'bredDateIso'
   | 'breedingVirtual'
   | 'breedings'
+  | 'editBreedingPairing'
   | 'filteredBreedings'
+  | 'highlightedBreedingId'
   | 'kindlingKitsResultByBreedingId'
   | 'ledgerQuery'
   | 'ledgerStatusFilter'
@@ -81,7 +83,7 @@ type BreedingLedgerSectionProps = Pick<
 };
 
 export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
-  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, filteredBreedings, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onCompareLitter, onRebreedPair, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
+  const { addWeanedKitsToHerd, animals, breedingVirtual, breedings, editBreedingPairing, filteredBreedings, highlightedBreedingId, kindlingKitsResultByBreedingId, ledgerQuery, ledgerStatusFilter, onDeleteBreeding, onGoToHerd, onCompareLitter, onRebreedPair, onRecalculatePostBirthTasks, openOutcomeModal, pendingDeleteBreedingId, recalcTasksLock, resolvedCurrency, setBreedingCertPreview, setLedgerQuery, setLedgerStatusFilter, setPendingDeleteBreedingId, speciesProfile, stalePostBirthByBreedingId, weanedKitBusyId, weanedKitsResultByBreedingId, windowedBreedings } = props;
   const returnFocusBreedingIdRef = useRef<string | null>(null);
   return (
     <>
@@ -200,11 +202,17 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                   : Math.max(0, weanedTarget - existingKits.length);
                 const weanedResult = weanedKitsResultByBreedingId[b.id];
                 const kindlingResult = kindlingKitsResultByBreedingId[b.id];
+                const isHighlighted = highlightedBreedingId === b.id;
                 return (
                   <div
                     key={b.id}
+                    id={`breeding-record-${b.id}`}
                     ref={breedingVirtual.measureRowRef(rowIndex)}
-                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0"
+                    className={`py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0 transition-colors ${
+                      isHighlighted
+                        ? 'rounded-xl px-2.5 -mx-2.5 bg-[var(--workspace-sage)]/10 ring-2 ring-[var(--workspace-sage)]'
+                        : ''
+                    }`}
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="text-sm font-semibold">
@@ -357,6 +365,15 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           Compare This Litter
                         </button>
                       )}
+                      <button
+                        type="button"
+                        aria-label={`Edit pairing ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}
+                        onClick={() => editBreedingPairing(b)}
+                        className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
+                      >
+                        <Pencil className={SAGE_ICON} aria-hidden="true" />
+                        Edit
+                      </button>
                       <button
                         type="button"
                         aria-label={`Record births / counts for ${b.damName} and ${b.sireName}, bred ${formatReadableDate(b.bredDateIso)}`}

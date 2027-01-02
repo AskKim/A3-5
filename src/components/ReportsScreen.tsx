@@ -17,7 +17,7 @@
 import { useMemo } from 'react';
 import { isModulePanelOn } from '@app/ModuleHider';
 import { RotateCcw } from 'lucide-react';
-import { PrintPreviewModal } from './PrintPreviewModal';
+import { LazyPrintPreviewModal } from './LazyPrintPreviewModal';
 import { REPORT_AUDIENCE_FILTERS, ReportAudienceFilter } from '../domain/reportGenerators';
 import { ReportsDirectory } from './reportsScreen/ReportsDirectory';
 import { buildLossTrendSummary } from '../domain/lossTrendSummary';
@@ -58,11 +58,11 @@ export function ReportsScreen(props: ReportsScreenProps) {
           <div className="space-y-1">
             <h1
               id="page-title"
-              className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
+              className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-balance"
             >
               Reports
             </h1>
-            <p className="text-base text-[var(--workspace-muted)]">
+            <p className="text-xs text-[var(--workspace-muted)]">
               {state.selectedSpeciesProfile ? (
                 <>
                   <span>{state.selectedSpeciesProfile.name} Only</span>
@@ -193,7 +193,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
             <div className="flex-1 min-w-[180px]">
               <label
                 htmlFor="report-audience-filter"
-                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Sex &amp; Age Filter
               </label>
@@ -214,7 +214,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
             <div className="min-w-[150px]">
               <label
                 htmlFor="report-category-filter"
-                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 Category
               </label>
@@ -235,7 +235,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-from"
-                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 From Date
               </label>
@@ -251,7 +251,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
             <div className="min-w-[140px]">
               <label
                 htmlFor="report-date-to"
-                className="block text-base font-medium text-[var(--workspace-muted)] mb-1"
+                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
                 To Date
               </label>
@@ -280,7 +280,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
         {state.isInvertedDateRange && (
           <div
             role="status"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
           >
             <span>
               <strong>From Date</strong> (<span className="font-mono">{state.dateFromIso}</span>) is after{' '}
@@ -314,7 +314,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
         <div
           id="report-csv-error"
           role="alert"
-          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-base flex flex-wrap items-center justify-between gap-2"
+          className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs flex flex-wrap items-center justify-between gap-2"
         >
           <span className="font-medium">{state.csvError}</span>
           <button
@@ -406,7 +406,7 @@ export function ReportsScreen(props: ReportsScreenProps) {
       )}
 
       {state.printPreview && (
-        <PrintPreviewModal
+        <LazyPrintPreviewModal
           title={state.printPreview.title}
           filename={state.printPreview.filename}
           htmlContent={state.printPreview.html}

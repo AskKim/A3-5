@@ -20,8 +20,8 @@ import type { Animal } from '../../domain/models';
 import { countSpeciesRecordBreakdown } from '../../domain/models';
 import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
 
-import { computeBatchPrintPageCount, type BatchPrintOptions } from '../../domain/batchPrint';
-import { generateThermalCageCardHtml, type BinderOptions } from '../../domain/syncAndExports';
+import type { BatchPrintOptions } from '../../domain/batchPrint';
+import type { BinderOptions } from '../../domain/syncAndExports';
 import {
   loadThermalLabelPreset,
   resolveThermalPresetOptions,
@@ -37,6 +37,22 @@ import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import type { buildFacilityBoardModel } from '@askkim/cages/facilityBoard';
 import type { todayDateIso } from '../../domain/models';
 
+const FacilityPenBoard = retryableLazyNamedRoute<
+  ComponentProps<typeof import('../FacilityPenBoard')['FacilityPenBoard']>
+>(() => import('../FacilityPenBoard'), 'FacilityPenBoard', 'Facility pen board');
+
+const PrintPreviewModal = retryableLazyNamedRoute<
+  ComponentProps<typeof import('../PrintPreviewModal')['PrintPreviewModal']>
+>(() => import('../PrintPreviewModal'), 'PrintPreviewModal', 'Print preview');
+
+const SpeciesEditorModal = retryableLazyNamedRoute<
+  ComponentProps<typeof import('../SpeciesEditorModal')['SpeciesEditorModal']>
+>(() => import('../SpeciesEditorModal'), 'SpeciesEditorModal', 'Species editor');
+
+const SpeciesMigrationModal = retryableLazyNamedRoute<
+  ComponentProps<typeof import('../SpeciesMigrationModal')['SpeciesMigrationModal']>
+>(() => import('../SpeciesMigrationModal'), 'SpeciesMigrationModal', 'Species migration');
+
 /** The cage-card preview held while its print dialog is open. */
 type CageCardPrintState = {
   animals: Animal[];
@@ -51,6 +67,7 @@ type CageCardPreviewDocument = {
   title: string;
   filename: string;
   html: string;
+  batchPageCount?: number;
 };
 
 /** Every value the extracted settings section and overlays read from the screen. */
@@ -477,65 +494,77 @@ export function SpeciesDashboardSettingsSection({
       )}
 
       {showSpeciesConfigModal && (
-        <SpeciesEditorModal
-          initialProfile={speciesProfile}
-          existingNames={existingSpeciesNames}
-          recordCount={totalRecordCount}
-          speciesAnimals={animals}
-          onSave={store.saveSpeciesProfile}
-          onDelete={store.deleteSpeciesProfile}
-          onDownloadTimestampedBackup={(name) =>
-            store.exportTimestampedSpeciesBackup(name, 'pre-remove-species')
-          }
-          initialCalendarCode={
-            speciesProfile ? speciesCodeFor(calendarImportSettings, speciesProfile.name) : ''
-          }
-          calendarCodeOwner={(code, speciesName) =>
-            speciesClaimingCode(calendarImportSettings, code, speciesName)
-          }
-          onSaveCalendarCode={(speciesName, code) => {
-            void store.updateSettings(
-              {
-                calendarImport: withSpeciesCalendarCode(
-                  settings.calendarImport,
-                  speciesName,
-                  code
-                ),
-              },
-              { silent: true }
-            );
-          }}
-          onClose={() => setShowSpeciesConfigModal(false)}
-        />
+        <InlineChunkBoundary label="the species editor">
+          <Suspense fallback={null}>
+            <SpeciesEditorModal
+              initialProfile={speciesProfile}
+              existingNames={existingSpeciesNames}
+              recordCount={totalRecordCount}
+              speciesAnimals={animals}
+              onSave={store.saveSpeciesProfile}
+              onDelete={store.deleteSpeciesProfile}
+              onDownloadTimestampedBackup={(name) =>
+                store.exportTimestampedSpeciesBackup(name, 'pre-remove-species')
+              }
+              initialCalendarCode={
+                speciesProfile ? speciesCodeFor(calendarImportSettings, speciesProfile.name) : ''
+              }
+              calendarCodeOwner={(code, speciesName) =>
+                speciesClaimingCode(calendarImportSettings, code, speciesName)
+              }
+              onSaveCalendarCode={(speciesName, code) => {
+                void store.updateSettings(
+                  {
+                    calendarImport: withSpeciesCalendarCode(
+                      settings.calendarImport,
+                      speciesName,
+                      code
+                    ),
+                  },
+                  { silent: true }
+                );
+              }}
+              onClose={() => setShowSpeciesConfigModal(false)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
 
       {showBulkMigrateModal && (
-        <SpeciesMigrationModal
-          snapshot={snapshot}
-          sourceSpecies={speciesProfile.name}
-          directAnimalIds={animals.map((a) => a.id)}
-          mode="bulk-all"
-          onConfirmMigrate={onMigrateAnimalsSpecies}
-          onClose={() => setShowBulkMigrateModal(false)}
-        />
+        <InlineChunkBoundary label="the species migration dialog">
+          <Suspense fallback={null}>
+            <SpeciesMigrationModal
+              snapshot={snapshot}
+              sourceSpecies={speciesProfile.name}
+              directAnimalIds={animals.map((a) => a.id)}
+              mode="bulk-all"
+              onConfirmMigrate={onMigrateAnimalsSpecies}
+              onClose={() => setShowBulkMigrateModal(false)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
 
       {showBinderPreview && openBinder && (
-        <PrintPreviewModal
-          title={`${speciesProfile.name} Binder`}
-          filename={binderFileName}
-          htmlContent={binderPreviewHtml}
-          binderPrintOptions={binderOptions}
-          onChangeBinderPrintOptions={setBinderOptions}
-          binderArchivedCount={activeData.archivedAnimals.length}
-          moduleBadgeId="binder"
-          headerNotice={
-            <p className={SHARED_CLASS_6}>
-              White-paper ink-safe layout &middot; Unset species preferences automatically inherit global App Settings ({settings.workspaceName || 'Pedigree'}).
-            </p>
-          }
-          onClose={() => setShowBinderPreview(false)}
-        />
+        <InlineChunkBoundary label="the binder print preview">
+          <Suspense fallback={null}>
+            <PrintPreviewModal
+              title={`${speciesProfile.name} Binder`}
+              filename={binderFileName}
+              htmlContent={binderPreviewHtml}
+              binderPrintOptions={binderOptions}
+              onChangeBinderPrintOptions={setBinderOptions}
+              binderArchivedCount={activeData.archivedAnimals.length}
+              moduleBadgeId="binder"
+              headerNotice={
+                <p className={SHARED_CLASS_6}>
+                  White-paper ink-safe layout &middot; Unset species preferences automatically inherit global App Settings ({settings.workspaceName || 'Pedigree'}).
+                </p>
+              }
+              onClose={() => setShowBinderPreview(false)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
       <SaveFailureNotice scope="settings" />
     </section>
@@ -619,123 +648,147 @@ export function SpeciesDashboardOverlays({ deps }: { deps: SpeciesDashboardOverl
       }
     }
   };
+  const [presetSingleCardHtml, setPresetSingleCardHtml] = useState<string | null>(null);
+  const singleCardAnimal =
+    cageCardPreviewDoc?.mode === 'single' ? cageCardPrintState?.animals[0] ?? null : null;
+
+  useEffect(() => {
+    if (!singleCardAnimal || !thermalLabelPreset) {
+      setPresetSingleCardHtml(null);
+      return;
+    }
+    let cancelled = false;
+    const presetOpts = resolveThermalPresetOptions(thermalLabelPreset, singleCardQrAllowed);
+    void import('../../domain/syncAndExports').then((mod) => {
+      if (cancelled) return;
+      setPresetSingleCardHtml(
+        mod.generateThermalCageCardHtml(
+          singleCardAnimal,
+          animals,
+          snapshot.speciesProfiles,
+          settings,
+          {
+            ...presetOpts,
+            includeQrCode: singleCardQrAllowed && Boolean(presetOpts.includeQrCode),
+            appBaseUrl: singleCardAppBaseUrl,
+          }
+        )
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    singleCardAnimal,
+    thermalLabelPreset,
+    singleCardQrAllowed,
+    animals,
+    snapshot.speciesProfiles,
+    settings,
+    singleCardAppBaseUrl,
+  ]);
+
   return (
     <>
       {/* Full-Screen Hutch-Row & Facility Pen Board Modal */}
       {isAppRouteEnabled('cages') && showFullFacilityBoard && (
-        <FacilityPenBoard
-          fullScreen
-          onCloseFullScreen={() => setShowFullFacilityBoard(false)}
-          speciesProfile={speciesProfile}
-          cages={cages}
-          animals={animals}
-          assignableAnimals={assignableAnimals}
-          boardModel={facilityBoardModel}
-          highlightedCageId={highlightedCageId}
-          onClearHighlightedCage={() => store.setHighlightedCageId(null)}
-          onOpenAnimal={(animalId) => {
-            setShowFullFacilityBoard(false);
-            onOpenAnimal(animalId);
-          }}
-          onSaveCage={store.saveCage}
-          onDeleteCage={store.deleteCage}
-          onAssignAnimalToCage={store.assignAnimalToCage}
-          onSaveTask={store.saveTask}
-          onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
-          feedBatches={feedBatches}
-          onOpenFeedLedger={() => {
-            setShowFullFacilityBoard(false);
-            onNavigate('feed');
-          }}
-          feedEnabled={isAppRouteEnabled('feed')}
-          cageCardsEnabled={isAppRouteEnabled('cage-cards')}
-          qrCodesEnabled={isAppRouteEnabled('qr-codes')}
-          tasksEnabled={isAppRouteEnabled('tasks')}
-        />
+        <InlineChunkBoundary label="the facility pen board">
+          <Suspense fallback={null}>
+            <FacilityPenBoard
+              fullScreen
+              onCloseFullScreen={() => setShowFullFacilityBoard(false)}
+              speciesProfile={speciesProfile}
+              cages={cages}
+              animals={animals}
+              assignableAnimals={assignableAnimals}
+              boardModel={facilityBoardModel}
+              highlightedCageId={highlightedCageId}
+              onClearHighlightedCage={() => store.setHighlightedCageId(null)}
+              onOpenAnimal={(animalId) => {
+                setShowFullFacilityBoard(false);
+                onOpenAnimal(animalId);
+              }}
+              onSaveCage={store.saveCage}
+              onDeleteCage={store.deleteCage}
+              onAssignAnimalToCage={store.assignAnimalToCage}
+              onSaveTask={store.saveTask}
+              onPrintCageCardsForAnimals={handlePrintCageCardsForAnimals}
+              feedBatches={feedBatches}
+              onOpenFeedLedger={() => {
+                setShowFullFacilityBoard(false);
+                onNavigate('feed');
+              }}
+              feedEnabled={isAppRouteEnabled('feed')}
+              cageCardsEnabled={isAppRouteEnabled('cage-cards')}
+              qrCodesEnabled={isAppRouteEnabled('qr-codes')}
+              tasksEnabled={isAppRouteEnabled('tasks')}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
 
       {/* Cage Card Print Preview (plain or QR-coded: single thermal card or 8-up batch sheet) */}
       {cageCardPreviewDoc && (
-        <PrintPreviewModal
-          title={cageCardPreviewDoc.title}
-          filename={cageCardPreviewDoc.filename}
-          htmlContent={
-            cageCardPreviewDoc.mode === 'single' &&
-            thermalLabelPreset &&
-            cageCardPrintState?.animals[0]
-              ? (() => {
-                  const presetOpts = resolveThermalPresetOptions(
-                    thermalLabelPreset,
-                    singleCardQrAllowed
-                  );
-                  return generateThermalCageCardHtml(
-                    cageCardPrintState.animals[0],
-                    animals,
-                    snapshot.speciesProfiles,
-                    settings,
-                    {
-                      ...presetOpts,
-                      includeQrCode:
-                        singleCardQrAllowed && Boolean(presetOpts.includeQrCode),
-                      appBaseUrl: singleCardAppBaseUrl,
-                    }
-                  );
-                })()
-              : cageCardPreviewDoc.html
-          }
-          includeCageCardQr={
-            cageCardPreviewDoc.mode === 'single' && qrCodesEnabled
-              ? thermalLabelPreset
-                ? singleCardQrAllowed &&
-                  Boolean(
-                    resolveThermalPresetOptions(thermalLabelPreset, singleCardQrAllowed)
-                      .includeQrCode
-                  )
-                : includeSingleCardQr
-              : undefined
-          }
-          onToggleIncludeCageCardQr={
-            cageCardPreviewDoc.mode === 'single' && qrCodesEnabled
-              ? handleToggleSingleCardQr
-              : undefined
-          }
-          batchPrintOptions={
-            cageCardPreviewDoc.mode === 'batch' ? cageBatchPrintOptions : undefined
-          }
-          onChangeBatchPrintOptions={
-            cageCardPreviewDoc.mode === 'batch' ? setCageBatchPrintOptions : undefined
-          }
-          batchAnimalCount={
-            cageCardPreviewDoc.mode === 'batch' ? cageCardPrintState?.animals.length : undefined
-          }
-          batchPageCount={
-            cageCardPreviewDoc.mode === 'batch'
-              ? computeBatchPrintPageCount(
-                  cageCardPrintState?.animals.length ?? 0,
-                  cageBatchPrintOptions
-                )
-              : undefined
-          }
-          extraToolbarContent={
-            cageCardPreviewDoc.mode === 'single' ? (
-              <ThermalLabelPresetChips
-                selectedPreset={thermalLabelPreset}
-                qrAllowed={singleCardQrAllowed}
-                showQrPreset={qrCodesEnabled}
-                onSelectPreset={handleSelectThermalPreset}
-              />
-            ) : undefined
-          }
-          headerNotice={
-            cageCardPreviewDoc.withQr ? (
-              <p className={SHARED_CLASS_6}>
-                Scanning any printed QR code with a phone camera opens that animal&apos;s local
-                profile directly in this PWA.
-              </p>
-            ) : undefined
-          }
-          onClose={() => setCageCardPrintState(null)}
-        />
+        <InlineChunkBoundary label="the cage card print preview">
+          <Suspense fallback={null}>
+            <PrintPreviewModal
+              title={cageCardPreviewDoc.title}
+              filename={cageCardPreviewDoc.filename}
+              htmlContent={
+                cageCardPreviewDoc.mode === 'single' && thermalLabelPreset && presetSingleCardHtml
+                  ? presetSingleCardHtml
+                  : cageCardPreviewDoc.html
+              }
+              includeCageCardQr={
+                cageCardPreviewDoc.mode === 'single' && qrCodesEnabled
+                  ? thermalLabelPreset
+                    ? singleCardQrAllowed &&
+                      Boolean(
+                        resolveThermalPresetOptions(thermalLabelPreset, singleCardQrAllowed)
+                          .includeQrCode
+                      )
+                    : includeSingleCardQr
+                  : undefined
+              }
+              onToggleIncludeCageCardQr={
+                cageCardPreviewDoc.mode === 'single' && qrCodesEnabled
+                  ? handleToggleSingleCardQr
+                  : undefined
+              }
+              batchPrintOptions={
+                cageCardPreviewDoc.mode === 'batch' ? cageBatchPrintOptions : undefined
+              }
+              onChangeBatchPrintOptions={
+                cageCardPreviewDoc.mode === 'batch' ? setCageBatchPrintOptions : undefined
+              }
+              batchAnimalCount={
+                cageCardPreviewDoc.mode === 'batch' ? cageCardPrintState?.animals.length : undefined
+              }
+              batchPageCount={
+                cageCardPreviewDoc.mode === 'batch' ? cageCardPreviewDoc.batchPageCount : undefined
+              }
+              extraToolbarContent={
+                cageCardPreviewDoc.mode === 'single' ? (
+                  <ThermalLabelPresetChips
+                    selectedPreset={thermalLabelPreset}
+                    qrAllowed={singleCardQrAllowed}
+                    showQrPreset={qrCodesEnabled}
+                    onSelectPreset={handleSelectThermalPreset}
+                  />
+                ) : undefined
+              }
+              headerNotice={
+                cageCardPreviewDoc.withQr ? (
+                  <p className={SHARED_CLASS_6}>
+                    Scanning any printed QR code with a phone camera opens that animal&apos;s local
+                    profile directly in this PWA.
+                  </p>
+                ) : undefined
+              }
+              onClose={() => setCageCardPrintState(null)}
+            />
+          </Suspense>
+        </InlineChunkBoundary>
       )}
 
     </>

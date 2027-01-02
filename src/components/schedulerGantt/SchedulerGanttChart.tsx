@@ -84,7 +84,7 @@ export function renderSchedulerGanttChart(p: SchedulerGanttChartProps): React.Re
                         : 'text-[var(--workspace-muted)]'
                     }`}
                   >
-                    <div className="text-[9px] uppercase tracking-wider">{day.weekdayShort}</div>
+                    <div className="text-[11px] uppercase tracking-wider">{day.weekdayShort}</div>
                     <div className="font-mono text-[11px] tabular-nums">{day.dayOfMonth}</div>
                   </div>
                 ))}
@@ -101,7 +101,7 @@ export function renderSchedulerGanttChart(p: SchedulerGanttChartProps): React.Re
                       <div className="text-xs font-semibold text-[var(--workspace-ink)] truncate">
                         {lane.label}
                       </div>
-                      <div className="text-[10px] text-[var(--workspace-muted)] truncate">
+                      <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                         {lane.subtitle}
                       </div>
                       {lane.linkedAnimalId && (
@@ -110,7 +110,7 @@ export function renderSchedulerGanttChart(p: SchedulerGanttChartProps): React.Re
                           onClick={() => {
                             if (lane.linkedAnimalId) onOpenAnimal(lane.linkedAnimalId);
                           }}
-                          className="text-[10px] text-[var(--workspace-sage)] underline text-left mt-0.5 truncate"
+                          className="text-[11px] text-[var(--workspace-sage)] underline text-left mt-0.5 truncate"
                         >
                           Open animal
                         </button>
@@ -239,7 +239,7 @@ export function renderSchedulerGanttChart(p: SchedulerGanttChartProps): React.Re
                                 />
                                 <span className="truncate flex-1">{title}</span>
                                 {bar.escalation.isEscalated && (
-                                  <span className="font-mono text-[9px] font-bold uppercase shrink-0">
+                                  <span className="font-mono text-[11px] font-bold uppercase shrink-0">
                                     !
                                   </span>
                                 )}

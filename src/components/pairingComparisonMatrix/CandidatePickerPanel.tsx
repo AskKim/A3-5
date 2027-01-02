@@ -169,10 +169,10 @@ export function CandidatePickerPanel({
                         </span>
                         <span>{cand.name}</span>
                         {cand.tattoo && (
-                          <span className="font-mono text-[10px] opacity-80">({cand.tattoo})</span>
+                          <span className="font-mono text-[11px] opacity-80">({cand.tattoo})</span>
                         )}
                         {isAnimalArchived(cand) && (
-                          <span className="text-[10px] text-[var(--workspace-terracotta)]">[Arch]</span>
+                          <span className="text-[11px] text-[var(--workspace-terracotta)]">[Arch]</span>
                         )}
                       </button>
                     );

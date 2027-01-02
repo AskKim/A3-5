@@ -9,8 +9,10 @@
  */
 
 import { useRef, useState } from 'react';
+import { Download } from 'lucide-react';
 import { useAsyncSubmitLock } from '@utils/useAsyncSubmitLock';
 import { formatCountNoun, generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
+import { BREEDING_CSV_HEADERS } from '../../domain/csvExport';
 import {
   KINDLING_CSV_TOO_LARGE,
   planKindlingImport,
@@ -18,6 +20,7 @@ import {
 } from '../../domain/importers/kindlingCsvImport';
 import { MAX_CSV_TEXT_BYTES, validateUploadFileSize } from '../../domain/inputSanitization';
 import { isStorageFullError } from '@engine/storage/storageWatch';
+import { downloadTextFile } from '@utils/webFileActions';
 
 const KINDLING_SAVE_FAILURE =
   'Could not save the imported rows; nothing was changed, so try again.';
@@ -55,11 +58,14 @@ export function KindlingCsvImportCard({
   breedings,
   onSave,
   onOpenRecoveryBackups,
+  embedded = false,
 }: {
   animals: Animal[];
   breedings: BreedingRecord[];
   onSave: (records: BreedingRecord[]) => Promise<void>;
   onOpenRecoveryBackups?: () => void;
+  /** When true, renders the controls directly inside a Hub section card instead of a collapsed <details>. */
+  embedded?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [result, setResult] = useState<KindlingImportResult | null>(null);
@@ -142,24 +148,47 @@ export function KindlingCsvImportCard({
     }
   };
 
-  const fileLabel = busy ? 'Reading the file...' : 'Choose Litter Records Spreadsheet';
-  return (
-    <details className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-4 py-3">
-      <summary className="cursor-pointer text-sm font-semibold min-h-[44px] leading-6">
-        Import Litter Records Spreadsheet (CSV)
-      </summary>
-      <div className="space-y-2 pt-2">
-        <p className="text-[11px] text-[var(--workspace-muted)]">
-          Load the Litter Records Spreadsheet from Exporters. Both parents must already be in the herd.
+  const handleDownloadTemplate = () => {
+    void downloadTextFile(
+      'litter-records-template.csv',
+      `\uFEFF${BREEDING_CSV_HEADERS}\r\n`,
+      'text/csv;charset=utf-8'
+    );
+  };
+
+  const fileLabel = busy ? 'Reading the file...' : 'Choose Litter Records CSV';
+  const body = (
+    <>
+      <div className="space-y-2">
+        <p className="text-xs text-[var(--workspace-muted)]">
+          Import multiple breedings and litter outcomes from a spreadsheet. Both parents must
+          already be in the herd (matched by name or ear tag). Download the blank template below,
+          or re-import a Litter Records Spreadsheet exported from Exporters.
         </p>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => inputRef.current?.click()}
-          className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--workspace-border)] px-3 py-1.5 text-xs font-medium hover:opacity-80"
-        >
-          {fileLabel}
-        </button>
+        <p className="text-[11px] text-[var(--workspace-muted)]">
+          Required columns: <strong className="text-[var(--workspace-ink)]">Dam</strong>,{' '}
+          <strong className="text-[var(--workspace-ink)]">Sire</strong>. Optional: Species,
+          Bred_Date, Due_Date, Kindling_Date, Status, Live_Born, Stillborn, Fostered, Weaned,
+          Notes, and scan/palpation fields.
+        </p>
+        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => inputRef.current?.click()}
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-3.5 py-1.5 text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-60"
+          >
+            {fileLabel}
+          </button>
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-1.5 text-xs font-medium hover:bg-[var(--workspace-subtle)]"
+          >
+            <Download className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <span>Download Blank Template (.CSV)</span>
+          </button>
+        </div>
         <input
           ref={inputRef}
           type="file"
@@ -252,6 +281,19 @@ export function KindlingCsvImportCard({
           )}
         </div>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return <div className="space-y-2">{body}</div>;
+  }
+
+  return (
+    <details className="rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-4 py-3">
+      <summary className="cursor-pointer text-sm font-semibold min-h-[44px] leading-6">
+        Import Litter Records Spreadsheet (CSV)
+      </summary>
+      <div className="pt-2">{body}</div>
     </details>
   );
 }

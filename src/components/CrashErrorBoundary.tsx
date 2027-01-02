@@ -15,11 +15,13 @@
 import {
   AlertTriangle,
   Archive,
+  ChevronDown,
   Download,
   Mail,
   RefreshCw,
   RotateCcw,
   Share2,
+  ShieldCheck,
 } from 'lucide-react';
 import React from 'react';
 
@@ -347,39 +349,129 @@ export class CrashErrorBoundary extends React.Component<
 
     return (
       <main className={`min-h-screen ${CN0} text-(--workspace-ink,#241e18) flex ${CN3} justify-center p-4 sm:p-6`}>
-        <div className={`max-w-xl w-full bg-(--workspace-surface,#faf5eb) border ${CL0} rounded-2xl p-6 space-y-5 shadow-sm`}>
-          <div className="flex items-start gap-3">
-            <div className={`w-10 h-10 rounded-xl bg-(--workspace-terracotta-tint,#f5e1d5) border border-(--workspace-terracotta,#a64826) flex ${CN3} justify-center shrink-0`}>
+        <div className={`max-w-xl w-full min-w-0 bg-(--workspace-surface,#faf5eb) border ${CL0} rounded-2xl p-5 sm:p-6 space-y-5 shadow-sm overflow-hidden`}>
+          <div className="flex items-start gap-3 min-w-0">
+            <div className={`w-11 h-11 rounded-xl bg-(--workspace-terracotta-tint,#f5e1d5) border border-(--workspace-terracotta,#a64826) flex ${CN3} justify-center shrink-0`}>
               <AlertTriangle
                 className="w-5 h-5 text-(--workspace-terracotta,#a64826)"
                 aria-hidden="true"
               />
             </div>
-            <div className="space-y-1 min-w-0">
-              <h1 className={`font-display text-xl ${CN2}`}>
+            <div className="space-y-1.5 min-w-0">
+              <h1 className={`font-display text-xl ${CN2} leading-snug text-(--workspace-ink,#241e18)`}>
                 Something interrupted this screen
               </h1>
-              <p className={`text-xs ${CL1}`}>
-                Your saved herd and photos stay safe on this device.              </p>
+              <p className={`text-sm leading-relaxed ${CL1}`}>
+                {error
+                  ? 'Start with Reload App below — that clears this most of the time.'
+                  : 'An unexpected problem paused this screen. Reloading usually fixes it.'}
+              </p>
             </div>
           </div>
 
-          <div className={`p-3.5 rounded-xl ${CN0} border ${CL0} space-y-2 text-xs`}>
-            <div className={`font-mono ${CN2} text-(--workspace-danger,#b5382b) break-words`}>
-              {error ? 'This screen stopped. Reload the page to continue.' : 'Unexpected application error'}
+          <div className={`flex items-start gap-2.5 rounded-xl ${CN0} border ${CL0} px-3.5 py-3`}>
+            <ShieldCheck
+              className="w-5 h-5 text-(--workspace-sage,#2d5e3f) shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <p className="text-sm font-medium leading-snug text-(--workspace-ink,#241e18)">
+              Your saved herd and photos are safe on this device. Nothing has been deleted.
+            </p>
+          </div>
+
+          {memoryFault && (
+            <p className={`rounded-xl bg-(--workspace-terracotta-tint,#f5e1d5) border border-(--workspace-terracotta,#a64826) px-3.5 py-2.5 text-sm text-(--workspace-ink,#241e18)`}>
+              Your device is low on memory, so photos stay off for now. Closing other browser tabs helps.
+            </p>
+          )}
+
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                getDiagnosticsPort().markCleanSessionExit();
+                window.location.reload();
+              }}
+              className={`w-full min-h-12 px-4 py-3 rounded-xl ${SAGE} text-sm ${CN2} inline-flex ${CN3} justify-center gap-2`}
+            >
+              <RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true" />
+              Reload App
+            </button>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  this.setState({
+                    hasError: false,
+                    error: null,
+                    componentStack: '',
+                    feedback: null,
+                  })
+                }
+                className={`w-full min-h-11 px-3.5 py-2.5 rounded-xl border ${CL0} ${CN0} text-left`}
+              >
+                <span className={`flex ${CN3} gap-1.5 text-sm ${CN2} text-(--workspace-ink,#241e18)`}>
+                  <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  Try Recovering Screen
+                </span>
+                <span className={`block text-xs ${CL1} mt-0.5`}>
+                  Reopen without reloading
+                </span>
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  const showOffline = () =>
+                    this.setState({ busy: false, feedback: CRASH_RESET_OFFLINE_MESSAGE });
+                  if (isNavigatorOffline()) {
+                    showOffline();
+                    return;
+                  }
+                  this.setState({ busy: true, feedback: null });
+                  try {
+                    await purgeStaleBrowserCaches();
+                  } finally {
+                    if (isNavigatorOffline()) {
+                      showOffline();
+                    } else {
+                      getDiagnosticsPort().markCleanSessionExit();
+                      try {
+                        window.location.href = `${window.location.pathname}?emergency_reset=true`;
+                      } catch {
+                        // Navigation can fail while the network is gone; keep the card up with the sentence.
+                        showOffline();
+                      }
+                    }
+                  }
+                }}
+                className={`w-full min-h-11 px-3.5 py-2.5 rounded-xl border ${CL0} ${CN0} text-left ${CN1}`}
+              >
+                <span className={`block text-sm ${CN2} text-(--workspace-ink,#241e18)`}>
+                  Clear Cache and Reset
+                </span>
+                <span className={`block text-xs ${CL1} mt-0.5`}>
+                  Refreshes app files; keeps records
+                </span>
+              </button>
             </div>
-            {memoryFault && (
-              <p className={`text-[11px] ${CL1}`}>
-                Low memory. Photos stay off. Close other tabs.              </p>
-            )}
+          </div>
+
+          <div className="min-w-0">
             <button
               type="button"
               aria-expanded={showDetails}
               aria-controls="crash-technical-details"
               onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
-              className={`min-h-11 sm:min-h-7 py-1 underline text-[11px] ${CL1} inline-flex ${CN3}`}
+              className={`min-h-10 w-full px-3 py-2 rounded-xl border ${CL0} text-xs font-medium ${CL1} inline-flex ${CN3} justify-between gap-2`}
             >
-              {showDetails ? 'Hide technical details' : 'Show technical details'}
+              <span>{showDetails ? 'Hide technical details' : 'Show technical details (for support)'}</span>
+              <ChevronDown
+                className={`w-4 h-4 shrink-0 transition-transform ${showDetails ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
             </button>
             {showDetails && (
               <pre
@@ -387,9 +479,10 @@ export class CrashErrorBoundary extends React.Component<
                 role="region"
                 tabIndex={0}
                 aria-label="Technical crash details"
-                className="mt-2 p-2.5 rounded-lg bg-black/5 text-[10px] font-mono overflow-x-auto max-h-44 whitespace-pre-wrap break-words"
+                className={`mt-2 p-3 rounded-lg ${CN0} border ${CL0} text-xs font-mono text-(--workspace-ink,#241e18) overflow-x-auto max-h-48 whitespace-pre-wrap break-all`}
               >
-                {[error?.stack, componentStack].filter(Boolean).join('\n\n')}
+                {[error?.message, error?.stack, componentStack].filter(Boolean).join('\n\n') ||
+                  'No extra technical details were captured.'}
               </pre>
             )}
           </div>
@@ -456,14 +549,15 @@ export class CrashErrorBoundary extends React.Component<
           <InlineChunkBoundary
             label="the developer rescue links"
             fallback={() => (
-              <p className="text-xs space-y-1">
+              <p className={`text-xs leading-relaxed ${CL1}`}>
+                Still stuck?{' '}
                 <a
                   href={routeHrefFor('development', import.meta.env.BASE_URL || '/')}
-                  className="underline font-semibold inline-flex min-h-11 items-center"
+                  className="underline font-semibold text-(--workspace-ink,#241e18)"
                 >
                   Open the Developer page
-                </a>{' '}
-                — the extra rescue links did not load. Reload the app to try again.
+                </a>
+                . Extra rescue links did not load until you reload.
               </p>
             )}
           >
@@ -473,17 +567,24 @@ export class CrashErrorBoundary extends React.Component<
           </InlineChunkBoundary>
 
           <div className={`border-t ${CL0} pt-4 space-y-3`}>
-            <div className={`text-xs ${CN2}`}>
-              Crash Report            </div>
-            <p className="text-[11px] opacity-80">
-              Records and photos are added only if you tick below.
-            </p>
+            <div className="space-y-1">
+              <h2 className={`text-sm ${CN2} text-(--workspace-ink,#241e18)`}>
+                Crash Report (optional)
+              </h2>
+              <p className={`text-xs ${CL1}`}>
+                Only needed if reloading did not fix it. Your records and photos are never added unless you tick the boxes below.
+              </p>
+            </div>
 
             <KeeperActionField />
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-              <label htmlFor="crash-recipient-email" className={`${CL1} shrink-0`}>
-                Recipient Email:              </label>
+            <div className="space-y-1 text-xs">
+              <label
+                htmlFor="crash-recipient-email"
+                className="block font-semibold text-(--workspace-ink,#241e18)"
+              >
+                Support email (optional)
+              </label>
               <input
                 id="crash-recipient-email"
                 name="crash-recipient-manual"
@@ -495,12 +596,13 @@ export class CrashErrorBoundary extends React.Component<
                 onChange={(e) => {
                   this.setState({ recipientEmail: e.target.value });
                 }}
-                placeholder="Optional"
-                className={`flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg ${CN0} border ${CL0} font-mono text-xs`}              />
+                placeholder="name@example.com"
+                className={`w-full min-h-11 px-3 py-2 rounded-lg ${CN0} border ${CL0} text-sm text-(--workspace-ink,#241e18) placeholder:text-(--workspace-muted,#63584a)`}
+              />
             </div>
 
-            <div className="space-y-1.5 text-xs">
-              <label className={`flex ${CN3} gap-2 cursor-pointer`}>
+            <div className="space-y-1 text-xs text-(--workspace-ink,#241e18)">
+              <label className={`flex ${CN3} gap-2.5 min-h-10 cursor-pointer`}>
                 <input
                   type="checkbox"
                   checked={includeData}
@@ -513,29 +615,27 @@ export class CrashErrorBoundary extends React.Component<
                   }}
                 />
                 <span>
-                  Include a copy of my offline herd — optional, off by default
+                  Include a copy of my offline herd (optional, off by default)
                 </span>
               </label>
               {includeData && (
-                <label className={`flex ${CN3} gap-2 cursor-pointer pl-5 ${CL1}`}>
+                <label className={`flex ${CN3} gap-2.5 min-h-10 cursor-pointer pl-6 ${CL1}`}>
                   <input
                     type="checkbox"
                     checked={includePhotos}
                     onChange={(e) => this.setState({ includePhotos: e.target.checked })}
                   />
-                  <span>
-                    Include animal photos
-                  </span>
+                  <span>Include animal photos</span>
                 </label>
               )}
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(true)}
-                className={`min-h-10 px-3.5 py-2 rounded-xl ${SAGE} text-xs ${CN2} inline-flex ${CN3} gap-1.5 ${CN1}`}
+                className={`min-h-11 px-3.5 py-2 rounded-xl ${SAGE} text-xs ${CN2} inline-flex ${CN3} justify-center gap-1.5 ${CN1}`}
               >
                 <Share2 className={ICON35} aria-hidden="true" />
                 {includeData ? 'Send Bug Report + Data (.ZIP)' : 'Send Bug Report (.ZIP)'}
@@ -545,7 +645,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(false)}
-                className={CB0}
+                className={`${CB0} min-h-11 justify-center`}
               >
                 <Archive className={ICON35} aria-hidden="true" />
                 Download Report (.ZIP)
@@ -555,7 +655,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleDownloadLogsTxt()}
-                className={CB0}
+                className={`${CB0} min-h-11 justify-center`}
               >
                 <Download className={ICON35} aria-hidden="true" />
                 Download Logs Only (.TXT)
@@ -566,7 +666,7 @@ export class CrashErrorBoundary extends React.Component<
               <div
                 role="status"
                 aria-live="polite"
-                className="p-2.5 rounded-xl bg-(--workspace-sage-tint,#dcebd9) border border-(--workspace-sage,#2d5e3f) text-xs space-y-2"
+                className="p-3 rounded-xl bg-(--workspace-sage-tint,#dcebd9) border border-(--workspace-sage,#2d5e3f) text-xs text-(--workspace-ink,#241e18) space-y-2"
               >
                 <div>{feedback}</div>
                 {mailtoHref && (

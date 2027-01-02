@@ -14,22 +14,59 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import type { CageAssignmentCapacityWarning } from '../../domain/alerts';
 import type { BatchPrintOptions } from '../../domain/batchPrint';
-import { buildDefaultBatchPrintOptions } from '../../domain/batchPrint';
 import type {
   Animal,
   HousingUnitType,
   TaskCategory,
   TaskPriority,
+  WorkspaceSettings,
   WorkspaceSnapshot,
 } from '../../domain/models';
-import {
-  buildBinderFileName,
-  buildDefaultBinderOptions,
-  generateSpeciesBinderHtml,
-  type BinderOptions,
-} from '../../domain/syncAndExports';
+import type { BinderOptions } from '../../domain/syncAndExports';
 import type { SpeciesDashboardStoreProps } from '../speciesDashboardStoreProps';
 import { useDefaultDateIso } from '../../hooks/useTodayDateIso';
+
+function createInitialBinderOptions(settings: WorkspaceSettings): BinderOptions {
+  const inheritedGen =
+    settings.defaultGenerations === 4 ||
+    settings.defaultGenerations === 5 ||
+    settings.defaultGenerations === 6
+      ? settings.defaultGenerations
+      : 3;
+  return {
+    colorMode: 'color',
+    includeArchived: false,
+    generations: inheritedGen,
+    includePhotos: true,
+    includeCoverAndSignature: true,
+    includeSpeciesOverview: true,
+    includeHealthAndLitters: true,
+    includeShowsAndKinship: true,
+    breederTransferNote: '',
+    preferThumbnails: false,
+  };
+}
+
+function createInitialCageBatchPrintOptions(settings: WorkspaceSettings): BatchPrintOptions {
+  const inheritedGen =
+    settings.defaultGenerations === 4 ||
+    settings.defaultGenerations === 5 ||
+    settings.defaultGenerations === 6
+      ? settings.defaultGenerations
+      : 3;
+  return {
+    layout: 'qr_cards',
+    generations: inheritedGen,
+    includePhotos: true,
+    showWeights: true,
+    showGenotypes: false,
+    showBreederFooter: true,
+    breederContactLine: '',
+    includeCutLines: true,
+    includeQrCodes: true,
+    photoCardPaperMode: 'letter_2up',
+  };
+}
 
 export function useSpeciesDashboardFormState(
   store: SpeciesDashboardStoreProps['store'],
@@ -66,16 +103,20 @@ export function useSpeciesDashboardFormState(
   const [showBulkMigrateModal, setShowBulkMigrateModal] = useState(false);
   const [showBinderPreview, setShowBinderPreview] = useState(false);
   const [binderOptions, setBinderOptions] = useState<BinderOptions>(() =>
-    buildDefaultBinderOptions(settings)
+    createInitialBinderOptions(settings)
   );
   const [hydratedBinderSnapshot, setHydratedBinderSnapshot] =
     useState<WorkspaceSnapshot | null>(null);
+  const [binderDoc, setBinderDoc] = useState<{ html: string; fileName: string }>({
+    html: '',
+    fileName: '',
+  });
   const [hubDeleteConfirm, setHubDeleteConfirm] = useState<
     'testing' | 'non-testing' | 'all' | 'remove-species' | null
   >(null);
 
   const openBinderPreview = () => {
-    setBinderOptions(buildDefaultBinderOptions(settings));
+    setBinderOptions(createInitialBinderOptions(settings));
     setShowBinderPreview(true);
   };
   // The printable binder is a modal, not a route, so the opener is its gate: `undefined` removes the
@@ -98,18 +139,29 @@ export function useSpeciesDashboardFormState(
     };
   }, [showBinderPreview, binderOptions.includePhotos, snapshot, speciesName, store.hydrateSnapshotForExport]);
 
-  const binderPreviewHtml = useMemo(() => {
-    if (!showBinderPreview) return '';
+  useEffect(() => {
+    if (!showBinderPreview) {
+      setBinderDoc((prev) => (prev.html || prev.fileName ? { html: '', fileName: '' } : prev));
+      return;
+    }
+    let cancelled = false;
     const effectiveSnapshot = binderOptions.includePhotos
       ? hydratedBinderSnapshot ?? snapshot
       : snapshot;
-    return generateSpeciesBinderHtml(effectiveSnapshot, speciesName, binderOptions);
-  }, [showBinderPreview, snapshot, hydratedBinderSnapshot, speciesName, binderOptions]);
+    void import('../../domain/syncAndExports').then((mod) => {
+      if (cancelled) return;
+      setBinderDoc({
+        html: mod.generateSpeciesBinderHtml(effectiveSnapshot, speciesName, binderOptions),
+        fileName: mod.buildBinderFileName(settings.workspaceName, speciesName),
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showBinderPreview, snapshot, hydratedBinderSnapshot, speciesName, binderOptions, settings.workspaceName]);
 
-  const binderFileName = useMemo(
-    () => buildBinderFileName(settings.workspaceName, speciesName),
-    [settings.workspaceName, speciesName]
-  );
+  const binderPreviewHtml = binderDoc.html;
+  const binderFileName = binderDoc.fileName;
 
   // Task form state
   const [taskTitle, setTaskTitle] = useState('');
@@ -152,11 +204,9 @@ export function useSpeciesDashboardFormState(
     withQr: boolean;
   } | null>(null);
   const [includeSingleCardQr, setIncludeSingleCardQr] = useState(true);
-  const [cageBatchPrintOptions, setCageBatchPrintOptions] = useState<BatchPrintOptions>(() => ({
-    ...buildDefaultBatchPrintOptions(settings),
-    layout: 'qr_cards',
-    includeQrCodes: true,
-  }));
+  const [cageBatchPrintOptions, setCageBatchPrintOptions] = useState<BatchPrintOptions>(() =>
+    createInitialCageBatchPrintOptions(settings)
+  );
 
   // Inline quick breeding checkoff state for Birth Check tasks
   const [activeBirthCheckoffTaskId, setActiveBirthCheckoffTaskId] = useState<string | null>(null);

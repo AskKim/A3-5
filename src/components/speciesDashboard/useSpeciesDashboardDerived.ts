@@ -80,9 +80,15 @@ export function useSpeciesDashboardDerived(
     return counts;
   }, [activeGestations, herdById, speciesProfile, tasks]);
 
-  const openTasksCount = countOpenTasks(tasks);
-  const upcomingShows = shows.filter((s) => !s.eventDateIso || s.eventDateIso >= today);
-  const attentionAlert = evaluateSpeciesNeedsAttentionAlert(animals, speciesProfile.name);
+  const openTasksCount = useMemo(() => countOpenTasks(tasks), [tasks]);
+  const upcomingShows = useMemo(
+    () => shows.filter((s) => !s.eventDateIso || s.eventDateIso >= today),
+    [shows, today]
+  );
+  const attentionAlert = useMemo(
+    () => evaluateSpeciesNeedsAttentionAlert(animals, speciesProfile.name),
+    [animals, speciesProfile.name]
+  );
   const cagesOccupancySummary = useMemo(
     () => evaluateSpeciesCagesOccupancy(cages, animals, speciesProfile.name),
     [cages, animals, speciesProfile.name]

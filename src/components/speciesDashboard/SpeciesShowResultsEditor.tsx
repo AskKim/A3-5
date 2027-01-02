@@ -84,16 +84,16 @@ export function SpeciesShowResultsEditor({
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="min-w-0">
-                            <span className="font-semibold text-base text-[var(--workspace-ink)]">
+                            <span className="font-semibold text-sm text-[var(--workspace-ink)]">
                               {animal ? `${animal.name} (${animal.tattoo || 'No ID'})` : animalId}
                             </span>
                             {animal && (
-                              <span className="text-base text-[var(--workspace-muted)] ml-2">
+                              <span className="text-xs text-[var(--workspace-muted)] ml-2">
                                 {animal.variety || animal.breed} · Current legs: {formatLegCount(legCountByAnimalId?.get(animal.id) ?? animal.legsCount)}
                               </span>
                             )}
                             {wEval?.isActive && (
-                              <span className="text-base font-semibold text-[var(--workspace-terracotta)] ml-2">
+                              <span className="text-sm font-semibold text-[var(--workspace-terracotta)] ml-2">
                                 Withdrawal Hold ({wEval.medicationSummary})
                               </span>
                             )}
@@ -103,7 +103,7 @@ export function SpeciesShowResultsEditor({
                             onClick={() =>
                               setShowAnimalIds((prev) => prev.filter((id) => id !== animalId))
                             }
-                            className="inline-flex items-center min-h-[44px] min-w-[44px] text-base text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] underline"
+                            className="inline-flex items-center min-h-[44px] min-w-[44px] text-xs text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] underline"
                           >
                             {SHOW_RESULTS_EDITOR_COPY.removeFromShowLabel}
                           </button>
@@ -149,7 +149,7 @@ export function SpeciesShowResultsEditor({
                                 aria-pressed={selected}
                                 title={opt.label}
                                 onClick={() => toggleAnimalShowAward(animalId, opt.code)}
-                                className={`min-h-[44px] min-w-[44px] px-2 py-0.5 rounded-lg border font-mono text-base font-semibold transition-colors ${
+                                className={`min-h-[44px] min-w-[44px] px-2 py-0.5 rounded-lg border font-mono text-xs font-semibold transition-colors ${
                                   selected
                                     ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] border-transparent'
                                     : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
@@ -165,7 +165,7 @@ export function SpeciesShowResultsEditor({
                           <div>
                             <label
                               htmlFor={`${baseId}-legs-${animalId}`}
-                              className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                              className="block text-xs text-[var(--workspace-muted)] mb-0.5"
                             >
                               {SHOW_RESULTS_EDITOR_COPY.legsEarnedLabel}
                             </label>
@@ -190,7 +190,7 @@ export function SpeciesShowResultsEditor({
                           <div>
                             <label
                               htmlFor={`${baseId}-pts-${animalId}`}
-                              className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                              className="block text-xs text-[var(--workspace-muted)] mb-0.5"
                             >
                               {SHOW_RESULTS_EDITOR_COPY.showPointsLabel}
                             </label>
@@ -217,7 +217,7 @@ export function SpeciesShowResultsEditor({
                           <div>
                             <label
                               htmlFor={`${baseId}-cert-${animalId}`}
-                              className="block text-base text-[var(--workspace-muted)] mb-0.5"
+                              className="block text-xs text-[var(--workspace-muted)] mb-0.5"
                             >
                               {SHOW_RESULTS_EDITOR_COPY.eLegCertLabel}
                             </label>
@@ -265,7 +265,7 @@ export function SpeciesShowResultsEditor({
                                 res.eLegAttachments.length >= MAX_SHOW_ELEG_ATTACHMENTS_PER_RESULT
                               }
                               onClick={() => eLegInputRefs.current[animalId]?.click()}
-                              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-base font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                              className="min-h-[44px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                             >
                               {isUploading ? (
                                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -339,9 +339,9 @@ export function SpeciesShowResultsEditor({
                                           ),
                                         }))
                                       }
-                                      className="w-full min-h-[44px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-base"
+                                      className="w-full min-h-[44px] px-2 py-0.5 rounded bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
                                     />
-                                    <div className="text-base text-[var(--workspace-muted)] font-mono truncate">
+                                    <div className="text-xs text-[var(--workspace-muted)] font-mono truncate">
                                       {att.width}×{att.height} ·{' '}
                                       {Math.max(1, Math.round(att.storedBytes / 1024))} KB
                                     </div>

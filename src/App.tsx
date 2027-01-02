@@ -36,6 +36,7 @@ import { PrimaryNav } from "./components/PrimaryNav";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { RouteHeading } from "./components/RouteHeading";
 import { EmptyWorkspaceNotice } from "./components/EmptyWorkspaceNotice";
+import { StartupRecoveryCard } from "./components/StartupRecoveryCard";
 import { routeHrefFor, staticFileHrefFor } from "./domain/routePaths";
 import { useVetDocsReminderShell } from "./app/vetDocsReminderShell";
 import { isSameSpecies } from "./domain/models";
@@ -495,10 +496,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         string,
         { route: WorkspaceRoute; label: string }
       > = {
-        h: { route: ROUTES.home, label: "All Species" },
+        h: { route: ROUTES.home, label: "Home" },
         d: { route: ROUTES.dashboard, label: "Dashboard" },
         r: { route: ROUTES.herd, label: "Herd" },
-        k: { route: ROUTES.bench, label: "Bench" },
+        k: { route: ROUTES.bench, label: "Clipboard" },
         b: { route: ROUTES.breeding, label: "Breeding" },
         p: { route: ROUTES.pedigree, label: "Pedigree" },
         f: { route: ROUTES.feed, label: "Feed Ledger" },
@@ -562,49 +563,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   if (!store.snapshot || !store.activeSpeciesData) {
     return (
       <main className={APP_CENTER_SHELL}>
-        <div className="max-w-md w-full bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl p-6 space-y-4">
-          <h1 className="font-display text-lg font-semibold">
-            Local Database Recovery Needed
-          </h1>
-          <p className="text-xs text-(--workspace-muted)">
-            {store.errorMessage ||
-              "The local offline database did not finish loading. You can reconnect or purge stale browser caches safely."}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => store.retryStartup()}
-              className="min-h-10 px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold"
-            >
-              Try again
-            </button>
-            <button
-              type="button"
-              disabled={reconnectDbLock.isSubmitting}
-              aria-busy={reconnectDbLock.isSubmitting}
-              onClick={() =>
-                void reconnectDbLock.runLocked(() =>
-                  store.resetDatabaseConnection(),
-                )
-              }
-              className="min-h-10 px-4 py-2 rounded-xl border border-(--workspace-border) text-xs font-medium disabled:opacity-60"
-            >
-              {reconnectDbLock.isSubmitting
-                ? "Reconnecting..."
-                : "Reconnect Database"}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                markCleanSessionExit();
-                window.location.reload();
-              }}
-              className="min-h-10 px-4 py-2 rounded-xl border border-(--workspace-border) text-xs font-medium"
-            >
-              Reload App
-            </button>
-          </div>
-        </div>
+        <StartupRecoveryCard
+          errorMessage={store.errorMessage}
+          isReconnecting={reconnectDbLock.isSubmitting}
+          onRetry={() => store.retryStartup()}
+          onReconnect={() =>
+            void reconnectDbLock.runLocked(() =>
+              store.resetDatabaseConnection(),
+            )
+          }
+          onReload={() => {
+            markCleanSessionExit();
+            window.location.reload();
+          }}
+        />
         <AsyncErrorToastHost
           onOpenDiagnostics={() => store.setRoute(ROUTES.development)}
           onOpenBackups={openHubDoor ? () => openHubDoor("backup") : undefined}
@@ -700,6 +672,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       setShowHerdSpeciesPicker(true);
       return;
     }
+    if (target === ROUTES.memo && route === ROUTES.home) {
+      store.openAllSpeciesMemo();
+      return;
+    }
     setRoute(target);
   };
 
@@ -711,7 +687,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     { route: ROUTES.home, key: "H", label: "Home" },
     { route: ROUTES.dashboard, key: "D", label: "Dashboard" },
     { route: ROUTES.herd, key: "R", label: "Herd" },
-    { route: ROUTES.bench, key: "K", label: "Bench" },
+    { route: ROUTES.bench, key: "K", label: "Clipboard" },
     { route: ROUTES.breeding, key: "B", label: "Breeding" },
     { route: ROUTES.pedigree, key: "P", label: "Pedigree" },
     { route: ROUTES.feed, key: "F", label: "Feed" },
@@ -938,7 +914,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {/* Page-level <h1> + route title/focus chrome for screens with no heading of their own */}
               <RouteHeading
                 route={route}
-                homeTitle={`${snapshot.settings.workspaceName || "My workspace"} — All Species`}
+                homeTitle={`${snapshot.settings.workspaceName || "My workspace"} — Home`}
               />
 
               {/* Offline Workspace Mode Banner on Mobile */}
@@ -1259,17 +1235,20 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 route !== ROUTES.importExport && (
                   <div
                     role="status"
-                    className={APP_TERRACOTTA_STACK_BANNER}
+                    className="w-full bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-3 py-2 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-2"
                   >
-                    <div className={FIELD_COL}>
+                    <div className="w-full md:w-auto md:min-w-0 md:flex-1 space-y-0.5">
                       <div className="font-semibold leading-snug">
                         {store.backupStatus.headline}
                       </div>
-                      <div className={MUTED_NOTE}>
+                      <div
+                        title={store.backupStatus.detail}
+                        className="text-[11px] leading-tight text-(--workspace-muted) line-clamp-1 sm:line-clamp-none"
+                      >
                         {store.backupStatus.detail}
                       </div>
                     </div>
-                    <div className={APP_FLEX_ACTION_ROW}>
+                    <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto md:shrink-0">
                       {store.opfsSupported && (
                         <button
                           type="button"
@@ -1282,7 +1261,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                               ),
                             )
                           }
-                          className="min-h-11 px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                          className="min-h-8 px-2.5 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                         >
                           {vaultBannerLock.isSubmitting
                             ? "Saving..."
@@ -1292,7 +1271,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => openImportExportHub("backup")}
-                        className={`min-h-11 px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
+                        className={`min-h-8 px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
                           store.opfsSupported
                             ? "border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle)"
                             : "bg-(--workspace-sage) text-(--workspace-on-sage)"
@@ -1303,9 +1282,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => void store.snoozeBackupReminder(24)}
-                        className={APP_ALERT_BUTTON}
+                        aria-label="Remind me in 24 hours"
+                        title="Remind me in 24 hours"
+                        className="min-h-8 px-2 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap"
                       >
-                        Remind me in 24 hours
+                        Remind in 24h
                       </button>
                     </div>
                   </div>
