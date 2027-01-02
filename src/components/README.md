@@ -123,6 +123,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `QuickJumpDialog.tsx` | The Quick-Jump Finder (`/` or `Ctrl/Cmd+K`, or the Find button): type a screen name, animal name, ear # or tattoo, open task or memo pad to jump there offline; the index is built lazily only while the dialog is open. |
 | `QuickJumpHost.tsx` | Lazy Quick-Jump host: owns the global `/` and `Ctrl/Cmd+K` triggers and renders the lazy finder. |
 | `quickJump/useQuickJumpIndex.ts` | Builds the active-only Quick-Jump index (enabled screens, live animals, open tasks, memo pads) and ranks up to 25 matches for the typed query. |
+| `quickJump/README.md` | The Quick-Jump parts: the results list, shared data and types, and the index builder, its data owner, its module id and its import rules. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
 | `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
