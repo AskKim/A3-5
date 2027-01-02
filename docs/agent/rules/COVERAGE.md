@@ -52,12 +52,12 @@ and 396; `FounderAndHeritabilityPanel` is its own component
 `src/components/herd/` (`HerdOverlaysContent.tsx` 26-29, `HerdPrintPreviewOverlay.tsx` 34,
 `herdScreenView/shared.ts` 48, 52, 56 and 60) and the four photo-hydration effects with their
 canceled guards live in `src/components/herd/useHerdPhotoHydration.ts` at 51-58, 107-121, 155-187
-and 219-244; `pedigreeImportEngine.ts` is now a 16-line barrel (`b3b01c4c8`, 2026-12-27) with the
+and 219-244; `pedigreeImportEngine.ts` is now a 16-line barrel (`b3b01c4c8`, 2026-12-28) with the
 archived guard at `src/domain/importers/pedigreeImportEngine/state.ts` 327 and `if (!inc) continue`
 at `src/domain/importers/pedigreeImportEngine/preview.ts` 168; the `typeof window` guard is at
 `src/components/speciesDashboard/useSpeciesDashboardState.ts` 198 and the `!animalId` / `!animal`
 guards at `src/components/speciesDashboard/useSpeciesDashboardHandlers.ts` 311 and 313. The route
-counts are unchanged: `src/components/routes/` still has 29 files (index, types, 27 route modules)
+counts are unchanged: `src/components/routes/` has 30 files (index, types, README, 27 route modules)
 and 27 routes, and `routeTable.test.tsx` still explicitly mounts the same six routes over its
 27-route heading sweep.
 
@@ -1843,6 +1843,13 @@ failing.
 Every floor raise is `floor(measured - 1)` and only where the fresh measurement left at least two
 points of headroom. Four areas gain; four numbers hold.
 
+**Dated note (2027-01-02):** The floor table above is the 2026-12-10 record. The current floors
+live in `vitest.config.ts` (re-measured 2026-12-27 over 762 files): `src/domain/**` 94/81/95/96,
+`src/components/**` 86/78/83/88, `src/storage/**` 92/78/91/94, `src/hooks/**` 89/78/87/91,
+`src/app/**` 89/76/87/89 and `src/utils/**` 92/83/93/93, with no global floor. The scripts shard
+keeps 17/16/18/17 for `scripts/**`. The extracted engine enforces its own floors in
+`packages/engine/vitest.config.ts`: `src/engine/**` 85/75/86/87 and `src/features/**` 59/54/73/60.
+
 | Floor | Before | After | Why |
 | --- | --- | --- | --- |
 | `src/domain/**` | 92/77/91/94 | 92/78/93/94 | branches 79.96 and functions 94.25 measured; statements (1.57) and lines (1.57) have under two points |
@@ -1895,7 +1902,7 @@ console.log(Object.entries(x.s).filter(([,n])=>n===0).map(([i])=>x.statementMap[
 The scripts shard is separate and never moves the `src/` gate:
 
 ```bash
-COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ --coverage \
+COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage \
   --coverage.reportOnFailure --coverage.reporter=json \
   --coverage.reportsDirectory=.cov-scripts
 ```
