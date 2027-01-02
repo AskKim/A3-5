@@ -974,3 +974,5 @@ and the layer READMEs in `src/engine/`, `src/features/`, `src/storage/`, `src/ho
 - `src/components/__tests__/componentsScreenPanelsResiduals.backlog.test.tsx` — `pedigree-domain` — PairingComparisonMatrix and DevelopmentScreen backlog residual arms split from `componentsScreenPanelsResiduals.test.tsx`.
 - `src/domain/__tests__/mergeTrain.helper.ts` — `pedigree-domain` — Shared git fixture templates, setup and default drain options split from `mergeTrain.test.ts`; no DOM setup.
 - `src/domain/__tests__/mergeTrain.drainerAndLiveDocs.test.ts` — `pedigree-domain` — FIFO drainer part 2 and LIVE_DOCS/docs-only lane tests split from `mergeTrain.test.ts`.
+- `src/components/__tests__/diagnosticsAndSupportPanel.deep.helper.ts` — `pedigree-domain` — Shared mocks, fixtures and pure panel prop builder split from `diagnosticsAndSupportPanel.deep.render.test.tsx`; no jsdom environment or render setup.
+- `src/components/__tests__/diagnosticsAndSupportPanel.deep.render.part2.test.tsx` — `pedigree-domain` — Diagnostics and support panel deep render maintenance tests and one export flow split from `diagnosticsAndSupportPanel.deep.render.test.tsx`.
