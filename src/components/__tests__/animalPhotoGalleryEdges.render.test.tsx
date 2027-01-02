@@ -272,7 +272,7 @@ describe('AnimalPhotoGallery — upload guards', () => {
     expect(alert.textContent).toContain('Try JPG or PNG.');
   });
 
-  it('gives a plain next step when Compare 2 Photos cannot load offline', async () => {
+  it('gives a calm message when Compare 2 Photos cannot load offline', async () => {
     const photos = [
       makePhoto('p1', { isPrimary: true }),
       makePhoto('p2', { sortOrder: 1 }),
@@ -282,9 +282,7 @@ describe('AnimalPhotoGallery — upload guards', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compare 2 Photos' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain(
-      'Photo Compare needs internet. Go online, then try again.'
-    );
+    expect(alert.textContent).toContain('Photos can\'t load right now. The screen still works.');
   });
 
   it('shows a plain message when saving the optimized photo fails and keeps the animal page', async () => {
