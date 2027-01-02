@@ -66,25 +66,33 @@ const originalMatchMedia = window.matchMedia;
 
 /** Answers a `max-width` media query the way a viewport of `width` px would. */
 function stubViewportWidth(width: number) {
-  window.matchMedia = vi.fn((query: string) => {
-    const match = /max-width:\s*([\d.]+)px/.exec(query);
-    const matches = match ? width <= Number(match[1]) : false;
-    return {
-      matches,
-      media: query,
-      onchange: null,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    } as unknown as MediaQueryList;
-  }) as unknown as typeof window.matchMedia;
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: vi.fn((query: string) => {
+      const match = /max-width:\s*([\d.]+)px/.exec(query);
+      const matches = match ? width <= Number(match[1]) : false;
+      return {
+        matches,
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      } as unknown as MediaQueryList;
+    }) as unknown as typeof window.matchMedia,
+  });
 }
 
 afterEach(() => {
   cleanup();
-  window.matchMedia = originalMatchMedia;
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: originalMatchMedia,
+  });
   HIDDEN_MODULES.clear();
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
