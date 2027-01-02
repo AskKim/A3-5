@@ -101,15 +101,15 @@ claim to be current.
 <!-- KB:GENERATED:INVENTORY -->
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 1470 TypeScript/TSX/CSS files, 295,665 lines.
-- **Tests:** 1148 test files, 328,556 lines, run by Vitest.
-- **Module split:** 1569 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1456 content-specific modules.
+- **Source files:** 1471 TypeScript/TSX/CSS files, 295,901 lines.
+- **Tests:** 1149 test files, 328,598 lines, run by Vitest.
+- **Module split:** 1570 non-test modules — 113 reusable framework modules (engine, features, reusable utils) and 1457 content-specific modules.
 - **npm scripts:** 114 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 744 | 132,620 |
-| `src/domain/` | 386 | 92,912 |
+| `src/components/` | 744 | 132,629 |
+| `src/domain/` | 387 | 93,139 |
 | `src/storage/` | 113 | 27,041 |
 | `src/hooks/` | 131 | 23,520 |
 | `src/app/` | 73 | 10,354 |
@@ -131,17 +131,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`packages/engine/src/engine/`) | 62 | 4.0% |
+| Engine foundation (`packages/engine/src/engine/`) | 62 | 3.9% |
 | Non-content features (`packages/engine/src/features/`) | 30 | 1.9% |
 | Reusable utilities (`packages/engine/src/utils/`) | 21 | 1.3% |
-| Domain engines (`src/domain/`) | 386 | 24.6% |
-| App composition (`src/app/`) | 73 | 4.7% |
+| Domain engines (`src/domain/`) | 387 | 24.6% |
+| App composition (`src/app/`) | 73 | 4.6% |
 | Storage adapters (`src/storage/`) | 113 | 7.2% |
 | Native bridge (`src/native/`) | 4 | 0.3% |
 | State hooks (`src/hooks/`) | 131 | 8.3% |
 | UI screens (`src/components/`) | 744 | 47.4% |
 | Root entry & styles (`src/`) | 5 | 0.3% |
-| **Total** | 1569 | 100% |
+| **Total** | 1570 | 100% |
 
 <!-- /KB:GENERATED:MODULE_SPLIT -->
 

@@ -7,13 +7,13 @@ This file lists every non-test source file in the app and marks it as reusable f
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 1569
+- **Total Non-Test Source Modules:** 1570
 - **Reusable Framework (non-content-specific):** 113 (7.2%)
   - Engine Foundation (`src/engine/`): 62
   - Non-Content Features (`src/features/`): 30
   - Reusable Utilities (`src/utils/`): 21
-- **Content-Specific Modules:** 1456 (92.8%)
-  - Domain Engines (`src/domain/`): 386
+- **Content-Specific Modules:** 1457 (92.8%)
+  - Domain Engines (`src/domain/`): 387
   - App Composition & Configs (`src/app/`): 73
   - Storage Adapters & Workers (`src/storage/`): 113
   - Native Bridge (`src/native/`): 4
@@ -166,9 +166,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (1456)
+## 2. Content-Specific Modules (1457)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (386)
+### Domain Engines & Compatibility Facades (`src/domain/`) (387)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -209,6 +209,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/backupVaultMerge/coldStoreBundleUnpack.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVaultMerge/exportCanary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/backupVaultMerge/restoredBundleMerge.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/barnSitterCompanionHtml.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/barnSitterSheet.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/batchPrintMarkup.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/batchPrint/documents.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

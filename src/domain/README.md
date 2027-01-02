@@ -190,6 +190,8 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `syncAndExports/singleAnimalTransfer.ts` | Builds the single-animal transfer file; moved out of `syncAndExports.ts`. |
 | `syncAndExports/speciesBackup.ts` | Species backup reasons and the transfer-file memo move helper; moved out of `syncAndExports.ts`. |
 | `transferPacket.ts` | Builds and checks single-animal offline transfer files (`.pedigree-transfer.json`) so one animal and its 3- or 4-generation pedigree can move between devices with no cloud and no private seller data. |
+| `transferPacketCodec.ts` | Transfer packet constants, types, photo checks and packet validation split from `transferPacket.ts`; the entry re-exports its public names. |
+| `barnSitterCompanionHtml.ts` | Builds a self-contained offline `.html` companion for the barn-sitter care sheet (trip-end expiry banner, checkoffs, tel links, no financials). |
 | `syncExportBuilders.ts` | Pure HTML formal pedigree and blank-template export builders extracted from `syncAndExports.ts`. |
 | `syncOutbox.ts` | The pending-change queue and field-level collision settlement. |
 | `breedingPairingEdit.ts` | Edit an existing pairing: update the same record, recompute due date and COI, and reconcile pending linked chores without duplicates. Loaded on demand through the existing `syncAndExports` chunk. |
