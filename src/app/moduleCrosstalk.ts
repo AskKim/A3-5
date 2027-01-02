@@ -148,4 +148,7 @@ export const MODULE_TALKS_TO: Readonly<Record<AppModuleId, readonly AppModuleId[
   cages: ['dashboard', 'herd', 'bench', 'breeding'],
   // The Scoped Cache Reset panel is mounted inside the Developer page's cache recovery card.
   'scoped-cache-reset': ['development'],
+  // The Barn-Sitter sheet panel is docked in Reports and reads the herd's animals, the species hub's
+  // care logs and the cage rows, plus the contacts saved in Settings.
+  'barn-sitter': ['reports', 'herd', 'dashboard'],
 });
