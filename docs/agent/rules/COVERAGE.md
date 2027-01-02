@@ -30,16 +30,36 @@ The archived source pages live in `AskKim/buffy` under `archive/agent/`:
 `archive/agent/COVERAGE_DARK_LINES.md` and `archive/agent/COVERAGE_POST_SPLIT_BASELINE.md`.
 
 **Dated note (2026-12-17):** Line numbers in the unreachable-arm tables below are as measured at the
-tip each section names. On current `main`, `ShellModals.tsx` has five `Suspense` blocks at 123, 165,
-202, 227 and 310; `usePedigreeScreenBindings.tsx` declares `FounderAndHeritabilityPanel` at 56,
-cleans up `pendingPinchFrame` at 926 and has `if (!sl) continue` at 1036; `HerdScreen.tsx` has
-`lazyNamedRoute` declarations at 135-151 and canceled guards at 458, 514, 562 and 626;
-`pedigreeImportEngine.ts` has the guards at 614 and 891; `SpeciesDashboardScreen.tsx` has the guards
-at 367, 647 and 649. `src/components/routes/` now has 29 files (index, types, 27 route modules) and
+tip each section names. At that reading on `main`, `ShellModals.tsx` had five `Suspense` blocks at
+123, 165, 202, 227 and 310; `usePedigreeScreenBindings.tsx` declared `FounderAndHeritabilityPanel`
+at 56, cleaned up `pendingPinchFrame` at 926 and had `if (!sl) continue` at 1036; `HerdScreen.tsx`
+had `lazyNamedRoute` declarations at 135-151 and canceled guards at 458, 514, 562 and 626;
+`pedigreeImportEngine.ts` had the guards at 614 and 891; `SpeciesDashboardScreen.tsx` had the guards
+at 367, 647 and 649. `src/components/routes/` had 29 files (index, types, 27 route modules) and
 27 routes; `routeTable.test.tsx` explicitly mounts six routes (`hider-helper`, `suggestions`,
 `prompts`, `calendar`, `e-legs`, `tasks`) and its heading sweep renders all 27, so the other 21
 descriptors are not explicitly mounted. The counts in the 2026-12-03, 2026-12-10 and 2026-12-11
 rows stay as the records of those dates.
+
+**Dated note (2027-01-02):** The tree was split into smaller files after that reading, so the
+current locations are: `ShellModals.tsx` has seven `Suspense` blocks at 182, 199, 241, 278, 303, 382
+and 396; `FounderAndHeritabilityPanel` is its own component
+(`src/components/FounderAndHeritabilityPanel.tsx`, declared at 50) with `lazyNamedRoute` wrappers at
+`src/components/pedigree/PedigreeFounderAnalytics.tsx` 27 and
+`src/components/breeding/BreedingLabsPanels.tsx` 21, `pendingPinchFrame` cleanup at
+`src/components/pedigree/usePedigreeZoom.ts` 268-269 and 317-318, and `if (!sl) continue` at
+`src/components/pedigree/usePedigreeLayout.ts` 144; the herd `lazyNamedRoute` declarations live in
+`src/components/herd/` (`HerdOverlaysContent.tsx` 26-29, `HerdPrintPreviewOverlay.tsx` 34,
+`herdScreenView/shared.ts` 48, 52, 56 and 60) and the four photo-hydration effects with their
+canceled guards live in `src/components/herd/useHerdPhotoHydration.ts` at 51-58, 107-121, 155-187
+and 219-244; `pedigreeImportEngine.ts` is now a 16-line barrel (`b3b01c4c8`, 2026-12-27) with the
+archived guard at `src/domain/importers/pedigreeImportEngine/state.ts` 327 and `if (!inc) continue`
+at `src/domain/importers/pedigreeImportEngine/preview.ts` 168; the `typeof window` guard is at
+`src/components/speciesDashboard/useSpeciesDashboardState.ts` 198 and the `!animalId` / `!animal`
+guards at `src/components/speciesDashboard/useSpeciesDashboardHandlers.ts` 311 and 313. The route
+counts are unchanged: `src/components/routes/` still has 29 files (index, types, 27 route modules)
+and 27 routes, and `routeTable.test.tsx` still explicitly mounts the same six routes over its
+27-route heading sweep.
 
 **Where the two disagree:** Part 1 states its dark-line counts at the 2026-12-03 merged tip ("statement counts from the full 457-file run") and says `src/storage/pwaUpdateManager.ts` and the PWA install button component (deleted on 2026-12-20 in `9a64d3a1a`) now measured 100% of statements. Part 2 measures the tree on 2026-12-10 over 502 test files. The 2026-12-10 figures are the newer reading and are the one to quote for a percentage; the 2026-12-03 rows stay because each names the test, the line numbers and the IMP id that closed it, which no later page repeats.
 
@@ -127,8 +147,8 @@ state that would take it. None of them is a missing test.
 
 | Entry points | Why no honest test reaches them |
 | --- | --- |
-| `run-gates`, `audit-layers`, `pre-merge-check`, `merge-train`, `land`, `merge-hook-guard`, `plans-sync`, `plan-claim`, `plan-activity`, `plans-list`, `print-owner-queue` | Each reads git state and the work order, or writes the work order; a test would have to build a repository and a claim. |
-| `verify-agent-config`, `verify-agent-doc-links`, `verify-android`, `verify-a11y-keyboard`, `verify-a11y-targets`, `verify-browser-floor`, `verify-chunk-graph`, `verify-contract-changelog`, `verify-contrast`, `verify-decisions`, `verify-dual-audience`, `verify-facades`, `verify-hidden-builds`, `verify-hidden-omission`, `verify-human-register`, `verify-indexability`, `verify-licence`, `verify-memory-budget` | Each reads the working tree or spawns a browser, and its verdict is already a gate row in `verify:gates`. |
+| `run-gates`, `audit-layers`, `pre-merge-check`, `merge-train`, `land`, `merge-hook-guard`, `plans-sync` (removed in `df408ca8a`, 2026-12-20), `plan-claim` (removed in `df408ca8a`, 2026-12-20), `plan-activity` (removed in `df408ca8a`, 2026-12-20), `plans-list` (removed in `df408ca8a`, 2026-12-20), `print-owner-queue` | Each reads git state and the work order, or writes the work order; a test would have to build a repository and a claim. |
+| `verify-agent-config`, `verify-agent-doc-links` (removed in `78c9839bf`, 2026-12-26), `verify-android`, `verify-a11y-keyboard`, `verify-a11y-targets`, `verify-browser-floor`, `verify-chunk-graph`, `verify-contract-changelog` (removed in `78c9839bf`, 2026-12-26), `verify-contrast`, `verify-decisions`, `verify-dual-audience` (removed in `78c9839bf`, 2026-12-26), `verify-facades`, `verify-hidden-builds`, `verify-hidden-omission`, `verify-human-register`, `verify-indexability`, `verify-licence`, `verify-memory-budget` | Each reads the working tree or spawns a browser, and its verdict is already a gate row in `verify:gates`. |
 | `knowledge-base`, `list-modules`, `changelog-modules`, `count-long-functions`, `regen-agent-config`, `relock-boot`, `buildIdentity`, `siteIdentity`, `agent-rules`, `audit-docs`, `chunk-cycle-rules`, `module-hidability`, `hidden-omission-plan`, `hidden-payload-manifest`, `browser-harness`, `click-through-browser`, `prerender`, `preview-restart`, `reflow-browser-sample`, `rehearse-engine-extraction` | Each writes a tracked file or drives a browser, so importing one from a suite would edit the repo during the test run. |
 
 ##### Route descriptors and shell dialogs
