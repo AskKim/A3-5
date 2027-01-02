@@ -16,7 +16,7 @@ import { escapeSafeHtml } from '@engine/primitives/index';
 import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import { type Animal, type AnimalPhoto, type CageLocation, type CareLog } from './models/herdRecords';
 import { type WorkspaceSettings, type SpeciesProfile } from './models/settingsAndSpecies';
-import { formatReadableDate, isSameSpecies } from './models/helpers/displayText';
+import { formatReadableDate, formatWithdrawalHoldLabel, isSameSpecies } from './models/helpers/displayText';
 import { parseIsoUtcMs, todayDateIso } from './models/helpers/dates';
 
 export interface BarnSitterEmergencyContact {
@@ -207,15 +207,44 @@ function normalizeInput(input: unknown, rest: unknown[]): BarnSitterSheetInput {
     merged.printedOnIso ?? merged.todayIso ?? merged.dateIso ?? strings[0];
   const printedOnIso = validYmd(printedOnIsoCandidate) || todayDateIso();
 
-  // Emergency contacts from settings if none supplied.
+  // Core contacts read from settings if none supplied (owner + vet/emergency/sitter).
   if (contacts.length === 0 && settings) {
-    const c = normalizeContact({
+    const built: BarnSitterEmergencyContact[] = [];
+    const owner = normalizeContact({
       name: settings.breederName,
       phone: settings.breederPhone,
       email: settings.breederEmail,
       address: settings.breederAddress,
     });
-    if (c) contacts = [c];
+    if (owner) built.push(owner);
+    const vet = settings.vetContact
+      ? normalizeContact({
+          name: settings.vetContact.name,
+          phone: settings.vetContact.phone,
+          email: settings.vetContact.email,
+          notes: settings.vetContact.notes,
+        })
+      : null;
+    if (vet) built.push(vet);
+    const emergency = settings.emergencyContact
+      ? normalizeContact({
+          name: settings.emergencyContact.name,
+          phone: settings.emergencyContact.phone,
+          email: settings.emergencyContact.email,
+          notes: settings.emergencyContact.notes,
+        })
+      : null;
+    if (emergency) built.push(emergency);
+    const sitter = settings.backupSitterContact
+      ? normalizeContact({
+          name: settings.backupSitterContact.name,
+          phone: settings.backupSitterContact.phone,
+          email: settings.backupSitterContact.email,
+          notes: settings.backupSitterContact.notes,
+        })
+      : null;
+    if (sitter) built.push(sitter);
+    if (built.length > 0) contacts = built;
   }
 
   return {
@@ -414,6 +443,7 @@ function renderRow(row: BarnSitterSheetRow): string {
             if (m.route) parts.push(`route: ${m.route}`);
             if (m.time) parts.push(`time: ${m.time}`);
             if (m.clearOnIso) parts.push(`clear on ${escape(formatReadableDate(m.clearOnIso))}`);
+            else parts.push(escape(formatWithdrawalHoldLabel(null)));
             return `<li>${escape(parts.join(' · '))}</li>`;
           })
           .join('')

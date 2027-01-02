@@ -117,14 +117,6 @@ export function ReportsScreen(props: ReportsScreenProps) {
                   animalPhotos: props.snapshot.animalPhotos,
                   speciesName,
                   workspaceName: props.snapshot.settings.workspaceName,
-                  emergencyContacts: [
-                    {
-                      name: props.snapshot.settings.breederName,
-                      phone: props.snapshot.settings.breederPhone,
-                      email: props.snapshot.settings.breederEmail,
-                      address: props.snapshot.settings.breederAddress,
-                    },
-                  ],
                 });
                 state.setPrintPreview({
                   title: doc.title,
