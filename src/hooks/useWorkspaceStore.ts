@@ -864,6 +864,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     logBreedingWithCascade: breeding.logBreedingWithCascade,
     updateBreedingOutcome: breeding.updateBreedingOutcome,
     saveImportedBreedings: breeding.saveImportedBreedings,
+    saveImportedAnimals: breeding.saveImportedAnimals,
     recalculateBreedingPostBirthTasks: breeding.recalculateBreedingPostBirthTasks,
     completeBreedingTaskWithOutcome: breeding.completeBreedingTaskWithOutcome,
     deleteBreeding: breeding.deleteBreeding,

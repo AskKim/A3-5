@@ -264,6 +264,7 @@ export type WorkspaceStoreHusbandryFacade = Pick<
   | 'logBreedingWithCascade'
   | 'updateBreedingOutcome'
   | 'saveImportedBreedings'
+  | 'saveImportedAnimals'
   | 'recalculateBreedingPostBirthTasks'
   | 'completeBreedingTaskWithOutcome'
   | 'deleteBreeding'

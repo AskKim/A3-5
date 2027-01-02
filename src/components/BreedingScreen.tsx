@@ -56,6 +56,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     herdById,
     breedings,
     onSaveImportedBreedings,
+    onSaveImportedAnimals,
     serviceFeeDirection,
     effectiveWeightUnit,
     settings,
@@ -106,6 +107,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
           animals={animals}
           breedings={breedings}
           onSave={onSaveImportedBreedings}
+          onSavePlaceholders={onSaveImportedAnimals}
           onOpenRecoveryBackups={props.onOpenRecoveryBackups}
         />
       )}

@@ -79,6 +79,7 @@ export interface BreedingScreenProps {
     editBreedingBaseRev?: number;
   }) => Promise<boolean | void> | void;
   onSaveImportedBreedings?: (records: import('../../domain/models').BreedingRecord[]) => Promise<void>;
+  onSaveImportedAnimals?: (animals: import('../../domain/models').Animal[]) => Promise<void>;
   onOpenRecoveryBackups?: () => void;
   onUpdateOutcome: (
     existing: BreedingRecord,
@@ -120,6 +121,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     preselectedGrowthAnimalIds,
     onConsumePreselectedGrowthAnimalIds,
     onSaveImportedBreedings,
+    onSaveImportedAnimals,
     onSaveTargetWeightCurve,
     onUpdateSettings,
   } = props;
@@ -640,6 +642,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onLogBreeding,
     onRecalculatePostBirthTasks,
     onSaveImportedBreedings,
+    onSaveImportedAnimals,
     onSaveTargetWeightCurve,
     onUpdateOutcome,
     onUpdateSettings,

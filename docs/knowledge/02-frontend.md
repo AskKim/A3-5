@@ -57,7 +57,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Clipboard | yes | active | `src/components/routes/bench.tsx` | 44 |
-| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 49 |
+| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 50 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 36 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 41 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
