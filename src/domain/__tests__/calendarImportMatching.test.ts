@@ -259,12 +259,39 @@ describe('CAL-UNPREFIXED-1 — Kim\u2019s own Bred and Due titles with no specie
     expect(defaultCalendarImportChoice(row)).toBe('herd');
   });
 
-  it('keeps a no-prefix title skipped when neither name matches and no fallback species is chosen', () => {
+  it('assigns a no-prefix title to the only herd species with no toggle (T2-04a)', () => {
     const row = runDefault('Bred - Brand New A x Brand New B');
+    expect(row.status).toBe('animal-unmatched');
+    expect(row.speciesName).toBe('Rabbit');
+    expect(row.skipKind).toBe('animals-not-in-herd');
+  });
+
+  it('keeps a no-prefix title skipped in a multi-species herd when neither name matches and no fallback is chosen', () => {
+    const row = runDefault('Bred - Brand New A x Brand New B', [...animals, goatDoe]);
     expect(row.status).toBe('species-unknown');
     expect(row.speciesName).toBe('');
     expect(row.skipKind).toBe('species-not-settled');
     expect(defaultCalendarImportChoice(row)).toBe('skip');
+  });
+
+  it('reads a trailing [Species] tag and strips it before matching animals (T2-04a)', () => {
+    const rabbit = runDefault('Bred - Copper Creek Buck x Dasey [Rabbit]', [...animals, goatDoe]);
+    expect(rabbit.status).toBe('animal-unmatched');
+    expect(rabbit.speciesName).toBe('Rabbit');
+    expect(rabbit.sireQuery).not.toContain('[Rabbit]');
+    expect(rabbit.damQuery).toBe('Dasey');
+
+    const goat = runDefault('Bred - Brand New A x Brand New B [Goat]', [...animals, goatDoe]);
+    expect(goat.status).toBe('animal-unmatched');
+    expect(goat.speciesName).toBe('Goat');
+  });
+
+  it('lets an assigned leading code win over a trailing [Species] tag (T2-04a)', () => {
+    const row = runDefault('RAB - bred Copper Creek Buck x Daisy [Goat]', [...animals, goatDoe]);
+    expect(row.status).toBe('matched');
+    expect(row.speciesName).toBe('Rabbit');
+    expect(row.sireId).toBe(buck.id);
+    expect(row.damId).toBe(doe.id);
   });
 
   it('keeps a no-prefix title skipped when its names belong to two species', () => {

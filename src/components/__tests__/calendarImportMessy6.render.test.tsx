@@ -52,7 +52,7 @@ describe('CalendarImportModal MESSY-6', () => {
         onCreateBreedings={vi.fn(async () => 3)}
       />
     );
-    const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
+    const input = screen.getByLabelText(/Calendar file \(\.ics\/\.cal\)/) as HTMLInputElement;
     fireEvent.change(input, {
       target: {
         files: [new File([icsText], 'calendar-defects.ics', { type: 'text/calendar' })],

@@ -40,7 +40,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
         <p className={`text-xs ${CLASSES.r}`}>
           Reads pairings from Google Calendar or a file. Titles like{' '}
           <code>ABC - bred Sire x Dam</code>, <code>Bred - Dam x Sire</code> or{' '}
-          <code>Due - Dam x Sire</code> become breeding records; other dated titles stay unread.
+          <code>Due - Dam x Sire</code> become breeding records; other titles stay unread.
         </p>
         <div className="space-y-2">
           <div className={`text-xs ${CLASSES.c}`}>
@@ -123,11 +123,11 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
           </div>
           <div className="pt-1 space-y-1.5">
             <div className={`text-xs ${CLASSES.c}`}>
-              Use a calendar file (.ics)
+              Use a calendar file (.ics/.cal)
             </div>
             <p className={`text-xs ${CLASSES.r}`}>
               To get a file out of Google Calendar: open Google Calendar settings → Export and
-              download the .ics zip. Google Tasks are not in that zip.
+              download the .ics zip. Google Tasks are not in the zip.
             </p>
           </div>
           <button
@@ -135,7 +135,7 @@ export function CalendarSectionPart3(props: CalendarSectionProps & H) {
             onClick={() => openCalendarImport()}
             className={`${CLASSES.g} ${CLASSES.F} border ${CLASSES.z} font-semibold`}
           >
-            Review a calendar file (.ics)…
+            Review a calendar file (.ics/.cal)…
           </button>
 
           <div className="mt-1.5 rounded-lg border border-dashed border-[var(--workspace-border)] p-2.5 space-y-1.5">
