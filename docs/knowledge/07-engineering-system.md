@@ -400,8 +400,8 @@ These files are large or generated. Read the smallest part you need, with the co
 | `EXTRACTION_INVENTORY.md` | 144,449 | grep the file path you care about |
 | `MODULES.md` | 186,470 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | — | open the chapter you need from the link tree; the prose lives in `docs/knowledge/01-system-overview.md` onward |
-| `docs/decisions/decisions.json` | 148,304 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
-| `HUMAN_QUEUE.md` | 125,214 | `npm run owner:queue` |
+| `docs/decisions/decisions.json` | 149,627 | grep the decision id you need; `docs/decisions/INDEX.md` lists the ids — measure it, never open the whole file |
+| `HUMAN_QUEUE.md` | 123,872 | `npm run owner:queue` |
 | `docs/agent/team/wire/chats.md` | 1,099,546 | read the newest lines only (`tail -n 40 docs/agent/team/wire/chats.md`), never the whole file |
 | `docs/agent/team/wire/bea.md` | 59,959 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bea.md`), never the whole author file |
 | `docs/agent/team/wire/bo.md` | 460,571 | read the newest lines only (`tail -n 40 docs/agent/team/wire/bo.md`), never the whole author file |
@@ -437,7 +437,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/knowledge/05-engine-features-app.md` | 15,640 |
 | `docs/knowledge/06-platform-build-release.md` | 16,022 |
 | `docs/knowledge/07-engineering-system.md` | 45,729 |
-| `docs/knowledge/08-history-and-hard-lessons.md` | 14,203 |
+| `docs/knowledge/08-history-and-hard-lessons.md` | 14,335 |
 | `docs/knowledge/09-evaluation-and-review.md` | 13,282 |
 | `docs/knowledge/10-live-and-dev-repositories.md` | 3,394 |
 | `docs/agent/rules/AGENT_READING_MAP.md` | 6,594 |
@@ -452,7 +452,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/ENGINE_DIGEST.md` | 1,971 |
 | `docs/agent/rules/ENGINE_REPO_SETUP.md` | 6,646 |
 | `docs/agent/rules/FRIEND_TEST_KIT.md` | 13,477 |
-| `docs/agent/rules/GUARDRAILS.md` | 3,332 |
+| `docs/agent/rules/GUARDRAILS.md` | 3,872 |
 | `docs/agent/rules/HIDE_MODULE.md` | 6,879 |
 | `docs/agent/rules/IOS_STORAGE_ROUTING.md` | 3,110 |
 | `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md` | 11,182 |
@@ -470,7 +470,7 @@ These are the live byte sizes of every knowledge chapter and every rule file in 
 | `docs/agent/rules/PLATFORM_SHELLS.md` | 3,513 |
 | `docs/agent/rules/POLL_LIST.md` | 1,935 |
 | `docs/agent/rules/READING_CYCLE.md` | 6,970 |
-| `docs/agent/rules/RULE_DETAILS.md` | 10,908 |
+| `docs/agent/rules/RULE_DETAILS.md` | 11,542 |
 | `docs/agent/rules/SHAPES_AND_WORDS.md` | 5,976 |
 | `docs/agent/rules/SILENT_CATCH_REASONS.md` | 11,405 |
 | `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md` | 94,635 |
