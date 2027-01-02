@@ -20,7 +20,7 @@ export type SeasonalPackId =
   | 'show-season'
   | 'spring-sanitize';
 
-interface SeasonalPackItem {
+export interface SeasonalPackItem {
   title: string;
   category: TaskCategory;
   priority: TaskPriority;
@@ -58,7 +58,7 @@ export const SEASONAL_TASK_PACKS: readonly SeasonalPackDef[] = [
       { title: 'Stock extra dry straw bedding', category: 'Nestbox', priority: 'Normal', offsetDays: 2 },
       { title: 'Inspect latches and cords for frost wear', category: 'Health', priority: 'Normal', offsetDays: 3 },
       { title: 'Stage backup water jugs above freezing', category: 'Care', priority: 'High', offsetDays: 1 },
-      { title: 'Review winter kindling nestbox liners', category: 'Nestbox', priority: 'Normal', offsetDays: 5 },
+      { title: 'Review winter birthing nestbox liners', category: 'Nestbox', priority: 'Normal', offsetDays: 5 },
     ],
   },
   {
@@ -80,11 +80,11 @@ export const SEASONAL_TASK_PACKS: readonly SeasonalPackDef[] = [
     description: 'Carrier cleanup, ID checks, nails, and coat prep before travel.',
     items: [
       { title: 'Sanitize travel carriers and trays', category: 'Health', priority: 'High', offsetDays: 0 },
-      { title: 'Check ear tags and tattoos for readability', category: 'Care', priority: 'High', offsetDays: 2 },
+      { title: 'Check ID tags and records for readability', category: 'Care', priority: 'High', offsetDays: 2 },
       { title: 'Trim nails on travel entries', category: 'Care', priority: 'Normal', offsetDays: 3 },
       { title: 'Pack travel water crocks and feed bags', category: 'Care', priority: 'Normal', offsetDays: 5 },
       { title: 'Double-check health and travel kit supplies', category: 'Health', priority: 'High', offsetDays: 4 },
-      { title: 'Inspect coat condition on entries', category: 'Care', priority: 'Low', offsetDays: 7 },
+      { title: 'Inspect body condition on entries', category: 'Care', priority: 'Low', offsetDays: 7 },
     ],
   },
   {
@@ -143,13 +143,27 @@ function getSeasonalTaskPack(packId: SeasonalPackId): SeasonalPackDef | undefine
   return SEASONAL_TASK_PACKS.find((pack) => pack.id === packId);
 }
 
+/** Returns a copy of a seasonal pack with one item's title edited; an empty title skips it. */
+export function editSeasonalPackItem(
+  pack: SeasonalPackDef,
+  index: number,
+  title: string
+): SeasonalPackDef {
+  const clean = typeof title === 'string' ? title.replace(/[\r\n]+/g, ' ').slice(0, 120) : '';
+  return {
+    ...pack,
+    items: pack.items.map((item, i) => (i === index ? { ...item, title: clean } : item)),
+  };
+}
+
 export function planSeasonalPackTasks(
   packId: SeasonalPackId,
   existingTasks: ReadonlyArray<Pick<WorkspaceTask, 'title' | 'species' | 'completed'>>,
   activeSpecies: string,
-  todayIso: string
+  todayIso: string,
+  packOverride?: SeasonalPackDef
 ): SeasonalPackPlan {
-  const pack = getSeasonalTaskPack(packId);
+  const pack = packOverride ?? getSeasonalTaskPack(packId);
   if (!pack || typeof activeSpecies !== 'string') return { toCreate: [], skippedTitles: [] };
 
   const existingTitles = new Set<string>();

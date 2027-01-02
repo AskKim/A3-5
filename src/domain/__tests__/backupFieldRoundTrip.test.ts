@@ -878,6 +878,10 @@ function everyFieldSettings(): WorkspaceSettings {
       temperatureUnit: 'C',
       promptAnswered: true,
     },
+    barnTemperatureLogs: [
+      { date: '2026-07-04', minTemp: 68, maxTemp: 92.5, unit: '°F', note: 'Hot afternoon' },
+    ],
+    barnTemperatureAlertThresholds: { unit: '°F', highTemp: 85, lowTemp: 32 },
     autoOffloadRetiredToOpfs: true,
     feedTagPurgeWindowDays: 60,
     enableJudgeNotebook: true,

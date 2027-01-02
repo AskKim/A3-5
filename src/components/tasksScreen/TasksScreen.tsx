@@ -71,7 +71,7 @@ export function TasksScreen({
     seasonalMenuOpen, setSeasonalMenuOpen, selectedPackId, setSelectedPackId,
     seasonalBusy, seasonalMessage, setSeasonalMessage, seasonalBusyRef,
     seasonalCancelRef, seasonalTriggerRef, visibleSeasonalPacks, selectedSeasonalPack,
-    seasonalPlan, confirmAddSeasonalPack,
+    seasonalPlan, confirmAddSeasonalPack, updateSeasonalPackItem,
   ] = useSeasonalChecklist(
     tasks, speciesProfile, todayIso, onSaveTask,
     actionNotice,
@@ -183,6 +183,7 @@ export function TasksScreen({
         seasonalPlan={seasonalPlan}
         speciesProfile={speciesProfile}
         confirmAddSeasonalPack={confirmAddSeasonalPack}
+        updateSeasonalPackItem={updateSeasonalPackItem}
         seasonalCancelRef={seasonalCancelRef}
         seasonalTriggerRef={seasonalTriggerRef}
         setSeasonalMessage={setSeasonalMessage}

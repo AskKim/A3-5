@@ -194,6 +194,10 @@ describe('upsertSettingsRow', () => {
       calendarSync: {},
       calendarImport: {},
       weatherForecast: {},
+      barnTemperatureLogs: [
+        { date: '2026-07-04', minTemp: 68, maxTemp: 92.5, unit: '°F', note: 'Hot afternoon' },
+      ],
+      barnTemperatureAlertThresholds: { unit: '°F', highTemp: 85, lowTemp: 32 },
       lastBackupMeta: { at: TS } as never,
       lastRestoreMeta: { at: TS } as never,
       backupReminderSnoozedUntilMs: 123,
@@ -216,6 +220,10 @@ describe('upsertSettingsRow', () => {
     expect(extra.breederPhone).toBe('555');
     expect(extra.showShowBreederTerms).toBe(false);
     expect(extra.feedTagPurgeWindowDays).toBe(30);
+    expect(extra.barnTemperatureLogs).toEqual([
+      { date: '2026-07-04', minTemp: 68, maxTemp: 92.5, unit: '°F', note: 'Hot afternoon' },
+    ]);
+    expect(extra.barnTemperatureAlertThresholds).toEqual({ unit: '°F', highTemp: 85, lowTemp: 32 });
   });
 
   it('drops an unsafe logo data URL and unfilled text settings', () => {

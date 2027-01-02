@@ -124,6 +124,10 @@ describe('mapSettingsRow', () => {
         calendarSync: { enabled: true },
         calendarImport: { enabled: true },
         weatherForecast: { provider: 'open-meteo' },
+        barnTemperatureLogs: [
+          { date: '2026-07-04', minTemp: 68, maxTemp: 92.5, unit: '°F', note: 'Hot afternoon' },
+        ],
+        barnTemperatureAlertThresholds: { unit: '°F', highTemp: 85, lowTemp: 32 },
         lastBackupMeta: { at: '2026-01-01' },
         lastRestoreMeta: { at: '2026-02-01' },
         backupReminderSnoozedUntilMs: 12345,
@@ -171,6 +175,10 @@ describe('mapSettingsRow', () => {
     expect(mapped.feedTagPurgeWindowDays).toBe(30);
     expect(mapped.enableJudgeNotebook).toBe(true);
     expect(mapped.showShowBreederTerms).toBe(false);
+    expect(mapped.barnTemperatureLogs).toEqual([
+      { date: '2026-07-04', minTemp: 68, maxTemp: 92.5, unit: '°F', note: 'Hot afternoon' },
+    ]);
+    expect(mapped.barnTemperatureAlertThresholds).toEqual({ unit: '°F', highTemp: 85, lowTemp: 32 });
     expect(mapped.updatedAt).toBe('2026-05-01T00:00:00.000Z');
   });
 

@@ -15,7 +15,9 @@ import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   SEASONAL_TASK_PACKS,
+  editSeasonalPackItem,
   planSeasonalPackTasks,
+  type SeasonalPackDef,
   type SeasonalPackId,
 } from '../../domain/seasonalTaskPacks';
 import type { useActionNotice } from '@utils/useActionNotice';
@@ -30,6 +32,7 @@ export function useSeasonalChecklist(
 ) {
   const [seasonalMenuOpen, setSeasonalMenuOpen] = useState(false);
   const [selectedPackId, setSelectedPackId] = useState<SeasonalPackId | null>(null);
+  const [editedPack, setEditedPack] = useState<SeasonalPackDef | null>(null);
   const [seasonalBusy, setSeasonalBusy] = useState(false);
   const [seasonalMessage, setSeasonalMessage] = useState('');
   const seasonalBusyRef = useRef(false);
@@ -41,22 +44,27 @@ export function useSeasonalChecklist(
       SEASONAL_TASK_PACKS.filter((pack) => pack.id !== 'show-season' || showsEnabled),
     [showsEnabled]
   );
-  const selectedSeasonalPack = useMemo(
-    () => visibleSeasonalPacks.find((pack) => pack.id === selectedPackId) ?? null,
-    [visibleSeasonalPacks, selectedPackId]
-  );
+  const selectedSeasonalPack = useMemo(() => {
+    const base = visibleSeasonalPacks.find((pack) => pack.id === selectedPackId) ?? null;
+    return base && editedPack?.id === base.id ? editedPack : base;
+  }, [visibleSeasonalPacks, selectedPackId, editedPack]);
+  const updateSeasonalPackItem = (index: number, title: string) => {
+    if (!selectedSeasonalPack) return;
+    setEditedPack(editSeasonalPackItem(selectedSeasonalPack, index, title));
+  };
   const seasonalPlan = useMemo(() => {
     if (!selectedSeasonalPack) return null;
     return planSeasonalPackTasks(
       selectedSeasonalPack.id,
       tasks,
       speciesProfile.name,
-      todayIso
+      todayIso,
+      selectedSeasonalPack
     );
   }, [selectedSeasonalPack, tasks, speciesProfile.name, todayIso]);
 
   useEffect(() => {
-    if (!selectedSeasonalPack) return;
+    if (!selectedPackId) return;
     seasonalCancelRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -68,7 +76,7 @@ export function useSeasonalChecklist(
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedSeasonalPack]);
+  }, [selectedPackId]);
 
   const confirmAddSeasonalPack = async () => {
     if (!selectedSeasonalPack || !seasonalPlan || seasonalPlan.toCreate.length === 0) return;
@@ -119,6 +127,6 @@ export function useSeasonalChecklist(
     seasonalMenuOpen, setSeasonalMenuOpen, selectedPackId, setSelectedPackId,
     seasonalBusy, seasonalMessage, setSeasonalMessage, seasonalBusyRef,
     seasonalCancelRef, seasonalTriggerRef, visibleSeasonalPacks, selectedSeasonalPack,
-    seasonalPlan, confirmAddSeasonalPack,
+    seasonalPlan, confirmAddSeasonalPack, updateSeasonalPackItem,
   ] as const;
 }
