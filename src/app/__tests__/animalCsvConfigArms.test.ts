@@ -61,7 +61,10 @@ describe('animal CSV schema configuration arms', () => {
   });
 
   it('reads a row with only a name and no optional columns', () => {
-    const result = parseAndValidateCsv('Animal Name\nBramble\n', createAnimalCsvSchemaConfig());
+    const result = parseAndValidateCsv(
+      'Animal Name\nBramble\n',
+      createAnimalCsvSchemaConfig({ fallbackSpecies: 'Rabbit' })
+    );
 
     expect(result.issues).toEqual([]);
     expect(result.validRecords).toHaveLength(1);
@@ -85,6 +88,15 @@ describe('animal CSV schema configuration arms', () => {
       ownerName: '',
       notes: '',
     });
+  });
+
+  it('refuses a row with no species column when the keeper passes no species', () => {
+    const result = parseAndValidateCsv('Animal Name\nBramble\n', createAnimalCsvSchemaConfig());
+
+    expect(result.validRecords).toEqual([]);
+    expect(result.issues.map((issue) => issue.message)).toContain(
+      'Animal profile requires a species.'
+    );
   });
 
   it('uses the tag as the name when a row has no name column', () => {
